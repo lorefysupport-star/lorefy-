@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-01T23:21:38.195Z
-Source commit: a12a0d1b03218be39ab103a8db71b9d5c4ada880
+Observed: 2026-12-01T23:29:27.583Z
+Source commit: 3867519e5c3dced61eadbcd5cf765eccd5bcbc0c
 
 # Tests Source Inventory
 
@@ -448,7 +448,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/work-dislike.test.js](../../tests/work-dislike.test.js) (9311 bytes)
 - [tests/work-editor-media.test.js](../../tests/work-editor-media.test.js) (3883 bytes)
 - [tests/work-experience.test.js](../../tests/work-experience.test.js) (7325 bytes)
-- [tests/work-list-presentation.test.js](../../tests/work-list-presentation.test.js) (2890 bytes)
+- [tests/work-list-presentation.test.js](../../tests/work-list-presentation.test.js) (2898 bytes)
 - [tests/work-reading-log.test.js](../../tests/work-reading-log.test.js) (5399 bytes)
 - [tests/work-relations.test.js](../../tests/work-relations.test.js) (11229 bytes)
 - [tests/work-studio.test.js](../../tests/work-studio.test.js) (9354 bytes)

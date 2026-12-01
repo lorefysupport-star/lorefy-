@@ -29,7 +29,7 @@ test('work cinema is an isolated versioned layer, not a change to catalog or per
 });
 test('work detail uses sharp media, theme contrast, glass above art and retained reading controls',()=>{
  const css=read('styles/lorefy-work-cinema.css');
- assert.match(css,/\.lf-work-title-line h1\{[^}]*font-size:var\(--type-title2\)/);
+ assert.match(css,/\.lf-work-title-line h1\{[^}]*font-size:var\(--type-title1\)/);
  assert.match(css,/\.lf-work-hero-art img[^\{]*\{[^}]*filter: none/);
  assert.match(css,/\.lf-detail-page \{[^}]*background: var\(--ui-bg\)/);
  for(const name of ['lf-chapter-quick-add','lf-work-section-nav','lf-chapter-reading','lf-work-reader-tabs','lf-cover-choice','lf-character-rating-row','lf-rating-sheet'])assert.ok(css.includes(name),name);

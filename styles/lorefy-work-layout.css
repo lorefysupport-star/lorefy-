@@ -20,17 +20,7 @@
 
 .lf-detail-content[data-work-tab]>.lf-detail-actions{display:none!important}
 .lf-app.lf-app.lf-app.lf-app .lf-detail-page .lf-detail-hero{height:clamp(192px,51.2vw,240px)!important;min-height:192px!important}
-.lf-detail-content[data-work-tab] .lf-work-identity{margin-top:16px!important;gap:10px 14px;margin-bottom:16px;grid-template-columns:104px minmax(0,1fr)}
-.lf-detail-content[data-work-tab] .lf-work-poster{width:104px;height:156px;border-radius:6px}
-.lf-detail-content[data-work-tab] .lf-work-copy{padding-top:14px;align-self:start}
-.lf-detail-content[data-work-tab] .lf-work-title-line{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
-.lf-detail-content[data-work-tab] .lf-work-title-line h1{flex:1}
-.lf-app.lf-app.lf-app.lf-app .lf-work-copy h1{margin:4px 0!important}
-.lf-detail-content[data-work-tab] .lf-work-format{margin-bottom:0;line-height:1.4}
 .lf-detail-content[data-work-tab] .lf-work-author-button{min-height:36px;padding-block:0!important}
-.lf-detail-content[data-work-tab] .lf-work-title-line .lf-work-rating{margin:0;gap:4px;flex-wrap:nowrap;white-space:nowrap;transform:translate(-8px,6px)}
-.lf-app.lf-app.lf-app.lf-app .lf-work-rating-value{font-size:var(--type-title1)!important;line-height:1.2}
-.lf-detail-content[data-work-tab] .lf-work-title-line .lf-work-rating svg{width:24px!important;height:24px!important}
 .lf-work-action-slot{grid-column:1/-1}
 .lf-app.lf-app.lf-app.lf-app .lf-work-action-slot .lf-chapter-quick-actions{margin:4px 0 0!important}
 .lf-work-action-slot .lf-chapter-quick-actions>button{min-height:48px;font-size:var(--type-footnote);border-radius:var(--radius-m)}
@@ -40,4 +30,4 @@
 .lf-detail-content[data-work-tab] .lf-chapter-row{grid-column:1;grid-row:1;min-height:164px!important;padding-block:8px!important}
 .lf-detail-content[data-work-tab] .lf-chapter-copy{transform:translateY(-16px)}
 .lf-detail-content[data-work-tab] .lf-chapter-read-mark{grid-column:1;grid-row:1;align-self:end;justify-self:start;position:relative;margin:0 0 8px!important;margin-inline-start:113px!important;min-height:44px!important;width:auto!important;padding:0 6px!important;justify-content:flex-start!important;z-index:2}
-@media(max-width:359px){.lf-detail-content[data-work-tab] .lf-work-identity{grid-template-columns:84px minmax(0,1fr)}.lf-detail-content[data-work-tab] .lf-work-poster{width:84px;height:126px}.lf-detail-content[data-work-tab] .lf-chapter-read-mark{margin-inline-start:97px!important}}
+@media(max-width:359px){.lf-detail-content[data-work-tab] .lf-chapter-read-mark{margin-inline-start:97px!important}}

@@ -28,6 +28,13 @@ are unchanged. The fixed left-to-right tab bar (2026-10-21) also stays.
 [Foundation test](../../tests/apple-foundation.test.js) and browser checks in
 Chromium at 390px and 320px, Arabic and English, dark and light. Windows renders
 Segoe UI, not SF Arabic. Device rendering, VoiceOver and text scaling are unverified.
-Screen-by-screen redesign and removal of superseded CSS remain.
+Removal of superseded CSS remains outside the work page.
+
+## Screens on the foundation
+
+- Work page (2026-12-02): centered cover and title, one prominent action, grouped
+  rows. [Work cinema](../../styles/lorefy-work-cinema.css) is the sole owner of the
+  identity; older identity rules were deleted from work layout, experience and
+  surface. Chapter rows show art only when the chapter has its own image.
 
 [[00-Home]] | [[playbooks/Apple-Interaction-Quality]]

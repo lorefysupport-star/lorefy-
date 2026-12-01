@@ -7,7 +7,7 @@ const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 test('work artwork has a responsive large banner and a larger readable poster', () => {
   const css = read('styles/lorefy-work-surface.css');
   assert.match(css, /\.lf-detail-hero \{[^}]*height: clamp\(240px,64vw,300px\)/);
-  assert.match(css, /\.lf-work-poster \{[^}]*width: 120px; height: 180px/);
+  assert.match(read('styles/lorefy-work-cinema.css'), /--work-cover-width: 132px/);
 });
 
 test('profile lists have a responsive grid of shaped folders with independent owner actions', () => {

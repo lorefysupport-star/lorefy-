@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-01T23:21:38.195Z
-Source commit: a12a0d1b03218be39ab103a8db71b9d5c4ada880
+Observed: 2026-12-01T23:29:27.583Z
+Source commit: 3867519e5c3dced61eadbcd5cf765eccd5bcbc0c
 
 # Styles Source Inventory
 
@@ -61,12 +61,12 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-ui.css](../../styles/lorefy-ui.css) (15468 bytes)
 - [styles/lorefy-user-experience.css](../../styles/lorefy-user-experience.css) (8250 bytes)
 - [styles/lorefy-visual-polish.css](../../styles/lorefy-visual-polish.css) (8710 bytes)
-- [styles/lorefy-work-cinema.css](../../styles/lorefy-work-cinema.css) (23115 bytes)
-- [styles/lorefy-work-experience.css](../../styles/lorefy-work-experience.css) (16064 bytes)
-- [styles/lorefy-work-layout.css](../../styles/lorefy-work-layout.css) (4484 bytes)
+- [styles/lorefy-work-cinema.css](../../styles/lorefy-work-cinema.css) (25159 bytes)
+- [styles/lorefy-work-experience.css](../../styles/lorefy-work-experience.css) (14198 bytes)
+- [styles/lorefy-work-layout.css](../../styles/lorefy-work-layout.css) (3268 bytes)
 - [styles/lorefy-work-relations.css](../../styles/lorefy-work-relations.css) (2430 bytes)
 - [styles/lorefy-work-studio.css](../../styles/lorefy-work-studio.css) (26964 bytes)
-- [styles/lorefy-work-surface.css](../../styles/lorefy-work-surface.css) (15347 bytes)
+- [styles/lorefy-work-surface.css](../../styles/lorefy-work-surface.css) (13330 bytes)
 - [styles/redesign/profile-promptsite.css](../../styles/redesign/profile-promptsite.css) (5547 bytes)
 - [styles/redesign/profile.css](../../styles/redesign/profile.css) (10087 bytes)
 
