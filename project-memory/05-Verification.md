@@ -4,6 +4,12 @@ status: maintained
 ---
 # Verification Recipes and Evidence
 
+2026-12-02 source checkpoint: [[sessions/2026-12-02-Source-Cleanup]],
+**3,645/3,645** Node tests, zero failures. Playwright passed the Home timeline,
+local image upload flows, and the six share templates. Both iOS web mirrors
+matched the changed assets. This is source and browser evidence, not a new
+native build, live-service check, or device certification.
+
 2026-10-18 owner-reported Berserk follow-up:
 [[sessions/2026-10-18-Rating-First-Completion]], **2107/2107**, zero failures.
 The local demo retained 2 completed / 804 chapters / 161 estimated hours after

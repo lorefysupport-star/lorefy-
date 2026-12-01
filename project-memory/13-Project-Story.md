@@ -6,6 +6,16 @@ aliases: ["رواية التطبيق", "قصة Lorefy", "المسار الكام
 ---
 # رواية Lorefy من البداية إلى الحالة الحالية
 
+2026-12-02: [[sessions/2026-12-02-Source-Cleanup]] consolidates the local UI,
+Home timeline, image export and upload changes and removes verified dead code
+without changing data or producing an iOS build.
+
+2026-11-30: [[sessions/2026-11-30-Apple-Profile-Controls]] refines owner and
+visitor profile actions without replacing the original layouts or artwork.
+
+2026-11-30: [[sessions/2026-11-30-Apple-Design-Audit-Fixes]] repairs the local
+Apple Design audit findings without changing production or shipping a build.
+
 [[sessions/2026-11-21-Library-Workbench]]: local Library browsing redesign; no release or remote sync.
 
 2026-11-15: [[sessions/2026-11-15-Public-Profile-Display]] repairs saved
@@ -969,6 +979,10 @@ script أو نقل عنصر يملكه React قد يكسر حالة أو حدث�
 حُذفت أثناء بقاء الإعدادات مفتوحة. إلغاء الحظر ينتظر رد الخادم ولا يعلن
 نجاحًا كاذبًا. [[systems/Profiles-Lists]] و
 [[sessions/2026-10-15-Privacy-Safety-Repairs]] هما المرجع.
+
+تحديث ديسمبر غيّر طريقة عرض القوائم، لا صلاحية رؤيتها. يستخدم المالك
+والزائر شبكة المجلدات نفسها وصفحة العناصر المرتبة، وتبقى أدوات التعديل
+للمالك وحده. راجع [[sessions/2026-11-30-Apple-Profile-Controls]].
 
 ## المظهر ليس صورة واحدة
 

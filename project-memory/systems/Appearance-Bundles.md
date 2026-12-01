@@ -6,6 +6,11 @@ aliases: ["إطارات", "بنرات", "حزم", "مجانية", "ثيم", "ز�
 ---
 # المظهر والإطارات والحزم
 
+[[sessions/2026-12-01-Neutral-Light-Palette]] replaces the teal stock
+Light theme with neutral grays and white. Custom Light keeps a readable
+accent without tinting the whole canvas. Segments, filter chips and the
+dock reuse the common selected/action pair.
+
 [[sessions/2026-11-13-Glass-Unity]] connects missed transient chrome to the
 common glass, adds brightness-aware rims/shadows, and bounds desktop docks.
 Existing user palettes, artwork and layouts remain; no native release.

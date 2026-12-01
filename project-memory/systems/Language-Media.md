@@ -6,6 +6,22 @@ aliases: ["عربي", "إنجليزي", "ترجمة", "صور", "مشاركة", 
 ---
 # اللغة والصور والمشاركة
 
+December 1 image-upload budgets live in `modules/lorefy-image-upload.js`.
+Device picks for avatars, banners, work covers, character art, review media,
+and the local share backdrop are encoded to WebP when available. JPEG
+fallback is limited to opaque content; PNG preserves transparency where
+WebP encoding is unavailable. Avatar/banner framing keeps a local preview
+raster and encodes the confirmed crop only. The shared backend upload guard
+re-encodes only oversized legacy bytes, keeps the owner and MIME checks,
+and never transmits a failed conversion. Publish paths, RLS, signing,
+historical uploads, and live Supabase settings are unchanged.
+`tests/image-upload-budget.test.js` and `qa/image-upload-budget-browser.cjs`
+cover payload bytes, MIME/extension, bounded image geometry, alpha,
+stale requests and local picker integration; native device validation
+and actual production egress measurement remain separate.
+Legacy modal enhancement waits for an inert parent editor to regain control
+instead of disabling the active photo framer during delayed initialization.
+
 [[sessions/2026-11-04-Local-Interaction-Audit]] covers optional export thumbnail
 failure isolation and focus recovery after Save. Actual PNG encoding in three
 ratios and templates passes locally; native share targets remain unverified.

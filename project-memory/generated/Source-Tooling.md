@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-11-25T14:51:33.158Z
-Source commit: 888d2227b318e33aa04fc63638d2194e36e4e95f
+Observed: 2026-12-01T22:15:07.010Z
+Source commit: 780a8cc6dcd8e5a36834c715afb40b4b5d1fc12d
 
 # Tooling Source Inventory
 
@@ -65,8 +65,8 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/patch-community-cloud.js](../../tools/patch-community-cloud.js) (8106 bytes)
 - [tools/patch-community-followups.js](../../tools/patch-community-followups.js) (7452 bytes)
 - [tools/patch-community-social.js](../../tools/patch-community-social.js) (9793 bytes)
-- [tools/patch-connection-avatar.js](../../tools/patch-connection-avatar.js) (1263 bytes)
-- [tools/patch-connection-keys.js](../../tools/patch-connection-keys.js) (968 bytes)
+- [tools/patch-connection-avatar.js](../../tools/patch-connection-avatar.js) (1401 bytes)
+- [tools/patch-connection-keys.js](../../tools/patch-connection-keys.js) (1207 bytes)
 - [tools/patch-cover-edition-choice.mjs](../../tools/patch-cover-edition-choice.mjs) (1693 bytes)
 - [tools/patch-cover-rendering.js](../../tools/patch-cover-rendering.js) (2216 bytes)
 - [tools/patch-custom-appearance.mjs](../../tools/patch-custom-appearance.mjs) (1447 bytes)

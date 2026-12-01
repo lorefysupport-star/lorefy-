@@ -95,6 +95,10 @@ do not equate a presentation-only pass with semantic accessibility completion.
 
 [[systems/Appearance-Bundles]] | [[13-Project-Story]] | [[15-Work-Control]]
 
+Shared controls: [[sessions/2026-12-01-iOS-Unity]] records the app-wide
+segmented controls, scrollable filters, navigation material, and grouped
+actions. Reuse this layer before introducing a route-specific control skin.
+
 Latest entry direction: [[sessions/2026-10-18-Minimal-Entry-Launch]] supersedes
 the illustrated welcome with a sparse two-provider screen and a restrained web
 bootstrap. Owner reference takes precedence over earlier generated exploration;

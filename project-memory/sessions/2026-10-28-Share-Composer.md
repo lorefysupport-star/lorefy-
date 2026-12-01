@@ -5,6 +5,32 @@ date: 2026-10-28
 ---
 # Editable Image Sharing
 
+## Six-Template Studio
+
+Cinema crops the cover into full-width film frames, Ticket separates the
+score or list rank with a perforated stub, and Polaroid uses rotated instant
+prints. Works and reviews keep the three existing layouts; list and character
+exports use page capacities suited to each new composition. All six retain
+the three image ratios and existing font, palette and visibility settings.
+`tests/share-composer.test.js` checks layout bounds, rank order and deliberate
+zero. `qa/share-image-browser.cjs` checks the six-tile picker, new PNG geometry
+and preview-to-download equality; native hardware remains unverified.
+
+## December 1 Work and Review Studio
+
+`modules/lorefy-share-composer.js` and `styles/lorefy-share-composer.css` now
+keep the rendered PNG visible while one of five editor panels is open.
+Poster, Gallery and Journal give single work/review covers distinct layouts
+in all three ratios. Personal Picks keeps the selected list geometry below.
+The five Canvas font choices use bundled Arabic and Latin WOFF2 files with
+OFL licenses under `assets/share-fonts/`. Optional local photo backgrounds
+are decoded in memory and are not added to stored preferences or sent to a server.
+
+`qa/share-image-browser.cjs` verifies the real work entry, themed editor,
+panel focus, file dimensions, typography, local photo add/remove and that
+the bytes sent to web Share and Save match the preview. The iOS mirrors
+are synchronized; native Photos/Files and hardware sharing remain separate.
+
 ## Selected Personal Picks Implementation
 
 Owner selected the quieter image by screenshot `Screenshot 2026-10-28 025646.png`.
@@ -12,8 +38,8 @@ The selected reference is the natural first-pick row plus nine equal portraits,
 not either elaborate generation or a bare ordinal. Implemented as the existing
 `spotlight` ID, now labelled Personal picks / اختياراتي. No new dependency.
 
-- Applies to top/ranking/list exports only. The two unselected designs and
-  single-work/review compositions remain unchanged pending specific selection.
+- Applies to top/ranking/list exports only. The single-work/review compositions
+  were later redesigned, as recorded above.
 - Compact heading, subtle leading row, plain ranks, equal grid, footer identity
   and count. Actual selected art remains authoritative, not generated portraits.
 - Ten picks fit all formats including square; longer lists retain every item

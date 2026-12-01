@@ -6,6 +6,13 @@ aliases: ["كل المزايا", "التغطية", "الميزات", "feature co
 ---
 # مصفوفة تغطية التطبيق
 
+[[sessions/2026-11-30-Apple-Profile-Controls]] covers profile editing,
+retryable follow feedback, tab presentation and the public Reader back action.
+
+[[sessions/2026-11-30-Apple-Design-Audit-Fixes]] records local coverage for
+community return navigation, initial review labels, auth links, library search
+and filters, cover recovery, work actions, touch targets and inbox empty states.
+
 [[sessions/2026-11-21-Library-Workbench]]: local Library browsing redesign; no release or remote sync.
 
 Public presentation: [[sessions/2026-11-15-Public-Profile-Display]] covers all4
@@ -588,9 +595,13 @@ Nested list export repair: [[sessions/2026-10-28-Share-Composer]]. Verified real
 list-button entry, foreground non-inert mounting, Close/Escape and focus return
 at three widths;2654 tests pass. Replacement designs await owner selection.
 
-Editable image export: [[sessions/2026-10-28-Share-Composer]]. Three Canvas
+Editable image export: [[sessions/2026-10-28-Share-Composer]]. Six Canvas
 families across work/review/ranking/top/list entry points, semantic app/manual
 colors, gradient, font, title/text/identity controls, three formats and paging.
+December 1: editable live preview, distinct cover-first work/review layouts,
+five bundled Arabic/Latin fonts and optional local-only background photos.
+Cinema, Ticket and Polaroid add film frames, a perforated stub and rotated prints.
+Regression script: `qa/share-image-browser.cjs`.
 2653 full tests,96 browser cases, exact PNG/preview byte equality for three
 downloads. No native build, real external-app publication or service writes.
 
@@ -877,7 +888,7 @@ AR/light وEN/dark في المتصفح. [[sessions/2026-10-18-Apple-Interaction-
 | الشخصيات وتقييماتها ومفضلاتها | [[systems/Explore-Works]]؛ [growth](../modules/lorefy-growth-features.js) | [atlas](../tests/character-atlas.test.js)، [saved summary](../tests/character-rating-summary.test.js)، [hydration](../tests/character-gallery-hydration.test.js) | اكتمال كل cast أو توافر كل صورة أو تثبيت المصدر على الجهاز |
 | البروفايل الشخصي والعام | [[systems/Profiles-Lists]]؛ [public profile](../modules/lorefy-public-profile.js) | [view](../tests/public-profile-view.test.js)، [loading](../tests/public-profile-loading.test.js) | تحديث النسخة المثبتة أو صحة الإسقاط المنشور الآن |
 | المتابعة والوصول والصور | [[12-Device-Repairs]] LF-006/007/008 | [avatars](../tests/connection-avatar.test.js)، [keys](../tests/connection-keyboard.test.js)، [locale](../tests/followers-localization.test.js) | جلسة VoiceOver فعلية أو كل روابط الصور البعيدة |
-| اللستات والخصوصية والحظر | [[systems/Profiles-Lists]]، [[sessions/2026-10-15-Privacy-Safety-Repairs]] | [sections](../tests/profile-sections.test.js)، [privacy](../tests/privacy-safety-repairs.test.js) | أن التغيير المحلي وصل إلى قاعدة الإنتاج |
+| اللستات والخصوصية والحظر | [[systems/Profiles-Lists]]، [[sessions/2026-11-30-Apple-Profile-Controls]]، [[sessions/2026-10-15-Privacy-Safety-Repairs]] | [sections](../tests/profile-sections.test.js)، [privacy](../tests/privacy-safety-repairs.test.js)، [folder browser](../qa/profile-folders-browser.cjs) | أن التصميم المحلي وصل إلى الجهاز أو الإنتاج |
 | المجتمع والتفاعلات والمحفوظات | [[systems/Community-Notifications]]؛ [community](../modules/lorefy-community.js) | [runtime repairs](../tests/runtime-repairs.test.js)، [account surfaces](../tests/account-surface-isolation.test.js) | نشر تفاعل فعلي أو قبول moderation على الخادم |
 | صندوق الجرس وAPNs | [[systems/Community-Notifications]]، [[sessions/2026-10-16-Authorized-Push-Check]]، [[sessions/2026-11-13-Notification-Studio]] | [delivery runtime](../tests/notification-delivery-runtime.test.js)، [native links](../tests/native-notifications-links.test.js)، تحديث المنشن ومُرسل Push منشور بإذن المالك في 13 نوفمبر | تعميم وصول الأحداث لكل الأجهزة والإقلاع البارد؛ الواجهة الجديدة لم تُبنَ للجوال بعد |
 | الثيمات والرفوف والإطارات | [[systems/Appearance-Bundles]]، [[decisions/Profile-Frame-Geometry]] | [frame motion](../tests/frame-motion.test.js)، [profile decoration](../tests/profile-decoration.test.js) | أن كل حزمة اجتازت اللمس والأداء على iPhone |

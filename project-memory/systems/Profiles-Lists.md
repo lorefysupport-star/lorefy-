@@ -6,6 +6,15 @@ aliases: ["بروفايل", "شخص", "لست", "قوائم", "مفضلة", "pro
 ---
 # البروفايلات والمفضلة واللستات
 
+2026-12-01: [[sessions/2026-11-30-Apple-Profile-Controls]] gives all three
+layouts the same content hierarchy and quieter chrome. Owner and visitor
+lists share a theme-matched open-folder grid. The first three images form
+a wide fan behind the front, where the lead poster appears next to the title.
+Full ranked items remain inside the list.
+Profile activity is grouped by date and the overview library has titled works
+and explicit reading filters. Storage, publication rules, saved appearances
+and navigation behavior are unchanged. Source/browser only; no native build.
+
 2026-11-15: [[sessions/2026-11-15-Public-Profile-Display]] fixes the deployed
 appearance projection rejecting saved Showcase, after approval and SQL tests.
 Visitor spines use resolved favorite count and full available rail width;
@@ -306,5 +315,7 @@ Local profile workbench: owner and visitor use Overview, Lists and Activity. Act
 2026-11-24, local favorites display: `modules/lorefy-library-view.js` and `modules/lorefy-public-profile.js` distinguish list rows from cover tiles for owner and visitor. Compact owner spine heights retain their title-dependent proportions; image retries stay inside narrow spines. `qa/profile-display-browser.cjs` measures actual list columns, row separation and compact spine height. No database or release change.
 
 2026-11-24 (local): `modules/lorefy-profile-sections.js` restores the selected folder card and scroll position on Back. In-place public snapshots keep the detail open, but a private or removed folder must disappear; reselecting the Lists tab must not discard an edit. Regression: `node qa/profile-list-navigation-browser.cjs` with the local demo running. No device or live backend verification.
+
+2026-12-01 (local): owner and visitor share the cover-stack list detail and numbered rows. The owner's options menu opens the correct editor for modern or older lists and keeps confirmation on Delete; the grid is navigation only. See [[sessions/2026-11-30-Apple-Profile-Controls]].
 
 Favorite slot save investigation: bounded downloaded catalog cache, quota-only safe cache reclaim, and honest failed-save feedback; 82 focused checks plus save/reopen/reload in isolated demo. Device Hub storage pressure removed without changing saved favorites. [[sessions/2026-10-21-Favorite-Save-Quota]].

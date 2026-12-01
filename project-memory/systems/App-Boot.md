@@ -6,6 +6,10 @@ aliases: ["تشغيل", "تحميل", "bootstrap", "cache", "NenApp"]
 ---
 # تشغيل التطبيق
 
+[[sessions/2026-12-01-Runtime-Budget]] skips fresh-screen scroll resets,
+groups profile layout reads, and keeps loader status out of Explore ranking.
+Local 4x CPU median Home return 2090 to 1640ms; not installed-device FPS.
+
 [[sessions/2026-11-13-Catalog-Hotpath]] reduces repeated policy normalization and
 taxonomy description/publisher work. Interleaved4x CPU browser taxonomy median
 310.0 to158.9ms; ranking173.8 to115.0ms, identical3,305-record flags. Scoped

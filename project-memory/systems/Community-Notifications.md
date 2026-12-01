@@ -6,6 +6,10 @@ aliases: ["مجتمع", "منشور", "تعليق", "جرس", "تنبيه", "com
 ---
 # المجتمع والتنبيهات
 
+[[sessions/2026-12-01-Home-Timeline]] makes Home feed-first and adds bounded,
+account-local ranking for For You. Following remains chronological. No feed
+privacy, server, notification, or native release changes.
+
 2026-11-22: local feed previews and full conversations in
 `modules/lorefy-community.js` and `styles/lorefy-community.css`. Long text
 opens in full above a separate replies heading; author identifiers and time

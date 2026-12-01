@@ -1,12 +1,12 @@
 {
   "schema": 2,
-  "head": "888d2227b318e33aa04fc63638d2194e36e4e95f",
+  "head": "780a8cc6dcd8e5a36834c715afb40b4b5d1fc12d",
   "branch": "main",
   "fingerprints": {
     "package.json": "e08c4b2735cd25687e34145ee3e34f759bf5b22d672e0481b9e3e8f64a150108",
     "AGENTS.md": "6c8d1742a8542b6a82ede3f0a1eff3c1388cadd0180a17e7b1af18a3db3a51c7",
-    "index.html": "73403b938caa548221afe494da88ce6335a58c2231255f2a4492c1cd7e96da82",
-    "sw.js": "325eb7fe06645e5bd7451d0e73a5810a71914f85f4836d64ccc266c46dee9635",
+    "index.html": "d3319ad3b352517e863e55ce1339230eeb639893da0e724f23a71002141ed335",
+    "sw.js": "a547a6745aadb847eb1bcbb450553dc4abbbb42cd87a21f6186e494d9b72e46a",
     "modules/lorefy-frame-motion.js": "211674ce0d1c26c4e9da66b97078802160419528292f8a6823d35ea0be033d6f",
     "styles/lorefy-frame-motion.css": "0fd6b7eb397135859c141c9c2a90082ed0083d89288eca57efc948608cfdb902",
     "docs/FEATURE_AUDIT_20261011.md": "185e3a025cdff7809562125ce0d649fe3a6ceb8a7683ad7ae1aa23e5b55f3fc8",
@@ -15,38 +15,7 @@
     "tools/prepare-ios-web.mjs": "418f949b60f1962612d664de15b1e98e250ab31f9975cbabb189ed6d5fc665c3",
     "tools/project-memory.mjs": "445cf699ef2d54178cf89c3b4107c345233a63f4ad6ab7d9b87c25dcd9e90251"
   },
-  "changes": {
-    "modules/lorefy-community.js": "559207e6f29774d2e1cca2955da9e7df679c5bb9e3b091c2d94926a292c437ab",
-    "modules/lorefy-explore-studio.js": "ab7a4be75f199b8a0e2a3b600b17206e72148a99cd58d1e291bba0eada4a88f8",
-    "modules/lorefy-home-cinema.js": "ebddb64e745d597cbd67aba188d0c5fa5af644db689ec2a77a6c49d367f8ba04",
-    "modules/lorefy-library-cinema.js": "a879b59e0fb8dcceebde65f555fcb6a79df94173638cfb353fb2e04541892f99",
-    "modules/lorefy-library-view.js": "9f59043300ab2c592781382dcc72ef52cc27cb86a751069426e7203fc601932f",
-    "modules/lorefy-profile-sections.js": "d708e44a0f190b11abb861f53ab5ce6b0db75d83f3b829daf88ffa01f654a614",
-    "modules/lorefy-public-profile.js": "f1439f3028a1c42824c6ccf643a54343b272ba26e55b4701546b56b9520d8c5c",
-    "styles/lorefy-community.css": "8fb2adf4c98de168c81e4b9c03cc84dcca74ddecbd8b4caf82e8c9dd66fe4ae7",
-    "styles/lorefy-cover-media.css": "be630855feaa184e6de8ed8db70b92b2f3629a9061359a3ee51dd06949047b08",
-    "styles/lorefy-custom-glass.css": "fad257994fc104dae9d1593d479b9a873d24d1256dc52a8fba912a6d9b2c9d4a",
-    "styles/lorefy-explore-cinema.css": "bd866638bc539c222bc320eeac9b866320019fa07cb3b6488a6658b1f6bb36c9",
-    "styles/lorefy-explore-studio.css": "27f185aee0a365d16fd52ef410b5b74768cf3a76f109e0a14ad1d0ccd6a8ca02",
-    "styles/lorefy-home-immersive.css": "7651c2409bf2bccc6fd71685dcf4addda426edb8829a9ccc0fa19528cf8e836b",
-    "styles/lorefy-library-cinema.css": "7cd339d2f9f075fa5adbb8656c6b18635e4fda2edf3fe20dad9a4709c7997fe6",
-    "styles/lorefy-library-refined.css": "f84dfe6c2dea0f4f0fbf6316b0d64d891c5898a4e4b19cabda203c1b3c0275bf",
-    "styles/lorefy-profile-refined.css": "ad8dad3932f1da0bd47442b26fc0e1a7e75dba6d2ef93b7cabbec5b95ad679cf",
-    "styles/lorefy-profile-sections.css": "8796b8922b50ffd90701d34b1cb93c5a783a8c2fc8571cf125f96e920cb5963f",
-    "tests/community-copy.test.js": "56b76c7ad9a596b5a601e9fed72faec153db651681409689c95050e6cf62db90",
-    "tests/editorial-cover-media.test.js": "a8641903313a8c1bfad38e6b69d5f97fde04bd8e1296a7643ba3eff2a90574b6",
-    "tests/explore-carousel-control.test.js": "bb9578187bba73dfd639ed01ad2766f4ad4f9dd7f7349b3c5097266a7713d0d0",
-    "tests/explore-cinema.test.js": "182965037c538d62e94a54d44747b0cfaaf65eebf8d4b9044afc9b44d6cad434",
-    "tests/home-cinema.test.js": "a2cdfeb7c37b46e2b8c797da5443635445f3ed2d6881b2bd202429b6240c2f94",
-    "tests/home-continuation-selection.test.js": "fe39470d11ccb9b48222050db88550127d2ddbcba7fa8a54f7653795512e4191",
-    "tests/home-resume-hierarchy.test.js": "d43f14ccf38db16db4d086da05e61f893f35d22a863778e0cb87a90c030638b1",
-    "tests/library-cinema.test.js": "b25b1b2805bccf968f037466cad78e83fa70f5f50ba2f9ca5389ed492f5bc22c",
-    "tests/library-collection.test.js": "1657dadb9168110a78b74c1666311500c0a0888d000c4fc98108360b26390fce",
-    "tests/profile-post-window.test.js": "ba59a8a30417ebbe67a4fecd1c4c4093b30038195a446687f58576113f7f8871",
-    "tests/profile-sections.test.js": "fbac6d6a11a62be9aecd3800f6be75675b9443d30973b8647a5bdbcaf1278ad3",
-    "tests/reading-typography.test.js": "fb548279cca6ea3f2341d9c3d581d2c7fcaf54c0d96fb562a0bd38177be769a2",
-    "tests/social-artwork-chapters.test.js": "547afd6e4f1ad4eb22c4f229e671fcdc5c699af7ed1ec2a75070c3bc4c047a02"
-  },
+  "changes": {},
   "inventory": [
     {
       "path": "AGENTS.md",
@@ -63,14 +32,14 @@
     {
       "path": "auth/lorefy-auth.js",
       "area": "Backend",
-      "bytes": 36265,
-      "sha256": "1ef76f0c37e8ae8f00e20d15b9d42f25955a12b91121ac5549c8d364dfaccd64"
+      "bytes": 36555,
+      "sha256": "35e4ef0b24a2b3aa42611d8295513615d1a1257daff76456ea501e30b78dc18b"
     },
     {
       "path": "backend/lorefy-backend.js",
       "area": "Backend",
-      "bytes": 115211,
-      "sha256": "e84e7e93c6aa4e6054a94255aa3865b60b0efb5d837d4a3ec872c4fa11be714d"
+      "bytes": 116145,
+      "sha256": "f4400261a582d8df81abd69ddc3db3e7026cb55f981e70f4c244f5fc9637f2c6"
     },
     {
       "path": "backend/lorefy-custom-artwork.js",
@@ -105,8 +74,8 @@
     {
       "path": "backend/lorefy-native-runtime.js",
       "area": "Backend",
-      "bytes": 39489,
-      "sha256": "aa46d4264c3ba33c51d816c46285a3d73e603e0981925bcc059f01cc66c9d064"
+      "bytes": 39300,
+      "sha256": "18f8b33f36e95d40e079ea94971211a200eb8caa150a00d7b6789f00d79266f6"
     },
     {
       "path": "backend/lorefy-secure-storage.js",
@@ -861,8 +830,8 @@
     {
       "path": "index.html",
       "area": "Shell",
-      "bytes": 53290,
-      "sha256": "73403b938caa548221afe494da88ce6335a58c2231255f2a4492c1cd7e96da82"
+      "bytes": 53404,
+      "sha256": "d3319ad3b352517e863e55ce1339230eeb639893da0e724f23a71002141ed335"
     },
     {
       "path": "ios/App/App.xcodeproj/project.pbxproj",
@@ -1017,8 +986,8 @@
     {
       "path": "modules/lorefy-catalog-updater.js",
       "area": "Modules",
-      "bytes": 13500,
-      "sha256": "c634eec0dc6a33639340a5457f356689260400c27b2e1efd3e0556b4ecc2c79b"
+      "bytes": 13302,
+      "sha256": "752828c05e832fb33dbbfc9094f6765f78a0b7f748a0495a3fddf02586de8f71"
     },
     {
       "path": "modules/lorefy-catalog-worker.js",
@@ -1035,8 +1004,8 @@
     {
       "path": "modules/lorefy-chapter-detail.js",
       "area": "Modules",
-      "bytes": 51765,
-      "sha256": "1f15685254582ba9b1cd49339cf862f83cbe18d5cc3d581507d1dc4d9f3245b2"
+      "bytes": 51827,
+      "sha256": "b92f8a1c8c8d2613350fe894005a1f72d76575a592294fcd1d8421feceb3fd60"
     },
     {
       "path": "modules/lorefy-chapter-metadata.js",
@@ -1047,8 +1016,8 @@
     {
       "path": "modules/lorefy-character-system.js",
       "area": "Modules",
-      "bytes": 107676,
-      "sha256": "0c276fde3528916595b3b7e5e89d11dd212e7762d20c48073b9b8e13fe002f7e"
+      "bytes": 104121,
+      "sha256": "93d5d6712ddf68c3780732a2f377c3338c1ed93a74ad530f58c050f10143779e"
     },
     {
       "path": "modules/lorefy-comics-search.js",
@@ -1065,8 +1034,8 @@
     {
       "path": "modules/lorefy-community.js",
       "area": "Modules",
-      "bytes": 104635,
-      "sha256": "559207e6f29774d2e1cca2955da9e7df679c5bb9e3b091c2d94926a292c437ab"
+      "bytes": 109006,
+      "sha256": "6bd54c92e0eaff9bc9df6b25ed82a7a1ba73b63c08be1f7ccf78d685518ee51c"
     },
     {
       "path": "modules/lorefy-cover-api.js",
@@ -1077,8 +1046,8 @@
     {
       "path": "modules/lorefy-cover-media.js",
       "area": "Modules",
-      "bytes": 8516,
-      "sha256": "00fce2b36b445e186a927bf4b3c89970641b03029f4c5c64d4bcb6e9607e3986"
+      "bytes": 9027,
+      "sha256": "3db869c40eaea23d1a3ef26c151f40658236c75446ab25625caac83a5eee3628"
     },
     {
       "path": "modules/lorefy-crafted-crochet.js",
@@ -1119,8 +1088,8 @@
     {
       "path": "modules/lorefy-design-system.js",
       "area": "Modules",
-      "bytes": 10247,
-      "sha256": "7e076fef13f111a1403cf169c97f943d30b669269d7e3e4dea90b6c7467857ce"
+      "bytes": 10342,
+      "sha256": "405519e08eec6350198a5a4455b1647922cb0c5eace9adbb2c8340df6e3bf1fd"
     },
     {
       "path": "modules/lorefy-elven-motion.js",
@@ -1131,8 +1100,8 @@
     {
       "path": "modules/lorefy-explore-studio.js",
       "area": "Modules",
-      "bytes": 83244,
-      "sha256": "ab7a4be75f199b8a0e2a3b600b17206e72148a99cd58d1e291bba0eada4a88f8"
+      "bytes": 84102,
+      "sha256": "54add96cbf01543fd4da86b144ef5b55ea1d9189f22bed3986ec4bab811d0cd6"
     },
     {
       "path": "modules/lorefy-frame-motion.js",
@@ -1155,8 +1124,8 @@
     {
       "path": "modules/lorefy-growth-features.js",
       "area": "Modules",
-      "bytes": 428649,
-      "sha256": "515ce1696cdd5ced642701feedd9d7d1a403cf9dfbb2a7c90ac07ff7426766c8"
+      "bytes": 413703,
+      "sha256": "71e9b8b173ab396a6b2d0d6cff5f696915cdcbb0aa1697541895f3eaee645ce7"
     },
     {
       "path": "modules/lorefy-halloween-art.js",
@@ -1173,8 +1142,8 @@
     {
       "path": "modules/lorefy-home-cinema.js",
       "area": "Modules",
-      "bytes": 8082,
-      "sha256": "ebddb64e745d597cbd67aba188d0c5fa5af644db689ec2a77a6c49d367f8ba04"
+      "bytes": 9622,
+      "sha256": "ce82f6dfd2e8a4638ce018d73a5f47ec5c45e5443172cfa70685fcd152558002"
     },
     {
       "path": "modules/lorefy-i18n.js",
@@ -1183,10 +1152,16 @@
       "sha256": "655ceaca5fe170f52036121eef4ccaec8b8220a5bea8bf10ee41a3a946818b9f"
     },
     {
+      "path": "modules/lorefy-image-upload.js",
+      "area": "Modules",
+      "bytes": 4863,
+      "sha256": "c2015301fdebba36564b06086dc98f72639a18bb3da3b002d4b61d04af3dd74e"
+    },
+    {
       "path": "modules/lorefy-interface-continuity.js",
       "area": "Modules",
-      "bytes": 11460,
-      "sha256": "597107b43999aa61d6e94ea4b54744eafc79b11feb3572d4519da404556527e9"
+      "bytes": 11552,
+      "sha256": "eef2e0c57df785ccdb46706a51be22b7c0028c9f6ad19388b8386356bd290d42"
     },
     {
       "path": "modules/lorefy-interface-settings.js",
@@ -1203,8 +1178,8 @@
     {
       "path": "modules/lorefy-library-cinema.js",
       "area": "Modules",
-      "bytes": 16196,
-      "sha256": "a879b59e0fb8dcceebde65f555fcb6a79df94173638cfb353fb2e04541892f99"
+      "bytes": 16455,
+      "sha256": "e4451095976ad6d54a83886a4b69eb8fd4203239fb5a1fcd2a31fad027b9f913"
     },
     {
       "path": "modules/lorefy-library-media.js",
@@ -1233,8 +1208,8 @@
     {
       "path": "modules/lorefy-notification-center.js",
       "area": "Modules",
-      "bytes": 9997,
-      "sha256": "36cfacd438fe1366fc1e638142a9ddc04c4b26ef17afe9e3f2cab1ffd1cb5916"
+      "bytes": 10337,
+      "sha256": "0a1b7acab909d04ceb7bfd153129190a12e196ddc1eec53304726a14a83ecd7f"
     },
     {
       "path": "modules/lorefy-open-catalog.js",
@@ -1257,8 +1232,8 @@
     {
       "path": "modules/lorefy-original-original.js",
       "area": "Modules",
-      "bytes": 4498,
-      "sha256": "81ef31bdd9101a3cd6bc12df72089664d485afd459a0c934049ec45625f1dfa1"
+      "bytes": 4424,
+      "sha256": "e631069028f3e1424525579c1aa7347e43feb983867a5efb2fd2f9441f306015"
     },
     {
       "path": "modules/lorefy-page-refresh.js",
@@ -1269,8 +1244,8 @@
     {
       "path": "modules/lorefy-photo-framer.js",
       "area": "Modules",
-      "bytes": 8732,
-      "sha256": "c662b4e13736178d2c00703295fd73ab4585862ec04ca1599fef4c5f6f3fe7d7"
+      "bytes": 9221,
+      "sha256": "c4b4c9f30ba04c4b81599a88c9f1b9f0b1b9b65ba830f5148240a6c78d9d11a6"
     },
     {
       "path": "modules/lorefy-preview-cleanup.js",
@@ -1299,8 +1274,8 @@
     {
       "path": "modules/lorefy-profile-header.js",
       "area": "Modules",
-      "bytes": 7917,
-      "sha256": "f53a8cb4386cf74d0d28b278e0ede0c8b552ff291272e9ced68fd8a64eb78496"
+      "bytes": 8331,
+      "sha256": "464a00d7071e174754f1e31f8bac03f00b4f7e86b9c9083c6ba851ff1511276b"
     },
     {
       "path": "modules/lorefy-profile-layout.js",
@@ -1311,8 +1286,8 @@
     {
       "path": "modules/lorefy-profile-sections.js",
       "area": "Modules",
-      "bytes": 46429,
-      "sha256": "d708e44a0f190b11abb861f53ab5ce6b0db75d83f3b829daf88ffa01f654a614"
+      "bytes": 50263,
+      "sha256": "da220628aa125f81e1973c4b37cf666cece5ec754f4d34462387856aa0910c17"
     },
     {
       "path": "modules/lorefy-profile-shop.js",
@@ -1329,14 +1304,14 @@
     {
       "path": "modules/lorefy-public-profile.js",
       "area": "Modules",
-      "bytes": 31962,
-      "sha256": "f1439f3028a1c42824c6ccf643a54343b272ba26e55b4701546b56b9520d8c5c"
+      "bytes": 32642,
+      "sha256": "14f6fe36e04dd2ea19e3633c3b635a7bad6188f3002549e87c66fd720048f70d"
     },
     {
       "path": "modules/lorefy-reader-layout.js",
       "area": "Modules",
-      "bytes": 7048,
-      "sha256": "bc69c9be565e3aa25670aa9da00ee50ca849b9d0d2600e086a1fd877e99f21e0"
+      "bytes": 10996,
+      "sha256": "482b699f977f58de875d7d556a63f8afc8a0207ce7196b02be25771430640b1d"
     },
     {
       "path": "modules/lorefy-reading-diary-core.js",
@@ -1359,26 +1334,26 @@
     {
       "path": "modules/lorefy-review-editor.js",
       "area": "Modules",
-      "bytes": 25231,
-      "sha256": "4fb3cea9dca1bc6a781ecd0f2512bad52d835f97295c5ef9557ae043c70b1c09"
+      "bytes": 26934,
+      "sha256": "375eb9ba9c3805d0ed578e171b26085f620c082a080ade6724ed8d42f34b5096"
     },
     {
       "path": "modules/lorefy-scroll-memory.js",
       "area": "Modules",
-      "bytes": 5860,
-      "sha256": "a74a6a2117cc229d3cd0cf639b3f74379aaeb85043beb5d38fda82dee61d6a5c"
+      "bytes": 6127,
+      "sha256": "09b564b9624d0817ccb901fefb136b775681f4f90f0dc5232a3acee95507c756"
     },
     {
       "path": "modules/lorefy-share-composer.js",
       "area": "Modules",
-      "bytes": 28969,
-      "sha256": "c95c4dd8936bec31be19d815dbed63161536db1fc3a102fe35db43369fdd731c"
+      "bytes": 46300,
+      "sha256": "551d1a200f3bd601db1eae55c4780cf97dc14ab301bc5c6e74030c68fae10505"
     },
     {
       "path": "modules/lorefy-share-studio.js",
       "area": "Modules",
-      "bytes": 41736,
-      "sha256": "02fa91c7aa3633a3203fbada477be59a0d761a483609311f1b7dd79d00ff5393"
+      "bytes": 41246,
+      "sha256": "7d8ce1d6b8cbc048eb14f914dedb5ccb74990b1da618a01e819bb1d5ae4dff71"
     },
     {
       "path": "modules/lorefy-storage-budget.js",
@@ -1407,8 +1382,8 @@
     {
       "path": "modules/lorefy-user-experience.js",
       "area": "Modules",
-      "bytes": 4643,
-      "sha256": "138fe70d09b0660f257139b778807563902df48098f70b34ba32bf5935d390c8"
+      "bytes": 5138,
+      "sha256": "ffd52b89cdfe350a4c864b514b6584f4bafc6e50d043d7a4fdf3ac7f0db51dcc"
     },
     {
       "path": "modules/lorefy-v2.js",
@@ -1419,8 +1394,8 @@
     {
       "path": "modules/lorefy-work-panels.js",
       "area": "Modules",
-      "bytes": 14764,
-      "sha256": "539f4a995528adfb555a4af78ea0c809e5ac5809a38e08408cfcc9fea7329d5b"
+      "bytes": 14677,
+      "sha256": "86e12a59ab19c28d420084f10a4cd63050e2e04405c0d8b57fc277f28274fc07"
     },
     {
       "path": "modules/lorefy-work-relations.js",
@@ -1457,6 +1432,18 @@
       "area": "Tests",
       "bytes": 7319,
       "sha256": "310f361cf5966d4aafdaab1d9f93095146c9788e5dfebcff9035ab9455c09853"
+    },
+    {
+      "path": "qa/app-runtime-perf.cjs",
+      "area": "Tests",
+      "bytes": 4681,
+      "sha256": "20fd21a5d89778001345f96121e87c3cb57cbd6347648d705a4cbbacca6f14e5"
+    },
+    {
+      "path": "qa/apple-audit-fixes-browser.cjs",
+      "area": "Tests",
+      "bytes": 9236,
+      "sha256": "0b46e503ae67ce9ef3aeebe35125991546570f0126aa7776d3384e50dbeec76c"
     },
     {
       "path": "qa/atelier-preview.html",
@@ -1597,6 +1584,24 @@
       "sha256": "c3748dbb06d009dbc74dddef069e3a452dc46ecedb1759a56990dd8c4aac0ebe"
     },
     {
+      "path": "qa/home-timeline-browser.cjs",
+      "area": "Tests",
+      "bytes": 5636,
+      "sha256": "e023e8a68b3416758e03d5b25f6fb92c3c1d98d906760c8bc0a5150a0c083edd"
+    },
+    {
+      "path": "qa/image-upload-budget-browser.cjs",
+      "area": "Tests",
+      "bytes": 7383,
+      "sha256": "afb43f6c21ac9bab4e4e4ba84729790c005ae4ecab07e43a74a20cb76cce9744"
+    },
+    {
+      "path": "qa/ios-app-unity-browser.cjs",
+      "area": "Tests",
+      "bytes": 11082,
+      "sha256": "ac4927564c26d585d26c302f2b368ceed96fb6efed3e0012164ab20a67838b46"
+    },
+    {
       "path": "qa/library-workbench-preview.cjs",
       "area": "Tests",
       "bytes": 1290,
@@ -1645,6 +1650,12 @@
       "sha256": "051d007e4fac134f3a94b11841caedbc1104a9e49c0226743289f16eeeeec605"
     },
     {
+      "path": "qa/profile-apple-controls-browser.cjs",
+      "area": "Tests",
+      "bytes": 9324,
+      "sha256": "09c898676d92c96e0cbf2fb8ee568d0cb7a10e3a821ad189e627f8b3953ba854"
+    },
+    {
       "path": "qa/profile-caption-browser.cjs",
       "area": "Tests",
       "bytes": 2892,
@@ -1663,6 +1674,12 @@
       "sha256": "f385a1cc6443cd449d0c16260a2983abfa0cda4cac3b62b8fc5b1cfaf84c2fe0"
     },
     {
+      "path": "qa/profile-folders-browser.cjs",
+      "area": "Tests",
+      "bytes": 14304,
+      "sha256": "6c60ded899ebe68848ef866aac266d898cfba1c21188c5aad6c7a5f7bb6e2ab6"
+    },
+    {
       "path": "qa/profile-header-browser.cjs",
       "area": "Tests",
       "bytes": 8315,
@@ -1677,8 +1694,14 @@
     {
       "path": "qa/profile-list-navigation-browser.cjs",
       "area": "Tests",
-      "bytes": 4489,
-      "sha256": "73720254a95023fde2961fc7a410427c46723f416e912e1f82d2cbac2c0ef35d"
+      "bytes": 4560,
+      "sha256": "4addd7457fae96c33dada33134bd9553afafa6e9ba22ca75308cb1b3875fae3d"
+    },
+    {
+      "path": "qa/profile-secondary-browser.cjs",
+      "area": "Tests",
+      "bytes": 4368,
+      "sha256": "8d2c7204da6b847b49a5c5e07a16c427674231b0406bc0626ad2d6ca8b3b521d"
     },
     {
       "path": "qa/profile-sections-browser.cjs",
@@ -1697,6 +1720,12 @@
       "area": "Tests",
       "bytes": 7347,
       "sha256": "af59a61c8aae093cf2664f0d2ecb273efddfeeb6d1ad9112e84495636b981e30"
+    },
+    {
+      "path": "qa/share-image-browser.cjs",
+      "area": "Tests",
+      "bytes": 10887,
+      "sha256": "2a10ea0e846cc643e28d4ed29ea1d13fb276700f37ddb59779d8ddbd7b549c46"
     },
     {
       "path": "qa/social-chapter-fixture.html",
@@ -1777,16 +1806,22 @@
       "sha256": "dd8b00ad02159f98e51c66dff39fa4438036c31448ce90228be338a2b357ab81"
     },
     {
+      "path": "qa/work-apple-detail-browser.cjs",
+      "area": "Tests",
+      "bytes": 14485,
+      "sha256": "721414e9f7fb2ece610cc4ccc0f2e6fae7321f9488b813bfb02877e6e8e20bc4"
+    },
+    {
       "path": "qa/work-list-presentation-browser.cjs",
       "area": "Tests",
-      "bytes": 9870,
-      "sha256": "8c1e8f60c6fa151fca20637021aff8584cbcb878ea239d2dd353a30c39437577"
+      "bytes": 10324,
+      "sha256": "4ab078dc8c9b84b89620628d10ac55ea2358e186f0fd8cb9c7f186ea0812d57c"
     },
     {
       "path": "README.md",
       "area": "Shell",
-      "bytes": 8880,
-      "sha256": "81209481a5aaeda1a1e65a01c36e0acc4c33c9c3ee63c8443b101b3d47892f81"
+      "bytes": 4124,
+      "sha256": "55c86da59bf3e378b504811cc0be7d86c223c1b067405fe605aa9b6c7fe8a793"
     },
     {
       "path": "scripts/upload-asc-build.mjs",
@@ -1803,14 +1838,14 @@
     {
       "path": "styles/lorefy-apple-ui.css",
       "area": "Styles",
-      "bytes": 34923,
-      "sha256": "4ba6bf7711cdea27353b1e9cba1ebcd3d51fd4d6ad759d56aa186e90e6fed55c"
+      "bytes": 35023,
+      "sha256": "af06ffc0d0c84638b07ea904a6bf4db63a9dddb53e937f1b77592d8043e69e07"
     },
     {
       "path": "styles/lorefy-auth-flow.css",
       "area": "Styles",
-      "bytes": 12386,
-      "sha256": "16637325fc7e853caab17d71ddc5dcad874a65d2e85d8e62dfbe28f4aad81f00"
+      "bytes": 12830,
+      "sha256": "169bf748d4ef56734af6479e83aa3159ff9725c365b18d5df5b99a774aed20dc"
     },
     {
       "path": "styles/lorefy-book-showcase.css",
@@ -1839,20 +1874,20 @@
     {
       "path": "styles/lorefy-comics-search.css",
       "area": "Styles",
-      "bytes": 1755,
-      "sha256": "2034e13673c0e3c36dba12198466c6677fbce35ca9751fdc84409900242309ba"
+      "bytes": 1613,
+      "sha256": "eff38964c9a9a6f832ddf50b0fea6f048a5c042b47d9f2c0c59c91bbaffa2f0d"
     },
     {
       "path": "styles/lorefy-community.css",
       "area": "Styles",
-      "bytes": 41534,
-      "sha256": "8fb2adf4c98de168c81e4b9c03cc84dcca74ddecbd8b4caf82e8c9dd66fe4ae7"
+      "bytes": 41714,
+      "sha256": "dc48a1715864f18b4dc96fe3a4bafa64fd2fef7da6c08f3b856fecfa70ae1dcf"
     },
     {
       "path": "styles/lorefy-cover-media.css",
       "area": "Styles",
-      "bytes": 16005,
-      "sha256": "be630855feaa184e6de8ed8db70b92b2f3629a9061359a3ee51dd06949047b08"
+      "bytes": 16717,
+      "sha256": "f4a2ea41244bf730fed25bb6a8c21c9b3e6fe877941b4dfacff72d2a1c2e7594"
     },
     {
       "path": "styles/lorefy-custom-glass.css",
@@ -1881,8 +1916,8 @@
     {
       "path": "styles/lorefy-design-system.css",
       "area": "Styles",
-      "bytes": 108435,
-      "sha256": "af36f5e1c6d59773fee37dfc24b4c129c201bc5edfcbf8097252dbea49183785"
+      "bytes": 108421,
+      "sha256": "2b0dab1f65d87e59d4b2eb4185e9f8c1a4ad0dc2a39f65efcec396366291f152"
     },
     {
       "path": "styles/lorefy-explore-cinema.css",
@@ -1905,8 +1940,8 @@
     {
       "path": "styles/lorefy-glass-materials.css",
       "area": "Styles",
-      "bytes": 14052,
-      "sha256": "9810ca711577b52803446cafce7323adaf3da70c4e8fb67e84d8b01a1e49c0d1"
+      "bytes": 13902,
+      "sha256": "c195455f034ddaeb8ea4c6ca88f2272d63d00faa8565548be07e59a01ad9fe71"
     },
     {
       "path": "styles/lorefy-home-cinema.css",
@@ -1917,8 +1952,8 @@
     {
       "path": "styles/lorefy-home-immersive.css",
       "area": "Styles",
-      "bytes": 16328,
-      "sha256": "7651c2409bf2bccc6fd71685dcf4addda426edb8829a9ccc0fa19528cf8e836b"
+      "bytes": 17117,
+      "sha256": "c583ef71d64395e2781278564015784755c5568d997c278205b40d3f6e61ad12"
     },
     {
       "path": "styles/lorefy-import-studio.css",
@@ -1939,16 +1974,22 @@
       "sha256": "638c8100c5010ab39e9910f1abe0665d1e0705c3f9772d5af3dc6f6af31633a1"
     },
     {
+      "path": "styles/lorefy-ios-controls.css",
+      "area": "Styles",
+      "bytes": 14790,
+      "sha256": "de3138f25de8abfe03a004f50e74583d7875a2aa9bba6d6c74ef14f67b58c89c"
+    },
+    {
       "path": "styles/lorefy-legal.css",
       "area": "Styles",
       "bytes": 4324,
-      "sha256": "f3fe45e3681b223fbabf113b2194d2762698ab047428882c126ab38873f84f18"
+      "sha256": "6a1bdfb1f10525b37f56bf0188cba388795c04e02396cdccbe2799d7b33ada98"
     },
     {
       "path": "styles/lorefy-library-cinema.css",
       "area": "Styles",
-      "bytes": 27957,
-      "sha256": "7cd339d2f9f075fa5adbb8656c6b18635e4fda2edf3fe20dad9a4709c7997fe6"
+      "bytes": 28489,
+      "sha256": "0f5c73c3e232fd1db54e5c8c620402e6c5e75cd1c69e0d5bf750b3ad51c0010b"
     },
     {
       "path": "styles/lorefy-library-refined.css",
@@ -1983,8 +2024,8 @@
     {
       "path": "styles/lorefy-profile-apple.css",
       "area": "Styles",
-      "bytes": 10999,
-      "sha256": "29914de30bf9c06f514faba5075c55f69586dba139e7703bcb0a5320bb0e5cd3"
+      "bytes": 10839,
+      "sha256": "5878ed381b0b86f3d1e6734d92ab122ff26b71ea184db85f769b2fd27f71723e"
     },
     {
       "path": "styles/lorefy-profile-header.css",
@@ -1995,20 +2036,20 @@
     {
       "path": "styles/lorefy-profile-layout.css",
       "area": "Styles",
-      "bytes": 9913,
-      "sha256": "dc77e35936758f0c2831fa55db82b983b028a1ab6c568659b56253f50fc96371"
+      "bytes": 10198,
+      "sha256": "679d862876c5ddf6ac43566007e50c30fb7372395fecc704ee1cfbd3ef1404aa"
     },
     {
       "path": "styles/lorefy-profile-refined.css",
       "area": "Styles",
-      "bytes": 17091,
-      "sha256": "ad8dad3932f1da0bd47442b26fc0e1a7e75dba6d2ef93b7cabbec5b95ad679cf"
+      "bytes": 23511,
+      "sha256": "357a2b795dba12e4e28c2abc908ae86cd747c066465e889c1e98a451bba7ed36"
     },
     {
       "path": "styles/lorefy-profile-sections.css",
       "area": "Styles",
-      "bytes": 23956,
-      "sha256": "8796b8922b50ffd90701d34b1cb93c5a783a8c2fc8571cf125f96e920cb5963f"
+      "bytes": 29885,
+      "sha256": "a4beadfd4c9d02a65bc5a9d15cde8f7f2c192b14b8db185089b86bad69c42fc5"
     },
     {
       "path": "styles/lorefy-profile-shop.css",
@@ -2019,14 +2060,14 @@
     {
       "path": "styles/lorefy-public-profile.css",
       "area": "Styles",
-      "bytes": 19395,
-      "sha256": "43be086dc2a1d418ca1d7f7e56b84f8bd4f07c3f08bc7ea98e18d842c1384df4"
+      "bytes": 20102,
+      "sha256": "548135cff99f69badb66a9d1790130921bf4ecb27ce09f3a334bca3f503d04c7"
     },
     {
       "path": "styles/lorefy-reader-layout.css",
       "area": "Styles",
-      "bytes": 25841,
-      "sha256": "25fb2fafde79316dabb93a5530ee92168ea6794d999579c9c86deb1c415c6dd0"
+      "bytes": 25850,
+      "sha256": "865e10b9b9cd228bbecdba31f58957a8a02fc1a6cdd59535c21dca242b8e3eb8"
     },
     {
       "path": "styles/lorefy-reading-diary.css",
@@ -2061,8 +2102,8 @@
     {
       "path": "styles/lorefy-share-composer.css",
       "area": "Styles",
-      "bytes": 7296,
-      "sha256": "b80900f68334750dd73cdbea718cde1899b70d6c3b07205afb6a2f59496fa3f2"
+      "bytes": 15191,
+      "sha256": "26030abf3ae00565f1b87ade48ed42c87c328a38498118096e26c91ecffa327f"
     },
     {
       "path": "styles/lorefy-share-studio.css",
@@ -2091,8 +2132,8 @@
     {
       "path": "styles/lorefy-user-experience.css",
       "area": "Styles",
-      "bytes": 6753,
-      "sha256": "fb23e9c97f100c14e60f63916f1cd748a857a9ff7003737ed31f8c771fd9032d"
+      "bytes": 7853,
+      "sha256": "b1a375271da17e1c8a7e5488a2dd0d04a055f3548f4dc18bd239e0e7ed13182e"
     },
     {
       "path": "styles/lorefy-visual-polish.css",
@@ -2103,20 +2144,20 @@
     {
       "path": "styles/lorefy-work-cinema.css",
       "area": "Styles",
-      "bytes": 32343,
-      "sha256": "ecac42c63a36c3f896bdfec2483483cc5ac9a6cd9d05fc4516a419f8468bf69d"
+      "bytes": 22454,
+      "sha256": "59cd784d0802359137ba7aee6200fbfef0966ab1c8eda42feea83e65a6074f33"
     },
     {
       "path": "styles/lorefy-work-experience.css",
       "area": "Styles",
-      "bytes": 16272,
-      "sha256": "caeee5cef8d6c94cf035d3fe4ae6b7e74f8f762b7d3d74ffeefe2e0c1055c5bf"
+      "bytes": 15540,
+      "sha256": "181a7a25d2c8529af50df7dce2c5ee4f00d84b547ab3c3e26970c0aee1157ba4"
     },
     {
       "path": "styles/lorefy-work-layout.css",
       "area": "Styles",
-      "bytes": 4932,
-      "sha256": "2d7e7047aa98d061bf96f75d3080752dd8c93a66394f91b17979e9e28fd52b38"
+      "bytes": 4443,
+      "sha256": "a9ade8b30e14e21d3f63747e8aa6050797a91c586428bad63e0f980e906f5a56"
     },
     {
       "path": "styles/lorefy-work-relations.css",
@@ -2127,8 +2168,8 @@
     {
       "path": "styles/lorefy-work-studio.css",
       "area": "Styles",
-      "bytes": 24857,
-      "sha256": "5e1ec76847fa18081870370881b1dc6b1f90efb659e60702729c4a44ca55668c"
+      "bytes": 25992,
+      "sha256": "e701ff8fd9d7e43516e544fe8d4fa0e41e12571b36a18b1c5c6466bba5638799"
     },
     {
       "path": "styles/lorefy-work-surface.css",
@@ -2523,8 +2564,8 @@
     {
       "path": "sw.js",
       "area": "Shell",
-      "bytes": 17352,
-      "sha256": "325eb7fe06645e5bd7451d0e73a5810a71914f85f4836d64ccc266c46dee9635"
+      "bytes": 18163,
+      "sha256": "a547a6745aadb847eb1bcbb450553dc4abbbb42cd87a21f6186e494d9b72e46a"
     },
     {
       "path": "tests/account-deletion-recovery.test.js",
@@ -2559,8 +2600,8 @@
     {
       "path": "tests/account-surface-isolation.test.js",
       "area": "Tests",
-      "bytes": 3858,
-      "sha256": "9c736f02e8175c0fdcf6b45f943c093ec9ae30eeead37efdeb21f074b43dadd1"
+      "bytes": 3993,
+      "sha256": "f446cb8366098d529b474daeebeb178a52d5dc4049a1543b8c79f34413a694db"
     },
     {
       "path": "tests/account-sync-isolation.test.js",
@@ -2596,7 +2637,7 @@
       "path": "tests/apple-press-feedback.test.js",
       "area": "Tests",
       "bytes": 1794,
-      "sha256": "fcb4c0d1691a8c2272c9371e905ed4b17b75b10b1b5b9f3f058944d2651b97f6"
+      "sha256": "31c32d34dbe2132e0ae6d5f2588ef1c10252998260de2674690cfa39c019de96"
     },
     {
       "path": "tests/apple-release-package.test.js",
@@ -2608,7 +2649,7 @@
       "path": "tests/apple-ui-surfaces.test.js",
       "area": "Tests",
       "bytes": 4119,
-      "sha256": "536b43bf10d69ad021bbed8305a29db936ef56ef7fcf20cf13f96f8e0867ec48"
+      "sha256": "98f8ecc8c914a8a9c1584c6b85f408e821ff0e1bd56951d024a149745793f511"
     },
     {
       "path": "tests/arabic-enrichment-demand.test.js",
@@ -3003,8 +3044,8 @@
     {
       "path": "tests/chapter-reading-progress.test.js",
       "area": "Tests",
-      "bytes": 4665,
-      "sha256": "deb59cbb63e339b2fbd4418ef9138340dabdd9cb72a72c886e1b2ddc86544413"
+      "bytes": 4839,
+      "sha256": "7682f35857774d3563b0991c866758df29a464ac96eb79324e1bb81fbdf8fe13"
     },
     {
       "path": "tests/chapter-review-session.test.js",
@@ -3117,8 +3158,8 @@
     {
       "path": "tests/cinema-workflow.test.js",
       "area": "Tests",
-      "bytes": 5243,
-      "sha256": "9039353041b16fd0bf5a2168bb2fd1ec18f15bd21fc51c9fef74228cdbafac9a"
+      "bytes": 5360,
+      "sha256": "f9247944b7988abae369bde7461effbe0f8ee83c8f7fead0620d915d5a2b31d5"
     },
     {
       "path": "tests/cinematic-ui.test.js",
@@ -3165,8 +3206,8 @@
     {
       "path": "tests/community-copy.test.js",
       "area": "Tests",
-      "bytes": 9657,
-      "sha256": "56b76c7ad9a596b5a601e9fed72faec153db651681409689c95050e6cf62db90"
+      "bytes": 9649,
+      "sha256": "3b9c6ee7093bacc4e6ade21a8883a18b5b3b43d24a9658f7d102ea1e1e23ed01"
     },
     {
       "path": "tests/community-edit-lifecycle.test.js",
@@ -3237,8 +3278,8 @@
     {
       "path": "tests/community-refresh-lifecycle.test.js",
       "area": "Tests",
-      "bytes": 10073,
-      "sha256": "9143b51d911036a30f28ec629bda195c9204b70975d183fafc58aa6e52410f65"
+      "bytes": 10386,
+      "sha256": "3e828340eb99dc8900ff87200446667f3254e8d99ba1a00a21519a27801bb998"
     },
     {
       "path": "tests/community-reply-lifecycle.test.js",
@@ -3255,8 +3296,8 @@
     {
       "path": "tests/completed-empty-progress.test.js",
       "area": "Tests",
-      "bytes": 6789,
-      "sha256": "d576933f84daaac5dac1954c05c00236fcb5954e21e89d55995542b6ec756fd8"
+      "bytes": 6796,
+      "sha256": "bb8b6f089af8df8c025c6a580474c66e7057158409df1430800715fc473daeca"
     },
     {
       "path": "tests/completed-progress-display.test.js",
@@ -3267,14 +3308,14 @@
     {
       "path": "tests/connection-avatar.test.js",
       "area": "Tests",
-      "bytes": 4318,
-      "sha256": "8abb34d50f41ef72a7b146dd2844949f550737e2e0f1d64a52f716458e160e33"
+      "bytes": 4372,
+      "sha256": "ed9f5de5a1ae4d7ac6ad9f9f6c4d12365007623fcd409a3a7b6bf9aa6285c3a6"
     },
     {
       "path": "tests/connection-keyboard.test.js",
       "area": "Tests",
-      "bytes": 2451,
-      "sha256": "669a9b48f43e065c3e8a2fc6692f7dd4bfa6789545cbb2899f2caa0b0ffe042e"
+      "bytes": 2437,
+      "sha256": "e26589ac0197abc36144a2c98215dd980a947335bd1242e5b47ea6d94397c0ff"
     },
     {
       "path": "tests/corrections-studio.test.js",
@@ -3291,8 +3332,8 @@
     {
       "path": "tests/cover-media.test.js",
       "area": "Tests",
-      "bytes": 11097,
-      "sha256": "b54bbe34ab12e40e8a517a60d878fdf52d7052eb9cd0e4a238749e99c3a14bc0"
+      "bytes": 11100,
+      "sha256": "0b96eddea4b2383285de45f5438d78100598d694053807fdf8e689a9c0fb7ca1"
     },
     {
       "path": "tests/cover-preparation-performance.test.js",
@@ -3321,8 +3362,8 @@
     {
       "path": "tests/custom-appearance.test.js",
       "area": "Tests",
-      "bytes": 7505,
-      "sha256": "0d4cd1847793dd00d3c3c4b79b8e8aecab2208c7752a12f94f93d403399ba173"
+      "bytes": 7565,
+      "sha256": "fdacb368c4f3b501f4735b20c51b90a50a1ca13a1c37b2013891b3452e3ffa21"
     },
     {
       "path": "tests/custom-artwork-persistence.test.js",
@@ -3507,8 +3548,8 @@
     {
       "path": "tests/followers-localization.test.js",
       "area": "Tests",
-      "bytes": 3456,
-      "sha256": "16baf536c18dbb562926c9ebbf90252b6d0946036b6cfa33c19967ad0daa30c2"
+      "bytes": 3559,
+      "sha256": "68534b5cd912583a7e2e045f8d2ac76496a1b8cc498a6f4a9708af50abd4cc19"
     },
     {
       "path": "tests/frame-motion.test.js",
@@ -3543,14 +3584,14 @@
     {
       "path": "tests/glass-chrome-unity.test.js",
       "area": "Tests",
-      "bytes": 2664,
-      "sha256": "4ad118b49f3e2ddb2b6a06cfb1cafb34a491f9723cf41b01bff8fd7f9ace2015"
+      "bytes": 2757,
+      "sha256": "046df3b9bfe5a7ff847b55470e308e256b430f6acb57e7b80e35d2baf6314f88"
     },
     {
       "path": "tests/glass-materials.test.js",
       "area": "Tests",
-      "bytes": 3096,
-      "sha256": "a0d537d8b77542833384e9bc7d04387864e3d316007073ef43435c321cbe10c5"
+      "bytes": 3145,
+      "sha256": "89f59f9c40d1af2103396f04054a17a85ef115bf99fdc6e2abb4c94ec8a6023c"
     },
     {
       "path": "tests/halloween-integration.test.js",
@@ -3591,8 +3632,8 @@
     {
       "path": "tests/home-continuation-selection.test.js",
       "area": "Tests",
-      "bytes": 6064,
-      "sha256": "fe39470d11ccb9b48222050db88550127d2ddbcba7fa8a54f7653795512e4191"
+      "bytes": 6104,
+      "sha256": "402fa67164aa4b542d66d7d2a12a7b3e3edd4c226b7b8346cf77157c6332add6"
     },
     {
       "path": "tests/home-cover-media.test.js",
@@ -3609,14 +3650,14 @@
     {
       "path": "tests/home-immersive.test.js",
       "area": "Tests",
-      "bytes": 2405,
-      "sha256": "cea6f18d006958f9b6faed3a77b2ecc0bda1c64cf689ad3187a11d9731e2efad"
+      "bytes": 2406,
+      "sha256": "b4010a024ec91c21c97240df7392563ca6b3ccf6dc21f83f0d0f0d5da1454274"
     },
     {
       "path": "tests/home-like-stability.test.js",
       "area": "Tests",
-      "bytes": 7181,
-      "sha256": "73c68256da93e4a492756160e1ee68fe29e829250148bd8afc78b7df6d9c4c46"
+      "bytes": 7187,
+      "sha256": "c1301cdb71638429dcfd066ebf9090b9d8046a2054c0457793737641a545ebb9"
     },
     {
       "path": "tests/home-resume-hierarchy.test.js",
@@ -3627,8 +3668,8 @@
     {
       "path": "tests/home-social-discovery.test.js",
       "area": "Tests",
-      "bytes": 3908,
-      "sha256": "265cc05a36f139b528e29e2f00a799f924ab391c10a852291a0085baf8325aaf"
+      "bytes": 4702,
+      "sha256": "a88120ac124a21f1533f41530ae70978404cf8a731b559d7092db180181727bd"
     },
     {
       "path": "tests/icon-hydration-stability.test.js",
@@ -3667,10 +3708,16 @@
       "sha256": "292561f870dc7843e023ccf25cad52e66dacc93580c0b4ac629a47389acc919e"
     },
     {
+      "path": "tests/image-upload-budget.test.js",
+      "area": "Tests",
+      "bytes": 3995,
+      "sha256": "11060254be49febab9fe338799a444d35a726e348a7767d370be37532293e800"
+    },
+    {
       "path": "tests/import-csv-records.test.js",
       "area": "Tests",
       "bytes": 4419,
-      "sha256": "669d70d43264c2a808183e8bc5ea8ead0ed1baec735c3a879b82dbb4f7321780"
+      "sha256": "b4aad00be03154860860bb86353cf4b926057d212173fc7ad9a616d9c2056149"
     },
     {
       "path": "tests/import-kitsu-pagination.test.js",
@@ -3694,7 +3741,7 @@
       "path": "tests/import-review-content.test.js",
       "area": "Tests",
       "bytes": 6776,
-      "sha256": "415f2b5afd641f221c6bde4746db7771eb54a530630d7d3d55db8308cc246d24"
+      "sha256": "3b2a7c6d1bcf889fd68e9ad053f2d18e1c461751f759296c5ee8c70e85eeecfc"
     },
     {
       "path": "tests/import-save-failure.test.js",
@@ -3723,8 +3770,8 @@
     {
       "path": "tests/interface-continuity.test.js",
       "area": "Tests",
-      "bytes": 6143,
-      "sha256": "3aef35b389e89203456a4ca6249e20a7e5783785a6fc1d7967ad5e097b62e5b1"
+      "bytes": 6517,
+      "sha256": "a0905664cf2d50d60684f153102312912c9333d9f30c556fba257bc922c1a443"
     },
     {
       "path": "tests/interface-personalization.test.js",
@@ -3735,14 +3782,14 @@
     {
       "path": "tests/legal-studio.test.js",
       "area": "Tests",
-      "bytes": 4972,
-      "sha256": "97e504f317ee865fef5e59c678f859ee63ecfd25995fea54f356a9cedc33bb99"
+      "bytes": 4973,
+      "sha256": "df1364de01452ac9c16d4a668a72375af57c24822b3f4a20501ca0f8aa962e85"
     },
     {
       "path": "tests/library-cinema.test.js",
       "area": "Tests",
-      "bytes": 7452,
-      "sha256": "b25b1b2805bccf968f037466cad78e83fa70f5f50ba2f9ca5389ed492f5bc22c"
+      "bytes": 7569,
+      "sha256": "1be948b0d16505d37047556e586fdc042006c1382d725bb386ba06b0bcd80557"
     },
     {
       "path": "tests/library-collection.test.js",
@@ -3783,8 +3830,8 @@
     {
       "path": "tests/literary-character-images.test.js",
       "area": "Tests",
-      "bytes": 32836,
-      "sha256": "5540cc8a17748a01c15399927a03a95cd81c22e296c77e2176354f8e266aba7a"
+      "bytes": 32820,
+      "sha256": "fa0ac07f24b7de89b76034cd8c3757977f51600355b09d14aad32981d69f4a07"
     },
     {
       "path": "tests/local-redesign-gate.test.js",
@@ -3939,8 +3986,8 @@
     {
       "path": "tests/photo-framer.test.js",
       "area": "Tests",
-      "bytes": 4099,
-      "sha256": "3572117416af4cd68bb037d0b43a9f618248f833bc8cd1e468ff27fc017c87c3"
+      "bytes": 4208,
+      "sha256": "3f1c0eed367b025d0d2557fd1014915235af2c8066ceb95fe06aa229d42d5fa1"
     },
     {
       "path": "tests/playwright-seed-session.js",
@@ -4011,8 +4058,8 @@
     {
       "path": "tests/profile-apple-polish.test.js",
       "area": "Tests",
-      "bytes": 3956,
-      "sha256": "30b4b40dd7f9f24d0ac0f0071d8d8af1f1535f8bee312de5264d468adaca5858"
+      "bytes": 4052,
+      "sha256": "0d9c7ed59d9cc576c00724ffa11fd438cfc84311598e15d1cb4cc029c3675379"
     },
     {
       "path": "tests/profile-decoration.test.js",
@@ -4021,10 +4068,16 @@
       "sha256": "965ca376470586aa154f33bd5cf0f57e515658d75f157d6dd4286ea475b1ea39"
     },
     {
+      "path": "tests/profile-design-v2.test.js",
+      "area": "Tests",
+      "bytes": 2234,
+      "sha256": "6fcb00a6d088bb715bfc14840d6a2af4a1ccbe75ef6f84a00ed388794e18d8be"
+    },
+    {
       "path": "tests/profile-empty-layout.test.js",
       "area": "Tests",
-      "bytes": 1240,
-      "sha256": "389b1988dd4890df60678f143ede8b6e722cd76c0b30e67b9c7d67bdc14f59eb"
+      "bytes": 1509,
+      "sha256": "5f63af504dd111e88c023fc9143dfa8b3ca236125f949d8fae85a35b8cb9d627"
     },
     {
       "path": "tests/profile-fade-cover-polish.test.js",
@@ -4041,8 +4094,8 @@
     {
       "path": "tests/profile-header-extent.test.js",
       "area": "Tests",
-      "bytes": 4271,
-      "sha256": "589f6cdd584451a11062e7c34701feebe2a50695bebf329c6f0ee5765fe3da6f"
+      "bytes": 4992,
+      "sha256": "bde00ded124de177cfa16dc49c8f1be6f1479e49c46e77b7e93aaff989d584c8"
     },
     {
       "path": "tests/profile-header-shelf-polish.test.js",
@@ -4053,8 +4106,8 @@
     {
       "path": "tests/profile-image-editor.test.js",
       "area": "Tests",
-      "bytes": 18937,
-      "sha256": "d569854950a1190b5a08af70c72b8e1f914743faf7757b3f447a20d911ff25be"
+      "bytes": 19050,
+      "sha256": "c8b44c34c76c560123e1dabac8b66ee97929d8b619753b6b9d54eec802ec168d"
     },
     {
       "path": "tests/profile-layout.test.js",
@@ -4077,14 +4130,14 @@
     {
       "path": "tests/profile-list-media.test.js",
       "area": "Tests",
-      "bytes": 3550,
-      "sha256": "a5019fd5fe1221f62471c0715a0e802c81efe4f468b968220a5178bdc388f362"
+      "bytes": 4429,
+      "sha256": "310a99623a065f044cbc721ec8e44a9f0bb922ca00e446d9b0eaf715e64b304b"
     },
     {
       "path": "tests/profile-list-removal.test.js",
       "area": "Tests",
-      "bytes": 4241,
-      "sha256": "0a2f8392d5aacaf8ebd16335a9cdfedcd665349e6b9873ed5dfdce4250ee3298"
+      "bytes": 4463,
+      "sha256": "91a918540106f19c5ccbab02143be2a5ac7bec97619f11dba14f22544d178808"
     },
     {
       "path": "tests/profile-lists-unified.test.js",
@@ -4101,8 +4154,8 @@
     {
       "path": "tests/profile-post-window.test.js",
       "area": "Tests",
-      "bytes": 2509,
-      "sha256": "ba59a8a30417ebbe67a4fecd1c4c4093b30038195a446687f58576113f7f8871"
+      "bytes": 2605,
+      "sha256": "7ef04fef9468e63841cbad634e2d582a3e863a81d7e38a8dfabc4f76d440b0c2"
     },
     {
       "path": "tests/profile-read-session.test.js",
@@ -4113,14 +4166,20 @@
     {
       "path": "tests/profile-refinement.test.js",
       "area": "Tests",
-      "bytes": 1817,
-      "sha256": "c190ac51559ea636ce0d23d6f0d28f9a6d8dbfdab0900c9448f232fd5ad87106"
+      "bytes": 1968,
+      "sha256": "caf3a1d600e7d6d95055671aa17e2f08a15dd66bf1400e77f891199d66645003"
     },
     {
       "path": "tests/profile-relationship-session.test.js",
       "area": "Tests",
       "bytes": 4294,
       "sha256": "573bb89dfc8ff7b88886e67e09935b1c6a2754be50258c558f400ea69ba3879a"
+    },
+    {
+      "path": "tests/profile-secondary.test.js",
+      "area": "Tests",
+      "bytes": 2184,
+      "sha256": "c2bc4faaa0483aa2df97428857dc3442e22fc66a88c75be9efd6bdc7cc0632a0"
     },
     {
       "path": "tests/profile-section-theme.test.js",
@@ -4131,8 +4190,8 @@
     {
       "path": "tests/profile-sections.test.js",
       "area": "Tests",
-      "bytes": 9401,
-      "sha256": "fbac6d6a11a62be9aecd3800f6be75675b9443d30973b8647a5bdbcaf1278ad3"
+      "bytes": 9407,
+      "sha256": "afe56cb211e67a8646c7a6bf9617bd3360bb4d64c1021ea1d4497d99dda4ba3f"
     },
     {
       "path": "tests/profile-shop.test.js",
@@ -4161,8 +4220,8 @@
     {
       "path": "tests/public-profile-loading.test.js",
       "area": "Tests",
-      "bytes": 21739,
-      "sha256": "65a51596112d32b5adfa158250798f54baaee966655bf5127fb07ae8b6884f0e"
+      "bytes": 21818,
+      "sha256": "2419c8bccce1124b7fbc9386c05595ddbcbd70d94a62c0b75980eafd83a8cdfe"
     },
     {
       "path": "tests/public-profile-view.test.js",
@@ -4215,8 +4274,8 @@
     {
       "path": "tests/reader-layout.test.js",
       "area": "Tests",
-      "bytes": 12342,
-      "sha256": "3c7204e76ea85339d72209d7e83a31d6fffde0a6c38ff2cc9e287aae6596a2d7"
+      "bytes": 12377,
+      "sha256": "32452c2d69cb7bf83ac1d9e1ad7fad1b3ae67f226be732b614e78c858b2731be"
     },
     {
       "path": "tests/reading-checkpoint-history.test.js",
@@ -4245,8 +4304,8 @@
     {
       "path": "tests/reading-diary-language.test.js",
       "area": "Tests",
-      "bytes": 5986,
-      "sha256": "cf74fd21c5659b46824f57e0145d8180c55a0718e5323bbb21d610f82e5fd868"
+      "bytes": 6089,
+      "sha256": "5e45b1347925a459a1f3907f3b9f6ead5d08cd83cc5935fe9b7e8ce746267f0d"
     },
     {
       "path": "tests/reading-diary-position.test.js",
@@ -4299,20 +4358,20 @@
     {
       "path": "tests/reading-status-policy.test.js",
       "area": "Tests",
-      "bytes": 2014,
-      "sha256": "a9e486485c5e46ae96190d2dbaf93a3f4e11c9d154f146e733ba8750cc9f9458"
+      "bytes": 2286,
+      "sha256": "e0ec25e034ea1b4639604cbb3802ff7ec7fec52884637ddbd270935667b05b0e"
     },
     {
       "path": "tests/reading-terminology.test.js",
       "area": "Tests",
-      "bytes": 6001,
-      "sha256": "d358ab0fbb6a588787d03dd137edd4e3aaae00693016e7feb9df470d4fa43d58"
+      "bytes": 6150,
+      "sha256": "cea6fc1eda649c9569d862f55c80b5fd4bc304df86fd0298e5796a7ac50dcc2b"
     },
     {
       "path": "tests/reading-typography.test.js",
       "area": "Tests",
-      "bytes": 9374,
-      "sha256": "fb548279cca6ea3f2341d9c3d581d2c7fcaf54c0d96fb562a0bd38177be769a2"
+      "bytes": 9380,
+      "sha256": "e6a3906b55125a468ea8092911ef0b0df6bcae6e6933d3f563e10a7e9f623b9a"
     },
     {
       "path": "tests/recap-integrity.test.js",
@@ -4365,26 +4424,26 @@
     {
       "path": "tests/review-editor-ownership.test.js",
       "area": "Tests",
-      "bytes": 8556,
-      "sha256": "b3e97bacb469b6db587051ec5b8a77bebc603c2b6e046150e53f57f5a5a8f139"
+      "bytes": 9033,
+      "sha256": "097352106a9dc57517ae51a6a6f6b231b5e4d04e58c67778c854a897166a3baf"
     },
     {
       "path": "tests/review-editor.test.js",
       "area": "Tests",
-      "bytes": 9216,
-      "sha256": "b0c25620e88d21eb0a4bd608cce7e0613f4e245bae3eb76faac3a6746f15f6eb"
+      "bytes": 9230,
+      "sha256": "36df10802c755d923fa323962d75ef9e95a20a3dc7b44c54b80366bc9a3b9180"
     },
     {
       "path": "tests/review-first-completion.test.js",
       "area": "Tests",
-      "bytes": 8475,
-      "sha256": "abf3840befa57112a078b4b8a8cbaa8907661e5347ebbb6e3a08ada89bd94fc2"
+      "bytes": 8358,
+      "sha256": "9dab4059b214879d018733761b3b1b8ea6a8fb1683c560867f0eb44b96f344e3"
     },
     {
       "path": "tests/review-image-failure.test.js",
       "area": "Tests",
-      "bytes": 9195,
-      "sha256": "6a2fb82b6a4f79e7d53b2a58b7dc512343714423913f01f794822a1db3e1fe4d"
+      "bytes": 9244,
+      "sha256": "144acc661e750f01cb4cf9b2a24e2593d9211c979606841b57225d9aaaef89c7"
     },
     {
       "path": "tests/review-library-lifecycle.test.js",
@@ -4407,14 +4466,14 @@
     {
       "path": "tests/review-reaction-consistency.test.js",
       "area": "Tests",
-      "bytes": 6209,
-      "sha256": "b2542584fc72b9f92323b3a224105a4407a24f466ea4fea5aa3b76859fda2536"
+      "bytes": 6215,
+      "sha256": "cc70265c3b8da3d03af0c71b862a82e00b81fef6d51fac759dc6576ddc63dc4d"
     },
     {
       "path": "tests/review-reading-independence.test.js",
       "area": "Tests",
-      "bytes": 3676,
-      "sha256": "29fdd3835d28cbf693dbdd1ce3c479a21ba515b50a5086a8bdde9ec90665e6e3"
+      "bytes": 3538,
+      "sha256": "519cb39b6365a30232b6b5616ace9ab9c96a1969c7b6f9a94b91e93d8f2d3c2e"
     },
     {
       "path": "tests/review-response-ownership.test.js",
@@ -4431,8 +4490,8 @@
     {
       "path": "tests/review-visibility-runtime.test.js",
       "area": "Tests",
-      "bytes": 9825,
-      "sha256": "f10dd74a45734bd12ad6303fb0f154cdde6a84ec3b8f67205207df60917dfe7f"
+      "bytes": 9818,
+      "sha256": "9f6805b5d7c234b3a213880042d3b01bab503a7f0234e768e8eec8b3bba20cb8"
     },
     {
       "path": "tests/rights-safe-media.test.js",
@@ -4444,7 +4503,7 @@
       "path": "tests/runtime-repairs.test.js",
       "area": "Tests",
       "bytes": 13209,
-      "sha256": "380680e562d0470c211a515811daeebfca39bf6fc2da446689546453f50ccdc8"
+      "sha256": "de804a570b6c47339fe9560ba63a751aaa4cec7ecd723c0f39714f25d132a014"
     },
     {
       "path": "tests/safety-studio.test.js",
@@ -4461,8 +4520,8 @@
     {
       "path": "tests/scroll-restoration-batching.test.js",
       "area": "Tests",
-      "bytes": 5023,
-      "sha256": "90cb6c789911955c9725c36b9d7ede7114276edc11df34f4ae8117ae8fef4493"
+      "bytes": 5387,
+      "sha256": "1ea9c12026a98e82c7ab2ffe804faafdb5e5dbc96751863d1067c2c93706c3ff"
     },
     {
       "path": "tests/search-editions.test.js",
@@ -4491,8 +4550,8 @@
     {
       "path": "tests/search-ui-work-budget.test.js",
       "area": "Tests",
-      "bytes": 30199,
-      "sha256": "1b5b4e8af8ce8bad24788945ababdd628f35deef8b4a6ebdbdbff7aadf0c34f4"
+      "bytes": 30727,
+      "sha256": "5bdc9b27d7bc696b6c43afd2894c63df8fabef87358ff4bb5aba8e134eeda3fb"
     },
     {
       "path": "tests/secure-storage.test.js",
@@ -4527,14 +4586,14 @@
     {
       "path": "tests/share-composer.test.js",
       "area": "Tests",
-      "bytes": 9016,
-      "sha256": "a9360fd18a2a87e28c2e3673f5264c3df745b9dcd54a61cd801895ac76b3b447"
+      "bytes": 12068,
+      "sha256": "88b4a9fd183a5b66f2cd1028d4abc7cb19e5e1278c3aaf7a77a7e90d9df8b4b3"
     },
     {
       "path": "tests/share-render-lifecycle.test.js",
       "area": "Tests",
-      "bytes": 5834,
-      "sha256": "c2759c851e292a23ae6c6355c54eaa5206342fce42a7b82a068f617306655dda"
+      "bytes": 6136,
+      "sha256": "839418eb9d57ab36e64d9777816b0beea817cc0a5dfd08a6604c9f7fe6b99b8a"
     },
     {
       "path": "tests/social-artwork-chapters.test.js",
@@ -4546,7 +4605,7 @@
       "path": "tests/social-profile-ui.test.js",
       "area": "Tests",
       "bytes": 6023,
-      "sha256": "edf3936d6e966e9010cfa48d60b439b8b57e90f64bbe78303f427a872c947ecc"
+      "sha256": "7bf1166428205a92602e4ebe6a326d60f76b8354bf360fb3fcf885f49e834851"
     },
     {
       "path": "tests/source-attribution-label.test.js",
@@ -4629,8 +4688,8 @@
     {
       "path": "tests/theme-contrast-unity.test.js",
       "area": "Tests",
-      "bytes": 3100,
-      "sha256": "fb71da7b6574ca130d41323bfaba0e05b0e332317c3d438d65856a90591860e2"
+      "bytes": 4156,
+      "sha256": "6431169274aa0c0d0d81b1d326320ddec13ef91e0faa97a2b697aa9601549143"
     },
     {
       "path": "tests/theme-wiring.test.js",
@@ -4665,8 +4724,8 @@
     {
       "path": "tests/ui-placement.test.js",
       "area": "Tests",
-      "bytes": 23737,
-      "sha256": "10eebce0293918b1034d54570f35103a340df6363af3128450dd920e8d09bca1"
+      "bytes": 23750,
+      "sha256": "d6150a81cc48242435d649c26372b547dfcdad1285a03a9cae6360e52de83bde"
     },
     {
       "path": "tests/ui-profile-discover-polish.test.js",
@@ -4677,8 +4736,8 @@
     {
       "path": "tests/ui-unity.test.js",
       "area": "Tests",
-      "bytes": 5705,
-      "sha256": "0be4f6120b8f06d7a9617df30459c65221adf130340b95ba4de93d8332b9bfdd"
+      "bytes": 5779,
+      "sha256": "ee51fd681a2d69675812eabdc71029fe67befa9eaadc073397a2358d13f8eb6f"
     },
     {
       "path": "tests/user-discovery.test.js",
@@ -4707,14 +4766,14 @@
     {
       "path": "tests/work-byline-typography.test.js",
       "area": "Tests",
-      "bytes": 7904,
-      "sha256": "e227fd2973e6f86f284256d3fcb02a8ef7effd679752bf508018ea41708d2f9c"
+      "bytes": 7963,
+      "sha256": "e57c0042dc5a1ae87f24568a4b1fe14508050b6ddfecbf0f36e022bb63e401c4"
     },
     {
       "path": "tests/work-detail-language.test.js",
       "area": "Tests",
-      "bytes": 10783,
-      "sha256": "78cd5f666875e2fa81e5aa2f77829c4a1b9fe6aa43669b71f08dd8b3baaab60e"
+      "bytes": 10841,
+      "sha256": "229fce5253b8fefd8da68f7dafea009a710518c87d8597cbc0b5dfab680ffd2a"
     },
     {
       "path": "tests/work-dislike-backend.test.js",
@@ -4737,20 +4796,20 @@
     {
       "path": "tests/work-experience.test.js",
       "area": "Tests",
-      "bytes": 7325,
-      "sha256": "905983b86f0b22f29cc8efe80325883ed813d1fded5010f799548f75f75d615c"
+      "bytes": 7229,
+      "sha256": "e1eeb2e1a1fb3e34f67cb9e63d481f653349b73e30270c5b4a41093c428af2df"
     },
     {
       "path": "tests/work-list-presentation.test.js",
       "area": "Tests",
-      "bytes": 1785,
-      "sha256": "3e2876e5442fe14d476f635a2882c967e312d82607837071096240122070303a"
+      "bytes": 2845,
+      "sha256": "0c9227defd881b92fcd9114787027a7a9fdf4b5956e6cd9b6703648168467384"
     },
     {
       "path": "tests/work-reading-log.test.js",
       "area": "Tests",
-      "bytes": 5565,
-      "sha256": "cce3be0e9206923c8ecfc4b2e8b6e43a780e424d2e5a9bb3c6fd42383b2d4157"
+      "bytes": 5331,
+      "sha256": "75558f423879b79254dc12e30f06b9905c3e0c7ea652551fc0784814c1702d01"
     },
     {
       "path": "tests/work-relations.test.js",
@@ -4761,8 +4820,8 @@
     {
       "path": "tests/work-studio.test.js",
       "area": "Tests",
-      "bytes": 9183,
-      "sha256": "310c0ab018356ce6fddb549f920e9ddb24a574d1b20ddc15f174f5f223e0e6f2"
+      "bytes": 9263,
+      "sha256": "61a77888478af6e06cc6241cf7e0855e1c7b27f05228ef1bcee3f364faa8e3af"
     },
     {
       "path": "tools/align-native-capacitor.mjs",
@@ -5091,14 +5150,14 @@
     {
       "path": "tools/patch-connection-avatar.js",
       "area": "Tooling",
-      "bytes": 1263,
-      "sha256": "de968060abeb54aa591e74de714ae560b70bb21384a334903426a33f5f6afce7"
+      "bytes": 1401,
+      "sha256": "18309c119533f017b588e07249107aabaf0a5dafdb4872ecb618d77011a42aac"
     },
     {
       "path": "tools/patch-connection-keys.js",
       "area": "Tooling",
-      "bytes": 968,
-      "sha256": "36e097ca2a9c48e0da0cc309e1090980fb5aa44144dc0681815097d239d6fa06"
+      "bytes": 1207,
+      "sha256": "e8f9d84c2ce38e48192aacb81983f05e2a2840f24909614599fda6f41f6e3128"
     },
     {
       "path": "tools/patch-cover-edition-choice.mjs",
@@ -5409,8 +5468,8 @@
     {
       "path": "uploads/files/lorefy-app.js",
       "area": "Shell",
-      "bytes": 360167,
-      "sha256": "effdf92618da78a7d2912deba9ce20c974d01c81ad4cd6262d4407c9a32028af"
+      "bytes": 359165,
+      "sha256": "5e76c18cf2024fbfe19a2ba986a7fa9fb5984a985146f49c209a50680ada5727"
     },
     {
       "path": "uploads/files/lorefy-enrich.js",
@@ -5446,19 +5505,19 @@
     "apple:audit",
     "apple:audit:strict"
   ],
-  "verifiedAt": "2026-11-25T14:51:33.158Z",
+  "verifiedAt": "2026-12-01T22:15:07.010Z",
   "artifacts": {
-    "04-Current-State.md": "786cf1f2fb8a65cbc1c1c225a2170d6f43d76255bbd49565fb46f5bb7f7f7d83",
-    "07-Source-Atlas.md": "fd360261974250fb25e8e990e2cb5f5cab746175eafccacc5cb783923066dcb7",
-    "generated/Source-Modules.md": "caceae903ab33febcb00bd97a390e1e292d48724c272e9dd933152103f4f32b7",
-    "generated/Source-Styles.md": "df38199b39ea70b7faae8c491a880eafebfb71acf3ca216cd4c2f9842f24510d",
-    "generated/Source-Backend.md": "11fdb2f158845663f9775ccdbfc53820d2cd788fe64c9dca5dacbce61d6ae4ca",
-    "generated/Source-Tooling.md": "107f8ff55a62d47ed7fd4a66763871d0037f77ed842744603ab3fab4f7dd6458",
-    "generated/Source-Tests.md": "cc8e387b0a548302f938947595f7dfba97ddac159680397c0c4937fadd1fca16",
-    "generated/Source-Docs.md": "d0600bc9f0d3d66f5d10be98c10e16d6709e8ed72582688180975ea7145a46fc",
-    "generated/Source-Database.md": "d66cd788235f59cac4922b73383348b4b66d061aa38444ce6071b51bf6b57229",
-    "generated/Source-Native.md": "6e1147a0c73af26b261e3250e44d35c5a43fbca0a2307d84bf64668110e89997",
-    "generated/Source-Shell.md": "a140017958744542bf967fe3ced0e557e2928ac17a64e0bb5697f93ca1ceac8b",
+    "04-Current-State.md": "3ffd9b1eb2bcbd4eb862072bb532752e582b06ff8fd0b41dbbee2c094ca59c91",
+    "07-Source-Atlas.md": "1aa0c7a7d44251f2c73132a93319154e054ab551289d6b2c8544dbc378afa978",
+    "generated/Source-Modules.md": "af620ef5431dad1c45fab25bb3ae10f8d827ba4fef6d0dd7619fa3c70efdc0d3",
+    "generated/Source-Styles.md": "3d5a925048b9992c80ed504b03298763fef656539425467e043b40edaffa2612",
+    "generated/Source-Backend.md": "3a105c5e478d2a5bb80f84cbd293c0b54bc309acc2027cc084f8c1829ee99066",
+    "generated/Source-Tooling.md": "16b40584dacf56dee41b50a2f81910e6f60aa4e5d15bc0df0513b36ac420755d",
+    "generated/Source-Tests.md": "dad0d67b5b7cb54e9cdb9cdf4cbde0837ef7661a38bb14b368e56653dd88c4be",
+    "generated/Source-Docs.md": "53f4975cb9c1b979c68c5a04b60e65f1c901df5a5a1569210910424aedacb457",
+    "generated/Source-Database.md": "8be2a46e71b06af35834ae8d6af97580e4e09f087df377ca4a532c94455359c7",
+    "generated/Source-Native.md": "3cdcb3b3607156a8d49ce9f97649d3b1f37106ad24fef3ae83305788cb17eda8",
+    "generated/Source-Shell.md": "e424d1826375459851a388b2ae168e6f9cca265901db9a1f16a400da12341c6c",
     "generated/Project-Brain.canvas": "3955aeb46974f461d4321dc37f303afcaa8e59281d1038629295e32ef4cbc3f1",
     "brain-map.json": "ccbcdcec84c2f2c7b53a06cdfd6a1d420de0601d2103e8f7a6945236e6d0399a"
   }

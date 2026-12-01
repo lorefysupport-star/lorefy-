@@ -209,3 +209,5 @@ and editors remain. Full3512 and actual browser AR/EN/theme cases; cachev710.
 2026-10-21: [[sessions/2026-10-21-Search-Audit]] repairs main All-format online lookup and isolates People/Lists from catalog listeners; 234 focused checks, browser result evidence, and five matching installed simulator assets. Live directory/provider coverage remains separate. No commit or push.
 
 2026-11-24 (local only): Explore returns from a work with the same format filters, sort, scroll position and expanded search window. Applied status and genre filters can be removed above the results. Browser regression: `qa/explore-return-browser.cjs` (Arabic 320px, English 390px). No live service or native-device verification.
+
+2026-12-01 (local only): [[sessions/2026-12-01-Apple-Work-Detail]] replaces the force-dark work layout and duplicate review navigation. Work tabs keep their order and reveal the active section; the Chapters tab is driven by the catalog context rather than synthesized chapter data. Existing reading and review stores are unchanged.
