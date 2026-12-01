@@ -5,7 +5,7 @@ const read=file=>fs.readFileSync(file,'utf8');
 const file='styles/lorefy-profile-apple.css';
 
 test('profile polish is loaded and cached before the named cinema layers',()=>{
- const html=read('index.html'),sw=read('sw.js'),asset=file+'?v=20261027-profile-colors-v1';
+ const html=read('index.html'),sw=read('sw.js'),asset=file+'?v=20261201-profile-folders-v1';
  assert.ok(html.includes(asset));assert.ok(sw.includes(asset));
  assert.ok(html.indexOf(asset)<html.indexOf('styles/lorefy-home-cinema.css'));
 });
@@ -33,7 +33,7 @@ test('normal typography uses system fonts and zero tracking without hiding usefu
 
 test('profile materials keep owner colors and accessible interaction states',()=>{
  const css=read(file);
- for(const token of ['--ui-ink','--ui-muted','--ui-line','--ui-surface','--ui-selected','--ui-action'])assert.ok(css.includes(token));
+ for(const token of ['--ui-ink','--ui-muted','--ui-line','--ui-surface','--ui-action'])assert.ok(css.includes(token));
  assert.doesNotMatch(css,/--ui-[\w-]+\s*:/);
  for(const state of [':focus-visible',':active',':disabled','[aria-selected=\'true\']'])assert.ok(css.includes(state));
  assert.match(css,/prefers-reduced-transparency/);assert.match(css,/prefers-reduced-motion/);assert.match(css,/@supports/);
@@ -55,8 +55,9 @@ test('Reader and Panoramic receive shared polish without a forced saved-layout c
  assert.match(css,/lf-reader-layout-tools button/);
 });
 
-test('glass chrome has a visible material layer and readable statistics rather than a font-only change',()=>{
+test('floating actions keep glass while profile tabs use a quiet underline',()=>{
  const css=read(file);assert.match(css,/--profile-apple-sheen:/);assert.match(css,/background:\s*var\(--profile-apple-sheen\),var\(--profile-apple-glass\)/);
  assert.match(css,/\.lf-profile-reading-metrics[^{}]*\{[^}]*font-size:\s*20px/);
- assert.match(css,/\.lf-profile-section-tabs\s*\{[^}]*padding:\s*4px/);
+ assert.match(css,/\.lf-profile-section-tabs\s*\{[^}]*backdrop-filter:\s*none/);
+ assert.match(css,/\.lf-profile-section-tabs button\[aria-selected='true'\]\s*\{[^}]*border-bottom-color:\s*var\(--ui-action\)/);
 });

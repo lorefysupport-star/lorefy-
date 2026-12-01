@@ -1,12 +1,14 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const source=fs.readFileSync('modules/lorefy-share-composer.js','utf8'),start=source.indexOf('  async function render(request){'),end=source.indexOf('  function changed(){',start);
+const source=fs.readFileSync('modules/lorefy-share-composer.js','utf8'),start=source.indexOf('  async function drawThumbs('),end=source.indexOf('  function changed(){',start);
 function deferred(){let resolve;const promise=new Promise(r=>resolve=r);return{promise,resolve};}
 function harness(stage){
- const gate=deferred(),calls={loads:0,images:0,canvases:0,draws:0,encodes:0,files:0,locks:0},plan={width:1080,height:1350},loaded={plan};let alive=true;
- const scope={job:1,root:{document:{fonts:{ready:stage==='fonts'?gate.promise:Promise.resolve()},createElement(){calls.canvases++;return{getContext:()=>({scale(){}}),toBlob(cb){calls.encodes++;cb({});},toDataURL(){return'preview';}};}},File:function(){calls.files++;},URL:{createObjectURL:()=> 'blob:preview',revokeObjectURL(){}}},
+ const gate=deferred(),calls={loads:0,images:0,canvases:0,draws:0,encodes:0,files:0,locks:0},plan={width:1080,height:1350},loaded={plan};
+ let alive=true;const queue=[];
+ const scope={job:1,thumbJob:-1,lastRender:null,backdrop:null,choices:{closest:()=>null},exportFont:()=>'"Lorefy Cairo", sans-serif',setTimeout:task=>queue.push(task),
+  root:{document:{fonts:{load:()=>stage==='fonts'?gate.promise:Promise.resolve()},createElement(){calls.canvases++;return{getContext:()=>({scale(){}}),toBlob(cb){calls.encodes++;cb({});},toDataURL(){return'preview';}};}},File:function(){calls.files++;},URL:{createObjectURL:()=> 'blob:preview',revokeObjectURL(){}}},
   current:()=>alive,closeEditor(){alive=false;},loadPage:async()=>{calls.loads++;return stage==='page'?gate.promise:loaded;},model:{kind:'list',profile:{avatar:stage==='avatar'?'avatar':''}},s:{showProfile:true},page:0,palette:()=>({}),theme:()=>({}),image:async()=>{calls.images++;return gate.promise;},draw(){calls.draws++;},en:true,preview:{style:{}},status:{},retry:{},thumbs:[],settings:s=>s,pageCount:()=>1,lock(){calls.locks++;},file:null,url:null};
  vm.runInNewContext(source.slice(start,end),scope);
- return{scope,calls,gate,loaded,close(){alive=false;}};
+ return{scope,calls,gate,loaded,queue,close(){alive=false;}};
 }
 async function flush(){for(let i=0;i<8;i++)await Promise.resolve();}
 for(const reason of ['close','supersede'])for(const stage of ['fonts','page','avatar'])test(reason+' during '+stage+' wait cannot start stale export work',async()=>{
@@ -27,9 +29,10 @@ test('unavailable alternate thumbnail cannot invalidate the selected PNG',async(
   return h.loaded;
  };
  await h.scope.render(1);
+ await h.queue.shift()();
  assert.ok(h.scope.file,'the current PNG stays available');
  assert.equal(h.scope.preview.src,'blob:preview');
- assert.equal(h.scope.status.textContent,'1080 × 1350 · PNG');
+ assert.equal(h.scope.status.textContent,'');
  assert.equal(h.scope.retry.hidden,true);
  assert.equal(image.src,undefined,'do not leave an obsolete thumbnail on failure');
 });
@@ -39,11 +42,14 @@ test('selected PNG unlocks without waiting for alternate previews',async()=>{
  h.scope.thumbs=[{id:'gallery',image:{},button:{removeAttribute(){}}}];
  h.scope.loadPage=async(_model,s)=>s.template==='gallery'?gate.promise:h.loaded;
  const task=h.scope.render(1);
+ await task;
+ const thumbnail=h.queue.shift()();
  await flush();
  assert.ok(h.scope.file);
- assert.equal(h.calls.locks,1,'selected image is usable during thumbnail loading');
+ assert.equal(h.calls.locks,2,'selected image is usable during thumbnail loading');
+ assert.equal(h.calls.canvases,1,'alternate image is still pending');
  gate.resolve(h.loaded);
- await task;
+ await thumbnail;
 });
 for(const valid of [false,true])test('async source resolution respects request validity '+valid,async()=>{
  const gate=deferred(),calls=[],context={current:()=>true,input:{resolveImage:()=>gate.promise},cache:new Map(),root:{LorefyShareStudio:{loadImage:async src=>{calls.push(src);return{};}}}};

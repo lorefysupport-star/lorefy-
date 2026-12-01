@@ -67,21 +67,21 @@
   }
   return h('div',{className:'lf-studio-overlay',dir:en?'ltr':'rtl',onKeyDown:keyboard,onClick:function(e){if(e.target===e.currentTarget&&current())p.onClose();}},
    h('section',{className:'nc-sheet lf-work-panel '+p.className,ref:host,role:'dialog','aria-modal':true,'aria-label':p.title,'data-no-translate':'1'},
-    h('header',Object.assign({className:'lf-studio-header lf-sheet-drag-header'},dragHandlers(host,current,p.onClose)),h('div',null,h('small',null,en?'LOREFY':'لورفاي'),h('h2',null,p.title)),h('button',{className:'lf-studio-close',ref:close,type:'button',disabled:!!p.busy,'aria-label':en?'Close':'إغلاق',title:en?'Close':'إغلاق',onClick:function(){if(current())p.onClose();}},icon('X'))),
+    h('header',Object.assign({className:'lf-studio-header lf-sheet-drag-header'},dragHandlers(host,current,p.onClose)),h('div',null,!p.compactHeader&&h('small',null,en?'LOREFY':'لورفاي'),h('h2',null,p.title)),h('button',{className:'lf-studio-close',ref:close,type:'button',disabled:!!p.busy,'aria-label':en?'Close':'إغلاق',title:en?'Close':'إغلاق',onClick:function(){if(current())p.onClose();}},icon('X'))),
     h('div',{className:'lf-studio-body'},p.body),h('footer',{className:'lf-studio-footer'},p.footer)));
  }
  function Status(p){
   var alive=root.React.useRef(true);root.React.useEffect(function(){return function(){alive.current=false;};},[]);
   var h=root.React.createElement,en=p.language==='en',labels=(p.choices||[]).map(function(value){return root.LorefyI18n.readingStatusLabel(value,p.language);});
   var icons=['BookOpen','Check','Bookmark','Pause','Archive'],current=function(){return alive.current&&(!p.isCurrent||p.isCurrent());};
-  var options=p.choices||[],index=options.indexOf(p.status),progress=p.progress||{};
+  var options=p.choices||[],progress=p.progress||{};
   function field(key,label){return h('label',{className:'lf-studio-field',key:key},h('span',null,label),h('input',{type:'number',min:0,step:1,inputMode:'numeric','data-progress-field':key,value:progress[key]||'',onChange:function(e){if(current())p.onProgress(key,e.target.value);}}));}
-  return Panel({language:p.language,isCurrent:p.isCurrent,onClose:p.onClose,title:en?'Reading status':'حالة القراءة',className:'lf-work-status-sheet lf-status-studio',
+  return Panel({language:p.language,isCurrent:p.isCurrent,onClose:p.onClose,title:en?'Reading status':'حالة القراءة',className:'lf-work-status-sheet lf-status-studio',compactHeader:true,
    body:h(root.React.Fragment,null,
-    h('div',{className:'lf-studio-work'},h('img',{src:p.cover,alt:'',decoding:'async'}),h('div',null,h('small',null,p.typeLabel||p.work.type),h('h3',{dir:'auto'},p.work.title),h('span',{className:'lf-studio-current'},icon(icons[index]||'BookOpen',14),labels[index]||''))),
+    h('div',{className:'lf-studio-work'},h('img',{src:p.cover,alt:'',decoding:'async'}),h('div',null,h('h3',{dir:'auto',title:p.work.title},p.work.title),h('small',null,p.typeLabel||p.work.type))),
     h('div',{className:'lf-status-choices',role:'radiogroup','aria-label':en?'Reading status':'حالة القراءة',onKeyDown:function(e){var list=Array.from(e.currentTarget.querySelectorAll('[role=radio]')),at=list.indexOf(root.document.activeElement);if(at<0||!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();var next=e.key==='Home'?0:e.key==='End'?list.length-1:(at+(['ArrowDown',en?'ArrowRight':'ArrowLeft'].includes(e.key)?1:-1)+list.length)%list.length;list[next].click();list[next].focus();}},options.map(function(value,i){return h('button',{key:value,type:'button',role:'radio','aria-checked':p.status===value,tabIndex:p.status===value?0:-1,'data-status-index':i,onClick:function(){if(current())p.onSelect(value);}},h('span',{className:'lf-status-symbol'},icon(icons[i],22)),h('span',null,labels[i]),p.status===value&&icon('Check',16));})),
     p.trackProgress&&h('section',{className:'lf-status-checkpoint'},h('h3',null,en?'Your place':'مكانك في العمل'),h('div',{className:'lf-status-fields'},!p.isText&&field('chapter',en?'Chapter':'الفصل'),field('volume',en?'Volume':'المجلد'),field('page',en?'Page':'الصفحة')),h('label',{className:'lf-studio-field'},h('span',null,en?'Note':'ملاحظة'),h('input',{value:progress.note||'',dir:'auto','data-progress-field':'note',onChange:function(e){if(current())p.onProgress('note',e.target.value);}})))),
-   footer:h(root.React.Fragment,null,h('button',{className:'lf-studio-primary',type:'button',onClick:function(){if(current())p.onSave();}},icon('Check',18),en?'Save status':'حفظ الحالة'),p.inLibrary&&h('button',{className:'lf-studio-destructive',type:'button',onClick:function(){if(current())p.onRemove();}},icon('Trash2',17),en?'Remove from library':'إزالة من المكتبة'))});
+   footer:h(root.React.Fragment,null,h('button',{className:'lf-studio-primary',type:'button',onClick:function(){if(current())p.onSave();}},en?'Save status':'حفظ الحالة'),p.inLibrary&&h('button',{className:'lf-studio-destructive',type:'button',onClick:function(){if(current())p.onRemove();}},icon('Trash2',17),en?'Remove from library':'إزالة من المكتبة'))});
  }
  function coverChoices(rows,current,label){
   var seen=new Set(),items=[];

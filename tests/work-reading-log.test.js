@@ -34,15 +34,14 @@ test('unrated and deliberate zero have different personal labels',()=>{
   assert.match(text(score),/0\.00/);assert.match(text(score),language==='en'?/Dislike/:/عدم إعجاب/);
  }
 });
-test('work composition has a responsive log column and visible secondary action names',()=>{
+test('work composition preserves the action slot, personal reading log and segmented navigation',()=>{
  const css=fs.readFileSync('styles/lorefy-work-cinema.css','utf8');
- assert.match(css,/\.lf-work-log\{/);assert.match(css,/\.lf-work-log-heading/);
- assert.match(css,/\.lf-work-log[\s\S]*minmax\(240px,300px\)/);
- assert.match(css,/@media\(max-width:359px\)[\s\S]*lf-chapter-quick-cover\)\{padding:6px!important;gap:4px!important;font-size:12px!important/);
- assert.doesNotMatch(css,/\.lf-detail-page :is\(\.lf-chapter-quick-characters,\.lf-chapter-quick-cover\)>span\{position:absolute!important;width:1px/);
- assert.match(css,/nav\.lf-work-section-nav\{[^}]*background:transparent!important/);
- assert.match(css,/lf-work-log-heading\{[^}]*margin-bottom:16px!important/);
- assert.match(css,/lf-chapter-quick-actions>button\{backdrop-filter:none!important/);
+ assert.match(css,/\.lf-work-log\s*\{/);assert.match(css,/\.lf-work-log-heading/);
+ assert.match(css,/\.lf-work-action-slot\s*\{[^}]*min-height: 48px/);
+ const controls=fs.readFileSync('styles/lorefy-ios-controls.css','utf8');
+ assert.match(controls,/\.lf-work-section-nav/);
+ assert.match(controls,/grid-auto-columns: minmax\(0,1fr\)/);
+ assert.match(controls,/translate: calc\(var\(--ios-axis, 1\) \* var\(--ios-segment-index, 0\) \* 100%\)/);
 });
 test('saved reading checkpoint belongs inside the log and unknown totals do not invent a percentage',()=>{
  const nodes=all(harness('en',[],{readingStatus:'Reading',readingProgress:'Chapter 12',readingKnown:true,readingPercent:30}).tree);

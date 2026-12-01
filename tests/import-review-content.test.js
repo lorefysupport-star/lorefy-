@@ -11,7 +11,7 @@ function harness(initial = {}) {
     write:(k,v) => { storage.setItem(k,JSON.stringify(v)); return true; },
     imFindByTitle:title => works.find(w => w.title === title), IM_DONE:'done', IM_READING:'reading', IM_WISH:'wish', IM_PAUSED:'paused', IM_DROPPED:'dropped' };
   vm.runInNewContext(source.slice(source.indexOf('  function imApply('),source.indexOf('  function imStatusFromAL(')),scope);
-  const start=source.indexOf('  function imParseCsvLine(');
+  const start=source.indexOf('  function imParseCsvRows(');
   vm.runInNewContext(source.slice(start,source.indexOf('  /* Kitsu',start)),scope);
   return { scope, values, works, events, read:k => JSON.parse(values.get(k)),
     apply:(rows,options) => scope.imApply(rows,options), row:(i=0,more={}) => ({work:works[i],status:'done',chapters:40,score:4.25,...more}) };

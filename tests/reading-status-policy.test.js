@@ -14,8 +14,9 @@ test('legacy Paused stays valid while Dropped is a separate persisted status',()
 });
 test('library and profile expose separate Dropped filters',()=>{
   assert.match(source(),/\[STATUS_DROPPED,/);
-  assert.match(source(),/STATUS_OPTIONS\.map\(k=>\(\{k\}\)\)\.map\(n=>/);
-  assert.match(source(),/lorefyReadingStatusLabel\(n\.k,W\)/);
+  assert.match(source(),/OverviewLibrary,\{\s*language:W,statuses:STATUS_OPTIONS,selected:Rt,statusLabel:status=>lorefyReadingStatusLabel\(status,W\)/);
+  const overview=fs.readFileSync(path.join(__dirname,'../modules/lorefy-reader-layout.js'),'utf8');
+  assert.match(overview,/props\.statuses\.map\(status=>h\('button',\{[^}]*'aria-pressed':status===props\.selected[^}]*\},props\.statusLabel\(status\)\)/);
 });
 test('dropped works are a negative taste signal rather than a positive fallback',()=>{
   assert.ok(source().includes('u===STATUS_DROPPED?-70'));

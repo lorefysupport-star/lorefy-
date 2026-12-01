@@ -7,6 +7,7 @@ const path = require('node:path');
 function harness() {
   let failed = null;
   const React = {
+    Fragment: 'fragment',
     createElement:(type, props, ...children) => ({type, props:props || {}, children:children.flat(Infinity)}),
     useState:() => [failed, value => { failed = value; }]
   };
@@ -66,6 +67,7 @@ test('the actual following row uses the safe renderer for missing avatars', () =
   const React = {...app.React, createElement(type, props, ...children) {
     return typeof type === 'function' ? type(props || {}) : app.React.createElement(type, props, ...children);
   }};
+  app.window.React = React;
   const context = {React, window:app.window, Fo:'following', W:'en', _o:0, Ht:1,
     C:{}, X:'X', Vt:[{id:'reader-a', name:'Reader', un:'reader', av:''}], cloudFollowers:[], cloudFollowing:[], Ue:() => {}};
   app.window.LorefyI18n = {connections:() => ({title:'Connections', following:'Following', followers:'Followers'})};

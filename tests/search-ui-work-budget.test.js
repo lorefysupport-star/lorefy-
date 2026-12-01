@@ -52,6 +52,19 @@ test('Types never calculates personalized rankings and requests categories only 
   assert.ok(app.find(n=>n.props.className==='lf-explore-category'));
 });
 
+test('Explore shelves only rerank for data or policy changes, not loader status',()=>{
+  const app=renderHarness();
+  app.render();app.flushEffects();
+  const before=app.counts().rankingCalls;
+  assert.ok(before>0);
+  for(let i=0;i<8;i++){app.emit('lorefy:catalog-progress');app.render();}
+  assert.equal(app.counts().rankingCalls,before);
+  for(const name of ['lorefy:catalog-ingested','lorefy:reader-safety-changed']){
+    app.emit(name);app.render();
+  }
+  assert.equal(app.counts().rankingCalls,before+2);
+});
+
 function globalPaginationHarness(){
   const rows=Array.from({length:40},(_,i)=>({id:'work-'+i,title:'Naruto '+i,type:'Manga',pop:40-i}));
   const pending=[],app=renderHarness({getCatalog:()=>rows});

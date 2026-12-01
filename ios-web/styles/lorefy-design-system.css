@@ -92,7 +92,6 @@ html[lang='en'] :is(.lf-community-thread,.lf-community-compose-sheet,.lf-communi
 html .lf-community-post-body { text-align:start; unicode-bidi:plaintext; }
 html .lf-community-thread-rail { right:auto; inset-inline-start:36px; }
 html[lang='en'] .lf-app.lf-app.lf-app .lf-profile-favorites.is-empty > [role="button"]:first-child::after { content:'Choose your favorite works'; }
-html[lang='en'] .lf-app.lf-app.lf-app .lf-profile-top-characters-grid.is-empty > .lf-profile-top-character:first-child::after { content:'Choose your favorite characters'; }
 html[lang='en'] :is(.lf-product-sheet,.lf-product-settings,.lf-product-detail-tools,.lf-character-page,.lf-ov,.lf-ov-page) { direction:ltr; text-align:start; }
 html[lang='en'] :is(.lf-product-action,.lf-top-works-editor-result) { text-align:start; }
 html[dir='rtl'] :is(.lf-top-characters-editor-slots,.lf-top-works-editor-slots) { direction:rtl; }
@@ -101,30 +100,34 @@ html[dir='rtl'] :is(.lf-pref-board-cover-grid,.lf-cb-cover-grid) { direction:rtl
 html[dir='ltr'] :is(.lf-pref-board-cover-grid,.lf-cb-cover-grid) { direction:ltr !important; }
 :root,
 .lf-app.is-light {
-  --ui-bg: #f7f9f9;
+  color-scheme: light;
+  accent-color: var(--ui-action);
+  --ui-bg: #f8f8fa;
   --ui-surface: #fff;
-  --ui-fill: #eef3f3;
-  --ui-fill-soft: #f3f6f6;
-  --ui-ink: #17282b;
-  --ui-secondary: #344d51;
-  --ui-muted: #566c70;
-  --ui-line: #dce5e6;
-  --ui-separator: #c6d5d7;
-  --ui-action: #006f6b;
-  --ui-action-pressed: #005a57;
+  --ui-fill: #ebebee;
+  --ui-fill-soft: #f1f1f3;
+  --ui-ink: #19191b;
+  --ui-secondary: #3b3b3e;
+  --ui-muted: #56565a;
+  --ui-line: #dedee1;
+  --ui-separator: #cacacd;
+  --ui-action: #242426;
+  --ui-action-pressed: #202021;
   --ui-on-action: #fff;
-  --ui-selected: #e1f1ee;
+  --ui-selected: #e0e0e3;
   --ui-danger: #b83240;
   --ui-success: #187a48;
   --ui-gold: #a85d00;
-  --ui-rating: #006f6b;
+  --ui-rating: #242426;
   --ui-nav: rgba(255, 255, 255, .96);
-  --ui-bar: rgba(247, 249, 249, .97);
-  --ui-shadow: 0 12px 32px rgba(23, 40, 43, .1);
+  --ui-bar: rgba(248, 248, 250, .97);
+  --ui-shadow: 0 12px 32px rgba(25, 25, 27, .1);
   --ui-font: 'Readex Pro', 'Cairo', system-ui, sans-serif;
   --ui-inline: 20px;
   --ui-radius: 8px;
 }
+
+:root[data-lorefy-theme^='custom-dark-'] { color-scheme: dark; }
 
 :root[data-lorefy-theme='dark'],
 .lf-app.is-dark {
@@ -315,7 +318,7 @@ html[dir='ltr'] :is(.lf-pref-board-cover-grid,.lf-cb-cover-grid) { direction:ltr
 .lf-app.lf-app.lf-app .lf-library-tabs > button.is-active { color: var(--ui-action) !important; background: var(--ui-selected) !important; font-weight: 600 !important; }
 .lf-app.lf-app.lf-app .lf-library-tabs b { background: transparent !important; color: inherit !important; font-size: 10px !important; font-weight: 550 !important; }
 .lf-app.lf-app.lf-app .lf-sort-control { display: grid !important; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 0 !important; padding: 3px !important; margin-top: 4px; background: var(--ui-fill) !important; border: 0 !important; border-radius: 10px !important; }
-.lf-app.lf-app.lf-app .lf-sort-control > button { min-width: 0 !important; min-height: 40px !important; padding: 6px 4px !important; border: 0 !important; border-radius: 7px !important; font-size: 11px !important; font-weight: 500 !important; color: var(--ui-muted) !important; }
+.lf-app.lf-app.lf-app .lf-sort-control > button { min-width: 44px !important; min-height: 44px !important; padding: 6px 4px !important; border: 0 !important; border-radius: 7px !important; font-size: 11px !important; font-weight: 500 !important; color: var(--ui-muted) !important; }
 .lf-app.lf-app.lf-app .lf-sort-control > button[aria-pressed="true"] { color: var(--ui-ink) !important; background: var(--ui-surface) !important; box-shadow: 0 1px 3px rgba(23,40,43,.06) !important; }
 .lf-app.lf-app.lf-app .lf-type-filters > button,
 .lf-app.lf-app.lf-app .lf-library-tabs > button { width: auto !important; min-width: 0 !important; }
@@ -380,14 +383,14 @@ html[dir='ltr'] :is(.lf-pref-board-cover-grid,.lf-cb-cover-grid) { direction:ltr
 .lf-app.lf-app.lf-app .lf-profile-top-characters-grid.is-empty { grid-template-columns: minmax(0, 1fr) !important; }
 .lf-app.lf-app.lf-app .lf-profile-top-characters-grid.is-empty > .lf-profile-top-character:not(:first-child) { display: none !important; }
 .lf-app.lf-app.lf-app .lf-profile-top-characters-grid.is-empty > .lf-profile-top-character:first-child { display: flex !important; min-height: 84px !important; aspect-ratio: auto !important; align-items: center; justify-content: flex-start; gap: 14px; padding: 14px 18px; border: 1px dashed var(--ui-separator) !important; background: var(--ui-fill-soft) !important; }
-.lf-app.lf-app.lf-app .lf-profile-top-characters-grid.is-empty > .lf-profile-top-character:first-child::after { content: 'اختر شخصياتك المفضلة'; color: var(--ui-secondary); font-size: 13px; font-weight: 550; text-align: start; }
+.lf-app.lf-app.lf-app .lf-profile-character-empty-caption { color: var(--ui-ink); font-size: 14px; font-weight: 600; text-align: start; }
 .lf-app.lf-app.lf-app .lf-profile-top-characters-grid.is-empty .lf-profile-top-character-empty { color: var(--ui-action); }
 .lf-app.lf-app.lf-app .lf-profile-favorites.is-empty > [role="button"]:first-child,
 .lf-app.lf-app.lf-app .lf-profile-top-characters-grid.is-empty > .lf-profile-top-character:first-child {
   grid-column: 1 / -1 !important; width: 100% !important; min-width: 0; max-width: none !important; box-sizing: border-box;
 }
 .lf-app.lf-app.lf-app .lf-profile-favorites.is-empty > [role="button"]:first-child::after,
-.lf-app.lf-app.lf-app .lf-profile-top-characters-grid.is-empty > .lf-profile-top-character:first-child::after {
+.lf-app.lf-app.lf-app .lf-profile-character-empty-caption {
   min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.65;
 }
 .lf-app.lf-app.lf-app .lf-profile-identity > div:first-child > p { font-size: 22px !important; font-weight: 650 !important; }
@@ -655,7 +658,8 @@ html[dir='ltr'] :is(.lf-pref-board-cover-grid,.lf-cb-cover-grid) { direction:ltr
 
 @media (hover: hover) {
   .lf-app.lf-app.lf-app :is(.lf-nav-item, .lf-pill, .lf-reader-connection, .lf-text-action, .lf-community-compose-tools button):hover { background: var(--ui-fill) !important; }
-  .lf-app.lf-app.lf-app :is(.lf-reader-follow, .lf-community-compose-submit, .lf-community-compose-fab):hover { background: var(--ui-action-pressed) !important; }
+  .lf-app.lf-app.lf-app :is(.lf-reader-follow:not(.is-following), .lf-community-compose-submit, .lf-community-compose-fab):hover { background: var(--ui-action-pressed) !important; }
+  .lf-app.lf-app.lf-app .lf-reader-follow.is-following:hover { background:var(--ui-fill) !important; color:var(--ui-ink) !important; }
 }
 @media (max-width: 374px) {
   .lf-app.lf-app.lf-app { --ui-inline: 16px; }
@@ -945,17 +949,17 @@ html .lf-app.lf-app.lf-app .lf-settings-head button {
 /* Social and profile UI: one presentation contract, unchanged user content. */
 .lf-app { --ui-social-scrim: rgb(0 0 0 / .42); }
 html .lf-app.lf-app.lf-app .lf-profile-section-tabs {
-  grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; padding: 4px;
-  border: 0; border-radius: 8px; background: var(--ui-fill);
+  grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0; padding: 0;
+  border: 0; border-bottom:1px solid var(--ui-line); border-radius: 0; background: transparent;
 }
 html .lf-app.lf-app.lf-app .lf-profile-section-tabs > button {
   min-width: 0; min-height: 44px; padding: 8px 4px; gap: 6px;
-  border: 0; border-radius: 6px; background: transparent; color: var(--ui-muted);
+  border: 0; border-bottom:2px solid transparent; border-radius: 0; background: transparent; color: var(--ui-muted);
   font-size: 12px; font-weight: 500; line-height: 1.5; white-space: normal;
 }
 html .lf-app.lf-app.lf-app .lf-profile-section-tabs > button[aria-selected='true'] {
-  background: var(--ui-surface); color: var(--ui-action); font-weight: 650;
-  box-shadow: inset 0 0 0 1px var(--ui-separator), 0 1px 3px rgb(0 0 0 / .06);
+  border-bottom-color:var(--ui-action); background: transparent; color: var(--ui-ink); font-weight: 700;
+  box-shadow: none;
 }
 html .lf-app.lf-app.lf-app .lf-profile-reading-metrics :is(strong,p:first-of-type) {
   color: var(--ui-ink) !important; font-size: 18px !important; font-weight: 650 !important;

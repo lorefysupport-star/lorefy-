@@ -11,10 +11,13 @@
     const percent=value=>Math.round(Math.max(0,Math.min(height,value))/height*1000000)/10000+'%';
     return {ratio:width+' / '+height,textStart:percent(textStart),fadeStart:percent(textStart-72),fadeEnd:percent(height-20)};
   }
-  function syncPreview(doc,page) {
-    const preview=doc.querySelector?.('.lf-customize-banner'),image=parts(page).image;
-    if(!preview||!image)return;
-    const rect=image.getBoundingClientRect(),geometry=previewGeometry(rect.width,rect.height,parseFloat(page.style.getPropertyValue('--profile-header-text-start')));
+  function syncPreview(doc,page,image,rect) {
+    const preview=doc.querySelector?.('.lf-customize-banner');
+    if(!preview)return;
+    image=image||parts(page).image;
+    if(!image)return;
+    rect=rect||image.getBoundingClientRect();
+    const geometry=previewGeometry(rect.width,rect.height,parseFloat(page.style.getPropertyValue('--profile-header-text-start')));
     if(!geometry)return;
     Object.entries(geometry).forEach(([key,value])=>{
       const property='--profile-preview-'+key;
@@ -43,38 +46,44 @@
     const favorites=page.querySelector('.lf-profile-favorites:not(.lf-profile-top-characters-grid),[data-profile-shelf="works"]');
     return {banner,image,identity,name,handle,avatar,connections,favorites};
   }
-  function update(page) {
-    const p=parts(page);
+  function update(page,p=parts(page),doc=root.document) {
     if(!p.banner||!p.image||!p.name||!p.handle)return null;
     const banner=p.banner.getBoundingClientRect(),image=p.image.getBoundingClientRect();
-    if(!banner.width||!p.name.getBoundingClientRect().height)return null;
-    const result=extent({imageTop:image.top,bannerBottom:banner.bottom,nameTop:p.name.getBoundingClientRect().top,
-      identityBottom:Math.max(p.handle.getBoundingClientRect().bottom,p.avatar?p.avatar.getBoundingClientRect().bottom:p.handle.getBoundingClientRect().bottom)});
+    const name=p.name.getBoundingClientRect();
+    if(!banner.width||!name.height)return null;
+    const handle=p.handle.getBoundingClientRect(),frame=p.avatar?.getBoundingClientRect();
+    const result=extent({imageTop:image.top,bannerBottom:banner.bottom,nameTop:name.top,
+      identityBottom:Math.max(handle.bottom,frame?.bottom??handle.bottom)});
     if(!result)return null;
     const values={'--profile-header-art-height':result.height+'px','--profile-header-text-start':result.textStart+'px',
       '--profile-header-art-offset':Math.round((image.top-banner.top)*100)/100+'px'};
     if(page.getAttribute('data-profile-layout')==='reader'){
-      const frame=p.avatar?.getBoundingClientRect(),identity=p.identity?.getBoundingClientRect(),style=root.getComputedStyle?.(p.identity);
+      const identity=p.identity?.getBoundingClientRect(),style=root.getComputedStyle?.(p.identity);
       const inset=frame&&identity&&style?(style.direction==='rtl'?identity.right-parseFloat(style.paddingRight||0)-frame.right:frame.left-identity.left-parseFloat(style.paddingLeft||0)):0;
       values['--profile-header-avatar-space']=avatarSpace(frame?.width,inset)+'px';
-      values['--profile-header-identity-inset']=Math.max(12,Math.ceil((p.avatar?.getBoundingClientRect().bottom||banner.bottom)-banner.bottom+16))+'px';
+      values['--profile-header-identity-inset']=Math.max(12,Math.ceil((frame?.bottom||banner.bottom)-banner.bottom+16))+'px';
     }
-    Object.entries(values).forEach(([key,value])=>{if(page.style.getPropertyValue(key)!==value)page.style.setProperty(key,value);});
-    if(p.connections&&p.avatar&&page.classList?.contains('has-atelier-avatar')&&root.LorefyProfileShop){
-      const space=root.LorefyProfileShop.connectionInset(p.avatar.getBoundingClientRect().bottom,p.connections.getBoundingClientRect().top)+'px';
-      if(p.connections.style.getPropertyValue('--profile-frame-connections-space')!==space)p.connections.style.setProperty('--profile-frame-connections-space',space);
-    }
-    const dock=root.document?.querySelector('.lf-bottom-nav');
-    if(p.favorites&&dock){
+    const space=p.connections&&frame&&page.classList?.contains('has-atelier-avatar')&&root.LorefyProfileShop?
+      root.LorefyProfileShop.connectionInset(frame.bottom,p.connections.getBoundingClientRect().top)+'px':null;
+    const dock=p.favorites&&doc?.querySelector?.('.lf-bottom-nav');
+    let budget=null;
+    if(dock){
       const top=p.favorites.getBoundingClientRect().top,nav=dock.getBoundingClientRect().top;
       const heading=p.favorites.matches?.('[data-profile-shelf]')?p.favorites.querySelector('header')?.getBoundingClientRect().height||0:0;
-      const budget=favoriteBudget(top+heading,nav,page.scrollTop||0)+'px';
-      if(p.favorites.style.getPropertyValue('--profile-favorites-budget')!==budget)p.favorites.style.setProperty('--profile-favorites-budget',budget);
+      budget=favoriteBudget(top+heading,nav,page.scrollTop||0)+'px';
     }
+    // Read the frame and anchored positions together before changing any styles.
+    Object.entries(values).forEach(([key,value])=>{if(page.style.getPropertyValue(key)!==value)page.style.setProperty(key,value);});
+    if(space!==null&&p.connections.style.getPropertyValue('--profile-frame-connections-space')!==space)
+      p.connections.style.setProperty('--profile-frame-connections-space',space);
+    if(budget!==null&&p.favorites.style.getPropertyValue('--profile-favorites-budget')!==budget)
+      p.favorites.style.setProperty('--profile-favorites-budget',budget);
     if(page.getAttribute('data-profile-header-ready')!=='true')page.setAttribute('data-profile-header-ready','true');
+    if(doc&&!page.classList?.contains('lf-public-profile-page'))syncPreview(doc,page,p.image,image);
     return result;
   }
   function watch(doc,env=root) {
+    const selector='.lf-profile-page[data-profile-layout],.lf-customize-banner';
     const mounted=new Map();let pending=0,stopped=false;
     const schedule=()=>{if(!stopped&&!pending)pending=env.requestAnimationFrame(refresh);};
     function refresh() {
@@ -92,12 +101,14 @@
           if(p.image)attributes.observe(p.image,{attributes:true,attributeFilter:['style','src']});
           mounted.set(page,{nodes,resize,attributes});
         }
-        update(page);
-        if(!page.classList?.contains('lf-public-profile-page'))syncPreview(doc,page);
+        update(page,p,doc);
       });
     }
     // Measure only on layout/content changes, never on animation or scroll ticks.
-    const changes=new env.MutationObserver(schedule);
+    const changes=new env.MutationObserver(records=>{
+      if(records.some(record=>record.target.closest?.(selector)||
+        [...record.addedNodes,...record.removedNodes].some(node=>node.nodeType===1&&(node.matches?.(selector)||node.querySelector?.(selector)))))schedule();
+    });
     changes.observe(doc.getElementById('root')||doc.body,{childList:true,subtree:true});
     env.addEventListener('resize',schedule);
     doc.fonts?.ready.then(schedule);

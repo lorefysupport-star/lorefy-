@@ -458,6 +458,11 @@ html .lf-auth :is(button,input):focus-visible { outline: 2px solid var(--auth-ac
   position: relative;
 }
 
+.lf-auth .lf-auth-legal { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; column-gap:14px; color:inherit; text-align:center; font-size:13px; }
+.lf-auth .lf-auth-legal p { flex-basis:100%; margin:8px 0 0; }
+.lf-auth .lf-auth-legal a { display:inline-flex; align-items:center; min-height:44px; color:inherit; text-underline-offset:3px; }
+.lf-auth .lf-auth-legal a:focus-visible { outline:2px solid currentColor; }
+
 body:has(.lf-auth .lf-progress) #statusbar {
   color: var(--auth-ink, #193638) !important;
 }

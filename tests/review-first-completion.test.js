@@ -28,9 +28,8 @@ function harness(options={}) {
   function sync(){if(scope.reviewEditor)scope.reviewEditor.current.reading={library,progressById:progress,removed};}
   function open(){scope.reviewEditor={current:{owner:scope.lorefyReviewRequestScope(),workId:'berserk',id:1,closed:false}};sync();}
   open();
-  const completion=source.indexOf('Zn=t=>'),publish=source.indexOf('tr=async()=>');
-  vm.runInContext('const '+source.slice(completion,source.indexOf(';useEffect(',completion))+
-    ';const '+source.slice(publish,source.indexOf(',qo=async',publish))+';this.publish=tr;',scope);
+  const publish=source.indexOf('tr=async()=>');
+  vm.runInContext('const '+source.slice(publish,source.indexOf(',qo=async',publish))+';this.publish=tr;',scope);
   return {scope,finish,fail,open,backend,publish:()=>scope.publish(),calls:()=>calls,
     state:()=>JSON.parse(JSON.stringify({library,progress,removed,reviews})),
     totals:()=>metrics.calculateReadingMetrics({library,progressById:progress,reviews}),

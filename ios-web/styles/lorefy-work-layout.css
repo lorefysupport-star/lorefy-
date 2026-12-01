@@ -18,10 +18,7 @@
 .lf-detail-content[data-work-tab] .lf-chapter-reading-actions:empty{display:none!important}
 .lf-detail-content[data-work-tab] .lf-chapter-controls{margin-bottom:6px!important;border-top:0!important}
 
-.lf-detail-content[data-work-tab='story']>.lf-work-suggestions,.lf-detail-content[data-work-tab='story']>.lf-work-relations{display:none!important}
-.lf-detail-content[data-work-tab='related']>:not(.lf-work-identity):not(.lf-work-suggestions):not(.lf-work-relations){display:none!important}
 .lf-detail-content[data-work-tab]>.lf-detail-actions{display:none!important}
-.lf-app.lf-app.lf-app.lf-app .lf-detail-content[data-work-tab] .lf-work-section-nav button[aria-selected=true]{border-bottom:2px solid var(--ui-action)!important;color:var(--ui-action)!important}
 .lf-app.lf-app.lf-app.lf-app .lf-detail-page .lf-detail-hero{height:clamp(192px,51.2vw,240px)!important;min-height:192px!important}
 .lf-detail-content[data-work-tab] .lf-work-identity{margin-top:16px!important;gap:10px 14px;margin-bottom:16px;grid-template-columns:104px minmax(0,1fr)}
 .lf-detail-content[data-work-tab] .lf-work-poster{width:104px;height:156px;border-radius:6px}

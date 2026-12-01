@@ -58,6 +58,16 @@ test('late-content mutation bursts request one restoration frame, not synchronou
   assert.equal(observer.connected,false);assert.equal(f.timers.size,0);
 });
 
+test('fresh views at default positions do not force layout, but recycled views reset', () => {
+  const f=fixture(),fresh=f.node();
+  f.switchTo('library',fresh);
+  assert.equal(fresh.writes,0,'a new scroller already starts at the top');
+  fresh.scrollTop=240;
+  f.switchTo('discover',fresh);
+  assert.equal(fresh.scrollTop,0);
+  assert.equal(fresh.writes,2);
+});
+
 test('touch, wheel and keyboard cancellation release the queued restoration', () => {
   for(const type of ['touchstart','wheel','keydown']){
     const f=fixture(),writes=f.returning.writes;

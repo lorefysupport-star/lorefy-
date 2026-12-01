@@ -52,8 +52,8 @@ test("followers and following rows open the full public reader profile", () => {
   assert.notEqual(modalEnd, -1);
   const connectionsModal = app.slice(modalStart, modalEnd);
   assert.match(connectionsModal, /lorefy:open-reader-profile/);
-  assert.match(connectionsModal, /e\.stopPropagation\(\)/);
-  assert.match(connectionsModal, /role:"button"/);
+  assert.match(connectionsModal, /createElement\("button",\{type:"button",className:"lf-profile-owner-connection-open"/);
+  assert.match(connectionsModal, /createElement\("button",\{type:"button",className:"lf-profile-owner-connection-action"/);
 });
 
 test("public profile snapshots include the account's own reading summary", () => {

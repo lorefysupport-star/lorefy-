@@ -26,6 +26,11 @@ html:root:root:root:root:root:root [data-profile-layout='immersive'] .lf-reader-
   height: calc(224px + var(--nc-top, 0px)) !important; position: relative; overflow: visible; background: var(--ui-bg) !important;
 }
 html:root:root:root:root:root:root [data-profile-layout='immersive'] .lf-profile-banner::before { display: none !important; }
+@media (max-height:780px) {
+  html:root:root:root:root:root:root .lf-profile-page[data-profile-layout='immersive']:not(.has-original-page-decoration,.has-atelier-avatar):not(:has(.has-decoration))>.lf-profile-banner {
+    height: calc(158px + var(--nc-top,0px)) !important;
+  }
+}
 html:root:root:root:root:root:root [data-profile-layout='immersive'] .lf-profile-banner::after { display: none !important; }
 html:root:root:root:root:root:root [data-profile-layout='immersive'] :is(.lf-profile-banner, .lf-reader-banner) > img {
   width: 100%; height: 100% !important; object-fit: cover;

@@ -49,11 +49,11 @@
   function customPalette(mode){
     var settings=customSettings(mode),color=settings.color,dark=settings.base==='dark',p=Object.assign({},palette(settings.base));
     p.customColor=color;
-    p.bg=themeSurface(color,dark,dark?.5:.3,.055);
-    p.card=p.card2=p.sheet=p.elevated=themeSurface(color,dark,dark?.6:.2,.085);
-    p.field=p.fill=p.card3=themeSurface(color,dark,dark?.7:.4,.12);
-    p.fill2=themeSurface(color,dark,dark?.55:.25,.07);
-    p.accentSoft=mix(color,p.bg,dark?.75:.78);
+    p.bg=themeSurface(color,dark,dark?.5:.075,.055);
+    p.card=p.card2=p.sheet=p.elevated=themeSurface(color,dark,dark?.6:.025,.085);
+    p.field=p.fill=p.card3=themeSurface(color,dark,dark?.7:.14,.12);
+    p.fill2=themeSurface(color,dark,dark?.55:.085,.07);
+    p.accentSoft=mix(p.bg,readable(color,[p.card],dark),dark?.24:.17);
     var surfaces=[p.bg,p.card,p.field,p.fill2,p.accentSoft];
     p.accent=p.accentText=p.rating=readable(color,surfaces,dark);
     p.text=readable(p.text,surfaces,dark);p.text2=readable(p.text2,surfaces,dark);
@@ -91,7 +91,8 @@
     result['--ui-glass-highlight']='rgba(255,255,255,'+(dark?'.16':'.5')+')';
     result['--ui-glass-edge']=mix(p.border,p.text,.22);
     result['--ui-glass-shadow']='inset 0 1px 0 '+result['--ui-glass-highlight']+',inset 0 -1px 0 rgba(0,0,0,.08),0 6px 20px rgba(0,0,0,'+(dark?'.22':'.08')+')';
-    result['--ui-page-wash']='linear-gradient(145deg,'+mix(p.bg,p.accent,.16)+' 0%,'+p.bg+' 48%,'+mix(p.bg,p.fill2,.7)+' 100%)';
+    var wash=dark?.10:normalizeMode(mode)==='light'?.025:.045;
+    result['--ui-page-wash']='linear-gradient(145deg,'+mix(p.bg,p.accent,wash)+' 0%,'+p.bg+' 48%,'+mix(p.bg,p.fill2,.7)+' 100%)';
     return result;
   }
 
@@ -130,15 +131,15 @@
       shadow: '0 12px 32px rgba(0,0,0,.26)', cardShadow: 'none',
       trackOff: '#45454A', toggleBg: '#303033'
     } : {
-      bg: '#F7F9F9', card: '#FFFFFF', card2: '#FFFFFF', card3: '#EEF3F3',
-      field: '#EEF3F3', elevated: '#FFFFFF', sheet: '#FFFFFF',
-      accent: '#006F6B', accentText: '#006F6B', accentSoft: '#E1F1EE', onAccent: '#FFFFFF', rating: '#006F6B',
-      text: '#17282B', text2: '#344D51', sub: '#566C70', sub2: '#566C70', placeholder: '#566C70',
-      border: '#DCE5E6', hairline: '#C6D5D7', fill: '#EEF3F3', fill2: '#F3F6F6',
+      bg: '#F8F8FA', card: '#FFFFFF', card2: '#FFFFFF', card3: '#EBEBEE',
+      field: '#EBEBEE', elevated: '#FFFFFF', sheet: '#FFFFFF',
+      accent: '#242426', accentText: '#242426', accentSoft: '#E0E0E3', onAccent: '#FFFFFF', rating: '#242426',
+      text: '#19191B', text2: '#3B3B3E', sub: '#56565A', sub2: '#56565A', placeholder: '#56565A',
+      border: '#DEDEE1', hairline: '#CACACD', fill: '#EBEBEE', fill2: '#F1F1F3',
       green: '#187A48', gold: '#A85D00', red: '#B83240', blue: '#2867AD',
-      scrim: 'rgba(12,29,32,.42)', navBg: 'rgba(255,255,255,.96)', barBg: 'rgba(247,249,249,.97)',
-      shadow: '0 12px 32px rgba(23,40,43,.1)', cardShadow: 'none',
-      trackOff: '#BCCDD0', toggleBg: '#E3EBEC'
+      scrim: 'rgba(24,24,26,.42)', navBg: 'rgba(255,255,255,.96)', barBg: 'rgba(248,248,250,.97)',
+      shadow: '0 12px 32px rgba(25,25,27,.1)', cardShadow: 'none',
+      trackOff: '#CACACD', toggleBg: '#DEDEE1'
     };
   }
 

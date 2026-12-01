@@ -10,6 +10,13 @@
     if(!work||![work.ch,work.chapters,work.vol,work.volumes,work.pages].some(value=>Number(value)>0)||!Number.isFinite(percent))return null;
     return Math.max(0,Math.min(100,Math.round(percent)));
   }
+  function timelineScore(item,signals){
+    var time=Number(item.time)||0;
+    if(!time||!signals)return time;
+    var workBoost=signals.favorites.has(item.workId)?12:signals.library.has(item.workId)?6:0;
+    var readerBoost=signals.following.has(item.userId)?8:0;
+    return time+Math.min(18,workBoost+readerBoost)*3600000;
+  }
   function bindReadingChrome(scene){
     var page=scene&&scene.closest('.lf-home-cinema');
     if(!page)return function(){};
@@ -43,12 +50,25 @@
     var R=root.React,h=R.createElement,en=props.language==='en',state=R.useState(null),selected=state[0],select=state[1];
     var works=(props.works||[]).slice(0,4),work=works.find(w=>String(w.id)===selected)||works[0],icons=root.NenIcons||{};
     var scene=R.useRef(null);
-    R.useLayoutEffect(function(){return bindReadingChrome(scene.current);},[work?String(work.id):null]);
+    R.useLayoutEffect(function(){if(!props.compact)return bindReadingChrome(scene.current);},[props.compact,work?String(work.id):null]);
+    if(!work&&props.compact)return null;
     if(!work)return h('section',{className:'lf-cinema-resume is-empty',ref:scene},h('h2',null,en?'No reading in progress':'لا توجد قراءة جارية'),h('button',{type:'button',className:'lf-cinema-resume-action',onClick:props.onExplore},icons.Compass&&h(icons.Compass,{size:20,'aria-hidden':true}),en?'Explore works':'استكشف الأعمال'));
     var ongoing=/ongoing|publishing|مستمرة|مستمر/i.test(String(work.st||''));
     var progress=props.progressFor(work),library=root.LorefyLibraryCinema,percent=ongoing?null:library&&library.percentage?library.percentage(work,progress):library&&!library.hasTotal(work,progress)?null:meter(work,props.percent(work,progress)),cover=props.cover(work);
     var summary=props.summary(work,progress);
     if(library&&!ongoing)summary=library.checkpoint(work,progress,props.language,summary);
+    if(props.compact){
+      var coverImage=h('img',{src:cover,alt:'',loading:'lazy',decoding:'async',onError:props.onError,'data-fallback':props.fallback(work)});
+      return h('section',{className:'lf-home-reading-strip','aria-label':en?'Continue reading':'تابع القراءة','data-work-id':String(work.id)},
+        h('button',{type:'button',className:'lf-home-reading-open',onClick:()=>props.onOpen(work)},
+          coverImage,h('span',{className:'lf-home-reading-copy'},
+            h('small',null,en?'Continue reading':'تابع القراءة'),
+            h('strong',{dir:'auto',title:work.title,'data-no-translate':'1'},work.title),
+            summary&&h('bdi',{dir:'ltr','data-no-translate':'1'},summary))),
+        props.onEditProgress&&h('button',{type:'button',className:'lf-home-reading-edit',
+          title:en?'Update progress':'تحديث التقدّم','aria-label':en?'Update progress':'تحديث التقدّم',
+          onClick:()=>props.onEditProgress(work)},icons.Pencil?h(icons.Pencil,{size:18,'aria-hidden':true}):h(icons.BookOpen,{size:18,'aria-hidden':true})));
+    }
     var safe=!!(root.LOREFY_RUNTIME&&root.LOREFY_RUNTIME.rightsSafeMedia||root.LOREFY_RELEASE&&root.LOREFY_RELEASE.rightsSafeMedia);
     var art=artwork(work,cover,safe),fallback=props.fallback(work);
     var backdrop=root.LorefyCoverMedia?h(root.LorefyCoverMedia,{workId:'home-background:'+work.id,src:art,fallback:fallback,language:props.language,loading:'eager',fetchPriority:'high',render:function(surface,retry){
@@ -75,6 +95,6 @@
       works.length>1&&h('div',{className:'lf-cinema-reading-switch',role:'group','aria-label':en?'Reading works':'الأعمال الجارية',dir:en?'ltr':'rtl'},
         h('span',{className:'lf-cinema-reading-label'},en?'Reading now':'قراءاتك'),h('div',{className:'lf-cinema-reading-options'},works.map(thumbnail))));
   }
-  var api={artwork:artwork,meter:meter,bindReadingChrome:bindReadingChrome,Heading:Heading,ReviewRating:ReviewRating,Resume:Resume};
+  var api={artwork:artwork,meter:meter,timelineScore:timelineScore,bindReadingChrome:bindReadingChrome,Heading:Heading,ReviewRating:ReviewRating,Resume:Resume};
   root.LorefyHomeCinema=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

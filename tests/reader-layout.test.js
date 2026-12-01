@@ -163,12 +163,12 @@ test('character insertions follow favorite works in every layout and do not chur
   const fn=source.slice(source.indexOf('function syncProfileTopCharacters()'),source.indexOf('function hydrateProfileRatedCharacters('));
   for(const layout of ['normal','immersive','reader']) {
     const inserted=[],afterFavorite={},afterStats={};
-    const grid={children:[1,2,3,4],classList:{toggle(){}},getAttribute:()=>JSON.stringify(Array.from({length:4},()=>['','','']))};
+    const grid={children:[1,2,3,4],classList:{toggle(){}},getAttribute:()=>JSON.stringify(['ar',Array.from({length:4},()=>['','',''])])};
     const characters={getAttribute:()=> '5',querySelector:()=>grid};
     const favorites={nextSibling:afterFavorite,closest:()=>page},statistics={nextSibling:afterStats};
     const page={getAttribute:()=>layout,querySelector:selector=>selector.includes('top-characters')?characters:selector.includes('statistics')?statistics:null,
       insertBefore:(node,before)=>{inserted.push({node,before});favorites.nextSibling=node;}};
-    const context={doc:{querySelector:()=>favorites},renameProfileFavouriteWorksHeading(){},profileCharacterEntries:()=>({entries:[],missing:[]}),
+    const context={doc:{querySelector:()=>favorites,documentElement:{lang:'ar'}},renameProfileFavouriteWorksHeading(){},profileCharacterEntries:()=>({entries:[],missing:[]}),
       profileTopCharacterSelection:()=>[],profileTopCharacterFromRef:()=>null,profileTopCharacterRefKey:()=>'',characterImageUrl:()=>'',profileRatedCharacterCache:{}};
     vm.createContext(context);vm.runInContext(fn,context);context.syncProfileTopCharacters();context.syncProfileTopCharacters();
     assert.equal(inserted.length,1);

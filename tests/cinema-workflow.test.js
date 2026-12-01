@@ -27,10 +27,11 @@ test('work cinema is an isolated versioned layer, not a change to catalog or per
  assert.match(read('index.html'),/styles\/lorefy-work-cinema\.css\?v=/);
  assert.match(read('sw.js'),/styles\/lorefy-work-cinema\.css\?v=/);
 });
-test('work cinema uses sharp media, readable hierarchy, glass tabs and retained reading controls',()=>{
+test('work detail uses sharp media, theme contrast, glass above art and retained reading controls',()=>{
  const css=read('styles/lorefy-work-cinema.css');
- assert.match(css,/\.lf-work-title-line h1\{[^}]*font-size:28px/);
- assert.match(css,/\.lf-detail-hero>img\{[^}]*filter:none/);
+ assert.match(css,/\.lf-work-title-line h1\{[^}]*font-size:1\.625rem/);
+ assert.match(css,/\.lf-work-hero-art img[^\{]*\{[^}]*filter: none/);
+ assert.match(css,/\.lf-detail-page \{[^}]*background: var\(--ui-bg\)/);
  for(const name of ['lf-chapter-quick-add','lf-work-section-nav','lf-chapter-reading','lf-work-reader-tabs','lf-cover-choice','lf-character-rating-row','lf-rating-sheet'])assert.ok(css.includes(name),name);
  assert.match(css,/prefers-reduced-transparency/);assert.match(css,/focus-visible/);
 });
@@ -52,7 +53,7 @@ test('books without a chapter catalog still expose the real work actions without
  const vm=require('node:vm'),src=read('modules/lorefy-chapter-detail.js');
  const start=src.indexOf('  function enhance() {'),end=src.indexOf('  function schedule()',start);
  const actions={};let enhanced=0;
- const content={querySelector:()=>actions};
+ const content={querySelector:s=>s==='.lf-detail-actions'?actions:null};
  vm.runInNewContext(src.slice(start,end)+';enhance();',{readingUndo:null,context:()=>null,doc:{querySelector:()=>content},enhanceActions:node=>{assert.equal(node,actions);enhanced++;}});
  assert.equal(enhanced,1);
 });

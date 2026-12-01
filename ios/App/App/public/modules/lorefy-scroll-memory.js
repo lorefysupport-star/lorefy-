@@ -17,13 +17,16 @@
 
   function createScrollMemory() {
     var positions = new Map();
+    var seenNodes = new WeakSet();
     var active = null;
     return {
       enter: function (key, node, options) {
         if (active && (!options || options.capture !== false)) this.remember();
         active = { key:key, node:node };
         var position = positions.get(key) || 0;
-        restorePosition(node, position);
+        // Fresh containers already start at zero; writing here flushes the new screen's layout.
+        if (position || seenNodes.has(node) || !options || !options.keepFreshPosition) restorePosition(node, position);
+        seenNodes.add(node);
         return position;
       },
       remember: function () {
@@ -99,7 +102,7 @@
       var restoring = !!pending;
       stopPending();
       var sameNode = previous && previous.node === view.node;
-      var target = memory.enter(view.key, view.node, { capture:!sameNode && !restoring });
+      var target = memory.enter(view.key, view.node, { capture:!sameNode && !restoring, keepFreshPosition:true });
       restoreWhenReady(view.node, view.key, target);
     }
 

@@ -155,9 +155,8 @@ test('Story and Related tabs switch existing sections without duplicating data',
   assert.match(source,/lf-work-section-nav/);
   assert.match(source,/dataset\.workTab=activeTab/);
   assert.match(source,/role:'tab'/);
-  const css=fs.readFileSync(path.join(root,'styles/lorefy-work-layout.css'),'utf8');
-  assert.match(css,/data-work-tab='story'/);
-  assert.match(css,/data-work-tab='related'/);
+  const css=fs.readFileSync(path.join(root,'styles/lorefy-work-cinema.css'),'utf8');
+  for(const tab of ['story','chapters','reviews','related'])assert.ok(css.includes('data-work-tab='+tab));
 });
 
 test('optional character slots localize generated labels without changing character names', () => {

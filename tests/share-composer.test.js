@@ -1,6 +1,53 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
 function api(extra={}){const scope={module:{exports:{}},...extra};vm.runInNewContext(fs.readFileSync('modules/lorefy-share-composer.js','utf8'),scope);return scope.module.exports;}
+test('share fonts are independently selectable and retain valid preferences',()=>{
+ const a=api();
+ assert.ok(a.fonts.length>=5);
+ assert.equal(new Set(a.fonts.map(f=>f.family)).size,a.fonts.length);
+ for(const {id} of a.fonts)assert.equal(a.settings({font:id}).font,id);
+ assert.equal(a.settings({font:'invalid'}).font,'app');
+});
+test('single-title exports give the cover a focal role in all templates and ratios',()=>{
+ const a=api(),m=a.normalize({kind:'review',rating:0,title:'Shadow Slave',text:'A review with an honest score.',items:[{name:'Shadow Slave',image:'cover.jpg'}]});
+ for(const format of ['story','portrait','square']){
+  const layouts=a.templates.slice(0,3).map(t=>a.plan(m,a.settings({format,template:t.id}),0));
+  assert.equal(new Set(layouts.map(p=>JSON.stringify(p.items[0].image))).size,3);
+  for(const p of layouts){
+   const {image,caption}=p.items[0];
+   assert.ok(image.w>=280 && image.h>=420,JSON.stringify(image));
+   assert.ok(image.y+image.h<=p.footerY && caption.y+caption.h<=p.footerY);
+  }
+ }
+});
+test('new templates use different image geometry and allocate separate rating and copy zones',()=>{
+ const a=api(),m=a.normalize({kind:'review',rating:0,title:'A review',text:'My reading notes',items:[{name:'A book',image:'cover.jpg'}]});
+ for(const format of ['story','portrait','square']){
+  const get=template=>a.plan(m,a.settings({format,template}),0);
+  const movie=get('cinema'),ticket=get('ticket'),print=get('polaroid');
+  assert.ok(movie.items[0].image.w===movie.width && movie.items[0].image.y===0);
+  assert.ok(ticket.stub.y+ticket.stub.h===ticket.footerY);
+  assert.ok(ticket.score.y>=ticket.stub.y && ticket.caption.y+ticket.caption.h<=ticket.stub.y);
+  assert.ok(print.items[0].tilt<0 && print.items[0].image.w===print.items[0].image.h);
+  assert.equal(new Set(a.templates.map(t=>JSON.stringify(get(t.id).items[0].image))).size,6);
+ }
+});
+test('new review templates render a deliberate zero and honor all content controls',()=>{
+ const a=api(),model=a.normalize({kind:'review',rating:0,title:'Title sample',subtitle:'Genre sample',text:'Reader notes sample',profile:{name:'Reader identity'},items:[{image:'cover.jpg'}]});
+ function strings(template,show){
+  const all=[],s=a.settings({template,showRating:show,showText:show,showProfile:show});
+  const ctx=new Proxy({fillText:value=>all.push(value),measureText:t=>({width:t.length*6}),createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]||(()=>{})});
+  a.draw(ctx,model,s,{plan:a.plan(model,s,0),images:[{naturalWidth:400,naturalHeight:600}]},a.palette(s),'en');
+  return all;
+ }
+ for(const id of ['cinema','ticket','polaroid']){
+  assert.ok(strings(id,true).includes('0 / 5'));
+  assert.ok(strings(id,true).includes('Reader notes sample'));
+  assert.ok(strings(id,true).includes('Reader identity'));
+  assert.ok(strings(id,false).includes('Title sample'));
+  assert.ok(!strings(id,false).some(t=>['0 / 5','Reader notes sample','Reader identity'].includes(t)));
+ }
+});
 test('nested export mounts inside the active dialog rather than its inert application sibling',()=>{
  const source=fs.readFileSync('modules/lorefy-share-composer.js','utf8');
  const match=source.match(/ function exportMount\(doc,opener\)\{[\s\S]*?\n \}/);
@@ -60,8 +107,8 @@ test('selected design becomes the default once without resetting colors or later
  assert.equal(old.template,'spotlight');assert.equal(old.accent,'#cc3355');assert.equal(old.format,'square');assert.equal(old.followTheme,false);
  assert.equal(scope.preferences({...old,template:'gallery'}).template,'gallery');
 });
-test('three export designs paginate every item and keep every image and text box in frame',()=>{
- const a=api();assert.equal(a.templates.length,3);
+test('six export designs paginate every item and keep every image and text box in frame',()=>{
+ const a=api();assert.deepEqual(Array.from(a.templates,t=>t.id),['spotlight','gallery','journal','cinema','ticket','polaroid']);
  for(const kind of ['work','review','ranking','top','list'])for(const template of a.templates)for(const format of ['story','portrait','square'])for(const n of [1,3,10,27]){
   const model=a.normalize({kind,items:Array.from({length:n},(_,i)=>({name:'A long title '+i,rank:i+1,image:'assets/'+i+'.jpg'}))}),s=a.settings({template:template.id,format});
   const seen=[];for(let page=0;page<a.pageCount(model,s);page++){

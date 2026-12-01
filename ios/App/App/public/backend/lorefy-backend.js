@@ -239,6 +239,18 @@
     for (var i=0; i<binary.length; i++) bytes[i] = binary.charCodeAt(i);
     return { body:bytes.buffer, type:mime.toLowerCase(), size:bytes.byteLength };
   }
+  async function fitUpload(backend, request, file, kind){
+    var compressor = global.LorefyImageUpload;
+    if (!compressor || file.size <= compressor.limit(kind)) return file;
+    assertMediaRequest(backend, request);
+    var result = await compressor.prepare(new global.Blob([file.body], {type:file.type}), kind, {
+      isCurrent:function(){ assertMediaRequest(backend, request); return true; }
+    });
+    assertMediaRequest(backend, request);
+    if (!result || !result.size || result.size > compressor.limit(kind) ||
+        !/^(?:image\/jpeg|image\/png|image\/webp)$/.test(result.type)) throw new Error("Image compression failed.");
+    return {type:result.type, size:result.size, body:result};
+  }
   function storagePathFromUrl(value, bucket){
     value = String(value || "");
     if (!/^https?:\/\//i.test(value)) return null;
@@ -936,6 +948,7 @@
         throw new Error("اختر صورة JPEG أو PNG أو WebP أصغر من 5 MB.");
       }
       var request = mediaRequestScope(this, userId);
+      file = await fitUpload(this, request, file, kind);
       var extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
       var path = userId + "/" + kind + "." + extension;
       var headers = await this._storageHeaders(file.type, userId);
@@ -1031,6 +1044,7 @@
         throw new Error("Choose a JPEG, PNG, or WebP image smaller than 8 MB.");
       }
       var request = mediaRequestScope(this, userId);
+      file = await fitUpload(this, request, file, "review");
       var extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
       var objectId = global.crypto && global.crypto.randomUUID ? global.crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
       var path = userId + "/" + reviewId + "/" + objectId + "." + extension;
@@ -1052,6 +1066,7 @@
       var file = dataUrlFile(value);
       if (["image/jpeg","image/png","image/webp"].indexOf(file.type) === -1 || file.size > 5 * 1024 * 1024) throw new Error("اختر صورة أصغر من 5 MB.");
       var request = mediaRequestScope(this, userId);
+      file = await fitUpload(this, request, file, kind === "covers" ? "cover" : "character");
       var extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
       var objectId = global.crypto && global.crypto.randomUUID ? global.crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
       var objectPath = userId + "/" + kind + "/" + objectId + "." + extension;

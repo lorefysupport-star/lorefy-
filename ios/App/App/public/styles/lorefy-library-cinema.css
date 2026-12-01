@@ -105,12 +105,15 @@ html[dir=ltr] .lf-library-filter-tools{direction:ltr}
 .lf-library-cinema .lf-library-tabs::-webkit-scrollbar { display:none; }
 .lf-app .lf-library-page.lf-library-cinema .lf-library-tabs button { border:0!important; border-bottom:3px solid transparent!important; border-radius:0!important; background:transparent!important; padding:8px 3px!important; color:var(--ui-secondary)!important; }
 .lf-app .lf-library-page.lf-library-cinema .lf-library-tabs button[aria-pressed=true] { color:var(--ui-ink)!important; border-bottom-color:var(--ui-action)!important; font-weight:700!important; }
-.lf-app .lf-library-page.lf-library-cinema .lf-library-header { display:grid!important; grid-template-columns:minmax(0,1fr) 46px!important; grid-template-areas:"heading heading" "search toggle" "tabs tabs"; align-items:center!important; }
-.lf-app .lf-library-page.lf-library-cinema .lf-library-header:has(.lf-library-options:not([hidden])) { grid-template-areas:"heading heading" "search toggle" "options options" "tabs tabs"; }
+.lf-app .lf-library-page.lf-library-cinema .lf-library-header { display:grid!important; grid-template-columns:minmax(0,1fr) minmax(96px, .54fr) 46px!important; grid-template-areas:"heading heading heading" "search format toggle" "tabs tabs tabs"; align-items:center!important; }
+.lf-app .lf-library-page.lf-library-cinema .lf-library-header:has(.lf-library-options:not([hidden])) { grid-template-areas:"heading heading heading" "search format toggle" "options options options" "tabs tabs tabs"; }
 .lf-app .lf-library-page .lf-library-header:has(.lf-library-cinema-heading[dir=rtl]) { direction:rtl!important; }
 .lf-app .lf-library-page .lf-library-header:has(.lf-library-cinema-heading[dir=ltr]) { direction:ltr!important; }
 .lf-app .lf-library-page .lf-library-header>.lf-library-cinema-heading { grid-area:heading!important; }
 .lf-app .lf-library-page .lf-library-header>.lf-library-search { grid-area:search!important; }
+.lf-library-header>.lf-library-format-field { grid-area:format; min-width:0; }
+.lf-library-header>.lf-library-format-field>svg { display:none; }
+.lf-app .lf-library-page .lf-library-header>.lf-library-format-field>select { width:100%; min-height:44px; padding-inline:8px; text-overflow:ellipsis; }
 .lf-app .lf-library-page .lf-library-header>.lf-library-tabs { grid-area:tabs!important; }
 .lf-app .lf-library-page .lf-library-browse-toggle { grid-area:toggle; position:relative; display:grid; place-items:center; width:46px; height:46px; padding:0; border:1px solid var(--ui-line); border-radius:var(--lib-radius); color:var(--ui-ink); background:var(--ui-fill); cursor:pointer; }
 .lf-app .lf-library-page .lf-library-browse-toggle[aria-expanded=true] { color:var(--ui-action); background:var(--ui-selected); }
@@ -118,8 +121,9 @@ html[dir=ltr] .lf-library-filter-tools{direction:ltr}
 .lf-app .lf-library-page .lf-library-options { grid-area:options; min-width:0; color:var(--ui-ink); text-align:start; }
 .lf-app .lf-library-page .lf-library-options[hidden] { display:none!important; }
 .lf-app .lf-library-page.lf-library-cinema .lf-library-controls { padding:2px var(--lib-gap)!important; min-height:0!important; }
-.lf-app .lf-library-page .lf-library-controls:not(:has(.lf-library-reset,select,input)) { display:none!important; }
-.lf-library-cinema .lf-library-result-summary { width:100%; flex-direction:row; align-items:center; justify-content:space-between; }
+.lf-app .lf-library-page .lf-library-controls:not(:has(.lf-library-reset,select,input,.lf-cover-group-retry:focus)) { display:none!important; }
+.lf-app .lf-library-page:has(.lf-cover-retry) .lf-library-controls:has(.lf-cover-group-retry) { display:flex!important; }
+.lf-library-cinema .lf-library-result-summary { width:100%; flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:space-between; }
 .lf-app .lf-library-page .lf-library-header { margin-bottom:12px!important; }
 .lf-app .lf-library-page .lf-library-checkpoint-link { display:flex; align-items:center; gap:12px; box-sizing:border-box; width:calc(100% - 2 * var(--lib-gap)); max-width:772px; min-height:62px; margin:0 auto 16px; padding:10px 12px; text-align:start; font:inherit; background:var(--ui-selected); color:var(--ui-ink); border:0; border-inline-start:3px solid var(--ui-action); border-radius:4px; cursor:pointer; }
 .lf-library-checkpoint-link>svg { flex:none; }

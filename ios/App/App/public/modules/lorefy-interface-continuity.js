@@ -125,9 +125,11 @@
     function arm(target,control) {
       stopWatching();if(reduced(env))return;
       var screen=doc.querySelector('.nc-screen');if(!screen)return;
-      var group=control && control.closest(groupSelector),chosen=pillNode(selected(group));
+      var group=control && control.closest(groupSelector);
+      if(group?.matches('.lf-library-tabs,.lf-inbox-filters'))group=null;
+      var chosen=pillNode(selected(group));
       var oldRect=chosen&&visible(chosen)?rect(chosen):null;
-      var style=oldRect&&env.getComputedStyle(chosen),paint=painted(chosen)?{background:style.backgroundColor,borderRadius:style.borderRadius,boxShadow:style.boxShadow}:null;
+      var style=oldRect&&env.getComputedStyle(chosen),paint=style&&painted(chosen)?{background:style.backgroundColor,borderRadius:style.borderRadius,boxShadow:style.boxShadow}:null;
       if(!paint && oldRect && group.matches('.lf-bottom-nav'))paint={background:style.getPropertyValue('--ui-selected'),borderRadius:style.borderRadius,boxShadow:'none'};
       // Retarget rapid selection changes from the capsule's on-screen position.
       if(pill && group && pill.node.parentElement===group){oldRect=rect(pill.node);paint=pill.paint;}

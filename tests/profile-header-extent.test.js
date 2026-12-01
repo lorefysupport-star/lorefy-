@@ -60,13 +60,28 @@ test('geometry updates are idempotent and do not move existing content',()=>{
   assert.equal(f.image.getBoundingClientRect().top,66);
 });
 
+test('one pass reads each measured name, handle and frame rectangle only once',()=>{
+  const api=require('../modules/lorefy-profile-header.js'),f=fixture();
+  for(const n of [f.name,f.handle,f.frame]) {
+    const rect=n.getBoundingClientRect;
+    n.calls=0;n.getBoundingClientRect=()=>{n.calls++;return rect();};
+  }
+  f.page.setAttribute('data-profile-layout','reader');
+  api.update(f.page);
+  assert.deepEqual([f.name.calls,f.handle.calls,f.frame.calls],[1,1,1]);
+});
+
 test('observers release disconnected profiles and stop cleanly',()=>{
   const api=require('../modules/lorefy-profile-header.js'),f=fixture(),observers=[],queue=[];
   class Observer {constructor(callback){this.callback=callback;this.closed=false;observers.push(this);}observe(){}disconnect(){this.closed=true;}}
   const env={MutationObserver:Observer,ResizeObserver:Observer,addEventListener(){},removeEventListener(){},requestAnimationFrame:cb=>{queue.push(cb);return queue.length;},cancelAnimationFrame(){}};
   const doc={getElementById:()=>({}),querySelectorAll:()=>f.page.isConnected?[f.page]:[]};
   const stop=api.watch(doc,env);assert.equal(observers.length,3);
-  f.page.isConnected=false;observers[0].callback();queue.shift()();
+  observers[0].callback([{target:{},addedNodes:[{nodeType:1}],removedNodes:[]}]);
+  assert.equal(queue.length,0,'unrelated page mutations do not request a profile pass');
+  f.page.isConnected=false;
+  observers[0].callback([{target:{},addedNodes:[],removedNodes:[{nodeType:1,matches:()=>true}]}]);
+  queue.shift()();
   assert.ok(observers[1].closed&&observers[2].closed);
   stop();assert.ok(observers.every(o=>o.closed));
 });

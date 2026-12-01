@@ -22,9 +22,8 @@ function harness(status, saved = {chapter:12,page:30,volume:1,note:'My checkpoin
   const guardStart=source.indexOf('function lorefyReviewRequestScope(');
   if(guardStart>=0)vm.runInContext(source.slice(guardStart,source.indexOf('const{useState',guardStart)),scope);
   scope.reviewEditor={current:{owner:scope.lorefyReviewRequestScope(),workId:'work',id:1,closed:false}};
-  const completion = source.slice(source.indexOf('Zn=t=>'), source.indexOf(';useEffect(',source.indexOf('Zn=t=>')));
   const start = source.indexOf('tr=async()=>');
-  vm.runInContext('const '+completion+';const '+source.slice(start,source.indexOf(',qo=async',start))+';this.publish=tr;',scope);
+  vm.runInContext('const '+source.slice(start,source.indexOf(',qo=async',start))+';this.publish=tr;',scope);
   return {scope,calls, state:()=>JSON.parse(JSON.stringify({library,progress,removed,reviews})),
     reconcile() { library=metrics.seedReviewedWorks(library,reviews.map(review=>review.mid),removed,'تم القراءة'); }};
 }

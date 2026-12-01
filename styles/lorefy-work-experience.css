@@ -12,14 +12,10 @@ html[lang=en] .lf-app .lf-work-title-line h1{text-align:left!important}
 .lf-app.lf-app.lf-app .lf-detail-content[data-work-tab] .lf-work-rating-value{font-size:22px!important;line-height:1.3;font-variant-numeric:tabular-nums}
 .lf-work-rating-caption{font-size:11px;color:var(--ui-muted);font-weight:400}
 .lf-app.lf-app.lf-app .lf-detail-content[data-work-tab] .lf-work-author-button{min-height:44px;padding:4px 0!important;text-align:start;font-size:12px!important;white-space:normal}
-.lf-app.lf-app.lf-app .lf-work-action-slot .lf-chapter-quick-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 44px;gap:8px;margin:0!important}
+.lf-app.lf-app.lf-app .lf-work-action-slot .lf-chapter-quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 44px;gap:8px;margin:0!important}
 .lf-app.lf-app.lf-app .lf-work-action-slot .lf-chapter-quick-actions>button{min-height:48px;border-radius:8px;line-height:1.5;font-size:13px;padding:8px;overflow-wrap:anywhere;transition:background-color 120ms ease,opacity 120ms ease}
-.lf-work-action-slot :is(.lf-chapter-quick-add,.lf-chapter-quick-review){grid-column:span 3}
-.lf-work-action-slot .lf-chapter-quick-characters{grid-column:span 3}
-.lf-work-action-slot .lf-chapter-quick-cover{grid-column:span 2}
-.lf-work-action-slot .lf-chapter-quick-actions:not(:has(.lf-chapter-quick-characters)) .lf-chapter-quick-cover{grid-column:span 5}
+.lf-work-action-slot .lf-chapter-quick-actions:not(:has(.lf-chapter-quick-review)){grid-template-columns:minmax(0,1fr) 44px}
 .lf-work-action-slot .lf-chapter-more{grid-column:span 1;min-width:44px}
-.lf-work-action-slot :is(.lf-chapter-quick-characters,.lf-chapter-quick-cover){background:transparent;border-color:var(--ui-line);color:var(--ui-ink)}
 .lf-work-action-slot .lf-chapter-quick-actions svg{width:18px;height:18px;flex:none;pointer-events:none}
 .lf-work-action-slot .lf-chapter-more-menu{top:calc(100% + 6px)}
 .lf-app.lf-app.lf-app .lf-detail-content[data-work-tab] .lf-work-facts{display:flex;flex-wrap:wrap;gap:6px 14px;padding-block:12px;border-color:var(--ui-line);font-size:11px;line-height:1.6}
@@ -27,9 +23,6 @@ html[lang=en] .lf-app .lf-work-title-line h1{text-align:left!important}
 .lf-app.lf-app.lf-app .lf-detail-content[data-work-tab] .lf-work-section-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border-bottom:1px solid var(--ui-line);margin:0}
 .lf-app.lf-app.lf-app .lf-detail-content[data-work-tab] .lf-work-section-nav button{min-width:0;min-height:48px;padding:8px 4px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--ui-muted);font:inherit;font-size:13px;line-height:1.5}
 .lf-app.lf-app.lf-app .lf-detail-content[data-work-tab] .lf-work-section-nav button[aria-selected=true]{color:var(--ui-action);border-bottom-color:var(--ui-action);font-weight:600}
-.lf-detail-content[data-work-tab='reviews']>:not(.lf-work-identity):not(.lf-work-reader-tabs):not(.lf-work-reader-tabs+div){display:none!important}
-.lf-detail-content[data-work-tab='reviews']>.lf-work-reader-tabs{order:1;margin-top:0!important}
-.lf-detail-content[data-work-tab='reviews']>.lf-work-reader-tabs+div{order:2;min-height:120px}
 /* Story disclosure uses measured content, with shared theme and typography tokens. */
 .lf-app.lf-app.lf-app .lf-detail-content[data-work-tab] .lf-story-heading{margin:0 0 8px;font-size:15px;font-weight:700;line-height:1.6;color:var(--ui-ink)}
 .lf-app.lf-app.lf-app .lf-detail-content[data-work-tab] .lf-work-story>.lf-story-copy{font-size:16px!important;font-weight:400!important;line-height:1.8!important;text-align:start;color:var(--ui-ink)!important;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}

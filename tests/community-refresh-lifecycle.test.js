@@ -80,17 +80,21 @@ function postLoader(){
  return{state,api:scope.loadPosts,reads:()=>reads,timeout:()=>timeout(),resolve:rows=>resolve(rows),resolver:()=>resolve,paints:()=>paints};
 }
 
-test('new-activity control refreshes standalone posts as well as review and friend listeners',()=>{
- const Node=require('./helpers/render-dom'),list=new Node(),status=new Node(),events=[];let reads=0;
- const state={filter:'all',posts:[],updatesPending:true,reviewFeed:{updates:true}},host={querySelector:s=>s.includes('post-list')?list:status};
+test('new-activity control refreshes posts and reviews, without scrolling another tab',async()=>{
+ const Node=require('./helpers/render-dom'),list=new Node(),status=new Node(),events=[],scrolls=[];let reads=0;
+ const page={isConnected:true,matches:()=>true,scrollTo:options=>scrolls.push(options.top)};
+ const state={page,filter:'all',posts:[],updatesPending:true,reviewFeed:{updates:true}},host={querySelector:s=>s.includes('post-list')?list:status};
  const scope={Date,doc:{documentElement:{lang:'en'},querySelector:()=>host},state,
-  identity:()=>({id:'owner'}),savedPosts:()=>({}),visibleCommunityPosts:()=>[],uiText:(ar,en)=>en,
+  identity:()=>({id:'owner'}),communitySession:()=>()=>true,savedPosts:()=>({}),visibleCommunityPosts:()=>[],uiText:(ar,en)=>en,
   el:(...args)=>new Node(...args),icon:()=>new Node('i'),loadPosts:()=>{reads++;return Promise.resolve(true);},
   global:{CustomEvent:class{constructor(type){this.type=type;}},dispatchEvent:event=>events.push(event.type)},
   orderCommunityFeed(){},hydrateIcons(){}};
  const start=source.indexOf('  function renderPostFeed()');vm.runInNewContext(source.slice(start,source.indexOf('  function orderCommunityFeed()',start)),scope);
- scope.renderPostFeed();list.children.find(node=>node.attrs.class==='lf-community-updates').click();
+ scope.renderPostFeed();const button=list.children.find(node=>node.attrs.class==='lf-community-updates');button.click();
  assert.equal(reads,1);assert.deepEqual(events,['lorefy:community-refresh']);
+ await Promise.resolve();assert.deepEqual(scrolls,[0]);
+ button.click();state.filter='friends';
+ await Promise.resolve();assert.deepEqual(scrolls,[0]);
 });
 test('post refresh callers wait for the same request instead of completing early',async()=>{
  const h=postLoader(),a=h.api(true),b=h.api(true);let done=false;b.then(()=>{done=true;});

@@ -45,6 +45,19 @@ test('each audience has its own scroll memory key', () => {
   assert.notEqual(viewKey('main', {homeTab:'community',feedTab:'all'}), viewKey('main', {homeTab:'community',feedTab:'friends'}));
 });
 
+test('For You gives bounded boosts to followed readers and saved works', () => {
+  const {timelineScore} = require('../modules/lorefy-home-cinema.js');
+  const hour = 3600000, signals = {
+    following:new Set(['friend']), favorites:new Set(['favorite']), library:new Set(['reading'])
+  };
+  const score = (time, userId, workId) => timelineScore({time,userId,workId},signals);
+  assert.ok(score(30*hour,'friend','reading')>score(38*hour,'stranger','unrelated'));
+  assert.ok(score(30*hour,'stranger','favorite')>score(34*hour,'stranger','unrelated'));
+  assert.ok(score(20*hour,'friend','favorite')<score(45*hour,'stranger','unrelated'));
+  assert.equal(timelineScore({time:30*hour,userId:'friend',workId:'favorite'}),30*hour);
+  assert.equal(score(0,'friend','favorite'),0);
+});
+
 test('timeline orders a newer review before a post without relocating either node', () => {
   const source = read('modules/lorefy-community.js');
   const start = source.indexOf('  function orderCommunityFeed()');

@@ -32,7 +32,7 @@ test('reduced-motion feedback replaces legacy press scaling with a static cue', 
 });
 
 test('entry and service worker use the same refreshed feedback stylesheet', () => {
-  const asset = 'styles/lorefy-design-system.css?v=20261102-profile-empty-v1';
+  const asset = 'styles/lorefy-design-system.css?v=20261201-theme-palette-v5';
   assert.ok(read('index.html').includes(asset));
   assert.ok(read('sw.js').includes(asset));
 });

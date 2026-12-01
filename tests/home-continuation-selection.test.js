@@ -58,9 +58,10 @@ test('Home selection cannot reuse a different account progress map', () => {
   assert.deepEqual(select(library,{book:{page:0}},works), []);
 });
 
-test('the current social Home calls the continuation section before its community feed', () => {
+test('Home puts audience tabs first and only shows compact continuation on For You', () => {
   const currentHome = source.slice(source.lastIndexOf('lf-home-screen'));
-  assert.match(currentHome, /continueReadingSection\(\),!Tn&&React\.createElement\("div",\{className:"lf-home-community-heading".*?homeFeedTabs\(\)\),Tn\?\$r\(\):sr\(\)/);
+  assert.match(currentHome, /lf-home-community-heading.*?homeFeedTabs\(\)\),!Tn&&H!=="friends"&&continueReadingSection\(\),Tn\?\$r\(\):sr\(\)/);
+  assert.ok(source.includes('LorefyHomeCinema.Resume,{compact:true'));
   assert.ok(source.includes('continueReadingSection=()=>'), 'shared section has a real renderer');
 });
 

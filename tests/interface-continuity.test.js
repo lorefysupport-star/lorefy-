@@ -65,12 +65,16 @@ test('continuity is activation-scoped, never an idle observer or recurring list 
 
 test('real activation window is finite, ignores disabled controls and tears down on auth changes', () => {
   const api=require(file),listeners={},attrs=new Map(),timers=new Map();let observed=0,disconnected=0;
-  const screen={},app={},control={disabled:false,closest:s=>s==='.lf-app'?app:null,matches:()=>false,
+  const offscreen={isConnected:true,querySelector:()=>null,classList:{contains:()=>false},
+    getBoundingClientRect:()=>({x:-55,y:0,width:44,height:44,left:-55,right:-11,top:0,bottom:44})};
+  const group={querySelector:()=>offscreen,matches:()=>false};
+  const screen={},app={},control={disabled:false,closest:s=>s==='.lf-app'?app:s.startsWith('.lf-bottom-nav,')?group:null,matches:()=>false,
     querySelector:()=>null,getAttribute:()=>null,getBoundingClientRect:()=>({x:0,y:0,width:44,height:44})};
   const target={closest:s=>s.startsWith('button,')?control:null,matches:()=>false};
   const doc={hidden:false,body:app,documentElement:{hasAttribute:k=>attrs.has(k),setAttribute:(k,v)=>attrs.set(k,v),getAttribute:k=>attrs.get(k)},
     querySelector:s=>s==='.nc-screen'?screen:s==='.lf-app'?app:null,querySelectorAll:()=>[],addEventListener:(k,fn)=>listeners[k]=fn};
-  const env={document:doc,matchMedia:()=>({matches:false}),requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{},
+  const env={document:doc,innerWidth:390,innerHeight:844,getComputedStyle:()=>({backgroundColor:'rgb(20, 20, 20)'}),
+    matchMedia:()=>({matches:false}),requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{},
     addEventListener:(k,fn)=>listeners[k]=fn,setTimeout:(fn,delay)=>{timers.set(1,{fn,delay});return 1;},clearTimeout:id=>timers.delete(id),
     MutationObserver:class{observe(){observed++;}disconnect(){disconnected++;}}};
   const runtime=api.mount(env);
@@ -93,7 +97,7 @@ test('return covers exclude backdrop art; crossflights require a decoded matchin
 test('entry and offline cache ship the shared engine and suppress duplicate route motion', () => {
   for(const name of ['index.html','sw.js']){
     const src=fs.readFileSync(path.join(__dirname,'..',name),'utf8');
-    assert.ok(src.includes('modules/lorefy-interface-continuity.js?v=20261113-interface-continuity-v713'));
+    assert.ok(src.includes('modules/lorefy-interface-continuity.js?v=20261201-ios-unity-v4'));
     assert.ok(src.includes('styles/lorefy-interface-continuity.css?v=20261113-interface-continuity-v713'));
   }
   const css=fs.readFileSync(path.join(__dirname,'../styles/lorefy-interface-continuity.css'),'utf8');

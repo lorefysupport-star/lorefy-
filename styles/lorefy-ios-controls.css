@@ -1,0 +1,245 @@
+/* Component layer precedes legacy skin layers for shared control geometry. */
+@layer lorefy-ios-controls {
+html[data-lorefy-motion=reduced] { --ios-segment-transition: none; }
+
+html .lf-app.lf-app :is(.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-design-search-modes,.lf-explore-sorts,.lf-library-view-switch,.lf-profile-section-tabs,.lf-profile-activity-filters,.lf-customize-tabs,.lf-work-section-nav,.lf-work-reader-tabs,.lf-review-studio-tabs) {
+  --ios-segment-padding: 4px;
+  --ios-segment-track: var(--ui-fill-soft);
+  --ios-segment-thumb: var(--ui-selected);
+  --ios-segments: 2;
+  --ios-segment-index: 0;
+  --ios-axis: 1;
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: none !important;
+  grid-auto-columns: minmax(0,1fr);
+  grid-auto-flow: column;
+  align-items: stretch;
+  box-sizing: border-box;
+  height: auto !important;
+  min-height: 52px !important;
+  gap: 0 !important;
+  padding: var(--ios-segment-padding) !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: var(--ios-segment-track) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  isolation: isolate;
+}
+
+html .lf-app.lf-app .lf-work-section-nav { position: sticky !important; }
+html .lf-app.lf-app .lf-home-community-heading .lf-home-feed-tabs {
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+html .lf-app.lf-app :is(.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-design-search-modes,.lf-explore-sorts,.lf-library-view-switch,.lf-profile-section-tabs,.lf-profile-activity-filters,.lf-customize-tabs,.lf-work-section-nav,.lf-work-reader-tabs,.lf-review-studio-tabs)>button {
+  position: relative;
+  z-index: 1;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 44px !important;
+  max-width: none !important;
+  height: auto !important;
+  box-sizing: border-box;
+  margin: 0 !important;
+  padding: 6px 4px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ui-secondary) !important;
+  font-size: .875rem !important;
+  font-weight: 550 !important;
+  line-height: 1.35 !important;
+  text-align: center;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+}
+
+html .lf-app.lf-app :is(.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-design-search-modes,.lf-explore-sorts,.lf-library-view-switch,.lf-profile-section-tabs,.lf-profile-activity-filters,.lf-customize-tabs,.lf-work-section-nav,.lf-work-reader-tabs,.lf-review-studio-tabs)>button:is([aria-selected=true],[aria-pressed=true],.is-active) {
+  background: var(--ios-segment-thumb) !important;
+  color: var(--ui-action) !important;
+  font-weight: 690 !important;
+}
+
+html .lf-app.lf-app :is(.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-design-search-modes,.lf-explore-sorts,.lf-library-view-switch,.lf-profile-section-tabs,.lf-profile-activity-filters,.lf-customize-tabs,.lf-work-section-nav,.lf-work-reader-tabs,.lf-review-studio-tabs,.lf-library-tabs,.lf-inbox-filters)>button :is(span,svg) {
+  color: inherit !important;
+}
+
+html .lf-app.lf-app :is(.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-design-search-modes,.lf-explore-sorts,.lf-library-view-switch,.lf-profile-section-tabs,.lf-profile-activity-filters,.lf-customize-tabs,.lf-work-section-nav,.lf-work-reader-tabs,.lf-review-studio-tabs)>button:focus-visible {
+  outline: 2px solid var(--ui-action) !important;
+  outline-offset: -2px !important;
+}
+
+html .lf-app.lf-app :is(.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-design-search-modes,.lf-explore-sorts,.lf-library-view-switch,.lf-profile-section-tabs,.lf-profile-activity-filters,.lf-customize-tabs,.lf-work-section-nav,.lf-work-reader-tabs,.lf-review-studio-tabs)>button:active { opacity: .7; }
+html .lf-app.lf-app :is(.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-design-search-modes,.lf-explore-sorts,.lf-library-view-switch,.lf-profile-section-tabs,.lf-profile-activity-filters,.lf-customize-tabs,.lf-work-section-nav,.lf-work-reader-tabs,.lf-review-studio-tabs)>button::after { display: none !important; }
+
+@supports (translate: 1px) and selector(:has(*)) {
+  html[dir=rtl] .lf-app.lf-app :is(.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-design-search-modes,.lf-explore-sorts,.lf-library-view-switch,.lf-profile-section-tabs,.lf-profile-activity-filters,.lf-customize-tabs,.lf-work-section-nav,.lf-work-reader-tabs,.lf-review-studio-tabs) { --ios-axis: -1; }
+  html .lf-app.lf-app :is(.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-design-search-modes,.lf-explore-sorts,.lf-library-view-switch,.lf-profile-section-tabs,.lf-profile-activity-filters,.lf-customize-tabs,.lf-work-section-nav,.lf-work-reader-tabs,.lf-review-studio-tabs):has(>button:nth-child(3)) { --ios-segments: 3; }
+  html .lf-app.lf-app :is(.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-design-search-modes,.lf-explore-sorts,.lf-library-view-switch,.lf-profile-section-tabs,.lf-profile-activity-filters,.lf-customize-tabs,.lf-work-section-nav,.lf-work-reader-tabs,.lf-review-studio-tabs):has(>button:nth-child(4)) { --ios-segments: 4; }
+  html .lf-app.lf-app :is(.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-design-search-modes,.lf-explore-sorts,.lf-library-view-switch,.lf-profile-section-tabs,.lf-profile-activity-filters,.lf-customize-tabs,.lf-work-section-nav,.lf-work-reader-tabs,.lf-review-studio-tabs):has(>button:nth-child(5)) { --ios-segments: 5; }
+  html .lf-app.lf-app :is(.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-design-search-modes,.lf-explore-sorts,.lf-library-view-switch,.lf-profile-section-tabs,.lf-profile-activity-filters,.lf-customize-tabs,.lf-work-section-nav,.lf-work-reader-tabs,.lf-review-studio-tabs):has(>button:nth-child(2):is([aria-selected=true],[aria-pressed=true],.is-active)) { --ios-segment-index: 1; }
+  html .lf-app.lf-app :is(.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-design-search-modes,.lf-explore-sorts,.lf-library-view-switch,.lf-profile-section-tabs,.lf-profile-activity-filters,.lf-customize-tabs,.lf-work-section-nav,.lf-work-reader-tabs,.lf-review-studio-tabs):has(>button:nth-child(3):is([aria-selected=true],[aria-pressed=true],.is-active)) { --ios-segment-index: 2; }
+  html .lf-app.lf-app :is(.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-design-search-modes,.lf-explore-sorts,.lf-library-view-switch,.lf-profile-section-tabs,.lf-profile-activity-filters,.lf-customize-tabs,.lf-work-section-nav,.lf-work-reader-tabs,.lf-review-studio-tabs):has(>button:nth-child(4):is([aria-selected=true],[aria-pressed=true],.is-active)) { --ios-segment-index: 3; }
+  html .lf-app.lf-app :is(.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-design-search-modes,.lf-explore-sorts,.lf-library-view-switch,.lf-profile-section-tabs,.lf-profile-activity-filters,.lf-customize-tabs,.lf-work-section-nav,.lf-work-reader-tabs,.lf-review-studio-tabs):has(>button:nth-child(5):is([aria-selected=true],[aria-pressed=true],.is-active)) { --ios-segment-index: 4; }
+
+  html .lf-app.lf-app :is(.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-design-search-modes,.lf-explore-sorts,.lf-library-view-switch,.lf-profile-section-tabs,.lf-profile-activity-filters,.lf-customize-tabs,.lf-work-section-nav,.lf-work-reader-tabs,.lf-review-studio-tabs):has(>button:is([aria-selected=true],[aria-pressed=true],.is-active)):not(:has(>button:nth-child(6)))::before {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    inset-block: var(--ios-segment-padding);
+    inset-inline-start: var(--ios-segment-padding);
+    inline-size: calc((100% - 2 * var(--ios-segment-padding)) / var(--ios-segments, 2));
+    translate: calc(var(--ios-axis, 1) * var(--ios-segment-index, 0) * 100%) 0;
+    border-radius: 999px;
+    background: var(--ios-segment-thumb);
+    box-shadow: 0 1px 4px rgb(0 0 0 / .17);
+    transition: var(--ios-segment-transition, translate 190ms cubic-bezier(.22,.72,.24,1));
+  }
+
+  html .lf-app.lf-app :is(.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-design-search-modes,.lf-explore-sorts,.lf-library-view-switch,.lf-profile-section-tabs,.lf-profile-activity-filters,.lf-customize-tabs,.lf-work-section-nav,.lf-work-reader-tabs,.lf-review-studio-tabs):not(:has(>button:nth-child(6)))>button:is([aria-selected=true],[aria-pressed=true],.is-active) {
+    background: transparent !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html .lf-app.lf-app :is(.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-design-search-modes,.lf-explore-sorts,.lf-library-view-switch,.lf-profile-section-tabs,.lf-profile-activity-filters,.lf-customize-tabs,.lf-work-section-nav,.lf-work-reader-tabs,.lf-review-studio-tabs)::before { transition: none !important; }
+}
+
+@media (prefers-contrast: more), (forced-colors: active) {
+  html .lf-app.lf-app :is(.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-design-search-modes,.lf-explore-sorts,.lf-library-view-switch,.lf-profile-section-tabs,.lf-profile-activity-filters,.lf-customize-tabs,.lf-work-section-nav,.lf-work-reader-tabs,.lf-review-studio-tabs)>button:is([aria-selected=true],[aria-pressed=true],.is-active) {
+    outline: 1px solid currentColor;
+    outline-offset: -2px;
+  }
+}
+
+/* Long taxonomies remain scrollable rather than shrinking their labels. */
+html .lf-app.lf-app :is(.lf-library-page .lf-library-tabs,.lf-inbox-toolbar .lf-inbox-filters) {
+  gap: 4px !important;
+  padding-block: 4px 8px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html .lf-app.lf-app :is(.lf-library-page .lf-library-tabs,.lf-inbox-toolbar .lf-inbox-filters)>button {
+  min-height: 44px !important;
+  padding: 8px 12px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ui-secondary) !important;
+  white-space: nowrap !important;
+}
+html .lf-app.lf-app :is(.lf-library-page .lf-library-tabs,.lf-inbox-toolbar .lf-inbox-filters)>button:is([aria-selected=true],[aria-pressed=true]) {
+  background: var(--ui-selected) !important;
+  color: var(--ui-action) !important;
+  font-weight: 680 !important;
+}
+
+/* The dock is the shared floating material; inset controls and lists are not. */
+html .lf-app.lf-app .lf-bottom-nav.is-floating {
+  inset-inline: 12px !important;
+  width: auto !important;
+  max-width: 560px !important;
+  margin-inline: auto !important;
+  transform: none !important;
+  translate: none !important;
+  padding: 5px !important;
+  min-height: 62px !important;
+  border-radius: 999px !important;
+  box-sizing: border-box;
+}
+html .lf-app.lf-app .lf-bottom-nav>.lf-nav-item {
+  min-height: 52px !important;
+  border-radius: 999px !important;
+  touch-action: manipulation;
+}
+html .lf-app.lf-app .lf-bottom-nav .lf-nav-icon {
+  min-height: 28px;
+  border-radius: 999px !important;
+  background: transparent !important;
+}
+html .lf-app.lf-app .lf-bottom-nav>.lf-nav-item.is-active .lf-nav-icon:not([data-lf-pill-target]) { background: var(--ui-selected) !important; }
+html .lf-app.lf-app .lf-bottom-nav>.lf-nav-item.is-active .lf-nav-icon,
+html .lf-app.lf-app .lf-bottom-nav>.lf-nav-item.is-active .lf-nav-icon svg { color: var(--ui-action) !important; }
+html .lf-app.lf-app .lf-bottom-nav>.lf-nav-item>span:last-child { font-size: .8125rem !important; }
+html .lf-app.lf-app .lf-bottom-nav>.lf-nav-item:active { opacity: .7; }
+
+html .lf-app :is(.lf-community-post-menu>div,.lf-profile-list-action-popover) {
+  padding: 4px !important;
+  min-width: min(196px,65vw);
+  border: 1px solid var(--ui-line) !important;
+  border-radius: 14px !important;
+  background: var(--ui-surface) !important;
+  box-shadow: 0 10px 26px rgb(0 0 0 / .20) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html .lf-app :is(.lf-community-post-menu>div,.lf-profile-list-action-popover)>button {
+  min-height: 46px !important;
+  width: 100%;
+  padding: 10px 12px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--ui-ink) !important;
+  text-align: start;
+  touch-action: manipulation;
+}
+html .lf-app :is(.lf-community-post-menu>div,.lf-profile-list-action-popover)>button+button { border-block-start: 1px solid var(--ui-line) !important; }
+html .lf-app :is(.lf-community-post-menu>div,.lf-profile-list-action-popover)>button.is-destructive { color: var(--ui-danger) !important; }
+html .lf-app :is(.lf-community-post-menu>div,.lf-profile-list-action-popover)>button:is(:active,:focus-visible) { background: var(--ui-selected) !important; }
+
+html .lf-app .lf-community-post-card.has-open-post-menu {
+  position: relative !important;
+  z-index: 9;
+  overflow: visible !important;
+}
+html .lf-app .lf-community-post-menu.opens-up>div {
+  top: auto !important;
+  bottom: calc(100% + 4px) !important;
+}
+
+html .lf-app :is(.lf-settings-sheet,.lf-customize-sheet,.lf-interface-panel) {
+  background: var(--ui-bg) !important;
+}
+
+html :is(.lf-explore-cinema,.lf-library-cinema,.lf-work-panel,.lf-rating-sheet,.lf-settings-sheet,.lf-interface-panel,.lf-customize-sheet)
+  :is(button,input,textarea,select,summary):not(.lf-work-hero-control):focus-visible,
+html .lf-explore-cinema .lf-design-inline-search:focus-within {
+  outline-color: var(--ui-action) !important;
+}
+html .lf-app .lf-settings-sheet .lf-settings-cells {
+  border-radius: 12px !important;
+  background: var(--ui-fill-soft) !important;
+  overflow: hidden;
+}
+html .lf-app .lf-settings-sheet .lf-settings-row {
+  min-height: 48px !important;
+  padding: 8px 12px !important;
+  border-bottom: 1px solid var(--ui-line) !important;
+}
+html .lf-app .lf-settings-sheet .lf-settings-row:last-child { border-bottom: 0 !important; }
+html .lf-app .lf-settings-sheet button.lf-settings-row:is(:active,:focus-visible) { background: var(--ui-selected) !important; outline-offset: -2px !important; }
+
+html .lf-app .lf-community-compose-sheet .lf-community-compose-submit,
+html .lf-app .lf-customize-sheet>div:first-child>button:last-child { border-radius: 999px !important; }
+
+html :is(.lf-community-compose-sheet .lf-community-compose-submit,.lf-interface-color-apply):not(:disabled) {
+  background: var(--ui-action) !important;
+  color: var(--ui-on-action) !important;
+}
+html :is(.lf-community-compose-sheet .lf-community-compose-submit,.lf-interface-color-apply):disabled {
+  background: var(--ui-fill) !important;
+  color: var(--ui-muted) !important;
+}
+}

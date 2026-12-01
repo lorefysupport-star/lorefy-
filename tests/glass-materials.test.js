@@ -36,7 +36,8 @@ test('shared materials load ahead of competing glass layers and are offline cach
  assert.ok(html.includes(asset));assert.ok(read('sw.js').includes(asset));
  assert.ok(html.indexOf(asset)<html.indexOf('styles/lorefy-custom-glass.css'));
  const css=read('styles/lorefy-glass-materials.css');
- for(const selector of ['.lf-profile-page','.lf-bottom-nav','.lf-work-panel','.lf-design-inline-search','.lf-profile-section-tabs'])assert.ok(css.includes(selector));
+ for(const selector of ['.lf-profile-page','.lf-bottom-nav','.lf-work-panel','.lf-design-inline-search','.lf-profile-banner'])assert.ok(css.includes(selector));
+ assert.doesNotMatch(css,/\.lf-profile-section-tabs/);
  assert.match(css,/background-image:var\(--ui-page-wash\)/);
  assert.match(css,/prefers-reduced-transparency/);assert.match(css,/@supports/);
  assert.doesNotMatch(css,/opacity\s*:\s*\.|animation\s*:\s*none|--ui-bg\s*:/);

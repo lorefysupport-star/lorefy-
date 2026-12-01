@@ -1,13 +1,13 @@
 :root {
   color-scheme: light dark;
-  --ui-bg: #f7f9f9;
-  --ui-ink: #17282b;
-  --ui-secondary: #344d51;
-  --ui-muted: #566c70;
-  --ui-line: #dce5e6;
-  --ui-action: #006f6b;
+  --ui-bg: #f8f8fa;
+  --ui-ink: #19191b;
+  --ui-secondary: #3b3b3e;
+  --ui-muted: #56565a;
+  --ui-line: #dedee1;
+  --ui-action: #242426;
   --ui-glass-fill: rgba(255,255,255,.9);
-  --ui-glass-ink: #17282b;
+  --ui-glass-ink: #19191b;
   --ui-glass-backdrop: blur(26px) saturate(150%);
   --ui-glass-reflection: linear-gradient(132deg,rgba(255,255,255,.12),transparent 55%);
 }

@@ -1,6 +1,7 @@
 (function(root,factory){var api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.LorefyNotificationCenter=api;})(typeof window!=='undefined'?window:globalThis,function(root){
  'use strict';
  var labels={all:['الكل','All'],unread:['غير مقروءة','Unread'],mentions:['الإشارات','Mentions'],replies:['الردود','Replies'],likes:['الإعجابات','Likes'],follows:['المتابعات','Follows']};
+ var emptyCopy={all:['كل شيء هادئ الآن','You’re all caught up'],unread:['لا إشعارات غير مقروءة','No unread notifications'],mentions:['لم يشر إليك أحد بعد','No mentions yet'],replies:['لا توجد ردود بعد','No replies yet'],likes:['لا توجد إعجابات بعد','No likes yet'],follows:['لا متابعين جدد','No new followers']};
  var messages={
   post_like:['إعجاب بمنشورك','Post liked',' أعجب بمنشورك',' liked your post'],
   post_dislike:['تفاعل بمنشورك','Post reaction',' لم يعجبه منشورك',' disliked your post'],
@@ -28,7 +29,7 @@
    var tabs=node('div','lf-inbox-filters');tabs.setAttribute('role','tablist');toolbar.appendChild(tabs);
    var section=page.querySelector('.lf-cloud-notifications')||node('section','lf-cloud-notifications');
    if(section.parentElement)section.remove();
-   var empty=node('div','lf-inbox-filter-empty'),more=node('button','lf-inbox-older');more.type='button';
+   var empty=node('div','lf-inbox-filter-empty'),more=node('button','lf-inbox-older');more.type='button';empty.setAttribute('role','status');
    var head=page.querySelector('header');head.insertAdjacentElement('afterend',toolbar);toolbar.insertAdjacentElement('afterend',section);section.insertAdjacentElement('afterend',empty);empty.insertAdjacentElement('afterend',more);
    state={filter:'all',toolbar:toolbar,count:count,caption:caption,refresh:refresh,tabs:tabs,section:section,empty:empty,more:more,rows:new Map(),buttons:new Map()};page._lfInboxCenter=state;
    Object.keys(labels).forEach(function(key){var button=node('button');button.type='button';button.setAttribute('role','tab');button.addEventListener('click',function(){state.filter=key;render(state.props);});button.addEventListener('keydown',function(e){var keys=Object.keys(labels),at=keys.indexOf(key),next;if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();next=e.key==='Home'?0:e.key==='End'?keys.length-1:(at+(e.key===(state.props.language==='en'?'ArrowRight':'ArrowLeft')?1:-1)+keys.length)%keys.length;state.buttons.get(keys[next]).click();state.buttons.get(keys[next]).focus();});tabs.appendChild(button);state.buttons.set(key,button);});
@@ -63,7 +64,8 @@
    if(record.button.getAttribute('aria-label')!==accessibleCopy)record.button.setAttribute('aria-label',accessibleCopy);
    var at=state.section.children[index];if(at!==record.button)state.section.insertBefore(record.button,at||null);
   });
-  state.empty.hidden=!!visible.length||!!localVisible||p.loading||p.status==='offline';state.empty.textContent=en?(state.filter==='all'?'You’re all caught up':'No notifications in this category'):(state.filter==='all'?'كل شيء هادئ الآن':'لا توجد إشعارات في هذا القسم');
+  state.empty.hidden=!!visible.length||!!localVisible||p.loading||p.status==='offline';
+  var emptyText=emptyCopy[state.filter][en?1:0];if(state.empty.textContent!==emptyText)state.empty.textContent=emptyText;
   state.more.hidden=p.hasOlder===false;state.more.disabled=!!p.loadingOlder;state.more.textContent=p.loadingOlder?(en?'Loading…':'جارٍ التحميل…'):(p.olderError?(en?'Could not load older notifications · Retry':'تعذر تحميل الإشعارات السابقة · إعادة المحاولة'):(en?'Older notifications':'الإشعارات السابقة'));
   Array.from(page.children).forEach(function(n){if(n.tagName==='P'&&/No notifications|لا إشعارات/.test(n.textContent||''))n.setAttribute('data-lf-core-empty','hidden');});
   try{root.lucide?.createIcons({root:state.toolbar});root.lucide?.createIcons({root:state.section});}catch(_){}

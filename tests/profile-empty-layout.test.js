@@ -10,5 +10,10 @@ test('empty prompt labels wrap without changing the global font or filled-book g
  const css=fs.readFileSync('styles/lorefy-design-system.css','utf8');
  const rules=[...css.matchAll(/([^{}]+)\{([^{}]+)\}/g)].filter(match=>match[1].includes('.is-empty')&&match[1].includes('::after')).map(match=>match[2]).join('\n');
  assert.match(rules,/white-space:\s*normal/);assert.match(rules,/overflow-wrap:\s*anywhere/);
- assert.match(css,/Choose your favorite works/);assert.match(css,/Choose your favorite characters/);
+ assert.match(css,/Choose your favorite works/);
+ const caption=[...css.matchAll(/\.lf-profile-character-empty-caption\s*\{([^}]+)\}/g)].map(match=>match[1]).join('\n');
+ assert.ok(caption);
+ assert.match(caption,/overflow-wrap:\s*anywhere/);
+ const source=fs.readFileSync('modules/lorefy-growth-features.js','utf8');
+ assert.match(source,/Choose favorite characters/);
 });

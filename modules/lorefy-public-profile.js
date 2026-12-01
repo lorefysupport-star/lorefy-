@@ -28,6 +28,7 @@
     const [reviews, setReviews] = React.useState(props.reviews || []);
     const [error, setError] = React.useState('');
     const [busy, setBusy] = React.useState(false);
+    const [followError, setFollowError] = React.useState('');
     const [connections, setConnections] = React.useState(null);
     const [libraryOpen, setLibraryOpen] = React.useState(false);
     const [libraryQuery, setLibraryQuery] = React.useState('');
@@ -114,7 +115,7 @@
       let active = true;
       const scope = lifecycle.current;
       const current = () => active && isCurrent(scope);
-      setSnapshot(initial); setReviews(props.reviews || []); setConnections(null); setLibraryOpen(false); setLibraryQuery(''); setLibraryLimit(LIBRARY_BATCH); setError('');
+      setSnapshot(initial); setReviews(props.reviews || []); setConnections(null); setLibraryOpen(false); setLibraryQuery(''); setLibraryLimit(LIBRARY_BATCH); setError(''); setFollowError('');
       if (!remote) return;
       setRequest({ id:initial.id, attempt, status:'loading' });
       backend.getPublicProfile(initial.id).then(value => {
@@ -204,7 +205,7 @@
       const scope = lifecycle.current;
       if (busy || !ready || !isCurrent(scope) || scope.following) return;
       scope.following = true; scope.followRevision++;
-      setBusy(true); setError('');
+      setBusy(true); setFollowError('');
       const id = profile.id, following = !profile.is_following;
       try {
         if (!backend?.toggleProfileFollow) throw new Error('Follow unavailable');
@@ -214,7 +215,7 @@
         setSnapshot(current => isCurrent(scope) && current.id === id ? { ...current, is_following:following,
           follower_count:Math.max(0, (Number(current.follower_count) || 0) + Number(following) - Number(!!current.is_following)) } : current);
         if (root.dispatchEvent && root.CustomEvent) root.dispatchEvent(new root.CustomEvent('lorefy:profile-follow-changed', { detail:{ profileId:id, following } }));
-      } catch (_) { if (isCurrent(scope)) setError('تعذر حفظ المتابعة. حاول مجدداً.'); }
+      } catch (_) { if (isCurrent(scope)) setFollowError(en ? 'Could not update follow status. Try again.' : 'تعذّر تحديث المتابعة. حاول مرة أخرى.'); }
       finally { if (isCurrent(scope)) { scope.following = false; setBusy(false); } }
     }
     function closeConnections() {
@@ -322,13 +323,16 @@
             h('span', { className:'lf-reader-social-divider', 'aria-hidden':true }),
             h('button', { type:'button', className:'lf-reader-connection', 'data-connection':'followers', disabled:!ready, onClick:() => openConnections('followers'), 'aria-label':en ? 'View followers' : 'عرض المتابعين' }, h('strong', null, ready ? Number(profile.follower_count) || 0 : '—'), h('span', null, 'متابع'))),
           h('div', { className:'lf-reader-primary-actions' },
-            h('button', { type:'button', className:'lf-reader-follow' + (ready && profile.is_following ? ' is-following' : ''), 'data-follow-action':true, onClick:follow, disabled:busy || !ready, 'aria-busy':busy, 'aria-pressed':ready ? !!profile.is_following : undefined }, icon(ready && profile.is_following ? 'UserCheck' : 'UserPlus', 17), h('span', null, loading || busy ? loadingLabel : !ready ? '—' : profile.is_following ? 'متابَع' : 'متابعة')),
+            h('button', { type:'button', className:'lf-reader-follow' + (ready && profile.is_following ? ' is-following' : ''), 'data-follow-action':true, onClick:follow, disabled:!ready, 'aria-disabled':busy || undefined, 'aria-busy':busy, 'aria-pressed':ready ? !!profile.is_following : undefined },
+              h('span', {className:'lf-reader-follow-symbol','aria-hidden':true}, icon(ready && profile.is_following ? 'UserCheck' : 'UserPlus', 17)),
+              h('span', null, profile.is_following && ready ? (en ? 'Following' : 'متابَع') : (en ? 'Follow' : 'متابعة'))),
             h('div', { className:'lf-reader-socials', 'aria-label':'روابط التواصل' },
               ...Object.entries(profile.social_links || {}).map(([kind, value]) => {
                 const href = socialUrl(kind, value);
                 return href ? h('a', { key:kind, href, target:'_blank', rel:'noopener noreferrer', 'aria-label':kind, title:kind },
                   props.socialGlyph ? h(props.socialGlyph, { k:kind, size:19 }) : icon('Globe')) : null;
-              }))),
+              })),
+            followError && h('p', {role:'alert', className:'lf-reader-follow-error'}, followError)),
           loading && h('p', { role:'status', className:'lf-reader-loading' }, loadingLabel),
           error && h('div', { role:'alert', className:'lf-reader-error' }, error, h('button', { type:'button', onClick:() => setAttempt(attempt + 1) }, 'إعادة المحاولة')),
           h('div', { className:'lf-reader-metrics' }, ...[
@@ -374,11 +378,14 @@
         h('section', null, h('header', null, h('h2', null, connections.kind === 'followers' ? (en ? 'Followers' : 'المتابعون') : (en ? 'Following' : 'يتابع')), h('button', { type:'button', onClick:closeConnections, 'aria-label':en ? 'Close' : 'إغلاق' }, icon('X'))),
           ...connections.rows.map(reader => h('button', {
             key:reader.id, type:'button', className:'lf-reader-connection-row', onClick:() => { closeConnections(); root.dispatchEvent(new root.CustomEvent('lorefy:open-reader-profile', { detail:reader })); }
-          }, image(safeImage(reader.avatar), reader.name), h('span', null, reader.name || reader.username), h('small', { dir:'ltr' }, '@' + reader.username))),
+          }, root.LorefyUserExperience?.ConnectionIdentity
+            ? h(root.LorefyUserExperience.ConnectionIdentity,{src:safeImage(reader.avatar),name:reader.name,username:reader.username})
+            : (reader.name || reader.username), icon(en?'ChevronRight':'ChevronLeft',16))),
           connections.loading && h('p', {role:'status'}, loadingLabel),
           connections.error ? h('button', { type:'button',className:'lf-reader-load-more', onClick:() => openConnections(connections.kind,connections.rows.length>0) }, en ? 'Try again' : 'إعادة المحاولة')
             : connections.more && h('button', {type:'button',className:'lf-reader-load-more','data-profile-connections-more':true,disabled:connections.loading,onClick:()=>openConnections(connections.kind,true)},moreLabel),
-          !connections.loading && !connections.error && !connections.rows.length && h('p',null,en ? 'No accounts yet.' : 'لا توجد حسابات بعد')))
+          !connections.loading && !connections.error && !connections.rows.length && h('p',{className:'lf-profile-connection-empty'},
+            connections.kind === 'followers' ? (en ? 'No followers yet.' : 'لا يوجد متابعون بعد.') : (en ? 'Not following anyone yet.' : 'لا يتابع أي قارئ بعد.'))))
     ),{lang:root.document?.documentElement?.lang,onBack:props.onBack});
   };
 })(window);

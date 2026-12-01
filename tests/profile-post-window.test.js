@@ -8,9 +8,9 @@ test('profile posts mount only the visible mixed post/review batch before reques
  const reviews=Array.from({length:30},(_,i)=>({id:'r'+i,userId:'reader',ts:99000-i}));
  const context={root:{LorefyCommunity:{postCard:row=>{mounted.push(row.id);return make('article');}},LorefyProfileReviews:()=>reviews,
    LorefyProfileReviewCard:()=>{},ReactDOM:{createRoot:()=>({unmount(){},render:element=>mounted.push(element.props.rev.id)})},React:{createElement:(type,props)=>({type,props})}},
-   doc:{activeElement:null},text:()=>selection.labels('en'),node:make,
+   doc:{activeElement:null,documentElement:{lang:'en'}},text:()=>selection.labels('en'),node:make,icon:name=>make('i',{name}),
    replacePanel:(s,...children)=>{mounted.length=0;s.panel.children=children;},contentHeader:()=>make('header'),button:(label,icon,click)=>make('button',{label,click}),
-   profileEntries:selection.profileEntries,hydrate:()=>{},loadPosts:(s,append)=>requests.push(append)};
+   profileEntries:selection.profileEntries,activityGroups:selection.activityGroups,hydrate:()=>{},loadPosts:(s,append)=>requests.push(append)};
  vm.createContext(context);vm.runInContext(source.slice(source.indexOf('  function renderPosts(state)'),source.indexOf('  function selectTab(state')),context);
  const render=()=>{mounted.length=0;context.renderPosts(state);};
  render();assert.equal(mounted.length,24);assert.equal(requests.length,0);

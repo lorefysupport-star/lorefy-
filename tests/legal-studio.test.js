@@ -61,7 +61,7 @@ test('legal styles retain semantic glass, readable content and keyboard/touch la
 test('legal offline core contains current styles, navigation and all linked policy pages', () => {
   const sw = read('sw.js');
   assert.ok(sw.includes('./modules/lorefy-legal.js?v=20261028-legal-studio-v1'));
-  assert.ok(sw.includes('./styles/lorefy-legal.css?v=20261028-legal-studio-v1'));
+  assert.ok(sw.includes('./styles/lorefy-legal.css?v=20261201-theme-palette-v5'));
   assert.ok(sw.includes('./community-guidelines.html'));
   assert.match(sw, /lorefy-v721-public-profile-display/);
 });

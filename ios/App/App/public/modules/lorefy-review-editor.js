@@ -98,16 +98,49 @@
     var personal=personalWorkRating(p.reviews,w.id,root.LorefyBackend&&root.LorefyBackend.user&&root.LorefyBackend.user.id);
     var feather=root.NenIcons && root.NenIcons.Feather;
     var R=root.React,tabState=R.useState('story'),activeTab=tabState[0],setTab=tabState[1],host=R.useRef(null);
-    R.useEffect(function(){setTab('story');},[w.id]);
+    var chapterState=R.useState(false),hasChapters=chapterState[0],setHasChapters=chapterState[1],lastReaderFilter=R.useRef('friends');
+    var revealSection=R.useRef(false),nav=R.useRef(null);
+    var tabs=[['story',english?'Overview':'نظرة عامة'],['reviews',english?'Reviews':'المراجعات'],['related',english?'Related':'ذات صلة']];
+    if(hasChapters)tabs.splice(1,0,['chapters',english?'Chapters':'الفصول']);
+    R.useEffect(function(){
+      var content=host.current&&host.current.parentElement;
+      if(!content)return;
+      function checkChapters(){
+        var section=content.querySelector('.lf-chapter-section');
+        setHasChapters(Boolean(section&&section.dataset.workId===String(w.id)));
+      }
+      checkChapters();
+      content.addEventListener('lorefy:work-chapters',checkChapters);
+      return function(){content.removeEventListener('lorefy:work-chapters',checkChapters);};
+    },[w.id]);
     R.useEffect(function(){
       var content=host.current&&host.current.parentElement;
       if(!content)return;
       content.dataset.workTab=activeTab;
-      if(activeTab==='reviews'){
-        var reviews=Array.from(content.querySelectorAll('.lf-work-reader-tabs button')).find(function(button){return /^(مراجعات|Reviews)$/i.test(button.textContent.trim());});
-        if(reviews)reviews.click();
+      if(!revealSection.current||!nav.current)return;
+      revealSection.current=false;
+      var page=content.closest('.lf-detail-page');
+      var panel=content.querySelector('#lf-work-panel-'+activeTab);
+      if(page&&panel){
+        var bounds=page.getBoundingClientRect(),navBounds=nav.current.getBoundingClientRect();
+        var panelTop=panel.getBoundingClientRect().top;
+        if(panelTop<navBounds.bottom || bounds.bottom-panelTop<Math.min(300,bounds.height*.62)){
+          var safeTop=parseFloat(root.getComputedStyle(nav.current).top)||0;
+          page.scrollTop+=panelTop-bounds.top-safeTop-navBounds.height-24;
+        }
       }
     },[activeTab,w.id]);
+    function activate(tab){
+      if(tab===activeTab)return;
+      revealSection.current=true;
+      if(tab==='reviews'&&p.readerFilter!=='reviews'){
+        lastReaderFilter.current=p.readerFilter||'friends';
+        if(p.onReaderFilter)p.onReaderFilter('reviews');
+      } else if(tab!=='reviews'&&p.readerFilter==='reviews'&&p.onReaderFilter){
+        p.onReaderFilter(lastReaderFilter.current);
+      }
+      setTab(tab);
+    }
     function moveTab(event){
       var buttons=Array.from(event.currentTarget.querySelectorAll('[role="tab"]'));
       var index=buttons.indexOf(event.target),next=index;
@@ -117,9 +150,9 @@
       else if(event.key===(english?'ArrowLeft':'ArrowRight'))next=(index+buttons.length-1)%buttons.length;
       else return;
       if(index<0)return;
-      event.preventDefault();setTab(buttons[next].dataset.workTab);buttons[next].focus();
+      event.preventDefault();activate(buttons[next].dataset.workTab);buttons[next].focus();
     }
-    return h('header',{className:'lf-work-identity',ref:host},
+    return h(R.Fragment,null,h('header',{className:'lf-work-identity',ref:host},
       root.LorefyCoverMedia?h(root.LorefyCoverMedia,{className:'lf-work-poster',src:p.cover,fallback:p.fallback,alt:w.title,workId:w.id,language:p.language}):h('img',{className:'lf-work-poster',src:p.cover,alt:w.title,decoding:'async',onError:p.onError,'data-fallback':p.fallback}),
       h('div',{className:'lf-work-copy'},
         h('p',{className:'lf-work-format'},[formatLabel(w.type,p.language),w.yr].filter(Boolean).join(' · ')),
@@ -131,18 +164,18 @@
         h('div',{className:'lf-work-public-metrics'},
           h('div',{className:'lf-work-rating','aria-label':english?'Work rating':'تقييم العمل'},feather&&h(feather,{size:18,'aria-hidden':true}),h('strong',{className:'lf-work-rating-value'},Number(p.rating)>0?Number(p.rating).toFixed(1):'—'),h('span',{className:'lf-work-rating-caption'},english?'out of 5':'من 5'),p.ratingSource&&h('span',{className:'lf-work-rating-source',dir:'auto'},p.ratingSource)),
           h(root.LorefyWorkDislikes,{workId:w.id,language:p.language,reviews:p.reviews}))),
+      h('div',{className:'lf-work-facts'},w.st && h('span',null,w.st),p.metadata && h('span',null,p.metadata),w.pl && h('span',{dir:'auto'},w.pl)),
       h('section',{className:'lf-work-log','aria-label':english?'Your reading':'سجلك القرائي'},
+        h('div',{className:'lf-work-action-slot'}),
         h('div',{className:'lf-work-log-heading'},h('h2',null,english?'Your reading':'سجلك القرائي'),
           h('div',{className:'lf-work-personal-rating'},h('span',null,english?'Your rating':'تقييمك'),
             h('strong',{dir:'auto'},personal?Number(personal.rating).toFixed(2)+' / 5':english?'Not rated yet':'لم تقيّم بعد'),
             personal&&personal.disliked&&h('small',null,english?'Dislike':'عدم إعجاب'))),
-        h('div',{className:'lf-work-action-slot'}),
         p.readingStatus&&h('div',{className:'lf-work-log-checkpoint'},
           h('div',null,h('strong',null,english?'Reading progress':'تقدم القراءة'),h('span',null,p.readingProgress)),
-          p.readingKnown&&Number.isFinite(p.readingPercent)&&h('progress',{max:100,value:Math.max(0,Math.min(100,p.readingPercent)),'aria-label':english?'Reading progress':'تقدم القراءة'}))),
-      h('div',{className:'lf-work-facts'},w.st && h('span',null,w.st),p.metadata && h('span',null,p.metadata),w.pl && h('span',null,w.pl)),
-      h('nav',{className:'lf-work-section-nav',role:'tablist','aria-label':english?'Work content':'محتوى العمل',onKeyDown:moveTab},
-        [['story',english?'Overview':'نظرة عامة'],['reviews',english?'Reviews':'المراجعات'],['related',english?'Related':'ذات صلة']].map(function(item){return h('button',{key:item[0],type:'button',role:'tab','data-work-tab':item[0],tabIndex:activeTab===item[0]?0:-1,'aria-selected':activeTab===item[0],onClick:function(){setTab(item[0]);}},item[1]);})));
+        p.readingKnown&&Number.isFinite(p.readingPercent)&&h('progress',{max:100,value:Math.max(0,Math.min(100,p.readingPercent)),'aria-label':english?'Reading progress':'تقدم القراءة'})))),
+      h('nav',{className:'lf-work-section-nav',ref:nav,role:'tablist','aria-label':english?'Work content':'محتوى العمل',onKeyDown:moveTab},
+        tabs.map(function(item){return h('button',{key:item[0],id:'lf-work-tab-'+item[0],type:'button',role:'tab','data-work-tab':item[0],tabIndex:activeTab===item[0]?0:-1,'aria-selected':activeTab===item[0],'aria-controls':'lf-work-panel-'+item[0],onClick:function(){activate(item[0]);}},item[1]);})));
 
   };
 

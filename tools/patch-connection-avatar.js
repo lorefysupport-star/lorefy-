@@ -9,6 +9,7 @@ function patch(source) {
   const before = 'React.createElement("img",{loading:"lazy",decoding:"async",src:o.av,alt:"",style:{width:44,height:44,borderRadius:"50%",objectFit:"cover",flexShrink:0}})';
   const after = 'React.createElement(window.LorefyUserExperience.ReaderAvatar,{src:o.av,name:o.name,username:o.un})';
   const section = source.slice(start, end);
+  if (section.includes('lf-profile-owner-connection-open') && section.includes('LorefyUserExperience.ConnectionIdentity')) return source;
   if (section.includes(after) && !section.includes(before)) return source;
   if (section.split(before).length !== 2) throw new Error('Expected exactly one connection avatar');
   return source.slice(0, start) + section.replace(before, after) + source.slice(end);

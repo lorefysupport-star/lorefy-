@@ -182,7 +182,7 @@ test('backdrop dismisses only when the backdrop itself is pressed',async()=>{
 test('same-turn follow taps dispatch once and report accessible busy state',async()=>{
  let calls=0,release;const app=await loaded({follow:()=>{calls++;return new Promise(r=>release=r);}});
  const click=followButton(app.render()).props.onClick,one=click(),two=click();
- const busy=followButton(app.render());assert.equal(calls,1);assert.equal(busy.props.disabled,true);assert.equal(busy.props['aria-busy'],true);
+ const busy=followButton(app.render());assert.equal(calls,1);assert.equal(busy.props.disabled,false);assert.equal(busy.props['aria-disabled'],true);assert.equal(busy.props['aria-busy'],true);
  release(true);await Promise.all([one,two]);assert.equal(count(app.render()),5);assert.equal(followButton(app.render()).props['aria-pressed'],true);
 });
 
@@ -207,7 +207,9 @@ test('closing and reopening followers cannot be filled by the previous dialog re
  const pending=[];const app=await loaded({followers:()=>new Promise(r=>pending.push(r))});
  const old=connectionButton(app.render(),'followers').props.onClick();closeDialog(app.render());
  const current=connectionButton(app.render(),'followers').props.onClick();pending[1]([{id:'new',username:'new'}]);await current;
- pending[0]([{id:'old',username:'old'}]);await old;const serialized=JSON.stringify(dialog(app.render()));assert.match(serialized,/@new/);assert.doesNotMatch(serialized,/@old/);
+ pending[0]([{id:'old',username:'old'}]);await old;
+ const rows=nodes(dialog(app.render())).filter(n=>n.props.className==='lf-reader-connection-row');
+ assert.deepEqual(rows.map(row=>row.props.key),['new']);
 });
 
 test('an old followers failure cannot mark a following dialog failed',async()=>{

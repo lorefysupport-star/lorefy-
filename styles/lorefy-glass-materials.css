@@ -3,9 +3,9 @@
 /* Glass labels use the sampled backdrop pair, not opaque-page text colors. */
 .lf-app .lf-bottom-nav .lf-nav-item,.lf-app .lf-bottom-nav .lf-nav-item :is(span,svg){color:var(--ui-glass-secondary)!important}
 .lf-app .lf-bottom-nav .lf-nav-item.is-active,.lf-app .lf-bottom-nav .lf-nav-item.is-active :is(span,svg){color:var(--ui-glass-action)!important}
-.lf-app :is(.lf-home-feed-tabs,.lf-library-view-switch,.lf-library-tabs,.lf-explore-tabs,.lf-explore-sorts,.lf-design-search-modes,.lf-work-reader-tabs,.lf-profile-section-tabs) button{color:var(--ui-glass-ink)!important}
-.lf-app :is(.lf-home-feed-tabs,.lf-library-view-switch,.lf-library-tabs,.lf-explore-tabs,.lf-explore-sorts,.lf-design-search-modes,.lf-work-reader-tabs,.lf-profile-section-tabs) button :is(span,svg){color:inherit!important}
-.lf-app :is(.lf-home-feed-tabs,.lf-library-view-switch,.lf-library-tabs,.lf-explore-tabs,.lf-explore-sorts,.lf-design-search-modes,.lf-work-reader-tabs,.lf-profile-section-tabs) button:is([aria-selected=true],[aria-pressed=true],.is-active){color:var(--ui-glass-action)!important}
+.lf-app :is(.lf-home-feed-tabs,.lf-library-view-switch,.lf-library-tabs,.lf-explore-tabs,.lf-explore-sorts,.lf-design-search-modes,.lf-work-reader-tabs) button{color:var(--ui-glass-ink)!important}
+.lf-app :is(.lf-home-feed-tabs,.lf-library-view-switch,.lf-library-tabs,.lf-explore-tabs,.lf-explore-sorts,.lf-design-search-modes,.lf-work-reader-tabs) button :is(span,svg){color:inherit!important}
+.lf-app :is(.lf-home-feed-tabs,.lf-library-view-switch,.lf-library-tabs,.lf-explore-tabs,.lf-explore-sorts,.lf-design-search-modes,.lf-work-reader-tabs) button:is([aria-selected=true],[aria-pressed=true],.is-active){color:var(--ui-glass-action)!important}
 .lf-app :is(.lf-library-search,.lf-design-inline-search,.lf-explore-format-search) input{color:var(--ui-glass-ink)!important;caret-color:var(--ui-glass-action)!important}
 .lf-app :is(.lf-library-search,.lf-design-inline-search,.lf-explore-format-search) input::placeholder{color:var(--ui-glass-muted)!important;opacity:1!important}
 .lf-app .lf-social-header :is(h1,h2,.lf-social-brand,.lf-icon-button),.lf-app .lf-cinema-resume-heading :is(h2,button){color:var(--ui-glass-ink)!important}
@@ -54,7 +54,7 @@ html[lang='ar'] :is(.lf-app,.lf-profile-page,.lf-character-page,.lf-image-choice
   font-family:var(--glass-font) !important;
   letter-spacing:0 !important;
 }
-.lf-app :is(.lf-bottom-nav,.lf-profile-section-tabs,.lf-home-feed-tabs,.lf-library-view-switch,.lf-library-tabs,.lf-design-inline-search,.lf-explore-format-search,.lf-explore-tabs,.lf-explore-sorts,.lf-work-section-nav,.lf-work-reader-tabs,.lf-community-compose-fab,.lf-profile-banner button:not(.lf-profile-avatar),.lf-reader-layout-tools button,.lf-profile-networks a,.lf-reader-socials a) {
+.lf-app :is(.lf-bottom-nav,.lf-home-feed-tabs,.lf-library-view-switch,.lf-library-tabs,.lf-design-inline-search,.lf-explore-format-search,.lf-explore-tabs,.lf-explore-sorts,.lf-work-section-nav,.lf-work-reader-tabs,.lf-community-compose-fab,.lf-profile-banner button:not(.lf-profile-avatar),.lf-reader-layout-tools button,.lf-profile-networks a,.lf-reader-socials a) {
   background:var(--glass-reflection),var(--glass-fill) !important;
   border-color:var(--glass-edge) !important;
   box-shadow:var(--glass-shadow) !important;
@@ -180,13 +180,13 @@ html[lang='ar'] :is(.lf-app,.lf-profile-page,.lf-character-page,.lf-image-choice
   color:var(--ui-glass-ink) !important;
 }
 .lf-app :is(.lf-profile-banner button:not(.lf-profile-avatar),.lf-reader-layout-tools button,.lf-profile-networks a,.lf-reader-socials a) { color:var(--ui-glass-ink) !important; }
-.lf-app :is(.lf-profile-section-tabs,.lf-home-feed-tabs,.lf-library-tabs,.lf-library-view-switch,.lf-explore-tabs,.lf-explore-sorts,.lf-work-section-nav,.lf-work-reader-tabs) button {
+.lf-app :is(.lf-home-feed-tabs,.lf-library-tabs,.lf-library-view-switch,.lf-explore-tabs,.lf-explore-sorts,.lf-work-section-nav,.lf-work-reader-tabs) button {
   color:var(--ui-glass-secondary) !important;
   font-size:14px !important;
   font-weight:500 !important;
   line-height:1.45 !important;
 }
-.lf-app :is(.lf-profile-section-tabs,.lf-home-feed-tabs,.lf-library-tabs,.lf-library-view-switch,.lf-explore-tabs,.lf-explore-sorts,.lf-work-section-nav,.lf-work-reader-tabs) button:is([aria-selected='true'],[aria-pressed='true'],.is-active) {
+.lf-app :is(.lf-home-feed-tabs,.lf-library-tabs,.lf-library-view-switch,.lf-explore-tabs,.lf-explore-sorts,.lf-work-section-nav,.lf-work-reader-tabs) button:is([aria-selected='true'],[aria-pressed='true'],.is-active) {
   background:var(--ui-selected) !important;
   border-color:var(--ui-line) !important;
   color:var(--ui-action) !important;

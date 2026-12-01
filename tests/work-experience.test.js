@@ -29,13 +29,12 @@ test('work content exposes reviews directly and keyboard navigation follows dire
     nav.props.onKeyDown(e);assert.equal(focused,1);assert.equal(updates.at(-1),'reviews');
   }
 });
-test('quick actions reveal characters and cover while resolving current targets at activation',()=>{
+test('cover and character actions live in More rather than a duplicate toolbar',()=>{
   const source=read('modules/lorefy-chapter-detail.js');
-  assert.match(source,/function addSecondaryActions\(/);
-  const part=source.slice(source.indexOf('function addSecondaryActions('),source.indexOf('var toolbar = actions.parentNode',source.indexOf('function addSecondaryActions(')));
-  assert.match(part,/lf-chapter-quick-characters/);assert.match(part,/lf-chapter-quick-cover/);
-  assert.match(part,/currentActions\.querySelector/);
-  assert.doesNotMatch(part,/setItem|persist|setTimeout/);
+  const part=source.slice(source.indexOf('var more = button('),source.indexOf("more.setAttribute('aria-haspopup', 'menu')"));
+  assert.match(part,/lf-character-action-button/);assert.match(part,/button\[title="Change cover"\]/);
+  assert.match(part,/setAttribute\('role', 'menuitem'\)/);
+  assert.doesNotMatch(source,/lf-chapter-quick-(?:characters|cover)/);
 });
 test('reading choices are outermost single radios, updated independently of one-time dialog setup',()=>{
   const source=read('modules/lorefy-growth-features.js');

@@ -95,10 +95,10 @@ function imageHarness() {
   h.scope.FileReader=class { constructor(){readers.push(this);} readAsDataURL(file){this.file=file;this.result='data:fictional-input';} };
   h.scope.Image=class { constructor(){images.push(this);this.width=1000;this.height=500;} };
   h.scope.document={createElement:tag=>{
-    assert.equal(tag,'canvas');const canvas={width:0,height:0,getContext:()=>({drawImage(){}}),
-      toDataURL:(type,quality)=>{assert.equal(type,'image/jpeg');assert.equal(quality,0.72);return 'data:fictional-output';}};
+    assert.equal(tag,'canvas');const canvas={width:0,height:0,getContext:()=>({drawImage(){}})};
     canvases.push(canvas);return canvas;
   }};
+  h.scope.window.LorefyImageUpload={encode:async (canvas,kind)=>{assert.equal(kind,'review');assert.equal(canvas,canvases.at(-1));return 'data:fictional-output';},dataUrl:async value=>value};
   h.scope.ht=update=>updates.push(update);
   const start=source.indexOf('Yn=t=>'),end=source.indexOf(',Uo=',start);
   vm.runInContext('const '+source.slice(start,end)+';this.upload=Yn;',h.scope);
@@ -122,16 +122,23 @@ for(const transition of ['account','replacement','closed']) {
   });
 }
 
-test('a queued image state update rechecks the editor before attaching',()=>{
-  const h=imageHarness();h.begin();h.readers[0].onload();h.images[0].onload();const update=h.updates[0];h.reopen();
+test('a queued image state update rechecks the editor before attaching',async()=>{
+  const h=imageHarness();h.begin();h.readers[0].onload();await h.images[0].onload();const update=h.updates[0];h.reopen();
   const current=['new-editor-image'];assert.equal(update(current),current);
 });
 
-test('the current editor still resizes images and preserves the attachment cap',()=>{
-  const h=imageHarness();h.begin();h.readers[0].onload();h.images[0].onload();
+test('the current editor still resizes images and preserves the attachment cap',async()=>{
+  const h=imageHarness();h.begin();h.readers[0].onload();await h.images[0].onload();
   assert.equal(h.input.value,'');assert.equal(h.canvases[0].width,560);assert.equal(h.canvases[0].height,280);
   assert.deepEqual(Array.from(h.updates[0](['existing'])),['existing','data:fictional-output']);
   const full=Array(10).fill('image');assert.equal(h.updates[0](full),full);
+});
+
+test('a pending review image encode cannot attach after the account changes',async()=>{
+  const h=imageHarness();let release;
+  h.scope.window.LorefyImageUpload.encode=()=>new Promise(resolve=>{release=resolve;});
+  h.begin();h.readers[0].onload();const job=h.images[0].onload();h.switchAccount();
+  release('data:fictional-output');await job;assert.equal(h.updates.length,0);
 });
 
 test('a stale retained upload action fails before reading a selected file',()=>{

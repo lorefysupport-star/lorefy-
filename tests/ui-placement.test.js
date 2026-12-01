@@ -15,7 +15,7 @@ test('privacy and safety tools are mounted in settings instead of the profile bo
 test('community enhancement never creates the promotional hero or feed label', () => {
   const source = fs.readFileSync(path.join(root, 'modules/lorefy-growth-features.js'), 'utf8');
   const start = source.indexOf('function enhanceCommunityPage()');
-  const end = source.indexOf('function renderReviewDetailDislikeIcon()', start);
+  const end = source.indexOf('function reviewDetailKey(', start);
   const enhancement = source.slice(start, end);
   assert.doesNotMatch(enhancement, /buildCommunityHero\(/);
   assert.doesNotMatch(enhancement, /el\([^\n]*lf-community-feed-label/);
@@ -164,7 +164,8 @@ test('every best-four character tile uses a direct native button editor trigger'
   const source = fs.readFileSync(path.join(root, 'modules/lorefy-growth-features.js'), 'utf8');
   const tile = source.slice(source.indexOf('function profileTopCharacterTile('), source.indexOf('function profileTopCharacterSelection('));
 
-  assert.match(tile, /"aria-label": character \? uiText\("تعديل ", "Edit "\) \+ name/);
+  assert.match(tile, /character \? uiText\("تعديل ", "Edit "\) \+ name/);
+  assert.match(tile, /"aria-label": emptyShelf \? uiText\("اختر شخصياتك المفضلة", "Choose favorite characters"\)/);
   assert.match(tile, /el\("button", \{/);
   assert.match(tile, /type: "button"/);
   assert.match(tile, /"data-lf-top-character-editor": "slot"/);
@@ -261,7 +262,6 @@ test('best-four works use the native editor from the heading while shelf slots r
   const sync = source.slice(source.indexOf('function syncProfileFavouriteWorksControls('), source.indexOf('function syncProfileTopCharacters('));
 
   assert.match(source, /function openProfileFavouriteWorksEditor\(/);
-  assert.match(source, /function enhanceProfileFavouriteWorksEditor\(/);
   assert.match(opener, /ovOpen\("lf-profile-top-works-editor", uiText\("المفضلة", "Favorites"\)\)/);
   assert.match(opener, /lorefy\.user\.favorites\.v2/);
   assert.doesNotMatch(opener, /trigger\.click\(\)/);
@@ -274,8 +274,7 @@ test('best-four works use the native editor from the heading while shelf slots r
   assert.match(sync, /slot\.setAttribute\("tabindex", "0"\)/);
   assert.match(sync, /slot\.addEventListener\("click", openSlot, true\)/);
   assert.match(sync, /event\.stopPropagation\(\)/);
-  assert.match(source, /title\.textContent = "المفضلة"/);
-  assert.match(source, /button\.textContent = "حفظ المفضلة"/);
+  assert.match(opener, /class: "lf-top-works-editor-save", text: uiText\("حفظ المفضلة", "Save favorites"\)/);
   assert.doesNotMatch(source, /أفضل 4 (?:أعمال|شخصيات)/);
   assert.match(source, /syncProfileFavouriteWorksControls\(\)/);
 });

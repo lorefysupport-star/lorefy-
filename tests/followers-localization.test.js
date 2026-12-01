@@ -4,12 +4,9 @@ const fs=require('node:fs');
 const i18n=require('../modules/lorefy-i18n.js');
 
 test('connection handles isolate LTR punctuation without reversing display names or rows',()=>{
-  const css=fs.readFileSync(require('node:path').join(__dirname,'../styles/lorefy-user-experience.css'),'utf8');
-  const rule=css.match(/\.lf-followers-dialog \[role="button"\] > div > p \+ p\s*\{([^}]+)\}/);
-  assert.ok(rule,'the username paragraph needs its own bidi boundary');
-  assert.match(rule[1],/direction:\s*ltr\s*;/);
-  assert.match(rule[1],/unicode-bidi:\s*isolate\s*;/);
-  assert.match(rule[1],/text-align:\s*match-parent\s*;/);
+  const src=fs.readFileSync(require('node:path').join(__dirname,'../modules/lorefy-user-experience.js'),'utf8');
+  assert.match(src,/h\('strong',\{dir:'auto'[,}]/);
+  assert.match(src,/h\('bdi',\{dir:'ltr'[,}]/);
 });
 test('connection dialog supplies complete Arabic and English copy including counters and empty states',()=>{
   const ar=i18n.connections('ar',12,7),en=i18n.connections('en',12,7);
@@ -27,8 +24,10 @@ test('followers render translated source strings without a post-render translati
 test('connection dialog action text contrasts with the selected theme',()=>{
   const source=fs.readFileSync(require('node:path').join(__dirname,'../uploads/files/lorefy-app.js'),'utf8');
   const section=source.slice(source.indexOf('mr=()=>{if(!Fo)'),source.indexOf(',vr=()=>'));
-  assert.match(section,/color:d\?C.sub:C.onAccent/);
   assert.match(section,/color:t===o\?C.onAccent:C.sub/);
+  const css=fs.readFileSync(require('node:path').join(__dirname,'../styles/lorefy-user-experience.css'),'utf8');
+  assert.match(css,/\.lf-profile-owner-connection-action\s*\{[^}]*color:var\(--ui-on-action\); background:var\(--ui-action\)/);
+  assert.match(css,/\.lf-profile-owner-connection-action\[data-following='true'\]\s*\{[^}]*color:var\(--ui-ink\); background:var\(--ui-fill\)/);
 });
 test('community tabs do not use English labels in the Arabic branch',()=>{
   const source=fs.readFileSync(require('node:path').join(__dirname,'../modules/lorefy-community.js'),'utf8');

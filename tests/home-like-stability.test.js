@@ -12,7 +12,7 @@ test('Home Dislike paints immediately, clears Like and ignores duplicate pending
  const scope={communityCardKey:()=> 'review',K_COMMUNITY_DISLIKES:'dislikes',K_COMMUNITY_MY_DISLIKES:'myDislikes',K_COMMUNITY_LIKES:'likes',K_COMMUNITY_MY_LIKES:'myLikes',
   read:(key,fallback)=>values.get(key)||fallback,write:(key,value)=>values.set(key,value),paintCommunityDislike(){},toastSafe(){},
   syncCommunityReactionViews(){counter.textContent=String(values.get('dislikes').review);},persistReviewReaction(){requests++;return new Promise(r=>resolve=r);}};
- reactionHelpers(scope);const start=growth.indexOf('  function wireCommunityDislike('),end=growth.indexOf('  function updateCommunityHero(',start);vm.runInNewContext(growth.slice(start,end),scope);scope.wireCommunityDislike(button,card);
+ reactionHelpers(scope);const start=growth.indexOf('  function wireCommunityDislike('),end=growth.indexOf('  function normalizeReviewTop4Labels(',start);vm.runInNewContext(growth.slice(start,end),scope);scope.wireCommunityDislike(button,card);
  const event={preventDefault(){},stopPropagation(){},stopImmediatePropagation(){}};
  const job=button.handlers.click(event);assert.equal(counter.textContent,'1');assert.equal(values.get('likes').review,0);
  await button.handlers.click(event);assert.equal(requests,1);resolve(true);await new Promise(setImmediate);resolve(true);await job;assert.equal(button.dataset.lfReactionSync,'0');

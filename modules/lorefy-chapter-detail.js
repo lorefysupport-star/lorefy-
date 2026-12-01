@@ -325,8 +325,8 @@
     var reviews = Object.assign({}, read()[info.id] || {}, readPreview()[info.id] || {});
     var header = el('div', 'lf-chapter-heading');
     var title = el('div', 'lf-chapter-heading-copy');
-    title.appendChild(el('h2', '', 'الفصول'));
-    title.appendChild(el('span', 'lf-chapter-total', info.total ? info.total + ' فصل' : info.catalogState === 'loading' ? 'جاري تحميل الفصول' : 'العدد غير متوفر'));
+    title.appendChild(el('h2', '', text('الفصول','Chapters')));
+    title.appendChild(el('span', 'lf-chapter-total', info.total ? info.total + text(' فصل',info.total===1?' chapter':' chapters') : info.catalogState === 'loading' ? text('جارٍ تحميل الفصول','Loading chapters') : text('العدد غير متوفر','Chapter count unavailable')));
     header.appendChild(title);
     var recent = core.latestReviewChapter(reviews, info.total);
     if (recent) {
@@ -376,7 +376,7 @@
     var input = el('input'); input.type = 'number'; input.min = '1'; input.step = '1';
     if (info.total) {
       var rangeWrap = el('label', 'lf-chapter-range-wrap');
-      rangeWrap.appendChild(el('span', '', 'عرض الفصول'));
+      rangeWrap.appendChild(el('span', '', text('نطاق الفصول','Chapter range')));
       var ranges = el('select', 'lf-chapter-range'); ranges.setAttribute('aria-label', text('نطاق الفصول', 'Chapter range'));
       for (var start = 1; start <= info.total; start += 10) {
         var end = Math.min(start + 9, info.total);
@@ -386,23 +386,26 @@
       ranges.value = String(core.range(info.total, selected).start);
       ranges.addEventListener('change', function () { selected = Number(ranges.value); expanded = 0; render(section, info); });
       rangeWrap.appendChild(ranges); controls.appendChild(rangeWrap);
-      var jumpToggle = button('الانتقال إلى رقم فصل', 'lf-chapter-jump-toggle', 'hash', function () {
+      var jumpToggle = button(text('الانتقال إلى رقم فصل','Jump to chapter'), 'lf-chapter-jump-toggle', 'hash', function () {
         jump.hidden = !jump.hidden;
         jumpToggle.setAttribute('aria-expanded', String(!jump.hidden));
         if (!jump.hidden) input.focus();
       });
-      jumpToggle.title = 'الانتقال إلى رقم فصل';
       jumpToggle.setAttribute('aria-controls', jump.id);
       jumpToggle.setAttribute('aria-expanded', 'false'); controls.appendChild(jumpToggle);
       jump.hidden = true;
     }
     if (info.total) input.max = String(info.total);
-    input.placeholder = 'رقم الفصل'; input.setAttribute('aria-label', 'الانتقال إلى فصل');
+    input.placeholder = text('رقم الفصل','Chapter number'); input.setAttribute('aria-label', input.placeholder);
+    input.addEventListener('input',function(){input.removeAttribute('aria-invalid');});
     jump.appendChild(input);
-    var go = el('button', '', 'انتقال'); go.type = 'submit'; jump.appendChild(go);
+    var go = el('button', '', text('انتقال','Go')); go.type = 'submit'; jump.appendChild(go);
     jump.addEventListener('submit', function (event) {
       event.preventDefault();
-      if (!core.validChapter(input.value, info.total)) { announce(section, 'أدخل رقم فصل صحيحًا'); return; }
+      if (!core.validChapter(input.value, info.total)) {
+        input.setAttribute('aria-invalid','true'); input.focus();
+        announce(section,text('أدخل رقم فصل صحيحًا','Enter a valid chapter number.')); return;
+      }
       selected = Number(input.value); expanded = selected; render(section, info);
       var active = section.querySelector('.lf-chapter-editor'); if (active) active.scrollIntoView({ block: 'nearest' });
     });
@@ -418,9 +421,10 @@
     chapters.forEach(function (chapter) {
       (function (number) {
         var item = el('div', 'lf-chapter-item' + (expanded === number ? ' is-expanded' : ''));
-        var row = button('الفصل ' + number + (expanded === number ? '، إغلاق التقييم' : '، فتح التقييم والتعليق'), 'lf-chapter-row', null, function () {
+        var row = button(text('الفصل ','Chapter ') + number + (expanded === number ? text('، إغلاق التقييم',', close review') : text('، فتح التقييم والتعليق',', open review and discussion')), 'lf-chapter-row', null, function () {
           expanded = expanded === number ? 0 : number; selected = number; render(section, info);
           if (expanded) { var field = section.querySelector('.lf-chapter-editor .lf-chapter-star'); if (field) field.focus(); }
+          else { var restored=section.querySelector('.lf-chapter-row[data-chapter="'+number+'"]'); if(restored)restored.focus({preventScroll:true}); }
         });
         row.dataset.chapter = String(number);
         row.setAttribute('aria-expanded', expanded === number ? 'true' : 'false');
@@ -439,7 +443,7 @@
         art.appendChild(chapterImage);
         row.appendChild(art);
         var copy = el('span', 'lf-chapter-copy');
-        copy.appendChild(el('span', 'lf-chapter-number', 'الفصل ' + number));
+        copy.appendChild(el('span', 'lf-chapter-number', text('الفصل ','Chapter ') + number));
         var headline = el('span', 'lf-chapter-title');
         headline.dir = 'auto'; copy.appendChild(headline);
         copy.appendChild(el('span', 'lf-chapter-meta', ''));
@@ -562,48 +566,37 @@
   function enhanceActions(actions) {
     if (!actions) return;
     function addReview(toolbar, reviewTarget) {
-      var review = button('كتابة مراجعة للعمل', 'lf-chapter-quick-review', 'pen-line', function () {
+      var review = button(text('مراجعة العمل','Review work'), 'lf-chapter-quick-review', 'pen-line', function () {
         var target=doc.querySelector('.lf-detail-actions [data-lorefy-action="write-review"], .lf-detail-actions .lf-review-action-button');
         if(target) target.click();
       });
-      review.appendChild(el('span', '', 'مراجعة العمل'));
+      review.appendChild(el('span', '', text('مراجعة','Review')));
       toolbar.insertBefore(review, toolbar.querySelector('.lf-chapter-more'));
       refreshIcons(review);
-    }
-    function addSecondaryActions(toolbar){
-      [['lf-chapter-quick-characters','.lf-character-action-button:not(.lf-topchars-action-button)','users',text('تقييم الشخصيات','Rate characters'),text('الشخصيات','Characters')],
-       ['lf-chapter-quick-cover','button[title="تغيير الغلاف"],button[title="Change cover"]','image',text('تغيير الغلاف','Change cover'),text('الغلاف','Cover')]].forEach(function(choice){
-        if(toolbar.querySelector('.'+choice[0]) || !actions.querySelector(choice[1]))return;
-        var action=button(choice[3],choice[0],choice[2],function(){
-          var content=toolbar.closest('.lf-detail-content');
-          var currentActions=content&&content.querySelector('.lf-detail-actions');
-          var target=currentActions&&currentActions.querySelector(choice[1]);
-          if(target&&!target.disabled)target.click();
-        });
-        action.setAttribute('aria-haspopup','dialog');
-        action.appendChild(el('span','',choice[4]));
-        toolbar.insertBefore(action,toolbar.querySelector('.lf-chapter-more'));
-        refreshIcons(action);
-      });
     }
     var toolbar = actions.parentNode.querySelector('.lf-chapter-quick-actions');
     var reviewTarget = actions.querySelector('[data-lorefy-action="write-review"], .lf-review-action-button');
     if (toolbar) {
       if (reviewTarget && !toolbar.querySelector('.lf-chapter-quick-review')) addReview(toolbar, reviewTarget);
-      addSecondaryActions(toolbar);
       var target = actions.querySelector('button:first-child');
       var label = toolbar.querySelector('.lf-chapter-quick-add span');
-      if(target && label && label.textContent!==target.textContent.trim()) label.textContent=target.textContent.trim();
+      var action=toolbar.querySelector('.lf-chapter-quick-add');
+      if(target && action && label && label.textContent!==target.textContent.trim()){
+        label.textContent=target.textContent.trim();
+        action.setAttribute('aria-label',label.textContent);
+        action.setAttribute('title',label.textContent);
+      }
       return;
     }
     actions.classList.add('lf-chapter-actions-ready');
     toolbar = el('div', 'lf-chapter-quick-actions');
     var addTarget = actions.querySelector('button:first-child');
     if (addTarget) {
-      var add = button('إضافة العمل للقائمة', 'lf-chapter-quick-add', 'plus', function () {
+      var addLabel=addTarget.textContent.trim()||text('إضافة للمكتبة','Add to library');
+      var add = button(addLabel, 'lf-chapter-quick-add', 'bookmark-plus', function () {
         var target=doc.querySelector('.lf-detail-actions button:first-child'); if(target) target.click();
       });
-      add.appendChild(el('span', '', addTarget.textContent.trim() || 'إضافة للقائمة')); toolbar.appendChild(add);
+      add.appendChild(el('span', '', addLabel)); toolbar.appendChild(add);
     }
     if (reviewTarget) addReview(toolbar, reviewTarget);
     function fitMenu() {
@@ -626,15 +619,14 @@
       doc.removeEventListener('scroll', fitMenu, true);
       if(global.visualViewport)global.visualViewport.removeEventListener('resize',fitMenu);
     }
-    var more = button('المزيد من خيارات العمل', 'lf-chapter-more', 'ellipsis', function () {
+    var more = button(text('المزيد من خيارات العمل','More work options'), 'lf-chapter-more', 'ellipsis', function () {
       var menu = toolbar.querySelector('.lf-chapter-more-menu');
       if (menu) { dismissMenu(); return; }
       menu = el('div', 'lf-chapter-more-menu'); menu.setAttribute('role', 'menu');
       menu.setAttribute('aria-label',text('خيارات العمل','Work options'));
-      menu.appendChild(el('div','lf-work-palette-title',text('خيارات العمل','Work options')));
-      [['تقييم الشخصيات', '.lf-character-action-button:not(.lf-topchars-action-button)', 'users'],
-        ['تغيير الغلاف', 'button[title="تغيير الغلاف"],button[title="Change cover"]', 'image'],
-        ['ترتيب الشخصيات', '.lf-topchars-action-button', 'list-ordered']].forEach(function (choice) {
+      [[text('تقييم الشخصيات','Rate characters'), '.lf-character-action-button:not(.lf-topchars-action-button)', 'users'],
+        [text('تغيير الغلاف','Change cover'), 'button[title="تغيير الغلاف"],button[title="Change cover"]', 'image'],
+        [text('ترتيب الشخصيات','Character rankings'), '.lf-topchars-action-button', 'list-ordered']].forEach(function (choice) {
         var target = actions.querySelector(choice[1]); if (!target) return;
         var item = button(choice[0], '', choice[2], function () { dismissMenu(); more.focus(); target.click(); });
         item.setAttribute('role', 'menuitem'); item.appendChild(el('span', '', choice[0])); menu.appendChild(item);
@@ -647,7 +639,6 @@
     });
     more.setAttribute('aria-haspopup', 'menu'); more.setAttribute('aria-expanded', 'false');
     toolbar.appendChild(more);
-    addSecondaryActions(toolbar);
     var synopsis = actions.parentNode.querySelector('.lf-detail-scores');
     var relations = actions.parentNode.querySelector('.lf-work-relations');
     var slot=actions.parentNode.querySelector('.lf-work-action-slot');
@@ -663,6 +654,9 @@
       else if(event.key==='End')next=items.length-1;
       else return;
       if(items[next]){event.preventDefault();items[next].focus();}
+    });
+    toolbar.addEventListener('focusout',function(event){
+      if(event.relatedTarget&&!toolbar.contains(event.relatedTarget))dismissMenu();
     });
   }
 
@@ -701,7 +695,12 @@
     var actions=content&&content.querySelector('.lf-detail-actions');
     if(actions)enhanceActions(actions);
     var info = context();
-    if (!info || !actions) return;
+    if (!actions) return;
+    if (!info) {
+      var stale=content.querySelector('.lf-chapter-section');
+      if(stale){stale.remove();content.dispatchEvent(new Event('lorefy:work-chapters'));}
+      return;
+    }
     var section = info.content.querySelector('.lf-chapter-section');
     if (section && section.dataset.workId === info.id && Number(section.dataset.total) === info.total && section.dataset.owner === info.owner) {
       refreshReading(section,info); return;
@@ -710,9 +709,11 @@
     if (section) section.remove();
     section = el('section', 'lf-chapter-section'); section.dataset.workId = info.id;
     section.dataset.owner = info.owner;
-    section.dataset.total = String(info.total); section.setAttribute('aria-label', text('فصول ', 'Chapters ') + info.title);
+    section.dataset.total = String(info.total); section.id='lf-work-panel-chapters';
+    section.setAttribute('role','tabpanel'); section.setAttribute('aria-labelledby','lf-work-tab-chapters');
     actions.parentNode.insertBefore(section, actions);
     render(section, info);
+    info.content.dispatchEvent(new Event('lorefy:work-chapters'));
     if (!info.total || metadata && metadata.sourceFor(info.id) && !metadata.catalogFor(info.id)) resolveCatalog(section, info);
   }
   function syncActions() {

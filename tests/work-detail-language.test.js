@@ -48,7 +48,7 @@ test('work commands and accessibility labels render in English without a DOM tra
   const {nodes,text} = render('en', {tab:'reviews'});
   assert.ok(text.includes('Write a review'),text);
   assert.ok(text.includes('Add to library'));
-  assert.ok(text.includes('No reviews yet. Share your thoughts on this work.'));
+  assert.ok(text.includes('No reviews yet.'));
   assert.ok(text.includes('Story'));
   assert.ok(nodes.some(node => node.props['aria-label'] === 'Share work'));
   assert.ok(nodes.some(node => node.props.title === 'Change cover'));
@@ -63,18 +63,19 @@ test('Arabic labels and source prose survive an English to Arabic render transit
   assert.ok(render('en').text.includes('نص المصدر العربي'));
   const {text,nodes} = render('ar');
   assert.ok(text.includes('اكتب مراجعة'));
-  assert.ok(render('ar',{tab:'reviews'}).text.includes('ما فيه مراجعات للحين. شارك رأيك في العمل.'));
+  assert.ok(render('ar',{tab:'reviews'}).text.includes('لا توجد مراجعات بعد.'));
   assert.ok(text.includes('قارئ عربي'));
   assert.ok(nodes.some(node => node.props['aria-label'] === 'مشاركة العمل'));
 });
-test('localized commands preserve the review draft action and reader tab keys', () => {
+test('localized commands preserve the review draft and expose one destination for reviews', () => {
   const {nodes,calls,scope} = render('en');
   nodes.find(node => node.props['data-lorefy-action'] === 'write-review').props.onClick();
   assert.deepEqual(calls,[3,true]);
   assert.equal(scope.ct.current,'keep');
-  const reviews = nodes.find(node => node.type === 'button' && node.children.includes('Reviews'));
-  assert.ok(reviews);
-  reviews.props.onClick();
+  assert.equal(nodes.some(node => node.type==='button' && node.children.includes('Reviews')),false);
+  const identity=nodes.find(node=>node.props.onReaderFilter);
+  assert.ok(nodes.some(node=>node.props.id==='lf-work-panel-reviews'&&node.props['aria-labelledby']==='lf-work-tab-reviews'));
+  identity.props.onReaderFilter('reviews');
   assert.equal(calls.at(-1),'reviews');
 });
 
@@ -140,15 +141,15 @@ test('localized search keeps library add and pagination actions intact', () => {
   assert.ok(search('ar',true,0).text.includes('لا توجد نتائج'));
 });
 for(const language of ['ar','en'])test('reader filters name the group and expose only the active choice in '+language,()=>{
- for(const active of ['friends','completed','reading','reviews']){
+ for(const active of ['friends','completed','reading']){
   const {nodes,calls}=render(language,{tab:active});
   const group=nodes.find(n=>n.props.className==='lf-work-reader-tabs');
   assert.equal(group.props.role,'group');
-  assert.equal(group.props['aria-label'],language==='ar'?'عرض القراء والمراجعات':'Readers and reviews');
+  assert.equal(group.props['aria-label'],language==='ar'?'القراء':'Readers');
   const buttons=group.children.flat(Infinity).filter(n=>n&&n.type==='button');
   assert.equal(buttons.filter(n=>n.props['aria-pressed']===true).length,1);
-  assert.equal(buttons[['friends','completed','reading','reviews'].indexOf(active)].props['aria-pressed'],true);
+  assert.equal(buttons[['friends','completed','reading'].indexOf(active)].props['aria-pressed'],true);
   for(const button of buttons){assert.equal(button.props.type,'button');button.props.onClick();}
-  assert.deepEqual(calls,['friends','completed','reading','reviews']);
+  assert.deepEqual(calls,['friends','completed','reading']);
  }
 });

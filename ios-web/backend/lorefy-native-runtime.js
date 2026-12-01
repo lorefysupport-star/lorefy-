@@ -261,10 +261,6 @@
     return {title:message[en?1:0],body:(data.actorName||(en?'A Lorefy reader':'قارئ Lorefy'))+message[en?3:2]};
   }
 
-  function notificationTarget(notification) {
-    var data = notification && notification.data || {};
-    return data.targetPath || data.target_path || data.url || data.link || "";
-  }
 
   function setupNativeListeners() {
     if (!isNative()) return;

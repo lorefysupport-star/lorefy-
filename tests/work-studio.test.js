@@ -41,8 +41,11 @@ test('cover choices preserve real URLs, deduplicate without mutation and include
 test('cover studio uses preview/apply and explicit failed-image state rather than a blank selectable cover',()=>{
  const src=fs.readFileSync('modules/lorefy-work-panels.js','utf8');assert.match(src,/function Cover\(/);assert.match(src,/function CoverTile\(/);assert.match(src,/data-cover-state/);assert.match(src,/setState\('error'\)/);assert.match(src,/p\.onApply\(value\)/);assert.match(src,/lf-cover-studio-preview/);
 });
-test('work overflow is a named action palette with the existing keyboard menu contract',()=>{
- const src=fs.readFileSync('modules/lorefy-chapter-detail.js','utf8'),css=fs.readFileSync('styles/lorefy-work-studio.css','utf8');assert.match(src,/lf-work-palette-title/);assert.match(src,/setAttribute\('role', 'menu'\)/);assert.match(css,/\.lf-chapter-more-menu\{[^}]*grid-template-columns:repeat\(2/);
+test('work overflow is a named pull-down menu with vertically stacked actions',()=>{
+ const src=fs.readFileSync('modules/lorefy-chapter-detail.js','utf8'),css=fs.readFileSync('styles/lorefy-work-studio.css','utf8');
+ assert.match(src,/setAttribute\('role', 'menu'\)/);assert.match(src,/menu\.setAttribute\('aria-label',text\(/);
+ assert.match(css,/\.lf-chapter-more-menu\{[^}]*display:block/);
+ assert.match(css,/\.lf-chapter-more-menu>button\{[^}]*flex-direction:row-reverse/);
 });
 
 test('overflow placement stays inside the visible host when space below the toolbar runs out',()=>{

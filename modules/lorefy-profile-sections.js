@@ -101,12 +101,24 @@
     });
     return entries.sort((a,b)=>b.ts-a.ts);
   }
+  function activityGroups(entries, language) {
+    const en=language==='en', days=new Map();
+    const display=new Intl.DateTimeFormat(en?'en':'ar',{month:'long',day:'numeric',year:'numeric'});
+    for (const entry of entries) {
+      const day=new Date(entry.ts);
+      const valid=entry.ts>0 && Number.isFinite(day.getTime());
+      const key=valid?[day.getFullYear(),day.getMonth()+1,day.getDate()].map(n=>String(n).padStart(2,'0')).join('-'):'undated';
+      if (!days.has(key)) days.set(key,{key,label:valid?display.format(day):(en?'Undated':'بدون تاريخ'),entries:[]});
+      days.get(key).entries.push(entry);
+    }
+    return Array.from(days.values());
+  }
   function labels(lang) {
     const en = lang === 'en';
     return en ? {
       tabs:['Overview','Lists','Activity'], filters:{all:'All',post:'Posts',review:'Reviews'},emptyActivity:'No activity yet',emptyReviews:'No reviews yet', navigation:'Profile sections', create:'New list', edit:'Edit list',
       name:'List name', description:'Description', works:'Works', characters:'Characters', public:'Visible to everyone',
-      private:'Private', save:'Save list', cancel:'Cancel', back:'Back to lists', remove:'Delete list',
+      publicShort:'Public', private:'Private', save:'Save list', cancel:'Cancel', back:'Back to lists', remove:'Delete list', options:'List options', emptyList:'This list is empty',
       confirm:'Delete this list?', yes:'Delete', no:'Keep list', empty:'No lists yet', deleted:'List deleted',
       emptyPosts:'No posts yet', write:'Write a post', search:'Search works', searchCharacters:'Search characters',
       chooseWork:'Choose a work', changeWork:'Change work', loading:'Loading...', retry:'Retry',
@@ -118,7 +130,7 @@
     } : {
       tabs:['لمحة','القوائم','النشاط'], filters:{all:'الكل',post:'التغريدات',review:'المراجعات'},emptyActivity:'لا يوجد نشاط بعد',emptyReviews:'لا توجد مراجعات بعد', navigation:'أقسام البروفايل', create:'قائمة جديدة', edit:'تعديل القائمة',
       name:'اسم القائمة', description:'الوصف', works:'أعمال', characters:'شخصيات', public:'ظاهرة للجميع',
-      private:'خاصة', save:'حفظ القائمة', cancel:'إلغاء', back:'العودة للقوائم', remove:'حذف القائمة',
+      publicShort:'عامة', private:'خاصة', save:'حفظ القائمة', cancel:'إلغاء', back:'العودة للقوائم', remove:'حذف القائمة', options:'خيارات القائمة', emptyList:'القائمة فارغة',
       confirm:'حذف هذه القائمة؟', yes:'حذف', no:'إبقاء القائمة', empty:'لا توجد قوائم بعد', deleted:'تم حذف القائمة',
       emptyPosts:'لا توجد تغريدات بعد', write:'كتابة تغريدة', search:'ابحث عن عمل', searchCharacters:'ابحث عن شخصية',
       chooseWork:'اختيار عمل', changeWork:'تغيير العمل', loading:'جارٍ التحميل...', retry:'إعادة المحاولة',
@@ -129,7 +141,7 @@
       add:'إضافة', selected:'محدد', noResults:'لا توجد نتائج', count:'عنصر', position:'الترتيب', newTitle:'قائمة مرتبة جديدة'
     };
   }
-  const api = {KEY, account, normalizeFolders, foldersFor, saveFolder, deleteFolder, removeFolderAndSync, setFolderVisibility, moveItem, postsFor, profileEntries, labels};
+  const api = {KEY, account, normalizeFolders, foldersFor, saveFolder, deleteFolder, removeFolderAndSync, setFolderVisibility, moveItem, postsFor, profileEntries, activityGroups, labels};
   if (!root || !root.document) return api;
   const doc = root.document, states = new WeakMap(), liveStates = new Set();
   let scheduled = false, serial = 0;
@@ -190,33 +202,32 @@
   function contentHeader(title, action) {
     return node('header',{class:'lf-profile-section-head'},[node('h2',{text:title}), action]);
   }
+  function emptySection(message, symbol) {
+    return node('div',{class:'lf-profile-section-empty is-profile-empty-state',role:'status'},[
+      icon(symbol),node('p',{text:message})
+    ]);
+  }
   function notice(state, message) {
     replacePanel(state,node('p',{class:'lf-profile-section-empty',role:'status',text:message}));
   }
   function current(state) { return state.page.isConnected && states.get(state.page)===state &&
     (!state.owner || account(root.localStorage) === state.profile.id); }
-  function folderMeta(folder, t) {
-    return (folder.kind==='characters'?t.characters:t.works)+' · '+folder.items.length+' '+t.count;
+  function folderMeta(folder, t, compact=false) {
+    return (folder.kind==='characters'?t.characters:t.works)+' · '+folder.items.length+(compact?'':' '+t.count);
   }
-  function folderArtwork(folder, cls) {
-    return node('span',{class:cls,'aria-hidden':'true',style:'--list-art-count:'+Math.max(1,Math.min(4,folder.items.length))},folder.items.slice(0,4).map(item=>image(item)));
-  }
-  function folderVisibility(folder, t) {
+  function folderVisibility(folder, t, compact=false) {
     return node('span',{class:'lf-profile-folder-visibility'},[
-      icon(folder.isPublic?'globe':'lock'),node('small',{text:folder.isPublic?t.public:t.private})
+      icon(folder.isPublic?'globe':'lock'),node('small',{text:folder.isPublic?(compact?t.publicShort:t.public):t.private})
     ]);
   }
-  function folderPreview(folder, t) {
-    const back = folder.items.length>1 ? folder.items.slice(1,4) : folder.items.slice(0,1);
-    return node('span',{class:'lf-profile-folder-stage','aria-hidden':'true'},[
+  function folderPreview(folder, showItems=false) {
+    const previews=showItems?folder.items.slice(0,3):[];
+    return node('span',{class:'lf-profile-folder-stage','data-folder-kind':folder.kind,'aria-hidden':'true'},[
       node('span',{class:'lf-profile-folder-back'}),
-      node('span',{class:'lf-profile-folder-fan','data-count':back.length},back.map(item=>image(item))),
-      node('span',{class:'lf-profile-folder-pocket'},[
-        folder.items.length && image(folder.items[0]),
-        node('span',{class:'lf-profile-folder-pocket-label'},[
-          icon(folder.kind==='characters'?'users':'book-open'),
-          node('span',{text:folder.kind==='characters'?t.characters:t.works})
-        ])
+      previews.length ? node('span',{class:'lf-profile-folder-previews','data-preview-count':previews.length},previews.map(item=>image(item))) : null,
+      node('span',{class:'lf-profile-folder-front'},[
+        previews.length ? node('span',{class:'lf-profile-folder-feature'},[image(previews[0])]) : icon(folder.kind==='characters'?'users':'book-open'),
+        previews.length ? node('strong',{class:'lf-profile-folder-wordmark',dir:'auto','data-no-translate':'true',text:folder.name}) : null
       ])
     ]);
   }
@@ -230,21 +241,23 @@
         icon(symbol),node('span',{},[node('strong',{text:title}),node('small',{text:description})]),icon('chevron-right')]));
     }); hydrate(state.panel);
   }
+  function visibleFolders(state) {
+    return foldersFor(state.profile,state.owner,root.localStorage).concat(state.owner && root.LorefyLegacyLists ? root.LorefyLegacyLists.rows() : []);
+  }
   function renderFolders(state) {
-    const t = text(), rows = foldersFor(state.profile,state.owner,root.localStorage).concat(state.owner && root.LorefyLegacyLists ? root.LorefyLegacyLists.rows() : []);
+    const t = text(), rows = visibleFolders(state);
     replacePanel(state,contentHeader(t.tabs[1],state.owner && button(t.create,'plus',() => chooseListKind(state),'is-profile-create')));
     if (!state.owner && state.profile.profile_lists_error) {
       state.panel.appendChild(node('p',{role:'status',class:'lf-profile-section-empty',text:t.unavailable}));
       state.panel.appendChild(button(t.retry,'rotate-cw',() => reloadFolders(state)));
       return;
     }
-    if (!rows.length) state.panel.appendChild(node('p',{class:'lf-profile-section-empty',text:t.empty}));
+    if (!rows.length) { state.panel.appendChild(emptySection(t.empty,'folder')); hydrate(state.panel); return; }
     const grid = node('div',{class:'lf-profile-folder-grid'});
     rows.forEach(folder => {
       const card = node('button',{type:'button',class:'lf-profile-folder','data-profile-folder':folder.id,
         'aria-label':folder.name+' · '+folderMeta(folder,t)+' · '+(folder.isPublic?t.public:t.private),
         onclick:event => {
-          if (folder.legacyId) return root.LorefyLegacyLists.open(folder);
           state.listReturnTop=event.currentTarget.getBoundingClientRect().top;
           state.listReturnScroll=[];
           for (let n=event.currentTarget.parentElement;n;n=n.parentElement) {
@@ -253,15 +266,13 @@
           }
           showFolder(state,folder);
         }},[
-        folderPreview(folder,t),
+        folderPreview(folder,true),
         node('span',{class:'lf-profile-folder-caption'},[
-          node('span',{},[node('strong',{'data-no-translate':'true',dir:'auto',text:folder.name}),
-            node('small',{text:folder.items.length+' '+t.count}),folderVisibility(folder,t)])
+          node('strong',{'data-no-translate':'true',dir:'auto',text:folder.name}),
+          node('span',{class:'lf-profile-folder-meta'},[node('small',{text:folderMeta(folder,t,true)}),folderVisibility(folder,t,true)])
         ])
       ]);
-      const entry = node('div',{class:'lf-profile-folder-entry'},[card]);
-      if (state.owner) entry.appendChild(button(t.remove+' · '+folder.name,'trash-2',() => confirmDelete(state,folder),'is-icon is-folder-delete is-destructive'));
-      grid.appendChild(entry);
+      grid.appendChild(node('div',{class:'lf-profile-folder-entry'},[card]));
     });
     state.panel.appendChild(grid); hydrate(state.panel);
   }
@@ -290,16 +301,45 @@
       if (!state.panel.querySelector('.lf-profile-list-editor,.lf-profile-list-kind')) renderFolders(state);
       return;
     }
-    const folder=foldersFor(state.profile,state.owner,root.localStorage).find(row=>row.id===intro.dataset.folderId);
+    const folder=visibleFolders(state).find(row=>row.id===intro.dataset.folderId);
     if (!folder || (!state.owner && state.profile.profile_lists_error)) { renderFolders(state); return; }
     if (JSON.stringify(folder)!==intro.folderStamp) showFolder(state,folder,false);
   }
+  function folderOptions(state, folder) {
+    const t=text(), trigger=node('summary',{'aria-label':t.options,title:t.options},[icon('ellipsis')]);
+    const options=node('details',{class:'lf-profile-list-options lf-profile-list-toolbar-actions',onkeydown:event=>{
+      if (event.key!=='Escape' || !options.open) return;
+      event.preventDefault(); event.stopPropagation();
+      options.open=false; trigger.focus();
+    }},[trigger,
+      node('div',{class:'lf-profile-list-action-popover'},[
+        button(t.edit,'pencil',() => {
+          options.open=false;
+          if (folder.legacyId) root.LorefyLegacyLists.open(folder);
+          else editFolder(state,folder);
+        }),
+        button(t.remove,'trash-2',() => {
+          options.open=false;
+          confirmDelete(state,folder,trigger);
+        },'is-destructive')
+      ])
+    ]);
+    options.addEventListener('focusout',event=>{
+      if (event.relatedTarget && !options.contains(event.relatedTarget)) options.open=false;
+    });
+    return options;
+  }
   function showFolder(state, folder, enter=true) {
-    const t = text();
+    const t = text(), items=folder.items, kind=folder.kind==='characters'?t.characters:t.works;
     const intro = node('header',{class:'lf-profile-list-intro','data-folder-id':folder.id},[
-      folderArtwork(folder,'lf-profile-list-artwork'),
-      node('div',{class:'lf-profile-list-meta'},[node('span',{text:folderMeta(folder,t)}),folderVisibility(folder,t)]),
-      node('h2',{'data-no-translate':'true',dir:'auto',text:folder.name})
+      node('div',{class:'lf-profile-list-cover-stack','aria-hidden':'true'}, items.length
+        ? items.slice(0,3).map(item=>image(item)) : [icon(folder.kind==='characters'?'users':'book-open')]),
+      node('div',{class:'lf-profile-list-intro-copy'},[
+        node('span',{class:'lf-profile-list-kind-label',text:kind}),
+        node('h2',{'data-no-translate':'true',dir:'auto',text:folder.name}),
+        node('div',{class:'lf-profile-list-meta'},[folderVisibility(folder,t,true)])
+      ]),
+      folder.description && node('p',{class:'lf-profile-list-description','data-no-translate':'true',dir:'auto',text:folder.description})
     ]);
     intro.folderStamp=JSON.stringify(folder);
     replacePanel(state,node('div',{class:'lf-profile-list-toolbar'},[
@@ -318,29 +358,29 @@
         } else card?.scrollIntoView({block:'nearest',behavior:'instant'});
         state.listReturnScroll=null;
       },'is-back'),
-      state.owner && node('div',{class:'lf-profile-list-toolbar-actions'},[
-        button(t.edit,'pencil',() => editFolder(state,folder)),
-        button(t.remove,'trash-2',() => confirmDelete(state,folder),'is-icon is-destructive')
-      ])
+      state.owner && folderOptions(state,folder)
     ]),intro);
-    if (folder.description) intro.appendChild(node('p',{class:'lf-profile-list-description',
-      'data-no-translate':'true',dir:'auto',text:folder.description}));
-    const list = node('ol',{class:'lf-profile-ranked-list'});
-    folder.items.forEach((item,index) => list.appendChild(node('li',{class:index<3?'is-leading-rank':''},[
-      node('span',{class:'lf-profile-list-rank',text:String(index+1)}), image(item,true),
-      node('strong',{'data-no-translate':'true',dir:'auto',text:item.name})
+    const list = node('ol',{class:'lf-profile-ranked-list is-detail-list','aria-label':kind});
+    items.forEach((item,index) => list.appendChild(node('li',{},[
+      image(item,true),
+      node('strong',{'data-no-translate':'true',dir:'auto',text:item.name}),
+      node('span',{class:'lf-profile-list-rank','aria-hidden':'true',text:String(index+1)})
     ])));
-    state.panel.appendChild(list);
-    if (!folder.items.length) state.panel.appendChild(node('p',{class:'lf-profile-section-empty',text:t.noResults}));
+    state.panel.appendChild(node('section',{class:'lf-profile-list-contents'},[
+      node('header',{class:'lf-profile-list-contents-head'},[
+        node('h3',{text:kind}),node('span',{text:String(items.length)})
+      ]),
+      items.length?list:emptySection(t.emptyList,folder.kind==='characters'?'users':'book-open')
+    ]));
     hydrate(state.panel);
     if (enter) {
       state.panel.scrollIntoView({block:'start',behavior:'instant'});
       state.panel.querySelector('.is-back').focus({preventScroll:true});
     }
   }
-  function confirmDelete(state, folder) {
+  function confirmDelete(state, folder, opener=doc.activeElement) {
     if (!state.owner || !current(state)) return;
-    const t=text(), opener=doc.activeElement;
+    const t=text();
     state.panel.querySelector('.lf-profile-list-confirm')?.remove();
     const confirmation=node('div',{class:'lf-profile-list-confirm',role:'group','aria-label':t.confirm},[
       node('p',{text:t.confirm+' '+folder.name})
@@ -361,6 +401,9 @@
         confirmation.appendChild(node('p',{role:'alert',text:t.saveFailed}));
       }
     },'is-destructive');
+    confirmation.addEventListener('keydown',event=>{
+      if (event.key==='Escape' && !cancel.disabled) { event.preventDefault(); cancel.click(); }
+    });
     confirmation.append(accept,cancel); state.panel.prepend(confirmation); hydrate(confirmation);
     cancel.focus(); confirmation.scrollIntoView({block:'nearest',behavior:'instant'});
   }
@@ -558,11 +601,11 @@
     const filter=state.activityFilter||'all', waitingForPosts=filter!=='review';
     const focused=doc.activeElement?.dataset?.activityFilter;
     const controls=node('div',{class:'lf-profile-activity-filters',role:'group','aria-label':t.tabs[2]},
-      Object.entries(t.filters).map(([key,label])=>node('button',{type:'button',text:label,'data-activity-filter':key,'aria-pressed':String(key===filter),onclick:()=>{
+      Object.entries(t.filters).map(([key,label])=>node('button',{type:'button','data-activity-filter':key,'aria-pressed':String(key===filter),onclick:()=>{
         if(filter===key)return;
         state.activityFilter=key;state.postLimit=24;renderPosts(state);
         state.panel.querySelector('[data-activity-filter="'+key+'"]')?.focus({preventScroll:true});
-      }})));
+      }},[icon({all:'layers',post:'message-circle',review:'star'}[key]),node('span',{text:label})])));
     replacePanel(state,contentHeader(t.tabs[2],state.owner && community && button(t.write,'feather',() => community.openComposer(),'is-profile-create')),controls);
     if(focused)controls.querySelector('[data-activity-filter="'+focused+'"]')?.focus({preventScroll:true});
     const feed=node('div',{class:'lf-profile-post-feed'});
@@ -571,26 +614,53 @@
     const entries=profileEntries(state.posts,reviews,state.profile,state.owner).filter(entry=>filter==='all'||entry[filter]);
     state.reviewStamp=JSON.stringify(reviews);
     const limit=state.postLimit || 24;
-    entries.slice(0,limit).forEach(entry=>{
-      if(entry.post && community)feed.appendChild(community.postCard(entry.post,false));
-      else if(entry.review && root.LorefyProfileReviewCard && root.ReactDOM){
-        const host=node('div',{class:'lf-profile-review-entry'});feed.appendChild(host);
-        const renderer=root.ReactDOM.createRoot(host);state.reviewRoots.push(renderer);
-        renderer.render(root.React.createElement(root.LorefyProfileReviewCard,{rev:entry.review}));
-      }
+    activityGroups(entries.slice(0,limit),doc.documentElement.lang).forEach(day=>{
+      const group=node('section',{class:'lf-profile-activity-day'},[
+        node('h3',{},[node(day.key==='undated'?'span':'time',{datetime:day.key==='undated'?null:day.key,text:day.label})])
+      ]);
+      day.entries.forEach(entry=>{
+        if(entry.post && community)group.appendChild(community.postCard(entry.post,false));
+        else if(entry.review && root.LorefyProfileReviewCard && root.ReactDOM){
+          const host=node('div',{class:'lf-profile-review-entry'});group.appendChild(host);
+          const renderer=root.ReactDOM.createRoot(host);state.reviewRoots.push(renderer);
+          renderer.render(root.React.createElement(root.LorefyProfileReviewCard,{rev:entry.review}));
+        }
+      });
+      feed.appendChild(group);
     });
     state.panel.appendChild(feed);
     if (waitingForPosts && state.postBusy) state.panel.appendChild(node('p',{role:'status',class:'lf-profile-section-empty',text:t.loading}));
     else if (waitingForPosts && state.postError) state.panel.appendChild(node('div',{class:'lf-profile-section-empty'},[
       node('p',{role:'alert',text:t.failed}),button(t.retry,'rotate-cw',() => loadPosts(state,!!state.posts.length))]));
-    else if (!entries.length) state.panel.appendChild(node('p',{role:'status',class:'lf-profile-section-empty',text:filter==='all'?t.emptyActivity:filter==='review'?t.emptyReviews:t.emptyPosts}));
+    else if (!entries.length) state.panel.appendChild(emptySection(filter==='all'?t.emptyActivity:filter==='review'?t.emptyReviews:t.emptyPosts,filter==='review'?'book-open':'feather'));
     if (entries.length>limit)
       state.panel.appendChild(button(t.more,'chevron-down',() => {state.postLimit=limit+24;renderPosts(state);}));
     else if (waitingForPosts && state.more && !state.postBusy && !state.postError)
       state.panel.appendChild(button(t.older,'chevron-down',() => loadPosts(state,true)));
     hydrate(state.panel);
   }
-  function selectTab(state, tab, focus=false) {
+  function revealSection(state, previous) {
+    const page=state.page, dock=doc.querySelector('.lf-bottom-nav');
+    if (state.tab==='overview') {
+      if(state.peek && Math.abs(page.scrollTop-state.peek.end)<=2)page.scrollTop=state.peek.start;
+      state.peek=null;
+      return;
+    }
+    const header=state.panel.querySelector('.lf-profile-section-head');
+    if(!header)return;
+    const pageBounds=page.getBoundingClientRect();
+    const lower=Math.min(pageBounds.bottom,dock?.getBoundingClientRect().top||pageBounds.bottom);
+    const missing=150-(lower-header.getBoundingClientRect().bottom);
+    const available=state.bar.getBoundingClientRect().top-pageBounds.top-12;
+    const step=Math.min(missing,available);
+    if(step<=0)return;
+    const start=page.scrollTop;
+    page.scrollTop+=Math.ceil(step);
+    if(previous==='overview')state.peek={start,end:page.scrollTop};
+    else if(state.peek && Math.abs(start-state.peek.end)<=2)state.peek.end=page.scrollTop;
+  }
+  function selectTab(state, tab, focus=false, activated=false) {
+    const previous=state.tab;
     state.tab=tab; state.page.dataset.profileSection=tab;
     state.panel.hidden=tab==='overview';
     if (tab==='overview') releaseListImages(state.panel);
@@ -602,6 +672,7 @@
     state.panel.setAttribute('aria-labelledby',state.buttons[['overview','lists','posts'].indexOf(tab)].id);
     if (tab==='lists') renderFolders(state);
     if (tab==='posts') { renderPosts(state); if (!state.postLoaded) loadPosts(state); }
+    if(activated)revealSection(state,previous);
   }
   function compactMetrics(page) {
     const socialLabels = new Set(['مراجعة','Review','Reviews','منشور','Post','Posts']);
@@ -649,14 +720,14 @@
         states.set(page,state);liveStates.add(state);
         state.buttons=['overview','lists','posts'].map((tab,index) => {
           const b=node('button',{type:'button',role:'tab',id:id+'-'+tab,'aria-controls':tab==='overview'?id+'-overview-panel':panel.id,
-            onclick:() => {if (state.tab!==tab) selectTab(state,tab);}},[icon(['layout-grid','folder-heart','feather'][index]),node('span',{text:text().tabs[index]})]);
+            onclick:() => {if (state.tab!==tab) selectTab(state,tab,false,true);}},[icon(['layout-grid','folder-heart','feather'][index]),node('span',{text:text().tabs[index]})]);
           b.addEventListener('keydown',event => {
             const keys=['ArrowLeft','ArrowRight','Home','End'];
             if (!keys.includes(event.key)) return;
             event.preventDefault();
             const step=event.key==='ArrowRight'?(state.lang==='en'?1:-1):(state.lang==='en'?-1:1);
             const target=event.key==='Home'?0:event.key==='End'?2:(index+step+3)%3;
-            if (target!==index) selectTab(state,['overview','lists','posts'][target],true);
+            if (target!==index) selectTab(state,['overview','lists','posts'][target],true,true);
           });
           bar.appendChild(b); return b;
         });

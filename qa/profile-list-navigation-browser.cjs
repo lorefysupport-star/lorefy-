@@ -26,6 +26,7 @@ const base = process.env.LOREFY_QA_URL || 'http://127.0.0.1:8843';
     await detail.waitFor();
     await page.evaluate(()=>dispatchEvent(new CustomEvent('lorefy:stored-state',{detail:{key:'lorefy.user.profileLists.v1'}})));
     assert.equal(await detail.count(),1,'storage refresh must not close detail');
+    await owner.locator('.lf-profile-list-options > summary').click();
     await owner.locator('.lf-profile-list-toolbar-actions button').first().click();
     const name=owner.locator('.lf-profile-list-editor input[type=text]');
     await name.fill('Unsaved');

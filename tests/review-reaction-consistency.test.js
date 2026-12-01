@@ -10,7 +10,7 @@ function mount({snapshot=null}={}){
  const backend={mode:'live',user:{id:'owner'},client:{},_communityEpoch:1,setReviewReaction:(...args)=>new Promise((resolve,reject)=>requests.push({args,resolve,reject}))};
  const doc={createElement:tag=>new Node(tag),querySelectorAll:()=>cards,documentElement:{lang:'en'}};
  const scope={doc,global:{LorefyBackend:backend,setTimeout,clearTimeout,dispatchEvent(){}},read,write,uiText:(ar,en)=>en,toastSafe:text=>messages.push(text),console:{warn(){}},Intl,setTimeout,clearTimeout};
- const start=source.indexOf('  var K_COMMUNITY_DISLIKES');vm.runInNewContext(source.slice(start,source.indexOf('  function updateCommunityHero(',start)),scope);
+ const start=source.indexOf('  var K_COMMUNITY_DISLIKES');vm.runInNewContext(source.slice(start,source.indexOf('  function normalizeReviewTop4Labels(',start)),scope);
  const syncStart=source.indexOf('  function syncCommunityReactionViews(');vm.runInNewContext(source.slice(syncStart,source.indexOf('  function wireCommunitySave(',syncStart)),scope);
  function card(){
   const make=()=>{const span=new Node('span',{text:'0'}),button=new Node('button',{},[span]);button.getAttribute=name=>button.attrs[name]??null;button.classList.add=(...values)=>values.forEach(v=>button.classList.toggle(v,true));button.querySelector=s=>s.includes('dislike-icon')?{}:s.includes('action-label')&&!s.includes('span:not')?null:span;return button;};

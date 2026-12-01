@@ -27,7 +27,6 @@
     return {x:(l+r)/2/im.width,y:(top+b)/2/im.height,r:Math.min(r-l,b-top)/2/im.width};
   }
   function smooth(a,b,x) { const k = Math.max(0,Math.min(1,(x-a)/(b-a))); return k*k*(3-2*k); }
-  function round(c,x,y,w,h,r) { c.beginPath(); c.roundRect(x,y,w,h,r); }
   function star(c,x,y,r,angle,alpha,col) {
     c.save();c.translate(x,y);c.rotate(angle);c.globalAlpha=alpha;c.fillStyle=col;
     c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?r*.24:r;c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}c.closePath();c.fill();c.restore();

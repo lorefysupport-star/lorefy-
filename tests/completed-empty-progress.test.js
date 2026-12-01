@@ -74,7 +74,7 @@ test('actual status save records totals immediately and remains idempotent with 
     workChapterCount:w=>w.ch,workVolumeCount:()=>0,workPageCount:()=>0,Mo:f=>{log=f(log)},
     $:()=>{},j:f=>{library=f(library)},Ee:f=>{progress=f(progress);scope.le=progress},A(){},be(){}};
   const start=source.indexOf('qn=()=>');
-  vm.runInNewContext('const '+source.slice(start,source.indexOf(',Zn=',start))+';this.save=qn',scope);
+  vm.runInNewContext('const '+source.slice(start,source.indexOf(';useEffect(',start))+';this.save=qn',scope);
   scope.save();scope.save();
   assert.equal(library[shadow],'تم القراءة');assert.equal(progress[shadow].chapter,3233);
   assert.equal(Object.values(log).reduce((a,b)=>a+b,0),3233);

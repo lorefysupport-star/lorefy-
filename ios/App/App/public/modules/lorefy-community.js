@@ -206,9 +206,11 @@
     return wrap;
   }
 
-  function openProfile(profile) {
+  function openProfile(profile, conversation) {
     if (!profile || !profile.id) return;
-    global.dispatchEvent(new global.CustomEvent("lorefy:open-reader-profile", { detail:profile }));
+    global.dispatchEvent(new global.CustomEvent("lorefy:open-reader-profile", {
+      detail:conversation ? Object.assign({},profile,{conversation:conversation}) : profile
+    }));
   }
 
   function normalizePost(row) {
@@ -941,13 +943,13 @@
     else if (global.navigator.clipboard) global.navigator.clipboard.writeText(text).then(function () { toast("تم نسخ المنشور"); });
   }
 
-  function postCard(post, compact, onReply, beforeOverlay) {
+  function postCard(post, compact, onReply, beforeOverlay, onProfile) {
     var profile = post.profile || {};
     var author = el("button", { type:"button", class:"lf-community-post-author" }, [
       avatar(profile, compact ? 34 : 42),
       el("span", null, [el("strong", { dir:'auto', title:profile.name || profile.username || uiText('قارئ Lorefy', 'Lorefy reader'), text:profile.name || profile.username || uiText('قارئ Lorefy', 'Lorefy reader') }), el("small", { dir:'ltr', 'data-no-translate':'1', text:"@" + String(profile.username || "lorefy_reader") })])
     ]);
-    author.addEventListener("click", function () { openProfile(profile); });
+    author.addEventListener("click", function () { if (onProfile) onProfile(profile, author); else openProfile(profile); });
     var hasQuote = !!quoteAttachment(post.attachment);
     var typeLabel = hasQuote ? uiText('اقتباس', 'Quote') : post.kind === "list" ? uiText('قائمة', 'List') : post.kind === "top" ? uiText('ترتيب الشخصيات', 'Character ranking') : uiText('منشور', 'Post');
     var header = el("header", {class:'lf-community-post-header'}, [author, el("span", { class:"lf-community-post-kind is-" + (hasQuote ? "quote" : post.kind), text:typeLabel })]);
@@ -955,12 +957,35 @@
     if (post.user_id === identity().id) {
       var menu = el('details', {class:'lf-community-post-menu'});
       var trigger = el('summary', {'aria-label':uiText('خيارات المنشور','Post options'),title:uiText('خيارات المنشور','Post options')},icon('ellipsis',20));
-      var edit = el('button',{type:'button',text:uiText('تعديل المنشور','Edit post')});
-      var remove = el('button',{type:'button',class:'is-destructive',text:uiText('حذف المنشور','Delete post')});
+      var edit = el('button',{type:'button'},[icon('pencil',17),el('span',{text:uiText('تعديل المنشور','Edit post')})]);
+      var remove = el('button',{type:'button',class:'is-destructive'},[icon('trash-2',17),el('span',{text:uiText('حذف المنشور','Delete post')})]);
+      var items = el('div',null,[edit,remove]);
       edit.addEventListener('click',function () { menu.open = false; if (beforeOverlay) beforeOverlay(); editPost(post); });
       remove.addEventListener('click',function () { menu.open = false; if (beforeOverlay) beforeOverlay(); removePost(post,remove); });
       menu.addEventListener('keydown',function (event) { if (event.key === 'Escape') { menu.open = false; trigger.focus(); } });
-      menu.appendChild(trigger); menu.appendChild(el('div',null,[edit,remove])); header.appendChild(menu);
+      menu.addEventListener('toggle',function () {
+        menu.closest('.lf-community-post-card')?.classList.toggle('has-open-post-menu',menu.open);
+        if (!menu.open) { menu.classList.remove('opens-up'); return; }
+        var anchor = trigger.getBoundingClientRect();
+        var dock = doc.querySelector('.lf-bottom-nav');
+        var dockBounds = dock && dock.getBoundingClientRect();
+        var floor = dockBounds && dockBounds.height ? Math.min(global.innerHeight,dockBounds.top) : global.innerHeight;
+        var scroll = menu.closest('.lf-screen-scroll');
+        var pinned = scroll && scroll.querySelector('.lf-home-community-heading');
+        var ceiling = pinned ? Math.max(0,pinned.getBoundingClientRect().bottom) : 0;
+        var needed = items.offsetHeight + 8;
+        var above = anchor.top - ceiling, below = floor - anchor.bottom;
+        if (scroll && above < needed && below < needed) {
+          var forward = needed - below, backward = needed - above;
+          if (backward < forward && scroll.scrollTop >= backward) scroll.scrollTop -= Math.ceil(backward);
+          else scroll.scrollTop += Math.ceil(forward);
+          anchor = trigger.getBoundingClientRect();
+          above = anchor.top - ceiling;
+          below = floor - anchor.bottom;
+        }
+        menu.classList.toggle('opens-up', below < needed && above > below);
+      });
+      menu.appendChild(trigger); menu.appendChild(items); header.appendChild(menu);
     }
     var fullText=String(post.body||''), preview=fullText;
     if(!compact && (fullText.length>240 || fullText.split('\n',4).length>3)){
@@ -969,7 +994,8 @@
     }
     var abbreviated=preview!==fullText;
     var body = el("p", { class:"lf-community-post-body", dir:"auto", text:abbreviated?preview+'…':fullText });
-    var card = el("article", { dir:uiText('rtl','ltr'), class:"lf-community-post-card" + (compact ? " is-compact" : ""), "data-community-post-id":post.id, "data-community-post-kind":hasQuote ? "quote" : post.kind }, [header]);
+    var card = el("article", { dir:uiText('rtl','ltr'), class:"lf-community-post-card" + (compact ? " is-compact" : ""), "data-community-post-id":post.id, "data-community-post-kind":hasQuote ? "quote" : post.kind,
+      "data-user-id":post.user_id, "data-feed-work-id":hasQuote ? post.attachment.workId : null }, [header]);
     var replyTo = post.attachment && post.attachment.replyTo;
     if (replyTo && replyTo.id) {
       var reference = el('button',{type:'button',class:'lf-community-reply-reference',text:uiText('ردًا على @','Replying to @') + String(replyTo.username || uiText('قارئ','reader'))});
@@ -1070,11 +1096,29 @@
     }
     var sheet = el("section", null, [
       el("header", { class:"lf-community-thread-head" }, [close, el("strong", { text:uiText('المنشور', 'Post') }), el("span", { "aria-hidden":"true" })]),
-      el("div", { class:"lf-community-thread-body" }, [el("div", { class:"lf-community-thread-origin" }, [postCard(post, true, targetReply)]), el('h2',{class:'lf-post-replies-heading',text:uiText('الردود','Replies')}), repliesHost]),
+      el("div", { class:"lf-community-thread-body" }, [el("div", { class:"lf-community-thread-origin" }, [postCard(post, true, targetReply, null, visitProfile)]), el('h2',{class:'lf-post-replies-heading',text:uiText('الردود','Replies')}), repliesHost]),
       targetBar, el("footer", { class:"lf-community-thread-compose" }, [avatar(identity(), 36), input, send])
     ]);
     function currentThread(){return !dismissed&&overlay.isConnected&&ownsSession();}
     function availableThread(){if(currentThread())return true;dismiss();return false;}
+    function visitProfile(profile, author) {
+      if (!profile || !profile.id || overlay.hidden || !availableThread()) return;
+      var body = sheet.querySelector('.lf-community-thread-body'), scroll = body.scrollTop;
+      overlay.hidden = true;
+      overlay.inert = true;
+      releaseIsolation();
+      openProfile(profile, {
+        resume:function () {
+          if (!availableThread()) return;
+          overlay.hidden = false;
+          overlay.inert = false;
+          releaseIsolation = isolateCommunityOverlay(overlay);
+          body.scrollTop = scroll;
+          (author.isConnected ? author : close).focus({preventScroll:true});
+        },
+        discard:dismiss
+      });
+    }
     function dismiss() {
       if(dismissed)return;var connected=overlay.isConnected;dismissed=true;
       if(stopAuth){stopAuth();stopAuth=null;}
@@ -1086,7 +1130,7 @@
         global.visualViewport.removeEventListener('resize', fitViewport);
         global.visualViewport.removeEventListener('scroll', fitViewport);
       }
-      if (connected&&previousFocus && previousFocus.isConnected) previousFocus.focus({preventScroll:true});
+      if (!overlay.hidden && connected && previousFocus && previousFocus.isConnected) previousFocus.focus({preventScroll:true});
     }
     function fitViewport() {
       var viewport = global.visualViewport;
@@ -1141,7 +1185,7 @@
         var replies = replyRows;
         repliesHost.textContent = "";
         if(linkedReply&&!replyRows.some(function(row){return row.id===linkedReply.id;})){
-          var linkedHost=el('section',{class:'lf-notification-linked-reply','aria-label':uiText('الرد المشار إليه','Linked reply')},[postCard(linkedReply,true,targetReply)]);
+          var linkedHost=el('section',{class:'lf-notification-linked-reply','aria-label':uiText('الرد المشار إليه','Linked reply')},[postCard(linkedReply,true,targetReply,null,visitProfile)]);
           repliesHost.appendChild(linkedHost);
         }
         if (hasOlderReplies || older && chunk.length === 40) {
@@ -1152,14 +1196,14 @@
         replies.forEach(function (replyPost) {
           var row = el("div", { class:"lf-community-thread-reply" }, [
             el("span", { class:"lf-community-thread-rail", "aria-hidden":"true" }),
-            postCard(replyPost, true, targetReply)
+            postCard(replyPost, true, targetReply, null, visitProfile)
           ]);
           repliesHost.appendChild(row);
         });
         hydrateIcons(repliesHost);
         if(notificationReplyId&&!linkedReplyFocused){
           var linkedNode=Array.from(repliesHost.querySelectorAll('[data-community-post-id]')).find(function(node){return node.getAttribute('data-community-post-id')===notificationReplyId;});
-          if(linkedNode){linkedNode.classList.add('lf-notification-target');linkedNode.setAttribute('tabindex','-1');linkedNode.scrollIntoView({block:'center',behavior:'auto'});linkedNode.focus({preventScroll:true});linkedReplyFocused=true;}
+          if(linkedNode && !overlay.hidden){linkedNode.classList.add('lf-notification-target');linkedNode.setAttribute('tabindex','-1');linkedNode.scrollIntoView({block:'center',behavior:'auto'});linkedNode.focus({preventScroll:true});linkedReplyFocused=true;}
         }
         if (older) scrollBody.scrollTop = scrollTop + scrollBody.scrollHeight - scrollHeight;
       } catch (error) {
@@ -1208,7 +1252,7 @@
       if (!availableThread()) return;
       if (post.is_deleted) { dismiss(); return; }
       var origin = sheet.querySelector('.lf-community-thread-origin');
-      origin.textContent = ''; origin.appendChild(postCard(post,true,targetReply));
+      origin.textContent = ''; origin.appendChild(postCard(post,true,targetReply,null,visitProfile));
       paintReplies();
     }
     global.addEventListener('lorefy:community-post-changed',changed);
@@ -1254,9 +1298,16 @@
     function append(node){desired.push(node);return node;}
 
     if (state.updatesPending || state.reviewFeed && state.reviewFeed.updates) {
-      var updates = el('button', {type:'button',class:'lf-community-updates',text:uiText('تحديثات جديدة · عرض', 'New activity · Show')});
+      var updates = el('button', {type:'button',class:'lf-community-updates'},[icon('arrow-up',16),el('span',{text:uiText('عرض الجديد','Show new activity')})]);
       updates.disabled = !!state.loading || !!(state.reviewFeed && state.reviewFeed.loading);
-      updates.addEventListener('click', function () { loadPosts(true); global.dispatchEvent(new global.CustomEvent('lorefy:community-refresh')); });
+      updates.addEventListener('click', function () {
+        var current=communitySession(),filter=state.filter;
+        loadPosts(true).then(function(loaded){
+          if(loaded&&current()&&state.page===page&&state.filter===filter&&page.isConnected&&!state.error&&scrollRoot&&scrollRoot.scrollTo)
+            scrollRoot.scrollTo({top:0,behavior:'instant'});
+        });
+        global.dispatchEvent(new global.CustomEvent('lorefy:community-refresh'));
+      });
       append(updates);
     }
     if (state.error) {
@@ -1320,14 +1371,39 @@
     hydrateIcons(list);
   }
 
+  var homeSignalCache;
+  function homeTimelineSignals() {
+    var account=identity().id, library='', favorites='', followed=state.followedIds;
+    try {
+      library=global.localStorage.getItem('lorefy.user.library.v2')||'{}';
+      favorites=global.localStorage.getItem('lorefy.user.favorites.v2')||'[]';
+    } catch (_) {}
+    var previous=homeSignalCache;
+    if(previous&&previous.account===account&&previous.library===library&&previous.favorites===favorites&&previous.followed===followed)return previous.signals;
+    var signals={library:new Set(),favorites:new Set(),following:new Set((followed||[]).map(String))};
+    try {
+      var works=JSON.parse(library);
+      Object.keys(works||{}).forEach(function(id){if(!/dropped|متروك|توقفت نهائي/i.test(works[id]))signals.library.add(id);});
+      var pinned=JSON.parse(favorites);
+      if(Array.isArray(pinned))pinned.forEach(function(id){if(typeof id==='string')signals.favorites.add(id);});
+    } catch (_) {}
+    homeSignalCache={account:account,library:library,favorites:favorites,followed:followed,signals:signals};
+    return signals;
+  }
+
   function orderCommunityFeed() {
     var page = state.page;
     if (!page || !page.isConnected) return;
     page.classList.add('lf-social-timeline');
     var cards = Array.prototype.slice.call(page.querySelectorAll('[data-post-timestamp], [data-review-timestamp]'));
-    cards.sort(function (a, b) {
-      return Number(b.dataset.postTimestamp || b.dataset.reviewTimestamp || 0) - Number(a.dataset.postTimestamp || a.dataset.reviewTimestamp || 0);
-    }).forEach(function (card, index) { card.style.order = String(index); });
+    var score=state.filter==='all'&&page.closest?.('.lf-home-screen')&&global.LorefyHomeCinema?.timelineScore;
+    var signals=score?homeTimelineSignals():null;
+    cards.map(function(card){
+      var d=card.dataset,time=Number(d.postTimestamp||d.reviewTimestamp)||0;
+      return {card:card,time:time,score:score?score({time:time,userId:d.userId,workId:d.feedWorkId},signals):time};
+    }).sort(function(a,b){return b.score-a.score||b.time-a.time;}).forEach(function(row,index){
+      var order=String(index);if(row.card.style.order!==order)row.card.style.order=order;
+    });
     var empty = page.querySelector('.lf-community-post-empty');
     if (empty) empty.hidden = cards.length > 0;
   }

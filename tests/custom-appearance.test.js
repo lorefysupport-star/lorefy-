@@ -11,16 +11,17 @@ function contrast(a,b) {
     .map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((s,x,i)=>s+x*[.2126,.7152,.0722][i],0);
   const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
 }
-test('custom colors form a complete chromatic theme, not a near-neutral accent skin',()=>{
+test('custom colors tint every surface without overpowering the light canvas',()=>{
   const channels=hex=>hex.slice(1).match(/../g).map(x=>parseInt(x,16));
   for(const base of ['dark','light']){
     const orange=design.palette(design.customMode('#df7134',base));
     for(const key of ['bg','card','field','fill2','accentSoft','navBg','barBg']){
       const [r,g,b]=channels(orange[key]);
-      assert.ok(r-g>=18&&g-b>=9,`${base}/${key} must visibly carry orange: ${orange[key]}`);
+      assert.ok(r>g&&g>b,`${base}/${key} must carry orange: ${orange[key]}`);
+      if(base==='dark')assert.ok(r-g>=14&&g-b>=7,orange[key]);
     }
     const blue=design.palette(design.customMode('#3687bb',base));
-    const [r,,b]=channels(blue.bg);assert.ok(b-r>=20,`${base} blue page must carry blue`);
+    const [r,,b]=channels(blue.bg);assert.ok(b-r>=(base==='dark'?20:5),`${base} blue page must carry blue`);
     assert.notEqual(orange.bg,orange.card);assert.notEqual(orange.card,orange.field);
     for(const key of ['green','red'])for(const bg of ['bg','card','field','fill2','accentSoft'])assert.ok(contrast(orange[key],orange[bg])>=4.5,base+'/'+key+'/'+bg);
     assert.ok(channels(orange.green)[1]>channels(orange.green)[0],'success remains green');

@@ -298,7 +298,7 @@
       if (!f || !isCurrent() || saving) return;
       cbReadImageFile(f, function (dataUrl) {
         return saveImage(dataUrl, uiText("تم حفظ الصورة المرفوعة", "Uploaded image saved"));
-      });
+      }, isCurrent);
       fileInput.value = '';
     });
     var resetBtn = el("button", { type: "button", class: "lf-image-choice-secondary", text: uiText("الصورة التلقائية", "Automatic image") });
@@ -955,10 +955,6 @@
 
   /* observe the app for detail screens appearing */
   var scanScheduled = false;
-  function scheduleScan() {
-    if (scanScheduled) return; scanScheduled = true;
-    requestAnimationFrame(function () { scanScheduled = false; try { enhanceDetail(doc); } catch (e) {} });
-  }
   function startObserver() {
     try {
       var host = doc.getElementById("root") || doc.body;
@@ -1157,7 +1153,6 @@
     }
     var all = cbBoards(); var slots = cbSlots(cat); slots[idx] = charId || ""; all[cat] = slots; write(K_CHARBOARDS, all);
   }
-  function cbTotalFilled() { var b = cbBoards(), n = 0; CB_CATS.forEach(function (c) { (b[c.key] || []).forEach(function (x) { if (x) n++; }); }); return n; }
 
   /* ── portraits: gradient-initial base, best-effort MAL image on top ── */
   function cbHash(s) { s = String(s); var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
@@ -1221,23 +1216,14 @@
   async function cbSetCustomImg(id, dataUrl) {
     await global.LorefyArtwork.saveCharacter(id, dataUrl);
   }
-  function cbReadImageFile(file, cb) {
-    if (!file || !/^image\//.test(file.type || "")) { toastSafe("اختر ملف صورة"); return; }
-    var fr = new FileReader();
-    fr.onerror = function () { toastSafe('تعذر قراءة ملف الصورة. اختر صورة أخرى.'); };
-    fr.onload = function () {
-      var img = new Image();
-      img.onload = function () {
-        var MAX = 420, s = Math.min(1, MAX / Math.max(img.width, img.height));
-        var cv = doc.createElement("canvas");
-        cv.width = Math.max(1, Math.round(img.width * s)); cv.height = Math.max(1, Math.round(img.height * s));
-        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
-        try { cb(cv.toDataURL("image/jpeg", 0.82)); } catch (e) { toastSafe("تعذر قراءة الصورة"); }
-      };
-      img.onerror = function () { toastSafe("تعذر قراءة الصورة"); };
-      img.src = fr.result;
-    };
-    fr.readAsDataURL(file);
+  async function cbReadImageFile(file, cb, isCurrent) {
+    var compression = global.LorefyImageUpload;
+    try {
+      var dataUrl = await compression.dataUrl(await compression.prepare(file, "character", {isCurrent:isCurrent}));
+      if (isCurrent()) await cb(dataUrl);
+    } catch (error) {
+      if (isCurrent()) toastSafe(compression ? compression.text(error, doc.documentElement.lang) : uiText("تعذّر تجهيز الصورة.", "Could not prepare the image."));
+    }
   }
   function cbInvalidateEmbeds() {
     var em = doc.querySelectorAll(".lf-cb-embed");
@@ -1454,7 +1440,7 @@
             toastSafe("تم حفظ صورتك لـ " + curC.name);
             cbInvalidateEmbeds(); syncCharEmbed();
             openPicker(cat, CB.editing); /* rebuild picker with new preview */
-          });
+          }, isPickerCurrent);
           fileInput.value = '';
         });
         var upBtn = el("button", { type: "button", class: "lf-cb-custom-up", text: cbCustomImg(currentId) ? "تغيير الصورة" : "ارفع صورة من جهازك" });
@@ -2627,12 +2613,6 @@
       topGenre: topG, topType: topT, topWorks: topWorks, lists: mlLists().length
     };
   }
-  function wrTile(num, label) {
-    return el("div", { class: "lf-wr-tile" }, [
-      el("strong", { class: "lf-wr-num", text: String(num) }),
-      el("span", { class: "lf-wr-label", text: label })
-    ]);
-  }
   function wrRow(num, label) {
     return el("div", { class: "lf-wr-row" }, [
       el("span", { class: "lf-wr-row-label", text: label }),
@@ -2694,34 +2674,6 @@
     var share = el("button", { type: "button", class: "lf-wr-share", text: "مشاركة ملخّصي كصورة" });
     share.addEventListener("click", function () { wrSharePoster(share, s); });
     ov.body.appendChild(share);
-  }
-  function wrPoster(s) {
-    var W = 1080, H = 1350, cv = doc.createElement("canvas"); cv.width = W; cv.height = H;
-    var ctx = cv.getContext("2d"), AC = "#7C3AED";
-    auroraBg(ctx, W, H, AC);
-    auroraChrome(ctx, W, H, AC, "ملخّصي في لورفي " + s.year, cbUserName());
-    ctx.textAlign = "center"; ctx.direction = "ltr";
-    ctx.fillStyle = AC; ctx.font = "950 200px Arial";
-    ctx.fillText(String(s.chapters), W / 2, 640);
-    ctx.direction = "rtl";
-    ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.font = "800 40px Cairo, Arial";
-    ctx.fillText("فصلاً مقروءاً هذه السنة", W / 2, 706);
-    var tiles = [
-      [String(s.total), "في مكتبتي"], [String(s.done), "أكملتها"], [String(s.streak), "يوم توالي"],
-      [String(s.reviews), "مراجعة"], [s.avg ? s.avg.toFixed(1) : "—", "متوسط تقييمي"], [String(s.chars), "شخصية قيّمتها"]
-    ];
-    var cols = 3, gap = 24, sx = 84, sy = 780, tw = (W - 168 - gap * (cols - 1)) / cols, th = 170;
-    tiles.forEach(function (tl, i) {
-      var x = sx + (i % cols) * (tw + gap), y = sy + Math.floor(i / cols) * (th + gap);
-      ctx.fillStyle = AC; ctx.fillRect(x + tw / 2 - 23, y, 46, 4);
-      ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.direction = "ltr"; ctx.font = "900 54px Arial";
-      ctx.fillText(tl[0], x + tw / 2, y + 84);
-      ctx.direction = "rtl"; ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.font = "700 22px Cairo, Arial";
-      ctx.fillText(tl[1], x + tw / 2, y + 128);
-    });
-    ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.font = "700 30px Cairo, Arial"; ctx.textAlign = "center";
-    ctx.fillText("أكثر تصنيف: " + s.topGenre + "  ·  أكثر نوع: " + s.topType, W / 2, 1190);
-    posterDownload(cv, "lorefy-wrapped-" + s.year + ".png");
   }
 
   function wrPosterLocalized(s) {
@@ -2805,12 +2757,6 @@
       el("strong", { text: value }),
       el("span", { text: label }),
       note ? el("em", { text: note }) : null
-    ]);
-  }
-  function wrPanelHead(title, note) {
-    return el("div", { class: "lf-wr-panel-head" }, [
-      el("strong", { text: title }),
-      note ? el("span", { text: note }) : null
     ]);
   }
   function wrAccuracyRow(label, value, note) {
@@ -3156,9 +3102,6 @@
     }
     if (!items.length) throw new Error("الملف لا يبدو تصدير مانجا من MAL");
     return { rows: rows, misses: misses };
-  }
-  function imParseCsvLine(line) {
-    return imParseCsvRows(line, ",")[0] || [""];
   }
   function imParseCsvRows(text, separator) {
     text = String(text || "").replace(/^\uFEFF/, "").replace(/^(?:[ \t]*(?:\r\n|\r|\n))+/, "");
@@ -4257,7 +4200,7 @@
       openProfileTopCharactersEditorFromControl(event);
     }, true);
   }
-  function profileTopCharacterTile(item, index) {
+  function profileTopCharacterTile(item, index, emptyShelf) {
     var character = item && item.character || null;
     var name = character && (character.name || character.latin) || "شخصية";
     var tile = el("article", {
@@ -4266,11 +4209,13 @@
     var open = el("button", {
       type: "button", class:'lf-profile-character-open',
       "data-lf-top-character-editor": "slot",
-      "aria-label": character ? uiText("تعديل ", "Edit ") + name + uiText(" ضمن المفضلة", " in favorites") : uiText("اختيار شخصية للخانة ", "Choose character for slot ") + (index + 1)
+      "aria-label": emptyShelf ? uiText("اختر شخصياتك المفضلة", "Choose favorite characters")
+        : character ? uiText("تعديل ", "Edit ") + name + uiText(" ضمن المفضلة", " in favorites") : uiText("اختيار شخصية للخانة ", "Choose character for slot ") + (index + 1)
     });
     open.addEventListener("click", openProfileTopCharactersEditorFromControl, true);
     if (!character) {
       tile.appendChild(el("span", { class: "lf-profile-top-character-empty", "aria-hidden": "true" }, [profileTopCharacterSlotPlus()]));
+      if (emptyShelf) tile.appendChild(el("span", { class:"lf-profile-character-empty-caption", "aria-hidden":"true", text:uiText("اختر شخصياتك المفضلة","Choose favorite characters") }));
     } else {
       var image = profileTopCharacterSlotImage(item);
       if (image) {
@@ -4724,29 +4669,6 @@
       break;
     }
   }
-  function enhanceProfileFavouriteWorksEditor() {
-    var sheets = doc.querySelectorAll(".nc-sheet");
-    for (var sheetIndex = sheets.length - 1; sheetIndex >= 0; sheetIndex--) {
-      var sheet = sheets[sheetIndex];
-      if ((sheet.textContent || "").indexOf("تعديل المفضلة") < 0 && !sheet.classList.contains("lf-profile-top-works-editor")) continue;
-      sheet.classList.add("lf-profile-top-works-editor");
-      var labels = sheet.querySelectorAll("strong, h1, h2, h3, p, span");
-      for (var labelIndex = 0; labelIndex < labels.length; labelIndex++) {
-        var title = labels[labelIndex];
-        if ((title.textContent || "").trim() === "تعديل المفضلة") title.textContent = "المفضلة";
-      }
-      var buttons = sheet.querySelectorAll("button");
-      for (var buttonIndex = buttons.length - 1; buttonIndex >= 0; buttonIndex--) {
-        var button = buttons[buttonIndex];
-        if ((button.textContent || "").trim() !== "تم") continue;
-        button.textContent = "حفظ المفضلة";
-        button.setAttribute("aria-label", "حفظ المفضلة");
-        break;
-      }
-      return true;
-    }
-    return false;
-  }
   function openProfileFavouriteWorksEditor(initialSlot) {
     var existing = doc.querySelector(".lf-profile-top-works-editor");
     if (existing && existing.classList.contains("is-leaving")) { existing.remove(); existing = null; }
@@ -5053,18 +4975,18 @@
     var items = [];
     for (var index = 0; index < 4; index++) items.push(profileTopCharacterFromRef(selection[index], data.entries));
     grid.classList.toggle("is-empty", !items.some(Boolean));
-    var signature = JSON.stringify(items.map(function (item) {
+    var signature = JSON.stringify([doc.documentElement.lang, items.map(function (item) {
       var character = item && item.character || {};
       return [
         item ? profileTopCharacterRefKey(profileTopCharacterRef(item)) : "",
         character.name || character.latin || "",
         characterImageUrl(character) || ""
       ];
-    }));
+    })]);
     if (grid.children.length !== 4) grid.removeAttribute("data-lf-top-character-signature");
     if (grid.getAttribute("data-lf-top-character-signature") !== signature) {
       grid.textContent = "";
-      items.forEach(function (item, itemIndex) { grid.appendChild(profileTopCharacterTile(item, itemIndex)); });
+      items.forEach(function (item, itemIndex) { grid.appendChild(profileTopCharacterTile(item, itemIndex, itemIndex===0&&grid.classList.contains("is-empty"))); });
       grid.setAttribute("data-lf-top-character-signature", signature);
     }
     selection.forEach(function (ref) { if (ref && !profileRatedCharacterCache[ref.workId]) hydrateProfileRatedCharacters(ref.workId); });
@@ -5991,6 +5913,8 @@
     // Legacy React sheets close through their overlay handler; keep that
     // state transition instead of removing React-owned nodes directly.
     Array.from(root.querySelectorAll ? root.querySelectorAll('.nc-sheet:not([data-lf-dialog-wired])') : []).forEach(function (sheet) {
+      // The photo framer can open before this deferred pass reaches its parent.
+      if (sheet.closest('[inert]')) return;
       if (sheet.closest('[role="dialog"]') || sheet.getAttribute('role') === 'dialog') return;
       sheet.dataset.lfDialogWired = '1';
       sheet.setAttribute('role','dialog'); sheet.setAttribute('aria-modal','true');
@@ -6196,8 +6120,6 @@
   }
   var K_ACTIVE_REVIEW = "lorefy.communityActiveReview.v1";
   var K_ACTIVE_REVIEW_ID = "lorefy.communityActiveReviewId.v1";
-  var K_REVIEW_DETAIL_DISLIKES = "lorefy.reviewDetailDislikes.v1";
-  var K_REVIEW_DETAIL_MY_DISLIKES = "lorefy.reviewDetailMyDislikes.v1";
   var K_REVIEW_SAVED = "lorefy.review.saved.v1";
 
   function communityHash(text) {
@@ -6382,37 +6304,6 @@
         if (synced && nowMine && hadLike && request.backend && request.backend.mode==='live' && cloudReviewId(card) && communityReactionCurrent(request)) synced = (await persistReviewReaction(card, "like", false)) && synced;
       } finally { btn.dataset.lfReactionSync = "0"; finishCommunityReaction(request,synced); }
     }, true);
-  }
-  function updateCommunityHero(page, hero) {
-    var cards = Array.prototype.slice.call(page.querySelectorAll(".lf-review-card"));
-    var authors = {};
-    var recommends = 0;
-    for (var i = 0; i < cards.length; i++) {
-      var text = cards[i].textContent || "";
-      var user = (text.match(/@[\w_.-]+/) || [""])[0];
-      if (user) authors[user] = true;
-      if (text.indexOf("يوصي بها") >= 0 || text.indexOf("أنصح بها") >= 0) recommends++;
-    }
-    var reviews = hero.querySelector("[data-community-stat='reviews']");
-    var readers = hero.querySelector("[data-community-stat='readers']");
-    var recs = hero.querySelector("[data-community-stat='recs']");
-    if (reviews) reviews.textContent = String(cards.length);
-    if (readers) readers.textContent = String(Object.keys(authors).length || Math.min(cards.length, 1));
-    if (recs) recs.textContent = String(recommends);
-  }
-  function buildCommunityHero() {
-    return el("section", { class: "lf-community-hero", "aria-label": "موجز المجتمع" }, [
-      el("div", { class: "lf-community-hero-copy" }, [
-        el("span", { class: "lf-community-kicker", text: "Lorefy Pulse" }),
-        el("h2", { text: "المجتمع" }),
-        el("p", { text: "مراجعات القراء، ترشيحاتهم، ونقاشات الأعمال في مكان واحد." })
-      ]),
-      el("div", { class: "lf-community-stats" }, [
-        el("span", { class: "lf-community-stat" }, [el("strong", { "data-community-stat": "reviews", text: "0" }), el("em", { text: "مراجعة" })]),
-        el("span", { class: "lf-community-stat" }, [el("strong", { "data-community-stat": "readers", text: "0" }), el("em", { text: "قارئ" })]),
-        el("span", { class: "lf-community-stat" }, [el("strong", { "data-community-stat": "recs", text: "0" }), el("em", { text: "توصية" })])
-      ])
-    ]);
   }
   function normalizeReviewTop4Labels(scope) {
     var root = scope || doc;
@@ -6743,15 +6634,6 @@
     enhanceCommunityCards(page);
     return true;
   }
-  function renderReviewDetailDislikeIcon() {
-    return '<svg class="lf-review-detail-dislike-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 14V2"></path><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"></path></svg>';
-  }
-  function renderReviewDetailBookmarkIcon() {
-    return '<svg class="lf-review-detail-bookmark-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21 12 17 5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>';
-  }
-  function renderReviewDetailThumbsUpIcon() {
-    return '<svg class="lf-review-detail-like-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v12"></path><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"></path></svg>';
-  }
   function reviewDetailKey(root) {
     var reviewId = root && root.getAttribute && root.getAttribute("data-review-id");
     if (reviewId) return "review:" + String(reviewId).trim();
@@ -6799,78 +6681,6 @@
   function savedReviews() {
     var rows = read(K_REVIEW_SAVED, {});
     return rows && typeof rows === "object" && !Array.isArray(rows) ? rows : {};
-  }
-  function paintReviewDetailSave(save, key) {
-    if (!save) return;
-    var active = !!savedReviews()[key];
-    save.classList.toggle("is-active", active);
-    save.setAttribute("aria-pressed", active ? "true" : "false");
-    save.setAttribute("aria-label", active ? "إزالة من المراجعات المحفوظة" : "حفظ المراجعة");
-    save.setAttribute("title", active ? "إزالة من المراجعات المحفوظة" : "حفظ المراجعة");
-  }
-  function wireReviewDetailSave(root, row) {
-    var save = row && row.querySelector(".lf-review-detail-save-button");
-    if (!save) return;
-    var key = reviewDetailKey(root);
-    paintReviewDetailSave(save, key);
-    if (save.dataset.lfReviewSaveWired) return;
-    save.dataset.lfReviewSaveWired = "1";
-    save.addEventListener("click", function (event) {
-      event.preventDefault();
-      event.stopPropagation();
-      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
-      var rows = savedReviews();
-      if (rows[key]) {
-        delete rows[key];
-        toastSafe("أزيلت المراجعة من المحفوظات");
-      } else {
-        rows[key] = reviewDetailSnapshot(root, key);
-        toastSafe("تم حفظ المراجعة في حسابك");
-      }
-      write(K_REVIEW_SAVED, rows);
-      paintReviewDetailSave(save, key);
-      syncProfileSavedCard();
-    }, true);
-  }
-  function reviewShareText(root) {
-    var item = reviewDetailSnapshot(root, reviewDetailKey(root));
-    return item.author + " عن " + item.work + "\n" + item.text + "\n#Lorefy";
-  }
-  function copyReviewText(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
-    var input = doc.createElement("textarea");
-    input.value = text;
-    input.style.position = "fixed";
-    input.style.opacity = "0";
-    doc.body.appendChild(input);
-    input.select();
-    try { doc.execCommand("copy"); } catch (e) {}
-    input.remove();
-    return Promise.resolve();
-  }
-  function wireReviewDetailShare(root, row) {
-    var share = row && row.querySelector('button[aria-label="مشاركة"],button[aria-label="Share"]');
-    if (!share || share.dataset.lfReviewShareWired) return;
-    share.dataset.lfReviewShareWired = "1";
-    share.addEventListener("click", function (event) {
-      event.preventDefault();
-      event.stopPropagation();
-      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
-      openCommunityReviewShareSheet(root);
-    }, true);
-  }
-  function wireReviewDetailComment(root, row) {
-    var comment = row && row.querySelector('button[aria-label="تعليق"],button[aria-label="Comment"]');
-    if (!comment || comment.dataset.lfReviewCommentWired) return;
-    comment.dataset.lfReviewCommentWired = "1";
-    comment.addEventListener("click", function () {
-      setTimeout(function () {
-        var field = root.querySelector('input[placeholder*="رد"], textarea[placeholder*="رد"]');
-        if (!field) return;
-        try { field.focus({ preventScroll: true }); } catch (e) { field.focus(); }
-        try { field.scrollIntoView({ behavior: global.LorefyInterfacePreferences ? global.LorefyInterfacePreferences.scrollBehavior() : "smooth", block: "center" }); } catch (e) {}
-      }, 0);
-    });
   }
   function wireReviewReplyCapture(root) {
     var replyBar = root && root.querySelector(".lf-review-detail-replybar");
@@ -6964,101 +6774,6 @@
       if (buttons.length >= 4 && rows[i].querySelectorAll("input, textarea").length === 0) return rows[i];
     }
     return null;
-  }
-  function reviewDetailStatsRow(row) {
-    var prev = row && row.previousElementSibling;
-    return prev && /إعجاب|رد/.test(prev.textContent || "") ? prev : null;
-  }
-  function ensureReviewDetailStat(stats, key) {
-    if (!stats) return null;
-    var stat = stats.querySelector(".lf-review-detail-dislikes-stat");
-    if (!stat) {
-      stat = el("span", { class: "lf-review-detail-dislikes-stat" }, [
-        el("b", { text: "0" }),
-        el("em", { text: "دسلايك" })
-      ]);
-      stats.appendChild(stat);
-    }
-    return stat;
-  }
-  function paintReviewDetailDislike(btn, stats, key) {
-    var counts = read(K_REVIEW_DETAIL_DISLIKES, {});
-    var mine = read(K_REVIEW_DETAIL_MY_DISLIKES, {});
-    var count = Math.max(0, parseInt(counts[key] || 0, 10) || 0);
-    var span = btn.querySelector("span");
-    if (!span) {
-      span = doc.createElement("span");
-      btn.appendChild(span);
-    }
-    span.textContent = String(count);
-    btn.classList.toggle("is-active", !!mine[key]);
-    var stat = ensureReviewDetailStat(stats, key);
-    var statCount = stat && stat.querySelector("b");
-    if (statCount) statCount.textContent = String(count);
-  }
-  function wireReviewDetailDislike(root, row) {
-    if (!root || !row) return;
-    var key = reviewDetailKey(root);
-    var stats = reviewDetailStatsRow(row);
-    if (stats) stats.classList.add("lf-review-detail-stats");
-    var dislike = row.querySelector(".lf-review-detail-dislike-button");
-    if (!dislike) {
-      dislike = el("button", {
-        type: "button",
-        class: "lf-review-detail-action lf-review-detail-dislike-button",
-        "aria-label": "دسلايك",
-        title: "دسلايك",
-        html: renderReviewDetailDislikeIcon() + "<span>0</span>"
-      });
-      var buttons = row.querySelectorAll(":scope > button");
-      if (buttons[2]) row.insertBefore(dislike, buttons[2]); else row.appendChild(dislike);
-    }
-    paintReviewDetailDislike(dislike, stats, key);
-    if (dislike.dataset.lfReviewDetailDislikeWired) return;
-    dislike.dataset.lfReviewDetailDislikeWired = "1";
-    dislike.addEventListener("click", async function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-      var counts = read(K_REVIEW_DETAIL_DISLIKES, {});
-      var mine = read(K_REVIEW_DETAIL_MY_DISLIKES, {});
-      var nowMine = !mine[key];
-      try { await persistReviewReaction(root, "dislike", nowMine); }
-      catch (error) { console.warn("[Lorefy] detail dislike sync:", error); return; }
-      if (nowMine) mine[key] = true; else delete mine[key];
-      counts[key] = Math.max(0, (parseInt(counts[key] || 0, 10) || 0) + (nowMine ? 1 : -1));
-      write(K_REVIEW_DETAIL_DISLIKES, counts);
-      write(K_REVIEW_DETAIL_MY_DISLIKES, mine);
-      paintReviewDetailDislike(dislike, stats, key);
-    }, true);
-  }
-  function normalizeReviewDetailSaveButton(buttons) {
-    var save = buttons && buttons[2];
-    if (!save) return;
-    save.classList.add("lf-review-detail-save-button");
-    save.setAttribute("aria-label", "حفظ المراجعة");
-    save.setAttribute("title", "حفظ المراجعة");
-    if (!save.querySelector(".lf-review-detail-bookmark-icon")) save.innerHTML = renderReviewDetailBookmarkIcon();
-  }
-  function normalizeReviewDetailLikeButton(buttons) {
-    if (!buttons) return;
-    for (var i = 0; i < buttons.length; i++) {
-      var btn = buttons[i];
-      if (!btn || btn.classList.contains("lf-review-detail-dislike-button") || btn.classList.contains("lf-review-detail-save-button")) continue;
-      var html = btn.innerHTML || "";
-      if (/M19 14c1\.49|A5\.5 5\.5|l7 7Z/.test(html)) {
-        btn.classList.add("lf-review-detail-like-button");
-        btn.setAttribute("aria-label", "إعجاب");
-        btn.setAttribute("title", "إعجاب");
-        if (!btn.querySelector(".lf-review-detail-like-icon")) btn.innerHTML = renderReviewDetailThumbsUpIcon();
-      } else if (/M7\.9 20A9 9/.test(html)) {
-        btn.setAttribute("aria-label", "تعليق");
-        btn.setAttribute("title", "تعليق");
-      } else if (/circle cx="?18"? cy="?5"?/.test(html)) {
-        btn.setAttribute("aria-label", "مشاركة");
-        btn.setAttribute("title", "مشاركة");
-      }
-    }
   }
   function looksLikeBrokenReviewText(text) {
     text = String(text || "").replace(/\s+/g, " ").trim();

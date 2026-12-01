@@ -14,13 +14,14 @@ test('glass highlights and elevation adapt to the chosen brightness instead of a
   }
 });
 
-test('nested export dialogs receive shared materials without recoloring the exported image', () => {
+test('share editor separates its themed controls and softened backdrop from the exported image', () => {
   const css = read('styles/lorefy-glass-materials.css');
   assert.match(css, /\.lf-export-overlay\s*\{[^}]*--glass-fill:/s);
   const exportCss = read('styles/lorefy-share-composer.css');
-  assert.match(exportCss, /\.lf-export-sheet[^{}]*\{[^}]*background:var\(--glass-reflection\),var\(--glass-sheet\)/s);
-  assert.match(exportCss, /\.lf-export-footer[^{}]*\{[^}]*background:transparent/s);
-  assert.doesNotMatch(css, /\.lf-export-preview[^{}]*\{/);
+  assert.match(exportCss, /\.lf-export-overlay\s*\{[^}]*backdrop-filter:blur\(/s);
+  assert.match(exportCss, /\.lf-export-sheet\s*\{[^}]*background:var\(--ui-bg\)/s);
+  assert.match(exportCss, /\.lf-export-preview\s*\{[^}]*object-fit:contain/s);
+  assert.doesNotMatch(exportCss.match(/\.lf-export-preview\s*\{[^}]*\}/s)[0], /filter:|mix-blend-mode:/);
 });
 
 test('notification chrome cannot fall back to the old unlayered blur', () => {

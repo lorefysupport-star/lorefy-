@@ -19,7 +19,7 @@ test('app badges, work action, library and profile filters call the same display
   const start=source.indexOf('function lorefyReadingStatusLabel('),end=source.indexOf('\nconst{useState',start),scope={window:{LorefyI18n:i18n}};
   vm.runInNewContext(source.slice(start,end),scope);
   for(const lang of ['ar','en']) stored.forEach((status,index)=>assert.equal(scope.lorefyReadingStatusLabel(status,lang),labels[lang][index]));
-  for(const value of ['lorefyReadingStatusLabel(e,lang)','lorefyReadingStatusLabel(s,W)','lorefyReadingStatusLabel(o,W)','lorefyReadingStatusLabel(n.k,W)']) assert.ok(source.includes(value),value);
+  for(const value of ['lorefyReadingStatusLabel(e,lang)','lorefyReadingStatusLabel(s,W)','lorefyReadingStatusLabel(o,W)','statusLabel:status=>lorefyReadingStatusLabel(status,W)']) assert.ok(source.includes(value),value);
 });
 test('empty reading collections use the same meaning without changing publication text',()=>{
   for(const lang of ['ar','en']) {
@@ -27,7 +27,7 @@ test('empty reading collections use the same meaning without changing publicatio
     assert.equal(new Set(messages).size,5);assert.ok(messages.every(Boolean));
     if(lang==='en')assert.ok(messages.every(value=>!/[\u0600-\u06ff]/.test(value)));
   }
-  assert.ok(source.includes('window.LorefyI18n.readingStatusEmpty(Rt,W)'));
+  assert.match(fs.readFileSync('modules/lorefy-reader-layout.js','utf8'),/LorefyI18n\.readingStatusEmpty\(props.selected,lang\)/);
 });
 function panel(language,choices=stored){
   global.LorefyI18n=i18n;
@@ -53,11 +53,13 @@ test('visitor library status also uses the shared reading formatter',()=>{
   assert.match(src,/root\.LorefyI18n\.readingStatusLabel\(status,/);
 });
 test('reading vocabulary consumers use current runtime cache keys',()=>{
-  for(const entry of ['index.html','sw.js'])for(const asset of ['uploads/files/lorefy-app.js','modules/lorefy-i18n.js','modules/lorefy-work-panels.js','modules/lorefy-growth-features.js','modules/lorefy-public-profile.js'])assert.ok(fs.readFileSync(entry,'utf8').includes(asset+'?v='+(asset==='modules/lorefy-work-panels.js'?'20261029-cover-editions-v1':asset==='modules/lorefy-growth-features.js'?'20261111-work-polish-v710':asset==='uploads/files/lorefy-app.js'?'20261114-library-format-v719':asset==='modules/lorefy-public-profile.js'?'20261115-profile-display-v721':'20261102-inbox-copy-v1')),asset);
+  for(const entry of ['index.html','sw.js'])for(const asset of ['uploads/files/lorefy-app.js','modules/lorefy-i18n.js','modules/lorefy-work-panels.js','modules/lorefy-growth-features.js','modules/lorefy-public-profile.js'])assert.ok(fs.readFileSync(entry,'utf8').includes(asset+'?v='+(asset==='modules/lorefy-work-panels.js'?'20261201-work-menu-status-v3':asset==='modules/lorefy-growth-features.js'||asset==='uploads/files/lorefy-app.js'?'20261202-source-cleanup-v1':asset==='modules/lorefy-public-profile.js'?'20261115-profile-display-v721':'20261102-inbox-copy-v1')),asset);
   assert.match(fs.readFileSync('sw.js','utf8'),/lorefy-v721-public-profile-display/);
 });
 test('profile reading results are named keyboard buttons rather than unnamed clickable containers',()=>{
-  assert.ok(source.includes('React.createElement("button",{key:d.id,type:"button","data-reading-work-id":d.id,"aria-label":uiText(W,"فتح "+d.title,"Open "+d.title),onClick:()=>T(d)'));
+  const reader=fs.readFileSync('modules/lorefy-reader-layout.js','utf8');
+  assert.match(reader,/h\('button',\{type:'button','data-reading-work-id':work.id,onClick:\(\)=>props.open\(work\)\}/);
+  assert.match(reader,/h\('strong',\{dir:'auto','data-no-translate':'1'\},work.title\)/);
 });
 for(const lang of ['ar','en'])test(`empty library filters share the profile meaning in ${lang}`,()=>{
   global.LorefyI18n=i18n;global.NenIcons={};global.React={createElement:(tag,props,...children)=>({tag,props,children})};

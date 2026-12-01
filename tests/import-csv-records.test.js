@@ -4,7 +4,7 @@ function harness(){
   const works=[{id:'first',title:'First'},{id:'second',title:'Second'},{id:'quoted',title:'A, "Quoted" Story'},{id:'arabic',title:'حكاية عربية'},{id:'multiline',title:'A Story'}];
   const scope={uiText:(ar,en)=>en,imFindByTitle:t=>works.find(w=>w.title===String(t).replace(/\s+/g,' ').trim()),
     IM_READING:'reading',IM_DONE:'done',IM_WISH:'wish',IM_PAUSED:'paused',IM_DROPPED:'dropped'};
-  const start=source.indexOf('  function imParseCsvLine('),end=source.indexOf('  /* Kitsu',start);
+  const start=source.indexOf('  function imParseCsvRows('),end=source.indexOf('  /* Kitsu',start);
   vm.runInNewContext(source.slice(start,end),scope);return scope;
 }
 test('a Goodreads multiline review is one record and cannot become another imported work',()=>{

@@ -25,7 +25,6 @@
   // AniList rate limits clients aggressively. A serial 50-item paginator is
   // slower than a burst, but it completes reliably without starving the UI.
   var ANILIST_CHARACTER_PAGE_SIZE = 50;
-  var ANILIST_CHARACTER_PAGE_CONCURRENCY = 1;
   var ANILIST_RETRY_LIMIT = 2;
   var ANILIST_PAGE_PACE_MS = 600;
 
@@ -114,12 +113,6 @@
     } catch (e) {}
   }
 
-  function cacheGet(workId) {
-    var entry = readCache()[workId];
-    if (!entry || !Array.isArray(entry.cast)) return null;
-    if (entry.ts && Date.now() - entry.ts > CACHE_TTL) return null;
-    return entry.cast;
-  }
 
   function cacheGetEntry(workId) {
     var entry = readCache()[workId];
@@ -288,38 +281,6 @@
       if (parts.length > 1) add(parts.slice().reverse().join(" "));
     }
     return variants;
-  }
-
-  function jikanCharacterMatchScore(row, query) {
-    var queryVariants = characterNameVariants(query);
-    var rowVariants = characterNameVariants(row && row.name);
-    if (asArray(row && row.nicknames).length) {
-      asArray(row.nicknames).forEach(function (nickname) {
-        rowVariants = rowVariants.concat(characterNameVariants(nickname));
-      });
-    }
-    for (var i = 0; i < queryVariants.length; i++) {
-      if (rowVariants.indexOf(queryVariants[i]) >= 0) return 1000;
-    }
-    var queryTokens = characterNameTokens(query);
-    var rowTokens = characterNameTokens((row && row.name) || "");
-    if (!queryTokens.length || !rowTokens.length) return 0;
-    var matched = queryTokens.filter(function (token) { return rowTokens.indexOf(token) >= 0; }).length;
-    return matched === queryTokens.length ? 800 + matched : matched;
-  }
-
-  function bestJikanCharacterMatch(rows, query) {
-    rows = asArray(rows);
-    if (!rows.length) return null;
-    var best = rows[0], bestScore = jikanCharacterMatchScore(best, query);
-    rows.slice(1).forEach(function (row) {
-      var score = jikanCharacterMatchScore(row, query);
-      if (score > bestScore) {
-        best = row;
-        bestScore = score;
-      }
-    });
-    return best;
   }
 
   function dedupeUrls(urls) {
@@ -1795,28 +1756,6 @@
     return "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(filename).replace(/%20/g, "_") + "?width=240";
   }
 
-  function wikidataWorkEntity(work) {
-    var keys = sourceKeysForWork(work);
-    if (!keys.title) return Promise.reject(new Error("no title"));
-    var params = new URLSearchParams();
-    params.set("action", "wbsearchentities");
-    params.set("language", "en");
-    params.set("uselang", "en");
-    params.set("limit", "8");
-    params.set("search", [keys.title, keys.author].filter(Boolean).join(" "));
-    return wikidataApi(params).then(function (json) {
-      var rows = asArray(json.search);
-      if (!rows.length) throw new Error("empty wikidata search");
-      var titleKey = compactCharacterName(keys.title);
-      var best = rows.find(function (row) {
-        return compactCharacterName(row.label) === titleKey;
-      }) || rows.find(function (row) {
-        return /novel|book|literary|fiction|web novel|light novel/i.test(row.description || "");
-      }) || rows[0];
-      if (!best || !best.id) throw new Error("no wikidata work entity");
-      return best.id;
-    });
-  }
 
   function wikidataEntities(ids) {
     ids = asArray(ids).filter(Boolean).slice(0, MAX_LITERARY_CAST);
@@ -2119,28 +2058,6 @@
       .then(function (json) { return normalizeJikanPictureRows(json && json.data); });
   }
 
-  function jikanCharacterImageSearch(character) {
-    var name = character && (character.latin || character.name);
-    if (!name) return Promise.resolve([]);
-    return withTimeout(fetch(jikanEndpoint("characters?q=" + encodeURIComponent(name) + "&limit=8&order_by=favorites&sort=desc"), {
-      headers: { Accept: "application/json" }
-    }), 9000)
-      .then(function (response) {
-      if (!response.ok) throw new Error("jikan character search " + response.status);
-      return readResponseJson(response, 9000);
-    })
-      .then(function (json) {
-        var match = bestJikanCharacterMatch(json && json.data, name);
-        if (!match) return [];
-        var seed = normalizeJikanCharacterImageRows([match]);
-        if (!match.mal_id) return seed;
-        return jikanCharacterPictures({ mal: match.mal_id }).then(function (urls) {
-          return dedupeUrls(seed.concat(urls));
-        }).catch(function () {
-          return seed;
-        });
-      });
-  }
 
   function loadImageOptions(character, work, options) {
     character = character || {};

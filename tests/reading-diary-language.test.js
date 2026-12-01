@@ -86,5 +86,7 @@ test('spoiler reveal and hide restore focus through stable controls in English',
 test('chapter images and section names localize their accessibility labels at creation', () => {
   const chapter = fs.readFileSync(path.join(__dirname,'../modules/lorefy-chapter-detail.js'),'utf8');
   assert.match(chapter,/chapterImage\.alt = text\('غلاف العمل', 'Work cover'\)/);
-  assert.match(chapter,/setAttribute\('aria-label', text\('فصول ', 'Chapters '\) \+ info\.title\)/);
+  assert.match(chapter,/setAttribute\('role','tabpanel'\)/);
+  assert.match(chapter,/setAttribute\('aria-labelledby','lf-work-tab-chapters'\)/);
+  assert.match(chapter,/text\('الفصول','Chapters'\)/);
 });

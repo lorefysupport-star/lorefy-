@@ -64,15 +64,17 @@
   function Summary(props){
     var count=Math.max(0,Math.floor(Number(props.count)||0)),en=props.language==='en';
     var h=root.React.createElement;
-    return h('div',{className:'lf-library-result-summary'},h('span',{className:'lf-library-result-count','aria-live':'polite'},count+' '+(en?(count===1?'work':'works'):(count===1?'عمل':'أعمال'))),props.filtered&&h('button',{type:'button',className:'lf-library-reset',onClick:props.onReset},en?'Reset filters':'مسح الفلاتر'));
+    return h('div',{className:'lf-library-result-summary'},h('span',{className:'lf-library-result-count','aria-live':'polite'},count+' '+(en?(count===1?'work':'works'):(count===1?'عمل':'أعمال'))),props.filtered&&h('button',{type:'button',className:'lf-library-reset',onClick:props.onReset},en?'Reset filters':'مسح الفلاتر'),
+      root.LorefyCoverMedia?.RetryGroup&&h(root.LorefyCoverMedia.RetryGroup,{language:props.language,scope:'.lf-library-cinema'}));
   }
   function Tools(props){
     var h=root.React.createElement,en=props.language==='en',icons=root.NenIcons||{},options=props.formats||[];
     if(props.format&&!options.some(function(option){return option.value===props.format;}))options=options.concat({value:props.format,label:props.typeLabel?props.typeLabel(props.format):props.format,count:0});
-    var selected=options.find(function(option){return option.value===props.format;});
     var label=en?'Browse options':'خيارات العرض',Icon=icons.SlidersHorizontal||icons.Settings;
-    var scope=selected?selected.label:props.order==='title'?(en?'Title order':'حسب العنوان'):props.order==='progress'?(en?'Reading progress':'تقدم القراءة'):'';
+    var scope=props.order==='title'?(en?'Title order':'حسب العنوان'):props.order==='progress'?(en?'Reading progress':'تقدم القراءة'):'';
     return h(root.React.Fragment,null,
+      h('label',{className:'lf-library-format-field'},icons.BookOpen&&h(icons.BookOpen,{size:17,'aria-hidden':true}),
+        h('select',{value:props.format||'','aria-label':en?'Work type':'نوع العمل',onChange:function(event){props.onFormat(event.target.value);}},h('option',{value:''},en?'All formats':'كل الأنواع'),options.map(function(option){return h('option',{key:option.value,value:option.value},option.label+' · '+option.count);}))),
       h('button',{type:'button',id:'lf-library-browse-toggle',className:'lf-library-browse-toggle',title:label,'aria-label':scope?label+': '+scope:label,
         'data-active':scope?'true':'false','aria-expanded':!!props.open,'aria-controls':'lf-library-browse-panel',onClick:function(){props.onOpen(!props.open);}},
         Icon?h(Icon,{size:20,'aria-hidden':true}):label),
@@ -88,8 +90,6 @@
             h('span',null,compact?(en?'Compact':'مكثّف'):(en?'Large':'كبير')));
         })),
       h('div',{className:'lf-library-filter-tools',dir:en?'ltr':'rtl',style:{direction:en?'ltr':'rtl'}},
-      h('label',{className:'lf-library-format-field'},icons.BookOpen&&h(icons.BookOpen,{size:17,'aria-hidden':true}),
-        h('select',{value:props.format||'','aria-label':en?'Work type':'نوع العمل',onChange:function(event){props.onFormat(event.target.value);}},h('option',{value:''},en?'All formats':'كل الأنواع'),options.map(function(option){return h('option',{key:option.value,value:option.value},option.label+' · '+option.count);}))),
       h('label',{className:'lf-library-order-field'},icons.ArrowDownWideNarrow&&h(icons.ArrowDownWideNarrow,{size:17,'aria-hidden':true}),
         h('select',{value:props.order,'aria-label':en?'Sort library':'ترتيب المكتبة',onChange:function(event){props.onOrder(event.target.value);}},[['added',en?'Added order':'ترتيب الإضافة'],['title',en?'Title':'العنوان'],['progress',en?'Reading progress':'تقدم القراءة']].map(function(option){return h('option',{key:option[0],value:option[0]},option[1]);}))))));
   }
@@ -132,7 +132,7 @@
     var context=JSON.stringify([owner,props.status,format,query,props.order]);
     var initial=saved&&saved.context===context?saved:{context:context,limit:BATCH,scroll:0};
     var paging=React.useState(function(){return initial;}),page=paging[0],setPage=paging[1];
-    var limit=page.context===context?page.limit:initial.limit,node=React.useRef(null),active=React.useRef(null);
+    var limit=page.context===context?page.limit:initial.limit,node=React.useRef(null),active=React.useRef(null),restored=React.useRef(null);
     active.current=context;
     React.useEffect(function(){
       active.current=context;
@@ -151,7 +151,11 @@
     },[results,props.progress,props.status,props.readingStatus,query]);
     React.useLayoutEffect(function(){
       if(!node.current)return;
-      node.current.scrollTop=initial.scroll;
+      if(initial.scroll>0||restored.current===node.current){
+        if(node.current.scrollTo)node.current.scrollTo({top:initial.scroll,behavior:'instant'});
+        else node.current.scrollTop=initial.scroll;
+      }
+      restored.current=node.current;
       var target=returnTarget;returnTarget=null;
       if(!target||target.context!==context)return;
       var frame=root.requestAnimationFrame(function(){

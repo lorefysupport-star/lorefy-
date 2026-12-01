@@ -67,9 +67,11 @@ test('quick action label follows the latest React library status',()=>{
   const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
   const source=fs.readFileSync(path.join(__dirname,'../modules/lorefy-chapter-detail.js'),'utf8');
   const label={textContent:'تم القراءة'};
-  const toolbar={querySelector:selector=>selector==='.lf-chapter-quick-add span'?label:null};
+  const attrs={},button={setAttribute:(name,value)=>{attrs[name]=value;}};
+  const toolbar={querySelector:selector=>selector==='.lf-chapter-quick-add span'?label:selector==='.lf-chapter-quick-add'?button:null};
   const actions={parentNode:{querySelector:()=>toolbar},querySelector:selector=>selector==='button:first-child'?{textContent:'أقرأ حالياً'}:null};
   const scope={text:(ar,en)=>ar};const start=source.indexOf('  function enhanceActions(');
   vm.runInNewContext(source.slice(start,source.indexOf('  function enhance()',start)),scope);
   scope.enhanceActions(actions);assert.equal(label.textContent,'أقرأ حالياً');
+  assert.equal(attrs['aria-label'],label.textContent);
 });

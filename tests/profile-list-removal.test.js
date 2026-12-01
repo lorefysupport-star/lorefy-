@@ -29,11 +29,14 @@ test('legacy lists use their own adapter without writing the ranked-list key',as
   await api.removeFolderAndSync(storage,'owner',{id:'legacy-work:x',legacyId:'x',legacyKind:'works'},null,{remove:(row,owner)=>calls.push([row.legacyId,owner])});
   assert.deepEqual(calls,[['x','owner']]);assert.equal(storage.getItem(api.KEY),null);
 });
-test('folder cards expose owner-only removal and a named confirmation, not nested buttons',()=>{
+test('delete is only offered in the owner detail options and still requires confirmation',()=>{
   const src=fs.readFileSync('modules/lorefy-profile-sections.js','utf8');
   assert.match(src,/class:'lf-profile-folder-entry'/);
-  assert.match(src,/state\.owner.*confirmDelete\(state,folder\)/);
-  assert.match(src,/function confirmDelete\(state, folder\)/);
+  const grid=src.slice(src.indexOf('function renderFolders('),src.indexOf('async function reloadFolders('));
+  assert.doesNotMatch(grid,/confirmDelete|trash-2/);
+  assert.match(src,/state\.owner && folderOptions\(state,folder\)/);
+  assert.match(src,/confirmDelete\(state,folder,trigger\)/);
+  assert.match(src,/function confirmDelete\(state, folder/);
   assert.match(src,/removeFolderAndSync\(root\.localStorage/);
 });
 test('legacy removal checks owner and preserves unrelated work and character lists',()=>{

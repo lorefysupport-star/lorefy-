@@ -50,6 +50,15 @@
   root.LorefyCoverMedia=function CoverMedia(p){
     return root.React.createElement(CoverRequest,Object.assign({},p,{key:JSON.stringify([p.workId,p.src,p.fallback])}));
   };
+  root.LorefyCoverMedia.RetryGroup=function RetryGroup(p){
+    var en=p.language==='en';
+    return root.React.createElement('button',{type:'button',className:'lf-cover-group-retry',onClick:function(event){
+      var section=event.currentTarget.closest(p.scope);
+      if(section)Array.from(section.querySelectorAll(p.covers||'.lf-cover-retry')).forEach(function(button){
+        if(button.getClientRects().length)button.click();
+      });
+    }},en?'Retry covers':'إعادة تحميل الأغلفة');
+  };
   // Imperative portraits belong to the legacy character page, not a React root.
   root.LorefyPortraitMedia={mount:function(wrap,p){
     var doc=root.document,source=typeof p.src==='string'?p.src.trim():'',active=true,token=0,img=null,timer=null,observer=null,state=source?'loading':'missing',retried=false;

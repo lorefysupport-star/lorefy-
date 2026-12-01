@@ -107,13 +107,6 @@
     return global.LorefyMangaData;
   }
 
-  function indexById(items, id) {
-    id = String(id || "");
-    for (var i = 0; i < items.length; i++) {
-      if (String(items[i] && items[i].id) === id) return i;
-    }
-    return -1;
-  }
 
   function markNeedsIndex(work) {
     if (!work || typeof work !== "object") return;

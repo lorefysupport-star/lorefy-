@@ -4,7 +4,9 @@ test('all original layouts get readable social labels and content section hierar
  for(const layout of ['normal','immersive','reader'])assert.ok(css.includes(`[data-profile-layout='${layout}']`));
  assert.match(css,/\.lf-profile-connection-label\s*\{[^}]*display:inline/);
  assert.match(css,/\.lf-profile-reading-statuses\s*\{[^}]*overflow-x:auto/);
- assert.match(css,/\.lf-profile-community-action\s*\{[^}]*min-height:64px/);
+ const action=css.match(/\.lf-profile-community-action\s*\{([^}]+)\}/)[1];
+ assert.ok(Number(action.match(/min-height:\s*(\d+)px/)[1])>=44);
+ assert.match(css,/\.lf-profile-community-action strong\s*\{[^}]*text-overflow:clip/);
  assert.doesNotMatch(css,/url\(|--ui-[\w-]+\s*:|\.lf-explore|\.lf-library-cinema/);
 });
 test('profile content refinement cannot resize or relocate banner, avatar or decoration art',()=>{

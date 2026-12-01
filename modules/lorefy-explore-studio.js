@@ -282,7 +282,7 @@
   }
   function Explore(props) {
     var React = root.React, h = React.createElement, en = props.language === 'en';
-    var owner = String(props.userKey || 'local'), saved = viewMemory.get(owner) || {mode:'you', format:'', query:'', sort:'popular', limit:60, scroll:0};
+    var owner = String(props.userKey || 'local'), saved = (!props.onCancelAdd && viewMemory.get(owner)) || {mode:'you', format:'', query:'', sort:'popular', limit:60, scroll:0};
     var modeState = React.useState(saved.mode), mode = modeState[0], setMode = modeState[1];
     var formatState = React.useState(saved.format), format = formatState[0], setFormat = formatState[1];
     var queryState = React.useState(saved.query), query = queryState[0], setQuery = queryState[1];
@@ -295,7 +295,7 @@
     var revisionState = React.useState(0), revision = revisionState[0], setRevision = revisionState[1];
     var dataRevision = React.useRef(0);
     var slideState = React.useState(saved.slide || 0), slide = slideState[0], setSlide = slideState[1];
-    var searchState=React.useState(!!saved.searchActive),searchActive=searchState[0],setSearchActive=searchState[1];
+    var searchState=React.useState(!!props.onCancelAdd||!!saved.searchActive),searchActive=searchState[0],setSearchActive=searchState[1];
     var searchQueryState=React.useState(saved.searchQuery||''),searchQuery=searchQueryState[0],setSearchQuery=searchQueryState[1];
     var searchFiltersState=React.useState(saved.searchFilters||{format:'',genres:[],status:'all',sort:'relevance'}),searchFilters=searchFiltersState[0],setSearchFilters=searchFiltersState[1];
     var searchLimitState=React.useState(saved.searchLimit||36),searchLimit=searchLimitState[0],setSearchLimit=searchLimitState[1];
@@ -331,6 +331,7 @@
     var reducedMotion = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
     var errorState = React.useState(false), loadError = errorState[0], setLoadError = errorState[1];
     var opener = React.useRef(null), panel = React.useRef(null), screen = React.useRef(null), sentinel = React.useRef(null), hero = React.useRef(null), busy = React.useRef(null), dialogInstance = React.useRef(0);
+    var scrollPosition = React.useRef(saved.scroll || 0);
     React.useEffect(function(){
       var scope={active:true,request:null,loader:root.LorefyCatalogLoader,owner:owner,format:format,query:query,sort:sort,filters:filters,searchActive:searchActive,searchQuery:searchQuery,searchMode:searchMode,searchFilters:searchFilters};busy.current=scope;
       return function(){scope.active=false;};
@@ -343,12 +344,25 @@
       return component ? h(component, {size:size || 19, 'aria-hidden':true}) : null;
     };
     function remember(scroll) {
-      viewMemory.set(owner, {mode:mode, format:format, query:query, sort:sort, filters:filters, limit:limit,slide:slide,searchActive:searchActive,searchQuery:searchQuery,searchMode:searchMode,searchFilters:searchFilters,searchLimit:searchLimit, scroll:scroll == null ? screen.current && screen.current.scrollTop || 0 : scroll});
+      if(props.onCancelAdd)return;
+      if(scroll != null)scrollPosition.current=scroll;
+      viewMemory.set(owner, {mode:mode, format:format, query:query, sort:sort, filters:filters, limit:limit,slide:slide,searchActive:searchActive,searchQuery:searchQuery,searchMode:searchMode,searchFilters:searchFilters,searchLimit:searchLimit, scroll:scrollPosition.current});
       if (viewMemory.size > 8) viewMemory.delete(viewMemory.keys().next().value);
     }
     React.useEffect(function () { remember(); }, [owner, mode, format, query, sort, filters,limit,slide,searchActive,searchQuery,searchMode,searchFilters,searchLimit]);
-    React.useLayoutEffect(function () { if (screen.current) screen.current.scrollTop = saved.scroll; }, []);
-    function top() { if (screen.current) screen.current.scrollTop = 0; }
+    React.useLayoutEffect(function () {
+      if(screen.current && saved.scroll>0) {
+        if(screen.current.scrollTo)screen.current.scrollTo({top:saved.scroll,behavior:'instant'});
+        else screen.current.scrollTop=saved.scroll;
+      }
+      if(props.onCancelAdd && searchInput.current) searchInput.current.focus({preventScroll:true});
+    }, []);
+    function top() {
+      scrollPosition.current=0;
+      if(!screen.current)return;
+      if(screen.current.scrollTo)screen.current.scrollTo({top:0,behavior:'instant'});
+      else screen.current.scrollTop=0;
+    }
     React.useEffect(function () {
       var loader = root.LorefyCatalogLoader, active = true;
       setLoadError(false);
@@ -377,7 +391,7 @@
     var needsRanked = !props.getCatalog || !format && (searchActive?searchMode==='media'&&!searchQuery.trim():mode==='you');
     var needsShelves = !format && !searchActive && mode==='you';
     var rankingType = searchActive && searchMode==='media' ? activeSearchType : props.allType;
-    var ranked = React.useMemo(function () { if(!needsRanked)return [];return root.LorefyPerformanceProbe?root.LorefyPerformanceProbe.measure("explore.ranking",function(){return props.getRanked(rankingType);}):props.getRanked(rankingType); }, [needsRanked,props.getRanked,rankingType,revision]);
+    var ranked = React.useMemo(function () { if(!needsRanked)return [];return root.LorefyPerformanceProbe?root.LorefyPerformanceProbe.measure("explore.ranking",function(){return props.getRanked(rankingType);}):props.getRanked(rankingType); }, [needsRanked,props.getRanked,rankingType,dataRevision.current]);
     var idleResults = React.useMemo(function(){
       if(!searchActive||searchMode!=='media'||searchQuery.trim())return [];
       var rows=ranked.filter(function(work){return (formatKey(activeSearchType)===formatKey(props.allType)||formatKey(work.type)===formatKey(activeSearchType))&&matchesFilters(work,searchFilters);});
@@ -489,6 +503,7 @@
       if(searchMode==='media'&&root.LorefyCatalogLoader)Promise.resolve(root.LorefyCatalogLoader.loadFormat(searchFilters.format||props.allType,'')).catch(function(){});
     }
     function cancelSearch(){
+      if(props.onCancelAdd){props.onCancelAdd();return;}
       clearSearch(false);setSearchActive(false);setSearchMode('media');
       var heading=screen.current&&screen.current.querySelector('.lf-explore-header h1');
       if(heading)heading.focus({preventScroll:true});
@@ -662,6 +677,7 @@
       return h('section', {key:shelf.key, className:'lf-explore-shelf', 'data-shelf':shelf.key},
         h('header', {className:'lf-explore-section-head'}, h('div', null, h('h2', {dir:'auto'}, title)),
           h('button', {onClick:function () { openShelf(shelf,title); }}, t('عرض الكل', 'See all'), Icon('ChevronLeft', 16))),
+        root.LorefyCoverMedia?.RetryGroup&&h(root.LorefyCoverMedia.RetryGroup,{language:props.language,scope:'.lf-explore-shelf'}),
         shelf.items.length?h('div', {className:'lf-explore-rail'}, shelf.items.slice(0,shelf.key==='for-you'?3:shelf.items.length).map(function (work) { return item(work, false); })):h('button',{className:'lf-explore-empty',onClick:function(){openShelf(shelf,title);}},t('اكتشف قراءة قصيرة','Find a shorter read')));
     }
     function toggle(field, value) {
@@ -700,16 +716,16 @@
           poster));
     }
     var immersive=!!selected&&!format&&mode==='you'&&!searchActive;
-    return h('div', {className:'lf-screen-scroll lf-discover-page lf-explore-studio lf-explore-cinema'+(format?' is-format':'')+(immersive?' has-feature':'')+(searchActive?' is-searching':'')+(!format&&!searchActive&&mode==='browse'?' is-types':''),dir:en?'ltr':'rtl',ref:screen,onScroll:function(){remember();}},
+    return h('div', {className:'lf-screen-scroll lf-discover-page lf-explore-studio lf-explore-cinema'+(format?' is-format':'')+(immersive?' has-feature':'')+(searchActive?' is-searching':'')+(!format&&!searchActive&&mode==='browse'?' is-types':''),dir:en?'ltr':'rtl',ref:screen,onScroll:function(event){remember(event.currentTarget.scrollTop);}},
 
       h('header',{className:'lf-explore-header',dir:format?'ltr':undefined},
         format && h('button',{className:'lf-explore-icon','aria-label':t('العودة إلى الأنواع','Back to types'),onClick:back},Icon(en?'ArrowLeft':'ArrowRight')),
-        h('div',null,h('h1',{tabIndex:-1},format?props.typeLabel(format):searchActive?t('البحث','Search'):t('استكشف','Explore'))),
+        h('div',null,h('h1',{tabIndex:-1},format?props.typeLabel(format):props.onCancelAdd?t('إضافة عمل','Add a work'):searchActive?t('البحث','Search'):t('استكشف','Explore'))),
         searchActive&&!format?h('button',{className:'lf-explore-search-cancel',onClick:cancelSearch},t('إلغاء','Cancel')):format ? h('button',{className:'lf-explore-icon lf-explore-format-filter','aria-label':t('تصفية الأعمال','Filter works'),onClick:function(){setDraft(Object.assign({},filters,{sort:sort}));open({kind:'filters',title:t('تصفية الأعمال','Filter works')});}},Icon('SlidersHorizontal',22)) : h('button',{className:'lf-explore-icon','aria-label':t('تعديل ذوقي','Edit preferences'),onClick:function(){setDraft(Object.assign({},props.preferences));open({kind:'preferences',title:t('ذوقك في القراءة','Your reading taste')});}},Icon('SlidersHorizontal',22))),
       format ? h('label',{key:'format-search-'+format,className:'lf-explore-format-search','data-lorefy-catalog-search':format},Icon('Search'),h('input',{type:'search',dir:'auto',ref:formatSearchInput,defaultValue:query,'aria-label':t('بحث في ','Search ')+props.typeLabel(format),placeholder:t('ابحث في ','Search ')+props.typeLabel(format),onChange:function(event){var value=event.target.value;searchRetry.current++;root.clearTimeout(inputTimer.current);inputTimer.current=root.setTimeout(function(){setQuery(value);setLimit(60);},180);},onKeyDown:function(event){if(event.key==='Escape'){event.target.blur();back();}if(event.key==='Enter'){root.clearTimeout(inputTimer.current);setQuery(event.currentTarget.value);setLimit(60);}}})) :
         h('div',{key:'global-search',className:'lf-design-inline-search lf-search-box','data-lorefy-catalog-search':searchFilters.format||props.allType,'data-lorefy-search-local':searchMode==='media'?undefined:'true'},Icon('Search'),h('input',{type:'search',dir:'auto',ref:searchInput,defaultValue:searchQuery,autoComplete:'off',enterKeyHint:'search','aria-label':t('بحث','Search'),placeholder:searchMode==='people'?t('ابحث عن شخص','Search people'):searchMode==='lists'?t('ابحث في قوائمك','Search your lists'):t('ابحث عن عمل أو مؤلف','Search media or authors'),onFocus:function(){setSearchActive(true);},onChange:function(event){var value=event.target.value;searchRetry.current++;root.clearTimeout(inputTimer.current);inputTimer.current=root.setTimeout(function(){setSearchQuery(value);},180);},onKeyDown:function(event){if(event.key==='Escape')cancelSearch();if(event.key==='Enter'){root.clearTimeout(inputTimer.current);setSearchQuery(event.currentTarget.value);rememberSearch();event.currentTarget.blur();}}}),searchActive&&h('button',{type:'button',className:'lf-explore-search-clear','aria-label':t('مسح البحث','Clear search'),title:t('مسح البحث','Clear search'),onClick:clearSearch},Icon('X',17))),
       format&&root.LorefyProductTools&&root.LorefyProductTools.openMissingRequests&&h('button',{type:'button',className:'lf-catalog-request-button',onClick:function(){root.LorefyProductTools.openMissingRequests(query);}},Icon('BookPlus',16),t('عمل غير موجود؟','Missing work?')),
-      !format&&searchActive&&h('div',{className:'lf-design-search-modes',role:'tablist','aria-label':t('نوع البحث','Search type'),onKeyDown:function(event){
+      !format&&searchActive&&!props.onCancelAdd&&h('div',{className:'lf-design-search-modes',role:'tablist','aria-label':t('نوع البحث','Search type'),onKeyDown:function(event){
         if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
         var buttons=Array.from(event.currentTarget.querySelectorAll('[role=tab]')),index=buttons.indexOf(root.document.activeElement);
         if(index<0)return;event.preventDefault();

@@ -109,7 +109,7 @@ test('publishing a review preserves reviews by other authors for the same work',
   const start=app.indexOf('tr=async()=>'),end=app.indexOf(',qo=async',start);
   let reviews=[{id:id(1),mid:'hunter',userId:'other'},{id:id(2),mid:'hunter',userId:'me'}];
   const scope={window:{dispatchEvent(){},LorefyBackend:null,localStorage:{getItem:key=>key==='lorefy.activeUser.v1'?'reader':null}},CustomEvent:function(){},m:{id:'hunter',title:'Hunter'},G:4,J:'Reader',Y:'reader',Z:'',Fe:null,se:false,ct:{current:'My review'},ft:[],ze:{},pt:{current:''},gt:false,
-    fo:fn=>{reviews=fn(reviews);},Zn(){},ht(){},Wo(){},bo(){},setTimeout(){},Se(){},dt(){},no(){},ro(){},io(){},A(){}};
+    fo:fn=>{reviews=fn(reviews);},ht(){},Wo(){},bo(){},setTimeout(){},Se(){},dt(){},no(){},ro(){},io(){},A(){}};
   vm.createContext(scope);
   const guardStart=app.indexOf('function lorefyReviewRequestScope(');
   assert.ok(guardStart>=0);

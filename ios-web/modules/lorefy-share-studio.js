@@ -39,18 +39,6 @@
     ctx.restore();
   }
 
-  function toast(message) {
-    try {
-      if (global.LorefyToast) return global.LorefyToast(message);
-    } catch (error) {}
-    var current = doc.querySelector(".lf-share-studio-status.is-toast");
-    if (current) current.remove();
-    var el = doc.createElement("div");
-    el.className = "lf-share-studio-status is-toast";
-    el.textContent = message;
-    (doc.getElementById("screen") || doc.body).appendChild(el);
-    setTimeout(function () { el.remove(); }, 2200);
-  }
 
   function sanitizeUrl() {
     var url = new URL(global.location.href);

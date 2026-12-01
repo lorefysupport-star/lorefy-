@@ -71,11 +71,13 @@ test('the browse button exposes its linked panel and restores focus on keyboard 
  global.React={Fragment:'Fragment',createElement:(type,props,...children)=>({type,props:props||{},children:children.flat().filter(Boolean)})};
  let open=false,focused=false;
  const props={language:'ar',open,onOpen:v=>open=v};
- const [toggle,hidden]=api().Tools(props).children;
+ const [format,toggle,hidden]=api().Tools(props).children;
+ assert.equal(format.props.className,'lf-library-format-field');
+ assert.notEqual(format.props.hidden,true);
  assert.equal(toggle.props['aria-controls'],hidden.props.id);
  assert.equal(hidden.props.hidden,true);
  toggle.props.onClick();assert.equal(open,true);
- const [expanded,panel]=api().Tools({...props,open}).children;
+ const [,expanded,panel]=api().Tools({...props,open}).children;
  assert.equal(expanded.props['aria-expanded'],true);assert.equal(panel.props.hidden,false);
  panel.props.onKeyDown({key:'Escape',currentTarget:{ownerDocument:{getElementById:id=>id===toggle.props.id&&{focus(){focused=true;}}}},stopPropagation(){}});
  assert.equal(open,false);assert.equal(focused,true);

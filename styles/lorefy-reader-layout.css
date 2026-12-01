@@ -204,7 +204,7 @@ html[lang='en'] :is(#lf-reader-layout, .lf-profile-page[data-profile-layout='rea
 :is(#lf-reader-layout, .lf-profile-page[data-profile-layout='reader']) .lf-reader-handle { grid-area: handle; margin: 4px 0 0 !important; margin-inline: 0 !important; justify-self: end !important; width: calc(100% - var(--profile-header-avatar-space,112px)); text-align: start; font-family: var(--reader-font-latin); font-size: 13px; line-height: 1.6; }
 :is(#lf-reader-layout, .lf-profile-page[data-profile-layout='reader']) .lf-reader-social-summary { grid-area: social; justify-content: flex-start !important; margin-block: 8px !important; }
 :is(#lf-reader-layout, .lf-profile-page[data-profile-layout='reader']) .lf-reader-primary-actions { grid-area: actions; margin-block: 8px 16px !important; }
-:is(#lf-reader-layout, .lf-profile-page[data-profile-layout='reader']) .lf-reader-back { display: none; }
+.lf-reader-layout-tools > .lf-reader-toolbar-back { position:static !important; min-width:44px; min-height:44px; }
 :is(#lf-reader-layout, .lf-profile-page[data-profile-layout='reader']) .lf-reader-cover.is-work { display: block !important; width: 100% !important; height: auto !important; aspect-ratio: auto !important; padding: 0; background: transparent; border: 0; }
 :is(#lf-reader-layout, .lf-profile-page[data-profile-layout='reader']) .lf-reader-cover.is-work > img { width: 100%; height: auto !important; aspect-ratio: 2/3; border-radius: 6px; object-fit: cover; }
 :is(#lf-reader-layout, .lf-profile-page[data-profile-layout='reader']) .lf-profile-section-panel { padding-inline: var(--reader-layout-inline); }
