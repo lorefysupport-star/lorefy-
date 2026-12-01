@@ -26,7 +26,7 @@ test('polish leaves original artwork, frame anchors and section layout untouched
 });
 
 test('normal typography uses system fonts and zero tracking without hiding useful labels',()=>{
- const css=read(file);assert.match(css,/-apple-system/);assert.match(css,/letter-spacing:\s*0/);assert.match(css,/font-variant-numeric:\s*tabular-nums/);
+ const css=read(file);assert.match(css,/var\(--ui-font\)/);assert.match(css,/letter-spacing:\s*0/);assert.match(css,/font-variant-numeric:\s*tabular-nums/);
  assert.match(css,/overflow-wrap:\s*(?:anywhere|break-word)/);assert.doesNotMatch(css,/font-size:\s*[\d.]+vw/);
  assert.doesNotMatch(css,/display:\s*none/);
 });
@@ -57,7 +57,7 @@ test('Reader and Panoramic receive shared polish without a forced saved-layout c
 
 test('floating actions keep glass while profile tabs use a quiet underline',()=>{
  const css=read(file);assert.match(css,/--profile-apple-sheen:/);assert.match(css,/background:\s*var\(--profile-apple-sheen\),var\(--profile-apple-glass\)/);
- assert.match(css,/\.lf-profile-reading-metrics[^{}]*\{[^}]*font-size:\s*20px/);
+ assert.match(css,/\.lf-profile-reading-metrics[^{}]*\{[^}]*font-size:\s*var\(--type-title3\)/);
  assert.match(css,/\.lf-profile-section-tabs\s*\{[^}]*backdrop-filter:\s*none/);
  assert.match(css,/\.lf-profile-section-tabs button\[aria-selected='true'\]\s*\{[^}]*border-bottom-color:\s*var\(--ui-action\)/);
 });

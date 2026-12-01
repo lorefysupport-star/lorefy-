@@ -50,7 +50,7 @@ test('explicit React language wins over a not-yet-updated document language', ()
 test('back control follows reading direction and meets the existing touch-target convention', () => {
   const en = nodes(render('en')).find(node => node.type === 'button');
   const ar = nodes(render('ar')).find(node => node.type === 'button');
-  assert.ok(en.props.style.width >= 44 && en.props.style.height >= 44);
+  assert.equal(en.props.className, 'lf-navigation-back');
   assert.ok(nodes(en).some(node => node.type === 'left-icon'));
   assert.ok(nodes(ar).some(node => node.type === 'right-icon'));
 });

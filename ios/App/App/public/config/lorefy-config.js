@@ -71,7 +71,7 @@ if (!lorefyCloudConfigured && !lorefyLocalDemo && lorefyLocalHost) {
     var entry = document.createElement("div");
     entry.id = "lorefy-local-demo-entry";
     entry.style.cssText = "position:absolute;inset-inline:24px;bottom:72px;z-index:4;text-align:center";
-    entry.innerHTML = '<p style="margin:0 0 9px;color:#a8a3a7;font:500 11px Readex Pro,Cairo,sans-serif">الدخول الحقيقي يحتاج إعداد Supabase</p><button type="button" style="width:100%;min-height:50px;border:1px solid rgba(255,255,255,.14);border-radius:15px;background:#211d21;color:#f7f4f3;font:700 14px Readex Pro,Cairo,sans-serif;cursor:pointer">فتح التطبيق تجريبياً</button>';
+    entry.innerHTML = '<p style="margin:0 0 9px;color:#a8a3a7;font:500 11px var(--ui-font)">الدخول الحقيقي يحتاج إعداد Supabase</p><button type="button" style="width:100%;min-height:50px;border:1px solid rgba(255,255,255,.14);border-radius:15px;background:#211d21;color:#f7f4f3;font:700 15px var(--ui-font);cursor:pointer">فتح التطبيق تجريبياً</button>';
     entry.querySelector("button").addEventListener("click", function(){
       var params = new URLSearchParams(location.search || "");
       params.set("preview", "demo");

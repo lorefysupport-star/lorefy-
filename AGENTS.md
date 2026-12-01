@@ -42,4 +42,5 @@ Capacitor, with a UIKit shell, not SwiftUI. Do not migrate frameworks to use a s
 See `project-memory/playbooks/Apple-Interaction-Quality.md` for pinned sources,
 the adoption checklist and the first verified application. Skills are development
 guidance, never runtime dependencies, and project/user constraints take precedence.
-Preserve Lorefy's chosen art, typography, palette and zero letter spacing.
+Preserve Lorefy's chosen art, palette and zero letter spacing. Typography is the
+system font and shared tokens: see project-memory/decisions/Apple-Foundation.md.

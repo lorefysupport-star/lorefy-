@@ -43,7 +43,7 @@ test('repairing a malformed character cache keeps other valid work entries',asyn
  assert.deepEqual(JSON.parse(h.values.get('lorefy.characterCastCache.v20')).other,other);
 });
 test('all editable inputs have a shared iOS-safe font rule without locking user zoom',()=>{
- const css=fs.readFileSync('styles/lorefy-design-system.css','utf8');assert.match(css,/html:root:root:root:root:root :is\(input[^\n]+font-size:16px!important/);
+ const css=fs.readFileSync('styles/lorefy-design-system.css','utf8');assert.match(css,/html:root:root:root:root:root :is\(input[^\n]+font-size:var\(--type-body\)!important/);
  const html=fs.readFileSync('index.html','utf8');assert.doesNotMatch(html,/user-scalable=no|maximum-scale=1(?:[",; ])/);
 });
 

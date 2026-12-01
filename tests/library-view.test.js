@@ -45,7 +45,7 @@ test('library shelf presents full-width readable rows instead of miniature cover
   const css = fs.readFileSync(path.join(__dirname, '..', 'styles', 'lorefy-visual-polish.css'), 'utf8');
   assert.match(css, /\.lf-library-grid\.is-shelf-view\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s);
   assert.match(css, /\.lf-library-grid\.is-shelf-view\s+\.lf-library-card\s*\{[^}]*grid-template-columns:\s*76px\s+minmax\(0,\s*1fr\)/s);
-  assert.match(css, /\.lf-library-grid\.is-shelf-view\s+\.lf-library-copy strong\s*\{[^}]*font-size:\s*15px/s);
+  assert.match(css, /\.lf-library-grid\.is-shelf-view\s+\.lf-library-copy strong\s*\{[^}]*font-size:\s*var\(--type-subhead\)/s);
   assert.match(css, /\.lf-library-grid\.is-shelf-view\s+\.lf-library-copy span\s*\{[^}]*display:\s*block/s);
 });
 

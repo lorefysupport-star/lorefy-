@@ -2,13 +2,13 @@
    library renderers, layout selectors and color controls keep their CSS. */
 .lf-customize-sheet { min-height:92%; }
 .lf-customize-sheet > div:first-child > button:last-child { background:var(--ui-action)!important;color:var(--ui-on-action)!important; }
-.lf-customize-tabs { display:flex;gap:4px;padding:4px;margin:14px 18px;border-radius:12px;background:var(--ui-fill); }
-.lf-customize-tabs button { flex:1;min-height:44px;border:0;background:transparent;color:var(--ui-muted);font:inherit;font-size:14px;border-radius:9px; }
+.lf-customize-tabs { display:flex;gap:4px;padding:4px;margin:14px 18px;border-radius:var(--radius-m);background:var(--ui-fill); }
+.lf-customize-tabs button { flex:1;min-height:44px;border:0;background:transparent;color:var(--ui-muted);font:inherit;font-size:var(--type-subhead);border-radius:var(--radius-s); }
 .lf-customize-tabs button[aria-selected=true] { background:var(--ui-surface);color:var(--ui-action);box-shadow:0 1px 3px rgba(0,0,0,.08); }
 .lf-customize-sheet [hidden] { display:none!important; }
 .lf-customize-appearance-panel .lf-interface-body { overflow:visible; }
 .lf-customize-photos { position:relative;margin-bottom:46px; }
-.lf-customize-banner { height:130px;position:relative;border:1px solid var(--ui-line);border-radius:16px;overflow:hidden; }
+.lf-customize-banner { height:130px;position:relative;border:1px solid var(--ui-line);border-radius:var(--radius-l);overflow:hidden; }
 .lf-customize-banner > img { display:block;width:100%;height:100%;object-fit:cover;touch-action:none;user-select:none; }
 .lf-customize-avatar-wrap { position:absolute;bottom:-34px;inset-inline-end:18px;width:80px;height:80px; }
 .lf-customize-avatar-wrap > img { display:block;width:80px;height:80px;object-fit:cover;border:3px solid var(--ui-surface);border-radius:50%;touch-action:none;user-select:none; }
@@ -16,9 +16,9 @@
 .lf-customize-camera-glyph { position:relative;display:grid;place-items:center;width:25px;height:25px; }
 .lf-customize-camera-glyph > svg:last-child { position:absolute;top:0;inset-inline-end:0;background:var(--ui-surface); }
 .lf-customize-presets { margin:12px 0 18px;border-bottom:1px solid var(--ui-line); }
-.lf-customize-presets summary { padding:10px 0;font-size:13px;color:var(--ui-muted);min-height:44px; }
+.lf-customize-presets summary { padding:10px 0;font-size:var(--type-footnote);color:var(--ui-muted);min-height:44px; }
 .lf-customize-profile-panel div { min-width:0; }
-.lf-customize-profile-panel input:not([type=file]),.lf-customize-profile-panel textarea { font-size:16px!important;min-width:0;box-sizing:border-box; }
+.lf-customize-profile-panel input:not([type=file]),.lf-customize-profile-panel textarea { font-size:var(--type-body)!important;min-width:0;box-sizing:border-box; }
 .lf-customize-profile-style .lf-shop-settings-entry { margin-bottom:0; }
 .lf-customize-profile-style .lf-profile-layout-picker { margin:0; }
 
@@ -33,14 +33,14 @@
 /* Explicit photo framing before changing the profile draft. */
 .lf-photo-framer { position:absolute;inset:0;z-index:9000;background:var(--ui-bg);color:var(--ui-ink);overflow:auto;padding:calc(var(--nc-top,0px) + 16px) 18px calc(var(--nc-bottom,0px) + 24px);box-sizing:border-box; }
 .lf-photo-framer-panel { max-width:560px;margin:auto; }
-.lf-photo-framer h2 { font-size:22px;margin:0 0 8px; }
-.lf-photo-framer p { font-size:14px;line-height:1.6;color:var(--ui-muted); }
+.lf-photo-framer h2 { font-size:var(--type-title2);margin:0 0 8px; }
+.lf-photo-framer p { font-size:var(--type-subhead);line-height:1.6;color:var(--ui-muted); }
 .lf-photo-framer-preview { display:block;width:min(100%,420px);height:auto;margin:24px auto;background:var(--ui-fill);touch-action:none;cursor:move; }
 
-.lf-photo-framer-control { display:grid;grid-template-columns:1fr;gap:8px;margin:16px 0;font-size:14px; }
+.lf-photo-framer-control { display:grid;grid-template-columns:1fr;gap:8px;margin:16px 0;font-size:var(--type-subhead); }
 .lf-photo-framer-control input { width:100%;min-height:44px;accent-color:var(--ui-action);direction:ltr; }
 .lf-photo-framer-actions { display:flex;flex-wrap:wrap;gap:10px;margin-top:24px; }
-.lf-photo-framer-actions button { min-height:48px;padding:10px 14px;border:1px solid var(--ui-line);border-radius:8px;background:var(--ui-fill);color:var(--ui-ink);font:inherit; }
+.lf-photo-framer-actions button { min-height:48px;padding:10px 14px;border:1px solid var(--ui-line);border-radius:var(--radius-s);background:var(--ui-fill);color:var(--ui-ink);font:inherit; }
 .lf-photo-framer-actions button:last-child { background:var(--ui-action);color:var(--ui-on-action);flex:1; }
 .lf-photo-framer-actions button:disabled { opacity:.5; }
 .lf-app.lf-app.lf-app .lf-bottom-nav { direction:ltr!important; }

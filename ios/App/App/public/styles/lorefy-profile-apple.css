@@ -4,7 +4,7 @@
   --profile-apple-glass: var(--ui-surface);
   --profile-apple-edge: var(--ui-line);
   --profile-apple-sheen: linear-gradient(160deg,rgba(255,255,255,.17),transparent 57%);
-  font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif !important;
+  font-family: var(--ui-font) !important;
   letter-spacing: 0 !important;
   -webkit-font-smoothing: antialiased;
 }
@@ -19,13 +19,13 @@
   letter-spacing: 0 !important;
 }
 :is([data-profile-layout='normal'],[data-profile-layout='immersive'],[data-profile-layout='reader']) :is(.lf-profile-name p,.lf-reader-identity h1) {
-  font-size: 28px !important;
+  font-size: var(--type-title1) !important;
   font-weight: 700 !important;
   line-height: 1.24 !important;
   overflow-wrap: anywhere;
 }
 :is([data-profile-layout='normal'],[data-profile-layout='immersive'],[data-profile-layout='reader']) :is(.lf-profile-handle,.lf-reader-handle) {
-  font-size: 14px !important;
+  font-size: var(--type-subhead) !important;
   font-weight: 400 !important;
   line-height: 1.5 !important;
   color: var(--ui-secondary) !important;
@@ -33,7 +33,7 @@
   unicode-bidi: isolate;
 }
 :is([data-profile-layout='normal'],[data-profile-layout='immersive'],[data-profile-layout='reader']) :is(.lf-profile-bio,.lf-reader-bio) {
-  font-size: 14px !important;
+  font-size: var(--type-subhead) !important;
   font-weight: 400 !important;
   line-height: 1.65 !important;
   color: var(--ui-ink) !important;
@@ -61,7 +61,7 @@
   stroke-width: 1.75 !important;
 }
 :is([data-profile-layout='normal'],[data-profile-layout='immersive'],[data-profile-layout='reader']) :is(.lf-profile-connections,.lf-reader-social-summary) :is(button,strong,span) {
-  font-size: 13px !important;
+  font-size: var(--type-footnote) !important;
   font-weight: 500 !important;
   font-variant-numeric: tabular-nums;
 }
@@ -71,13 +71,13 @@
   stroke: currentColor !important;
 }
 :is([data-profile-layout='normal'],[data-profile-layout='immersive'],[data-profile-layout='reader']) .lf-profile-reading-metrics :is(strong,p:first-of-type) {
-  font-size: 20px !important;
+  font-size: var(--type-title3) !important;
   font-weight: 600 !important;
   line-height: 1.3 !important;
   font-variant-numeric: tabular-nums;
 }
 :is([data-profile-layout='normal'],[data-profile-layout='immersive'],[data-profile-layout='reader']) .lf-profile-reading-metrics :is(span,p:last-of-type) {
-  font-size: 12px !important;
+  font-size: var(--type-footnote) !important;
   font-weight: 400 !important;
   line-height: 1.45 !important;
   color: var(--ui-muted) !important;
@@ -102,7 +102,7 @@
   border-bottom: 2px solid transparent !important;
   border-radius: 0 !important;
   min-height: 44px;
-  font-size: 14px !important;
+  font-size: var(--type-subhead) !important;
   font-weight: 500 !important;
   line-height: 1.4 !important;
   background: transparent !important;
@@ -136,7 +136,7 @@
   }
 }
 :is([data-profile-layout='normal'],[data-profile-layout='immersive'],[data-profile-layout='reader']) :is(.lf-profile-top-works-head,.lf-reader-shelf-head,.lf-profile-section-panel) :is(h2,h3) {
-  font-size: 18px !important;
+  font-size: var(--type-body) !important;
   font-weight: 600 !important;
   line-height: 1.4 !important;
   color: var(--ui-ink) !important;
@@ -151,12 +151,12 @@
 :is([data-profile-layout='normal'],[data-profile-layout='immersive'],[data-profile-layout='reader']) button:active:not(:disabled) { filter: brightness(.9); }
 :is([data-profile-layout='normal'],[data-profile-layout='immersive'],[data-profile-layout='reader']) button:disabled { cursor: default; }
 .lf-app:has(.lf-profile-page:is([data-profile-layout='normal'],[data-profile-layout='immersive'],[data-profile-layout='reader'])) .lf-bottom-nav {
-  font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif !important;
+  font-family: var(--ui-font) !important;
   letter-spacing: 0 !important;
   background: var(--ui-nav) !important;
   background: linear-gradient(165deg,rgba(255,255,255,.12),transparent 58%),color-mix(in srgb,var(--ui-nav) 92%,var(--ui-surface)) !important;
   border: 1px solid var(--ui-line) !important;
-  border-radius: 26px !important;
+  border-radius: var(--radius-xl) !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.13),0 5px 20px rgba(0,0,0,.14) !important;
   backdrop-filter: blur(24px) saturate(130%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(130%) !important;

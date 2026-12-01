@@ -9,6 +9,7 @@ aliases: ["ذاكرة Lorefy", "ذاكرة المشروع"]
 
 ## ابدأ هنا
 
+- [[decisions/Apple-Foundation|أساس Apple: الخط والمقاسات الموحدة]]
 - [[sessions/2026-12-02-Source-Cleanup|نقطة حفظ المصدر وتنظيف الكود (٢ ديسمبر)]]
 
 - [[18-Progress-Handoff|تسليم 17 أكتوبر: ما أُنجز وما بقي وحالة GitHub]]

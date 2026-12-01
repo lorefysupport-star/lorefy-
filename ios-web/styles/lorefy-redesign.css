@@ -73,7 +73,7 @@ img {
 .lf-app {
   --lf-safe-inline: 16px;
   --lf-header-top: calc(var(--nc-top, 0px) + 12px);
-  font-family: "Readex Pro", "Cairo", system-ui, sans-serif !important;
+  font-family: var(--ui-font) !important;
 }
 
 .lf-screen-scroll {
@@ -100,8 +100,8 @@ img {
 .lf-discover-header h1,
 .lf-detail-content h1 {
   color: var(--lf-text) !important;
-  font-family: "Cairo", "Readex Pro", sans-serif !important;
-  font-weight: 800 !important;
+  font-family: var(--ui-font) !important;
+  font-weight: 700 !important;
   letter-spacing: 0 !important;
   line-height: 1.25 !important;
 }
@@ -109,7 +109,7 @@ img {
 .lf-page-header h1,
 .lf-library-header h1,
 .lf-search-header h1,
-.lf-discover-header h1 { font-size: 25px !important; }
+.lf-discover-header h1 { font-size: var(--type-title2) !important; }
 
 .lf-section-head {
   align-items: end !important;
@@ -118,9 +118,9 @@ img {
 
 .lf-section-head h2 {
   color: var(--lf-text) !important;
-  font-family: "Cairo", "Readex Pro", sans-serif !important;
-  font-size: 18px !important;
-  font-weight: 800 !important;
+  font-family: var(--ui-font) !important;
+  font-size: var(--type-body) !important;
+  font-weight: 700 !important;
   line-height: 1.35 !important;
 }
 
@@ -128,7 +128,7 @@ img {
 .lf-section-head a,
 .lf-text-action {
   color: var(--lf-accent) !important;
-  font-size: 12px !important;
+  font-size: var(--type-footnote) !important;
   font-weight: 700 !important;
 }
 
@@ -191,7 +191,7 @@ img {
   background: var(--lf-accent) !important;
   color: #fff !important;
   box-shadow: none !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
 }
 
 .lf-review-action-button:active,
@@ -214,7 +214,7 @@ img {
   background: var(--lf-surface) !important;
   color: var(--lf-muted) !important;
   box-shadow: none !important;
-  font-size: 12px !important;
+  font-size: var(--type-footnote) !important;
   font-weight: 700 !important;
 }
 
@@ -423,7 +423,7 @@ img {
 }
 
 .lf-detail-content h1 {
-  font-size: 27px !important;
+  font-size: var(--type-title1) !important;
   margin-block: 6px 2px !important;
 }
 
@@ -436,7 +436,7 @@ img {
 
 .lf-detail-content p {
   color: #474e4b !important;
-  font-size: 14px !important;
+  font-size: var(--type-subhead) !important;
   line-height: 1.95 !important;
 }
 
@@ -497,7 +497,7 @@ img {
 .lf-library-copy strong {
   margin-top: 7px !important;
   color: var(--lf-text) !important;
-  font-size: 12px !important;
+  font-size: var(--type-footnote) !important;
   line-height: 1.45 !important;
 }
 
@@ -676,8 +676,8 @@ img {
 
 .lf-rev-top4-label::before {
   content: "أفضل الشخصيات";
-  font-size: 12px;
-  font-weight: 800;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   color: var(--lf-gold);
 }
 

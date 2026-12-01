@@ -102,7 +102,7 @@ function search(lang, ready = true, count = 2) {
     MANGA:Array.from({length:count},(_,i)=>({id:String(i),title:'عنوان عربي',auth:'كاتب عربي',type:'مانجا',_searchAlternates:[{},{}]})),
     ratingConfidenceScore:()=>4,metadataLine:() => 'كاتب عربي',legalCoverOf:()=>'',I:()=>'',_:()=>4,R(){},
     T(){},ot:work=>calls.push(work.id),Pe:value=>calls.push(value),STATUS_WISHLIST:'قائمة الأمنيات',
-    Search:'Search',SearchBox:'SearchBox',TBadge:'TBadge',SBadge:'SBadge',Stars:'Stars',Check:'Check',Plus:'Plus',
+    Search:'Search',SearchBox:'SearchBox',TBadge:'TBadge',SBadge:'SBadge',Stars:'Stars',Check:'Check',Plus:'Plus',ChevronLeft:'ChevronLeft',ChevronRight:'ChevronRight',
     window:{LorefyCatalogLoader:{state:()=>({ready})},LorefyCatalogData:{sortRanked:items=>items}},
     React:{createElement:(type,props,...children)=>({type,props:props||{},children})}};
   const start = app.indexOf('catalogSearchStatus='),end = app.indexOf(',dr=()=>',start);

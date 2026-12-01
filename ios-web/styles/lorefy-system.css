@@ -1,7 +1,7 @@
 /* Lorefy Skills Edition — clean, content-first RTL design system */
 :root {
   color-scheme: light;
-  --lf-font-body: "Readex Pro", "Cairo", system-ui, sans-serif;
+  --lf-font-body: var(--ui-font);
   --lf-paper: #fbfaff;
   --lf-surface: #ffffff;
   --lf-surface-subtle: #f5f2f9;
@@ -77,7 +77,7 @@ body {
   color: #ffffff;
   background: var(--lf-purple-strong);
   border-radius: var(--lf-radius-sm);
-  font: 700 13px/1.4 var(--lf-font-body);
+  font: 700 var(--type-footnote)/1.4 var(--lf-font-body);
   transform: translateY(-150%);
   transition: transform var(--lf-motion-fast) var(--lf-ease-out);
 }
@@ -225,7 +225,7 @@ body {
 .lf-detail-content h1 {
   color: var(--lf-ink) !important;
   font-size: clamp(22px, 6vw, 26px) !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   line-height: 1.35 !important;
   letter-spacing: -0.025em !important;
   text-wrap: balance;
@@ -235,8 +235,8 @@ body {
 .lf-mood-section h2,
 .lf-feature-label h2 {
   color: var(--lf-ink) !important;
-  font-size: 18px !important;
-  font-weight: 800 !important;
+  font-size: var(--type-body) !important;
+  font-weight: 700 !important;
   line-height: 1.4 !important;
   letter-spacing: -0.018em !important;
   text-wrap: balance;
@@ -245,7 +245,7 @@ body {
 .lf-text-action {
   min-height: var(--lf-touch) !important;
   color: var(--lf-purple) !important;
-  font-size: 12px !important;
+  font-size: var(--type-footnote) !important;
   font-weight: 700 !important;
 }
 
@@ -264,13 +264,13 @@ body {
 
 .lf-user-greeting span {
   color: var(--lf-ink-muted) !important;
-  font-size: 12px !important;
+  font-size: var(--type-footnote) !important;
 }
 
 .lf-user-greeting strong {
   color: var(--lf-ink) !important;
-  font-size: 17px !important;
-  font-weight: 800 !important;
+  font-size: var(--type-body) !important;
+  font-weight: 700 !important;
 }
 
 .lf-icon-button {
@@ -289,7 +289,7 @@ body {
 .lf-home-tabs button {
   min-height: var(--lf-touch) !important;
   color: var(--lf-ink-muted) !important;
-  font-size: 13px !important;
+  font-size: var(--type-footnote) !important;
 }
 
 .lf-home-tabs button.is-active {
@@ -320,12 +320,12 @@ body {
 .lf-continue-copy > span,
 .lf-continue-copy > small,
 .lf-continue-copy > em {
-  font-size: 11px !important;
+  font-size: var(--type-caption) !important;
 }
 
 .lf-continue-copy > strong {
   color: var(--lf-ink) !important;
-  font-size: 13px !important;
+  font-size: var(--type-footnote) !important;
 }
 
 .lf-mood-row button {
@@ -335,7 +335,7 @@ body {
   background: var(--lf-surface) !important;
   border: 1px solid var(--lf-line) !important;
   border-radius: 999px !important;
-  font-size: 12px !important;
+  font-size: var(--type-footnote) !important;
   box-shadow: none !important;
 }
 
@@ -354,12 +354,12 @@ body {
 }
 
 .lf-feature-meta h3 {
-  font-size: 20px !important;
+  font-size: var(--type-title3) !important;
   text-wrap: balance;
 }
 
 .lf-feature-meta p {
-  font-size: 12px !important;
+  font-size: var(--type-footnote) !important;
   line-height: 1.75 !important;
   text-wrap: pretty;
 }
@@ -367,7 +367,7 @@ body {
 .lf-pill {
   min-height: var(--lf-touch) !important;
   border-radius: 999px !important;
-  font-size: 12px !important;
+  font-size: var(--type-footnote) !important;
 }
 
 .lf-app .lf-pill[style*="color: rgb(255, 255, 255)"] {
@@ -414,8 +414,8 @@ body {
   color: var(--lf-ink-secondary) !important;
   background: var(--lf-surface) !important;
   border: 1px solid var(--lf-line) !important;
-  border-radius: 12px !important;
-  font-size: 12px !important;
+  border-radius: 999px !important;
+  font-size: var(--type-footnote) !important;
   scroll-snap-align: start;
 }
 
@@ -432,13 +432,13 @@ body {
 
 .lf-library-copy strong {
   color: var(--lf-ink) !important;
-  font-size: 12px !important;
+  font-size: var(--type-footnote) !important;
   line-height: 1.45 !important;
 }
 
 .lf-library-copy span {
   color: var(--lf-ink-muted) !important;
-  font-size: 11px !important;
+  font-size: var(--type-caption) !important;
   font-variant-numeric: tabular-nums;
 }
 
@@ -453,12 +453,12 @@ body {
 
 .lf-empty-state strong {
   color: var(--lf-ink) !important;
-  font-size: 16px !important;
+  font-size: var(--type-body) !important;
 }
 
 .lf-empty-state span {
   color: var(--lf-ink-muted) !important;
-  font-size: 13px !important;
+  font-size: var(--type-footnote) !important;
   line-height: 1.7 !important;
 }
 
@@ -507,7 +507,7 @@ body {
 
 .lf-detail-content p {
   color: var(--lf-ink-secondary) !important;
-  font-size: 14px !important;
+  font-size: var(--type-subhead) !important;
   line-height: 1.85 !important;
   text-wrap: pretty;
 }
@@ -882,8 +882,8 @@ body {
   display: block;
   margin-top: 10px;
   color: #fff;
-  font-size: 9px;
-  font-weight: 900;
+  font-size: var(--type-caption);
+  font-weight: 700;
 }
 
 .lf-pref-empty-slot em {
@@ -893,9 +893,9 @@ body {
   color: rgba(255, 255, 255, 0.74);
   background: rgba(255, 255, 255, 0.12);
   border-radius: 999px;
-  font-size: 8px;
+  font-size: var(--type-caption);
   font-style: normal;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .lf-pref-empty-slot.is-filled {
@@ -915,7 +915,7 @@ body {
   background-size: cover;
   background-position: center;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--radius-s);
   box-shadow: none;
 }
 
@@ -940,7 +940,7 @@ body {
   align-items: flex-end;
   padding: 12px;
   background: rgba(10, 8, 18, 0.52);
-  border-radius: 22px;
+  border-radius: var(--radius-xl);
 }
 
 .lf-pref-slot-picker-card {
@@ -951,7 +951,7 @@ body {
   flex-direction: column;
   background: var(--lf-surface);
   border: 1px solid var(--lf-line);
-  border-radius: 22px;
+  border-radius: var(--radius-xl);
   box-shadow: 0 22px 60px rgba(0, 0, 0, 0.32);
 }
 
@@ -967,16 +967,16 @@ body {
 .lf-pref-slot-picker-head strong {
   display: block;
   color: var(--lf-ink);
-  font-size: 15px;
-  font-weight: 950;
+  font-size: var(--type-subhead);
+  font-weight: 700;
 }
 
 .lf-pref-slot-picker-head span {
   display: block;
   margin-top: 3px;
   color: var(--lf-ink-muted);
-  font-size: 11px;
-  font-weight: 800;
+  font-size: var(--type-caption);
+  font-weight: 700;
 }
 
 .lf-pref-slot-picker-head button {
@@ -997,10 +997,10 @@ body {
   color: var(--lf-purple-strong);
   background: var(--lf-purple-soft);
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-m);
   font: inherit;
-  font-size: 12px;
-  font-weight: 900;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -1021,7 +1021,7 @@ body {
   color: var(--lf-ink);
   background: var(--lf-surface-subtle);
   border: 1px solid var(--lf-line);
-  border-radius: 15px;
+  border-radius: var(--radius-l);
   text-align: start;
   font: inherit;
   cursor: pointer;
@@ -1037,7 +1037,7 @@ body {
   aspect-ratio: 2 / 3;
   background-size: cover;
   background-position: center;
-  border-radius: 10px;
+  border-radius: var(--radius-m);
   box-shadow: var(--lf-shadow-soft);
 }
 
@@ -1050,8 +1050,8 @@ body {
 .lf-pref-slot-option strong {
   color: var(--lf-ink);
   overflow: hidden;
-  font-size: 13px;
-  font-weight: 900;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1059,7 +1059,7 @@ body {
 .lf-pref-slot-option em {
   color: var(--lf-ink-muted);
   overflow: hidden;
-  font-size: 11px;
+  font-size: var(--type-caption);
   font-style: normal;
   font-weight: 700;
   text-overflow: ellipsis;
@@ -1436,7 +1436,7 @@ body {
   background: var(--lf-surface) !important;
   border-color: var(--lf-line) !important;
   border-radius: var(--lf-radius-md) !important;
-  font-size: 16px !important;
+  font-size: var(--type-body) !important;
 }
 
 /* Auth and onboarding — same system, no decorative glow */
@@ -1459,7 +1459,7 @@ body {
 
 .lf-auth .lf-title {
   color: var(--lf-ink) !important;
-  font-size: 24px !important;
+  font-size: var(--type-title2) !important;
   line-height: 1.4 !important;
   letter-spacing: -0.025em !important;
   text-wrap: balance;
@@ -1467,14 +1467,14 @@ body {
 
 .lf-auth .lf-sub {
   color: var(--lf-ink-secondary) !important;
-  font-size: 14px !important;
+  font-size: var(--type-subhead) !important;
   line-height: 1.8 !important;
   text-wrap: pretty;
 }
 
 .lf-auth .lf-label {
   color: var(--lf-ink-secondary) !important;
-  font-size: 12px !important;
+  font-size: var(--type-footnote) !important;
   font-weight: 700 !important;
 }
 
@@ -1484,14 +1484,14 @@ body {
   background: var(--lf-surface) !important;
   border: 1px solid var(--lf-line) !important;
   border-radius: var(--lf-radius-md) !important;
-  font-size: 16px !important;
+  font-size: var(--type-body) !important;
   box-shadow: none !important;
 }
 
 .lf-auth .lf-btn {
   min-height: 50px !important;
   border-radius: var(--lf-radius-md) !important;
-  font-size: 14px !important;
+  font-size: var(--type-subhead) !important;
   box-shadow: none !important;
 }
 
@@ -1536,7 +1536,7 @@ body {
 
 .lf-auth .lf-error {
   color: var(--lf-danger) !important;
-  font-size: 12px !important;
+  font-size: var(--type-footnote) !important;
   line-height: 1.6 !important;
 }
 
@@ -1583,7 +1583,7 @@ body {
   background:
     linear-gradient(135deg, color-mix(in srgb, var(--lf-purple-soft) 62%, #ffffff), color-mix(in srgb, var(--lf-surface) 86%, transparent));
   border: 1px solid color-mix(in srgb, var(--lf-line) 76%, #ffffff);
-  border-radius: 18px;
+  border-radius: var(--radius-l);
 }
 
 .lf-pref-board-head {
@@ -1796,7 +1796,7 @@ body {
   place-items: center;
   color: #ffffff;
   background: linear-gradient(135deg, var(--lf-purple), var(--lf-purple-strong));
-  border-radius: 14px;
+  border-radius: var(--radius-l);
   box-shadow: 0 10px 22px color-mix(in srgb, var(--lf-purple) 24%, transparent);
 }
 
@@ -1809,8 +1809,8 @@ body {
 .lf-pref-launcher-copy strong {
   overflow: hidden;
   color: var(--lf-ink);
-  font-size: 14.5px;
-  font-weight: 950;
+  font-size: var(--type-subhead);
+  font-weight: 700;
   line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1819,9 +1819,9 @@ body {
 .lf-pref-launcher-copy em {
   overflow: hidden;
   color: var(--lf-ink-muted);
-  font-size: 11px;
+  font-size: var(--type-caption);
   font-style: normal;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1845,9 +1845,9 @@ body {
   border: 2px solid var(--lf-surface);
   border-radius: 999px;
   box-shadow: 0 3px 8px rgba(31, 24, 44, 0.16);
-  font-size: 9px;
+  font-size: var(--type-caption);
   font-style: normal;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1;
 }
 
@@ -2152,7 +2152,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   border: 1px solid color-mix(in srgb, var(--lf-line) 82%, transparent);
   background: color-mix(in srgb, var(--lf-surface) 94%, white 6%);
   box-shadow: 0 10px 24px rgba(37, 25, 50, 0.07);
-  border-radius: 16px;
+  border-radius: var(--radius-l);
 }
 
 .lf-app.is-dark .lf-growth-search-tools,
@@ -2182,8 +2182,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-growth-goal-main strong {
   display: block;
   color: var(--lf-ink);
-  font-size: 14px;
-  font-weight: 850;
+  font-size: var(--type-subhead);
+  font-weight: 700;
   line-height: 1.25;
 }
 
@@ -2192,8 +2192,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-growth-goal-main span {
   display: block;
   color: var(--lf-ink-muted);
-  font-size: 11.5px;
-  font-weight: 650;
+  font-size: var(--type-caption);
+  font-weight: 600;
   line-height: 1.45;
   margin-top: 2px;
 }
@@ -2203,9 +2203,9 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-growth-goal-actions button {
   min-height: 34px;
   border: 0;
-  border-radius: 11px;
+  border-radius: var(--radius-m);
   font-family: inherit;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -2238,8 +2238,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   display: inline-flex;
   align-items: center;
   padding: 0 10px;
-  font-size: 11px;
-  font-weight: 800;
+  font-size: var(--type-caption);
+  font-weight: 700;
   scroll-snap-align: start;
 }
 
@@ -2247,10 +2247,10 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   margin-top: 10px;
   color: var(--lf-ink-muted);
   background: color-mix(in srgb, var(--lf-purple) 7%, transparent);
-  border-radius: 12px;
+  border-radius: var(--radius-m);
   padding: 10px 12px;
-  font-size: 12px;
-  font-weight: 650;
+  font-size: var(--type-footnote);
+  font-weight: 600;
   line-height: 1.6;
 }
 
@@ -2274,21 +2274,21 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 
 .lf-growth-filter-grid label span {
   color: var(--lf-ink-muted);
-  font-size: 10.5px;
-  font-weight: 800;
+  font-size: var(--type-caption);
+  font-weight: 700;
 }
 
 .lf-growth-filter-grid select {
   width: 100%;
   min-width: 0;
   min-height: 38px;
-  border-radius: 11px;
+  border-radius: var(--radius-m);
   border: 1px solid var(--lf-line);
   background: var(--lf-surface-subtle);
   color: var(--lf-ink);
   font-family: inherit;
-  font-size: 12px;
-  font-weight: 750;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   padding: 0 10px;
   outline: none;
 }
@@ -2313,8 +2313,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   min-height: 24px;
   margin-top: 7px;
   padding: 0 8px;
-  font-size: 10.5px;
-  font-weight: 800;
+  font-size: var(--type-caption);
+  font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -2337,7 +2337,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   min-width: 0;
   min-height: 74px;
   border: 1px solid var(--lf-line);
-  border-radius: 14px;
+  border-radius: var(--radius-l);
   background: var(--lf-surface-subtle);
   color: var(--lf-ink);
   font-family: inherit;
@@ -2350,8 +2350,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-growth-reason-row button strong {
   display: block;
   color: var(--lf-ink);
-  font-size: 12.5px;
-  font-weight: 850;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   line-height: 1.35;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2361,8 +2361,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-growth-reason-row button span {
   display: block;
   color: var(--lf-ink-muted);
-  font-size: 11px;
-  font-weight: 650;
+  font-size: var(--type-caption);
+  font-weight: 600;
   line-height: 1.45;
   margin-top: 4px;
 }
@@ -2403,7 +2403,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 
 .lf-growth-goal-stats div {
   min-width: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-m);
   background: var(--lf-surface-subtle);
   padding: 9px 6px;
   text-align: center;
@@ -2412,8 +2412,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-growth-goal-stats b {
   display: block;
   color: var(--lf-ink);
-  font-size: 18px;
-  font-weight: 900;
+  font-size: var(--type-body);
+  font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -2421,7 +2421,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-growth-goal-stats span {
   display: block;
   color: var(--lf-ink-muted);
-  font-size: 10.5px;
+  font-size: var(--type-caption);
   font-weight: 700;
   line-height: 1.2;
   margin-top: 5px;
@@ -2437,7 +2437,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   height: 34px;
   color: var(--lf-purple);
   background: var(--lf-purple-soft);
-  font-size: 18px;
+  font-size: var(--type-body);
   line-height: 1;
 }
 
@@ -2458,16 +2458,16 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-growth-card-head strong {
   display: block;
   color: var(--lf-ink);
-  font-size: 14px;
-  font-weight: 850;
+  font-size: var(--type-subhead);
+  font-weight: 700;
   line-height: 1.3;
 }
 
 .lf-growth-card-head span {
   display: block;
   color: var(--lf-ink-muted);
-  font-size: 11.5px;
-  font-weight: 650;
+  font-size: var(--type-caption);
+  font-weight: 600;
   line-height: 1.55;
   margin-top: 2px;
 }
@@ -2484,10 +2484,10 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-growth-release-list button {
   min-height: 36px;
   border: 0;
-  border-radius: 11px;
+  border-radius: var(--radius-m);
   font-family: inherit;
-  font-size: 12px;
-  font-weight: 850;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -2521,11 +2521,11 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   min-height: 94px;
   resize: vertical;
   border: 1px solid var(--lf-line);
-  border-radius: 12px;
+  border-radius: var(--radius-m);
   background: var(--lf-surface-subtle);
   color: var(--lf-ink);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--type-footnote);
   line-height: 1.7;
   padding: 10px 11px;
   outline: none;
@@ -2537,8 +2537,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   min-height: 18px;
   margin: 9px 0 0;
   color: var(--lf-ink-muted);
-  font-size: 11.5px;
-  font-weight: 750;
+  font-size: var(--type-caption);
+  font-weight: 700;
   line-height: 1.5;
 }
 
@@ -2569,8 +2569,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-growth-list-row article > div strong {
   display: block;
   color: var(--lf-ink);
-  font-size: 13px;
-  font-weight: 850;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   line-height: 1.35;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2580,8 +2580,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-growth-list-row article > div span {
   display: block;
   color: var(--lf-ink-muted);
-  font-size: 10.5px;
-  font-weight: 650;
+  font-size: var(--type-caption);
+  font-weight: 600;
   line-height: 1.5;
   margin-top: 2px;
 }
@@ -2599,8 +2599,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
   color: var(--lf-ink);
-  font-size: 11.5px;
-  font-weight: 750;
+  font-size: var(--type-caption);
+  font-weight: 700;
   line-height: 1.35;
 }
 
@@ -2613,8 +2613,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-growth-list-row li em {
   color: var(--lf-ink-muted);
   font-style: normal;
-  font-size: 10px;
-  font-weight: 750;
+  font-size: var(--type-caption);
+  font-weight: 700;
 }
 
 .lf-growth-list-row button {
@@ -2645,11 +2645,11 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   display: grid;
   place-items: center;
   min-height: 38px;
-  border-radius: 10px;
+  border-radius: var(--radius-m);
   color: var(--lf-purple);
   background: var(--lf-purple-soft);
-  font-size: 11px;
-  font-weight: 900;
+  font-size: var(--type-caption);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
@@ -2664,15 +2664,15 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 
 .lf-growth-release-list strong {
   color: var(--lf-ink);
-  font-size: 13px;
-  font-weight: 850;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   line-height: 1.35;
 }
 
 .lf-growth-release-list span {
   color: var(--lf-ink-muted);
-  font-size: 10.5px;
-  font-weight: 650;
+  font-size: var(--type-caption);
+  font-weight: 600;
   margin-top: 3px;
 }
 
@@ -2691,7 +2691,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   border: 1px solid color-mix(in srgb, var(--lf-line) 88%, transparent);
   background: color-mix(in srgb, var(--lf-surface) 98%, var(--lf-purple-soft) 2%);
   box-shadow: none;
-  border-radius: 14px;
+  border-radius: var(--radius-l);
   padding: 12px;
 }
 
@@ -2704,12 +2704,12 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-growth-buddy-card .lf-growth-card-head button {
   min-height: 32px;
   border: 0;
-  border-radius: 11px;
+  border-radius: var(--radius-m);
   color: var(--lf-purple);
   background: var(--lf-purple-soft);
   font-family: inherit;
-  font-size: 12px;
-  font-weight: 850;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   cursor: pointer;
   padding: 0 12px;
 }
@@ -2734,8 +2734,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   border-radius: 999px;
   color: var(--lf-purple);
   background: var(--lf-purple-soft);
-  font-size: 10.5px;
-  font-weight: 850;
+  font-size: var(--type-caption);
+  font-weight: 700;
   padding: 0 10px;
   scroll-snap-align: start;
 }
@@ -2749,8 +2749,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-growth-buddy-prompt,
 .lf-growth-empty-note {
   color: var(--lf-ink-muted);
-  font-size: 12px;
-  font-weight: 650;
+  font-size: var(--type-footnote);
+  font-weight: 600;
   line-height: 1.7;
   margin: 10px 0 0;
 }
@@ -2764,7 +2764,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 
 .lf-growth-meta-grid div {
   min-width: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-m);
   background: color-mix(in srgb, var(--lf-surface-subtle) 80%, transparent);
   padding: 7px 6px;
   text-align: center;
@@ -2781,14 +2781,14 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 
 .lf-growth-meta-grid b {
   color: var(--lf-ink);
-  font-size: 13px;
-  font-weight: 900;
+  font-size: var(--type-footnote);
+  font-weight: 700;
 }
 
 .lf-growth-meta-grid span {
   color: var(--lf-ink-muted);
-  font-size: 9.5px;
-  font-weight: 750;
+  font-size: var(--type-caption);
+  font-weight: 700;
   margin-top: 3px;
 }
 
@@ -2803,12 +2803,12 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   display: inline-flex;
   align-items: center;
   border: 1px solid color-mix(in srgb, var(--lf-purple) 18%, transparent);
-  border-radius: 10px;
+  border-radius: var(--radius-m);
   color: var(--lf-purple);
   background: var(--lf-purple-soft);
   font-family: inherit;
-  font-size: 11px;
-  font-weight: 850;
+  font-size: var(--type-caption);
+  font-weight: 700;
   text-decoration: none;
   padding: 0 11px;
   cursor: pointer;
@@ -2821,8 +2821,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-growth-related-row > strong {
   display: block;
   color: var(--lf-ink);
-  font-size: 12.5px;
-  font-weight: 850;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   margin-bottom: 8px;
 }
 
@@ -2848,12 +2848,12 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-detail-action-row-with-characters > .lf-character-action-button {
   order: 2;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-m);
   background: linear-gradient(135deg, var(--lf-purple), #176eea);
   color: #fff;
   font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 850;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   line-height: 1.25;
   padding: 10px 9px;
   cursor: pointer;
@@ -2906,12 +2906,12 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   width: 44px;
   height: 44px;
   border: 1px solid color-mix(in srgb, var(--lf-line) 88%, transparent);
-  border-radius: 13px;
+  border-radius: var(--radius-m);
   background: var(--lf-surface);
   color: var(--lf-ink);
   font-family: inherit;
-  font-size: 28px;
-  font-weight: 850;
+  font-size: var(--type-title1);
+  font-weight: 700;
   line-height: 1;
   cursor: pointer;
   box-shadow: 0 10px 26px -22px rgba(24, 19, 31, 0.42);
@@ -2928,14 +2928,14 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 
 .lf-character-page-top strong {
   color: var(--lf-ink);
-  font-size: 20px;
-  font-weight: 950;
+  font-size: var(--type-title3);
+  font-weight: 700;
 }
 
 .lf-character-page-top span {
   color: var(--lf-ink-muted);
-  font-size: 12.5px;
-  font-weight: 800;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   margin-top: 2px;
 }
 
@@ -2946,7 +2946,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   align-items: stretch;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--lf-purple) 16%, var(--lf-line));
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   background:
     linear-gradient(145deg, rgba(255, 255, 255, 0.96), color-mix(in srgb, var(--lf-purple-soft) 52%, #ffffff)),
     var(--lf-surface);
@@ -2960,11 +2960,11 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-radius: 15px;
+  border-radius: var(--radius-l);
   background: linear-gradient(150deg, #29213a, var(--lf-purple));
   color: #fff;
-  font-size: 28px;
-  font-weight: 950;
+  font-size: var(--type-title1);
+  font-weight: 700;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
 }
 
@@ -2988,8 +2988,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   border-radius: 999px;
   color: var(--lf-purple-strong);
   background: color-mix(in srgb, var(--lf-purple-soft) 76%, #ffffff);
-  font-size: 10.5px;
-  font-weight: 900;
+  font-size: var(--type-caption);
+  font-weight: 700;
   padding: 4px 8px;
 }
 
@@ -2997,8 +2997,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   min-width: 0;
   overflow: hidden;
   color: var(--lf-ink);
-  font-size: 21px;
-  font-weight: 950;
+  font-size: var(--type-title3);
+  font-weight: 700;
   line-height: 1.18;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -3007,8 +3007,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-character-hero-copy > p {
   margin: 0;
   color: var(--lf-ink-secondary);
-  font-size: 11.5px;
-  font-weight: 760;
+  font-size: var(--type-caption);
+  font-weight: 700;
   line-height: 1.65;
 }
 
@@ -3022,7 +3022,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-character-stat-grid > div {
   min-width: 0;
   border: 1px solid color-mix(in srgb, var(--lf-line) 80%, transparent);
-  border-radius: 12px;
+  border-radius: var(--radius-m);
   background: rgba(255, 255, 255, 0.7);
   padding: 8px 5px;
   text-align: center;
@@ -3038,14 +3038,14 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-character-stat-grid b {
   color: var(--lf-ink);
   font-size: clamp(13px, 3.8vw, 16px);
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1.05;
 }
 
 .lf-character-stat-grid span {
   color: var(--lf-ink-muted);
   font-size: clamp(9px, 2.55vw, 10.5px);
-  font-weight: 850;
+  font-weight: 700;
   margin-top: 2px;
 }
 
@@ -3074,11 +3074,11 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   }
 
   .lf-character-hero-copy > strong {
-    font-size: 19px;
+    font-size: var(--type-title3);
   }
 
   .lf-character-hero-copy > p {
-    font-size: 10.8px;
+    font-size: var(--type-caption);
     line-height: 1.48;
   }
 
@@ -3107,14 +3107,14 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 
 .lf-character-page-head strong {
   color: var(--lf-ink);
-  font-size: 18px;
-  font-weight: 950;
+  font-size: var(--type-body);
+  font-weight: 700;
 }
 
 .lf-character-page-head span {
   color: var(--lf-ink-muted);
-  font-size: 11.5px;
-  font-weight: 800;
+  font-size: var(--type-caption);
+  font-weight: 700;
   line-height: 1.6;
   margin-top: 2px;
 }
@@ -3132,7 +3132,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   grid-template-columns: 34px minmax(0, 1fr);
   align-items: center;
   border: 1px solid color-mix(in srgb, var(--lf-purple) 16%, var(--lf-line));
-  border-radius: 15px;
+  border-radius: var(--radius-l);
   background: var(--lf-surface);
   box-shadow: 0 14px 34px -30px rgba(24, 19, 31, 0.45);
   padding: 0 6px 0 12px;
@@ -3140,8 +3140,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 
 .lf-character-search span {
   color: var(--lf-purple);
-  font-size: 18px;
-  font-weight: 950;
+  font-size: var(--type-body);
+  font-weight: 700;
   text-align: center;
 }
 
@@ -3154,8 +3154,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   background: transparent !important;
   color: var(--lf-ink);
   font-family: inherit;
-  font-size: 13.5px !important;
-  font-weight: 800;
+  font-size: var(--type-footnote) !important;
+  font-weight: 700;
   padding: 0;
 }
 
@@ -3183,8 +3183,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   color: var(--lf-ink-secondary);
   background: var(--lf-surface);
   font-family: inherit;
-  font-size: 11.5px;
-  font-weight: 900;
+  font-size: var(--type-caption);
+  font-weight: 700;
   padding: 0 13px;
   cursor: pointer;
 }
@@ -3205,7 +3205,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-character-page .lf-character-rating-row {
   grid-template-columns: 68px minmax(0, 1fr);
   border: 1px solid color-mix(in srgb, var(--lf-line) 86%, transparent);
-  border-radius: 16px;
+  border-radius: var(--radius-l);
   background: var(--lf-surface);
   box-shadow: 0 12px 28px -28px rgba(24, 19, 31, 0.42);
   padding: 10px;
@@ -3219,7 +3219,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-character-page .lf-character-portrait {
   width: 68px;
   height: 88px;
-  border-radius: 12px;
+  border-radius: var(--radius-m);
 }
 
 .lf-character-page .lf-character-score-row {
@@ -3243,11 +3243,11 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-character-empty-search {
   margin: 14px 0 0;
   border: 1px dashed color-mix(in srgb, var(--lf-purple) 26%, var(--lf-line));
-  border-radius: 15px;
+  border-radius: var(--radius-l);
   color: var(--lf-ink-muted);
   background: color-mix(in srgb, var(--lf-purple-soft) 48%, #ffffff);
-  font-size: 12px;
-  font-weight: 850;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   line-height: 1.8;
   padding: 18px 12px;
   text-align: center;
@@ -3265,8 +3265,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   gap: 10px;
   margin-top: 8px;
   color: var(--lf-ink-muted);
-  font-size: 10.5px;
-  font-weight: 800;
+  font-size: var(--type-caption);
+  font-weight: 700;
 }
 
 .lf-character-source-row a {
@@ -3303,11 +3303,11 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-radius: 9px;
+  border-radius: var(--radius-s);
   color: var(--lf-purple);
   background: var(--lf-purple-soft);
-  font-size: 16px;
-  font-weight: 900;
+  font-size: var(--type-body);
+  font-weight: 700;
 }
 
 .lf-character-portrait img {
@@ -3340,8 +3340,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   background: rgba(24, 19, 31, 0.72);
   box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.6);
   font-family: inherit;
-  font-size: 11px;
-  font-weight: 950;
+  font-size: var(--type-caption);
+  font-weight: 700;
   line-height: 1;
   cursor: pointer;
   backdrop-filter: blur(8px);
@@ -3403,14 +3403,14 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 
 .lf-image-choice-head strong {
   color: var(--lf-ink);
-  font-size: 16px;
-  font-weight: 900;
+  font-size: var(--type-body);
+  font-weight: 700;
 }
 
 .lf-image-choice-head span {
   color: var(--lf-ink-muted);
-  font-size: 11.5px;
-  font-weight: 760;
+  font-size: var(--type-caption);
+  font-weight: 700;
   margin-top: 2px;
 }
 
@@ -3424,7 +3424,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   color: var(--lf-ink);
   background: var(--lf-surface-subtle);
   font-family: inherit;
-  font-size: 18px;
+  font-size: var(--type-body);
   cursor: pointer;
 }
 
@@ -3435,11 +3435,11 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: var(--radius-l);
   color: #fff;
   background: linear-gradient(150deg, #7b2fd6, #176eea);
-  font-size: 13px;
-  font-weight: 900;
+  font-size: var(--type-footnote);
+  font-weight: 700;
 }
 
 .lf-image-choice-preview img {
@@ -3495,8 +3495,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   margin: 0;
   padding: 2px 16px 8px;
   color: var(--lf-ink-muted);
-  font-size: 11.5px;
-  font-weight: 760;
+  font-size: var(--type-caption);
+  font-weight: 700;
 }
 
 .lf-image-choice-grid {
@@ -3512,12 +3512,12 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   min-width: 0;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--lf-line) 82%, transparent);
-  border-radius: 15px;
+  border-radius: var(--radius-l);
   background: var(--lf-surface-subtle);
   color: var(--lf-ink);
   font-family: inherit;
-  font-size: 11px;
-  font-weight: 800;
+  font-size: var(--type-caption);
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -3553,9 +3553,9 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   border-radius: 999px;
   color: #9a6a08;
   background: #fff6df;
-  font-size: 10px;
+  font-size: var(--type-caption);
   font-style: normal;
-  font-weight: 950;
+  font-weight: 700;
   line-height: 1;
   padding: 6px 8px;
   text-align: center;
@@ -3573,14 +3573,14 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 
 .lf-character-meta strong {
   color: var(--lf-ink);
-  font-size: 13.5px;
-  font-weight: 900;
+  font-size: var(--type-footnote);
+  font-weight: 700;
 }
 
 .lf-character-meta span {
   color: var(--lf-ink-muted);
-  font-size: 11px;
-  font-weight: 750;
+  font-size: var(--type-caption);
+  font-weight: 700;
   margin-top: 2px;
 }
 
@@ -3589,8 +3589,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   min-width: 0;
   overflow: hidden;
   color: var(--lf-ink-muted);
-  font-size: 10px;
-  font-weight: 750;
+  font-size: var(--type-caption);
+  font-weight: 700;
   margin-top: 4px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3612,12 +3612,12 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   min-width: 0;
   min-height: 28px;
   border: 1px solid color-mix(in srgb, var(--lf-purple) 18%, transparent);
-  border-radius: 8px;
+  border-radius: var(--radius-s);
   color: color-mix(in srgb, var(--lf-ink-muted) 76%, transparent);
   background: var(--lf-surface-subtle);
   font-family: inherit;
-  font-size: 13px;
-  font-weight: 900;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -3642,23 +3642,23 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   min-width: 0;
   min-height: 38px !important;
   border: 1px solid var(--lf-line);
-  border-radius: 11px;
+  border-radius: var(--radius-m);
   background: var(--lf-surface-subtle) !important;
   color: var(--lf-ink);
   font-family: inherit;
-  font-size: 12px !important;
+  font-size: var(--type-footnote) !important;
   padding: 0 11px;
 }
 
 .lf-character-add-row button {
   min-height: 38px;
   border: 0;
-  border-radius: 11px;
+  border-radius: var(--radius-m);
   color: var(--lf-purple);
   background: var(--lf-purple-soft);
   font-family: inherit;
-  font-size: 12px;
-  font-weight: 900;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   padding: 0 13px;
   cursor: pointer;
 }
@@ -3667,8 +3667,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   min-height: 18px;
   margin: 8px 0 0;
   color: var(--lf-ink-muted);
-  font-size: 11px;
-  font-weight: 750;
+  font-size: var(--type-caption);
+  font-weight: 700;
 }
 
 .lf-growth-note-form {
@@ -3681,11 +3681,11 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   width: 100%;
   min-width: 0;
   border: 1px solid var(--lf-line);
-  border-radius: 12px;
+  border-radius: var(--radius-m);
   background: var(--lf-surface-subtle);
   color: var(--lf-ink);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--type-footnote);
   line-height: 1.65;
   padding: 10px 11px;
   outline: none;
@@ -3702,8 +3702,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   gap: 7px;
   width: fit-content;
   color: var(--lf-ink-muted);
-  font-size: 11.5px;
-  font-weight: 750;
+  font-size: var(--type-caption);
+  font-weight: 700;
 }
 
 .lf-growth-note-form input[type="checkbox"] {
@@ -3721,12 +3721,12 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-growth-note-form button {
   min-height: 38px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-m);
   color: var(--lf-purple);
   background: var(--lf-purple-soft);
   font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 900;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -3750,19 +3750,19 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 
 .lf-growth-highlight-list strong {
   color: var(--lf-ink);
-  font-size: 12px;
-  font-weight: 850;
+  font-size: var(--type-footnote);
+  font-weight: 700;
 }
 
 .lf-growth-highlight-list span {
   color: var(--lf-ink-muted);
-  font-size: 10.5px;
-  font-weight: 650;
+  font-size: var(--type-caption);
+  font-weight: 600;
 }
 
 .lf-growth-highlight-list p {
   color: var(--lf-ink-secondary);
-  font-size: 12px;
+  font-size: var(--type-footnote);
   font-weight: 600;
   line-height: 1.7;
   margin: 5px 0 0;
@@ -3772,19 +3772,19 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-growth-highlight-list article.is-spoiler p {
   color: var(--lf-ink-muted);
   background: var(--lf-surface-subtle);
-  border-radius: 10px;
+  border-radius: var(--radius-m);
   padding: 9px 10px;
 }
 
 .lf-growth-highlight-list button {
   min-height: 30px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-m);
   color: var(--lf-purple);
   background: var(--lf-purple-soft);
   font-family: inherit;
-  font-size: 11.5px;
-  font-weight: 850;
+  font-size: var(--type-caption);
+  font-weight: 700;
   margin-top: 7px;
   padding: 0 10px;
 }
@@ -3851,7 +3851,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 }
 
 .lf-nav-item > span:last-child {
-  font-size: 10.5px !important;
+  font-size: var(--type-caption) !important;
   font-weight: 600 !important;
 }
 
@@ -3940,12 +3940,12 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 
 .lf-character-page .lf-character-score-button {
   min-height: 36px;
-  border-radius: 10px;
+  border-radius: var(--radius-m);
   border: 1px solid color-mix(in srgb, var(--lf-purple) 15%, var(--lf-line));
   color: var(--lf-ink-secondary);
   background: var(--lf-surface-subtle);
-  font-size: 14px;
-  font-weight: 800;
+  font-size: var(--type-subhead);
+  font-weight: 700;
   transition: transform 0.12s var(--lf-ease-out), background 0.16s, color 0.16s, border-color 0.16s, box-shadow 0.16s;
 }
 
@@ -3962,13 +3962,13 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 
 /* Portraits + rows a touch more iOS */
 .lf-character-page .lf-character-portrait {
-  border-radius: 14px;
+  border-radius: var(--radius-l);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), 0 8px 18px -12px rgba(24, 19, 31, 0.5);
 }
 
 .lf-character-page .lf-character-rating-row {
   align-items: center;
-  border-radius: 18px;
+  border-radius: var(--radius-l);
   transition: transform 0.14s var(--lf-ease-out);
 }
 
@@ -3978,7 +3978,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   padding: 14px 14px 12px;
   background: linear-gradient(180deg, #ffffff, color-mix(in srgb, var(--lf-surface-subtle) 58%, #ffffff));
   border: 1px solid color-mix(in srgb, var(--lf-line) 88%, transparent);
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   box-shadow: 0 14px 34px -26px rgba(24, 19, 31, 0.5);
 }
 
@@ -3992,8 +3992,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 
 .lf-cr-review-head strong {
   color: var(--lf-ink);
-  font-size: 16px;
-  font-weight: 950;
+  font-size: var(--type-body);
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
@@ -4009,7 +4009,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   border: 0;
   background: transparent;
   color: color-mix(in srgb, var(--lf-ink-muted) 42%, transparent);
-  font-size: 19px;
+  font-size: var(--type-title3);
   line-height: 1;
   cursor: pointer;
   transition: transform 0.12s var(--lf-ease-out), color 0.14s, text-shadow 0.14s;
@@ -4029,11 +4029,11 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   min-height: 84px;
   resize: vertical;
   border: 1px solid var(--lf-line);
-  border-radius: 14px;
+  border-radius: var(--radius-l);
   background: var(--lf-surface);
   color: var(--lf-ink);
   font-family: var(--lf-font-body);
-  font-size: 14px;
+  font-size: var(--type-subhead);
   line-height: 1.75;
   padding: 11px 12px;
   outline: none;
@@ -4056,8 +4056,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-cr-review-status {
   margin: 0;
   color: var(--lf-ink-muted);
-  font-size: 11.5px;
-  font-weight: 750;
+  font-size: var(--type-caption);
+  font-weight: 700;
 }
 
 .lf-cr-review-status[data-kind="ok"] {
@@ -4072,8 +4072,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   color: #fff;
   background: linear-gradient(135deg, var(--lf-purple), var(--lf-purple-strong));
   font-family: var(--lf-font-body);
-  font-size: 13px;
-  font-weight: 900;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   cursor: pointer;
   box-shadow: 0 12px 26px -12px color-mix(in srgb, var(--lf-purple) 60%, transparent);
   transition: transform 0.12s var(--lf-ease-out);
@@ -4092,7 +4092,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 }
 
 .lf-cab-icon {
-  font-size: 14px;
+  font-size: var(--type-subhead);
   line-height: 1;
 }
 
@@ -4117,8 +4117,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   border: 0;
   border-radius: 999px;
   font-family: var(--lf-font-body);
-  font-size: 13px;
-  font-weight: 900;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   box-shadow: 0 18px 40px -14px color-mix(in srgb, var(--lf-purple) 66%, transparent);
   cursor: pointer;
   animation: lf-cr-fab-in 0.4s var(--lf-ease-out) both;
@@ -4194,7 +4194,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-pref-launcher-icon {
   width: 44px !important;
   height: 44px !important;
-  border-radius: 15px !important;
+  border-radius: var(--radius-l) !important;
   background:
     linear-gradient(155deg, color-mix(in srgb, var(--lf-purple) 90%, #a970ff) 0%, var(--lf-purple-strong) 100%) !important;
   box-shadow:
@@ -4203,12 +4203,12 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 }
 .lf-pref-launcher-copy strong {
   font-family: var(--lf-pref-sf);
-  font-size: 15.5px !important;
-  font-weight: 800 !important;
+  font-size: var(--type-subhead) !important;
+  font-weight: 700 !important;
   letter-spacing: -0.01em !important;
 }
 .lf-pref-launcher-copy em {
-  font-size: 11.5px !important;
+  font-size: var(--type-caption) !important;
   color: var(--lf-ink-secondary) !important;
   font-variant-numeric: tabular-nums;
 }
@@ -4216,7 +4216,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   width: 26px !important;
   height: 26px !important;
   border: 2px solid #ffffff !important;
-  font-size: 9.5px !important;
+  font-size: var(--type-caption) !important;
   box-shadow: 0 2px 6px rgba(31, 24, 44, 0.2) !important;
 }
 .lf-pref-board-launcher > svg:last-child {
@@ -4461,20 +4461,20 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   box-shadow: 0 -8px 44px rgba(0, 0, 0, 0.32) !important;
 }
 .lf-pref-slot-picker-head { padding: 18px 18px 14px !important; border-bottom: 1px solid color-mix(in srgb, var(--lf-line) 70%, transparent) !important; }
-.lf-pref-slot-picker-head strong { font-family: var(--lf-pref-sf); font-size: 17px !important; font-weight: 800 !important; letter-spacing: -0.02em; }
+.lf-pref-slot-picker-head strong { font-family: var(--lf-pref-sf); font-size: var(--type-body) !important; font-weight: 700 !important; letter-spacing: -0.02em; }
 .lf-pref-slot-picker-head button { width: 34px !important; height: 34px !important; }
 .lf-pref-slot-picker .lf-pref-slot-option {
   min-height: 84px !important;
   padding: 9px !important;
   background: color-mix(in srgb, var(--lf-surface-subtle) 55%, #ffffff) !important;
   border: 1px solid color-mix(in srgb, var(--lf-line) 72%, transparent) !important;
-  border-radius: 17px !important;
+  border-radius: var(--radius-l) !important;
   transition: transform 0.15s, background 0.2s;
 }
 .lf-pref-slot-picker .lf-pref-slot-option:active { transform: scale(0.985); }
-.lf-pref-slot-picker .lf-pref-slot-option i { border-radius: 11px !important; box-shadow: 0 6px 14px -6px rgba(0,0,0,0.4); }
-.lf-pref-slot-picker .lf-pref-slot-option strong { font-family: var(--lf-pref-sf); font-size: 14px !important; font-weight: 700 !important; letter-spacing: -0.01em; }
-.lf-pref-slot-clear { border-radius: 13px !important; min-height: 42px !important; font-size: 13px !important; }
+.lf-pref-slot-picker .lf-pref-slot-option i { border-radius: var(--radius-m) !important; box-shadow: 0 6px 14px -6px rgba(0,0,0,0.4); }
+.lf-pref-slot-picker .lf-pref-slot-option strong { font-family: var(--lf-pref-sf); font-size: var(--type-subhead) !important; font-weight: 700 !important; letter-spacing: -0.01em; }
+.lf-pref-slot-clear { border-radius: var(--radius-m) !important; min-height: 44px !important; padding-inline: 16px !important; font-size: var(--type-footnote) !important; }
 
 /* ---- Share sheet polish ---- */
 .lf-pref-share-sheet-card { border-radius: 26px 26px 0 0 !important; }
@@ -4622,7 +4622,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   padding: 12px 13px !important;
   margin-bottom: 12px !important;
   border: 1px solid var(--lf-line);
-  border-radius: 18px;
+  border-radius: var(--radius-l);
   background: var(--lf-surface);
   box-shadow: 0 10px 28px color-mix(in srgb, #241735 7%, transparent);
 }
@@ -4630,10 +4630,10 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   padding: 14px 15px !important;
   margin: 0 0 12px !important;
   border: 1px solid var(--lf-line);
-  border-radius: 18px;
+  border-radius: var(--radius-l);
   background: var(--lf-surface);
   color: var(--lf-ink) !important;
-  font-size: 15px !important;
+  font-size: var(--type-subhead) !important;
   line-height: 1.9 !important;
   box-shadow: 0 12px 30px color-mix(in srgb, #241735 6%, transparent);
 }
@@ -4642,7 +4642,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 }
 .lf-review-detail-work-card {
   border: 1px solid var(--lf-line) !important;
-  border-radius: 17px !important;
+  border-radius: var(--radius-l) !important;
   background: color-mix(in srgb, var(--lf-surface-subtle) 72%, var(--lf-surface)) !important;
   box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 58%, transparent);
 }
@@ -4658,7 +4658,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   justify-content: flex-start !important;
   gap: 8px !important;
   border: 0 !important;
-  border-radius: 16px !important;
+  border-radius: var(--radius-l) !important;
   margin: 2px 0 8px !important;
   padding: 8px !important;
   background: var(--lf-surface-subtle) !important;
@@ -4673,14 +4673,14 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   border-radius: 999px;
   background: var(--lf-surface);
   color: var(--lf-ink-muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: var(--type-footnote);
+  font-weight: 700;
 }
 .lf-review-detail-stats b,
 .lf-review-detail-dislikes-stat b {
   color: var(--lf-ink);
-  font-size: 13px;
-  font-weight: 900;
+  font-size: var(--type-footnote);
+  font-weight: 700;
 }
 .lf-review-detail-dislikes-stat em {
   font-style: normal;
@@ -4691,7 +4691,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   align-items: center !important;
   gap: 7px !important;
   border: 0 !important;
-  border-radius: 18px !important;
+  border-radius: var(--radius-l) !important;
   padding: 8px !important;
   margin-bottom: 16px !important;
   background: var(--lf-surface) !important;
@@ -4703,7 +4703,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   height: 42px !important;
   min-height: 42px !important;
   border: 1px solid var(--lf-line) !important;
-  border-radius: 14px !important;
+  border-radius: var(--radius-l) !important;
   background: var(--lf-surface-subtle) !important;
   color: var(--lf-ink-muted) !important;
   display: inline-flex !important;
@@ -4711,8 +4711,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   justify-content: center !important;
   gap: 5px !important;
   padding: 0 !important;
-  font-size: 12px !important;
-  font-weight: 900 !important;
+  font-size: var(--type-footnote) !important;
+  font-weight: 700 !important;
   font-family: inherit !important;
   transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 }
@@ -4743,13 +4743,13 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   align-items: center;
   justify-content: space-between;
   color: var(--lf-ink) !important;
-  font-size: 16px !important;
-  font-weight: 900 !important;
+  font-size: var(--type-body) !important;
+  font-weight: 700 !important;
   margin: 4px 0 10px !important;
 }
 .lf-review-detail-empty-replies {
   border: 1px dashed color-mix(in srgb, var(--lf-purple) 22%, var(--lf-line)) !important;
-  border-radius: 18px !important;
+  border-radius: var(--radius-l) !important;
   background: color-mix(in srgb, var(--lf-purple) 4%, var(--lf-surface)) !important;
   padding: 24px 18px 30px !important;
 }
@@ -4824,7 +4824,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   transform: translateY(-1px) scale(1.04);
 }
 .lf-nav-item > span:last-child {
-  font-size: 10px !important;
+  font-size: var(--type-caption) !important;
   font-weight: 600 !important;
   letter-spacing: -0.01em !important;
 }
@@ -4870,15 +4870,15 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 }
 /* number (2nd child) big; label (last) tiny muted */
 .lf-profile-identity > div[style*="repeat(4"] > div > *:nth-child(2) {
-  font-size: 22px !important;
-  font-weight: 800 !important;
+  font-size: var(--type-title2) !important;
+  font-weight: 700 !important;
   letter-spacing: -0.02em !important;
   font-variant-numeric: tabular-nums !important;
 }
 .lf-profile-identity > div[style*="repeat(4"] > div > *:last-child {
   margin-top: 3px !important;
   color: var(--lf-ink-muted) !important;
-  font-size: 10.5px !important;
+  font-size: var(--type-caption) !important;
   font-weight: 600 !important;
 }
 
@@ -4895,7 +4895,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   width: 100% !important;
   min-height: var(--lf-profile-favorite-min-height) !important;
   aspect-ratio: 2 / 3 !important;
-  border-radius: 14px !important;
+  border-radius: var(--radius-l) !important;
 }
 .lf-profile-favorites > div > img {
   width: 100% !important;
@@ -4934,19 +4934,19 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   padding: 12px 10px !important;
   background: color-mix(in srgb, var(--lf-purple) 5%, var(--lf-surface-subtle)) !important;
   border: 0 !important;
-  border-radius: 15px !important;
+  border-radius: var(--radius-l) !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lf-line) 55%, transparent) !important;
 }
 .lf-detail-content div[style*="min-width: 66px"] > *:first-child {
-  font-size: 18px !important;
-  font-weight: 800 !important;
+  font-size: var(--type-body) !important;
+  font-weight: 700 !important;
   letter-spacing: -0.02em !important;
   font-variant-numeric: tabular-nums !important;
 }
 .lf-detail-content div[style*="min-width: 66px"] > *:last-child {
   margin-top: 3px !important;
   color: var(--lf-ink-muted) !important;
-  font-size: 10.5px !important;
+  font-size: var(--type-caption) !important;
   font-weight: 600 !important;
 }
 /* score row: a touch more air */
@@ -4955,19 +4955,19 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 /* action buttons: clear hierarchy — primary filled review, secondary tinted rating (no AI gradient) */
 .lf-detail-action-row-with-characters > .lf-review-action-button {
   border: 0 !important;
-  border-radius: 14px !important;
+  border-radius: var(--radius-l) !important;
   color: #ffffff !important;
   background: linear-gradient(180deg, color-mix(in srgb, var(--lf-purple) 95%, #ffffff), var(--lf-purple-strong)) !important;
   box-shadow: 0 12px 26px -14px color-mix(in srgb, var(--lf-purple) 72%, transparent) !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
 }
 .lf-detail-action-row-with-characters > .lf-character-action-button {
   border: 1px solid color-mix(in srgb, var(--lf-purple) 26%, transparent) !important;
-  border-radius: 14px !important;
+  border-radius: var(--radius-l) !important;
   color: var(--lf-purple-strong) !important;
   background: color-mix(in srgb, var(--lf-purple) 10%, var(--lf-surface)) !important;
   box-shadow: none !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
 }
 .lf-detail-action-row-with-characters > .lf-character-action-button svg { color: currentColor !important; }
 
@@ -4990,14 +4990,14 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 }
 .lf-empty-state strong {
   color: var(--lf-ink) !important;
-  font-size: 16px !important;
-  font-weight: 800 !important;
+  font-size: var(--type-body) !important;
+  font-weight: 700 !important;
   letter-spacing: -0.02em !important;
 }
 .lf-empty-state span {
   max-width: 32ch;
   color: var(--lf-ink-muted) !important;
-  font-size: 12.5px !important;
+  font-size: var(--type-footnote) !important;
   line-height: 1.6 !important;
   text-wrap: pretty;
 }
@@ -5008,14 +5008,14 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   border-radius: 999px !important;
   padding-block: 7px !important;
   font-weight: 700 !important;
-  font-size: 12.5px !important;
+  font-size: var(--type-footnote) !important;
   letter-spacing: -0.01em !important;
 }
 
 /* ---- Library tab count badges: quiet, tabular ---- */
 .lf-library-tabs button > b {
   font-variant-numeric: tabular-nums !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   opacity: 0.65;
 }
 .lf-library-tabs button.is-active > b { opacity: 1; }
@@ -5056,8 +5056,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-library-header h1,
 .lf-search-header h1,
 .lf-discover-header h1 {
-  font-size: 26px !important;
-  font-weight: 800 !important;
+  font-size: var(--type-title1) !important;
+  font-weight: 700 !important;
   letter-spacing: -0.02em !important;
 }
 
@@ -5066,15 +5066,15 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-section-head h2,
 .lf-mood-section h2,
 .lf-feature-label h2 {
-  font-size: 15.5px !important;
-  font-weight: 800 !important;
+  font-size: var(--type-subhead) !important;
+  font-weight: 700 !important;
   letter-spacing: -0.015em !important;
   color: var(--lf-ink) !important;
 }
 .lf-section-head button,
 .lf-section-head a {
   color: var(--lf-ink-muted) !important;
-  font-size: 12px !important;
+  font-size: var(--type-footnote) !important;
   font-weight: 700 !important;
   background: transparent !important;
   border: 0 !important;
@@ -5084,32 +5084,30 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 /* covers: consistent tight radius, softer edge */
 .lf-cover-frame,
 .lf-library-cover {
-  border-radius: 12px !important;
+  border-radius: var(--radius-m) !important;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--lf-ink) 7%, transparent) inset !important;
 }
 .lf-cover-frame img,
-.lf-library-cover img { border-radius: 12px !important; }
-.lf-cover-card { border-radius: 12px !important; }
+.lf-library-cover img { border-radius: var(--radius-m) !important; }
+.lf-cover-card { border-radius: var(--radius-m) !important; }
 
 /* badges: hairline ghosts instead of filled blobs */
 .lf-type-badge,
 .lf-status-badge {
-  font-size: 9.5px !important;
-  font-weight: 800 !important;
+  font-size: var(--type-caption) !important;
+  font-weight: 700 !important;
   padding: 3px 8px !important;
   border-radius: 999px !important;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
 }
 
 /* ---------- 3) HOME — calm, editorial ---------- */
 .lf-user-greeting strong {
-  font-size: 18px !important;
-  font-weight: 800 !important;
+  font-size: var(--type-body) !important;
+  font-weight: 700 !important;
   letter-spacing: -0.02em !important;
 }
 .lf-user-greeting span {
-  font-size: 11.5px !important;
+  font-size: var(--type-caption) !important;
   font-weight: 600 !important;
 }
 .lf-user-greeting img,
@@ -5124,7 +5122,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   min-height: 38px !important;
   padding: 0 15px !important;
   border-radius: 999px !important;
-  font-size: 13px !important;
+  font-size: var(--type-footnote) !important;
   font-weight: 700 !important;
   color: var(--lf-ink-secondary) !important;
   background: color-mix(in srgb, var(--lf-surface-subtle) 55%, transparent) !important;
@@ -5144,7 +5142,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 
 /* continue cards: flat premium, hairline, thin progress */
 .lf-continue-card {
-  border-radius: 18px !important;
+  border-radius: var(--radius-l) !important;
   border: 1px solid color-mix(in srgb, var(--lf-line) 75%, transparent) !important;
   background: var(--lf-surface) !important;
   box-shadow: 0 8px 20px -16px rgba(15, 10, 30, 0.5) !important;
@@ -5162,18 +5160,18 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   color: var(--lf-ink-secondary) !important;
   border-radius: 999px !important;
   font-weight: 700 !important;
-  font-size: 12.5px !important;
+  font-size: var(--type-footnote) !important;
   box-shadow: none !important;
 }
 
 /* feature card: cinematic + clean */
 .lf-feature-card {
-  border-radius: 22px !important;
+  border-radius: var(--radius-xl) !important;
   border: 1px solid color-mix(in srgb, #ffffff 10%, transparent) !important;
   box-shadow: 0 24px 48px -28px rgba(8, 4, 20, 0.7) !important;
 }
 .lf-feature-card h2, .lf-feature-card h3 {
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   letter-spacing: -0.02em !important;
 }
 
@@ -5181,11 +5179,11 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-search-header input,
 .lf-search-header [role="search"] input {
   min-height: 46px !important;
-  border-radius: 14px !important;
+  border-radius: var(--radius-l) !important;
   background: color-mix(in srgb, var(--lf-surface-subtle) 72%, var(--lf-paper)) !important;
   border: 1px solid color-mix(in srgb, var(--lf-line) 60%, transparent) !important;
   box-shadow: none !important;
-  font-size: 14.5px !important;
+  font-size: var(--type-subhead) !important;
 }
 [data-screen-label="search"] button[style*="border-radius: 20px"],
 [data-screen-label="discover"] button[style*="border-radius: 20px"] {
@@ -5206,7 +5204,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   min-height: 38px !important;
   padding: 0 14px !important;
   border-radius: 999px !important;
-  font-size: 12.5px !important;
+  font-size: var(--type-footnote) !important;
   font-weight: 700 !important;
   background: color-mix(in srgb, var(--lf-surface-subtle) 55%, transparent) !important;
   border: 1px solid color-mix(in srgb, var(--lf-line) 50%, transparent) !important;
@@ -5297,7 +5295,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-review-card {
   background: var(--lf-surface) !important;
   border: 1px solid var(--lf-line) !important;
-  border-radius: 18px !important;
+  border-radius: var(--radius-l) !important;
   padding: 16px !important;
   margin-bottom: 12px !important;
   box-shadow: var(--lf-shadow-card) !important;
@@ -5318,14 +5316,14 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   background: var(--lf-surface-subtle) !important;
   color: var(--lf-ink-muted) !important;
   font-weight: 600 !important;
-  font-size: 13.5px !important;
+  font-size: var(--type-footnote) !important;
   min-height: 36px;
   transition: background var(--lf-motion-fast) ease, color var(--lf-motion-fast) ease;
 }
 .lf-community-page > .lf-community-tabs > button:not([style*="transparent"]) {
   background: var(--lf-purple) !important;
   color: #ffffff !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   box-shadow: 0 4px 12px color-mix(in srgb, var(--lf-purple) 32%, transparent);
 }
 .lf-app.is-dark .lf-community-page > .lf-community-tabs > button:not([style*="transparent"]) {
@@ -5343,7 +5341,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   overflow: hidden;
   margin: 2px 0 14px;
   padding: 16px;
-  border-radius: 22px;
+  border-radius: var(--radius-xl);
   border: 1px solid color-mix(in srgb, var(--lf-purple) 20%, var(--lf-line));
   background:
     linear-gradient(135deg, color-mix(in srgb, var(--lf-purple) 13%, var(--lf-surface)) 0%, var(--lf-surface) 46%, color-mix(in srgb, #0ea5e9 10%, var(--lf-surface)) 100%);
@@ -5373,22 +5371,22 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   border-radius: 999px;
   background: color-mix(in srgb, var(--lf-purple) 13%, transparent);
   color: var(--lf-purple);
-  font-size: 10px;
-  font-weight: 900;
+  font-size: var(--type-caption);
+  font-weight: 700;
   letter-spacing: 0;
 }
 .lf-community-hero h2 {
   margin: 9px 0 4px;
   color: var(--lf-ink);
-  font-size: 25px;
-  font-weight: 900;
+  font-size: var(--type-title2);
+  font-weight: 700;
   letter-spacing: 0;
 }
 .lf-community-hero p {
   margin: 0;
   max-width: 290px;
   color: var(--lf-ink-secondary);
-  font-size: 12.5px;
+  font-size: var(--type-footnote);
   line-height: 1.65;
 }
 .lf-community-stats {
@@ -5403,20 +5401,20 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   display: grid;
   place-items: center;
   min-height: 58px;
-  border-radius: 15px;
+  border-radius: var(--radius-l);
   background: color-mix(in srgb, var(--lf-surface-subtle) 78%, transparent);
   border: 1px solid var(--lf-line);
 }
 .lf-community-stat strong {
   color: var(--lf-ink);
-  font-size: 18px;
-  font-weight: 900;
+  font-size: var(--type-body);
+  font-weight: 700;
   line-height: 1;
 }
 .lf-community-stat em {
   margin-top: 5px;
   color: var(--lf-ink-muted);
-  font-size: 10.5px;
+  font-size: var(--type-caption);
   font-style: normal;
   font-weight: 700;
 }
@@ -5429,18 +5427,18 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 }
 .lf-community-feed-label strong {
   color: var(--lf-ink);
-  font-size: 15px;
-  font-weight: 900;
+  font-size: var(--type-subhead);
+  font-weight: 700;
 }
 .lf-community-feed-label span {
   color: var(--lf-ink-muted);
-  font-size: 11px;
+  font-size: var(--type-caption);
   font-weight: 700;
 }
 .lf-community-card {
   position: relative;
   overflow: hidden;
-  border-radius: 22px !important;
+  border-radius: var(--radius-xl) !important;
   padding: 17px !important;
   margin-bottom: 14px !important;
   box-shadow: 0 14px 34px color-mix(in srgb, #241735 10%, transparent) !important;
@@ -5469,7 +5467,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   height: 34px !important;
   min-height: 34px !important;
   padding: 0 !important;
-  border-radius: 12px !important;
+  border-radius: var(--radius-m) !important;
   border: 0 !important;
   background: transparent !important;
   color: var(--lf-ink-muted) !important;
@@ -5477,8 +5475,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   align-items: center !important;
   justify-content: center !important;
   gap: 5px !important;
-  font-size: 12px !important;
-  font-weight: 800 !important;
+  font-size: var(--type-footnote) !important;
+  font-weight: 700 !important;
   line-height: 1 !important;
   transition: transform 0.16s ease, border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
 }
@@ -5497,8 +5495,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-community-card-action > span:not(.lf-community-action-label) {
   min-width: 8px;
   color: currentColor !important;
-  font-size: 12px !important;
-  font-weight: 800 !important;
+  font-size: var(--type-footnote) !important;
+  font-weight: 700 !important;
   direction: ltr;
 }
 .lf-community-comment-button { color: #0d9488 !important; }
@@ -5530,8 +5528,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   margin: 0 0 10px;
 }
 .lf-rev-top4-label {
-  font-size: 10.5px;
-  font-weight: 800;
+  font-size: var(--type-caption);
+  font-weight: 700;
   color: var(--lf-warning);
   letter-spacing: 0.02em;
   margin-inline-end: 2px;
@@ -5561,11 +5559,11 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   justify-content: center;
   background: var(--lf-purple-soft);
   color: var(--lf-purple);
-  font-size: 11px;
-  font-weight: 800;
+  font-size: var(--type-caption);
+  font-weight: 700;
 }
 .lf-rev-top4-name {
-  font-size: 11px;
+  font-size: var(--type-caption);
   font-weight: 700;
   color: var(--lf-ink-secondary);
   white-space: nowrap;
@@ -5578,7 +5576,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   font-family: -apple-system, "SF Pro Text", var(--lf-font-body);
   background: var(--lf-surface-subtle);
   border: 1px solid var(--lf-line);
-  border-radius: 16px;
+  border-radius: var(--radius-l);
   padding: 14px;
   margin: 4px 0 18px;
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
@@ -5601,10 +5599,10 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   margin-bottom: 4px;
 }
 .lf-top4-title { display: flex; align-items: center; gap: 8px; }
-.lf-top4-title strong { font-size: 14px; font-weight: 800; color: var(--lf-ink); }
+.lf-top4-title strong { font-size: var(--type-subhead); font-weight: 700; color: var(--lf-ink); }
 .lf-top4-optional {
-  font-size: 9.5px;
-  font-weight: 800;
+  font-size: var(--type-caption);
+  font-weight: 700;
   color: var(--lf-purple);
   background: color-mix(in srgb, var(--lf-purple) 12%, transparent);
   border-radius: 999px;
@@ -5612,14 +5610,14 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   letter-spacing: 0.04em;
 }
 .lf-top4-count {
-  font-size: 12px;
-  font-weight: 800;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   color: var(--lf-ink-muted);
   font-variant-numeric: tabular-nums;
   direction: ltr;
 }
 .lf-top4-count.is-done { color: var(--lf-success); }
-.lf-top4-hint { font-size: 11px; color: var(--lf-ink-muted); margin: 0 0 12px; }
+.lf-top4-hint { font-size: var(--type-caption); color: var(--lf-ink-muted); margin: 0 0 12px; }
 .lf-top4-slots {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -5633,7 +5631,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   align-items: center;
   gap: 6px;
   padding: 10px 4px 8px;
-  border-radius: 14px;
+  border-radius: var(--radius-l);
   min-height: 84px;
   font-family: inherit;
 }
@@ -5649,7 +5647,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   cursor: pointer;
 }
 .lf-top4-slot.is-empty:active { transform: scale(0.96); }
-.lf-top4-plus { font-size: 20px; line-height: 1; font-weight: 300; }
+.lf-top4-plus { font-size: var(--type-title3); line-height: 1; font-weight: 400; }
 .lf-top4-portrait {
   width: 40px;
   height: 40px;
@@ -5660,13 +5658,13 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   justify-content: center;
   background: var(--lf-purple-soft);
   color: var(--lf-purple);
-  font-size: 16px;
-  font-weight: 800;
+  font-size: var(--type-body);
+  font-weight: 700;
   flex-shrink: 0;
 }
 .lf-top4-portrait img { width: 100%; height: 100%; object-fit: cover; }
 .lf-top4-slot-name {
-  font-size: 10px;
+  font-size: var(--type-caption);
   font-weight: 700;
   color: var(--lf-ink-secondary);
   max-width: 100%;
@@ -5678,8 +5676,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   position: absolute;
   top: 5px;
   inset-inline-start: 7px;
-  font-size: 8.5px;
-  font-weight: 800;
+  font-size: var(--type-caption);
+  font-weight: 700;
   color: var(--lf-purple);
   direction: ltr;
 }
@@ -5693,7 +5691,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   border: none;
   background: color-mix(in srgb, var(--lf-ink) 8%, transparent);
   color: var(--lf-ink-muted);
-  font-size: 13px;
+  font-size: var(--type-footnote);
   line-height: 1;
   cursor: pointer;
   display: flex;
@@ -5706,9 +5704,9 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   box-sizing: border-box;
   background: var(--lf-surface);
   border: 1px solid var(--lf-line);
-  border-radius: 12px;
+  border-radius: var(--radius-m);
   padding: 9px 12px;
-  font-size: 13px;
+  font-size: var(--type-footnote);
   font-family: inherit;
   color: var(--lf-ink);
   outline: none;
@@ -5728,17 +5726,17 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   gap: 10px;
   background: var(--lf-surface);
   border: 1px solid var(--lf-line);
-  border-radius: 12px;
+  border-radius: var(--radius-m);
   padding: 6px 10px;
   cursor: pointer;
   font-family: inherit;
   text-align: start;
   min-height: 44px;
 }
-.lf-top4-cand .lf-top4-portrait { width: 30px; height: 30px; font-size: 13px; }
+.lf-top4-cand .lf-top4-portrait { width: 30px; height: 30px; font-size: var(--type-footnote); }
 .lf-top4-cand-name {
   flex: 1;
-  font-size: 12.5px;
+  font-size: var(--type-footnote);
   font-weight: 600;
   color: var(--lf-ink);
   white-space: nowrap;
@@ -5746,14 +5744,14 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   text-overflow: ellipsis;
 }
 .lf-top4-cand-add {
-  font-size: 11px;
-  font-weight: 800;
+  font-size: var(--type-caption);
+  font-weight: 700;
   color: var(--lf-purple);
   flex-shrink: 0;
 }
 .lf-top4-cand.is-taken { opacity: 0.55; }
 .lf-top4-cand.is-taken .lf-top4-cand-add { color: var(--lf-success); }
-.lf-top4-loading { font-size: 12px; color: var(--lf-ink-muted); text-align: center; padding: 14px 0; }
+.lf-top4-loading { font-size: var(--type-footnote); color: var(--lf-ink-muted); text-align: center; padding: 14px 0; }
 
 /* ── progress tracker: steppers + quick chips ─────────────────────── */
 .lf-step-label { position: relative; }
@@ -5769,11 +5767,11 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   bottom: 5px;
   width: 32px;
   height: 32px;
-  border-radius: 10px;
+  border-radius: var(--radius-m);
   border: none;
   background: var(--lf-purple-soft);
   color: var(--lf-purple);
-  font-size: 17px;
+  font-size: var(--type-body);
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
@@ -5794,8 +5792,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   color: var(--lf-ink-secondary);
   border-radius: 999px;
   padding: 7px 16px;
-  font-size: 12.5px;
-  font-weight: 800;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   font-family: inherit;
   cursor: pointer;
   direction: ltr;
@@ -5941,8 +5939,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   color: var(--lf-accent);
 }
 .lf-extra-ic svg { width: 19px; height: 19px; stroke-width: 1.9; }
-.lf-extra-name { grid-column: 2; grid-row: 1; font-size: 13px; font-weight: 750; color: var(--lf-ink); }
-.lf-extra-sub { grid-column: 2; grid-row: 2; font-size: 10.5px; color: var(--lf-ink-muted); font-weight: 500; line-height: 1.5; }
+.lf-extra-name { grid-column: 2; grid-row: 1; font-size: var(--type-footnote); font-weight: 700; color: var(--lf-ink); }
+.lf-extra-sub { grid-column: 2; grid-row: 2; font-size: var(--type-caption); color: var(--lf-ink-muted); font-weight: 500; line-height: 1.5; }
 .lf-extra-chevron { grid-column: 3; grid-row: 1 / 3; color: var(--lf-ink-muted); }
 .lf-extra-chevron svg { width: 16px; height: 16px; stroke-width: 1.9; }
 .lf-extra-saved-copy { grid-column: 2; display: grid; gap: 2px; }
@@ -5979,7 +5977,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   border: 1px solid var(--lf-line);
   background: var(--lf-surface);
   color: var(--lf-ink);
-  font-size: 24px;
+  font-size: var(--type-title2);
   line-height: 1;
   cursor: pointer;
   display: flex;
@@ -5987,7 +5985,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   justify-content: center;
   padding-bottom: 3px;
 }
-.lf-ov-title { flex: 1; font-size: 17px; font-weight: 800; color: var(--lf-ink); }
+.lf-ov-title { flex: 1; font-size: var(--type-body); font-weight: 700; color: var(--lf-ink); }
 .lf-ov-headslot { width: 40px; }
 .lf-ov-body {
   flex: 1;
@@ -6007,27 +6005,27 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   border: 1.5px dashed color-mix(in srgb, var(--lf-purple) 45%, transparent);
   background: var(--lf-purple-soft);
   color: var(--lf-purple);
-  border-radius: 16px;
+  border-radius: var(--radius-l);
   padding: 14px;
-  font-size: 14px;
-  font-weight: 800;
+  font-size: var(--type-subhead);
+  font-weight: 700;
   font-family: inherit;
   cursor: pointer;
   min-height: 52px;
 }
 .lf-ml-add:active { transform: scale(0.98); }
-.lf-ml-add-plus { font-size: 20px; line-height: 1; font-weight: 400; }
+.lf-ml-add-plus { font-size: var(--type-title3); line-height: 1; font-weight: 400; }
 .lf-ml-empty {
   text-align: center;
   padding: 36px 24px;
   color: var(--lf-ink-muted);
 }
-.lf-ml-empty strong { display: block; font-size: 15px; color: var(--lf-ink-secondary); margin-bottom: 6px; }
-.lf-ml-empty p { font-size: 12.5px; line-height: 1.8; margin: 0; }
+.lf-ml-empty strong { display: block; font-size: var(--type-subhead); color: var(--lf-ink-secondary); margin-bottom: 6px; }
+.lf-ml-empty p { font-size: var(--type-footnote); line-height: 1.8; margin: 0; }
 .lf-ml-card {
   background: var(--lf-surface);
   border: 1px solid var(--lf-line);
-  border-radius: 18px;
+  border-radius: var(--radius-l);
   padding: 14px;
   box-shadow: var(--lf-shadow-card);
   font-family: inherit;
@@ -6042,31 +6040,31 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-ml-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 .lf-ml-card-name {
   flex: 1;
-  font-size: 14.5px;
-  font-weight: 800;
+  font-size: var(--type-subhead);
+  font-weight: 700;
   color: var(--lf-ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.lf-ml-card-count { font-size: 11px; font-weight: 700; color: var(--lf-ink-muted); }
+.lf-ml-card-count { font-size: var(--type-caption); font-weight: 700; color: var(--lf-ink-muted); }
 .lf-ml-strip { display: flex; gap: 6px; }
 .lf-ml-strip-cover {
   width: 42px;
   height: 58px;
-  border-radius: 8px;
+  border-radius: var(--radius-s);
   overflow: hidden;
   background: var(--lf-purple-soft);
   color: var(--lf-purple);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
-  font-weight: 800;
+  font-size: var(--type-subhead);
+  font-weight: 700;
   flex-shrink: 0;
 }
 .lf-ml-strip-cover img { width: 100%; height: 100%; object-fit: cover; }
-.lf-ml-strip-empty { font-size: 11.5px; color: var(--lf-ink-muted); align-self: center; }
+.lf-ml-strip-empty { font-size: var(--type-caption); color: var(--lf-ink-muted); align-self: center; }
 
 /* ── list editor ───────────────────────────────────────────────────── */
 .lf-ml-backrow {
@@ -6074,8 +6072,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   background: none;
   border: none;
   color: var(--lf-purple);
-  font-size: 13.5px;
-  font-weight: 800;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   font-family: inherit;
   cursor: pointer;
   padding: 4px 0;
@@ -6085,10 +6083,10 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   box-sizing: border-box;
   background: var(--lf-surface);
   border: 1px solid var(--lf-line);
-  border-radius: 14px;
+  border-radius: var(--radius-l);
   padding: 13px 14px;
-  font-size: 16px;
-  font-weight: 800;
+  font-size: var(--type-body);
+  font-weight: 700;
   font-family: inherit;
   color: var(--lf-ink);
   outline: none;
@@ -6113,12 +6111,12 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   gap: 10px;
   background: var(--lf-surface);
   border: 1px solid var(--lf-line);
-  border-radius: 14px;
+  border-radius: var(--radius-l);
   padding: 8px 12px;
 }
 .lf-ml-row-rank {
-  font-size: 11px;
-  font-weight: 800;
+  font-size: var(--type-caption);
+  font-weight: 700;
   color: var(--lf-purple);
   min-width: 18px;
   text-align: center;
@@ -6127,21 +6125,21 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-ml-row-cover {
   width: 34px;
   height: 46px;
-  border-radius: 7px;
+  border-radius: var(--radius-s);
   overflow: hidden;
   background: var(--lf-purple-soft);
   color: var(--lf-purple);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
-  font-weight: 800;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   flex-shrink: 0;
 }
 .lf-ml-row-cover img { width: 100%; height: 100%; object-fit: cover; }
 .lf-ml-row-title {
   flex: 1;
-  font-size: 13px;
+  font-size: var(--type-footnote);
   font-weight: 700;
   color: var(--lf-ink);
   white-space: nowrap;
@@ -6155,7 +6153,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   border: none;
   background: color-mix(in srgb, var(--lf-ink) 7%, transparent);
   color: var(--lf-ink-muted);
-  font-size: 15px;
+  font-size: var(--type-subhead);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -6167,9 +6165,9 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   box-sizing: border-box;
   background: var(--lf-surface);
   border: 1px solid var(--lf-line);
-  border-radius: 12px;
+  border-radius: var(--radius-m);
   padding: 11px 13px;
-  font-size: 13.5px;
+  font-size: var(--type-footnote);
   font-family: inherit;
   color: var(--lf-ink);
   outline: none;
@@ -6182,7 +6180,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   gap: 10px;
   background: var(--lf-surface);
   border: 1px solid var(--lf-line);
-  border-radius: 12px;
+  border-radius: var(--radius-m);
   padding: 10px 12px;
   font-family: inherit;
   text-align: start;
@@ -6193,15 +6191,15 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-ml-result-cover {
   width: 42px;
   height: 58px;
-  border-radius: 9px;
+  border-radius: var(--radius-s);
   overflow: hidden;
   flex: 0 0 auto;
   display: grid;
   place-items: center;
   background: var(--lf-purple-soft);
   color: var(--lf-purple);
-  font-size: 15px;
-  font-weight: 850;
+  font-size: var(--type-subhead);
+  font-weight: 700;
 }
 .lf-ml-result-cover img {
   display: block;
@@ -6211,18 +6209,18 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 }
 .lf-ml-result-title {
   flex: 1;
-  font-size: 12.5px;
+  font-size: var(--type-footnote);
   font-weight: 700;
   color: var(--lf-ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.lf-ml-result-type { font-size: 10px; font-weight: 700; color: var(--lf-ink-muted); flex-shrink: 0; }
-.lf-ml-result-add { font-size: 11.5px; font-weight: 800; color: var(--lf-purple); flex-shrink: 0; }
+.lf-ml-result-type { font-size: var(--type-caption); font-weight: 700; color: var(--lf-ink-muted); flex-shrink: 0; }
+.lf-ml-result-add { font-size: var(--type-caption); font-weight: 700; color: var(--lf-purple); flex-shrink: 0; }
 .lf-ml-result.is-in { opacity: 0.55; }
 .lf-ml-result.is-in .lf-ml-result-add { color: var(--lf-success); }
-.lf-ml-noresults { font-size: 12px; color: var(--lf-ink-muted); text-align: center; padding: 10px; }
+.lf-ml-noresults { font-size: var(--type-footnote); color: var(--lf-ink-muted); text-align: center; padding: 10px; }
 .lf-ml-actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 6px; }
 .lf-ml-share {
   border: none;
@@ -6244,8 +6242,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   color: var(--lf-danger);
   border-radius: 999px;
   padding: 14px 18px;
-  font-size: 13px;
-  font-weight: 800;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   font-family: inherit;
   cursor: pointer;
 }
@@ -6254,7 +6252,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-wr-hero {
   text-align: center;
   padding: 30px 16px 22px;
-  border-radius: 22px;
+  border-radius: var(--radius-xl);
   background:
     radial-gradient(closest-side at 80% 0%, color-mix(in srgb, var(--lf-purple) 22%, transparent) 0%, transparent 65%),
     var(--lf-surface);
@@ -6264,16 +6262,16 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   flex-direction: column;
   gap: 4px;
 }
-.lf-wr-hero-eyebrow { font-size: 12px; font-weight: 800; color: var(--lf-ink-muted); letter-spacing: 0.02em; }
+.lf-wr-hero-eyebrow { font-size: var(--type-footnote); font-weight: 700; color: var(--lf-ink-muted); letter-spacing: 0.02em; }
 .lf-wr-hero-num {
   font-size: 64px;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--lf-purple);
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
   direction: ltr;
 }
-.lf-wr-hero-unit { font-size: 13px; font-weight: 700; color: var(--lf-ink-secondary); }
+.lf-wr-hero-unit { font-size: var(--type-footnote); font-weight: 700; color: var(--lf-ink-secondary); }
 .lf-wr-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -6282,7 +6280,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-wr-tile {
   background: var(--lf-surface);
   border: 1px solid var(--lf-line);
-  border-radius: 16px;
+  border-radius: var(--radius-l);
   padding: 14px 6px 12px;
   text-align: center;
   display: flex;
@@ -6290,17 +6288,17 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   gap: 2px;
 }
 .lf-wr-num {
-  font-size: 24px;
-  font-weight: 900;
+  font-size: var(--type-title2);
+  font-weight: 700;
   color: var(--lf-ink);
   font-variant-numeric: tabular-nums;
   direction: ltr;
 }
-.lf-wr-label { font-size: 10px; font-weight: 700; color: var(--lf-ink-muted); }
+.lf-wr-label { font-size: var(--type-caption); font-weight: 700; color: var(--lf-ink-muted); }
 .lf-wr-taste {
   background: var(--lf-surface);
   border: 1px solid var(--lf-line);
-  border-radius: 16px;
+  border-radius: var(--radius-l);
   padding: 6px 14px;
 }
 .lf-wr-taste-row {
@@ -6308,31 +6306,31 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   align-items: center;
   justify-content: space-between;
   padding: 11px 0;
-  font-size: 13px;
+  font-size: var(--type-footnote);
 }
 .lf-wr-taste-row + .lf-wr-taste-row { border-top: 1px solid var(--lf-line); }
 .lf-wr-taste-row span { color: var(--lf-ink-muted); font-weight: 600; }
-.lf-wr-taste-row strong { color: var(--lf-ink); font-weight: 800; }
-.lf-wr-sec { font-size: 13px; font-weight: 800; color: var(--lf-ink-secondary); margin: 6px 2px 0; }
+.lf-wr-taste-row strong { color: var(--lf-ink); font-weight: 700; }
+.lf-wr-sec { font-size: var(--type-footnote); font-weight: 700; color: var(--lf-ink-secondary); margin: 6px 2px 0; }
 .lf-wr-topworks { display: flex; gap: 12px; }
 .lf-wr-topitem { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 76px; }
 .lf-wr-topcover {
   width: 68px;
   height: 94px;
-  border-radius: 12px;
+  border-radius: var(--radius-m);
   overflow: hidden;
   background: var(--lf-purple-soft);
   color: var(--lf-purple);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 22px;
-  font-weight: 800;
+  font-size: var(--type-title2);
+  font-weight: 700;
   box-shadow: var(--lf-shadow-card);
 }
 .lf-wr-topcover img { width: 100%; height: 100%; object-fit: cover; }
 .lf-wr-topname {
-  font-size: 10px;
+  font-size: var(--type-caption);
   font-weight: 700;
   color: var(--lf-ink-secondary);
   text-align: center;
@@ -6420,13 +6418,13 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 
 /* ── lists hub: two create buttons ────────────────────────────────── */
 .lf-ml-add-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.lf-ml-add-row .lf-ml-add { min-height: 52px; padding: 12px 8px; font-size: 13px; }
+.lf-ml-add-row .lf-ml-add { min-height: 52px; padding: 12px 8px; font-size: var(--type-footnote); }
 .lf-ml-add-chars {
   border-color: color-mix(in srgb, var(--lf-warning) 45%, transparent);
   background: color-mix(in srgb, var(--lf-warning) 10%, transparent);
   color: color-mix(in srgb, var(--lf-warning) 80%, var(--lf-ink));
 }
-.lf-ml-add-chars .lf-ml-add-plus { font-size: 15px; }
+.lf-ml-add-chars .lf-ml-add-plus { font-size: var(--type-subhead); }
 
 /* ── character faces (round portraits) ────────────────────────────── */
 .lf-clx-face {
@@ -6440,12 +6438,12 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   align-items: center;
   justify-content: center;
 }
-.lf-clx-face b { color: rgba(255,255,255,.92); font-size: 15px; font-weight: 800; }
+.lf-clx-face b { color: rgba(255,255,255,.92); font-size: var(--type-subhead); font-weight: 700; }
 .lf-clx-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .lf-clx-face-row { width: 40px; height: 40px; }
 
-.lf-clx-step { font-size: 13px; font-weight: 700; color: var(--lf-ink-secondary); margin: 0 2px; }
-.lf-clx-hint { font-size: 12px; color: var(--lf-ink-muted); text-align: center; padding: 12px 8px; margin: 0; line-height: 1.7; }
+.lf-clx-step { font-size: var(--type-footnote); font-weight: 700; color: var(--lf-ink-secondary); margin: 0 2px; }
+.lf-clx-hint { font-size: var(--type-footnote); color: var(--lf-ink-muted); text-align: center; padding: 12px 8px; margin: 0; line-height: 1.7; }
 
 .lf-clx-workhead {
   display: flex;
@@ -6453,14 +6451,14 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   gap: 12px;
   background: var(--lf-surface);
   border: 1px solid var(--lf-line);
-  border-radius: 16px;
+  border-radius: var(--radius-l);
   padding: 12px 14px;
   box-shadow: var(--lf-shadow-card);
 }
 .lf-clx-workhead .lf-ml-row-cover { width: 40px; height: 54px; }
 .lf-clx-workhead-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.lf-clx-workhead-copy strong { font-size: 14px; font-weight: 800; color: var(--lf-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lf-clx-workhead-copy em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--lf-purple); }
+.lf-clx-workhead-copy strong { font-size: var(--type-subhead); font-weight: 700; color: var(--lf-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lf-clx-workhead-copy em { font-style: normal; font-size: var(--type-caption); font-weight: 700; color: var(--lf-purple); }
 .lf-clx-tools {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -6483,8 +6481,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   background: color-mix(in srgb, var(--lf-purple) 9%, #fff);
   border: 1px solid color-mix(in srgb, var(--lf-purple) 18%, var(--lf-line));
   color: var(--lf-purple);
-  font-size: 11px;
-  font-weight: 800;
+  font-size: var(--type-caption);
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -6495,7 +6493,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   gap: 10px;
   background: var(--lf-surface);
   border: 1px solid var(--lf-line);
-  border-radius: 16px;
+  border-radius: var(--radius-l);
   padding: 12px;
   max-height: 320px;
   overflow-y: auto;
@@ -6509,7 +6507,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   background: none;
   border: none;
   padding: 6px 2px;
-  border-radius: 12px;
+  border-radius: var(--radius-m);
   cursor: pointer;
   font-family: inherit;
   position: relative;
@@ -6519,7 +6517,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-clx-cast-item .lf-clx-face { width: 52px; height: 52px; }
 .lf-clx-cast-item.is-in .lf-clx-face { outline: 2.5px solid var(--lf-purple); outline-offset: 2px; }
 .lf-clx-cast-name {
-  font-size: 10px;
+  font-size: var(--type-caption);
   font-weight: 700;
   color: var(--lf-ink-secondary);
   max-width: 100%;
@@ -6536,8 +6534,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   border-radius: 50%;
   background: var(--lf-purple);
   color: #fff;
-  font-size: 10.5px;
-  font-weight: 900;
+  font-size: var(--type-caption);
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -6549,10 +6547,10 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   border: 1px solid color-mix(in srgb, var(--lf-purple) 22%, var(--lf-line));
   background: color-mix(in srgb, var(--lf-purple) 8%, #fff);
   color: var(--lf-purple);
-  border-radius: 14px;
+  border-radius: var(--radius-l);
   font-family: inherit;
-  font-size: 13px;
-  font-weight: 900;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   cursor: pointer;
 }
 .lf-clx-load-more:active { transform: translateY(1px); }
@@ -6564,11 +6562,11 @@ body.lf-pref-hub-open .lf-pref-board-hub {
    ════════════════════════════════════════════════════════════════════ */
 .lf-extra-import { grid-column: 1; }
 
-.lf-im-note { font-size: 12.5px; color: var(--lf-ink-secondary); line-height: 1.8; margin: 0 2px; }
+.lf-im-note { font-size: var(--type-footnote); color: var(--lf-ink-secondary); line-height: 1.8; margin: 0 2px; }
 .lf-im-card {
   background: var(--lf-surface);
   border: 1px solid var(--lf-line);
-  border-radius: 18px;
+  border-radius: var(--radius-l);
   padding: 14px;
   box-shadow: var(--lf-shadow-card);
   display: flex;
@@ -6576,18 +6574,18 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   gap: 10px;
 }
 .lf-im-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.lf-im-card-head strong { font-size: 14.5px; font-weight: 800; color: var(--lf-ink); }
-.lf-im-card-head em { font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--lf-ink-muted); }
+.lf-im-card-head strong { font-size: var(--type-subhead); font-weight: 700; color: var(--lf-ink); }
+.lf-im-card-head em { font-style: normal; font-size: var(--type-caption); font-weight: 700; color: var(--lf-ink-muted); }
 .lf-im-row { display: flex; gap: 8px; }
 .lf-im-row .lf-ml-search { flex: 1; direction: ltr; text-align: start; }
 .lf-im-go {
   border: none;
   background: var(--lf-purple);
   color: #fff;
-  border-radius: 12px;
+  border-radius: var(--radius-m);
   padding: 0 18px;
-  font-size: 13px;
-  font-weight: 800;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   font-family: inherit;
   cursor: pointer;
   min-height: 44px;
@@ -6599,36 +6597,36 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   border: 1.5px dashed color-mix(in srgb, var(--lf-purple) 40%, transparent);
   background: var(--lf-purple-soft);
   color: var(--lf-purple);
-  border-radius: 12px;
+  border-radius: var(--radius-m);
   padding: 12px;
-  font-size: 12.5px;
-  font-weight: 800;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   font-family: inherit;
   cursor: pointer;
   min-height: 44px;
 }
-.lf-im-tip { font-size: 11px; color: var(--lf-ink-muted); line-height: 1.7; margin: 0; }
+.lf-im-tip { font-size: var(--type-caption); color: var(--lf-ink-muted); line-height: 1.7; margin: 0; }
 .lf-im-result { display: flex; flex-direction: column; gap: 10px; }
 .lf-im-summary {
   background: color-mix(in srgb, var(--lf-success) 10%, transparent);
   border: 1px solid color-mix(in srgb, var(--lf-success) 30%, transparent);
-  border-radius: 16px;
+  border-radius: var(--radius-l);
   padding: 14px;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: var(--type-footnote);
   color: var(--lf-ink-secondary);
   font-weight: 600;
 }
-.lf-im-summary strong { font-size: 13.5px; font-weight: 800; color: var(--lf-ink); }
+.lf-im-summary strong { font-size: var(--type-footnote); font-weight: 700; color: var(--lf-ink); }
 .lf-im-error {
   background: color-mix(in srgb, var(--lf-danger) 9%, transparent);
   border: 1px solid color-mix(in srgb, var(--lf-danger) 28%, transparent);
   color: var(--lf-danger);
-  border-radius: 14px;
+  border-radius: var(--radius-l);
   padding: 12px 14px;
-  font-size: 12.5px;
+  font-size: var(--type-footnote);
   font-weight: 700;
   margin: 0;
 }
@@ -6638,8 +6636,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   color: #fff;
   border-radius: 999px;
   padding: 15px;
-  font-size: 14.5px;
-  font-weight: 800;
+  font-size: var(--type-subhead);
+  font-weight: 700;
   font-family: inherit;
   cursor: pointer;
   box-shadow: 0 6px 16px color-mix(in srgb, var(--lf-purple) 35%, transparent);
@@ -6655,7 +6653,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   color: var(--lf-ink-secondary);
   border-radius: 999px;
   padding: 8px 13px;
-  font-size: 11.5px;
+  font-size: var(--type-caption);
   font-weight: 700;
   font-family: inherit;
   cursor: pointer;
@@ -6672,9 +6670,9 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   box-sizing: border-box;
   background: var(--lf-paper);
   border: 1px solid var(--lf-line);
-  border-radius: 12px;
+  border-radius: var(--radius-m);
   padding: 11px 13px;
-  font-size: 13px;
+  font-size: var(--type-footnote);
   font-family: inherit;
   color: var(--lf-ink);
   outline: none;
@@ -6727,7 +6725,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 }
 .lf-clx-slot.is-empty { cursor: default; }
 .lf-clx-crown {
-  font-size: 18px;
+  font-size: var(--type-body);
   line-height: 1;
   color: #E8A93C;
   margin-bottom: 2px;
@@ -6754,8 +6752,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   border-radius: 50%;
   border: 1.5px dashed color-mix(in srgb, var(--lf-ink) 22%, transparent);
   color: color-mix(in srgb, var(--lf-ink) 30%, transparent);
-  font-size: 20px;
-  font-weight: 300;
+  font-size: var(--type-title3);
+  font-weight: 400;
   background: color-mix(in srgb, var(--lf-ink) 3%, transparent);
 }
 .lf-clx-slot-lg .lf-clx-slot-hole { width: 86px; height: 86px; }
@@ -6770,8 +6768,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   border-radius: 50%;
   background: var(--lf-purple);
   color: #fff;
-  font-size: 11px;
-  font-weight: 900;
+  font-size: var(--type-caption);
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -6784,7 +6782,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   color: color-mix(in srgb, var(--lf-ink) 45%, transparent);
 }
 .lf-clx-slot-name {
-  font-size: 10.5px;
+  font-size: var(--type-caption);
   font-weight: 700;
   color: var(--lf-ink-secondary);
   max-width: 84px;
@@ -6793,7 +6791,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   text-overflow: ellipsis;
 }
 .lf-clx-slot.is-empty .lf-clx-slot-name { color: color-mix(in srgb, var(--lf-ink) 28%, transparent); }
-.lf-clx-slot-lg .lf-clx-slot-name { font-size: 12px; font-weight: 800; color: var(--lf-ink); }
+.lf-clx-slot-lg .lf-clx-slot-name { font-size: var(--type-footnote); font-weight: 700; color: var(--lf-ink); }
 .lf-ml-chosen:has(.lf-clx-podium) { gap: 0; }
 
 
@@ -6887,7 +6885,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   overflow: hidden;
   text-align: start;
   padding: 24px 22px 20px;
-  border-radius: 22px;
+  border-radius: var(--radius-xl);
   border: none;
   background:
     radial-gradient(58% 42% at 8% 0%, color-mix(in srgb, var(--lf-purple) 26%, transparent), transparent 72%),
@@ -6912,7 +6910,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   inset-inline-start: -8px;
   bottom: -46px;
   font-size: 168px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1;
   color: color-mix(in srgb, var(--lf-purple) 14%, transparent);
   direction: ltr;
@@ -6924,8 +6922,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 10px;
-  font-weight: 800;
+  font-size: var(--type-caption);
+  font-weight: 700;
   letter-spacing: 0.16em;
   color: rgba(255,255,255,.72);
   margin-bottom: 8px;
@@ -6933,27 +6931,27 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-wr-hero-eyebrow i { width: 10px; height: 10px; background: var(--lf-purple); display: inline-block; }
 .lf-wr-hero-num {
   font-size: 76px;
-  font-weight: 900;
+  font-weight: 700;
   color: #A78BFA;
   line-height: 0.95;
   direction: ltr;
   text-align: start;
   font-variant-numeric: tabular-nums;
 }
-.lf-wr-hero-unit { font-size: 13.5px; font-weight: 800; color: #fff; }
+.lf-wr-hero-unit { font-size: var(--type-footnote); font-weight: 700; color: #fff; }
 .lf-wr-hero-meta { display: flex; gap: 8px; margin-top: 10px; }
 .lf-wr-hero-meta span {
   background: rgba(255,255,255,.09);
   color: rgba(255,255,255,.85);
   border-radius: 999px;
   padding: 6px 12px;
-  font-size: 11px;
+  font-size: var(--type-caption);
   font-weight: 700;
 }
 .lf-wr-ledger {
   background: var(--lf-surface);
   border: 1px solid var(--lf-line);
-  border-radius: 18px;
+  border-radius: var(--radius-l);
   padding: 14px 16px 6px;
   box-shadow: var(--lf-shadow-card);
 }
@@ -6965,18 +6963,18 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   padding: 10px 0;
 }
 .lf-wr-row + .lf-wr-row { border-top: 1px solid color-mix(in srgb, var(--lf-line) 60%, transparent); }
-.lf-wr-row-label { font-size: 12.5px; font-weight: 700; color: var(--lf-ink-secondary); flex-shrink: 0; }
+.lf-wr-row-label { font-size: var(--type-footnote); font-weight: 700; color: var(--lf-ink-secondary); flex-shrink: 0; }
 .lf-wr-row-dots { flex: 1; border-bottom: 2px dotted color-mix(in srgb, var(--lf-ink) 14%, transparent); transform: translateY(-3px); }
 .lf-wr-row-num {
-  font-size: 19px;
-  font-weight: 900;
+  font-size: var(--type-title3);
+  font-weight: 700;
   color: var(--lf-ink);
   direction: ltr;
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
 .lf-wr-taste {
-  border-radius: 18px;
+  border-radius: var(--radius-l);
   padding: 14px 16px 14px;
   display: flex;
   flex-direction: column;
@@ -6986,8 +6984,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-wr-chip {
   border-radius: 999px;
   padding: 9px 16px;
-  font-size: 13px;
-  font-weight: 800;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   background: color-mix(in srgb, var(--lf-ink) 6%, transparent);
   color: var(--lf-ink);
 }
@@ -6997,21 +6995,21 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   box-shadow: 0 6px 14px color-mix(in srgb, var(--lf-purple) 35%, transparent);
 }
 .lf-app.is-dark .lf-wr-chip.is-accent { color: #1c1024; }
-.lf-wr-taste-note { font-style: normal; font-size: 10.5px; font-weight: 600; color: var(--lf-ink-muted); }
+.lf-wr-taste-note { font-style: normal; font-size: var(--type-caption); font-weight: 600; color: var(--lf-ink-muted); }
 .lf-wr-sec-solo { margin: 4px 2px -4px; }
 .lf-wr-topcover { position: relative; overflow: visible !important; }
-.lf-wr-topcover img { border-radius: 12px; }
+.lf-wr-topcover img { border-radius: var(--radius-m); }
 .lf-wr-toprank {
   position: absolute;
   top: -7px;
   inset-inline-end: -7px;
   width: 22px;
   height: 22px;
-  border-radius: 7px;
+  border-radius: var(--radius-s);
   background: var(--lf-purple);
   color: #fff;
-  font-size: 11px;
-  font-weight: 900;
+  font-size: var(--type-caption);
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -7024,7 +7022,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-wr-meter {
   background: var(--lf-surface);
   border: 1px solid var(--lf-line);
-  border-radius: 18px;
+  border-radius: var(--radius-l);
   padding: 13px 14px 12px;
   box-shadow: var(--lf-shadow-card);
 }
@@ -7036,14 +7034,14 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   margin-bottom: 9px;
 }
 .lf-wr-meter-head span {
-  font-size: 12px;
-  font-weight: 800;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   color: var(--lf-ink-secondary);
 }
 .lf-wr-meter-head strong {
   direction: ltr;
-  font-size: 18px;
-  font-weight: 950;
+  font-size: var(--type-body);
+  font-weight: 700;
   color: var(--lf-purple);
   font-variant-numeric: tabular-nums;
 }
@@ -7064,7 +7062,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 }
 .lf-wr-meter p {
   margin: 8px 0 0;
-  font-size: 11.5px;
+  font-size: var(--type-caption);
   font-weight: 700;
   color: var(--lf-ink-muted);
 }
@@ -7074,19 +7072,19 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   gap: 6px;
   background: color-mix(in srgb, var(--lf-ink) 5%, transparent);
   border: 1px solid color-mix(in srgb, var(--lf-line) 70%, transparent);
-  border-radius: 16px;
+  border-radius: var(--radius-l);
   padding: 5px;
 }
 .lf-wr-tab {
   min-width: 0;
   min-height: 38px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-m);
   background: transparent;
   color: var(--lf-ink-secondary);
   font: inherit;
-  font-size: 11.5px;
-  font-weight: 900;
+  font-size: var(--type-caption);
+  font-weight: 700;
   cursor: pointer;
   white-space: normal;
 }
@@ -7101,7 +7099,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   gap: 12px;
   background: var(--lf-surface);
   border: 1px solid var(--lf-line);
-  border-radius: 18px;
+  border-radius: var(--radius-l);
   padding: 14px;
   box-shadow: var(--lf-shadow-card);
 }
@@ -7112,12 +7110,12 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   gap: 2px;
 }
 .lf-wr-panel-head strong {
-  font-size: 15px;
-  font-weight: 950;
+  font-size: var(--type-subhead);
+  font-weight: 700;
   color: var(--lf-ink);
 }
 .lf-wr-panel-head span {
-  font-size: 11.5px;
+  font-size: var(--type-caption);
   font-weight: 700;
   color: var(--lf-ink-muted);
   line-height: 1.55;
@@ -7130,7 +7128,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-wr-metric {
   min-width: 0;
   min-height: 82px;
-  border-radius: 14px;
+  border-radius: var(--radius-l);
   border: 1px solid color-mix(in srgb, var(--lf-line) 82%, transparent);
   background: color-mix(in srgb, var(--lf-paper) 75%, var(--lf-surface));
   padding: 11px 12px;
@@ -7145,21 +7143,21 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 }
 .lf-wr-metric strong {
   direction: ltr;
-  font-size: 24px;
+  font-size: var(--type-title2);
   line-height: 1;
-  font-weight: 950;
+  font-weight: 700;
   color: var(--lf-ink);
   font-variant-numeric: tabular-nums;
 }
 .lf-wr-metric span {
-  font-size: 11.5px;
-  font-weight: 850;
+  font-size: var(--type-caption);
+  font-weight: 700;
   color: var(--lf-ink-secondary);
   overflow-wrap: anywhere;
 }
 .lf-wr-metric em {
   font-style: normal;
-  font-size: 10px;
+  font-size: var(--type-caption);
   font-weight: 700;
   color: var(--lf-ink-muted);
   overflow-wrap: anywhere;
@@ -7171,7 +7169,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   gap: 5px;
   align-items: end;
   padding: 10px 9px;
-  border-radius: 16px;
+  border-radius: var(--radius-l);
   background:
     linear-gradient(to top, color-mix(in srgb, var(--lf-ink) 7%, transparent) 1px, transparent 1px) 0 50% / 100% 33.33%,
     color-mix(in srgb, var(--lf-purple) 5%, transparent);
@@ -7196,14 +7194,14 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   justify-content: space-between;
   margin-top: -6px;
   color: var(--lf-ink-muted);
-  font-size: 10px;
+  font-size: var(--type-caption);
   font-weight: 700;
 }
 .lf-wr-accuracy {
   display: flex;
   flex-direction: column;
   border: 1px solid color-mix(in srgb, var(--lf-line) 80%, transparent);
-  border-radius: 14px;
+  border-radius: var(--radius-l);
   overflow: hidden;
 }
 .lf-wr-accuracy-row {
@@ -7218,40 +7216,40 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   border-top: 1px solid color-mix(in srgb, var(--lf-line) 70%, transparent);
 }
 .lf-wr-accuracy-row span {
-  font-size: 12px;
-  font-weight: 850;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   color: var(--lf-ink-secondary);
 }
 .lf-wr-accuracy-row strong {
   direction: ltr;
-  font-size: 16px;
-  font-weight: 950;
+  font-size: var(--type-body);
+  font-weight: 700;
   color: var(--lf-ink);
   font-variant-numeric: tabular-nums;
 }
 .lf-wr-accuracy-row em {
   grid-column: 1 / -1;
   font-style: normal;
-  font-size: 10.5px;
+  font-size: var(--type-caption);
   font-weight: 700;
   color: var(--lf-ink-muted);
 }
 .lf-wr-note {
   margin: 0;
   padding: 11px 12px;
-  border-radius: 14px;
+  border-radius: var(--radius-l);
   background: color-mix(in srgb, var(--lf-purple) 8%, transparent);
   color: var(--lf-ink-secondary);
-  font-size: 11.5px;
-  font-weight: 750;
+  font-size: var(--type-caption);
+  font-weight: 700;
   line-height: 1.65;
 }
 @media (max-width: 390px) {
   .lf-wr-tabs { gap: 4px; padding: 4px; }
-  .lf-wr-tab { font-size: 10.5px; min-height: 36px; padding-inline: 2px; }
+  .lf-wr-tab { font-size: var(--type-caption); min-height: 36px; padding-inline: 2px; }
   .lf-wr-metrics { gap: 7px; }
   .lf-wr-metric { padding: 10px; }
-  .lf-wr-metric strong { font-size: 21px; }
+  .lf-wr-metric strong { font-size: var(--type-title3); }
 }
 
 
@@ -7283,7 +7281,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   margin: 0 var(--apple-inline, 16px) 18px;
   padding: 22px 20px 20px;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--radius-s);
   background: #111114;
   color: #fff;
 }
@@ -7302,22 +7300,22 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   gap: 8px;
   margin-bottom: 16px;
 }
-.lf-wr-summary-brand strong { font-size: 11px; font-weight: 900; letter-spacing: 0.12em; }
-.lf-wr-summary-brand > span:last-child { color: rgba(255,255,255,.58); font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; }
-.lf-wr-summary-mark { display: grid; width: 24px; height: 24px; place-items: center; color: #a78bfa; font-size: 17px; }
-.lf-wr-summary-kicker { margin: 0; color: rgba(255,255,255,.58); font-size: 11px; font-weight: 750; }
+.lf-wr-summary-brand strong { font-size: var(--type-caption); font-weight: 700; letter-spacing: 0.12em; }
+.lf-wr-summary-brand > span:last-child { color: rgba(255,255,255,.58); font-size: var(--type-footnote); font-weight: 700; font-variant-numeric: tabular-nums; }
+.lf-wr-summary-mark { display: grid; width: 24px; height: 24px; place-items: center; color: #a78bfa; font-size: var(--type-body); }
+.lf-wr-summary-kicker { margin: 0; color: rgba(255,255,255,.58); font-size: var(--type-caption); font-weight: 700; }
 .lf-wr-summary-primary { display: flex; align-items: end; gap: 10px; direction: rtl; }
 .lf-wr-summary-primary strong {
   direction: ltr;
   color: #a78bfa;
   font-size: 64px;
-  font-weight: 950;
+  font-weight: 700;
   line-height: .9;
   font-variant-numeric: tabular-nums;
 }
-.lf-wr-summary-primary span { padding-bottom: 5px; color: #fff; font-size: 14px; font-weight: 850; }
+.lf-wr-summary-primary span { padding-bottom: 5px; color: #fff; font-size: var(--type-subhead); font-weight: 700; }
 .lf-wr-summary-hero-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 11px; }
-.lf-wr-summary-hero-meta span { color: rgba(255,255,255,.78); font-size: 10.5px; font-weight: 700; }
+.lf-wr-summary-hero-meta span { color: rgba(255,255,255,.78); font-size: var(--type-caption); font-weight: 700; }
 
 .lf-wr-summary-kpis {
   display: grid;
@@ -7336,9 +7334,9 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   text-align: center;
 }
 .lf-wr-summary-kpis .lf-wr-metric + .lf-wr-metric { border-inline-start: 1px solid var(--lf-line); }
-.lf-wr-summary-kpis .lf-wr-metric strong { font-size: 22px; }
-.lf-wr-summary-kpis .lf-wr-metric span { font-size: 10px; }
-.lf-wr-summary-kpis .lf-wr-metric em { font-size: 8.5px; }
+.lf-wr-summary-kpis .lf-wr-metric strong { font-size: var(--type-title2); }
+.lf-wr-summary-kpis .lf-wr-metric span { font-size: var(--type-caption); }
+.lf-wr-summary-kpis .lf-wr-metric em { font-size: var(--type-caption); }
 
 .lf-wr-summary-goal {
   display: grid;
@@ -7350,9 +7348,9 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   border-bottom: 1px solid var(--lf-line);
 }
 .lf-wr-summary-goal-copy { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 10px; }
-.lf-wr-summary-goal-copy span { color: var(--lf-ink-secondary); font-size: 12px; font-weight: 850; }
-.lf-wr-summary-goal-copy strong { direction: ltr; color: var(--lf-purple); font-size: 22px; font-weight: 950; }
-.lf-wr-summary-goal-copy small { grid-column: 1 / -1; color: var(--lf-ink-muted); font-size: 10px; font-weight: 700; }
+.lf-wr-summary-goal-copy span { color: var(--lf-ink-secondary); font-size: var(--type-footnote); font-weight: 700; }
+.lf-wr-summary-goal-copy strong { direction: ltr; color: var(--lf-purple); font-size: var(--type-title2); font-weight: 700; }
+.lf-wr-summary-goal-copy small { grid-column: 1 / -1; color: var(--lf-ink-muted); font-size: var(--type-caption); font-weight: 700; }
 .lf-wr-summary-goal-track { height: 8px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--lf-ink) 9%, transparent); }
 .lf-wr-summary-goal-track i { display: block; height: 100%; min-width: 6px; max-width: 100%; border-radius: inherit; background: var(--lf-purple); }
 
@@ -7364,8 +7362,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   border-bottom: 1px solid var(--lf-line);
 }
 .lf-wr-summary-band-head { display: grid; gap: 3px; }
-.lf-wr-summary-band-head strong { color: var(--lf-ink); font-size: 18px; font-weight: 950; }
-.lf-wr-summary-band-head small { color: var(--lf-ink-muted); font-size: 11px; font-weight: 700; }
+.lf-wr-summary-band-head strong { color: var(--lf-ink); font-size: var(--type-body); font-weight: 700; }
+.lf-wr-summary-band-head small { color: var(--lf-ink-muted); font-size: var(--type-caption); font-weight: 700; }
 .lf-wr-summary-rhythm { display: grid; gap: 8px; }
 .lf-wr-summary-rhythm .lf-wr-timeline {
   height: 108px;
@@ -7389,8 +7387,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-wr-summary-rhythm-stats .lf-wr-accuracy-row + .lf-wr-accuracy-row { border-top: 0; border-inline-start: 1px solid var(--lf-line); }
 .lf-wr-summary-rhythm-stats .lf-wr-accuracy-row em { grid-column: auto; }
 .lf-wr-summary-taste { display: grid; gap: 14px; }
-.lf-wr-summary-taste > p { margin: 0; color: var(--lf-ink-muted); font-size: 11px; font-weight: 700; line-height: 1.65; }
-.lf-wr-summary-top-label { font-size: 12px; font-weight: 850; }
+.lf-wr-summary-taste > p { margin: 0; color: var(--lf-ink-muted); font-size: var(--type-caption); font-weight: 700; line-height: 1.65; }
+.lf-wr-summary-top-label { font-size: var(--type-footnote); font-weight: 700; }
 .lf-wr-summary-taste .lf-wr-topworks { gap: 14px; overflow-x: auto; padding: 4px 2px 2px; scrollbar-width: none; }
 .lf-wr-summary-taste .lf-wr-topworks::-webkit-scrollbar { display: none; }
 .lf-wr-summary-ledger { display: grid; }
@@ -7401,9 +7399,9 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   padding: 18px 0;
   border-bottom: 1px solid var(--lf-line);
 }
-.lf-wr-summary-data summary { cursor: pointer; color: var(--lf-ink-secondary); font-size: 12px; font-weight: 850; }
+.lf-wr-summary-data summary { cursor: pointer; color: var(--lf-ink-secondary); font-size: var(--type-footnote); font-weight: 700; }
 .lf-wr-summary-data[open] summary { margin-bottom: 12px; }
-.lf-wr-summary-data .lf-wr-accuracy { border-radius: 8px; }
+.lf-wr-summary-data .lf-wr-accuracy { border-radius: var(--radius-s); }
 .lf-wr-dashboard > .lf-wr-share {
   width: calc(100% - (var(--apple-inline, 16px) * 2));
   margin: 20px var(--apple-inline, 16px) 0;
@@ -7413,6 +7411,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 @media (max-width: 350px) {
   .lf-wr-summary-primary strong { font-size: 54px; }
   .lf-wr-summary-kpis .lf-wr-metric { padding-inline: 5px; }
-  .lf-wr-summary-kpis .lf-wr-metric strong { font-size: 19px; }
+  .lf-wr-summary-kpis .lf-wr-metric strong { font-size: var(--type-title3); }
   .lf-wr-summary-rhythm-stats .lf-wr-accuracy-row { padding-inline: 5px; }
 }

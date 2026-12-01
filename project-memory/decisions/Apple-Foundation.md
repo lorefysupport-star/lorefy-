@@ -1,0 +1,33 @@
+---
+kind: decision
+status: accepted
+date: 2026-12-02
+---
+# Apple Foundation
+
+The owner asked for one Apple-style design across the app and approved replacing
+Readex Pro with the system font. This supersedes the earlier rule to preserve the
+project typography. Art, palette, custom colors, shelves and zero letter spacing
+are unchanged. The fixed left-to-right tab bar (2026-10-21) also stays.
+
+## Choice
+
+- `--ui-font` is the system stack. Cairo still loads for exported share images.
+- Eight `--type-*` rem tokens and four `--radius-*` tokens live in
+  [design system](../../styles/lorefy-design-system.css). Use them, not literals.
+- The root is no longer forced to 14px.
+- The `*{margin:0;padding:0}` reset now sits in `@layer lorefy-reset`, declared
+  first in [iOS controls](../../styles/lorefy-ios-controls.css). Unlayered, it
+  silently erased every non-important margin and padding in the layered sheets.
+- Large titles, inline navigation, back buttons, segmented controls and sheet
+  actions are shared in iOS controls. Home mirrors with the document direction.
+- Ratings use the feather everywhere. Arabic UI uses Western digits.
+
+## Evidence and limits
+
+[Foundation test](../../tests/apple-foundation.test.js) and browser checks in
+Chromium at 390px and 320px, Arabic and English, dark and light. Windows renders
+Segoe UI, not SF Arabic. Device rendering, VoiceOver and text scaling are unverified.
+Screen-by-screen redesign and removal of superseded CSS remain.
+
+[[00-Home]] | [[playbooks/Apple-Interaction-Quality]]

@@ -58,7 +58,7 @@ test('valid correction keeps stored field contracts and announces local save wit
 
 test('correction surfaces use shared product chrome with scoped form styles', () => {
   const css = fs.existsSync('styles/lorefy-trust-studio.css') ? fs.readFileSync('styles/lorefy-trust-studio.css', 'utf8') : '';
-  assert.match(css, /@layer lorefy-glass-materials/); assert.match(css, /font-size:16px !important/);
+  assert.match(css, /@layer lorefy-glass-materials/); assert.match(css, /font-size:var\(--type-body\) !important/);
   assert.match(css, /var\(--ui-on-action\)/); assert.match(css, /aria-invalid/); assert.match(css, /focus-visible/);
   assert.doesNotMatch(css, /\.lf-profile-banner|\.lf-home-cinema|\.lf-explore-cinema/);
 });

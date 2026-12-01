@@ -144,7 +144,7 @@
   function dateLabel(at) {
     var date = new Date(Number(at));
     if (Number.isNaN(date.getTime())) return '';
-    return new Intl.DateTimeFormat(language() === 'en' ? 'en-GB' : 'ar-SA', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+    return new Intl.DateTimeFormat(language() === 'en' ? 'en-GB' : 'ar-SA-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
   }
   function openWork(id) {
     var query = new URLSearchParams(global.location.search);

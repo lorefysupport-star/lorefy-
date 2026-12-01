@@ -39,7 +39,7 @@
 .lf-app button,
 .lf-app input,
 .lf-app textarea {
-  font-family: "Readex Pro", "Cairo", sans-serif;
+  font-family: var(--ui-font);
 }
 
 .lf-app button {
@@ -80,8 +80,8 @@
 .lf-library-header h1 {
   margin: 0 0 14px;
   color: var(--lf-text);
-  font-size: 24px;
-  font-weight: 900;
+  font-size: var(--type-title2);
+  font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.035em;
 }
@@ -126,7 +126,7 @@
 
 .lf-user-greeting span {
   color: var(--lf-muted);
-  font-size: 11px;
+  font-size: var(--type-caption);
   line-height: 1.35;
 }
 
@@ -134,8 +134,8 @@
   max-width: 210px;
   overflow: hidden;
   color: var(--lf-text);
-  font-size: 17px;
-  font-weight: 900;
+  font-size: var(--type-body);
+  font-weight: 700;
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -168,10 +168,10 @@
   color: #fff;
   background: #f0445b;
   border: 2px solid var(--lf-bg);
-  border-radius: 9px;
-  font-size: 8px;
+  border-radius: var(--radius-s);
+  font-size: var(--type-caption);
   font-style: normal;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .lf-home-tabs {
@@ -189,7 +189,7 @@
   color: var(--lf-muted);
   background: transparent;
   border: 0;
-  font-size: 13px;
+  font-size: var(--type-footnote);
   font-weight: 700;
   cursor: pointer;
 }
@@ -234,7 +234,7 @@
   overflow: hidden;
   background: var(--lf-surface);
   border: 1px solid var(--lf-border);
-  border-radius: 18px;
+  border-radius: var(--radius-l);
   box-shadow: var(--lf-shadow);
   cursor: pointer;
   scroll-snap-align: start;
@@ -257,8 +257,8 @@
 .lf-continue-copy > span {
   margin-bottom: 2px;
   color: var(--lf-accent);
-  font-size: 10px;
-  font-weight: 800;
+  font-size: var(--type-caption);
+  font-weight: 700;
 }
 
 .lf-continue-copy > strong {
@@ -266,8 +266,8 @@
   overflow: hidden;
   margin-bottom: 2px;
   color: var(--lf-text);
-  font-size: 13px;
-  font-weight: 800;
+  font-size: var(--type-footnote);
+  font-weight: 700;
   text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -278,7 +278,7 @@
   overflow: hidden;
   margin-bottom: auto;
   color: var(--lf-muted);
-  font-size: 10px;
+  font-size: var(--type-caption);
   text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -291,7 +291,7 @@
 
 .lf-continue-copy > em {
   color: var(--lf-accent);
-  font-size: 9px;
+  font-size: var(--type-caption);
   font-style: normal;
   font-weight: 700;
 }
@@ -300,8 +300,8 @@
 .lf-feature-label h2 {
   margin: 0 16px 12px;
   color: var(--lf-text);
-  font-size: 19px;
-  font-weight: 900;
+  font-size: var(--type-title3);
+  font-weight: 700;
   letter-spacing: -0.025em;
 }
 
@@ -319,9 +319,9 @@
   color: #7a3cc0;
   background: #f0e5fb;
   border: 0;
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: 800;
+  border-radius: var(--radius-m);
+  font-size: var(--type-footnote);
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -371,15 +371,15 @@
 .lf-feature-meta > div > span:last-child {
   padding: 3px 8px;
   background: rgba(255, 255, 255, 0.18);
-  border-radius: 7px;
-  font-size: 10px;
-  font-weight: 800;
+  border-radius: var(--radius-s);
+  font-size: var(--type-caption);
+  font-weight: 700;
 }
 
 .lf-feature-meta h3 {
   margin: 0 0 5px;
-  font-size: 21px;
-  font-weight: 900;
+  font-size: var(--type-title3);
+  font-weight: 700;
   letter-spacing: -0.03em;
 }
 
@@ -388,7 +388,7 @@
   overflow: hidden;
   margin: 0;
   color: rgba(255, 255, 255, 0.86);
-  font-size: 11px;
+  font-size: var(--type-caption);
   line-height: 1.7;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -469,7 +469,7 @@
   overflow: hidden;
   background: var(--lf-surface-soft);
   border: 1px solid var(--lf-border);
-  border-radius: 10px !important;
+  border-radius: var(--radius-m) !important;
 }
 
 .lf-profile-banner {
@@ -489,7 +489,7 @@
 }
 
 .lf-profile-favorites > div > div:first-child {
-  border-radius: 11px !important;
+  border-radius: var(--radius-m) !important;
   box-shadow: 0 5px 14px rgba(35, 25, 52, 0.06);
 }
 
@@ -503,7 +503,7 @@
 
 .lf-discover-header h1 {
   color: var(--lf-text) !important;
-  font-size: 25px !important;
+  font-size: var(--type-title2) !important;
   line-height: 1.25 !important;
   letter-spacing: -0.035em !important;
 }
@@ -549,9 +549,9 @@
   color: var(--lf-text);
   background: var(--lf-surface);
   border: 1px solid var(--lf-border);
-  border-radius: 12px;
-  font-size: 11px;
-  font-weight: 800;
+  border-radius: var(--radius-m);
+  font-size: var(--type-caption);
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -563,8 +563,8 @@
   place-items: center;
   color: var(--lf-muted);
   background: var(--lf-surface-soft);
-  border-radius: 9px;
-  font-size: 8px;
+  border-radius: var(--radius-s);
+  font-size: var(--type-caption);
 }
 
 .lf-library-tabs button.is-active {
@@ -598,7 +598,7 @@
   margin-bottom: 7px;
   background: var(--lf-surface-soft);
   border: 1px solid var(--lf-border);
-  border-radius: 12px;
+  border-radius: var(--radius-m);
   box-shadow: 0 7px 16px rgba(35, 25, 52, 0.07);
 }
 
@@ -648,14 +648,14 @@
 
 .lf-library-copy strong {
   color: var(--lf-text);
-  font-size: 10px;
+  font-size: var(--type-caption);
   font-weight: 700;
 }
 
 .lf-library-copy span {
   margin-top: 2px;
   color: var(--lf-muted);
-  font-size: 8px;
+  font-size: var(--type-caption);
 }
 
 .lf-empty-state {
@@ -672,12 +672,12 @@
 .lf-empty-state strong {
   margin: 10px 0 5px;
   color: var(--lf-text);
-  font-size: 14px;
+  font-size: var(--type-subhead);
 }
 
 .lf-empty-state span {
   max-width: 250px;
-  font-size: 11px;
+  font-size: var(--type-caption);
   line-height: 1.7;
 }
 
@@ -709,7 +709,7 @@
 .lf-app input,
 .lf-app textarea {
   border-color: var(--lf-border) !important;
-  border-radius: 12px !important;
+  border-radius: var(--radius-m) !important;
 }
 
 /* Bottom navigation */
@@ -745,7 +745,7 @@
 }
 
 .lf-nav-item > span:last-child {
-  font-size: 9.5px !important;
+  font-size: var(--type-caption) !important;
   line-height: 1.3;
 }
 

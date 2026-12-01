@@ -209,7 +209,7 @@ test('best-four character shelf keeps stable press targets and opens from its he
 test('best-four character cards keep the shelf shape in dark mode', () => {
   const styles = fs.readFileSync(path.join(root, 'styles/lorefy-review-social.css'), 'utf8');
 
-  assert.match(styles, /\.lf-app\.is-dark \.lf-profile-top-character\s*\{[^}]*border-radius:\s*9px !important/s);
+  assert.match(styles, /\.lf-app\.is-dark \.lf-profile-top-character\s*\{[^}]*border-radius:\s*var\(--radius-s\) !important/s);
   assert.match(styles, /\.lf-app\.is-dark \.lf-profile-top-characters-head\s*\{[^}]*border-radius:\s*0 !important/s);
 });
 
@@ -226,7 +226,7 @@ test('best-four characters reuse the exact favorite-works shelf structure', () =
   assert.doesNotMatch(sync, /text: "اختيارك الشخصي"/);
   assert.match(styles, /\.lf-profile-top-characters\s*\{[^}]*margin:\s*0 0 24px/s);
   assert.match(styles, /\.lf-profile-top-characters-head\s*\{[^}]*padding:\s*0 var\(--apple-inline, 16px\)/s);
-  assert.match(styles, /\.lf-profile-top-characters-head\s*\{[^}]*justify-content:\s*flex-end/s);
+  assert.match(styles, /\.lf-profile-top-characters-head\s*\{[^}]*justify-content:\s*flex-start/s);
 });
 
 test('best-four character editor can search the full catalog and keeps unrated selections', () => {
@@ -338,8 +338,8 @@ test('light bottom navigation reuses the dark floating dock geometry', () => {
   const styles = fs.readFileSync(path.join(root, 'styles/lorefy-review-social.css'), 'utf8');
 
   assert.match(styles, /\.lf-app:not\(\.is-dark\) \.lf-bottom-nav\s*\{[^}]*left:\s*14px\s*!important[^}]*right:\s*14px\s*!important[^}]*bottom:\s*max\(10px, calc\(var\(--nc-bottom\) - 2px\)\)\s*!important/s);
-  assert.match(styles, /\.lf-app:not\(\.is-dark\) \.lf-bottom-nav\s*\{[^}]*min-height:\s*76px\s*!important[^}]*padding:\s*6px\s*!important[^}]*border-radius:\s*30px\s*!important/s);
-  assert.match(styles, /\.lf-app:not\(\.is-dark\) \.lf-nav-item\s*\{[^}]*min-height:\s*54px\s*!important[^}]*border-radius:\s*22px\s*!important/s);
+  assert.match(styles, /\.lf-app:not\(\.is-dark\) \.lf-bottom-nav\s*\{[^}]*min-height:\s*76px\s*!important[^}]*padding:\s*6px\s*!important[^}]*border-radius:\s*var\(--radius-xl\)\s*!important/s);
+  assert.match(styles, /\.lf-app:not\(\.is-dark\) \.lf-nav-item\s*\{[^}]*min-height:\s*54px\s*!important[^}]*border-radius:\s*var\(--radius-xl\)\s*!important/s);
   assert.match(styles, /\.lf-app:not\(\.is-dark\) \.lf-nav-item\.is-active\s*\{[^}]*background:\s*var\(--apple-blue-soft\)\s*!important/s);
 });
 

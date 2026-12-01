@@ -43,13 +43,13 @@ test('Home styling and assets are scoped and wired before the existing applicati
 
 test('Home review score is a single icon with the exact fractional value and bilingual accessible name',()=>{
  global.React={createElement:(type,props,...children)=>({type,props:props||{},children:children.flat().filter(Boolean)})};
- global.NenIcons={Star:'Star'};
+ global.NenIcons={Feather:'Feather'};
  for(const language of ['en','ar']){
   const node=cinema.ReviewRating({value:4.75,language,recommendation:'no'});
   assert.equal(node.props['data-rating'],'4.75');
   assert.match(node.props['aria-label'],/4\.75/);
-  assert.ok(all(node).some(n=>n.type==='Star'));
-  assert.equal(all(node).filter(n=>n.type==='Star').length,1);
+  assert.ok(all(node).some(n=>n.type==='Feather'));
+  assert.equal(all(node).filter(n=>n.type==='Feather').length,1);
   assert.ok(all(node).some(n=>n.children.includes('4.75')));
  }
  assert.ok(all(cinema.ReviewRating({value:0,language:'en'})).some(n=>n.children.includes('—')));
@@ -61,7 +61,7 @@ test('Home uses explicit tweet layout anchors without replacing React-owned reac
  assert.match(app,/x===\"main\"&&window\.LorefyHomeCinema\?React\.createElement\(window\.LorefyHomeCinema\.ReviewRating/);
  assert.match(app,/\"data-review-rating\":t\.r/);
  const css=fs.readFileSync('styles/lorefy-home-cinema.css','utf8');
- assert.match(css,/\.lf-home-cinema \.lf-community-work-card\{[^}]*direction:ltr!important/);
+ assert.doesNotMatch(css,/\.lf-home-cinema \.lf-community-(?:work-card|author-row|post-header)\{[^}]*direction:ltr/);
  assert.match(css,/\.lf-home-cinema \.lf-community-action-row\{[^}]*justify-content:flex-start!important/);
 });
 

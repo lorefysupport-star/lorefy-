@@ -11,7 +11,7 @@
 <script defer src="modules/lorefy-local-redesign.js?v=20261022-profile-1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles/lorefy-ui.css?v=20260619-v2">
 <link rel="stylesheet" href="styles/lorefy-system.css?v=20261021-sticky-home-tabs">
 <link rel="stylesheet" href="styles/lorefy-redesign.css?v=20260925-ui-coherence-v1">
@@ -40,7 +40,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="launch/icons/favicon-32.png">
 <style>
   html,body{margin:0;height:100%;background:#0b0f0e;
-    overflow:hidden;font-family:'Readex Pro',-apple-system,sans-serif;}
+    overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;}
   #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;}
   /* ── iPhone device ── */
   #device{
@@ -65,7 +65,7 @@
   .lf-bootstrap-splash{
     position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
     justify-content:center;background:#101214;color:#f5f6f6;
-    font-family:'Readex Pro','Cairo',sans-serif;text-align:center;
+    font-family:inherit;text-align:center;
   }
   .lf-launch-signature{position:relative;width:240px;height:180px;flex:none;direction:ltr;}
   .lf-launch-feather{position:absolute;left:84px;top:5px;width:72px;height:88px;overflow:visible;color:#d9f4ed;transform-origin:8px 80px;transform:translate(7px,15px) scale(.76);animation:lfLaunchFeather 1600ms cubic-bezier(.4,0,.2,1) both;}
@@ -96,7 +96,7 @@
     position:absolute;top:0;left:0;right:0;height:var(--nc-top);
     display:flex;align-items:flex-start;justify-content:space-between;
     padding:17px 30px 0;z-index:8999;pointer-events:none;
-    font-family:-apple-system,'SF Pro Text','Readex Pro',sans-serif;
+    font-family:-apple-system,sans-serif;
     direction:ltr;color:#111;transition:color .3s ease;
   }
   #statusbar.dark{color:#fff;}
@@ -106,7 +106,7 @@
   .hint{
     position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
     color:rgba(255,255,255,0.34);font-size:12px;letter-spacing:.02em;
-    font-family:'Readex Pro',sans-serif;direction:rtl;text-align:center;
+    direction:rtl;text-align:center;
     pointer-events:none;white-space:nowrap;
   }
   @media (max-width: 600px), (display-mode: standalone) {
@@ -229,7 +229,7 @@
       return h('div', { style:{ display:'flex', alignItems:'center', gap:iconSize*0.32 } },
         lorefyMark(iconSize),
         h('span', { style:{ fontSize:textSize, fontWeight:800, color:text,
-          fontFamily:"'Readex Pro',sans-serif", letterSpacing:'-0.015em', direction:'ltr' } }, 'Lorefy')
+          fontFamily:'inherit', direction:'ltr' } }, 'Lorefy')
       );
     };
     window.LorefyWordmark = function(props){
@@ -238,7 +238,7 @@
       return h('div', { style:{ display:'flex', alignItems:'center', gap:size*0.38 } },
         lorefyMark(size*1.35),
         h('span', { style:{ fontSize:size*1.7, fontWeight:800, color:color,
-          fontFamily:"'Readex Pro',sans-serif", letterSpacing:'-0.02em', direction:'ltr' } }, 'Lorefy')
+          fontFamily:'inherit', direction:'ltr' } }, 'Lorefy')
       );
     };
 

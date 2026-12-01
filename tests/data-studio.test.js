@@ -68,7 +68,7 @@ test('data studio uses scoped semantic glass, wrapping text and usable controls'
   const css = fs.existsSync('styles/lorefy-data-studio.css') ? fs.readFileSync('styles/lorefy-data-studio.css', 'utf8') : '';
   assert.match(css, /@layer lorefy-glass-materials/);
   assert.match(css, /var\(--glass-sheet\)/); assert.match(css, /var\(--glass-reflection\)/);
-  assert.match(css, /font-size:16px !important/); assert.match(css, /min-height:44px !important/);
+  assert.match(css, /font-size:var\(--type-body\) !important/); assert.match(css, /min-height:44px !important/);
   assert.match(css, /white-space:normal !important/); assert.match(css, /overflow-wrap:anywhere/);
   assert.match(css, /focus-visible/); assert.doesNotMatch(css, /\.lf-home|\.lf-profile-banner|\.lf-explore-cinema/);
 });

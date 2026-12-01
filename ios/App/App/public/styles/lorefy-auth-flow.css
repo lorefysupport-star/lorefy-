@@ -28,15 +28,15 @@
 .lf-auth .lf-title {
   margin-block: 0 9px !important;
   color: var(--auth-ink) !important;
-  font-size: 26px !important;
+  font-size: var(--type-title1) !important;
   line-height: 1.35 !important;
-  font-weight: 650 !important;
+  font-weight: 600 !important;
 }
 
 .lf-auth .lf-sub {
   max-width: 36ch;
   color: var(--auth-muted) !important;
-  font-size: 13px !important;
+  font-size: var(--type-footnote) !important;
   line-height: 1.75 !important;
 }
 
@@ -47,7 +47,7 @@
 
 .lf-auth .lf-head small {
   color: var(--auth-muted) !important;
-  font-size: 12px;
+  font-size: var(--type-footnote);
   font-weight: 700;
 }
 
@@ -78,8 +78,8 @@
 
 html .lf-auth .lf-btn {
   min-height: 56px !important;
-  border-radius: 8px !important;
-  font-size: 14px !important;
+  border-radius: var(--radius-s) !important;
+  font-size: var(--type-subhead) !important;
   font-weight: 600 !important;
   box-shadow: none !important;
 }
@@ -103,7 +103,7 @@ html .lf-auth .lf-btn {
 .lf-auth .lf-label {
   margin: 0 0 8px !important;
   color: var(--auth-ink) !important;
-  font-size: 12px !important;
+  font-size: var(--type-footnote) !important;
 }
 
 html .lf-auth .lf-field {
@@ -112,8 +112,8 @@ html .lf-auth .lf-field {
   color: var(--auth-ink) !important;
   background: var(--ui-surface) !important;
   border: 1px solid var(--auth-line) !important;
-  border-radius: 8px !important;
-  font-size: 16px !important;
+  border-radius: var(--radius-s) !important;
+  font-size: var(--type-body) !important;
 }
 
 .lf-auth .lf-field:focus,
@@ -161,7 +161,7 @@ html .lf-auth .lf-field {
 .lf-auth .lf-selection-status {
   margin: 0 0 8px;
   color: var(--auth-ink);
-  font-size: 12px;
+  font-size: var(--type-footnote);
   line-height: 1.5;
   text-align: center;
 }
@@ -218,9 +218,9 @@ html .lf-auth[data-lf-auth-stage="welcome"] {
 
 .lf-auth[data-lf-auth-stage="welcome"] .lf-page > div:nth-child(2) strong {
   color: #fff !important;
-  font-size: 40px !important;
+  font-size: var(--type-large) !important;
   line-height: 1.25;
-  font-weight: 650 !important;
+  font-weight: 600 !important;
 }
 
 .lf-auth[data-lf-auth-stage="welcome"] h1 {
@@ -260,7 +260,7 @@ html .lf-auth :is(button,input):focus-visible { outline: 2px solid var(--auth-ac
   order: 4;
   margin: 12px 8px 0 !important;
   color: var(--auth-muted) !important;
-  font-size: 11px !important;
+  font-size: var(--type-caption) !important;
   line-height: 1.7;
 }
 
@@ -279,7 +279,7 @@ html .lf-auth :is(button,input):focus-visible { outline: 2px solid var(--auth-ac
   min-height: 56px !important;
   padding: 10px 13px !important;
   border: 1px solid var(--auth-line) !important;
-  border-radius: 8px !important;
+  border-radius: var(--radius-s) !important;
   color: var(--auth-ink) !important;
   background: var(--ui-surface) !important;
   text-align: start;
@@ -311,12 +311,12 @@ html .lf-auth :is(button,input):focus-visible { outline: 2px solid var(--auth-ac
   min-height: 74px !important;
   padding: 15px !important;
   border: 1px solid var(--auth-line) !important;
-  border-radius: 8px !important;
+  border-radius: var(--radius-s) !important;
   color: var(--auth-ink) !important;
   background: var(--ui-surface) !important;
   box-shadow: none !important;
   outline: 0 !important;
-  font-size: 14px;
+  font-size: var(--type-subhead);
 }
 
 .lf-auth .lf-genre::before {
@@ -359,12 +359,12 @@ html .lf-auth :is(button,input):focus-visible { outline: 2px solid var(--auth-ac
   color: var(--auth-muted) !important;
   background: var(--ui-surface) !important;
   border: 1px solid var(--auth-line) !important;
-  border-radius: 8px !important;
+  border-radius: var(--radius-s) !important;
 }
 
 .lf-auth .lf-work-search input {
   color: var(--auth-ink) !important;
-  font-size: 16px;
+  font-size: var(--type-body);
 }
 
 .lf-auth .lf-work-grid {
@@ -418,7 +418,7 @@ html .lf-auth :is(button,input):focus-visible { outline: 2px solid var(--auth-ac
   overflow: hidden;
   color: var(--auth-ink) !important;
   background: none !important;
-  font-size: 13px !important;
+  font-size: var(--type-footnote) !important;
   font-weight: 700;
   line-height: 1.5;
   text-align: start;
@@ -445,8 +445,8 @@ html .lf-auth :is(button,input):focus-visible { outline: 2px solid var(--auth-ac
 .lf-auth[data-lf-auth-stage="account"] .lf-page .lf-head::after {
   content: "Lorefy";
   color: #fff;
-  font-size: 18px;
-  font-weight: 800;
+  font-size: var(--type-body);
+  font-weight: 700;
   direction: ltr;
 }
 
@@ -458,7 +458,7 @@ html .lf-auth :is(button,input):focus-visible { outline: 2px solid var(--auth-ac
   position: relative;
 }
 
-.lf-auth .lf-auth-legal { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; column-gap:14px; color:inherit; text-align:center; font-size:13px; }
+.lf-auth .lf-auth-legal { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; column-gap:14px; color:inherit; text-align:center; font-size:var(--type-footnote); }
 .lf-auth .lf-auth-legal p { flex-basis:100%; margin:8px 0 0; }
 .lf-auth .lf-auth-legal a { display:inline-flex; align-items:center; min-height:44px; color:inherit; text-underline-offset:3px; }
 .lf-auth .lf-auth-legal a:focus-visible { outline:2px solid currentColor; }

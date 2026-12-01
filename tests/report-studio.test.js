@@ -64,7 +64,7 @@ test('a stale open report or own review cannot start any safety mutation', async
 test('report studio styles are scoped and retain semantic action pairs and readable native fields', () => {
   const css = fs.readFileSync('styles/lorefy-trust-studio.css', 'utf8');
   assert.match(css, /\.lf-report-studio/); assert.match(css, /\.lf-report-feedback/); assert.match(css, /\.lf-report-form/);
-  assert.match(css, /var\(--ui-on-action\)/); assert.match(css, /font-size:16px !important/);
+  assert.match(css, /var\(--ui-on-action\)/); assert.match(css, /font-size:var\(--type-body\) !important/);
 });
 
 function coreFixture() {

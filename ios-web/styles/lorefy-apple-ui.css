@@ -52,7 +52,7 @@
   --lf-success: var(--apple-green);
   background: var(--apple-bg) !important;
   color: var(--apple-label) !important;
-  font-family: "Readex Pro", "Cairo", -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-family: var(--ui-font) !important;
   font-kerning: normal;
   letter-spacing: 0 !important;
 }
@@ -66,7 +66,7 @@
 }
 
 .lf-app :where(h1, h2, h3) {
-  font-family: "Cairo", "Readex Pro", sans-serif !important;
+  font-family: var(--ui-font) !important;
   text-wrap: balance;
 }
 
@@ -141,8 +141,8 @@
 .lf-discover-header h1 {
   margin: 0 0 12px !important;
   color: var(--apple-label) !important;
-  font-size: 28px !important;
-  font-weight: 800 !important;
+  font-size: var(--type-title1) !important;
+  font-weight: 700 !important;
   line-height: 1.24 !important;
 }
 
@@ -156,8 +156,8 @@
 
 .lf-user-greeting { gap: 10px !important; }
 .lf-user-greeting img { border: 2px solid #fff !important; box-shadow: 0 0 0 1px var(--apple-separator-soft) !important; }
-.lf-user-greeting span { color: var(--apple-label-2) !important; font-size: 11px !important; }
-.lf-user-greeting strong { color: var(--apple-label) !important; font-size: 17px !important; font-weight: 700 !important; }
+.lf-user-greeting span { color: var(--apple-label-2) !important; font-size: var(--type-caption) !important; }
+.lf-user-greeting strong { color: var(--apple-label) !important; font-size: var(--type-body) !important; font-weight: 700 !important; }
 
 .lf-icon-button,
 .lf-back,
@@ -185,7 +185,7 @@
   min-height: 44px !important;
   padding: 2px !important;
   border: 0 !important;
-  border-radius: 10px !important;
+  border-radius: var(--radius-m) !important;
   background: var(--apple-fill) !important;
 }
 
@@ -196,10 +196,10 @@
   min-height: 40px !important;
   padding: 0 12px !important;
   border: 0 !important;
-  border-radius: 8px !important;
+  border-radius: var(--radius-s) !important;
   background: transparent !important;
   color: var(--apple-label-2) !important;
-  font-size: 13px !important;
+  font-size: var(--type-footnote) !important;
   font-weight: 600 !important;
 }
 
@@ -243,11 +243,11 @@
   min-height: 36px !important;
   padding: 0 14px !important;
   border: 0 !important;
-  border-radius: 18px !important;
+  border-radius: 999px !important;
   background: var(--apple-fill) !important;
   color: var(--apple-label-2) !important;
   box-shadow: none !important;
-  font-size: 12px !important;
+  font-size: var(--type-footnote) !important;
   font-weight: 600 !important;
   scroll-snap-align: start;
 }
@@ -295,7 +295,7 @@
   min-height: 48px !important;
   padding-inline: 14px !important;
   border: 0 !important;
-  border-radius: 12px !important;
+  border-radius: var(--radius-m) !important;
   background: var(--apple-fill) !important;
   color: var(--apple-label) !important;
   box-shadow: none !important;
@@ -348,14 +348,14 @@
   background: transparent !important;
   color: var(--apple-label-3) !important;
   gap: 2px !important;
-  font-size: 10px !important;
+  font-size: var(--type-caption) !important;
 }
 
 .lf-nav-icon {
   min-width: 44px;
   min-height: 30px;
   padding: 3px 10px !important;
-  border-radius: 15px !important;
+  border-radius: 999px !important;
   background: transparent !important;
 }
 
@@ -385,11 +385,11 @@
 .lf-mood-section h2 {
   margin: 0 !important;
   color: var(--apple-label) !important;
-  font-size: 20px !important;
-  font-weight: 800 !important;
+  font-size: var(--type-title3) !important;
+  font-weight: 700 !important;
   line-height: 1.35 !important;
 }
-.lf-section-head :where(button, a) { color: var(--apple-blue) !important; font-size: 12px !important; font-weight: 600 !important; }
+.lf-section-head :where(button, a) { color: var(--apple-blue) !important; font-size: var(--type-footnote) !important; font-weight: 600 !important; }
 
 .lf-continue-card {
   min-height: 124px !important;
@@ -399,7 +399,7 @@
   background: var(--apple-surface) !important;
   box-shadow: var(--apple-shadow) !important;
 }
-.lf-continue-copy strong { color: var(--apple-label) !important; font-size: 14px !important; }
+.lf-continue-copy strong { color: var(--apple-label) !important; font-size: var(--type-subhead) !important; }
 .lf-continue-copy span { color: var(--apple-label-2) !important; }
 .lf-progress { background: var(--apple-fill) !important; }
 .lf-progress > span { background: var(--apple-blue) !important; }
@@ -411,10 +411,10 @@
   align-items: center !important;
   margin: 4px 0 12px !important;
   padding: 0 12px !important;
-  border-radius: 15px !important;
+  border-radius: 999px !important;
   background: var(--apple-fill) !important;
   color: var(--apple-label) !important;
-  font-size: 13px !important;
+  font-size: var(--type-footnote) !important;
   font-weight: 700 !important;
 }
 
@@ -439,8 +439,8 @@
 .lf-discover-page { padding-bottom: 104px !important; }
 .lf-discover-header { min-height: calc(var(--nc-top, 0px) + 104px) !important; }
 .lf-discover-header > div { width: 100% !important; align-items: center !important; gap: 14px !important; }
-.lf-discover-header h1 { max-width: 270px !important; margin: 0 !important; font-size: 28px !important; }
-.lf-discover-header > div > button { flex: 0 0 auto !important; min-width: 48px !important; min-height: 48px !important; padding: 0 10px !important; border: 0 !important; border-radius: 24px !important; background: var(--apple-fill) !important; color: var(--apple-label) !important; }
+.lf-discover-header h1 { max-width: 270px !important; margin: 0 !important; font-size: var(--type-title1) !important; }
+.lf-discover-header > div > button { flex: 0 0 auto !important; min-width: 48px !important; min-height: 48px !important; padding: 0 10px !important; border: 0 !important; border-radius: 999px !important; background: var(--apple-fill) !important; color: var(--apple-label) !important; }
 .lf-discover-page > div[style*="padding: 0px 16px"] { padding: 14px var(--apple-inline) 110px !important; }
 .lf-discover-page > div[style*="padding: 0px 16px"] > div { border: 0 !important; border-radius: var(--apple-card-radius) !important; background: var(--apple-surface) !important; box-shadow: none !important; }
 .lf-genre { min-height: 84px !important; border: 0 !important; border-radius: var(--apple-card-radius) !important; box-shadow: none !important; }
@@ -452,9 +452,9 @@
 .lf-search-header .lf-search-box { margin-bottom: 10px !important; }
 .lf-search-header > div:nth-of-type(2) { display: flex !important; gap: 7px !important; overflow-x: auto !important; padding: 1px 0 7px !important; margin: 0 !important; scrollbar-width: none; }
 .lf-search-header > div:nth-of-type(2)::-webkit-scrollbar { display: none; }
-.lf-search-header > div:nth-of-type(2) > button { flex: 0 0 auto !important; min-height: 44px !important; padding: 0 14px !important; border: 0 !important; border-radius: 22px !important; background: var(--apple-fill) !important; color: var(--apple-label-2) !important; }
-.lf-search-header > div:nth-of-type(3) { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 2px !important; padding: 2px !important; margin: 0 !important; border-radius: 10px !important; background: var(--apple-fill) !important; }
-.lf-search-header > div:nth-of-type(3) > button { min-width: 0 !important; min-height: 44px !important; padding: 0 6px !important; border: 0 !important; border-radius: 8px !important; background: transparent !important; color: var(--apple-label-2) !important; font-size: 12px !important; white-space: nowrap !important; }
+.lf-search-header > div:nth-of-type(2) > button { flex: 0 0 auto !important; min-height: 44px !important; padding: 0 14px !important; border: 0 !important; border-radius: 999px !important; background: var(--apple-fill) !important; color: var(--apple-label-2) !important; }
+.lf-search-header > div:nth-of-type(3) { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 2px !important; padding: 2px !important; margin: 0 !important; border-radius: var(--radius-m) !important; background: var(--apple-fill) !important; }
+.lf-search-header > div:nth-of-type(3) > button { min-width: 0 !important; min-height: 44px !important; padding: 0 6px !important; border: 0 !important; border-radius: var(--radius-s) !important; background: transparent !important; color: var(--apple-label-2) !important; font-size: var(--type-footnote) !important; white-space: nowrap !important; }
 .lf-search-header > div:nth-of-type(3) > button[style*="color: rgb(123, 47, 214)"] { background: var(--apple-surface) !important; color: var(--apple-label) !important; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12) !important; }
 .lf-search-page > div[style*="padding: 0px 16px"] { padding: 0 var(--apple-inline) 110px !important; }
 .lf-search-result {
@@ -465,7 +465,7 @@
   content-visibility: auto;
   contain-intrinsic-size: auto 96px;
 }
-.lf-search-result img { border-radius: 7px !important; }
+.lf-search-result img { border-radius: var(--radius-s) !important; }
 
 /* Library */
 .lf-library-header { padding-bottom: 10px !important; }
@@ -478,8 +478,8 @@
 }
 .lf-library-card { min-width: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
 .lf-library-cover { width: 100% !important; aspect-ratio: 2 / 3 !important; border: 0 !important; border-radius: var(--apple-card-radius) !important; background: var(--apple-fill) !important; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1) !important; }
-.lf-library-copy strong { margin-top: 7px !important; color: var(--apple-label) !important; font-size: 12px !important; font-weight: 600 !important; line-height: 1.4 !important; }
-.lf-library-copy span { color: var(--apple-label-2) !important; font-size: 10px !important; line-height: 1.35 !important; }
+.lf-library-copy strong { margin-top: 7px !important; color: var(--apple-label) !important; font-size: var(--type-footnote) !important; font-weight: 600 !important; line-height: 1.4 !important; }
+.lf-library-copy span { color: var(--apple-label-2) !important; font-size: var(--type-caption) !important; line-height: 1.35 !important; }
 .lf-library-done { background: var(--apple-green) !important; }
 
 /* Profile */
@@ -489,7 +489,7 @@
 .lf-profile-banner::before { background: linear-gradient(0deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.02) 76%) !important; }
 .lf-profile-banner > div:last-child { bottom: 16px !important; width: 86px !important; height: 86px !important; border: 3px solid rgba(255, 255, 255, 0.9) !important; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22) !important; }
 .lf-profile-identity { margin: 0 var(--apple-inline) !important; padding: 20px 0 22px !important; color: var(--apple-label) !important; }
-.lf-profile-identity > div:first-child { color: var(--apple-label) !important; font-size: 22px !important; }
+.lf-profile-identity > div:first-child { color: var(--apple-label) !important; font-size: var(--type-title2) !important; }
 .lf-profile-identity > div[style*="repeat(5"],
 .lf-profile-identity > div[style*="repeat(4"] { padding: 14px 0 !important; border-block: 1px solid var(--apple-separator-soft) !important; }
 .lf-profile-identity > div[style*="repeat(5"] > div,
@@ -505,8 +505,8 @@
 .lf-community-tabs { padding: 12px var(--apple-inline) 6px !important; }
 .lf-community-hero { margin: 12px var(--apple-inline) 24px !important; padding: 18px !important; border: 0 !important; border-radius: var(--apple-card-radius) !important; background: var(--apple-surface) !important; box-shadow: var(--apple-shadow) !important; }
 .lf-community-hero::after { opacity: 0.14 !important; }
-.lf-community-kicker { color: var(--apple-blue) !important; font-size: 11px !important; }
-.lf-community-hero h2 { color: var(--apple-label) !important; font-size: 25px !important; }
+.lf-community-kicker { color: var(--apple-blue) !important; font-size: var(--type-caption) !important; }
+.lf-community-hero h2 { color: var(--apple-label) !important; font-size: var(--type-title2) !important; }
 .lf-community-stat { min-height: 64px !important; border: 0 !important; border-radius: var(--apple-card-radius) !important; background: var(--apple-fill) !important; }
 .lf-review-card,
 .lf-community-card { margin: 0 var(--apple-inline) 12px !important; padding: 16px !important; border: 0 !important; border-radius: var(--apple-card-radius) !important; background: var(--apple-surface) !important; box-shadow: none !important; content-visibility: auto; contain-intrinsic-size: 1px 320px; }
@@ -530,7 +530,7 @@
 .lf-detail-hero > img { filter: saturate(0.78) contrast(1.02) !important; transform: none !important; }
 .lf-detail-hero::after { background: linear-gradient(0deg, var(--apple-bg) 0%, rgba(242, 242, 247, 0.16) 56%, rgba(0, 0, 0, 0.14) 100%) !important; }
 .lf-detail-content { margin: 0 !important; padding: 20px var(--apple-inline) 112px !important; }
-.lf-detail-content h1 { margin: 5px 0 2px !important; color: var(--apple-label) !important; font-size: 28px !important; font-weight: 800 !important; }
+.lf-detail-content h1 { margin: 5px 0 2px !important; color: var(--apple-label) !important; font-size: var(--type-title1) !important; font-weight: 700 !important; }
 .lf-detail-content p { color: var(--apple-label-2) !important; line-height: 1.85 !important; }
 .lf-detail-content > div[style*="background"],
 .lf-detail-content div[style*="min-width: 66px"] { border: 0 !important; border-radius: var(--apple-card-radius) !important; background: var(--apple-surface) !important; box-shadow: none !important; }
@@ -564,7 +564,7 @@
 .lf-character-portrait { border-radius: var(--apple-card-radius) !important; }
 .lf-character-image-edit,
 .lf-clx-image-edit { width: 24px !important; height: 24px !important; min-width: 24px !important; min-height: 24px !important; border: 0 !important; background: rgba(28, 28, 30, 0.78) !important; color: #fff !important; }
-.lf-character-score-button { width: 38px !important; min-width: 38px !important; height: 38px !important; min-height: 38px !important; border: 0 !important; border-radius: 19px !important; background: var(--apple-fill) !important; color: var(--apple-label) !important; }
+.lf-character-score-button { width: 38px !important; min-width: 38px !important; height: 38px !important; min-height: 38px !important; border: 0 !important; border-radius: 999px !important; background: var(--apple-fill) !important; color: var(--apple-label) !important; }
 .lf-character-score-button.is-active { background: var(--apple-blue) !important; color: #fff !important; }
 
 /* Reviews, notifications and secondary pages */
@@ -645,7 +645,7 @@
   box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.16) !important;
 }
 
-.nc-pop { border: 0 !important; border-radius: 18px !important; background: rgba(255, 255, 255, 0.96) !important; color: var(--apple-label) !important; box-shadow: 0 22px 70px rgba(0, 0, 0, 0.2) !important; backdrop-filter: blur(28px) !important; }
+.nc-pop { border: 0 !important; border-radius: var(--radius-l) !important; background: rgba(255, 255, 255, 0.96) !important; color: var(--apple-label) !important; box-shadow: 0 22px 70px rgba(0, 0, 0, 0.2) !important; backdrop-filter: blur(28px) !important; }
 .lf-image-choice-grid,
 .lf-cb-picker-options,
 .lf-pref-slot-options { gap: 10px !important; }
@@ -666,7 +666,7 @@
   .lf-page-header h1,
   .lf-library-header h1,
   .lf-search-header h1,
-  .lf-discover-header h1 { font-size: 25px !important; }
+  .lf-discover-header h1 { font-size: var(--type-title2) !important; }
   .lf-library-grid { gap-inline: 8px !important; }
   .lf-character-score-button { width: 34px !important; min-width: 34px !important; }
 }
@@ -739,7 +739,7 @@
   max-width: 34rem;
   margin: 0 auto 16px !important;
   color: var(--apple-label-2) !important;
-  font-size: 13px !important;
+  font-size: var(--type-footnote) !important;
   line-height: 1.7 !important;
 }
 
@@ -762,7 +762,6 @@
   background: transparent;
   color: var(--apple-blue);
   font: inherit;
-  font-size: 11px;
+  font-size: var(--type-caption);
   font-weight: 700;
 }
-.lf-app .lf-search-header .lf-search-back { min-width:44px!important; min-height:44px!important; }

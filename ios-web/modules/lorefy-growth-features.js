@@ -2722,7 +2722,7 @@
   function wrNumber(n, digits) {
     var v = Number(n) || 0;
     if (digits != null) v = Number(v.toFixed(digits));
-    try { return new Intl.NumberFormat(doc.documentElement.lang === 'en' ? 'en-US' : 'ar-SA', digits != null ? { maximumFractionDigits: digits } : {}).format(v); }
+    try { return new Intl.NumberFormat(doc.documentElement.lang === 'en' ? 'en-US' : 'ar-SA-u-nu-latn', digits != null ? { maximumFractionDigits: digits } : {}).format(v); }
     catch (e) { return String(v); }
   }
   function wrPercent(n) { return wrNumber(Math.max(0, Math.min(100, Math.round(Number(n) || 0)))) + "%"; }

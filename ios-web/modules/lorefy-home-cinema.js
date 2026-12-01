@@ -34,17 +34,17 @@
   }
   function Heading(props){
     var h=root.React.createElement;
-    return h('div',{className:'lf-cinema-heading'},h('strong',{className:'lf-social-brand','data-no-translate':'1'},'Lorefy'),h('h1',null,props.language==='en'?'Home':'الرئيسية'));
+    return h('div',{className:'lf-cinema-heading'},h('h1',null,props.language==='en'?'Home':'الرئيسية'));
   }
   function ReviewRating(props){
-    var h=root.React.createElement,Star=(root.NenIcons||{}).Star,en=props.language==='en';
+    var h=root.React.createElement,Feather=(root.NenIcons||{}).Feather,en=props.language==='en';
     var dislike=props.value===0&&props.recommendation==='no';
     var value=Number(props.value),valid=Number.isFinite(value)&&(value>0||dislike)&&value<=5;
     var text=valid?String(value):'—',label=dislike?(en?'Dislike · 0 out of 5':'عدم إعجاب · صفر من 5'):valid?text+(en?' out of 5':' من 5'):(en?'Not rated':'لم يقيّم');
     if(props.recommendation==='no')label+=en?', does not recommend':'، لا يوصي بها';
     else if(props.recommendation==='yes')label+=en?', recommends':'، يوصي بها';
     return h('span',{className:'lf-cinema-rating',role:'img','aria-label':label,title:label,'data-rating':valid?String(value):'',dir:'ltr'},
-      h('b',{'aria-hidden':true},text),dislike&&(root.NenIcons||{}).ThumbsDown?h(root.NenIcons.ThumbsDown,{size:16,'aria-hidden':true}):Star&&h(Star,{size:16,'aria-hidden':true}));
+      h('b',{'aria-hidden':true},text),dislike&&(root.NenIcons||{}).ThumbsDown?h(root.NenIcons.ThumbsDown,{size:16,'aria-hidden':true}):Feather&&h(Feather,{size:16,'aria-hidden':true}));
   }
   function Resume(props){
     var R=root.React,h=R.createElement,en=props.language==='en',state=R.useState(null),selected=state[0],select=state[1];

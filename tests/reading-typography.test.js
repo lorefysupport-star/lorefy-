@@ -84,5 +84,5 @@ test('visitor library titles retain full source text and work actions',()=>{
 test('visitor cards share the readable two-line title rule and status text',()=>{
  const css=fs.readFileSync('styles/lorefy-profile-refined.css','utf8');
  assert.match(css,/\.lf-reader-library-copy strong\s*\{[^}]*-webkit-line-clamp:2/);
- assert.match(css,/\.lf-reader-library-copy small\s*\{[^}]*font-size:12px/);
+ assert.match(css,/\.lf-reader-library-copy small\s*\{[^}]*font-size:var\(--type-footnote\)/);
 });

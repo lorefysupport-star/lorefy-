@@ -28,7 +28,7 @@ test('image-picker close and portrait-edit controls have full touch targets', ()
 
 test('image picker is themed at its actual mount outside the React app', () => {
   assert.match(material,/\.lf-app,\.lf-profile-page,\.lf-character-page,\.lf-image-choice-sheet,\.lf-im-page[^{}]*\{/);
-  assert.match(material,/html\[lang='ar'\] :is\([^)]*\.lf-image-choice-sheet,\.lf-im-page[^)]*\)/);
+  assert.match(material,/--glass-font:var\(--ui-font\)/);
   assert.match(material,/\.lf-image-choice-card[^{}]*\{\s*background:var\(--glass-reflection\),var\(--glass-sheet\)/);
 });
 

@@ -40,7 +40,7 @@ test('import material is scoped, uses semantic pairs, readable fields and unfram
  const css=fs.existsSync('styles/lorefy-import-studio.css')?fs.readFileSync('styles/lorefy-import-studio.css','utf8'):'';
  assert.match(css,/@layer lorefy-glass-materials/);assert.match(css,/\.lf-im-page\s*\{[^}]*var\(--ui-page-wash\)/s);
  assert.match(css,/\.lf-im-page \.lf-im-card\s*\{[^}]*background:transparent !important/s);
- assert.match(css,/\.lf-im-page :is\(input\[type='text'\],textarea\)\s*\{[^}]*font-size:16px !important/s);
+ assert.match(css,/\.lf-im-page :is\(input\[type='text'\],textarea\)\s*\{[^}]*font-size:var\(--type-body\) !important/s);
  assert.match(css,/color:var\(--ui-on-action\) !important/);assert.match(css,/min-height:44px !important/);assert.match(css,/focus-visible/);
  assert.match(css,/margin-block-start:29px !important/);
  assert.match(css,/max-width:760px/);

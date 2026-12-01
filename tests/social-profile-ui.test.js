@@ -19,8 +19,8 @@ test('owner and visitor profile tabs use the same three-part selected control', 
 
 test('reading metrics keep saved data untouched while improving values and labels', () => {
   const css = social();
-  assert.match(css, /\.lf-profile-reading-metrics :is\(strong,p:first-of-type\)[^}]*font-size:\s*18px/s);
-  assert.match(css, /\.lf-profile-reading-metrics :is\(span,p:last-of-type\)[^}]*font-size:\s*11px/s);
+  assert.match(css, /\.lf-profile-reading-metrics :is\(strong,p:first-of-type\)[^}]*font-size:\s*var\(--type-body\)/s);
+  assert.match(css, /\.lf-profile-reading-metrics :is\(span,p:last-of-type\)[^}]*font-size:\s*var\(--type-caption\)/s);
   assert.match(css, /border-inline-start:\s*1px solid var\(--ui-line\)/);
   assert.doesNotMatch(css, /\.is-profile-social-stat\s*\{[^}]*display:\s*(?:block|flex|grid)/);
 });
@@ -42,7 +42,7 @@ test('feed, profile entries and conversation posts use shared typography and ava
   const css = social();
   for (const selector of ['.lf-community-post-avatar', '.lf-profile-review-entry .lf-review-card', '.lf-community-review-copy', '.lf-community-post-body']) assert.ok(css.includes(selector));
   assert.match(css, /--social-avatar:\s*40px/);
-  assert.match(css, /font-size:\s*16px\s*!important;\s*line-height:\s*1\.65/);
+  assert.match(css, /font-size:\s*var\(--type-body\)\s*!important;\s*line-height:\s*1\.65/);
 });
 
 test('profile review actions adapt to owner and visitor action counts with full touch targets', () => {
@@ -62,7 +62,7 @@ test('composer uses a dimming scrim and restrained attachment tools', () => {
 test('thread header has balanced targets and its reply field avoids small native input text', () => {
   const css = social();
   assert.match(css, /\.lf-community-thread-head\s*\{[^}]*grid-template-columns:\s*44px minmax\(0,1fr\) 44px/);
-  assert.match(css, /\.lf-community-thread-compose textarea\s*\{[^}]*font-size:\s*16px\s*!important/);
+  assert.match(css, /\.lf-community-thread-compose textarea\s*\{[^}]*font-size:\s*var\(--type-body\)\s*!important/);
 });
 
 test('compact Home friend rails do not change Explore cover geometry or expanded grids', () => {
@@ -95,7 +95,7 @@ test('lower profile sections keep a common heading hierarchy without hiding cont
 
 test('category text is not forced to numeric display size and metric labels retain whole words', () => {
   const css=social();
-  assert.match(css,/\.lf-profile-reading-metrics > :last-child :is\(strong,p:first-of-type\)[^}]*font-size:\s*14px/s);
+  assert.match(css,/\.lf-profile-reading-metrics > :last-child :is\(strong,p:first-of-type\)[^}]*font-size:\s*var\(--type-subhead\)/s);
   assert.match(css,/padding-inline:\s*1px\s*!important/);
   assert.match(css,/overflow-wrap:\s*normal\s*!important/);
 });

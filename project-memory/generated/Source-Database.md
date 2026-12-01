@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-01T22:15:07.010Z
-Source commit: 780a8cc6dcd8e5a36834c715afb40b4b5d1fc12d
+Observed: 2026-12-01T23:21:38.195Z
+Source commit: a12a0d1b03218be39ab103a8db71b9d5c4ada880
 
 # Database Source Inventory
 
@@ -59,15 +59,15 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [supabase/migrations/20261009122012_public_profile_appearance.sql](../../supabase/migrations/20261009122012_public_profile_appearance.sql) (2407 bytes)
 - [supabase/migrations/20261009171500_beta_profile_decorations.sql](../../supabase/migrations/20261009171500_beta_profile_decorations.sql) (3622 bytes)
 - [supabase/migrations/20261010212411_decoration_purchases.sql](../../supabase/migrations/20261010212411_decoration_purchases.sql) (8647 bytes)
-- [supabase/migrations/20261011134708_profile_public_lists.sql](../../supabase/migrations/20261011134708_profile_public_lists.sql) (2202 bytes)
-- [supabase/migrations/20261011181942_free_current_profile_bundles.sql](../../supabase/migrations/20261011181942_free_current_profile_bundles.sql) (1016 bytes)
-- [supabase/migrations/20261023193458_reader_profile_layout.sql](../../supabase/migrations/20261023193458_reader_profile_layout.sql) (849 bytes)
+- [supabase/migrations/20261011134708_profile_public_lists.sql](../../supabase/migrations/20261011134708_profile_public_lists.sql) (2240 bytes)
+- [supabase/migrations/20261011181942_free_current_profile_bundles.sql](../../supabase/migrations/20261011181942_free_current_profile_bundles.sql) (1032 bytes)
+- [supabase/migrations/20261023193458_reader_profile_layout.sql](../../supabase/migrations/20261023193458_reader_profile_layout.sql) (865 bytes)
 - [supabase/migrations/20261029194223_optimize_feed_and_foreign_keys.sql](../../supabase/migrations/20261029194223_optimize_feed_and_foreign_keys.sql) (2561 bytes)
-- [supabase/migrations/20261102190000_halloween_profile_artwork.sql](../../supabase/migrations/20261102190000_halloween_profile_artwork.sql) (1188 bytes)
-- [supabase/migrations/20261104120000_notification_interaction_delivery.sql](../../supabase/migrations/20261104120000_notification_interaction_delivery.sql) (13010 bytes)
-- [supabase/migrations/20261104184233_crafted_profile_artwork.sql](../../supabase/migrations/20261104184233_crafted_profile_artwork.sql) (1159 bytes)
-- [supabase/migrations/20261113055739_notification_mentions_inbox.sql](../../supabase/migrations/20261113055739_notification_mentions_inbox.sql) (5105 bytes)
-- [supabase/migrations/20261114221907_public_profile_showcase.sql](../../supabase/migrations/20261114221907_public_profile_showcase.sql) (997 bytes)
+- [supabase/migrations/20261102190000_halloween_profile_artwork.sql](../../supabase/migrations/20261102190000_halloween_profile_artwork.sql) (1210 bytes)
+- [supabase/migrations/20261104120000_notification_interaction_delivery.sql](../../supabase/migrations/20261104120000_notification_interaction_delivery.sql) (13221 bytes)
+- [supabase/migrations/20261104184233_crafted_profile_artwork.sql](../../supabase/migrations/20261104184233_crafted_profile_artwork.sql) (1181 bytes)
+- [supabase/migrations/20261113055739_notification_mentions_inbox.sql](../../supabase/migrations/20261113055739_notification_mentions_inbox.sql) (5179 bytes)
+- [supabase/migrations/20261114221907_public_profile_showcase.sql](../../supabase/migrations/20261114221907_public_profile_showcase.sql) (1019 bytes)
 - [supabase/tests/profile_username_changes.sql](../../supabase/tests/profile_username_changes.sql) (3114 bytes)
 - [supabase/tests/quarter_ratings.sql](../../supabase/tests/quarter_ratings.sql) (2033 bytes)
 - [supabase/tests/review_account_privacy.sql](../../supabase/tests/review_account_privacy.sql) (2879 bytes)

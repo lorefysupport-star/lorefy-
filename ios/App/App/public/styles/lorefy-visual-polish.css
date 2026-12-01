@@ -20,7 +20,7 @@
 }
 .lf-app.lf-app.lf-app .lf-detail-content h1 {
   margin-block: 3px 3px !important;
-  font-size: 23px !important;
+  font-size: var(--type-title2) !important;
   line-height: 1.35 !important;
 }
 .lf-app.lf-app.lf-app .lf-detail-content > p:first-of-type {
@@ -35,7 +35,7 @@
 }
 .lf-app.lf-app.lf-app .lf-chapter-quick-actions > button {
   min-height: 48px;
-  font-size: 12px;
+  font-size: var(--type-footnote);
   font-weight: 600;
 }
 .lf-app.lf-app.lf-app .lf-chapter-quick-add {
@@ -83,7 +83,7 @@
   display: none;
 }
 .lf-app.lf-app.lf-app .lf-community-post-card[data-community-post-kind="text"] .lf-community-post-body {
-  font-size: 15px !important;
+  font-size: var(--type-subhead) !important;
   line-height: 1.8 !important;
 }
 .lf-app.lf-app.lf-app .lf-community-post-kind {
@@ -91,7 +91,7 @@
   padding-inline: 8px;
   background: var(--ui-fill-soft);
   color: var(--ui-muted);
-  font-size: 10px;
+  font-size: var(--type-caption);
   font-weight: 600;
 }
 .lf-app.lf-app.lf-app .lf-community-post-kind.is-top {
@@ -101,7 +101,7 @@
 .lf-app.lf-app.lf-app .lf-community-post-card[data-community-post-kind="quote"] .lf-community-post-body {
   margin-bottom: 8px !important;
   color: var(--ui-muted) !important;
-  font-size: 12px !important;
+  font-size: var(--type-footnote) !important;
 }
 .lf-app.lf-app.lf-app .lf-community-quote-attachment {
   margin-top: 10px;
@@ -113,7 +113,7 @@
   padding-inline-start: 15px;
   border-inline-start: 3px solid var(--ui-action);
   color: var(--ui-ink);
-  font-size: 17px;
+  font-size: var(--type-body);
   font-weight: 500;
   line-height: 1.85;
 }
@@ -138,7 +138,7 @@
   margin-bottom: 10px;
 }
 .lf-app.lf-app.lf-app .lf-community-attachment > header strong {
-  font-size: 13px;
+  font-size: var(--type-footnote);
   font-weight: 600;
 }
 .lf-app.lf-app.lf-app .lf-community-attachment-grid {
@@ -151,7 +151,7 @@
   aspect-ratio: 3 / 4;
 }
 .lf-app.lf-app.lf-app .lf-community-attachment-item {
-  border-radius: 5px;
+  border-radius: var(--radius-s);
   background: var(--ui-fill-soft);
   color: var(--ui-secondary);
 }
@@ -161,7 +161,7 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
-  font-size: 11px;
+  font-size: var(--type-caption);
   font-weight: 600;
   line-height: 1.35;
   text-align: center;
@@ -178,7 +178,7 @@
   display: flex;
   gap: 2px;
   padding: 2px;
-  border-radius: 9px;
+  border-radius: var(--radius-s);
   background: var(--ui-fill);
 }
 .lf-app.lf-app.lf-app .lf-library-view-switch button {
@@ -190,11 +190,11 @@
   gap: 4px;
   padding: 0 6px;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-s);
   background: transparent;
   color: var(--ui-muted);
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--type-footnote);
   font-weight: 600;
 }
 .lf-app.lf-app.lf-app .lf-library-view-switch button[aria-pressed="true"] {
@@ -228,7 +228,7 @@
   width: 76px !important;
   aspect-ratio: 2 / 3 !important;
   margin: 0 !important;
-  border-radius: 5px !important;
+  border-radius: var(--radius-s) !important;
   box-shadow: 0 3px 9px rgba(20, 45, 49, .12) !important;
 }
 .lf-app.lf-app.lf-app .lf-library-grid.is-shelf-view .lf-library-cover img {
@@ -245,7 +245,7 @@
   overflow: hidden;
   white-space: normal;
   text-align: start;
-  font-size: 15px !important;
+  font-size: var(--type-subhead) !important;
   font-weight: 600 !important;
   line-height: 1.5 !important;
 }
@@ -254,7 +254,7 @@
   margin-top: 7px;
   text-align: start;
   white-space: normal;
-  font-size: 12px !important;
+  font-size: var(--type-footnote) !important;
   line-height: 1.5 !important;
 }
 

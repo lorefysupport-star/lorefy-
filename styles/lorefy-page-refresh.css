@@ -32,8 +32,8 @@
 .lf-page-refresh[data-state="error"] .lf-page-refresh-status {
   width: max-content; max-width: min(260px, 80vw); height: auto; clip-path: none;
   top: 49px; padding: 6px 10px; border: 1px solid var(--ui-line, #dce1e5);
-  background: var(--ui-bg, #fff); color: var(--ui-ink, #18252b); border-radius: 6px;
-  font-family: inherit; font-size: 12px; font-weight: 600; line-height: 1.5;
+  background: var(--ui-bg, #fff); color: var(--ui-ink, #18252b); border-radius: var(--radius-s);
+  font-family: inherit; font-size: var(--type-footnote); font-weight: 600; line-height: 1.5;
   white-space: normal; text-align: center;
 }
 @keyframes lf-refresh-spin { to { transform: rotate(360deg); } }

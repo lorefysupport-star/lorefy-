@@ -123,7 +123,7 @@
 .lf-library-sync-status {
   margin: 10px 16px 0;
   color: var(--apple-secondary-label, #73737d);
-  font-size: 12px;
+  font-size: var(--type-footnote);
   line-height: 1.5;
   text-align: center;
 }

@@ -15,14 +15,14 @@ test('current Home and Explore tabs share a bounded segmented treatment and sema
   assert.match(css, /\.lf-explore-studio \.lf-explore-tabs/);
   assert.match(css, /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(css, /button\[aria-selected='true'\]/);
-  assert.match(css, /font-weight:\s*650/);
+  assert.match(css, /font-weight:\s*600/);
   assert.match(css, /min-height:\s*44px/);
 });
 
 test('library search and sort have stable responsive tracks and readable search text', () => {
   const css = surfaces();
   assert.match(css, /\.lf-library-controls\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\) minmax\(112px,\s*\.65fr\)/);
-  assert.match(css, /\.lf-library-controls input\s*\{[^}]*font-size:\s*16px/);
+  assert.match(css, /\.lf-library-controls input\s*\{[^}]*font-size:\s*var\(--type-body\)/);
   assert.match(css, /:focus-within/);
   assert.doesNotMatch(css, /font-size:[^;]*vw|letter-spacing:\s*-/);
 });

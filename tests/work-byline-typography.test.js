@@ -68,7 +68,7 @@ test('secondary titles and plain bylines wrap without clipping or theme replacem
 });
 test('search byline is readable and bounded to two font-relative lines; rails keep their chosen composition',()=>{
  const css=fs.readFileSync('styles/lorefy-explore-cinema.css','utf8');
- assert.match(css,/\.lf-explore-cinema \.lf-explore-work-author\{[^}]*font-size:12px!important/);
+ assert.match(css,/\.lf-explore-cinema \.lf-explore-work-author\{[^}]*font-size:var\(--type-footnote\)!important/);
  assert.match(css,/\.lf-explore-cinema \.lf-explore-work-author\{[^}]*-webkit-line-clamp:2!important/);
  assert.match(css,/\.lf-explore-cinema \.lf-explore-work-author\{[^}]*min-block-size:2lh!important/);
  assert.match(css,/\.lf-explore-cinema \.lf-explore-rail \.lf-explore-work-author\{display:none!important\}/);
