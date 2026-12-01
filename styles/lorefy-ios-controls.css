@@ -14,6 +14,26 @@ html .lf-app.lf-app .lf-navigation-back:active { opacity: .7; }
 html .lf-app.lf-app :is(.lf-settings-head>button,.lf-customize-sheet>div:first-child>button) { width: auto !important; min-width: 64px; min-height: 44px !important; padding: 8px 16px !important; border: 0 !important; border-radius: 999px !important; font-size: var(--type-subhead) !important; font-weight: 600 !important; text-align: center !important; }
 html .lf-app.lf-app :is(.lf-settings-head>button,.lf-customize-sheet>div:first-child>button:last-child) { background: var(--ui-action) !important; color: var(--ui-on-action) !important; }
 html .lf-app.lf-app .lf-customize-sheet>div:first-child>button:first-child { background: transparent !important; color: var(--ui-ink) !important; }
+/* Search fields are filled capsules; the caret and focus ring carry state. */
+html .lf-app.lf-app :is(.lf-search-box,.lf-design-inline-search,.lf-explore-format-search) { min-height: 44px !important; padding-block: 0 !important; border: 0 !important; border-radius: 999px !important; background: var(--ui-fill) !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html .lf-app.lf-app .lf-library-search input { border: 0 !important; border-radius: 999px !important; background: var(--ui-fill) !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html .lf-app.lf-app :is(.lf-search-box,.lf-design-inline-search,.lf-explore-format-search):focus-within { outline: 1px solid var(--ui-muted) !important; outline-offset: -1px !important; }
+html .lf-app.lf-app .lf-explore-header>.lf-explore-icon { border: 0 !important; background: var(--ui-fill) !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html .lf-app.lf-app .lf-explore-search-tools>:is(.lf-explore-search-filter,.lf-explore-search-format) { border: 0 !important; border-radius: 999px !important; background: var(--ui-fill) !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+/* Text sits on artwork, so the scrim and ink stay dark-on-light-proof in every theme. */
+html .lf-app.lf-app .lf-explore-immersive-art,html .lf-app.lf-app .lf-explore-immersive-art .lf-cover-surface { background-color: #121419 !important; }
+html .lf-app.lf-app .lf-explore-feature-controls { flex-wrap: nowrap !important; }
+html .lf-app.lf-app .lf-explore-feature-controls>button { flex: 1 1 36px; min-width: 24px !important; }
+html .lf-app.lf-app .lf-explore-immersive-art::after { background: linear-gradient(180deg,transparent 25%,rgb(8 9 11 / .5) 62%,rgb(8 9 11 / .88) 100%) !important; }
+html .lf-app.lf-app .lf-explore-feature :is(.lf-explore-feature-open>strong,.lf-explore-feature-meta,.lf-explore-feature-meta *) { color: #fff !important; }
+html .lf-app.lf-app .lf-explore-feature-add { border: 0 !important; background: rgb(255 255 255 / .22) !important; color: #fff !important; box-shadow: none !important; }
+html .lf-app.lf-app .lf-explore-feature:has(.lf-explore-feature-selector[open]) { z-index: 3 !important; }
+html .lf-app.lf-app .lf-explore-feature-selector>summary { gap: 6px; background: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; color: rgb(255 255 255 / .9) !important; }
+html .lf-app.lf-app .lf-explore-feature-selector>summary::after { content: ""; width: 6px; height: 6px; margin-block-end: 4px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+/* Result rows: text carries the type, colour stays with the cover. */
+html .lf-app.lf-app .lf-search-result .lf-type-badge { padding: 0 !important; border: 0 !important; background: transparent !important; color: var(--ui-muted) !important; font-size: var(--type-footnote) !important; font-weight: 400 !important; }
+html .lf-app.lf-app .lf-search-result>div:nth-child(2) p { font-size: var(--type-footnote) !important; }
+html .lf-app.lf-app .lf-search-result>div:nth-child(2)>div:first-child>p { font-size: var(--type-body) !important; font-weight: 600 !important; line-height: 1.35 !important; }
 /* An empty dir=auto field resolves to LTR; its placeholder must follow the page. */
 html[dir=rtl] input[dir=auto]:placeholder-shown { direction: rtl; }
 
@@ -136,7 +156,7 @@ html .lf-app.lf-app :is(.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.
 }
 
 /* Long taxonomies remain scrollable rather than shrinking their labels. */
-html .lf-app.lf-app :is(.lf-library-page .lf-library-tabs,.lf-inbox-toolbar .lf-inbox-filters) {
+html .lf-app.lf-app :is(.lf-library-page .lf-library-tabs,.lf-inbox-toolbar .lf-inbox-filters,.lf-search-header .lf-type-filters) {
   gap: 4px !important;
   padding-block: 4px 8px !important;
   border: 0 !important;
@@ -146,7 +166,7 @@ html .lf-app.lf-app :is(.lf-library-page .lf-library-tabs,.lf-inbox-toolbar .lf-
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-html .lf-app.lf-app :is(.lf-library-page .lf-library-tabs,.lf-inbox-toolbar .lf-inbox-filters)>button {
+html .lf-app.lf-app :is(.lf-library-page .lf-library-tabs,.lf-inbox-toolbar .lf-inbox-filters,.lf-search-header .lf-type-filters)>button {
   min-height: 44px !important;
   padding: 8px 12px !important;
   border: 0 !important;
@@ -156,7 +176,7 @@ html .lf-app.lf-app :is(.lf-library-page .lf-library-tabs,.lf-inbox-toolbar .lf-
   color: var(--ui-secondary) !important;
   white-space: nowrap !important;
 }
-html .lf-app.lf-app :is(.lf-library-page .lf-library-tabs,.lf-inbox-toolbar .lf-inbox-filters)>button:is([aria-selected=true],[aria-pressed=true]) {
+html .lf-app.lf-app :is(.lf-library-page .lf-library-tabs,.lf-inbox-toolbar .lf-inbox-filters,.lf-search-header .lf-type-filters)>button:is([aria-selected=true],[aria-pressed=true]) {
   background: var(--ui-selected) !important;
   color: var(--ui-action) !important;
   font-weight: 600 !important;

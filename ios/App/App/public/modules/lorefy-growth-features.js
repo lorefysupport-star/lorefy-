@@ -5987,20 +5987,6 @@
           button.setAttribute("title", inferred);
         }
       }
-      if (button.getAttribute("aria-label") === "\u062a\u0646\u0628\u064a\u0647\u0627\u062a \u0627\u0644\u0641\u0635\u0648\u0644") {
-        var syncChapterAlertState = function (target) {
-          var background = String(target.style.background || target.style.backgroundColor || "").replace(/\s+/g, "");
-          target.setAttribute("aria-pressed", background.indexOf("123,47,214") >= 0 ? "true" : "false");
-        };
-        syncChapterAlertState(button);
-        if (!button.dataset.lfAlertStateWired) {
-          button.dataset.lfAlertStateWired = "1";
-          button.addEventListener("click", function (event) {
-            var target = event.currentTarget;
-            setTimeout(function () { syncChapterAlertState(target); }, 0);
-          });
-        }
-      }
     }
 
     var inputs = root.querySelectorAll ? root.querySelectorAll("input, textarea, select") : [];
@@ -6046,14 +6032,6 @@
       } else if (!active) {
         delete tab.dataset.lfVisibleSelection;
       }
-    }
-
-    var sortButtons = root.querySelectorAll ? root.querySelectorAll(".lf-search-header > div:nth-of-type(3) > button") : [];
-    for (var sortIndex = 0; sortIndex < sortButtons.length; sortIndex++) {
-      var sortButton = sortButtons[sortIndex];
-      var color = String(sortButton.style.color || "").replace(/\s+/g, "");
-      var selected = color.indexOf("123,47,214") >= 0 || color.toLowerCase() === "#7b2fd6" || sortButton.classList.contains("is-active");
-      sortButton.setAttribute("aria-pressed", selected ? "true" : "false");
     }
     return true;
   }

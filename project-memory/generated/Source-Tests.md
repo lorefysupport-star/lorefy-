@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-01T23:29:27.583Z
-Source commit: 3867519e5c3dced61eadbcd5cf765eccd5bcbc0c
+Observed: 2026-12-01T23:42:02.549Z
+Source commit: f2002ad09a607892d639e4d3a2bd400ba1e3b6c2
 
 # Tests Source Inventory
 
@@ -85,7 +85,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/api-catalog-expansion.test.js](../../tests/api-catalog-expansion.test.js) (4964 bytes)
 - [tests/appearance-feather.test.js](../../tests/appearance-feather.test.js) (2248 bytes)
 - [tests/apple-authorization.test.js](../../tests/apple-authorization.test.js) (2410 bytes)
-- [tests/apple-foundation.test.js](../../tests/apple-foundation.test.js) (1142 bytes)
+- [tests/apple-foundation.test.js](../../tests/apple-foundation.test.js) (1326 bytes)
 - [tests/apple-native-guard.test.js](../../tests/apple-native-guard.test.js) (1407 bytes)
 - [tests/apple-press-feedback.test.js](../../tests/apple-press-feedback.test.js) (1832 bytes)
 - [tests/apple-release-package.test.js](../../tests/apple-release-package.test.js) (13215 bytes)

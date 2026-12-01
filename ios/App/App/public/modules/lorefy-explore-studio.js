@@ -707,7 +707,7 @@
       return h('section', {className:'lf-explore-feature',ref:hero,'aria-label':t('اختيار اليوم','Featured pick'),'data-featured-work':selected.id},
         heroArtwork(selected),
         h('div',{className:'lf-explore-feature-card'},
-          h('div',{className:'lf-design-feature-copy',dir:'ltr'},
+          h('div',{className:'lf-design-feature-copy'},
             features.length>1?h('details',{className:'lf-explore-feature-selector'},h('summary',null,t('اختيار اليوم','Featured pick')),featureControls()):h('span',{className:'lf-explore-feature-label'},t('اختيار اليوم','Featured pick')),
             h('button',{type:'button',className:'lf-explore-feature-open',onClick:function(){openWork(selected);},'aria-label':selected.title},h('strong',{dir:'auto','data-no-translate':'1'},selected.title)),
             h('div',{className:'lf-explore-feature-action-row'},

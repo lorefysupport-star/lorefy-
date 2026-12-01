@@ -20,3 +20,7 @@ test('type tokens meet the iOS 11pt floor on an unscaled root', () => {
   assert.match(css, /--ui-font:\s*-apple-system/);
   assert.doesNotMatch(css.match(/:root,\s*\.lf-app\.lf-app\.lf-app,\s*\.lf-auth \{[^}]*\}/)[0], /font-size/);
 });
+
+test('DOM maintenance never infers a selected state from a retired accent colour', () => {
+  assert.doesNotMatch(read('modules/lorefy-growth-features.js'), /123,47,214|#7b2fd6/);
+});

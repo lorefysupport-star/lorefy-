@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-01T23:29:27.583Z
-Source commit: 3867519e5c3dced61eadbcd5cf765eccd5bcbc0c
+Observed: 2026-12-01T23:42:02.549Z
+Source commit: f2002ad09a607892d639e4d3a2bd400ba1e3b6c2
 
 # Modules Source Inventory
 
@@ -43,11 +43,11 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-decoration-billing.js](../../modules/lorefy-decoration-billing.js) (4820 bytes)
 - [modules/lorefy-design-system.js](../../modules/lorefy-design-system.js) (10342 bytes)
 - [modules/lorefy-elven-motion.js](../../modules/lorefy-elven-motion.js) (12045 bytes)
-- [modules/lorefy-explore-studio.js](../../modules/lorefy-explore-studio.js) (84105 bytes)
+- [modules/lorefy-explore-studio.js](../../modules/lorefy-explore-studio.js) (84095 bytes)
 - [modules/lorefy-frame-motion.js](../../modules/lorefy-frame-motion.js) (17969 bytes)
 - [modules/lorefy-frame-restoration.js](../../modules/lorefy-frame-restoration.js) (20243 bytes)
-- [modules/lorefy-friend-activity.js](../../modules/lorefy-friend-activity.js) (13418 bytes)
-- [modules/lorefy-growth-features.js](../../modules/lorefy-growth-features.js) (413713 bytes)
+- [modules/lorefy-friend-activity.js](../../modules/lorefy-friend-activity.js) (13551 bytes)
+- [modules/lorefy-growth-features.js](../../modules/lorefy-growth-features.js) (412371 bytes)
 - [modules/lorefy-halloween-art.js](../../modules/lorefy-halloween-art.js) (5369 bytes)
 - [modules/lorefy-halloween-motion.js](../../modules/lorefy-halloween-motion.js) (7748 bytes)
 - [modules/lorefy-home-cinema.js](../../modules/lorefy-home-cinema.js) (9659 bytes)

@@ -37,4 +37,9 @@ Removal of superseded CSS remains outside the work page.
   identity; older identity rules were deleted from work layout, experience and
   surface. Chapter rows show art only when the chapter has its own image.
 
+- Explore and search (2026-12-02): inset feature card that mirrors with the page,
+  capsule search fields, three-up rails, opaque type captions, and plain type text in
+  results. Removed two maintenance loops in growth-features that inferred a selected
+  state from a retired purple and so cleared the search filter and chapter bell state.
+
 [[00-Home]] | [[playbooks/Apple-Interaction-Quality]]
