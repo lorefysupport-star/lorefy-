@@ -50,7 +50,7 @@
     const rows=works.map(work=>{
       const caption=h('span',{className:'lf-profile-recent-caption'},
         h('strong',{dir:'auto','data-no-translate':'1'},work.title),
-        h('small',null,props.typeLabel(work.type,props.language)));
+        h('small',null,props.detail?props.detail(work):props.typeLabel(work.type,props.language)));
       const render=(cover,retry)=>h('article',{className:'lf-profile-recent-item'},
         h('button',{type:'button',className:'lf-profile-recent-work',onClick:()=>props.open(work)},
           h('span',{className:'lf-profile-recent-cover','aria-hidden':true},cover),caption),retry);
@@ -89,6 +89,81 @@
       h('div',{className:'lf-profile-reading-results'},cards.length
         ? h('div',{className:'lf-profile-overview-book-grid'},...cards)
         : h('p',{className:'lf-profile-overview-library-empty',role:'status'},glyph('BookOpen',18),root.LorefyI18n.readingStatusEmpty(props.selected,lang))));
+  }
+  // Reading journey: streak, this week, a 16-week calendar and the yearly goal, all from the reading log.
+  const pad=n=>(n<10?'0':'')+n;
+  function logValue(log,d) {
+    const y=d.getFullYear(),m=d.getMonth()+1,day=d.getDate(),v=log[y+'-'+m+'-'+day]!=null?log[y+'-'+m+'-'+day]:log[y+'-'+pad(m)+'-'+pad(day)];
+    return Math.max(0,Number(v&&typeof v==='object'?v.chapters||v.chapter||v.count||v.value:v)||0);
+  }
+  function journeyStats(log,now,weekStart,goals) {
+    log=log&&typeof log==='object'?log:{};
+    const today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),day=n=>new Date(today.getFullYear(),today.getMonth(),today.getDate()-n);
+    let streak=0,week=0,lastWeek=0;
+    for(let i=0;i<366;i++){if(logValue(log,day(i))>0)streak++;else if(i>0)break;}
+    for(let i=0;i<7;i++){week+=logValue(log,day(i));lastWeek+=logValue(log,day(i+7));}
+    const count=15*7+(today.getDay()-weekStart+7)%7+1,cells=[],weekdays=Array(7).fill(0);
+    let max=0,total=0,active=0;
+    for(let i=count-1;i>=0;i--){const d=day(i),value=logValue(log,d);cells.push({date:d,value});max=Math.max(max,value);total+=value;if(value){active++;weekdays[d.getDay()]+=value;}}
+    cells.forEach(cell=>{cell.level=cell.value?Math.min(4,Math.max(1,Math.ceil(cell.value/max*4))):0;});
+    const year=today.getFullYear(),yearTotal=Object.keys(log).reduce((sum,key)=>{
+      const m=String(key).match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);return m&&Number(m[1])===year?sum+logValue(log,new Date(year,m[2]-1,m[3])):sum;
+    },0);
+    const goal=Math.max(0,Math.floor(Number(goals&&goals[year])||0));
+    return {streak,week,lastWeek,cells,total,active,year,yearTotal,goal,
+      bestDay:active?weekdays.indexOf(Math.max(...weekdays)):-1};
+  }
+  function ReadingJourney(props) {
+    const h=root.React.createElement,lang=props.language,en=lang==='en',R=root.React;
+    const readGoals=()=>{try{return JSON.parse(localStorage.getItem('lorefy.user.readingGoal.v1')||'{}')||{};}catch(_){return {};}};
+    const [goals,setGoals]=R.useState(readGoals);
+    // The year summary edits the goal; refresh when it saves or another tab does.
+    R.useEffect(()=>{const sync=()=>setGoals(readGoals());root.addEventListener('lorefy:reading-goal',sync);root.addEventListener('storage',sync);
+      return ()=>{root.removeEventListener('lorefy:reading-goal',sync);root.removeEventListener('storage',sync);};},[]);
+    const s=journeyStats(props.readLog,props.now||new Date(),en?0:6,goals);
+    const n=value=>new Intl.NumberFormat(en?'en':'ar-u-nu-latn').format(value);
+    const dayName=d=>new Intl.DateTimeFormat(en?'en':'ar',{weekday:'long'}).format(new Date(2026,0,4+d));
+    const delta=!s.lastWeek?(s.week?text(lang,'بداية جديدة','A fresh start'):''):s.week===s.lastWeek?text(lang,'مثل الأسبوع الماضي','Same as last week')
+      :(s.week>s.lastWeek?'↑ ':'↓ ')+n(Math.round(Math.abs(s.week-s.lastWeek)/s.lastWeek*100))+'%';
+    const label=d=>new Intl.DateTimeFormat(en?'en':'ar-u-nu-latn',{day:'numeric',month:'short'}).format(d);
+    const stat=(icon,value,caption,note,tone)=>h('div',{className:'lf-journey-stat'+(tone?' is-'+tone:'')},
+      glyph(icon,18),h('strong',null,value),h('span',null,caption),note?h('em',null,note):null);
+    const pct=s.goal?Math.min(100,Math.round(s.yearTotal/s.goal*100)):0;
+    return h('section',{className:'lf-profile-journey','aria-label':text(lang,'رحلتي القرائية','My reading journey')},
+      h('header',null,h('h2',null,text(lang,'رحلتي القرائية','My reading journey')),
+        props.onSummary&&h('button',{type:'button',className:'lf-journey-link',onClick:props.onSummary},
+          text(lang,'ملخّص ','Recap ')+s.year,glyph(en?'ChevronRight':'ChevronLeft',16))),
+      h('div',{className:'lf-journey-stats'},
+        stat('Flame',n(s.streak),text(lang,s.streak===1?'يوم متواصل':'أيام متواصلة',s.streak===1?'day streak':'day streak'),s.streak?'':text(lang,'اقرأ اليوم لتبدأ','Read today to start'),s.streak?'hot':''),
+        stat('BookOpen',n(s.week),text(lang,'فصل هذا الأسبوع','chapters this week'),delta,s.week>s.lastWeek&&s.lastWeek?'up':''),
+        stat('CalendarDays',n(s.active),text(lang,'يوم قراءة','reading days'),text(lang,'آخر 16 أسبوعًا','last 16 weeks'))),
+      h('div',{className:'lf-journey-calendar',role:'img','aria-label':text(lang,n(s.total)+' فصلًا في '+n(s.active)+' يومًا خلال آخر 16 أسبوعًا',n(s.total)+' chapters over '+n(s.active)+' days in the last 16 weeks')},
+        s.cells.map((cell,index)=>h('i',{key:index,'data-level':cell.level,className:index===s.cells.length-1?'is-today':undefined,
+          title:label(cell.date)+' · '+n(cell.value)+text(lang,' فصل',' chapters')}))),
+      h('footer',{className:'lf-journey-foot'},
+        h('span',{className:'lf-journey-insight'},s.bestDay>=0?text(lang,'يومك الأنشط: ','Most active on ')+dayName(s.bestDay):text(lang,'كل فصل تسجّله يملأ هذا التقويم','Every chapter you log fills this calendar')),
+        h('span',{className:'lf-journey-legend','aria-hidden':true},text(lang,'أقل','Less'),[0,1,2,3,4].map(level=>h('i',{key:level,'data-level':level})),text(lang,'أكثر','More'))),
+      s.goal
+        ?h('div',{className:'lf-journey-goal'},
+          h('div',null,h('span',null,glyph('Target',16),text(lang,'هدف ','Goal ')+s.year),h('strong',null,h('bdi',{dir:'ltr'},n(s.yearTotal)+' / '+n(s.goal)),' · '+n(pct)+'%')),
+          h('progress',{value:Math.min(s.yearTotal,s.goal),max:s.goal,'aria-label':text(lang,'تقدم هدف السنة','Yearly goal progress')}))
+        :props.onSummary&&h('button',{type:'button',className:'lf-journey-goal-empty',onClick:props.onSummary},glyph('Target',18),
+          h('span',null,h('strong',null,text(lang,'حدد هدف قراءتك لعام ','Set your reading goal for ')+s.year),h('small',null,text(lang,'وتابع تقدمك هنا','and follow it here')))));
+  }
+  // A short checklist for new profiles; it disappears when done or dismissed.
+  function ProfileChecklist(props) {
+    const h=root.React.createElement,lang=props.language,[hidden,setHidden]=root.React.useState(()=>{try{return localStorage.getItem('lorefy.user.profileChecklistDismissed.v1')==='1';}catch(_){return false;}});
+    const items=props.items.filter(Boolean),done=items.filter(item=>item.done).length;
+    if(hidden||!items.length||done===items.length)return null;
+    const dismiss=()=>{try{localStorage.setItem('lorefy.user.profileChecklistDismissed.v1','1');}catch(_){}setHidden(true);};
+    return h('section',{className:'lf-profile-checklist','aria-label':text(lang,'أكمل ملفك','Complete your profile')},
+      h('header',null,h('div',null,h('h2',null,text(lang,'أكمل ملفك','Complete your profile')),
+        h('span',null,text(lang,done+' من '+items.length+' مكتملة',done+' of '+items.length+' done'))),
+        h('button',{type:'button',className:'lf-checklist-dismiss','aria-label':text(lang,'إخفاء','Hide'),onClick:dismiss},glyph('X',18))),
+      h('progress',{value:done,max:items.length,'aria-hidden':true}),
+      h('ul',null,items.map(item=>h('li',{key:item.id},h('button',{type:'button',disabled:item.done,'aria-label':item.label+(item.done?text(lang,'، مكتمل',', done'):''),onClick:item.action},
+        h('span',{className:'lf-checklist-mark'+(item.done?' is-done':''),'aria-hidden':true},item.done?glyph('Check',14):glyph(item.icon,16)),
+        h('span',null,item.label),!item.done&&glyph(lang==='en'?'ChevronRight':'ChevronLeft',16))))));
   }
   function titleFavorites(node) {
     const R=root.React;
@@ -131,5 +206,5 @@
         h(Statistics,{key:'reading-statistics',metrics,lang:props.lang}),first,...shelves),
       ...nodes.filter(node=>node!==banner&&node!==surface));
   }
-  return {composeOwner,composePublic,ReadingLately,RecentActivity,OverviewLibrary,Toolbar,Statistics};
+  return {composeOwner,composePublic,ReadingLately,RecentActivity,OverviewLibrary,Toolbar,Statistics,ReadingJourney,ProfileChecklist,journeyStats};
 });

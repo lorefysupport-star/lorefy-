@@ -2909,6 +2909,7 @@
       var value = Math.max(0, Math.floor(Number(goalInput.value) || 0));
       var goals = read("lorefy.user.readingGoal.v1", {}) || {}; goals[s.year] = value;
       write("lorefy.user.readingGoal.v1", goals);
+      global.dispatchEvent(new CustomEvent("lorefy:reading-goal"));
       goalLabel.textContent = value ? wrPercent(Math.min(100, Math.round(s.chapters / value * 100))) : "لم تحدد هدفًا";
       goalDescription.textContent = wrGoalCaption(s.chapters,value);
       goalBar.style.width = (value ? Math.min(100, s.chapters / value * 100) : 0) + "%";
@@ -6913,6 +6914,7 @@
     labelIconOnlyButtons: labelIconOnlyButtons,
     enhanceInteractionAccessibility: enhanceInteractionAccessibility,
     enhanceCommunityPage: enhanceCommunityPage,
-    enhanceReviewDetailPage: enhanceReviewDetailPage
+    enhanceReviewDetailPage: enhanceReviewDetailPage,
+    openWrapped: function () { return openWrapped(); }
   };
 })(typeof window !== "undefined" ? window : this);

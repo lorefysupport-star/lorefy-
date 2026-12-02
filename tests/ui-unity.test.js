@@ -37,7 +37,7 @@ test('updated UI assets use fresh cache keys', () => {
     'backend/lorefy-native-runtime.js','modules/lorefy-reading-metrics.js','styles/lorefy-notification-center.css',
     'backend/lorefy-backend.js','modules/lorefy-home-cinema.js']) {
     const versions = {
-      'modules/lorefy-growth-features.js':'20261202-community-share-v1',
+      'modules/lorefy-growth-features.js':'20261202-profile-journey-v1',
       'modules/lorefy-community.js':'20261202-community-share-v1',
       'modules/lorefy-chapter-detail.js':'20261201-work-menu-status-v3',
       'styles/lorefy-work-studio.css':'20261201-work-menu-status-v3',
@@ -50,7 +50,7 @@ test('updated UI assets use fresh cache keys', () => {
       'modules/lorefy-public-profile.js':'20261115-profile-display-v721',
       'modules/lorefy-i18n.js':'20261102-inbox-copy-v1',
       'modules/lorefy-v2.js':'20261016-statistics-activity-v1',
-      'uploads/files/lorefy-app.js':'20261202-community-share-v1',
+      'uploads/files/lorefy-app.js':'20261202-profile-journey-v1',
       'backend/lorefy-backend.js':'20261201-image-budget-v1',
       'modules/lorefy-home-cinema.js':'20261201-home-timeline-v7',
       'backend/lorefy-native-runtime.js':'20261202-source-cleanup-v1',

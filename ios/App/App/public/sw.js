@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v721-public-profile-display-apple-foundation-v7';
+const CACHE = 'lorefy-v721-public-profile-display-apple-foundation-v8';
 const freshAssetPaths = [
   '/launch/decorations/crafted/',
   '/launch/decorations/halloween/',
@@ -38,7 +38,7 @@ const CORE = [
  './assets/share-fonts/tajawal-bold.woff2',
  './styles/lorefy-notification-center.css?v=20261113-glass-unity-v715',
  './modules/lorefy-notification-center.js?v=20261113-notification-clock-v1',
- './styles/lorefy-profile-refined.css?v=20261201-profile-collections-v2',
+ './styles/lorefy-profile-refined.css?v=20261202-profile-journey-v1',
  './styles/lorefy-library-refined.css?v=20261114-prebuild-v720',
  './assets/home/berserk-home-v1.webp',
  './styles/lorefy-home-cinema.css?v=20261026-work-cinema-v1',
@@ -197,17 +197,17 @@ const CORE = [
   './styles/lorefy-explore-studio.css?v=20261021-explore-refine-v2',
   './styles/lorefy-profile-layout.css?v=20261009-panoramic-identity-v3',
   './modules/lorefy-profile-layout.js?v=20261023-reader-layout-v1',
-  './modules/lorefy-reader-layout.js?v=20261201-profile-collections-v2',
+  './modules/lorefy-reader-layout.js?v=20261202-profile-journey-v1',
   './styles/lorefy-reader-layout.css?v=20261115-profile-display-v721',
   './styles/lorefy-book-showcase.css?v=20261115-profile-display-v721',
   './styles/lorefy-profile-header.css?v=20261111-profile-flow-v707',
   './modules/lorefy-profile-header.js?v=20261201-runtime-budget-v6',
-  './uploads/files/lorefy-app.js?v=20261202-community-share-v1',
+  './uploads/files/lorefy-app.js?v=20261202-profile-journey-v1',
   './modules/lorefy-catalog-detail-cache.js?v=20260924-catalog-search-v1',
   './modules/lorefy-open-catalog.js?v=20261025-open-catalog-search-audit-v2',
   './modules/lorefy-api-catalog.js?v=20261113-comics-coverage-v717',
   './uploads/lorefy-data-part05.js?v=20261013-discover-reviewed-v2',
-  './modules/lorefy-growth-features.js?v=20261202-community-share-v1',
+  './modules/lorefy-growth-features.js?v=20261202-profile-journey-v1',
   './modules/lorefy-share-studio.js?v=20261202-source-cleanup-v1',
   './uploads/files/lorefy-enrich.js?v=20261110-demand-v1',
   './launch/icons/icon-180.png',

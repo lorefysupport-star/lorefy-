@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-02T13:00:02.466Z
-Source commit: 5a70b82bed723a08c7fc155b467af59ce3414506
+Observed: 2026-12-02T13:16:00.781Z
+Source commit: 07ea917492d6dbe1623892bcdbdb625a9dc6e219
 
 # Tests Source Inventory
 
@@ -334,6 +334,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/profile-header-extent.test.js](../../tests/profile-header-extent.test.js) (5079 bytes)
 - [tests/profile-header-shelf-polish.test.js](../../tests/profile-header-shelf-polish.test.js) (2474 bytes)
 - [tests/profile-image-editor.test.js](../../tests/profile-image-editor.test.js) (19050 bytes)
+- [tests/profile-journey.test.js](../../tests/profile-journey.test.js) (1525 bytes)
 - [tests/profile-layout.test.js](../../tests/profile-layout.test.js) (5442 bytes)
 - [tests/profile-list-keyboard.test.js](../../tests/profile-list-keyboard.test.js) (8283 bytes)
 - [tests/profile-list-layout.test.js](../../tests/profile-list-layout.test.js) (1074 bytes)
@@ -377,7 +378,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/reading-session-ui.test.js](../../tests/reading-session-ui.test.js) (2104 bytes)
 - [tests/reading-status-policy.test.js](../../tests/reading-status-policy.test.js) (2286 bytes)
 - [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6111 bytes)
-- [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (9399 bytes)
+- [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (9391 bytes)
 - [tests/recap-integrity.test.js](../../tests/recap-integrity.test.js) (998 bytes)
 - [tests/release-legal.test.js](../../tests/release-legal.test.js) (2531 bytes)
 - [tests/release-output-integrity.test.js](../../tests/release-output-integrity.test.js) (4202 bytes)

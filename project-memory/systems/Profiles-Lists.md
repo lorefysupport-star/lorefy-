@@ -6,6 +6,17 @@ aliases: ["بروفايل", "شخص", "لست", "قوائم", "مفضلة", "pro
 ---
 # البروفايلات والمفضلة واللستات
 
+2026-12-02 (owner request, all three layouts): the owner overview gains a reading journey card
+and a setup checklist in [reader layout](../../modules/lorefy-reader-layout.js). The journey reads
+`lorefy.user.readLog.v1`: streak, this week against last week, a 16-week calendar (weeks start
+Saturday in Arabic, Sunday in English), the busiest weekday and the yearly goal from
+`lorefy.user.readingGoal.v1`. Its link opens the year summary, which growth-features built but no
+profile button reached; `LorefyGrowth.openWrapped` is now exported and saving a goal dispatches
+`lorefy:reading-goal`. The checklist (photo, bio, 3 favorites, 5 library works, first review) hides
+when done or dismissed (`lorefy.user.profileChecklistDismissed.v1`, local only). Recent activity
+shows the chapter or reading status instead of the type. Evidence: journey test, full suite, Chromium
+Arabic dark 390px and English light 320px, normal and reader layouts. Visitor profiles unchanged.
+
 2026-12-01: [[sessions/2026-11-30-Apple-Profile-Controls]] gives all three
 layouts the same content hierarchy and quieter chrome. Owner and visitor
 lists share a theme-matched open-folder grid. The first three images form

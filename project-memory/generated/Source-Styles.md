@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-02T13:00:02.466Z
-Source commit: 5a70b82bed723a08c7fc155b467af59ce3414506
+Observed: 2026-12-02T13:16:00.781Z
+Source commit: 07ea917492d6dbe1623892bcdbdb625a9dc6e219
 
 # Styles Source Inventory
 
@@ -45,7 +45,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-profile-apple.css](../../styles/lorefy-profile-apple.css) (10588 bytes)
 - [styles/lorefy-profile-header.css](../../styles/lorefy-profile-header.css) (3973 bytes)
 - [styles/lorefy-profile-layout.css](../../styles/lorefy-profile-layout.css) (10132 bytes)
-- [styles/lorefy-profile-refined.css](../../styles/lorefy-profile-refined.css) (24095 bytes)
+- [styles/lorefy-profile-refined.css](../../styles/lorefy-profile-refined.css) (29979 bytes)
 - [styles/lorefy-profile-sections.css](../../styles/lorefy-profile-sections.css) (29394 bytes)
 - [styles/lorefy-profile-shop.css](../../styles/lorefy-profile-shop.css) (16732 bytes)
 - [styles/lorefy-public-profile.css](../../styles/lorefy-public-profile.css) (19410 bytes)
