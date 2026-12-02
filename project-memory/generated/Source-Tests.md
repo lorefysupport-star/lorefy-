@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-02T21:25:00.595Z
-Source commit: 6c7ab3a84a013bd0d9d462bc222d4f8c1539471a
+Observed: 2026-12-02T21:59:40.109Z
+Source commit: 621413d9972bf419101238f50bb56ccef2527b1c
 
 # Tests Source Inventory
 
@@ -228,7 +228,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/editorial-travel-fiction-summary.test.js](../../tests/editorial-travel-fiction-summary.test.js) (1672 bytes)
 - [tests/elf-concepts.test.js](../../tests/elf-concepts.test.js) (3223 bytes)
 - [tests/elven-motion.test.js](../../tests/elven-motion.test.js) (7980 bytes)
-- [tests/explore-carousel-control.test.js](../../tests/explore-carousel-control.test.js) (6340 bytes)
+- [tests/explore-carousel-control.test.js](../../tests/explore-carousel-control.test.js) (6341 bytes)
 - [tests/explore-category-budget.test.js](../../tests/explore-category-budget.test.js) (1793 bytes)
 - [tests/explore-cinema.test.js](../../tests/explore-cinema.test.js) (3960 bytes)
 - [tests/explore-hero-title.test.js](../../tests/explore-hero-title.test.js) (718 bytes)
@@ -280,7 +280,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/interface-continuity.test.js](../../tests/interface-continuity.test.js) (6624 bytes)
 - [tests/interface-personalization.test.js](../../tests/interface-personalization.test.js) (5233 bytes)
 - [tests/legal-studio.test.js](../../tests/legal-studio.test.js) (4973 bytes)
-- [tests/library-cinema.test.js](../../tests/library-cinema.test.js) (7707 bytes)
+- [tests/library-cinema.test.js](../../tests/library-cinema.test.js) (8852 bytes)
 - [tests/library-collection.test.js](../../tests/library-collection.test.js) (15283 bytes)
 - [tests/library-cover-media.test.js](../../tests/library-cover-media.test.js) (9138 bytes)
 - [tests/library-refinement.test.js](../../tests/library-refinement.test.js) (1630 bytes)
@@ -378,8 +378,8 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/reading-metrics-stability.test.js](../../tests/reading-metrics-stability.test.js) (2664 bytes)
 - [tests/reading-session-ui.test.js](../../tests/reading-session-ui.test.js) (2104 bytes)
 - [tests/reading-status-policy.test.js](../../tests/reading-status-policy.test.js) (2286 bytes)
-- [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6103 bytes)
-- [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (9367 bytes)
+- [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6172 bytes)
+- [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (9455 bytes)
 - [tests/recap-integrity.test.js](../../tests/recap-integrity.test.js) (1400 bytes)
 - [tests/release-legal.test.js](../../tests/release-legal.test.js) (2531 bytes)
 - [tests/release-output-integrity.test.js](../../tests/release-output-integrity.test.js) (4202 bytes)
@@ -440,7 +440,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/ui-finish-pass.test.js](../../tests/ui-finish-pass.test.js) (2389 bytes)
 - [tests/ui-placement.test.js](../../tests/ui-placement.test.js) (24025 bytes)
 - [tests/ui-profile-discover-polish.test.js](../../tests/ui-profile-discover-polish.test.js) (3647 bytes)
-- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5737 bytes)
+- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5828 bytes)
 - [tests/user-discovery.test.js](../../tests/user-discovery.test.js) (5208 bytes)
 - [tests/user-reported-fixes.test.js](../../tests/user-reported-fixes.test.js) (4739 bytes)
 - [tests/version-consistency.test.js](../../tests/version-consistency.test.js) (1492 bytes)

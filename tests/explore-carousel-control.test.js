@@ -58,7 +58,7 @@ test('featured artwork belongs to the pick, below the navigation, and disappears
 test('reference recommendations preview exactly three works without trimming the full shelf data',()=>{
  const h=harness({count:8});try{
   const first=h.nodes().find(n=>n.attrs['data-shelf']==='for-you');
-  assert.equal(first.children.find(n=>n.attrs.className==='lf-explore-rail').children.length,3);
+  assert.equal(first.children.find(n=>n.attrs.className==='lf-explore-picks').children.length,3);
   assert.equal(h.works.length,8);
  }finally{h.dispose();}
 });

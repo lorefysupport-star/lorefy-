@@ -1,0 +1,77 @@
+/* Explore, Search and Library: the cozy pass (2026-12-03).
+   Unlayered on purpose and only on new class names, because the layered
+   cinema rules use !important and win over any unlayered !important.
+   Tints mix the ink colour, so they read on dark and light themes. */
+html :is(.lf-explore-cinema,.lf-library-cinema) { --cozy-tint:color-mix(in srgb, var(--ui-ink, #f6f6f8) 5%, transparent); --cozy-line:color-mix(in srgb, var(--ui-ink, #f6f6f8) 10%, transparent); }
+
+/* Section heads: a small accent eyebrow over the first genre shelf. */
+html .lf-explore-cinema .lf-explore-section-eyebrow { display:block; margin:0 0 2px; font-size:var(--type-caption); font-weight:600; line-height:1.4; color:var(--ui-accent); }
+
+/* "You might like": one lead pick and two quieter ones, in a lit card. */
+html .lf-explore-picks { --pick-glow:rgba(108,242,216,.10); display:grid; gap:0; margin:0 20px; padding:6px 14px; border-radius:22px; background:radial-gradient(120% 90% at 100% 0%, var(--pick-glow), transparent 60%), var(--cozy-tint); border:1px solid var(--cozy-line); }
+html[dir=ltr] .lf-explore-picks { background:radial-gradient(120% 90% at 0% 0%, var(--pick-glow), transparent 60%), var(--cozy-tint); }
+html .lf-explore-pick + .lf-explore-pick { border-top:1px solid var(--cozy-line); }
+html .lf-explore-pick-open { display:grid; grid-template-columns:56px minmax(0,1fr); align-items:center; gap:14px; width:100%; min-height:44px; padding:10px 0; border:0; background:transparent; color:var(--ui-ink); text-align:start; cursor:pointer; }
+html .lf-explore-pick-open > .lf-cover-surface,
+html .lf-explore-pick-open > img { border-radius:8px; box-shadow:0 6px 16px rgba(0,0,0,.35); }
+html .lf-explore-pick-open > img { display:block; width:100%; aspect-ratio:2/3; object-fit:cover; }
+html .lf-explore-pick.is-lead .lf-explore-pick-open { grid-template-columns:104px minmax(0,1fr); gap:16px; padding:12px 0 14px; align-items:end; }
+html .lf-explore-pick.is-lead .lf-explore-pick-open > .lf-cover-surface,
+html .lf-explore-pick.is-lead .lf-explore-pick-open > img { border-radius:12px; box-shadow:0 14px 30px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.06); transform:rotate(-2deg); }
+html[dir=ltr] .lf-explore-pick.is-lead .lf-explore-pick-open > :is(.lf-cover-surface,img) { transform:rotate(2deg); }
+html .lf-explore-pick-copy { display:grid; gap:3px; min-width:0; }
+html .lf-explore-cinema[dir=rtl] .lf-explore-pick-copy > * { text-align:right; }
+html .lf-explore-pick-copy > strong { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; overflow-wrap:anywhere; font-size:var(--type-subhead); font-weight:600; line-height:1.35; color:var(--ui-ink); }
+html .lf-explore-pick.is-lead .lf-explore-pick-copy > strong { -webkit-line-clamp:3; font-size:var(--type-title3); font-weight:700; line-height:1.25; }
+html .lf-explore-pick-copy > small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--type-footnote); line-height:1.4; color:var(--ui-muted); }
+html .lf-explore-pick-meta { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin-top:4px; }
+html .lf-explore-pick-why { order:2; padding:3px 9px; border-radius:999px; background:rgba(108,242,216,.12); color:var(--ui-accent); font-size:var(--type-caption); font-style:normal; font-weight:600; line-height:1.5; }
+html .lf-explore-pick:not(.is-lead) .lf-explore-pick-why { display:none; }
+html .lf-explore-pick-facts { display:inline-flex; align-items:center; gap:8px; font-size:var(--type-footnote); color:var(--ui-muted); }
+html .lf-explore-pick-facts > b { font-weight:600; color:var(--ui-rating,#f2da97); font-variant-numeric:tabular-nums; }
+html .lf-explore-pick-open:focus-visible { outline:2px solid var(--ui-accent); outline-offset:4px; border-radius:10px; }
+html .lf-explore-pick-open:active { filter:brightness(.85); }
+
+/* Empty short-reads shelf: a card, not a stray line of text. */
+html .lf-explore-short-cta { display:flex; align-items:center; gap:14px; width:calc(100% - 40px); min-height:72px; margin:0 20px; padding:14px 16px; box-sizing:border-box; border:1px dashed var(--cozy-line); border-radius:18px; background:var(--cozy-tint); color:var(--ui-ink); text-align:start; cursor:pointer; }
+html .lf-explore-short-cta > span:nth-child(2) { display:grid; gap:2px; flex:1; min-width:0; }
+html .lf-explore-short-cta strong { font-size:var(--type-subhead); font-weight:600; }
+html .lf-explore-short-cta small { font-size:var(--type-footnote); color:var(--ui-muted); line-height:1.5; }
+html .lf-explore-short-icon { display:grid; place-items:center; flex:none; width:44px; height:44px; border-radius:14px; background:rgba(108,242,216,.12); color:var(--ui-accent); }
+
+/* Search, before typing: recent searches as chips, then quick formats. */
+html .lf-explore-cinema .lf-explore-recent { display:flex; flex-wrap:wrap; gap:8px; }
+html .lf-explore-cinema .lf-explore-recent > header { flex-basis:100%; }
+html .lf-explore-recent-chip { display:inline-flex; align-items:center; gap:6px; max-width:100%; min-height:40px; padding:6px 14px; box-sizing:border-box; border:1px solid var(--cozy-line); border-radius:999px; background:var(--cozy-tint); color:var(--ui-ink); cursor:pointer; }
+html .lf-explore-recent-chip > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--type-subhead); }
+html .lf-explore-recent-chip > small { font-size:var(--type-caption); color:var(--ui-muted); }
+html .lf-explore-recent-chip > svg { flex:none; color:var(--ui-muted); }
+html .lf-explore-recent-chip > svg:last-child { display:none; }
+html .lf-explore-quick-types { margin:0 0 8px; }
+html .lf-explore-quick-types > h2 { margin:0 0 12px !important; }
+html .lf-explore-quick-types > div { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; margin:0 -20px; padding:0 20px 4px; }
+html .lf-explore-quick-types > div::-webkit-scrollbar { display:none; }
+html .lf-explore-quick-types button { display:inline-flex; align-items:center; gap:7px; flex:none; min-height:44px; padding:8px 16px; border:1px solid var(--cozy-line); border-radius:14px; background:var(--cozy-tint); color:var(--ui-ink); white-space:nowrap; cursor:pointer; }
+html .lf-explore-quick-types button svg { color:var(--ui-accent); }
+html :is(.lf-explore-recent-chip,.lf-explore-quick-types button,.lf-explore-short-cta):focus-visible { outline:2px solid var(--ui-accent); outline-offset:3px; }
+
+/* Library: a shelf count under the title. */
+html .lf-library-cinema-title { min-width:0; }
+html .lf-library-cinema-count { margin:2px 0 0; text-align:start; font-size:var(--type-footnote); line-height:1.4; color:var(--ui-muted, #b6b9c4); }
+
+/* Library: "closest to finishing" as a small lit bookmark with cover and progress. */
+html .lf-app .lf-library-page .lf-library-checkpoint-link { position:relative; overflow:hidden; gap:14px; min-height:84px; padding:12px 16px 12px 12px; border-radius:20px; border:1px solid var(--cozy-line); background:radial-gradient(110% 120% at 100% 0%, rgba(108,242,216,.12), transparent 55%), var(--cozy-tint); color:var(--ui-ink, #f6f6f8); text-align:start; }
+html .lf-library-checkpoint-cover { flex:none; width:44px; aspect-ratio:2/3; border-radius:7px; object-fit:cover; box-shadow:0 6px 14px rgba(0,0,0,.3); background:var(--cozy-tint); }
+html .lf-library-checkpoint-copy { display:grid; gap:3px; flex:1; min-width:0; }
+html .lf-library-checkpoint-copy b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+html .lf-library-checkpoint-bar { display:block; height:5px; margin-top:6px; border-radius:999px; background:var(--cozy-line); overflow:hidden; }
+html .lf-library-checkpoint-bar > i { display:block; height:100%; border-radius:inherit; background:var(--ui-action, #6cf2d8); }
+html .lf-library-checkpoint-link .lf-library-checkpoint-units { align-self:end; }
+
+@media (prefers-reduced-motion: reduce) {
+  html .lf-explore-pick.is-lead .lf-explore-pick-open > :is(.lf-cover-surface,img) { transform:none; }
+}
+@media (min-width:700px) {
+  html .lf-explore-picks { max-width:860px; margin-inline:auto; }
+  html .lf-explore-short-cta { max-width:860px; margin-inline:auto; }
+}

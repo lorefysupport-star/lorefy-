@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-02T21:25:00.595Z
-Source commit: 6c7ab3a84a013bd0d9d462bc222d4f8c1539471a
+Observed: 2026-12-02T21:59:40.109Z
+Source commit: 621413d9972bf419101238f50bb56ccef2527b1c
 
 # Styles Source Inventory
 
@@ -25,7 +25,8 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-data-studio.css](../../styles/lorefy-data-studio.css) (5923 bytes)
 - [styles/lorefy-decoration-store.css](../../styles/lorefy-decoration-store.css) (15190 bytes)
 - [styles/lorefy-design-system.css](../../styles/lorefy-design-system.css) (108173 bytes)
-- [styles/lorefy-explore-cinema.css](../../styles/lorefy-explore-cinema.css) (35029 bytes)
+- [styles/lorefy-discovery-cozy.css](../../styles/lorefy-discovery-cozy.css) (8237 bytes)
+- [styles/lorefy-explore-cinema.css](../../styles/lorefy-explore-cinema.css) (34265 bytes)
 - [styles/lorefy-explore-studio.css](../../styles/lorefy-explore-studio.css) (25112 bytes)
 - [styles/lorefy-frame-motion.css](../../styles/lorefy-frame-motion.css) (10135 bytes)
 - [styles/lorefy-glass-materials.css](../../styles/lorefy-glass-materials.css) (13662 bytes)

@@ -97,3 +97,16 @@ test('an empty Library sizes its row from the message instead of overflowing a b
  assert.match(rule[1],/grid-auto-rows:\s*auto\s*!important/);
  assert.match(rule[1],/align-items:\s*start\s*!important/);
 });
+
+test('Library heading counts the shelf with Arabic number agreement',()=>{
+ const count=api().shelfCount;
+ assert.equal(count(1,false),'عمل واحد في رفّك');assert.equal(count(2,false),'عملان في رفّك');
+ assert.equal(count(7,false),'7 أعمال في رفّك');assert.equal(count(14,false),'14 عملًا في رفّك');
+ assert.equal(count(100,false),'100 عمل في رفّك');assert.equal(count(103,false),'103 أعمال في رفّك');assert.equal(count(150,false),'150 عملًا في رفّك');
+ assert.equal(count(1,true),'1 work on your shelf');assert.equal(count(14,true),'14 works on your shelf');
+});
+test('the All view leads with the closest-to-finish work among those being read',()=>{
+ const src=fs.readFileSync('modules/lorefy-library-cinema.js','utf8');
+ assert.match(src,/props\.status==='all'\?closestToFinish\(results\.filter\(function\(row\)\{return row\.st===props\.readingStatus;\}\)/);
+ assert.match(fs.readFileSync('uploads/files/lorefy-app.js','utf8'),/CheckpointLink,\{pick:libraryModel\.checkpointPick,language:W,onOpen:T,cover:I,fallback:legalCoverOf,onCoverError:R\}/);
+});

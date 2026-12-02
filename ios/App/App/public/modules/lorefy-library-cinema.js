@@ -43,16 +43,24 @@
   }
   function CheckpointLink(props){
     var h=root.React.createElement,en=props.language==='en',pick=props.pick,Mark=(root.NenIcons||{}).BookOpen;
-    var step=pick.saved;
+    var step=pick.saved,src=props.cover&&props.cover(pick.work);
     return h('button',{type:'button',className:'lf-library-checkpoint-link',onClick:function(){props.onOpen(pick.work);},dir:en?'ltr':'rtl'},
-      Mark&&h(Mark,{size:21,'aria-hidden':true}),
-      h('span',null,h('small',null,en?'Closest to finishing':'الأقرب للإنهاء'),h('b',{dir:'auto'},pick.work.title)),
+      src?h('img',{className:'lf-library-checkpoint-cover',src:src,alt:'',loading:'lazy',decoding:'async','data-fallback':props.fallback?props.fallback(pick.work):undefined,onError:props.onCoverError}):Mark&&h(Mark,{size:21,'aria-hidden':true}),
+      h('span',{className:'lf-library-checkpoint-copy'},h('small',null,en?'Closest to finishing':'الأقرب للإنهاء'),h('b',{dir:'auto'},pick.work.title),
+        h('span',{className:'lf-library-checkpoint-bar','aria-hidden':true},h('i',{style:{width:Math.round(pick.ratio*100)+'%'}}))),
       h('span',{className:'lf-library-checkpoint-units'},stepLabel(step,props.language,true)));
+  }
+  function shelfCount(n,en){
+    if(en)return n+(n===1?' work on your shelf':' works on your shelf');
+    // Arabic counted noun follows the last two digits: 3-10 plural, 11-99 singular accusative, else singular.
+    var r=n%100;
+    return (n===1?'عمل واحد':n===2?'عملان':r>=3&&r<=10?n+' أعمال':r>=11?n+' عملًا':n+' عمل')+' في رفّك';
   }
   function Heading(props){
     var h=root.React.createElement,en=props.language==='en',Plus=(root.NenIcons||{}).Plus;
     return h('div',{className:'lf-library-cinema-heading',dir:en?'ltr':'rtl',style:{direction:en?'ltr':'rtl'}},
-      h('h1',null,en?'My Library':'مكتبتي'),
+      h('div',{className:'lf-library-cinema-title'},h('h1',null,en?'My Library':'مكتبتي'),
+        props.total>0&&h('p',{className:'lf-library-cinema-count'},shelfCount(props.total,en))),
       props.onExplore&&h('button',{type:'button',className:'lf-library-add','aria-label':en?'Add work':'إضافة عمل',title:en?'Add work':'إضافة عمل',onClick:props.onExplore},Plus&&h(Plus,{size:20,'aria-hidden':true})));
   }
   function Search(props){
@@ -147,7 +155,9 @@
     },[data,format]);
     var results=React.useMemo(function(){return selectRows(scoped.rows,Object.assign({},props,{query:query}));},[scoped,props.status,query,props.order,props.progress]);
     var checkpointPick=React.useMemo(function(){
-      return props.readingStatus&&props.status===props.readingStatus&&!query.trim()?closestToFinish(results,props.progress):null;
+      if(!props.readingStatus||query.trim())return null;
+      if(props.status===props.readingStatus)return closestToFinish(results,props.progress);
+      return props.status==='all'?closestToFinish(results.filter(function(row){return row.st===props.readingStatus;}),props.progress):null;
     },[results,props.progress,props.status,props.readingStatus,query]);
     React.useLayoutEffect(function(){
       if(!node.current)return;
@@ -189,6 +199,6 @@
       h('p',null,search?(en?'Try a different title or author.':'جرّب عنوانًا أو مؤلفًا آخر.'):props.filtered?(en?'Try another format or reading status.':'جرّب نوعًا أو حالة قراءة أخرى.'):(en?'Keep the stories you want to return to.':'احتفظ بالأعمال التي تود العودة إليها.')),
       h('button',{type:'button',onClick:search?props.onClear:props.filtered&&props.onReset?props.onReset:props.onExplore},en?(search?'Clear search':props.filtered&&props.onReset?'Show all works':'Explore works'):(search?'مسح البحث':props.filtered&&props.onReset?'عرض كل الأعمال':'استكشف الأعمال')));
   }
-  var api={CheckpointLink:CheckpointLink,closestToFinish:closestToFinish,hasTotal:hasTotal,checkpoint:checkpoint,percentage:percentage,Heading:Heading,Search:Search,Summary:Summary,Tools:Tools,Empty:Empty,Collection:Collection};
+  var api={shelfCount:shelfCount,CheckpointLink:CheckpointLink,closestToFinish:closestToFinish,hasTotal:hasTotal,checkpoint:checkpoint,percentage:percentage,Heading:Heading,Search:Search,Summary:Summary,Tools:Tools,Empty:Empty,Collection:Collection};
   root.LorefyLibraryCinema=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

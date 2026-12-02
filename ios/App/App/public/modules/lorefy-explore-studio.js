@@ -543,7 +543,9 @@
     }
     function searchIdle(){
       return h('section',{className:'lf-explore-search-idle'},
-        recent.length>0&&h('section',{className:'lf-explore-recent'},h('header',null,h('h2',null,t('بحثك الأخير','Recent searches')),h('button',{onClick:function(){setRecent(clearSearchHistory(historyStorage,owner));}},t('مسح الكل','Clear all'))),recent.map(function(entry,index){return h('button',{key:entry.mode+entry.q+index,className:'lf-explore-recent-row',onClick:function(){replaySearch(entry);}},Icon('History',18),h('span',{dir:'auto'},entry.q),h('small',null,entry.mode==='people'?t('الأشخاص','People'):entry.mode==='lists'?t('قوائمي','My lists'):entry.format?props.typeLabel(entry.format):t('الأعمال','Media')),Icon('ArrowUpLeft',17));})),
+        recent.length>0&&h('section',{className:'lf-explore-recent'},h('header',null,h('h2',null,t('بحثك الأخير','Recent searches')),h('button',{onClick:function(){setRecent(clearSearchHistory(historyStorage,owner));}},t('مسح الكل','Clear all'))),recent.map(function(entry,index){return h('button',{key:entry.mode+entry.q+index,className:'lf-explore-recent-chip',onClick:function(){replaySearch(entry);}},Icon('History',18),h('span',{dir:'auto'},entry.q),h('small',null,entry.mode==='people'?t('الأشخاص','People'):entry.mode==='lists'?t('قوائمي','My lists'):entry.format?props.typeLabel(entry.format):t('الأعمال','Media')),Icon('ArrowUpLeft',17));})),
+        searchMode==='media'&&!props.onCancelAdd&&h('nav',{className:'lf-explore-quick-types','aria-label':t('تصفّح حسب النوع','Browse by format')},h('h2',null,t('تصفّح حسب النوع','Browse by format')),
+          h('div',null,props.types.filter(function(type){return type!==props.allType;}).map(function(type){return h('button',{key:type,type:'button',onClick:function(){cancelSearch();chooseFormat(type);}},Icon('BookOpen',16),props.typeLabel(type));}))),
         searchMode==='media'?h('section',null,h('h2',null,t('اكتشف عملك القادم','Find your next read')),idleResults.length?h('div',{className:'lf-design-search-grid'},idleResults.slice(0,6).map(function(work){return item(work,false);})):searchMessage(searchPending?'loading':loadError?'error':'empty'))
           :h('div',{className:'lf-explore-search-message'},Icon(searchMode==='people'?'Users':'List',32),h('h2',null,searchMode==='people'?t('ابحث عن قارئ','Find a reader'):t('ابحث في قوائمك','Search your lists')),h('p',null,searchMode==='people'?t('الاسم أو اسم المستخدم','Name or username'):t('اسم القائمة أو وصفها','List name or description'))));
     }
@@ -672,13 +674,31 @@
         h('button',{className:'lf-explore-save',onClick:function(){if(searching){searchRetry.current++;setSearchFilters(draft);setSearchLimit(36);}else{setFilters({genres:draft.genres,status:draft.status,rating:0});setSort(draft.sort);setLimit(60);}close();top();}},t('تطبيق','Apply')),
         h('button',{className:'lf-explore-filter-reset',onClick:function(){setDraft({format:'',genres:[],status:'all',rating:0,sort:searching?'relevance':'popular'});}},t('إعادة ضبط','Reset')));
     }
+    function pickMeta(work) {
+      var rating=Number(work.r),rated=work.rSrc&&Number.isFinite(rating)&&rating>0&&rating<=5;
+      var liked=(shelfPreferences.genres||[]).find(function(genre){return genreMatches(work,genre);});
+      return h('span',{className:'lf-explore-pick-meta'},
+        liked&&h('em',{className:'lf-explore-pick-why'},t('لأنك تحب ','Because you like ')+genreLabel(liked,props.language)),
+        h('span',{className:'lf-explore-pick-facts',dir:en?'ltr':'rtl'},props.typeLabel(work.type),rated&&h('b',{dir:'ltr'},'★ '+rating.toFixed(1))));
+    }
+    // Own classes: the layered cinema rules for rail cards are !important and cannot be overridden.
+    function pick(work, lead) {
+      var byline=work.metadataOnly?work.source||work._apiSource:work.auth;
+      function renderCard(surface, retry) {return h('article',{key:work.id,className:'lf-explore-pick'+(lead?' is-lead':'')},
+        h('button',{type:'button',className:'lf-explore-pick-open','data-no-translate':'1',onClick:function(){openWork(work);},'aria-label':[work.title,byline].filter(Boolean).join(' · ')},surface,
+          h('span',{className:'lf-explore-pick-copy'},h('strong',{dir:'auto'},work.title),byline&&h('small',{dir:'auto'},byline),pickMeta(work))),retry);}
+      return root.LorefyCoverMedia?h(root.LorefyCoverMedia,{key:work.id,workId:work.id,src:props.cover(work),fallback:props.fallback(work),loading:lead?'eager':'lazy',language:props.language,render:renderCard}):renderCard(cover(work,lead),null);
+    }
     function section(shelf) {
-      var title = shelf.key.indexOf('genre-') === 0 ? genreLabel(shelf.title, props.language) : shelf.title;
+      var title = shelf.key.indexOf('genre-') === 0 ? genreLabel(shelf.title, props.language) : shelf.title, picks=shelf.key==='for-you';
+      var eyebrow=shelf.key==='genre-0'?shelf.subtitle:'';
       return h('section', {key:shelf.key, className:'lf-explore-shelf', 'data-shelf':shelf.key},
-        h('header', {className:'lf-explore-section-head'}, h('div', null, h('h2', {dir:'auto'}, title)),
+        h('header', {className:'lf-explore-section-head'}, h('div', null, eyebrow&&h('small',{className:'lf-explore-section-eyebrow'},eyebrow), h('h2', {dir:'auto'}, title)),
           h('button', {onClick:function () { openShelf(shelf,title); }}, t('عرض الكل', 'See all'), Icon('ChevronLeft', 16))),
         root.LorefyCoverMedia?.RetryGroup&&h(root.LorefyCoverMedia.RetryGroup,{language:props.language,scope:'.lf-explore-shelf'}),
-        shelf.items.length?h('div', {className:'lf-explore-rail'}, shelf.items.slice(0,shelf.key==='for-you'?3:shelf.items.length).map(function (work) { return item(work, false); })):h('button',{className:'lf-explore-empty',onClick:function(){openShelf(shelf,title);}},t('اكتشف قراءة قصيرة','Find a shorter read')));
+        shelf.items.length?picks?h('div',{className:'lf-explore-picks'},shelf.items.slice(0,3).map(function(work,index){return pick(work,index===0);})):h('div', {className:'lf-explore-rail'}, shelf.items.map(function (work) { return item(work, false); })):
+          h('button',{className:'lf-explore-short-cta',onClick:function(){openShelf(shelf,title);}},h('span',{className:'lf-explore-short-icon','aria-hidden':true},Icon('Hourglass',24)),
+            h('span',null,h('strong',null,t('اكتشف قراءة قصيرة','Find a shorter read')),h('small',null,t('حكايات تُنهيها في جلسة أو جلستين','Stories you can finish in a sitting or two'))),Icon('ChevronLeft',18)));
     }
     function toggle(field, value) {
       setDraft(function (current) { var next=Object.assign({},current), values=(current[field] || []).slice(); next[field]=values.includes(value)?values.filter(function(x){return x!==value;}):values.concat(value); return next; });
