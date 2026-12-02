@@ -28,11 +28,11 @@ test('English statistics localize visible and accessible text on the first React
   assert.equal(nodes(tree).find(node => node.type === 'button').props['aria-label'], 'Back to profile');
 });
 
-test('Arabic statistics retain Arabic text, RTL and locale-specific digits', () => {
+test('Arabic statistics retain Arabic text and RTL with the app-wide Western digits', () => {
   const tree = render('ar');
   assert.equal(tree.props.dir, 'rtl');
   assert.equal(tree.props.lang, 'ar');
-  assert.ok(text(tree).includes('١٬٢٣٤'));
+  assert.ok(text(tree).includes('1,234'));
   assert.ok(text(tree).includes('ساعات تقديرية'));
   assert.equal(nodes(tree).find(node => node.type === 'button').props['aria-label'], 'العودة للحساب');
 });
@@ -41,8 +41,8 @@ test('explicit React language wins over a not-yet-updated document language', ()
   const english = render('en', {}, 'ar');
   const arabic = render('ar', {}, 'en');
   assert.ok(text(english).includes('1,234'));
-  assert.ok(!text(english).includes('١٬٢٣٤'));
-  assert.ok(text(arabic).includes('١٬٢٣٤'));
+  assert.ok(!/[\u0660-\u0669]/.test(text(english)));
+  assert.ok(text(arabic).includes('1,234'));
   const app = fs.readFileSync(path.join(__dirname, '../uploads/files/lorefy-app.js'), 'utf8');
   assert.match(app, /Xo=\{C,TC,lang:W,/);
 });

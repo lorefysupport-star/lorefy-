@@ -63,7 +63,7 @@
       return window.LorefyI18n ? window.LorefyI18n.translate(value, lang) : value;
     }
     function format(value) {
-      return number(value).toLocaleString(lang === "en" ? "en-US" : "ar-SA");
+      return number(value).toLocaleString(lang === "en" ? "en-US" : "ar-SA-u-nu-latn");
     }
     function activityLabel(value, short) {
       var label = String(value);
@@ -74,7 +74,7 @@
       if (!item.date) return activityLabel(item.label, short);
       var options = { weekday: short ? "short" : "long", timeZone: "UTC", calendar: "gregory" };
       if (!short) { options.year = "numeric"; options.month = "long"; options.day = "numeric"; }
-      var label = new Intl.DateTimeFormat(lang === "en" ? "en-US" : "ar-SA", options).format(item.date);
+      var label = new Intl.DateTimeFormat(lang === "en" ? "en-US" : "ar-SA-u-nu-latn", options).format(item.date);
       return short && lang === "ar" ? label.replace(/^\u0627\u0644/, "") : label;
     }
     var C = ctx.C || {};
@@ -129,7 +129,7 @@
 
       h("section", {
         "aria-label": t("\u0645\u0644\u062E\u0635 \u0627\u0644\u0642\u0631\u0627\u0621\u0629"),
-        style: { background: surface, border: "1px solid " + border, borderRadius: 8, padding: 16, boxShadow: C.cardShadow || "none", marginBottom: 14 }
+        style: { background: surface, border: 0, borderRadius: 16, padding: 16, boxShadow: C.cardShadow || "none", marginBottom: 14 }
       },
         h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 14 } },
           h("div", null,
@@ -155,7 +155,7 @@
 
       h("section", {
         "aria-label": t("\u0646\u0634\u0627\u0637 \u0627\u0644\u0642\u0631\u0627\u0621\u0629"),
-        style: { background: surface, border: "1px solid " + border, borderRadius: 8, padding: 16, marginBottom: 14 }
+        style: { background: surface, border: 0, borderRadius: 16, padding: 16, marginBottom: 14 }
       },
         h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 16 } },
           h("h2", { style: { margin: 0, fontSize: 17, fontWeight: 700 } }, t("\u0646\u0634\u0627\u0637 \u0627\u0644\u0642\u0631\u0627\u0621\u0629")),
@@ -174,7 +174,7 @@
 
       h("section", {
         "aria-label": t("\u062A\u0648\u0632\u064A\u0639 \u0627\u0644\u0623\u0646\u0648\u0627\u0639"),
-        style: { background: surface, border: "1px solid " + border, borderRadius: 8, padding: 16 }
+        style: { background: surface, border: 0, borderRadius: 16, padding: 16 }
       },
         h("h2", { style: { margin: "0 0 15px", fontSize: 17, fontWeight: 700 } }, t("\u062A\u0648\u0632\u064A\u0639 \u0627\u0644\u0623\u0646\u0648\u0627\u0639")),
         types.length ? h("div", { style: { display: "grid", gap: 13 } }, types.map(function (item) {

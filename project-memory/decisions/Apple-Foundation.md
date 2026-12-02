@@ -47,4 +47,7 @@ Removal of superseded CSS remains outside the work page.
   and compact height from 2026-11-05 are kept). The favorites list layout no longer
   forces itself visible on the Lists and Activity tabs.
 
+- Settings, inbox and statistics (2026-12-02): the privacy hub joins the inset groups,
+  inbox controls are fills, statistics cards drop borders and use Western digits.
+
 [[00-Home]] | [[playbooks/Apple-Interaction-Quality]]

@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-01T23:56:16.413Z
-Source commit: a9b3b32f06c6a45d5a9047a0a7440c22633f5068
+Observed: 2026-12-02T00:05:33.896Z
+Source commit: b3b364c435e37ab2abc37a212ec06ac3de18571a
 
 # Tests Source Inventory
 
@@ -371,7 +371,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/reading-diary-units.test.js](../../tests/reading-diary-units.test.js) (3742 bytes)
 - [tests/reading-diary.test.js](../../tests/reading-diary.test.js) (7454 bytes)
 - [tests/reading-intent-label.test.js](../../tests/reading-intent-label.test.js) (3219 bytes)
-- [tests/reading-metric-labels.test.js](../../tests/reading-metric-labels.test.js) (4819 bytes)
+- [tests/reading-metric-labels.test.js](../../tests/reading-metric-labels.test.js) (4829 bytes)
 - [tests/reading-metrics-stability.test.js](../../tests/reading-metrics-stability.test.js) (2664 bytes)
 - [tests/reading-session-ui.test.js](../../tests/reading-session-ui.test.js) (2104 bytes)
 - [tests/reading-status-policy.test.js](../../tests/reading-status-policy.test.js) (2286 bytes)

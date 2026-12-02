@@ -74,7 +74,7 @@ test('zero hour estimates stay zero instead of inventing a reading session', () 
   const tree = stats(0);
   const metric = nodes(tree).find(node => node.type === 'div' && node.props.key === 'ساعات تقديرية');
   assert.ok(metric);
-  assert.ok(nodes(metric).some(node => node.type === 'strong' && text(node) === (0).toLocaleString('ar-SA')));
+  assert.ok(nodes(metric).some(node => node.type === 'strong' && text(node) === (0).toLocaleString('ar-SA-u-nu-latn')));
 });
 
 test('legacy visitor and recap labels also identify estimated hours', () => {

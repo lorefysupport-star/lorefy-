@@ -43,7 +43,14 @@
 .lf-settings-sheet .lf-settings-row>span { min-width:0; font-size:var(--type-subhead) !important; line-height:1.6 !important; }
 .lf-settings-sheet .lf-settings-row>span:last-child:not(:nth-child(2)) { font-size:var(--type-footnote) !important; }
 .lf-settings-sheet .lf-settings-row>svg { flex:none; }
-.lf-settings-sheet .lf-product-hub-title { color:var(--ui-ink) !important; font-size:var(--type-body) !important; font-weight:600 !important; }
+/* The privacy hub is one more inset group, labelled like the groups above it. */
+.lf-settings-sheet .lf-product-settings { margin-bottom:24px !important; padding:0 !important; border:0 !important; background:transparent !important; box-shadow:none !important; }
+.lf-settings-sheet .lf-product-hub-head { padding:0 !important; margin:0 0 8px !important; }
+.lf-settings-sheet .lf-product-hub-title { margin:0 !important; color:var(--ui-secondary) !important; font-size:var(--type-footnote) !important; font-weight:400 !important; }
+.lf-settings-sheet .lf-product-settings .lf-product-action { min-height:60px !important; margin:0 !important; padding:10px 12px !important; border:0 !important; border-radius:0 !important; background:var(--ui-fill-soft) !important; box-shadow:none !important; }
+.lf-settings-sheet .lf-product-settings .lf-product-action+.lf-product-action { border-top:1px solid var(--ui-line) !important; }
+.lf-settings-sheet .lf-product-settings .lf-product-hub-head+.lf-product-action { border-start-start-radius:var(--radius-m) !important; border-start-end-radius:var(--radius-m) !important; }
+.lf-settings-sheet .lf-product-settings .lf-product-action:last-child { border-end-start-radius:var(--radius-m) !important; border-end-end-radius:var(--radius-m) !important; }
 .lf-settings-sheet .lf-product-hub-subtitle { color:var(--ui-secondary) !important; font-size:var(--type-footnote) !important; line-height:1.6 !important; }
 :is(.lf-settings-sheet,.lf-customize-sheet) .lf-interface-entry { margin-bottom:12px !important; padding:12px !important; min-height:60px !important; border:0 !important; border-radius:var(--radius-m) !important; background:var(--ui-fill-soft) !important; }
 :is(.lf-settings-sheet,.lf-customize-sheet) .lf-interface-entry strong { color:var(--ui-ink) !important; font-size:var(--type-subhead) !important; font-weight:600 !important; line-height:1.5 !important; }
