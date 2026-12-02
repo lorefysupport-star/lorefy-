@@ -40,14 +40,14 @@ test('Library search remains controlled and its clear button updates the same st
  input.props.onChange({target:{value:'Dune'}});assert.equal(query,'Dune');
  nodes.find(n=>n.type==='button').props.onClick();assert.equal(query,'');
 });
-test('Library cinema is isolated and preserves all four existing view modes',()=>{
+test('Library cinema is isolated and preserves the four original view modes and adds three',()=>{
  const css=fs.readFileSync('styles/lorefy-library-cinema.css','utf8'),app=fs.readFileSync('uploads/files/lorefy-app.js','utf8'),index=fs.readFileSync('index.html','utf8');
  assert.match(app,/lf-screen-scroll lf-library-page lf-library-cinema/);
  assert.match(app,/window\.LorefyLibraryCinema\.Search/);
  assert.match(css,/\.lf-library-cinema/);assert.doesNotMatch(css,/\.lf-profile-page|\.lf-explore-studio/);
  assert.match(css,/not\(\.is-shelf-view\):not\(\.is-spine-view\):not\(\.is-showcase-view\)/);
  assert.ok(index.indexOf('modules/lorefy-library-cinema.js')<index.indexOf('src="uploads/files/lorefy-app.js'));
- const view=require('../modules/lorefy-library-view.js');assert.deepEqual(view.options('en').map(x=>x.mode),['grid','spines','showcase','shelf']);
+ const view=require('../modules/lorefy-library-view.js');assert.deepEqual(view.options('en').map(x=>x.mode),['grid','spines','showcase','shelf','flow','stack','mosaic']);
 });
 test('Library header cancels legacy title padding and absolute layout controls',()=>{
  const css=fs.readFileSync('styles/lorefy-library-cinema.css','utf8');

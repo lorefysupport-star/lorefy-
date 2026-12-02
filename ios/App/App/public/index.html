@@ -388,7 +388,7 @@
   <link rel="stylesheet" href="styles/lorefy-explore-studio.css?v=20261021-explore-refine-v2">
   <link rel="stylesheet" href="styles/lorefy-profile-layout.css?v=20261009-panoramic-identity-v3">
   <script defer src="modules/lorefy-profile-layout.js?v=20261202-profile-styles-v1"></script>
-  <script defer src="modules/lorefy-reader-layout.js?v=20261202-profile-journey-v1"></script>
+  <script defer src="modules/lorefy-reader-layout.js?v=20261202-reading-recap-v1"></script>
   <link rel="stylesheet" href="styles/lorefy-reader-layout.css?v=20261115-profile-display-v721">
   <link rel="stylesheet" href="styles/lorefy-book-showcase.css?v=20261115-profile-display-v721">
   <link rel="stylesheet" href="styles/lorefy-profile-header.css?v=20261111-profile-flow-v707">
@@ -414,8 +414,8 @@
     <script defer src="modules/lorefy-decoration-billing.js?v=20261011-shop"></script>
     <script defer src="modules/lorefy-profile-shop.js?v=20261105-profile-compact-v1"></script>
   <script defer src="modules/lorefy-preview-cleanup.js?v=20261001-prebuild-v1"></script>
-  <script defer src="modules/lorefy-public-appearance.js?v=20261101-reading-favorite-type-v1"></script>
-<script defer src="modules/lorefy-public-profile.js?v=20261202-profile-styles-v1"></script>
+  <script defer src="modules/lorefy-public-appearance.js?v=20261202-library-views-v1"></script>
+<script defer src="modules/lorefy-public-profile.js?v=20261202-library-views-v1"></script>
   <script defer src="modules/lorefy-reading-metrics.js?v=20261101-completed-progress-v1"></script>
   <script defer src="modules/lorefy-reading-diary-core.js?v=20261101-diary-units-v1"></script>
   <script defer src="modules/lorefy-chapter-detail-core.js?v=20261015-reading-owner-v1"></script>
@@ -426,7 +426,7 @@
   <script defer src="modules/lorefy-library-media.js?v=20261111-profile-favorites-v708"></script>
   <script defer src="modules/lorefy-review-editor.js?v=20261201-work-apple-v1"></script>
   <script defer src="modules/lorefy-work-relations.js?v=20261007-work-relations-v3"></script>
-  <script defer src="modules/lorefy-library-view.js?v=20261114-library-format-v719"></script>
+  <script defer src="modules/lorefy-library-view.js?v=20261202-library-views-v1"></script>
   <script defer src="modules/lorefy-interface-settings.js?v=20261028-settings-studio-v1"></script>
   <script defer src="modules/lorefy-explore-studio.js?v=20261201-runtime-budget-v6"></script>
   <script defer src="modules/lorefy-preview-readers.js?v=20261101-preview-stability-v1"></script>
@@ -438,7 +438,7 @@
   <link rel="stylesheet" href="styles/lorefy-notification-center.css?v=20261113-glass-unity-v715">
   <link rel="stylesheet" href="styles/lorefy-home-immersive.css?v=20261201-home-timeline-v7">
   <link rel="stylesheet" href="styles/lorefy-library-refined.css?v=20261114-prebuild-v720">
-  <link rel="stylesheet" href="styles/lorefy-profile-refined.css?v=20261202-profile-journey-v1">
+  <link rel="stylesheet" href="styles/lorefy-profile-refined.css?v=20261202-reading-recap-v1">
   <link rel="stylesheet" href="styles/lorefy-glass-materials.css?v=20261113-glass-unity-v715">
   <link rel="stylesheet" href="styles/lorefy-data-studio.css?v=20261028-trust-studio-v2">
   <link rel="stylesheet" href="styles/lorefy-trust-studio.css?v=20261028-report-studio-v1">
@@ -458,10 +458,12 @@
   <script defer src="modules/lorefy-interface-continuity.js?v=20261201-ios-unity-v4"></script>
   <script defer src="uploads/files/lorefy-app.js?v=20261202-profile-styles-v1"></script>
   <script defer src="modules/lorefy-catalog-detail-cache.js?v=20260924-catalog-search-v1"></script>
-  <script defer src="modules/lorefy-growth-features.js?v=20261202-profile-journey-v1"></script>
+  <script defer src="modules/lorefy-growth-features.js?v=20261202-reading-recap-v1"></script>
   <script defer src="modules/lorefy-community.js?v=20261202-community-share-v1"></script>
   <link rel="stylesheet" href="styles/lorefy-profile-sections.css?v=20261201-profile-folder-detail-v6">
-  <link rel="stylesheet" href="styles/lorefy-profile-styles.css?v=20261202-profile-styles-v1">
+  <link rel="stylesheet" href="styles/lorefy-profile-styles.css?v=20261202-reading-recap-v1">
+  <link rel="stylesheet" href="styles/lorefy-reading-recap.css?v=20261202-reading-recap-v1">
+  <link rel="stylesheet" href="styles/lorefy-library-views.css?v=20261202-library-views-v1">
   <script defer src="modules/lorefy-profile-sections.js?v=20261201-profile-folder-detail-v6"></script>
   <script defer src="modules/lorefy-scroll-memory.js?v=20261201-runtime-budget-v6"></script>
   <script defer src="modules/lorefy-share-studio.js?v=20261202-source-cleanup-v1"></script>
@@ -471,7 +473,7 @@
   <script defer src="modules/lorefy-product-tools.js?v=20261028-report-studio-v1"></script>
   <script defer src="modules/lorefy-reading-diary.js?v=20261101-diary-retry-v1"></script>
   <script defer src="modules/lorefy-chapter-detail.js?v=20261201-work-menu-status-v3"></script>
-  <script defer src="modules/lorefy-user-discovery.js?v=20261202-profile-styles-v1"></script>
+  <script defer src="modules/lorefy-user-discovery.js?v=20261202-library-views-v1"></script>
   <script>
   window.LOREFY_DEFERRED_ASSETS = [
       "modules/lorefy-open-catalog.js?v=20261025-open-catalog-search-audit-v2",
@@ -703,7 +705,7 @@
           window.__lorefyGrowthRetryCount = (window.__lorefyGrowthRetryCount || 0) + 1;
           if (window.__lorefyGrowthRetryCount > 3) return;
           var script = document.createElement('script');
-      script.src = 'modules/lorefy-growth-features.js?v=20261202-profile-journey-v1-' + window.__lorefyGrowthRetryCount + '-' + Date.now();
+      script.src = 'modules/lorefy-growth-features.js?v=20261202-reading-recap-v1-' + window.__lorefyGrowthRetryCount + '-' + Date.now();
           script.async = false;
           document.head.appendChild(script);
         }, 400);

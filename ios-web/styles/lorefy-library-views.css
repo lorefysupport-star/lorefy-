@@ -1,0 +1,301 @@
+/* Library views (2026-12-02): Flow, Stack and Mosaic, plus shared polish for the four older views.
+   lorefy-library-view.js sets --i (position), --p/--pi (progress percent), --cover (cover URL)
+   and .is-reading on every card. Important rules in lorefy-screens outrank the older library sheets. */
+/* The view switcher now holds seven choices in two even rows. lorefy-ios-controls makes every tab group a
+   one-row segmented control with !important, and an earlier layer's !important wins, so this lives in that layer. */
+@layer lorefy-ios-controls {
+  html .lf-app.lf-app .lf-library-page .lf-library-view-switch {
+    display: grid !important; grid-auto-flow: row !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 4px !important;
+  }
+}
+
+@layer lorefy-screens {
+
+.lf-library-view-switch button { min-width: 0 !important; min-height: 56px !important; }
+.lf-library-view-switch button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.lf-library-grid:is(.is-flow-view, .is-stack-view, .is-mosaic-view) :is(.lf-library-spine-title, .lf-showcase-caption) { display: none !important; }
+.lf-library-grid:is(.is-flow-view, .is-stack-view, .is-mosaic-view) > .lf-library-card { content-visibility: visible !important; }
+/* The Covers view flattens cover and copy with display: contents and pins children to grid rows; undo that here. */
+.lf-library-grid:is(.is-flow-view, .is-stack-view, .is-mosaic-view) .lf-library-cover { display: block !important; position: relative !important; }
+.lf-library-grid:is(.is-flow-view, .is-stack-view, .is-mosaic-view) .lf-library-copy { display: grid !important; }
+.lf-library-grid:is(.is-flow-view, .is-stack-view, .is-mosaic-view) :is(.lf-library-cover > .lf-cover-surface, .lf-library-cover > img, .lf-library-copy > strong, .lf-library-copy > span) { grid-row: auto !important; grid-column: auto !important; }
+
+/* Showcase: the caption keeps rank and title; the decorative rule under it read as a stray dash. */
+.lf-library-grid.is-showcase-view .lf-showcase-caption::after { content: none !important; }
+
+/* List: compact rows like Apple Books, with a progress capsule under the title while you read. */
+.lf-library-grid.is-shelf-view > .lf-library-card {
+  grid-template-columns: 64px minmax(0, 1fr) !important; grid-template-rows: auto !important;
+  column-gap: 14px !important; align-items: center !important; padding: 10px 0 !important;
+  min-height: 0 !important; height: auto !important;
+}
+.lf-library-grid.is-shelf-view .lf-library-cover { width: 64px !important; height: 96px !important; border-radius: 6px !important; overflow: hidden !important; }
+.lf-library-grid.is-shelf-view .lf-library-cover .lf-library-progress { display: none !important; }
+.lf-library-grid.is-shelf-view .lf-library-copy { display: grid !important; gap: 4px !important; align-content: center !important; }
+.lf-library-grid.is-shelf-view .lf-library-copy strong {
+  min-height: 0 !important; margin: 0 !important; font-size: var(--type-body) !important; line-height: 1.3 !important;
+  display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal !important;
+}
+.lf-library-grid.is-shelf-view .lf-library-copy span { margin: 0 !important; font-size: var(--type-footnote) !important; color: var(--ui-secondary) !important; }
+.lf-library-grid.is-shelf-view .is-reading .lf-library-copy::after {
+  content: ''; width: min(100%, 180px); height: 4px; margin-top: 4px; border-radius: 2px;
+  background: linear-gradient(var(--ui-accent, #8b5cf6), var(--ui-accent, #8b5cf6)) no-repeat left / calc(var(--p, 0) * 1%) 100%, var(--ui-fill, rgba(127,127,127,.2));
+}
+html[dir='rtl'] .lf-library-grid.is-shelf-view .is-reading .lf-library-copy::after { background-position: right, 0 0; }
+
+/* Every view: a hairline keeps pale covers from melting into the page, and a press answers the finger.
+   The scale property composes with the transforms the views already put on cards and covers. */
+.lf-library-grid .lf-library-cover { outline: .5px solid rgba(0,0,0,.12); outline-offset: -.5px; }
+.lf-app.is-dark .lf-library-grid .lf-library-cover { outline-color: rgba(255,255,255,.1); }
+.lf-library-grid > .lf-library-card { transition: scale .45s cubic-bezier(.3, 1.35, .5, 1), background-color .2s; }
+.lf-library-grid:not(.is-shelf-view):not(.is-spine-view) > .lf-library-card:active { scale: .96; transition-duration: .12s; }
+/* Bookshelf: the first book of each row draws the walnut board, so the book lifts off the shelf instead of the card shrinking. */
+.lf-library-grid.is-spine-view .lf-library-cover { transition: transform .16s, translate .4s cubic-bezier(.3, 1.35, .5, 1) !important; }
+.lf-library-grid.is-spine-view > .lf-library-card:active .lf-library-cover { translate: 0 -6px; transition-duration: .16s, .12s !important; }
+/* List rows highlight like a table cell instead of shrinking. */
+.lf-library-grid.is-shelf-view > .lf-library-card { border-radius: 12px !important; }
+.lf-library-grid.is-shelf-view > .lf-library-card:active { background-color: var(--ui-fill, rgba(127,127,127,.16)) !important; transition-duration: 0s; }
+
+/* Bookshelf and Showcase: books you are reading carry a thin progress band at the foot of the cover. */
+.lf-library-grid:is(.is-spine-view, .is-showcase-view) .is-reading .lf-library-progress {
+  display: block !important; visibility: visible !important; position: absolute !important; z-index: 3 !important;
+  inset: auto 4px 4px !important; width: auto !important; height: 3px !important; margin: 0 !important;
+  border-radius: 2px !important; overflow: hidden !important; background: rgba(0,0,0,.45) !important; outline: 0 !important; transform: none !important;
+}
+.lf-library-grid:is(.is-spine-view, .is-showcase-view) .is-reading .lf-library-progress i { display: block !important; height: 100% !important; background: #fff !important; }
+
+
+/* Flow: a 3D carousel. The centered cover faces you; the others turn toward it with a reflection below.
+   flowTilt() in lorefy-library-view.js sets --fd (signed distance, -1..1), --fa (its size) and --fz while you scroll. */
+.lf-library-grid.is-flow-view {
+  display: flex !important; flex-wrap: nowrap !important; align-items: flex-start !important;
+  grid-template-columns: none !important; gap: 12px !important; max-width: none !important;
+  margin: 0 !important; padding: 26px calc(50% - 48px) 40px !important;
+  overflow-x: auto !important; overflow-y: hidden !important; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory !important; scrollbar-width: none; perspective: 1000px;
+}
+.lf-library-grid.is-flow-view::-webkit-scrollbar { display: none; }
+.lf-library-grid.is-flow-view > .lf-library-card {
+  position: relative !important; flex: 0 0 156px !important; width: 156px !important; min-width: 0 !important;
+  margin: 0 -30px !important; padding: 0 !important; scroll-snap-align: center; scroll-snap-stop: always;
+  z-index: var(--fz, 1); background: none !important; border: 0 !important; box-shadow: none !important;
+}
+.lf-library-grid.is-flow-view .lf-library-cover {
+  width: 156px !important; height: 234px !important; min-height: 0 !important; max-height: none !important; margin: 0 !important;
+  border-radius: 10px !important; overflow: hidden !important;
+  box-shadow: 0 18px 36px rgba(0,0,0,.42) !important;
+  -webkit-box-reflect: below 4px linear-gradient(transparent 72%, rgba(255,255,255,.26));
+  transform: perspective(700px) translateZ(calc(var(--fa, 0) * -110px)) rotateY(calc(var(--fd, 0) * 55deg)) !important;
+  filter: brightness(calc(1 - var(--fa, 0) * .4)) !important; transition: none !important;
+}
+.lf-library-grid.is-flow-view .lf-library-cover :is(.lf-cover-surface, img) { width: 100% !important; height: 100% !important; object-fit: cover !important; }
+.lf-library-grid.is-flow-view .lf-library-progress { display: none !important; }
+.lf-library-grid.is-flow-view .lf-library-copy {
+  display: grid !important; gap: 2px; margin: 70px 0 0 !important; opacity: max(0, 1 - var(--fa, 0) * 3) !important; padding: 0 !important; text-align: center !important;
+}
+.lf-library-grid.is-flow-view .lf-library-copy strong {
+  display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: var(--type-body) !important; font-weight: 700 !important; line-height: 1.3 !important; white-space: normal !important;
+}
+.lf-library-grid.is-flow-view .lf-library-copy span { font-size: var(--type-footnote) !important; color: var(--ui-secondary) !important; }
+.lf-library-grid.is-flow-view .lf-library-copy > * { text-align: center !important; justify-self: center !important; }
+
+/* Stack: every work is a pass tinted by its own cover. Passes pile up at the top while you scroll. */
+.lf-library-grid.is-stack-view {
+  display: block !important; grid-template-columns: none !important; max-width: none !important;
+  margin: 0 !important; padding: 6px 16px 48px !important;
+}
+.lf-library-grid.is-stack-view > .lf-library-card {
+  position: sticky !important; top: calc(var(--nc-top, 0px) + 12px + min(var(--i), 5) * 10px) !important;
+  display: grid !important; grid-template-columns: 92px minmax(0, 1fr) !important; grid-template-rows: 1fr auto !important;
+  column-gap: 16px !important; row-gap: 10px !important; align-items: center !important;
+  width: auto !important; height: 164px !important; margin: 0 0 14px !important; padding: 16px !important;
+  border: 1px solid rgba(255,255,255,.1) !important; border-radius: 24px !important; overflow: hidden !important; isolation: isolate;
+  background: #1c1c20 !important; color: #fff !important;
+  box-shadow: 0 -10px 26px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+.lf-library-grid.is-stack-view > .lf-library-card::before {
+  content: '' !important; position: absolute; inset: -40px; z-index: -1; pointer-events: none;
+  background: var(--cover, none) center / cover no-repeat; filter: blur(30px) saturate(1.6) brightness(.5); transform: scale(1.15);
+}
+.lf-library-grid.is-stack-view .lf-library-cover {
+  grid-row: 1 / 3 !important; grid-column: 1 !important; width: 92px !important; height: 132px !important;
+  min-height: 0 !important; max-height: none !important; margin: 0 !important;
+  border-radius: 10px !important; overflow: hidden !important; box-shadow: 0 8px 20px rgba(0,0,0,.45) !important;
+}
+.lf-library-grid.is-stack-view .lf-library-cover :is(.lf-cover-surface, img) { width: 100% !important; height: 100% !important; object-fit: cover !important; }
+.lf-library-grid.is-stack-view .lf-library-copy {
+  grid-row: 1 !important; grid-column: 2 !important; align-self: end !important;
+  display: grid !important; gap: 6px; margin: 0 !important; padding: 0 !important; text-align: start !important;
+}
+.lf-library-grid.is-stack-view .lf-library-copy strong {
+  display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal !important;
+  color: #fff !important; font-size: var(--type-title3) !important; font-weight: 700 !important; line-height: 1.3 !important;
+}
+.lf-library-grid.is-stack-view .lf-library-copy span { color: rgba(255,255,255,.78) !important; font-size: var(--type-footnote) !important; }
+.lf-library-grid.is-stack-view .lf-library-progress { display: none !important; }
+/* The real bar lives inside the cover, so the pass draws its own under the title from --p. */
+.lf-library-grid.is-stack-view > .lf-library-card.is-reading::after {
+  content: '' !important; grid-row: 2; grid-column: 2; align-self: start; height: 6px; border-radius: 3px;
+  background: linear-gradient(#fff, #fff) no-repeat left / calc(var(--p, 0) * 1%) 100%, rgba(255,255,255,.22);
+}
+html[dir='rtl'] .lf-library-grid.is-stack-view > .lf-library-card.is-reading::after { background-position: right, 0 0; }
+.lf-library-grid.is-stack-view .lf-library-done { top: 14px !important; inset-inline-end: 14px !important; left: auto !important; right: auto !important; transform: none !important; }
+html[dir='rtl'] .lf-library-grid.is-stack-view .lf-library-done { left: 14px !important; }
+html:not([dir='rtl']) .lf-library-grid.is-stack-view .lf-library-done { right: 14px !important; }
+
+/* Mosaic: works you are reading become large tiles with a progress ring; the rest fill in around them. */
+.lf-library-grid.is-mosaic-view {
+  display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; grid-auto-flow: row dense !important;
+  gap: 8px !important; max-width: none !important; margin: 0 !important; padding: 4px 16px 40px !important;
+}
+.lf-library-grid.is-mosaic-view > .lf-library-card {
+  position: relative !important; display: block !important; aspect-ratio: 2 / 3; width: auto !important; height: auto !important;
+  min-width: 0 !important; margin: 0 !important; padding: 0 !important; counter-reset: lf-p var(--pi, 0);
+  border: 0 !important; border-radius: 14px !important; overflow: hidden !important; background: var(--ui-fill) !important;
+  box-shadow: 0 6px 18px rgba(0,0,0,.22) !important;
+}
+.lf-library-grid.is-mosaic-view > .lf-library-card.is-reading { grid-column: span 2 !important; grid-row: span 2 !important; }
+.lf-library-grid.is-mosaic-view .lf-library-cover {
+  position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important;
+  min-height: 0 !important; max-height: none !important; margin: 0 !important; border-radius: 0 !important;
+}
+.lf-library-grid.is-mosaic-view .lf-library-cover :is(.lf-cover-surface, img) { width: 100% !important; height: 100% !important; object-fit: cover !important; border-radius: 0 !important; }
+.lf-library-grid.is-mosaic-view .lf-library-card:not(.is-reading) :is(.lf-library-copy, .lf-library-progress) { display: none !important; }
+.lf-library-grid.is-mosaic-view .is-reading .lf-library-copy {
+  position: absolute !important; inset: auto 0 0 !important; z-index: 2; display: grid !important; gap: 4px;
+  margin: 0 !important; padding: 48px 14px 14px !important; text-align: start !important; pointer-events: none;
+  background: linear-gradient(transparent, rgba(0,0,0,.82)) !important;
+}
+.lf-library-grid.is-mosaic-view .is-reading .lf-library-copy strong {
+  display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal !important;
+  color: #fff !important; font-size: var(--type-body) !important; font-weight: 700 !important; line-height: 1.3 !important;
+}
+.lf-library-grid.is-mosaic-view .is-reading .lf-library-copy span { color: rgba(255,255,255,.8) !important; font-size: var(--type-footnote) !important; }
+/* The ring: a conic fill masked to a circle edge, over a dark glass disc, with the percent in the middle. */
+.lf-library-grid.is-mosaic-view .is-reading::before {
+  content: '' !important; position: absolute; top: 12px; inset-inline-end: 12px; z-index: 2; width: 50px; height: 50px; border-radius: 50%;
+  background: rgba(0,0,0,.45); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); pointer-events: none;
+}
+.lf-library-grid.is-mosaic-view .is-reading .lf-library-progress {
+  position: absolute !important; inset: 12px auto auto !important; inset-inline-end: 12px !important; z-index: 3 !important;
+  align-self: auto !important; justify-self: auto !important;
+  display: block !important; visibility: visible !important; width: 50px !important; height: 50px !important; margin: 0 !important;
+  border-radius: 50% !important; overflow: visible !important;
+  background: conic-gradient(#fff calc(var(--p, 0) * 1%), rgba(255,255,255,.24) 0) !important;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px));
+}
+.lf-library-grid.is-mosaic-view .is-reading .lf-library-progress i { display: none !important; }
+.lf-library-grid.is-mosaic-view .is-reading::after {
+  content: counter(lf-p) '%' !important; position: absolute; top: 12px; inset-inline-end: 12px; z-index: 4;
+  display: grid; place-items: center; width: 50px; height: 50px; pointer-events: none;
+  color: #fff; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr;
+}
+.lf-library-grid.is-mosaic-view .lf-library-done { top: 8px !important; inset-inline-end: 8px !important; transform: none !important; }
+
+/* Profile shelves: your favorites, and a visitor's favorites rail and library, follow the same three views.
+   Every tile is a [data-work-title] card with a [data-lorefy-book-cover]; decorateTiles() sets --cover and the flow tilt. */
+:is(.lf-profile-page > .lf-profile-favorites, .lf-reader-shelf-rail, .lf-reader-library-grid):is(.is-flow-view, .is-stack-view, .is-mosaic-view) :is(.lf-profile-spine-title, .lf-reader-layout-cover-title, .lf-reader-library-copy, .lf-showcase-caption) { display: none !important; }
+:is(.lf-profile-page > .lf-profile-favorites, .lf-reader-shelf-rail, .lf-reader-library-grid):is(.is-flow-view, .is-stack-view, .is-mosaic-view) > .lf-favorite-overflow { display: none !important; }
+:is(.lf-profile-page > .lf-profile-favorites, .lf-reader-shelf-rail, .lf-reader-library-grid):is(.is-flow-view, .is-stack-view, .is-mosaic-view) [data-lorefy-book-cover] img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
+
+/* Flow on a profile: a short Cover Flow; long visitor libraries scroll and tilt live. */
+:is(.lf-profile-page > .lf-profile-favorites, .lf-reader-shelf-rail, .lf-reader-library-grid).is-flow-view {
+  display: flex !important; flex-wrap: nowrap !important; justify-content: safe center !important; align-items: center !important;
+  grid-template-columns: none !important; gap: 0 !important; max-width: none !important;
+  padding: 10px 16px 44px !important; overflow-x: auto !important; overflow-y: hidden !important;
+  scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+:is(.lf-profile-page > .lf-profile-favorites, .lf-reader-shelf-rail, .lf-reader-library-grid).is-flow-view::-webkit-scrollbar { display: none; }
+:is(.lf-profile-page > .lf-profile-favorites, .lf-reader-shelf-rail, .lf-reader-library-grid).is-flow-view > * {
+  position: relative !important; flex: 0 0 96px !important; width: 96px !important; min-width: 0 !important; height: auto !important;
+  margin: 0 -18px !important; padding: 0 !important; z-index: var(--fz, 1); scroll-snap-align: center;
+  background: none !important; border: 0 !important; box-shadow: none !important;
+  transform: perspective(600px) translateZ(calc(var(--fa, 0) * -80px)) rotateY(calc(var(--fd, 0) * 50deg)) !important;
+  filter: brightness(calc(1 - var(--fa, 0) * .35)); transition: none !important;
+}
+:is(.lf-profile-page > .lf-profile-favorites, .lf-reader-shelf-rail, .lf-reader-library-grid).is-flow-view [data-lorefy-book-cover] {
+  display: block !important; width: 96px !important; height: 144px !important; aspect-ratio: auto !important; margin: 0 !important;
+  border-radius: 8px !important; overflow: hidden !important; box-shadow: 0 12px 26px rgba(0,0,0,.35) !important;
+  -webkit-box-reflect: below 3px linear-gradient(transparent 74%, rgba(255,255,255,.24));
+}
+
+/* Stack on a profile: tinted passes that overlap like cards in a wallet. */
+:is(.lf-profile-page > .lf-profile-favorites, .lf-reader-shelf-rail, .lf-reader-library-grid).is-stack-view {
+  display: flex !important; flex-direction: column !important; align-items: stretch !important; justify-content: flex-start !important;
+  grid-template-columns: none !important; gap: 0 !important; max-width: none !important; overflow: visible !important;
+  padding: 4px 16px 16px !important;
+}
+:is(.lf-profile-page > .lf-profile-favorites, .lf-reader-shelf-rail, .lf-reader-library-grid).is-stack-view > * {
+  position: relative !important; display: flex !important; align-items: center !important; gap: 14px !important;
+  width: auto !important; min-width: 0 !important; height: 88px !important; margin: -20px 0 0 !important; padding: 10px 16px !important;
+  border: 1px solid rgba(255,255,255,.1) !important; border-radius: 20px !important; overflow: hidden !important; isolation: isolate;
+  background: #1c1c20 !important; color: #fff !important; transform: none !important;
+  box-shadow: 0 -8px 20px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+:is(.lf-profile-page > .lf-profile-favorites, .lf-reader-shelf-rail, .lf-reader-library-grid).is-stack-view > :first-child { margin-top: 0 !important; }
+:is(.lf-profile-page > .lf-profile-favorites, .lf-reader-shelf-rail, .lf-reader-library-grid).is-stack-view > [data-work-title]::before {
+  content: '' !important; position: absolute; inset: -30px; z-index: -1; pointer-events: none;
+  background: var(--cover, none) center / cover no-repeat; filter: blur(26px) saturate(1.5) brightness(.5); transform: scale(1.1);
+}
+:is(.lf-profile-page > .lf-profile-favorites, .lf-reader-shelf-rail, .lf-reader-library-grid).is-stack-view > [data-work-title]::after {
+  content: attr(data-work-title) !important; position: static !important; flex: 1 1 auto; min-width: 0; order: 2;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal;
+  color: #fff; font-size: var(--type-body); font-weight: 700; line-height: 1.3; text-align: start; background: none; width: auto; height: auto;
+}
+:is(.lf-profile-page > .lf-profile-favorites, .lf-reader-shelf-rail, .lf-reader-library-grid).is-stack-view [data-lorefy-book-cover] {
+  display: block !important; flex: 0 0 46px !important; width: 46px !important; height: 68px !important; aspect-ratio: auto !important; margin: 0 !important;
+  border-radius: 7px !important; overflow: hidden !important; box-shadow: 0 6px 14px rgba(0,0,0,.4) !important; order: 1;
+}
+
+/* Mosaic on a profile: the first work is a large tile, four small ones beside it. */
+:is(.lf-profile-page > .lf-profile-favorites, .lf-reader-shelf-rail, .lf-reader-library-grid).is-mosaic-view {
+  display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; grid-auto-flow: row dense !important;
+  justify-content: stretch !important; align-items: stretch !important; gap: 6px !important; max-width: none !important;
+  overflow: visible !important; padding: 4px 16px 16px !important;
+}
+:is(.lf-profile-page > .lf-profile-favorites, .lf-reader-shelf-rail, .lf-reader-library-grid).is-mosaic-view > * {
+  position: relative !important; width: auto !important; min-width: 0 !important; height: auto !important; aspect-ratio: 2 / 3 !important; justify-self: stretch !important; align-self: stretch !important;
+  margin: 0 !important; padding: 0 !important; border-radius: 12px !important; overflow: hidden !important; transform: none !important;
+}
+:is(.lf-profile-page > .lf-profile-favorites, .lf-reader-shelf-rail, .lf-reader-library-grid).is-mosaic-view > :first-child { grid-column: span 2 !important; grid-row: span 2 !important; }
+:is(.lf-profile-page > .lf-profile-favorites, .lf-reader-shelf-rail, .lf-reader-library-grid).is-mosaic-view [data-lorefy-book-cover] {
+  display: block !important; position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important;
+  aspect-ratio: auto !important; margin: 0 !important; border-radius: 0 !important;
+}
+:is(.lf-profile-page > .lf-profile-favorites, .lf-reader-shelf-rail, .lf-reader-library-grid).is-mosaic-view > [data-work-title]:first-child::after {
+  content: attr(data-work-title) !important; position: absolute !important; inset: auto 0 0 !important; z-index: 2; pointer-events: none;
+  padding: 40px 12px 12px; color: #fff; font-size: var(--type-body); font-weight: 700; line-height: 1.3; text-align: start;
+  background: linear-gradient(transparent, rgba(0,0,0,.8)); width: auto; height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lf-library-grid > .lf-library-card { transition: none !important; }
+  .lf-library-grid.is-spine-view .lf-library-cover { transition: none !important; }
+  .lf-library-grid.is-flow-view .lf-library-cover { transform: none !important; filter: none !important; }
+  :is(.lf-profile-page > .lf-profile-favorites, .lf-reader-shelf-rail, .lf-reader-library-grid).is-flow-view > * { transform: none !important; filter: none !important; margin: 0 4px !important; }
+}
+}
+
+/* Previews in Interface settings. Unlayered on purpose: [data-mode] outranks the base preview rules there. */
+.lf-interface-preview-books:is([data-mode='flow'], [data-mode='stack'], [data-mode='mosaic']) .lf-interface-preview-book { height: auto; align-self: auto; box-shadow: none; background: transparent; }
+.lf-interface-preview-books[data-mode='flow'] { --flow-side: -1; display: flex; justify-content: center; align-items: center; gap: 0; }
+html[dir='rtl'] .lf-interface-preview-books[data-mode='flow'] { --flow-side: 1; }
+.lf-interface-preview-books[data-mode='flow'] .lf-interface-preview-book { flex: 0 0 74px; margin: 0 -10px; overflow: visible; transform: perspective(500px) rotateY(calc(var(--flow-side) * 50deg)) scale(.86); }
+.lf-interface-preview-books[data-mode='flow'] .lf-interface-preview-book:nth-child(3) { z-index: 2; transform: none; }
+.lf-interface-preview-books[data-mode='flow'] .lf-interface-preview-book:nth-child(n+4) { transform: perspective(500px) rotateY(calc(var(--flow-side) * -50deg)) scale(.86); }
+.lf-interface-preview-books[data-mode='flow'] .lf-interface-preview-book:nth-child(n+6) { display: none; }
+.lf-interface-preview-books[data-mode='flow'] img { height: 111px; border-radius: 5px; box-shadow: 0 8px 18px rgba(0,0,0,.3); -webkit-box-reflect: below 3px linear-gradient(transparent 70%, rgba(255,255,255,.25)); }
+.lf-interface-preview-books:is([data-mode='flow'], [data-mode='mosaic']) span { display: none; }
+.lf-interface-preview-books[data-mode='stack'] { display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 0; }
+.lf-interface-preview-books[data-mode='stack'] .lf-interface-preview-book { display: flex; align-items: center; gap: 10px; height: 58px; margin-top: -14px; padding: 8px 12px; border-radius: 14px; background: #1c1c20; color: #fff; box-shadow: 0 -4px 12px rgba(0,0,0,.25); }
+.lf-interface-preview-books[data-mode='stack'] .lf-interface-preview-book:first-child { margin-top: 0; }
+.lf-interface-preview-books[data-mode='stack'] .lf-interface-preview-book:nth-child(n+5) { display: none; }
+.lf-interface-preview-books[data-mode='stack'] img { width: 28px; height: 42px; flex: none; border-radius: 4px; }
+.lf-interface-preview-books[data-mode='stack'] span { min-width: 0; font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lf-interface-preview-books[data-mode='mosaic'] { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-flow: row dense; align-content: center; align-items: stretch; gap: 4px; }
+.lf-interface-preview-books[data-mode='mosaic'] .lf-interface-preview-book { border-radius: 6px; }
+.lf-interface-preview-books[data-mode='mosaic'] .lf-interface-preview-book:first-child { grid-column: span 2; grid-row: span 2; }
+.lf-interface-preview-books[data-mode='mosaic'] .lf-interface-preview-book:nth-child(n+8) { display: none; }
+.lf-interface-preview-books[data-mode='mosaic'] img { aspect-ratio: 2 / 3; height: auto; }

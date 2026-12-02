@@ -13,10 +13,23 @@ normal, immersive (Panoramic), reader, card (normal base), cinema (immersive bas
 All finishing lives in [profile styles](../../styles/lorefy-profile-styles.css) inside
 `@layer lorefy-screens` with `!important`, which outranks the unlayered `html:root:root...` layout
 rules. The banner art now fades out before the name in every style. The visitor page has
-matching `.lf-reader-*` rules for the three new styles. Visitors see new styles only after
-[the whitelist migration](../../supabase/migrations/20261202120000_profile_style_layouts.sql) is applied
-in production; until then the server projects them as normal. LTR handles in Arabic need a physical
+matching `.lf-reader-*` rules for the three new styles. [The whitelist migration](../../supabase/migrations/20261202120000_profile_style_layouts.sql) was
+applied in production on 2026-12-02 (SQL editor); visitors on older clients still fall back to normal. LTR handles in Arabic need a physical
 `text-align:right`/`padding-right`, because logical properties follow the handle's own `dir=ltr`.
+
+2026-12-02 (owner request, header fixes + recap redesign): card, cinema and minimal headers are
+fixed in [profile styles](../../styles/lorefy-profile-styles.css): card's top buttons sit inside the
+card, cinema's banner is rounded with a lighter scrim (not clipped when the avatar has a decoration),
+and minimal shows the user's banner again behind a fade mask. The journey card and the year summary
+were redesigned around three rings, outer to inner: yearly goal, this week against the goal's
+weekly pace (goal/52, or last week without a goal), and reading days in the last 7. `journeyRings`
+in [reader layout](../../modules/lorefy-reader-layout.js) is shared by the card (`.lf-pj-*`) and
+the summary (`.lf-rc-*`, `openWrappedInteractive` in growth-features), styled only in
+[reading recap](../../styles/lorefy-reading-recap.css), which is unlayered with `html` prefixes.
+The summary is a poster hero (blurred top-rated cover, year watermark), the rings with goal editing
+and a year-end projection, months bars, a taste podium and a ledger bento. Evidence: journey and
+placement tests, full suite (only the old 240KiB budget test fails), headless Chromium 390px in
+Arabic/English, dark/light, empty log.
 
 2026-12-02 (owner request, all three layouts): the owner overview gains a reading journey card
 and a setup checklist in [reader layout](../../modules/lorefy-reader-layout.js). The journey reads

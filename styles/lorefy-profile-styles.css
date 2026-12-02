@@ -57,12 +57,14 @@
 .lf-profile-page[data-profile-style='card'] > .lf-profile-banner::before,
 .lf-profile-page[data-profile-style='card'] > .lf-profile-banner::after { display: none !important; }
 .lf-profile-page[data-profile-style='card'] .lf-profile-banner > img {
-  position: absolute !important; inset: calc(var(--nc-top,0px) + 8px) 0 0 !important;
-  width: 100% !important; height: calc(100% - var(--nc-top,0px) - 8px) !important;
+  position: absolute !important; inset: calc(var(--nc-top,0px) - 4px) 0 0 !important;
+  width: 100% !important; height: calc(100% - var(--nc-top,0px) + 4px) !important;
   border-radius: 26px !important; -webkit-mask-image: none !important; mask-image: none !important;
   box-shadow: 0 10px 30px rgba(0,0,0,.25) !important;
 }
-.lf-profile-page[data-profile-style='card'] .lf-profile-banner > div:not(:empty) { padding-inline: 10px !important; }
+/* The top buttons sit inside the card's corner instead of straddling its edge. translate leaves their inline layout alone. */
+.lf-profile-page[data-profile-style='card'] .lf-profile-banner > div:not(:empty) { padding-inline: 10px !important; translate: 0 10px; }
+.lf-profile-page[data-profile-style='card'] .lf-profile-banner > button:not(.lf-profile-avatar) { translate: -10px 10px; }
 .lf-profile-page[data-profile-style='card'] .lf-profile-avatar:not(.has-decoration) {
   left: auto !important; right: auto !important; inset-inline-start: 16px !important; transform: none !important; margin: 0 !important;
   width: 88px !important; height: 88px !important; bottom: -44px !important;
@@ -76,12 +78,17 @@
 
 /* Cinema: a tall poster with the name written on the art. */
 .lf-profile-page[data-profile-style='cinema'] > .lf-profile-banner { height: calc(340px + var(--nc-top,0px)) !important; }
+/* A decorated avatar keeps the base geometry and hangs below the banner, so only an undecorated poster is clipped. */
+.lf-profile-page[data-profile-style='cinema']:not(:has(.lf-profile-avatar.has-decoration)) > .lf-profile-banner {
+  overflow: hidden !important; border-radius: 0 0 32px 32px !important;
+  background: #111 !important; box-shadow: 0 18px 40px -22px rgba(0,0,0,.55) !important;
+}
 .lf-profile-page[data-profile-style='cinema'] .lf-profile-banner > img {
   height: 100% !important; -webkit-mask-image: none !important; mask-image: none !important;
 }
 .lf-profile-page[data-profile-style='cinema'] > .lf-profile-banner::after {
   content: '' !important; display: block !important; position: absolute !important; inset: 0 !important; pointer-events: none !important;
-  background: linear-gradient(to bottom, rgba(0,0,0,.28) 0, transparent 22%, transparent 42%, rgba(0,0,0,.82) 100%) !important;
+  background: linear-gradient(to bottom, rgba(0,0,0,.28) 0, transparent 22%, transparent 50%, rgba(0,0,0,.66) 100%) !important;
 }
 .lf-profile-page[data-profile-style='cinema'] .lf-profile-avatar:not(.has-decoration) {
   left: auto !important; right: auto !important; inset-inline-start: 20px !important; transform: none !important;
@@ -94,13 +101,17 @@
 }
 .lf-profile-page[data-profile-style='cinema']:not(:has(.lf-profile-avatar.has-decoration)) :is(.lf-profile-name,.lf-profile-handle) { width: 100% !important; justify-self: stretch !important; }
 .lf-profile-page[data-profile-style='cinema']:not(:has(.lf-profile-avatar.has-decoration)) .lf-profile-name p { color: #fff !important; text-shadow: 0 2px 12px rgba(0,0,0,.55) !important; }
-.lf-profile-page[data-profile-style='cinema']:not(:has(.lf-profile-avatar.has-decoration)) .lf-profile-handle { color: rgba(255,255,255,.82) !important; min-height: 0 !important; margin-bottom: 22px !important; }
+.lf-profile-page[data-profile-style='cinema']:not(:has(.lf-profile-avatar.has-decoration)) .lf-profile-handle { color: rgba(255,255,255,.82) !important; min-height: 0 !important; margin-bottom: 30px !important; }
 /* The handle is LTR text; in Arabic it still lines up with the name on the right. */
 html[dir='rtl'] .lf-profile-page:is([data-profile-style='reader'],[data-profile-style='cinema'],[data-profile-style='card'],[data-profile-style='minimal']):not(:has(.lf-profile-avatar.has-decoration)) .lf-profile-handle { text-align: right !important; }
 
-/* Minimal: no banner art, a small avatar beside the name, everything aligned to the start. */
+/* Minimal: the banner shrinks to a short strip that fades into the page; a small avatar sits beside the name. */
 .lf-profile-page[data-profile-style='minimal'] > .lf-profile-banner { height: calc(96px + var(--nc-top,0px)) !important; background: transparent !important; }
-.lf-profile-page[data-profile-style='minimal'] > .lf-profile-banner > img,
+.lf-profile-page[data-profile-style='minimal'] > .lf-profile-banner > img {
+  height: 100% !important; opacity: .9;
+  -webkit-mask-image: linear-gradient(#000 0, rgba(0,0,0,.55) 55%, transparent 100%) !important;
+  mask-image: linear-gradient(#000 0, rgba(0,0,0,.55) 55%, transparent 100%) !important;
+}
 .lf-profile-page[data-profile-style='minimal'] > .lf-profile-banner::before,
 .lf-profile-page[data-profile-style='minimal'] > .lf-profile-banner::after { display: none !important; }
 .lf-profile-page[data-profile-style='minimal'] .lf-profile-avatar:not(.has-decoration) {
@@ -131,20 +142,25 @@ html[dir='rtl'] .lf-profile-page[data-profile-style='minimal']:not(:has(.lf-prof
 .lf-public-profile-page[data-profile-style='card'] .lf-reader-identity { padding-top: 34px !important; }
 .lf-public-profile-page[data-profile-style='card'] .lf-reader-avatar,
 .lf-public-profile-page[data-profile-style='card'] .lf-reader-avatar img { border-radius: 26px !important; }
-.lf-public-profile-page[data-profile-style='cinema'] > .lf-reader-banner { height: calc(340px + var(--nc-top,0px)) !important; }
+.lf-public-profile-page[data-profile-style='cinema'] > .lf-reader-banner {
+  height: calc(340px + var(--nc-top,0px)) !important; overflow: hidden !important; border-radius: 0 0 32px 32px !important; background: #111 !important;
+}
 .lf-public-profile-page[data-profile-style='cinema'] > .lf-reader-banner > img {
   height: 100% !important; -webkit-mask-image: none !important; mask-image: none !important;
 }
 .lf-public-profile-page[data-profile-style='cinema'] > .lf-reader-banner::after {
   content: '' !important; display: block !important; position: absolute !important; inset: 0 !important; pointer-events: none !important;
-  background: linear-gradient(to bottom, rgba(0,0,0,.28) 0, transparent 22%, transparent 42%, rgba(0,0,0,.82) 100%) !important;
+  background: linear-gradient(to bottom, rgba(0,0,0,.28) 0, transparent 22%, transparent 50%, rgba(0,0,0,.66) 100%) !important;
 }
 .lf-public-profile-page[data-profile-style='cinema'] .lf-reader-surface { margin-top: -96px !important; }
 .lf-public-profile-page[data-profile-style='cinema'] .lf-reader-identity h1 { color: #fff !important; text-shadow: 0 2px 12px rgba(0,0,0,.55) !important; }
 .lf-public-profile-page[data-profile-style='cinema'] .lf-reader-handle { color: rgba(255,255,255,.82) !important; margin-bottom: 22px !important; }
 .lf-public-profile-page[data-profile-style='cinema'] .lf-reader-avatar { border-color: rgba(255,255,255,.9) !important; border-width: 2px !important; }
 .lf-public-profile-page[data-profile-style='minimal'] > .lf-reader-banner { height: calc(104px + var(--nc-top,0px)) !important; background: transparent !important; }
-.lf-public-profile-page[data-profile-style='minimal'] > .lf-reader-banner > img { display: none !important; }
+.lf-public-profile-page[data-profile-style='minimal'] > .lf-reader-banner > img {
+  -webkit-mask-image: linear-gradient(#000 0, rgba(0,0,0,.55) 55%, transparent 100%) !important;
+  mask-image: linear-gradient(#000 0, rgba(0,0,0,.55) 55%, transparent 100%) !important;
+}
 .lf-public-profile-page[data-profile-style='minimal'] .lf-reader-identity { padding-top: 24px !important; }
 .lf-public-profile-page[data-profile-style='minimal'] .lf-reader-avatar { border: 0 !important; box-shadow: none !important; }
 .lf-public-profile-page[data-profile-style='minimal'] .lf-reader-identity h1 { text-shadow: none !important; }
@@ -158,15 +174,15 @@ html[dir='rtl'] .lf-profile-page[data-profile-style='minimal']:not(:has(.lf-prof
 [data-mini-layout='reader'] .lf-layout-mini-name { top: 66px; left: 8px; width: 48%; }
 [data-mini-layout='reader'] .lf-layout-mini-stats { top: 80px; left: 8px; width: 80%; height: 12px; border-radius: 4px; }
 [data-mini-layout='card'] .lf-layout-mini-banner { top: 6px; left: 6px; width: calc(100% - 12px); height: 52px; border-radius: 6px; mask-image: none; -webkit-mask-image: none; }
-[data-mini-layout='card'] .lf-layout-mini-avatar { top: 42px; left: 10px; border-radius: 9px; }
+[data-mini-layout='card'] .lf-layout-mini-avatar { top: 42px; left: auto; inset-inline-start: 10px; border-radius: 9px; }
 [data-mini-layout='card'] .lf-layout-mini-avatar img { border-radius: 7px; }
-[data-mini-layout='card'] .lf-layout-mini-name { top: 80px; left: 10px; width: 46%; }
-[data-mini-layout='card'] .lf-layout-mini-stats { top: 91px; left: 10px; width: 30%; }
-[data-mini-layout='cinema'] .lf-layout-mini-banner { height: 104px; mask-image: none; -webkit-mask-image: none; filter: brightness(.6); }
-[data-mini-layout='cinema'] .lf-layout-mini-avatar { top: 44px; left: 8px; width: 26px; height: 26px; border-color: #fff; }
-[data-mini-layout='cinema'] .lf-layout-mini-name { top: 76px; left: 8px; width: 52%; background: #fff; opacity: .9; }
-[data-mini-layout='cinema'] .lf-layout-mini-stats { top: 88px; left: 8px; width: 30%; background: #fff; opacity: .6; }
-[data-mini-layout='minimal'] .lf-layout-mini-banner { display: none; }
-[data-mini-layout='minimal'] .lf-layout-mini-avatar { top: 16px; left: 10px; width: 30px; height: 30px; }
-[data-mini-layout='minimal'] .lf-layout-mini-name { top: 22px; left: 48px; width: 40%; }
-[data-mini-layout='minimal'] .lf-layout-mini-stats { top: 34px; left: 48px; width: 26%; }
+[data-mini-layout='card'] .lf-layout-mini-name { top: 80px; left: auto; inset-inline-start: 10px; width: 46%; }
+[data-mini-layout='card'] .lf-layout-mini-stats { top: 91px; left: auto; inset-inline-start: 10px; width: 30%; }
+[data-mini-layout='cinema'] .lf-layout-mini-banner { height: 104px; border-radius: 0 0 12px 12px; mask-image: none; -webkit-mask-image: none; filter: brightness(.6); }
+[data-mini-layout='cinema'] .lf-layout-mini-avatar { top: 44px; left: auto; inset-inline-start: 8px; width: 26px; height: 26px; border-color: #fff; }
+[data-mini-layout='cinema'] .lf-layout-mini-name { top: 76px; left: auto; inset-inline-start: 8px; width: 52%; background: #fff; opacity: .9; }
+[data-mini-layout='cinema'] .lf-layout-mini-stats { top: 88px; left: auto; inset-inline-start: 8px; width: 30%; background: #fff; opacity: .6; }
+[data-mini-layout='minimal'] .lf-layout-mini-banner { height: 34px; opacity: .9; }
+[data-mini-layout='minimal'] .lf-layout-mini-avatar { top: 22px; left: auto; inset-inline-start: 10px; width: 30px; height: 30px; }
+[data-mini-layout='minimal'] .lf-layout-mini-name { top: 28px; left: auto; inset-inline-start: 48px; width: 40%; }
+[data-mini-layout='minimal'] .lf-layout-mini-stats { top: 40px; left: auto; inset-inline-start: 48px; width: 26%; }

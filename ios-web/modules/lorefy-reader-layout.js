@@ -99,9 +99,9 @@
   function journeyStats(log,now,weekStart,goals) {
     log=log&&typeof log==='object'?log:{};
     const today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),day=n=>new Date(today.getFullYear(),today.getMonth(),today.getDate()-n);
-    let streak=0,week=0,lastWeek=0;
+    let streak=0,week=0,lastWeek=0,daysWeek=0;
     for(let i=0;i<366;i++){if(logValue(log,day(i))>0)streak++;else if(i>0)break;}
-    for(let i=0;i<7;i++){week+=logValue(log,day(i));lastWeek+=logValue(log,day(i+7));}
+    for(let i=0;i<7;i++){const v=logValue(log,day(i));week+=v;if(v)daysWeek++;lastWeek+=logValue(log,day(i+7));}
     const count=15*7+(today.getDay()-weekStart+7)%7+1,cells=[],weekdays=Array(7).fill(0);
     let max=0,total=0,active=0;
     for(let i=count-1;i>=0;i--){const d=day(i),value=logValue(log,d);cells.push({date:d,value});max=Math.max(max,value);total+=value;if(value){active++;weekdays[d.getDay()]+=value;}}
@@ -110,8 +110,26 @@
       const m=String(key).match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);return m&&Number(m[1])===year?sum+logValue(log,new Date(year,m[2]-1,m[3])):sum;
     },0);
     const goal=Math.max(0,Math.floor(Number(goals&&goals[year])||0));
-    return {streak,week,lastWeek,cells,total,active,year,yearTotal,goal,
+    return {streak,week,lastWeek,daysWeek,cells,total,active,year,yearTotal,goal,
       bestDay:active?weekdays.indexOf(Math.max(...weekdays)):-1};
+  }
+  // Three rings, outer to inner: the yearly goal, this week's chapters against the goal's weekly pace
+  // (or last week without a goal), and reading days this week. Shared with the year summary page.
+  function journeyRings(s) {
+    const pct=(value,max)=>max>0?Math.max(0,Math.min(100,Math.round(value/max*100))):0;
+    const pace=s.goal?s.goal/52:s.lastWeek;
+    return [
+      {key:'goal',pct:pct(s.yearTotal,s.goal),empty:!s.goal},
+      {key:'week',pct:pace?pct(s.week,pace):(s.week?100:0)},
+      {key:'days',pct:pct(s.daysWeek,7)}];
+  }
+  function JourneyRings(props) {
+    const h=root.React.createElement;
+    return h('svg',{className:'lf-pj-rings',viewBox:'0 0 120 120','aria-hidden':true,focusable:'false'},
+      props.rings.map((ring,index)=>{const r=52-index*15;
+        return h('g',{key:ring.key,className:'lf-pj-ring is-'+ring.key+(ring.empty?' is-empty':'')},
+          h('circle',{className:'lf-pj-ring-track',cx:60,cy:60,r,pathLength:100}),
+          ring.pct>0&&h('circle',{className:'lf-pj-ring-value',cx:60,cy:60,r,pathLength:100,strokeDasharray:ring.pct+' 100'}));}));
   }
   function ReadingJourney(props) {
     const h=root.React.createElement,lang=props.language,en=lang==='en',R=root.React;
@@ -120,35 +138,35 @@
     // The year summary edits the goal; refresh when it saves or another tab does.
     R.useEffect(()=>{const sync=()=>setGoals(readGoals());root.addEventListener('lorefy:reading-goal',sync);root.addEventListener('storage',sync);
       return ()=>{root.removeEventListener('lorefy:reading-goal',sync);root.removeEventListener('storage',sync);};},[]);
-    const s=journeyStats(props.readLog,props.now||new Date(),en?0:6,goals);
+    const s=journeyStats(props.readLog,props.now||new Date(),en?0:6,goals),rings=journeyRings(s);
     const n=value=>new Intl.NumberFormat(en?'en':'ar-u-nu-latn').format(value);
     const dayName=d=>new Intl.DateTimeFormat(en?'en':'ar',{weekday:'long'}).format(new Date(2026,0,4+d));
-    const delta=!s.lastWeek?(s.week?text(lang,'بداية جديدة','A fresh start'):''):s.week===s.lastWeek?text(lang,'مثل الأسبوع الماضي','Same as last week')
-      :(s.week>s.lastWeek?'↑ ':'↓ ')+n(Math.round(Math.abs(s.week-s.lastWeek)/s.lastWeek*100))+'%';
+    const delta=!s.lastWeek?(s.week?text(lang,'بداية جديدة','A fresh start'):text(lang,'لا قراءة بعد','Nothing yet')):s.week===s.lastWeek?text(lang,'مثل الأسبوع الماضي','Same as last week')
+      :(s.week>s.lastWeek?'↑ ':'↓ ')+n(Math.round(Math.abs(s.week-s.lastWeek)/s.lastWeek*100))+'% '+text(lang,'عن الماضي','vs last week');
     const label=d=>new Intl.DateTimeFormat(en?'en':'ar-u-nu-latn',{day:'numeric',month:'short'}).format(d);
-    const stat=(icon,value,caption,note,tone)=>h('div',{className:'lf-journey-stat'+(tone?' is-'+tone:'')},
-      glyph(icon,18),h('strong',null,value),h('span',null,caption),note?h('em',null,note):null);
-    const pct=s.goal?Math.min(100,Math.round(s.yearTotal/s.goal*100)):0;
-    return h('section',{className:'lf-profile-journey','aria-label':text(lang,'رحلتي القرائية','My reading journey')},
-      h('header',null,h('h2',null,text(lang,'رحلتي القرائية','My reading journey')),
+    const row=(key,caption,value,note)=>h('span',{className:'lf-pj-row is-'+key},
+      h('span',{className:'lf-pj-row-label'},caption),h('strong',null,value),note?h('small',null,note):null);
+    const goalValue=s.goal?h('bdi',{dir:'ltr'},n(s.yearTotal)+' / '+n(s.goal)):text(lang,'حدد هدفك','Set a goal');
+    const hero=[h(JourneyRings,{key:'rings',rings}),
+      h('span',{key:'legend',className:'lf-pj-legend'},
+        row('goal',text(lang,'هدف ','Goal ')+s.year,goalValue,s.goal?n(rings[0].pct)+'%':text(lang,'من ملخص السنة','in your year recap')),
+        row('week',text(lang,'هذا الأسبوع','This week'),n(s.week)+text(lang,' فصل',' chapters'),delta),
+        row('days',text(lang,'أيام القراءة','Reading days'),h('bdi',{dir:'ltr'},n(s.daysWeek)+' / 7'),text(lang,'آخر 7 أيام','last 7 days')))];
+    return h('section',{className:'lf-profile-journey lf-pj','aria-label':text(lang,'رحلتي القرائية','My reading journey')},
+      h('header',{className:'lf-pj-head'},
+        h('h2',null,text(lang,'رحلتي القرائية','My reading journey')),
+        s.streak>0&&h('span',{className:'lf-pj-streak',title:text(lang,'أيام متواصلة','Day streak')},glyph('Flame',14),h('bdi',null,n(s.streak)),h('span',{className:'lf-pj-sr'},text(lang,' أيام متواصلة',' day streak'))),
         props.onSummary&&h('button',{type:'button',className:'lf-journey-link',onClick:props.onSummary},
           text(lang,'ملخّص ','Recap ')+s.year,glyph(en?'ChevronRight':'ChevronLeft',16))),
-      h('div',{className:'lf-journey-stats'},
-        stat('Flame',n(s.streak),text(lang,s.streak===1?'يوم متواصل':'أيام متواصلة',s.streak===1?'day streak':'day streak'),s.streak?'':text(lang,'اقرأ اليوم لتبدأ','Read today to start'),s.streak?'hot':''),
-        stat('BookOpen',n(s.week),text(lang,'فصل هذا الأسبوع','chapters this week'),delta,s.week>s.lastWeek&&s.lastWeek?'up':''),
-        stat('CalendarDays',n(s.active),text(lang,'يوم قراءة','reading days'),text(lang,'آخر 16 أسبوعًا','last 16 weeks'))),
-      h('div',{className:'lf-journey-calendar',role:'img','aria-label':text(lang,n(s.total)+' فصلًا في '+n(s.active)+' يومًا خلال آخر 16 أسبوعًا',n(s.total)+' chapters over '+n(s.active)+' days in the last 16 weeks')},
+      props.onSummary
+        ?h('button',{type:'button',className:'lf-pj-hero','data-recap-open':'1',onClick:props.onSummary},...hero)
+        :h('div',{className:'lf-pj-hero'},...hero),
+      h('div',{className:'lf-pj-calendar',role:'img','aria-label':text(lang,n(s.total)+' فصلًا في '+n(s.active)+' يومًا خلال آخر 16 أسبوعًا',n(s.total)+' chapters over '+n(s.active)+' days in the last 16 weeks')},
         s.cells.map((cell,index)=>h('i',{key:index,'data-level':cell.level,className:index===s.cells.length-1?'is-today':undefined,
           title:label(cell.date)+' · '+n(cell.value)+text(lang,' فصل',' chapters')}))),
-      h('footer',{className:'lf-journey-foot'},
-        h('span',{className:'lf-journey-insight'},s.bestDay>=0?text(lang,'يومك الأنشط: ','Most active on ')+dayName(s.bestDay):text(lang,'كل فصل تسجّله يملأ هذا التقويم','Every chapter you log fills this calendar')),
-        h('span',{className:'lf-journey-legend','aria-hidden':true},text(lang,'أقل','Less'),[0,1,2,3,4].map(level=>h('i',{key:level,'data-level':level})),text(lang,'أكثر','More'))),
-      s.goal
-        ?h('div',{className:'lf-journey-goal'},
-          h('div',null,h('span',null,glyph('Target',16),text(lang,'هدف ','Goal ')+s.year),h('strong',null,h('bdi',{dir:'ltr'},n(s.yearTotal)+' / '+n(s.goal)),' · '+n(pct)+'%')),
-          h('progress',{value:Math.min(s.yearTotal,s.goal),max:s.goal,'aria-label':text(lang,'تقدم هدف السنة','Yearly goal progress')}))
-        :props.onSummary&&h('button',{type:'button',className:'lf-journey-goal-empty',onClick:props.onSummary},glyph('Target',18),
-          h('span',null,h('strong',null,text(lang,'حدد هدف قراءتك لعام ','Set your reading goal for ')+s.year),h('small',null,text(lang,'وتابع تقدمك هنا','and follow it here')))));
+      h('footer',{className:'lf-pj-foot'},
+        h('span',null,s.bestDay>=0?text(lang,'يومك الأنشط: ','Most active on ')+dayName(s.bestDay):text(lang,'كل فصل تسجّله يملأ هذا التقويم','Every chapter you log fills this calendar')),
+        h('span',{className:'lf-pj-scale','aria-hidden':true},text(lang,'أقل','Less'),[0,1,2,3,4].map(level=>h('i',{key:level,'data-level':level})),text(lang,'أكثر','More'))));
   }
   // A short checklist for new profiles; it disappears when done or dismissed.
   function ProfileChecklist(props) {
@@ -206,5 +224,5 @@
         h(Statistics,{key:'reading-statistics',metrics,lang:props.lang}),first,...shelves),
       ...nodes.filter(node=>node!==banner&&node!==surface));
   }
-  return {composeOwner,composePublic,ReadingLately,RecentActivity,OverviewLibrary,Toolbar,Statistics,ReadingJourney,ProfileChecklist,journeyStats};
+  return {composeOwner,composePublic,ReadingLately,RecentActivity,OverviewLibrary,Toolbar,Statistics,ReadingJourney,ProfileChecklist,journeyStats,journeyRings};
 });

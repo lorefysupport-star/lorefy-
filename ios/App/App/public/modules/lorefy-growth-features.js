@@ -2866,108 +2866,174 @@
     };
   };
 
+  // Rings drawn as markup: values are numbers and keys come from journeyRings, never user text.
+  function wrRingsMarkup(rings) {
+    return '<svg class="lf-pj-rings" viewBox="0 0 120 120" aria-hidden="true" focusable="false">' + rings.map(function (ring, index) {
+      var r = 52 - index * 15, pct = Math.max(0, Math.min(100, Number(ring.pct) || 0));
+      return '<g class="lf-pj-ring is-' + ring.key + (ring.empty ? ' is-empty' : '') + '"><circle class="lf-pj-ring-track" cx="60" cy="60" r="' + r + '" pathLength="100"></circle>' +
+        (pct > 0 ? '<circle class="lf-pj-ring-value" cx="60" cy="60" r="' + r + '" pathLength="100" stroke-dasharray="' + pct + ' 100"></circle>' : '') + '</g>';
+    }).join('') + '</svg>';
+  }
+  function wrProjection(chapters, now) {
+    var start = new Date(now.getFullYear(), 0, 1), next = new Date(now.getFullYear() + 1, 0, 1);
+    var elapsed = Math.max(1, Math.floor((now - start) / 864e5) + 1), days = Math.round((next - start) / 864e5);
+    return chapters ? Math.round(chapters / elapsed * days) : 0;
+  }
+
   openWrapped = function openWrappedInteractive() {
-    var s = wrStats();
-    var ov = ovOpen("lf-wr-page", "ملخّص " + s.year);
-    var dashboard = el("div", { class: "lf-wr-dashboard" });
-    function summaryBand(title, note, kids, extraClass) {
-      return el("section", { class: "lf-wr-summary-band" + (extraClass ? " " + extraClass : "") }, [
-        el("header", { class: "lf-wr-summary-band-head" }, [el("strong", { text: title }), note ? el("small", { text: note }) : null]),
-        kids
-      ]);
+    var s = wrStats(), en = doc.documentElement.lang === "en", now = new Date();
+    var ov = ovOpen("lf-wr-page lf-rc-page", uiText("ملخّص ", "Recap ") + s.year);
+    var dashboard = el("div", { class: "lf-wr-dashboard lf-rc" });
+    var layout = global.LorefyReaderLayout;
+    function journey() {
+      return layout && layout.journeyStats ? layout.journeyStats(read("lorefy.user.readLog.v1", {}) || {}, now, en ? 0 : 6, read("lorefy.user.readingGoal.v1", {}) || {}) : null;
     }
-    dashboard.appendChild(el("section", { class: "lf-wr-summary-hero" }, [
-      el("header", { class: "lf-wr-summary-brand" }, [
-        el("span", { class: "lf-wr-summary-mark", text: "✦", "aria-hidden": "true" }),
+    function card(cls, title, note, kids) {
+      return el("section", { class: "lf-rc-card " + cls }, [
+        el("header", { class: "lf-rc-card-head" }, [el("h3", { text: title }), note ? el("small", { text: note }) : null])
+      ].concat(kids));
+    }
+    function fact(value, label) { return el("span", { class: "lf-rc-fact" }, [el("strong", { text: value }), el("small", { text: label })]); }
+    function monthName(index, width) {
+      try { return new Intl.DateTimeFormat(en ? "en" : "ar", { month: width }).format(new Date(s.year, index, 1)); } catch (e) { return String(index + 1); }
+    }
+
+    // 1. The poster: your year's number over the art of your top-rated work.
+    var art = el("span", { class: "lf-rc-hero-art", "aria-hidden": "true" });
+    var lead = s.topWorks[0], leadCover = lead ? mlCoverOf(lead) : "";
+    if (leadCover) {
+      var leadImage = el("img", { src: leadCover, alt: "", decoding: "async", referrerpolicy: "no-referrer" });
+      leadImage.addEventListener("error", function () { leadImage.remove(); });
+      art.appendChild(leadImage);
+    }
+    dashboard.appendChild(el("section", { class: "lf-rc-hero" }, [
+      art,
+      el("header", { class: "lf-rc-brand" }, [
+        el("span", { class: "lf-rc-mark", text: "✦", "aria-hidden": "true" }),
         el("strong", { text: "LOREFY" }),
-        el("span", { text: String(s.year) })
+        el("span", { text: uiText("سنتك في القراءة", "Your year in reading") })
       ]),
-      el("p", { class: "lf-wr-summary-kicker", text: "سنة قراءتك في صفحة واحدة" }),
-      el("div", { class: "lf-wr-summary-primary" }, [
+      el("span", { class: "lf-rc-year", "aria-hidden": "true", text: String(s.year) }),
+      el("div", { class: "lf-rc-total" }, [
         el("strong", { text: wrNumber(s.chapters) }),
-        el("span", { text: uiText("فصل في سجل القراءة","chapters in reading history") })
+        el("span", { text: uiText("فصلًا قرأتها في ", "chapters read in ") + s.year })
       ]),
-      el("div", { class: "lf-wr-summary-hero-meta" }, [
-        el("span", { text: "≈ " + wrNumber(s.hours) + " ساعة" }),
-        el("span", { text: wrNumber(s.daysActive) + " يوم نشاط" }),
-        el("span", { text: wrNumber(s.streak) + " يوم توالي" })
+      el("div", { class: "lf-rc-facts" }, [
+        fact("≈ " + wrNumber(s.hours), uiText("ساعة قراءة", "hours reading")),
+        fact(wrNumber(s.daysActive), uiText("يوم قراءة", "reading days")),
+        fact(wrNumber(s.streak), uiText("أيام متواصلة", "day streak"))
       ])
     ]));
-    dashboard.appendChild(el("section", { class: "lf-wr-summary-kpis", "aria-label": "مؤشرات السنة" }, [
-      wrMetric(wrNumber(s.total), "في المكتبة", "كل الأعمال", true),
-      wrMetric(wrNumber(s.done), uiText("مكتملة","Completed"), uiText("في المكتبة الحالية","in the current library")),
-      wrMetric(s.avg ? wrNumber(s.avg, 1) : "—", "متوسطك", wrNumber(s.reviews) + " مراجعة"),
-      wrMetric(wrNumber(s.chars), "شخصية", "قيّمتها")
-    ]));
-    var goalLabel = el("strong", { text: s.goal ? wrPercent(s.goalProgress) : "لم تحدد هدفًا" });
-    var goalDescription = el("small", { text: wrGoalCaption(s.chapters,s.goal) });
-    var goalBar = el("i", { style: "width:" + s.goalProgress + "%" });
-    var goalInput = el("input", { type: "number", min: "1", max: "1000000", step: "1", value: s.goal || "", "aria-label": "هدف الفصول السنوي", placeholder: "عدد الفصول" });
-    var goalSave = el("button", { type: "button", text: "حفظ الهدف" });
+
+    // 2. Rings and the yearly goal, edited in place.
+    var ringsBox = el("div", { class: "lf-rc-rings" });
+    var legend = el("div", { class: "lf-pj-legend" });
+    var goalInput = el("input", { type: "number", min: "1", max: "1000000", step: "1", inputmode: "numeric", value: s.goal || "", "aria-label": uiText("هدف الفصول السنوي", "Yearly chapter goal"), placeholder: uiText("عدد الفصول", "Chapters") });
+    var goalSave = el("button", { type: "button", text: uiText("حفظ الهدف", "Save goal") });
+    var projection = wrProjection(s.chapters, now);
+    function row(key, label, value, note) {
+      return el("span", { class: "lf-pj-row is-" + key }, [el("span", { class: "lf-pj-row-label", text: label }), el("strong", null, [typeof value === "string" ? value : el("bdi", { dir: "ltr", text: value.ltr })]), note ? el("small", { text: note }) : null]);
+    }
+    function renderRings() {
+      var j = journey();
+      ringsBox.innerHTML = "";
+      legend.innerHTML = "";
+      if (!j) return;
+      var rings = layout.journeyRings(j);
+      ringsBox.innerHTML = wrRingsMarkup(rings);
+      legend.appendChild(row("goal", uiText("هدف ", "Goal ") + j.year, j.goal ? { ltr: wrNumber(j.yearTotal) + " / " + wrNumber(j.goal) } : uiText("لم تحدد هدفًا", "No goal yet"), j.goal ? wrPercent(rings[0].pct) : uiText("اكتب عدد الفصول بالأسفل", "Enter chapters below")));
+      legend.appendChild(row("week", uiText("هذا الأسبوع", "This week"), wrNumber(j.week) + uiText(" فصل", " chapters"), j.goal ? uiText("الإيقاع المطلوب ", "Needed pace ") + wrNumber(Math.ceil(j.goal / 52)) : null));
+      legend.appendChild(row("days", uiText("أيام القراءة", "Reading days"), { ltr: wrNumber(j.daysWeek) + " / 7" }, uiText("آخر 7 أيام", "last 7 days")));
+    }
     goalSave.addEventListener("click", function () {
       if (goalInput.value && !goalInput.checkValidity()) { goalInput.reportValidity(); return; }
       var value = Math.max(0, Math.floor(Number(goalInput.value) || 0));
       var goals = read("lorefy.user.readingGoal.v1", {}) || {}; goals[s.year] = value;
       write("lorefy.user.readingGoal.v1", goals);
       global.dispatchEvent(new CustomEvent("lorefy:reading-goal"));
-      goalLabel.textContent = value ? wrPercent(Math.min(100, Math.round(s.chapters / value * 100))) : "لم تحدد هدفًا";
-      goalDescription.textContent = wrGoalCaption(s.chapters,value);
-      goalBar.style.width = (value ? Math.min(100, s.chapters / value * 100) : 0) + "%";
+      renderRings();
     });
-    dashboard.appendChild(el("section", { class: "lf-wr-summary-goal" }, [
-      el("div", { class: "lf-wr-summary-goal-copy" }, [
-        el("span", { text: "هدفك السنوي" }), goalLabel, goalDescription,
-        el("div", { class: "lf-wr-goal-controls" }, [goalInput, goalSave])
-      ]),
-      el("div", { class: "lf-wr-summary-goal-track" }, [goalBar])
+    renderRings();
+    dashboard.appendChild(card("lf-rc-goal", uiText("حلقات قراءتك", "Your reading rings"), uiText("الهدف، الأسبوع، والأيام", "Goal, week and days"), [
+      el("div", { class: "lf-rc-goal-body" }, [ringsBox, legend]),
+      projection ? el("p", { class: "lf-rc-projection" }, [
+        uiText("بإيقاعك الحالي ستصل إلى ", "At your current pace you will reach "),
+        el("strong", { text: "≈ " + wrNumber(projection) }),
+        uiText(" فصل بنهاية السنة.", " chapters by year end.")
+      ]) : null,
+      el("div", { class: "lf-wr-goal-controls lf-rc-goal-edit" }, [goalInput, goalSave])
     ]));
-    dashboard.appendChild(summaryBand("إيقاعك", "آخر 12 أسبوع من سجل القراءة", el("div", { class: "lf-wr-summary-rhythm" }, [
-      wrBuildTimeline(s.weekly),
-      el("div", { class: "lf-wr-mini-labels" }, [el("span", { text: "قبل 12 أسبوع" }), el("span", { text: "اليوم" })]),
-      el("div", { class: "lf-wr-summary-rhythm-stats" }, [
-        wrAccuracyRow("أفضل يوم", s.bestDayLabel, s.bestDayValue ? wrNumber(s.bestDayValue) + " فصل" : "لا توجد قراءة موثقة"),
-        wrAccuracyRow("متوسط اليوم النشط", wrNumber(s.avgPerActiveDay, 1), "فصل"),
-        wrAccuracyRow("تواليك الحالي", wrNumber(s.streak), "يوم")
-      ])
-    ]), "is-rhythm"));
-    var tasteContent = el("div", { class: "lf-wr-summary-taste" }, [
-      el("div", { class: "lf-wr-taste-chips" }, [el("span", { class: "lf-wr-chip is-accent", text: s.topGenre }), el("span", { class: "lf-wr-chip", text: s.topType })]),
-      el("p", { text: "يتكوّن ذوقك من الأعمال المحفوظة وتقييماتك، ويتحدث تلقائيًا مع كل إضافة." })
-    ]);
+
+    // 3. The year month by month; the busiest month stands out.
+    var months = s.monthly.map(function (total, index) { return { label: monthName(index, "long"), total: total }; });
+    var timeline = wrBuildTimeline(months);
+    var best = s.monthly.indexOf(Math.max.apply(null, s.monthly));
+    timeline.setAttribute("aria-label", uiText("الفصول في كل شهر من ", "Chapters in each month of ") + s.year);
+    Array.prototype.forEach.call(timeline.children, function (bar, index) {
+      if (index === best && s.monthly[best] > 0) bar.classList.add("is-best");
+      if (index === now.getMonth() && s.year === now.getFullYear()) bar.classList.add("is-now");
+      if (s.year === now.getFullYear() && index > now.getMonth()) bar.classList.add("is-future");
+    });
+    var monthLabels = el("div", { class: "lf-rc-month-labels", "aria-hidden": "true" }, s.monthly.map(function (_, index) {
+      return el("span", { class: index === best && s.monthly[best] > 0 ? "is-best" : "", text: en ? monthName(index, "narrow") : String(index + 1) });
+    }));
+    dashboard.appendChild(card("lf-rc-months", uiText("سنتك شهرًا بشهر", "Your year, month by month"),
+      s.monthly[best] > 0 ? uiText("أنشط شهر: ", "Busiest month: ") + monthName(best, "long") + " · " + wrNumber(s.monthly[best]) + uiText(" فصل", " chapters") : uiText("سجّل فصولك ليمتلئ هذا الرسم", "Log chapters to fill this chart"),
+      [timeline, monthLabels, el("div", { class: "lf-rc-facts is-quiet" }, [
+        fact(s.bestDayValue ? wrNumber(s.bestDayValue) : "—", uiText("أعلى يوم", "Best day") + (s.bestDay ? " · " + s.bestDayLabel : "")),
+        fact(wrNumber(s.avgPerActiveDay, 1), uiText("فصل في يوم القراءة", "chapters per reading day")),
+        fact(wrNumber(s.daysActive), uiText("يوم نشاط", "active days"))
+      ])]));
+
+    // 4. Taste: your top genre as a headline, then the podium of your highest ratings.
+    var taste = [el("p", { class: "lf-rc-taste-line" }, [
+      el("span", { text: uiText("ذوقك هذه السنة", "Your taste this year") }),
+      el("strong", { "data-no-translate": "1", dir: "auto", text: s.topGenre }),
+      s.topType && s.topType !== "—" ? el("em", { dir: "auto", text: s.topType }) : null
+    ])];
     if (s.topWorks.length) {
-      var strip = el("div", { class: "lf-wr-topworks" });
+      var podium = el("div", { class: "lf-wr-topworks lf-rc-podium" });
       s.topWorks.forEach(function (w, ix) {
         var src = mlCoverOf(w), cell = el("span", { class: "lf-wr-topcover" });
         if (src) {
-          var im = doc.createElement("img"); im.src = src; im.alt = ""; im.loading = "lazy";
+          var im = doc.createElement("img"); im.src = src; im.alt = ""; im.loading = "lazy"; im.referrerPolicy = "no-referrer";
           im.addEventListener("error", function () { im.remove(); cell.textContent = mlTitleOf(w).slice(0, 1); });
           cell.appendChild(im);
         } else cell.textContent = mlTitleOf(w).slice(0, 1);
         cell.appendChild(el("b", { class: "lf-wr-toprank" + (ix === 0 ? " is-gold" : ""), text: String(ix + 1) }));
-        strip.appendChild(el("span", { class: "lf-wr-topitem" }, [cell, el("span", { class: "lf-wr-topname", text: mlTitleOf(w) })]));
+        podium.appendChild(el("span", { class: "lf-wr-topitem", "data-rank": String(ix + 1) }, [cell, el("span", { class: "lf-wr-topname", "data-no-translate": "1", dir: "auto", text: mlTitleOf(w) })]));
       });
-      tasteContent.appendChild(el("strong", { class: "lf-wr-summary-top-label", text: "أعلى تقييماتك" }));
-      tasteContent.appendChild(strip);
+      taste.push(el("strong", { class: "lf-rc-subhead", text: uiText("أعلى تقييماتك", "Your highest rated") }));
+      taste.push(podium);
     }
-    dashboard.appendChild(summaryBand("خريطة ذوقك", "النوع والتصنيف الأكثر حضورًا", tasteContent, "is-taste"));
-    dashboard.appendChild(summaryBand("دفتر السنة", "صورة مختصرة لما أنجزته وحفظته", el("div", { class: "lf-wr-summary-ledger" }, [
-      wrRow(wrNumber(s.reading), "أعمال تقرؤها حاليًا"),
-      wrRow(wrNumber(s.done), "أعمال مكتملة"),
-      wrRow(wrNumber(s.favs), "أعمال مفضلة"),
-      wrRow(wrNumber(s.lists), "قوائم خاصة")
-    ]), "is-ledger"));
-    dashboard.appendChild(el("details", { class: "lf-wr-summary-data" }, [
-      el("summary", { text: "كيف حُسب هذا الملخص؟" }),
+    dashboard.appendChild(card("lf-rc-taste", uiText("خريطة ذوقك", "Your taste"), uiText("من مكتبتك وتقييماتك", "From your library and ratings"), taste));
+
+    // 5. The ledger as a bento of tiles; completion leads with its own bar.
+    function tile(value, label, cls) { return el("div", { class: "lf-rc-tile" + (cls ? " " + cls : "") }, [el("strong", { text: value }), el("span", { text: label })]); }
+    var completion = tile(wrPercent(s.completionRate), uiText("نسبة الإكمال · ", "completed · ") + wrNumber(s.done) + uiText(" من ", " of ") + wrNumber(s.total), "is-wide");
+    completion.appendChild(el("i", { class: "lf-rc-meter", "aria-hidden": "true" }, [el("b", { style: "width:" + s.completionRate + "%" })]));
+    dashboard.appendChild(card("lf-rc-ledger", uiText("دفتر السنة", "Year ledger"), null, [el("div", { class: "lf-rc-bento" }, [
+      completion,
+      tile(wrNumber(s.reading), uiText("تقرؤها الآن", "reading now")),
+      tile(wrNumber(s.total), uiText("في مكتبتك", "in your library")),
+      tile(s.avg ? wrNumber(s.avg, 1) : "—", uiText("متوسط تقييمك · ", "average rating · ") + wrNumber(s.reviews)),
+      tile(wrNumber(s.chars), uiText("شخصية قيّمتها", "characters rated")),
+      tile(wrNumber(s.favs), uiText("في المفضلة", "favorites")),
+      tile(wrNumber(s.lists), uiText("قائمة خاصة", "private lists"))
+    ])]));
+
+    dashboard.appendChild(el("details", { class: "lf-wr-summary-data lf-rc-data" }, [
+      el("summary", { text: uiText("كيف حُسب هذا الملخص؟", "How is this recap calculated?") }),
       el("div", { class: "lf-wr-accuracy" }, [
-        wrAccuracyRow("المكتبة", wrNumber(s.sources.library), "الأعمال المحفوظة"),
-        wrAccuracyRow("سجل القراءة", wrNumber(s.sources.readDays), "أيام لها نشاط قراءة"),
-        wrAccuracyRow("المراجعات", wrNumber(s.sources.reviews), "تدخل في المتوسط"),
-        wrAccuracyRow("تقييم الشخصيات", wrNumber(s.sources.characterWorks), "أعمال فيها تقييمات شخصيات"),
-        wrAccuracyRow("المفضلة والقوائم", wrNumber(s.sources.favorites + s.sources.lists), "لإشارات الذوق")
+        wrAccuracyRow(uiText("المكتبة", "Library"), wrNumber(s.sources.library), uiText("الأعمال المحفوظة", "saved works")),
+        wrAccuracyRow(uiText("سجل القراءة", "Reading history"), wrNumber(s.sources.readDays), uiText("أيام لها نشاط قراءة", "days with reading")),
+        wrAccuracyRow(uiText("المراجعات", "Reviews"), wrNumber(s.sources.reviews), uiText("تدخل في المتوسط", "count toward the average")),
+        wrAccuracyRow(uiText("تقييم الشخصيات", "Character ratings"), wrNumber(s.sources.characterWorks), uiText("أعمال فيها تقييمات شخصيات", "works with character ratings")),
+        wrAccuracyRow(uiText("المفضلة والقوائم", "Favorites and lists"), wrNumber(s.sources.favorites + s.sources.lists), uiText("لإشارات الذوق", "taste signals"))
       ]),
-      el("p", { class: "lf-wr-note", text: uiText("الفصول والنشاط من سجل القراءة لهذه السنة. أعداد الأعمال وحالاتها من المكتبة الحالية؛ قد يضم السجل أعمالًا أزلتها من المكتبة. الساعات تقديرية بمعدل 12 دقيقة للفصل.","Chapters and activity come from this year's reading history. Work counts and statuses reflect the current library; history may include removed works. Hours are estimated at 12 minutes per chapter.") })
+      el("p", { class: "lf-wr-note", text: uiText("الفصول والنشاط من سجل القراءة لهذه السنة. أعداد الأعمال وحالاتها من المكتبة الحالية؛ قد يضم السجل أعمالًا أزلتها من المكتبة. الساعات تقديرية بمعدل 12 دقيقة للفصل. التوقع يمد إيقاعك منذ بداية السنة حتى نهايتها.", "Chapters and activity come from this year's reading history. Work counts and statuses reflect the current library; history may include removed works. Hours are estimated at 12 minutes per chapter. The projection extends your pace since January to the end of the year.") })
     ]));
-    var share = el("button", { type: "button", class: "lf-wr-share", text: "مشاركة الملخص كصورة" });
+    var share = el("button", { type: "button", class: "lf-wr-share lf-rc-share", text: uiText("مشاركة الملخص كصورة", "Share recap image") });
     share.addEventListener("click", function () { wrSharePoster(share, s); });
     dashboard.appendChild(share);
     ov.body.appendChild(dashboard);

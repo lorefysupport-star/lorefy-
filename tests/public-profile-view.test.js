@@ -95,6 +95,15 @@ test('owner showcase reaches both public favorites and library without dropping 
   assert.ok(!nodes(render({id:'grid-owner',library_view:'grid',favorite_work_ids:['a']})).some(n=>String(n.props.className).includes('showcase')));
 });
 
+test('owner flow, stack and mosaic views reach the visitor rail and library for the client to finish',()=>{
+  for(const mode of ['flow','stack','mosaic']){
+    const all=nodes(render({id:mode+'-owner',library_view:mode,favorite_work_ids:['a','b','c','d','e','f'],library_entries:{a:'reading',b:'reading',c:'reading',d:'reading',e:'reading',f:'reading'}}));
+    const rail=all.find(n=>n.props.className==='lf-reader-shelf-rail is-'+mode+'-view');
+    assert.ok(rail,mode+' rail');assert.equal(rail.props['data-library-view'],mode);
+    assert.ok(all.some(n=>String(n.props.className).startsWith('lf-reader-library-grid is-'+mode+'-view')&&n.props['data-library-view']===mode),mode+' library');
+  }
+});
+
 test('visitor header follows the owner layout with a safe normal fallback', () => {
   assert.equal(render({id:'owner-a', profile_layout:'immersive'}).props['data-profile-layout'], 'immersive');
   assert.equal(render({id:'owner-b', profile_layout:'normal'}).props['data-profile-layout'], 'normal');

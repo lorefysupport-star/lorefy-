@@ -292,17 +292,20 @@ test('profile page does not ship the removed profile customization studio', () =
 
 test('yearly summary is a single clean reading dashboard instead of nested tabs', () => {
   const source = fs.readFileSync(path.join(root, 'modules/lorefy-growth-features.js'), 'utf8');
-  const styles = fs.readFileSync(path.join(root, 'styles/lorefy-system.css'), 'utf8');
+  const styles = fs.readFileSync(path.join(root, 'styles/lorefy-reading-recap.css'), 'utf8');
+  const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const summary = source.slice(source.indexOf('openWrapped = function openWrappedInteractive()'), source.indexOf('/* ── IMPORT LIBRARY'));
 
-  assert.match(summary, /class: "lf-wr-dashboard"/);
-  assert.match(summary, /class: "lf-wr-summary-hero"/);
-  assert.match(summary, /class: "lf-wr-summary-band/);
-  assert.match(summary, /class: "lf-wr-summary-kpis"/);
-  assert.doesNotMatch(summary, /class: "lf-wr-tabs"/);
-  assert.match(styles, /\.lf-wr-dashboard/);
-  assert.match(styles, /\.lf-wr-summary-hero/);
-  assert.match(styles, /\.lf-wr-summary-band/);
+  assert.match(summary, /class: "lf-wr-dashboard lf-rc"/);
+  for (const part of ['lf-rc-hero', 'lf-rc-goal', 'lf-rc-months', 'lf-rc-taste', 'lf-rc-ledger']) {
+    assert.match(summary, new RegExp(part), part);
+  }
+  for (const part of ['lf-rc-hero', 'lf-rc-card', 'lf-rc-months', 'lf-rc-podium', 'lf-rc-bento', 'lf-pj-rings']) {
+    assert.match(styles, new RegExp('\.' + part), part);
+  }
+  assert.match(summary, /layout\.journeyRings\(/, 'the summary draws the same rings as the profile card');
+  assert.doesNotMatch(summary, /class: "lf-wr-tabs"|lf-wr-summary-hero|lf-wr-summary-kpis/);
+  assert.match(index, /styles\/lorefy-reading-recap\.css\?v=/);
 });
 
 test('review overall score uses an isolated summary instead of styling source text as a circle', () => {

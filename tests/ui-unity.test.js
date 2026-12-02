@@ -37,7 +37,7 @@ test('updated UI assets use fresh cache keys', () => {
     'backend/lorefy-native-runtime.js','modules/lorefy-reading-metrics.js','styles/lorefy-notification-center.css',
     'backend/lorefy-backend.js','modules/lorefy-home-cinema.js']) {
     const versions = {
-      'modules/lorefy-growth-features.js':'20261202-profile-journey-v1',
+      'modules/lorefy-growth-features.js':'20261202-reading-recap-v1',
       'modules/lorefy-community.js':'20261202-community-share-v1',
       'modules/lorefy-chapter-detail.js':'20261201-work-menu-status-v3',
       'styles/lorefy-work-studio.css':'20261201-work-menu-status-v3',
@@ -47,7 +47,7 @@ test('updated UI assets use fresh cache keys', () => {
       'styles/lorefy-ios-controls.css':'20261202-screens-layer-v1',
       'styles/lorefy-home-cinema.css':'20261026-work-cinema-v1',
       'styles/lorefy-community.css':'20261202-community-share-v1',
-      'modules/lorefy-public-profile.js':'20261202-profile-styles-v1',
+      'modules/lorefy-public-profile.js':'20261202-library-views-v1',
       'modules/lorefy-i18n.js':'20261102-inbox-copy-v1',
       'modules/lorefy-v2.js':'20261016-statistics-activity-v1',
       'uploads/files/lorefy-app.js':'20261202-profile-styles-v1',
@@ -58,7 +58,8 @@ test('updated UI assets use fresh cache keys', () => {
       'styles/lorefy-notification-center.css':'20261113-glass-unity-v715',
       'modules/lorefy-library-cinema.js':'20261201-runtime-budget-v6',
       'styles/lorefy-library-cinema.css':'20261114-library-format-v719',
-      'modules/lorefy-library-view.js':'20261114-library-format-v719',
+      'modules/lorefy-library-view.js':'20261202-library-views-v1',
+      'styles/lorefy-library-views.css':'20261202-library-views-v1',
       'modules/lorefy-catalog-loader.js':'20261113-comics-coverage-v717',
       'modules/lorefy-catalog-map-loader.js':'20261113-comics-coverage-v717',
       'uploads/lorefy-catalog-summary.js':'20261113-comics-coverage-v717',

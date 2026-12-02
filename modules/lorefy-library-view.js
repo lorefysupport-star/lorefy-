@@ -9,7 +9,7 @@
   var activeMode = null;
 
   function normalizeMode(value) {
-    return value === 'spines' || value === 'shelf' || value === 'showcase' ? value : 'grid';
+    return ['spines', 'shelf', 'showcase', 'flow', 'stack', 'mosaic'].indexOf(value) >= 0 ? value : 'grid';
   }
 
   function options(language) {
@@ -18,7 +18,10 @@
       { mode:'grid', icon:'layout-grid', label:english ? 'Covers' : 'أغلفة' },
       { mode:'spines', icon:'library-big', label:english ? 'Bookshelf' : 'رف الكتب' },
       { mode:'showcase', icon:'gallery-horizontal-end', label:english ? 'Showcase' : 'عرض بارز' },
-      { mode:'shelf', icon:'list', label:english ? 'List' : 'قائمة' }
+      { mode:'shelf', icon:'list', label:english ? 'List' : 'قائمة' },
+      { mode:'flow', icon:'gallery-horizontal', label:english ? 'Flow' : 'انسيابي' },
+      { mode:'stack', icon:'layers', label:english ? 'Stack' : 'مكدّس' },
+      { mode:'mosaic', icon:'layout-dashboard', label:english ? 'Mosaic' : 'فسيفساء' }
     ];
   }
 
@@ -33,7 +36,7 @@
   }
 
   function favoriteLimit(mode) {
-    return mode === 'showcase' ? 3 : mode === 'spines' ? 7 : 4;
+    return mode === 'showcase' ? 3 : mode === 'spines' ? 7 : mode === 'flow' || mode === 'mosaic' ? 5 : 4;
   }
 
   function setMode(value, storage) {
@@ -49,9 +52,68 @@
     grid.classList.toggle('is-shelf-view', mode === 'shelf');
     grid.classList.toggle('is-spine-view', mode === 'spines');
     grid.classList.toggle('is-showcase-view', mode === 'showcase');
+    grid.classList.toggle('is-flow-view', mode === 'flow');
+    grid.classList.toggle('is-stack-view', mode === 'stack');
+    grid.classList.toggle('is-mosaic-view', mode === 'mosaic');
     buttons.forEach(function (button) {
       button.setAttribute('aria-pressed', String(button.dataset.view === mode));
     });
+  }
+
+  // The three newer views draw from what each card already shows: its cover, its progress bar and its done badge.
+  function cardFacts(card) {
+    var bar = card.querySelector('.lf-library-progress i'), image = card.querySelector('.lf-library-cover img');
+    var percent = Math.max(0, Math.min(100, Math.round(parseFloat(bar && bar.style.width) || 0)));
+    var done = !!card.querySelector('.lf-library-done');
+    return { percent: done ? 100 : percent, reading: !done && card.getAttribute('data-progress-known') === 'true' && percent > 0,
+      cover: image && /^(https?:|data:image\/)/i.test(image.src || '') ? image.src : '' };
+  }
+
+  function coverUrl(src) {
+    return src && /^(https?:|data:image\/)/i.test(src) ? 'url("' + src.replace(/["\\\n]/g, '') + '")' : '';
+  }
+
+  function decorateCards(cards) {
+    cards.forEach(function (card, index) {
+      var facts = cardFacts(card);
+      card.style.setProperty('--i', String(index));
+      card.style.setProperty('--p', String(facts.percent));
+      card.style.setProperty('--pi', String(facts.percent));
+      var cover = coverUrl(facts.cover);
+      if (card.style.getPropertyValue('--cover') !== cover) card.style.setProperty('--cover', cover);
+      card.classList.toggle('is-reading', facts.reading);
+    });
+  }
+
+  // Flow: tilt each cover by its distance from the center. Done here because view() timelines miscount in RTL and Safari lacks them.
+  function flowTilt(grid) {
+    var cards = Array.prototype.slice.call(grid.children), box = grid.getBoundingClientRect();
+    if (cards.length < 1) return;
+    var center = box.left + box.width / 2;
+    var step = cards.length > 1 ? Math.abs(cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left) : 0;
+    step = step || cards[0].getBoundingClientRect().width || 1;
+    // Measure every card before writing any style, so a large library does not force a recalculation per card.
+    var distances = cards.map(function (card) {
+      var rect = card.getBoundingClientRect();
+      return (rect.left + rect.width / 2 - center) / step;
+    });
+    cards.forEach(function (card, index) {
+      var distance = distances[index], d = Math.max(-1, Math.min(1, distance)) || 0;
+      card.style.setProperty('--fd', d.toFixed(3));
+      card.style.setProperty('--fa', Math.abs(d).toFixed(3));
+      card.style.setProperty('--fz', String(Math.max(1, 100 - Math.round(Math.abs(distance)))));
+    });
+  }
+
+  // Profile shelves (your favorites, a visitor's favorites and library) reuse the three newer views.
+  function decorateTiles(container, mode) {
+    ['flow', 'stack', 'mosaic'].forEach(function (name) { container.classList.toggle('is-' + name + '-view', mode === name); });
+    if (mode !== 'flow' && mode !== 'stack' && mode !== 'mosaic') return;
+    Array.prototype.forEach.call(container.children, function (tile) {
+      var image = tile.querySelector('img'), cover = coverUrl(image && image.src);
+      if (tile.style.getPropertyValue('--cover') !== cover) tile.style.setProperty('--cover', cover);
+    });
+    if (mode === 'flow') flowTilt(container);
   }
 
   function savedMode(storage) {
@@ -109,6 +171,7 @@
       favorites.classList.toggle('is-favorite-list', mode === 'shelf');
       favorites.classList.toggle('is-spine-view', normalizeMode(mode) === 'spines' && hasBooks);
       syncShowcaseCards(doc,favorites,Array.from(favorites.children),normalizeMode(mode)==='showcase'&&hasBooks);
+      decorateTiles(favorites, hasBooks ? normalizeMode(mode) : 'grid');
       Array.from(favorites.children).forEach(function (slot) {
         var image = slot.querySelector('img');
         var managed = slot.querySelector('[data-lorefy-book-cover]');
@@ -139,6 +202,9 @@
     syncProfileFavorites(doc, activeMode || savedMode(storage));
     doc.querySelectorAll('.lf-reader-shelf-rail.is-showcase-view, .lf-reader-library-grid.is-showcase-view').forEach(function(container) {
       syncShowcaseCards(doc,container,Array.from(container.children),true);
+    });
+    doc.querySelectorAll('.lf-reader-shelf-rail[data-library-view], .lf-reader-library-grid[data-library-view]').forEach(function(container) {
+      decorateTiles(container, normalizeMode(container.getAttribute('data-library-view')));
     });
     var page = doc.querySelector('.lf-library-page');
     if (!page) return;
@@ -210,6 +276,8 @@
     });
     applyMode(grid, Array.from(switcher.querySelectorAll('button')), activeMode || savedMode(storage));
     syncShowcaseCards(doc,grid,Array.from(grid.querySelectorAll('.lf-library-card')),normalizeMode(activeMode||savedMode(storage))==='showcase');
+    decorateCards(Array.from(grid.querySelectorAll('.lf-library-card')));
+    if (grid.classList.contains('is-flow-view')) flowTilt(grid);
   }
 
   if (root.document) {
@@ -218,6 +286,17 @@
       var scheduled = false;
       mount(doc, root.localStorage);
       root.addEventListener('lorefy:library-view-change', function () { mount(doc, root.localStorage); });
+      var tilting = null;
+      var tiltSoon = function (grid) {
+        if (tilting) return;
+        tilting = grid;
+        root.requestAnimationFrame(function () { var target = tilting; tilting = null; if (target.isConnected) flowTilt(target); });
+      };
+      root.addEventListener('scroll', function (event) {
+        var target = event.target;
+        if (target && target.classList && target.classList.contains('is-flow-view')) tiltSoon(target);
+      }, { capture: true, passive: true });
+      root.addEventListener('resize', function () { doc.querySelectorAll('.is-flow-view').forEach(flowTilt); });
       root.addEventListener('storage', function (event) {
         if (event.key !== KEY) return;
         activeMode = null; mount(doc, root.localStorage);
@@ -225,7 +304,7 @@
       var observer = new root.MutationObserver(function (records) {
         var changed = records.some(function (record) {
           if (record.type === 'childList') return true;
-          if (record.type === 'attributes') return record.attributeName === 'data-work-title';
+          if (record.type === 'attributes') return record.attributeName === 'data-work-title' || record.attributeName === 'data-library-view';
           var parent = record.target && record.target.parentElement;
           return record.type === 'characterData' && parent && parent.closest('.lf-library-copy strong, .lf-reader-library-copy strong');
         });
@@ -238,11 +317,11 @@
         });
       });
       observer.observe(doc.getElementById('root') || doc.body, { childList: true, subtree: true,
-        attributes: true, attributeFilter: ['data-work-title'], characterData: true });
+        attributes: true, attributeFilter: ['data-work-title', 'data-library-view'], characterData: true });
     };
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start, { once: true });
     else start();
   }
 
-  return Object.freeze({ normalizeMode: normalizeMode, applyMode: applyMode, progressLabel: progressLabel, mount: mount, savedMode:savedMode, setMode:setMode, options:options, spineHeight:spineHeight, profileSpineHeight:profileSpineHeight, favoriteLimit:favoriteLimit, syncProfileFavorites:syncProfileFavorites, showcasePlacement:showcasePlacement, syncShowcaseCards:syncShowcaseCards });
+  return Object.freeze({ normalizeMode: normalizeMode, applyMode: applyMode, progressLabel: progressLabel, mount: mount, savedMode:savedMode, setMode:setMode, options:options, spineHeight:spineHeight, profileSpineHeight:profileSpineHeight, favoriteLimit:favoriteLimit, syncProfileFavorites:syncProfileFavorites, showcasePlacement:showcasePlacement, syncShowcaseCards:syncShowcaseCards, cardFacts:cardFacts, decorateCards:decorateCards, flowTilt:flowTilt, decorateTiles:decorateTiles });
 });

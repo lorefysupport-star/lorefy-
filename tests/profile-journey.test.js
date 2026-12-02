@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const {journeyStats}=require('../modules/lorefy-reader-layout.js');
+const {journeyStats,journeyRings}=require('../modules/lorefy-reader-layout.js');
 
 test('reading journey counts streak, weeks, calendar, goal and busiest weekday from the read log',()=>{
  const log={'2026-12-2':4,'2026-12-01':2,'2026-11-30':{chapters:3},'2026-11-25':5,'2025-12-1':9,bad:7};
@@ -26,4 +26,15 @@ test('reading journey survives an empty or missing log',()=>{
 test('a streak still counts when today has no reading yet',()=>{
  const s=journeyStats({'2026-12-1':1,'2026-11-30':1},new Date(2026,11,2),6,{});
  assert.equal(s.streak,2);
+});
+
+test('journey rings measure the goal, the weekly pace and reading days',()=>{
+ const log={'2026-12-2':4,'2026-12-01':2,'2026-11-30':{chapters:3},'2026-11-25':5};
+ const s=journeyStats(log,new Date(2026,11,2,18),6,{2026:520});
+ assert.equal(s.daysWeek,3);
+ assert.deepEqual(journeyRings(s),[{key:'goal',pct:3,empty:false},{key:'week',pct:90},{key:'days',pct:43}],'pace is the goal over 52 weeks: 9 of 10');
+ const none=journeyRings(journeyStats(log,new Date(2026,11,2,18),6,{}));
+ assert.equal(none[0].empty,true);assert.equal(none[0].pct,0);
+ assert.equal(none[1].pct,100,'without a goal, last week is the pace and is capped at 100');
+ assert.equal(journeyRings(journeyStats(null,new Date(2026,11,2),6,null))[1].pct,0);
 });

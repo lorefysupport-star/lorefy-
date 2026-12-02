@@ -254,36 +254,10 @@
 .lf-profile-journey > header, .lf-profile-checklist > header { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:32px; margin-bottom:14px; }
 .lf-profile-journey h2, .lf-profile-checklist h2 { margin:0; font-size:var(--type-title3); font-weight:700; line-height:1.35; }
 .lf-app .lf-profile-page .lf-journey-link { flex:none; white-space:nowrap; display:inline-flex; align-items:center; gap:2px; min-height:44px; margin-block:-6px; padding:0; border:0; background:none; color:var(--ui-secondary); font:inherit; font-size:var(--type-footnote); font-weight:600; cursor:pointer; }
-.lf-journey-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:16px; }
-.lf-journey-stat { display:grid; justify-items:start; align-content:start; gap:2px; min-width:0; padding:10px; border-radius:var(--radius-m,14px); background:var(--ui-fill); }
-.lf-journey-stat .lf-reader-layout-glyph { color:var(--ui-secondary); margin-bottom:2px; }
-.lf-journey-stat.is-hot .lf-reader-layout-glyph { color:var(--ui-gold); }
-.lf-journey-stat.is-up em { color:var(--ui-success); }
-.lf-journey-stat strong { font-size:var(--type-title2,1.375rem); font-weight:700; line-height:1.15; font-variant-numeric:tabular-nums; }
-.lf-journey-stat span { color:var(--ui-ink); font-size:var(--type-caption); line-height:1.3; }
-.lf-journey-stat em { color:var(--ui-secondary); font-size:var(--type-caption); font-style:normal; line-height:1.3; }
-.lf-journey-calendar { display:grid; grid-template-rows:repeat(7,auto); grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:3px; }
-.lf-journey-calendar i, .lf-journey-legend i { display:block; aspect-ratio:1; border-radius:3px; background:var(--ui-fill); }
-.lf-journey-legend i { width:10px; }
-:is(.lf-journey-calendar,.lf-journey-legend) i[data-level="1"] { background:color-mix(in srgb,var(--ui-action) 28%,var(--ui-fill)); }
-:is(.lf-journey-calendar,.lf-journey-legend) i[data-level="2"] { background:color-mix(in srgb,var(--ui-action) 50%,var(--ui-fill)); }
-:is(.lf-journey-calendar,.lf-journey-legend) i[data-level="3"] { background:color-mix(in srgb,var(--ui-action) 75%,var(--ui-fill)); }
-:is(.lf-journey-calendar,.lf-journey-legend) i[data-level="4"] { background:var(--ui-action); }
-.lf-journey-calendar i.is-today { outline:1.5px solid var(--ui-ink); outline-offset:1px; }
-.lf-journey-foot { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:10px; color:var(--ui-secondary); font-size:var(--type-caption); }
-.lf-journey-legend { display:inline-flex; align-items:center; gap:3px; flex:none; }
-.lf-journey-goal { display:grid; gap:8px; margin-top:14px; padding-top:14px; border-top:1px solid var(--ui-line); }
-.lf-journey-goal > div { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:var(--type-footnote); }
-.lf-journey-goal > div > span { display:inline-flex; align-items:center; gap:6px; color:var(--ui-secondary); }
-.lf-journey-goal strong { font-variant-numeric:tabular-nums; }
-.lf-profile-page :is(.lf-journey-goal,.lf-profile-checklist) progress { display:block; width:100%; height:6px; border:0; border-radius:3px; overflow:hidden; appearance:none; background:var(--ui-fill); }
-.lf-profile-page :is(.lf-journey-goal,.lf-profile-checklist) progress::-webkit-progress-bar { background:var(--ui-fill); }
-.lf-profile-page :is(.lf-journey-goal,.lf-profile-checklist) progress::-webkit-progress-value { border-radius:3px; background:var(--ui-action); }
-.lf-profile-page :is(.lf-journey-goal,.lf-profile-checklist) progress::-moz-progress-bar { border-radius:3px; background:var(--ui-action); }
-.lf-app .lf-profile-page .lf-journey-goal-empty { display:flex; align-items:center; gap:12px; width:100%; min-height:56px; margin-top:14px; padding:10px 12px; border:1px dashed var(--ui-line); border-radius:var(--radius-m,14px); background:none; color:var(--ui-ink); font:inherit; text-align:start; cursor:pointer; }
-.lf-journey-goal-empty > span:last-child { display:grid; gap:2px; }
-.lf-journey-goal-empty strong { font-size:var(--type-footnote); }
-.lf-journey-goal-empty small { color:var(--ui-secondary); font-size:var(--type-caption); }
+.lf-profile-page .lf-profile-checklist progress { display:block; width:100%; height:6px; border:0; border-radius:3px; overflow:hidden; appearance:none; background:var(--ui-fill); }
+.lf-profile-page .lf-profile-checklist progress::-webkit-progress-bar { background:var(--ui-fill); }
+.lf-profile-page .lf-profile-checklist progress::-webkit-progress-value { border-radius:3px; background:var(--ui-action); }
+.lf-profile-page .lf-profile-checklist progress::-moz-progress-bar { border-radius:3px; background:var(--ui-action); }
 .lf-profile-checklist > header > div { display:grid; gap:2px; }
 .lf-profile-checklist > header span { color:var(--ui-secondary); font-size:var(--type-caption); }
 .lf-app .lf-profile-page .lf-checklist-dismiss { display:grid; place-items:center; width:44px; height:44px; margin:-8px; padding:0; border:0; border-radius:50%; background:none; color:var(--ui-secondary); cursor:pointer; }
@@ -294,4 +268,4 @@
 .lf-app .lf-profile-page .lf-profile-checklist li button:disabled { color:var(--ui-secondary); text-decoration:line-through; cursor:default; opacity:1; }
 .lf-checklist-mark { display:grid; place-items:center; width:30px; height:30px; flex:none; border-radius:50%; background:var(--ui-fill); color:var(--ui-ink); }
 .lf-checklist-mark.is-done { background:var(--ui-success); color:#fff; }
-.lf-profile-page :is(.lf-journey-link,.lf-journey-goal-empty,.lf-checklist-dismiss,.lf-profile-checklist li button):focus-visible { outline:2px solid var(--ui-action); outline-offset:2px; border-radius:var(--radius-s,10px); }
+.lf-profile-page :is(.lf-journey-link,.lf-checklist-dismiss,.lf-profile-checklist li button):focus-visible { outline:2px solid var(--ui-action); outline-offset:2px; border-radius:var(--radius-s,10px); }
