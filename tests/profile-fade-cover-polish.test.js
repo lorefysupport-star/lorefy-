@@ -66,7 +66,7 @@ test('portrait photos extend beneath the ring rather than stopping short of its 
 test('compact reading metrics retain accessible labels and the Reader grid orders them before tabs',()=>{
  const css=read('styles/lorefy-profile-refined.css'),source=read('modules/lorefy-profile-sections.js');
  assert.match(css,/\.lf-profile-reading-metrics svg\s*\{[^}]*width:14px\s*!important/);
- assert.match(css,/\.lf-profile-reading-metrics[^}]*clip-path:inset\(50%\)/s);
+ assert.doesNotMatch(css,/\.lf-profile-reading-metrics>div>:is\(p:last-child,span:last-child\)[^}]*clip-path/s);
  assert.match(source,/row\.title/);
  const reader=read('styles/lorefy-reader-layout.css');
  assert.match(reader,/grid-template-areas: 'name' 'handle' 'bio' 'social' 'metrics' 'tabs' 'favorites'/);

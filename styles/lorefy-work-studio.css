@@ -29,7 +29,7 @@
 .lf-studio-work h3{
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
   margin:0!important;font-size:var(--type-footnote)!important;line-height:1.45!important;font-weight:600!important;
-  overflow-wrap:anywhere!important;text-align:match-parent;color:var(--ui-ink)!important;
+  overflow-wrap:anywhere!important;text-align:-webkit-match-parent;color:var(--ui-ink)!important;
 }
 .lf-studio-work small{font-size:var(--type-caption)!important;line-height:1.5!important;color:var(--ui-secondary)!important}
 .lf-status-choices{display:block!important;padding-inline:2px;border-radius:var(--radius-m);background:var(--ui-fill-soft)}

@@ -199,7 +199,7 @@ test('relationships are integrated as a bilingual React section with themed stab
   assert.match(css, /minmax\(0,\s*1fr\)/);
   assert.match(css, /var\(--ui-ink\)/);
   assert.match(css, /:focus-visible/);
-  assert.match(css, /text-align: match-parent/);
+  assert.match(css, /text-align: -webkit-match-parent/);
   const chapters = fs.readFileSync(path.join(__dirname, '../modules/lorefy-chapter-detail.js'), 'utf8');
   assert.match(chapters, /querySelector\('\.lf-work-relations'\)/);
 });

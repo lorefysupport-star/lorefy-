@@ -115,7 +115,7 @@ html:root:root:root:root:root:root:root .lf-reader-full > .lf-reader-banner {
     height: calc(clamp(96px,calc(100svh - 736px),224px) + var(--nc-top,0px)) !important;
   }
   html:root:root:root:root:root:root:root .lf-profile-page:not([data-profile-layout='immersive']):has(> .lf-profile-favorites.is-spine-view) > .lf-profile-banner {
-    height: calc(clamp(52px,calc(100svh - 764px),224px) + var(--nc-top,0px)) !important;
+    height: calc(clamp(96px,calc(100svh - 764px),224px) + var(--nc-top,0px)) !important;
   }
   .lf-profile-identity > .lf-profile-section-tabs { margin-bottom: 0; }
 }
@@ -168,7 +168,7 @@ html:root:root:root:root:root:root:root .lf-reader-full > .lf-reader-banner {
 .lf-profile-folder-meta { display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; }
 .lf-profile-folder-caption strong {
   display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
-  font-size:var(--type-caption) !important; font-weight:600 !important; line-height:1.4; text-align:match-parent; overflow-wrap:anywhere;
+  font-size:var(--type-caption) !important; font-weight:600 !important; line-height:1.4; text-align:-webkit-match-parent; overflow-wrap:anywhere;
 }
 .lf-profile-folder-caption .lf-profile-folder-visibility { color:var(--ui-secondary); }
 .lf-profile-folder-stage {
@@ -294,7 +294,7 @@ html:root:root:root:root:root:root:root .lf-reader-full > .lf-reader-banner {
 .lf-profile-list-cover-stack:has(>svg) { background:var(--ui-fill-soft); border-radius:var(--radius-s); color:var(--ui-secondary); }
 .lf-profile-list-intro-copy { display:grid; min-width:0; gap:5px; }
 .lf-profile-list-kind-label { color:var(--ui-action); font-size:var(--type-caption); font-weight:600; }
-.lf-profile-section-panel .lf-profile-list-intro h2 { color:var(--ui-ink) !important; font-size:var(--type-title3) !important; line-height:1.3; margin:0 !important; overflow-wrap:anywhere; text-wrap:balance; text-align:match-parent; }
+.lf-profile-section-panel .lf-profile-list-intro h2 { color:var(--ui-ink) !important; font-size:var(--type-title3) !important; line-height:1.3; margin:0 !important; overflow-wrap:anywhere; text-wrap:balance; text-align:-webkit-match-parent; }
 .lf-profile-list-description { grid-column:1/-1; font-size:var(--type-footnote); line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--ui-secondary); }
 .lf-profile-list-meta { display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px; font-size:var(--type-footnote); color:var(--ui-secondary); margin:4px 0 0; }
 .lf-profile-list-meta small { font-size: inherit; }
@@ -315,7 +315,7 @@ html .lf-app.lf-app.lf-app .lf-profile-list-contents > .lf-profile-ranked-list.i
 .lf-profile-ranked-list.is-detail-list .lf-profile-list-rank {
   min-inline-size:1.5em; text-align:end; color:var(--ui-secondary); font-size:var(--type-caption); font-weight:500;
 }
-.lf-profile-ranked-list.is-detail-list strong { text-align:match-parent; }
+.lf-profile-ranked-list.is-detail-list strong { text-align:-webkit-match-parent; }
 .lf-profile-list-rank { color: var(--ui-action); font-size: var(--type-body); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
 .lf-profile-ranked-list strong { font-size: var(--type-subhead); overflow-wrap: anywhere; line-height: 1.6; }
 .lf-profile-list-editor { display: flex; flex-direction: column; gap: 12px; }

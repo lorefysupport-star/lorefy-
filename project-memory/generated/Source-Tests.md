@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-01T23:42:02.549Z
-Source commit: f2002ad09a607892d639e4d3a2bd400ba1e3b6c2
+Observed: 2026-12-01T23:56:16.413Z
+Source commit: a9b3b32f06c6a45d5a9047a0a7440c22633f5068
 
 # Tests Source Inventory
 
@@ -328,7 +328,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/profile-decoration.test.js](../../tests/profile-decoration.test.js) (10711 bytes)
 - [tests/profile-design-v2.test.js](../../tests/profile-design-v2.test.js) (2270 bytes)
 - [tests/profile-empty-layout.test.js](../../tests/profile-empty-layout.test.js) (1528 bytes)
-- [tests/profile-fade-cover-polish.test.js](../../tests/profile-fade-cover-polish.test.js) (6785 bytes)
+- [tests/profile-fade-cover-polish.test.js](../../tests/profile-fade-cover-polish.test.js) (6819 bytes)
 - [tests/profile-favorites-spines.test.js](../../tests/profile-favorites-spines.test.js) (9303 bytes)
 - [tests/profile-header-extent.test.js](../../tests/profile-header-extent.test.js) (5079 bytes)
 - [tests/profile-header-shelf-polish.test.js](../../tests/profile-header-shelf-polish.test.js) (2474 bytes)
@@ -450,7 +450,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/work-experience.test.js](../../tests/work-experience.test.js) (7325 bytes)
 - [tests/work-list-presentation.test.js](../../tests/work-list-presentation.test.js) (2898 bytes)
 - [tests/work-reading-log.test.js](../../tests/work-reading-log.test.js) (5399 bytes)
-- [tests/work-relations.test.js](../../tests/work-relations.test.js) (11229 bytes)
+- [tests/work-relations.test.js](../../tests/work-relations.test.js) (11237 bytes)
 - [tests/work-studio.test.js](../../tests/work-studio.test.js) (9354 bytes)
 
 [[07-Source-Atlas]] | [[00-Home]]

@@ -42,4 +42,9 @@ Removal of superseded CSS remains outside the work page.
   results. Removed two maintenance loops in growth-features that inferred a selected
   state from a retired purple and so cleared the search filter and chapter bell state.
 
+- Library and profile (2026-12-02): search row, pull-down style selects, fill buttons,
+  spacing instead of section rules, visible captions under profile metric icons (icons
+  and compact height from 2026-11-05 are kept). The favorites list layout no longer
+  forces itself visible on the Lists and Activity tabs.
+
 [[00-Home]] | [[playbooks/Apple-Interaction-Quality]]

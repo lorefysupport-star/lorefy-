@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-01T23:42:02.549Z
-Source commit: f2002ad09a607892d639e4d3a2bd400ba1e3b6c2
+Observed: 2026-12-01T23:56:16.413Z
+Source commit: a9b3b32f06c6a45d5a9047a0a7440c22633f5068
 
 # Styles Source Inventory
 
@@ -33,10 +33,10 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-import-studio.css](../../styles/lorefy-import-studio.css) (7442 bytes)
 - [styles/lorefy-interface-continuity.css](../../styles/lorefy-interface-continuity.css) (885 bytes)
 - [styles/lorefy-interface-settings.css](../../styles/lorefy-interface-settings.css) (24223 bytes)
-- [styles/lorefy-ios-controls.css](../../styles/lorefy-ios-controls.css) (21290 bytes)
+- [styles/lorefy-ios-controls.css](../../styles/lorefy-ios-controls.css) (23008 bytes)
 - [styles/lorefy-legal.css](../../styles/lorefy-legal.css) (4419 bytes)
-- [styles/lorefy-library-cinema.css](../../styles/lorefy-library-cinema.css) (29072 bytes)
-- [styles/lorefy-library-refined.css](../../styles/lorefy-library-refined.css) (8198 bytes)
+- [styles/lorefy-library-cinema.css](../../styles/lorefy-library-cinema.css) (29276 bytes)
+- [styles/lorefy-library-refined.css](../../styles/lorefy-library-refined.css) (8063 bytes)
 - [styles/lorefy-native-layout-fix.css](../../styles/lorefy-native-layout-fix.css) (6149 bytes)
 - [styles/lorefy-notification-center.css](../../styles/lorefy-notification-center.css) (7105 bytes)
 - [styles/lorefy-page-refresh.css](../../styles/lorefy-page-refresh.css) (2136 bytes)
@@ -44,8 +44,8 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-profile-apple.css](../../styles/lorefy-profile-apple.css) (11055 bytes)
 - [styles/lorefy-profile-header.css](../../styles/lorefy-profile-header.css) (4174 bytes)
 - [styles/lorefy-profile-layout.css](../../styles/lorefy-profile-layout.css) (10314 bytes)
-- [styles/lorefy-profile-refined.css](../../styles/lorefy-profile-refined.css) (24254 bytes)
-- [styles/lorefy-profile-sections.css](../../styles/lorefy-profile-sections.css) (30515 bytes)
+- [styles/lorefy-profile-refined.css](../../styles/lorefy-profile-refined.css) (24537 bytes)
+- [styles/lorefy-profile-sections.css](../../styles/lorefy-profile-sections.css) (30109 bytes)
 - [styles/lorefy-profile-shop.css](../../styles/lorefy-profile-shop.css) (24201 bytes)
 - [styles/lorefy-public-profile.css](../../styles/lorefy-public-profile.css) (20617 bytes)
 - [styles/lorefy-reader-layout.css](../../styles/lorefy-reader-layout.css) (26001 bytes)
@@ -59,13 +59,13 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-system.css](../../styles/lorefy-system.css) (222898 bytes)
 - [styles/lorefy-trust-studio.css](../../styles/lorefy-trust-studio.css) (7054 bytes)
 - [styles/lorefy-ui.css](../../styles/lorefy-ui.css) (15468 bytes)
-- [styles/lorefy-user-experience.css](../../styles/lorefy-user-experience.css) (8250 bytes)
+- [styles/lorefy-user-experience.css](../../styles/lorefy-user-experience.css) (8258 bytes)
 - [styles/lorefy-visual-polish.css](../../styles/lorefy-visual-polish.css) (8710 bytes)
-- [styles/lorefy-work-cinema.css](../../styles/lorefy-work-cinema.css) (25159 bytes)
+- [styles/lorefy-work-cinema.css](../../styles/lorefy-work-cinema.css) (25175 bytes)
 - [styles/lorefy-work-experience.css](../../styles/lorefy-work-experience.css) (14198 bytes)
 - [styles/lorefy-work-layout.css](../../styles/lorefy-work-layout.css) (3268 bytes)
-- [styles/lorefy-work-relations.css](../../styles/lorefy-work-relations.css) (2430 bytes)
-- [styles/lorefy-work-studio.css](../../styles/lorefy-work-studio.css) (26964 bytes)
+- [styles/lorefy-work-relations.css](../../styles/lorefy-work-relations.css) (2438 bytes)
+- [styles/lorefy-work-studio.css](../../styles/lorefy-work-studio.css) (26972 bytes)
 - [styles/lorefy-work-surface.css](../../styles/lorefy-work-surface.css) (13330 bytes)
 - [styles/redesign/profile-promptsite.css](../../styles/redesign/profile-promptsite.css) (5547 bytes)
 - [styles/redesign/profile.css](../../styles/redesign/profile.css) (10087 bytes)

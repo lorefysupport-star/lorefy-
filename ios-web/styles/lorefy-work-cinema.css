@@ -190,7 +190,7 @@
 .lf-detail-page .lf-work-story { border: 0 !important; padding: 0 !important; margin: 0 !important; }
 .lf-detail-page .lf-work-story>.lf-story-copy {
   color: var(--ui-secondary) !important; font-size: var(--type-subhead) !important;
-  text-align: match-parent !important; line-height: 1.75 !important; max-inline-size: 68ch;
+  text-align: -webkit-match-parent !important; line-height: 1.75 !important; max-inline-size: 68ch;
 }
 .lf-detail-page .lf-story-tools .lf-story-toggle { color: var(--ui-action) !important; }
 .lf-detail-page .lf-work-score-details { margin: 12px 0 28px !important; padding-inline: 16px; border: 0 !important; border-radius: var(--radius-m); background: var(--ui-fill-soft); }
@@ -250,7 +250,7 @@
 }
 .lf-detail-page .lf-chapter-art { width: var(--work-chapter-art) !important; height: 88px !important; border-radius: var(--radius-s); box-shadow: none; }
 .lf-detail-page .lf-chapter-copy { transform: none !important; padding-block-end: 36px !important; }
-.lf-detail-page .lf-chapter-title { font-size: var(--type-footnote) !important; line-height: 1.5; text-align: match-parent; }
+.lf-detail-page .lf-chapter-title { font-size: var(--type-footnote) !important; line-height: 1.5; text-align: -webkit-match-parent; }
 .lf-detail-page .lf-chapter-item .lf-chapter-read-mark { margin-inline-start: calc(var(--work-chapter-art) + 6px) !important; }
 .lf-detail-page .lf-chapter-art img { object-fit: cover; }
 .lf-app:has(.lf-detail-page) :is(.lf-work-status-sheet,.lf-work-cover-sheet,.lf-rating-sheet) {

@@ -7,7 +7,7 @@
 .lf-work-relation img,.lf-work-relation-cover { width: 52px; height: 78px; object-fit: cover; border-radius: 4px; background: var(--ui-fill); }
 .lf-work-relation-copy { display: grid; gap: 4px; min-width: 0; }
 .lf-work-relation small { font-size: var(--type-footnote); color: var(--ui-action); }
-.lf-work-relation strong { font-size: var(--type-subhead); font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; text-align: match-parent; }
+.lf-work-relation strong { font-size: var(--type-subhead); font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; text-align: -webkit-match-parent; }
 html .lf-app .lf-work-relations[dir="rtl"] .lf-work-relation strong { text-align: right !important; }
 html .lf-app .lf-work-relations[dir="ltr"] .lf-work-relation strong { text-align: left !important; }
 .lf-work-relation-year { color: var(--ui-muted); font-size: var(--type-footnote); }

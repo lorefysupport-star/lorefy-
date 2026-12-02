@@ -57,9 +57,8 @@
 .lf-app .lf-library-cinema .lf-library-empty strong { font-size:var(--type-title3) !important; font-weight:600 !important; color:var(--ui-ink) !important; }
 .lf-app .lf-library-cinema .lf-library-empty p { margin:0; font-size:var(--type-subhead); line-height:1.65; color:var(--ui-secondary); }
 .lf-app .lf-library-cinema .lf-library-empty button {
-  min-height:44px; padding:10px 20px; border-radius:999px; border:1px solid var(--glass-edge);
-  background:var(--glass-reflection),var(--glass-fill); color:var(--ui-glass-action); font:inherit; font-size:var(--type-subhead); cursor:pointer;
-  backdrop-filter:var(--glass-blur); -webkit-backdrop-filter:var(--glass-blur);
+  min-height:44px; padding:10px 20px; border-radius:999px; border:0;
+  background:var(--ui-action); color:var(--ui-on-action); font:inherit; font-size:var(--type-subhead); cursor:pointer;
 }
 .lf-app .lf-library-cinema :is(button,input,select):focus-visible { outline:2px solid var(--ui-action) !important; outline-offset:3px !important; }
 @media(max-width:359px) {

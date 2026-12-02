@@ -16,7 +16,7 @@
 .lf-connection-avatar > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 .lf-profile-connection-copy { display:grid; min-width:0; flex:1; gap:2px; line-height:1.4; text-align:start; }
-.lf-profile-connection-copy strong { color:var(--ui-ink); font-size:var(--type-subhead); overflow-wrap:anywhere; text-align:match-parent; }
+.lf-profile-connection-copy strong { color:var(--ui-ink); font-size:var(--type-subhead); overflow-wrap:anywhere; text-align:-webkit-match-parent; }
 .lf-profile-connection-copy bdi { color:var(--ui-secondary); font-size:var(--type-footnote); justify-self:start; overflow-wrap:anywhere; }
 .lf-profile-owner-connection { display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--ui-line); }
 .lf-profile-owner-connection-open {
