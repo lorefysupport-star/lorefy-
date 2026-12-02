@@ -5,6 +5,7 @@ const vm = require('node:vm');
 const crypto = require('node:crypto');
 const data = require('../modules/lorefy-catalog-data');
 const policy = require('../modules/lorefy-catalog-policy');
+const identity = require('../modules/lorefy-catalog-identity');
 const editorial = require('../uploads/lorefy-editorial-picks');
 const root = path.resolve(__dirname, '..');
 
@@ -39,24 +40,41 @@ function compactRecord(record, features) {
   if (card.ar === card.title) card.ar = '';
   return card;
 }
+// Most works reach the app one record at a time, never merged, so a MAL, retailer or piracy
+// cover is replaced here with the safe cover the merged work chooses (see mergeRecord).
+function safeCovers(parts) {
+  const copies = parts.flatMap(part => part.rows.filter(row => row.id).map(row => structuredClone(row)));
+  identity.organizeCatalog(copies, {aliases:{}});
+  const covers = new Map();
+  for (const work of copies) {
+    if (!work.sourceCoverUrl || identity.isRiskyCover(work.sourceCoverUrl)) continue;
+    for (const id of work._catalogMergedIds || [work.id]) covers.set(String(id), work.sourceCoverUrl);
+  }
+  return covers;
+}
 function main() {
   const features = featuresRuntime();
   const dir = path.join(root, 'uploads/catalog-runtime');
   fs.mkdirSync(dir,{recursive:true});
   let sourceBytes=0, runtimeBytes=0, count=0;
   const contentHash = crypto.createHash('sha256');
-  for (const name of fs.readdirSync(path.join(root,'uploads')).filter(x=>/^lorefy-data-part\d+\.js$/.test(x))) {
+  const parts = fs.readdirSync(path.join(root,'uploads')).filter(x=>/^lorefy-data-part\d+\.js$/.test(x)).map(name => {
     const source = fs.readFileSync(path.join(root,'uploads',name),'utf8');
     const rows = data.extractCatalogRecords(source);
     editorial.apply(rows);
     policy.filterInPlace(rows);
     // Same rename as uploads/lorefy-catalog-quality.js, so precomputed taste keys match.
     for (const row of rows) if (/^(?:مانهوا صيني|مانهوا صينية|مانهوا صينيّة|manhua)$/i.test(String(row.type||''))) row.type = 'مانها';
+    return {name, sourceBytes: Buffer.byteLength(source), rows};
+  });
+  const covers = safeCovers(parts);
+  for (const {name, sourceBytes: bytes, rows} of parts) {
+    for (const row of rows) if (identity.isRiskyCover(row.sourceCoverUrl) && covers.has(String(row.id))) row.sourceCoverUrl = covers.get(String(row.id));
     const payload = JSON.stringify(rows.map(row=>compactRecord(row,features)));
     contentHash.update(name).update(payload);
     const outputName = name.replace('.js','.json');
     fs.writeFileSync(path.join(dir,outputName),payload);
-    sourceBytes+=Buffer.byteLength(source); runtimeBytes+=Buffer.byteLength(payload); count+=rows.length;
+    sourceBytes+=bytes; runtimeBytes+=Buffer.byteLength(payload); count+=rows.length;
   }
   const report={sourceBytes,runtimeBytes,count,contentHash:contentHash.digest('hex')};
   fs.writeFileSync(path.join(dir,'manifest.json'),JSON.stringify(report));

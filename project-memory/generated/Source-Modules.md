@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-02T22:59:57.205Z
-Source commit: 806475027c02635e19e860f434fd9b84e7d388c1
+Observed: 2026-12-02T23:15:25.963Z
+Source commit: 00a979bccb7bef829e4be0200170f8880d7f8708
 
 # Modules Source Inventory
 
@@ -17,7 +17,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-bitmap-rig.js](../../modules/lorefy-bitmap-rig.js) (4436 bytes)
 - [modules/lorefy-catalog-data.js](../../modules/lorefy-catalog-data.js) (12655 bytes)
 - [modules/lorefy-catalog-detail-cache.js](../../modules/lorefy-catalog-detail-cache.js) (1069 bytes)
-- [modules/lorefy-catalog-identity.js](../../modules/lorefy-catalog-identity.js) (28539 bytes)
+- [modules/lorefy-catalog-identity.js](../../modules/lorefy-catalog-identity.js) (29433 bytes)
 - [modules/lorefy-catalog-loader.js](../../modules/lorefy-catalog-loader.js) (31782 bytes)
 - [modules/lorefy-catalog-map-loader.js](../../modules/lorefy-catalog-map-loader.js) (1838 bytes)
 - [modules/lorefy-catalog-plan.js](../../modules/lorefy-catalog-plan.js) (12215 bytes)
@@ -33,7 +33,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-comics-search.js](../../modules/lorefy-comics-search.js) (4569 bytes)
 - [modules/lorefy-comics-taxonomy.js](../../modules/lorefy-comics-taxonomy.js) (13404 bytes)
 - [modules/lorefy-community.js](../../modules/lorefy-community.js) (126653 bytes)
-- [modules/lorefy-cover-api.js](../../modules/lorefy-cover-api.js) (36762 bytes)
+- [modules/lorefy-cover-api.js](../../modules/lorefy-cover-api.js) (35827 bytes)
 - [modules/lorefy-cover-media.js](../../modules/lorefy-cover-media.js) (9122 bytes)
 - [modules/lorefy-crafted-crochet.js](../../modules/lorefy-crafted-crochet.js) (3153 bytes)
 - [modules/lorefy-crafted-elves.js](../../modules/lorefy-crafted-elves.js) (3311 bytes)

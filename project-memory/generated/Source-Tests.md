@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-02T22:59:57.205Z
-Source commit: 806475027c02635e19e860f434fd9b84e7d388c1
+Observed: 2026-12-02T23:15:25.963Z
+Source commit: 00a979bccb7bef829e4be0200170f8880d7f8708
 
 # Tests Source Inventory
 
@@ -119,12 +119,12 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/build33-recovery.test.js](../../tests/build33-recovery.test.js) (4401 bytes)
 - [tests/catalog-api-integrity-performance.test.js](../../tests/catalog-api-integrity-performance.test.js) (11305 bytes)
 - [tests/catalog-bulk-import.test.js](../../tests/catalog-bulk-import.test.js) (4812 bytes)
-- [tests/catalog-cleanup.test.js](../../tests/catalog-cleanup.test.js) (3110 bytes)
+- [tests/catalog-cleanup.test.js](../../tests/catalog-cleanup.test.js) (3612 bytes)
 - [tests/catalog-content-policy.test.js](../../tests/catalog-content-policy.test.js) (7640 bytes)
 - [tests/catalog-demand-loading.test.js](../../tests/catalog-demand-loading.test.js) (13046 bytes)
 - [tests/catalog-discovery-language.test.js](../../tests/catalog-discovery-language.test.js) (1344 bytes)
 - [tests/catalog-hotpath-reuse.test.js](../../tests/catalog-hotpath-reuse.test.js) (3619 bytes)
-- [tests/catalog-identity.test.js](../../tests/catalog-identity.test.js) (14089 bytes)
+- [tests/catalog-identity.test.js](../../tests/catalog-identity.test.js) (15013 bytes)
 - [tests/catalog-input-privacy.test.js](../../tests/catalog-input-privacy.test.js) (6415 bytes)
 - [tests/catalog-local-search-efficiency.test.js](../../tests/catalog-local-search-efficiency.test.js) (8665 bytes)
 - [tests/catalog-map-loading.test.js](../../tests/catalog-map-loading.test.js) (6962 bytes)

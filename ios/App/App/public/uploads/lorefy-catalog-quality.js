@@ -50,6 +50,12 @@
         work._catalogEstimated = true;
         work._catalogEstimatedEngagement = true;
       }
+      // FreeWebNovel republishes novels without rights: keep the bibliographic facts only.
+      if (/freewebnovel/i.test(String(work.pl || ''))) work.pl = '';
+      ['sourceCoverUrl', 'cover', 'coverImage'].forEach(function (field) {
+        if (/^https?:\/\/(?:[^/]*\.)?freewebnovel\.com\//i.test(String(work[field] || ''))) work[field] = '';
+      });
+      if (/listed on FreeWebNovel/i.test(String(work.synopsis || ''))) work.synopsis = '';
       var openLibrary = /^(?:ol-|ol_)/i.test(String(work.id || '')) || /open library/i.test(String(work.pl || ''));
       var declaredEstimate = /^(?:تقدير(?: Lorefy)?|estimate(?:d)?(?: Lorefy)?|synthetic)$/i.test(String(work.rSrc || '').trim());
       var estimated = declaredEstimate || (openLibrary && !work.rSrc);
@@ -84,7 +90,7 @@
 
   global.LorefyCatalogQuality = {
     schema: 1,
-    version: '2026-12-03-catalog-cleanup-v6',
+    version: '2026-12-03-catalog-covers-v7',
     correctedSyntheticRatings: corrected,
     apply: apply
   };

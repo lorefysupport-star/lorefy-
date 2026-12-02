@@ -284,3 +284,16 @@ test('duplicates across sources merge despite articles, initials, accents and pe
   assert.equal(sameWork(work('a', 'Batman (2011)', 'Scott Snyder', 2011, 'comics'), work('b', 'Batman (2016)', 'Scott Snyder', 2016, 'comics')), false);
   assert.equal(sameWork(work('a', 'Dune', 'Frank Herbert', 1965), work('b', 'Dune', 'Brian Herbert', 2020)), false);
 });
+
+test('a merged work shows a provider cover instead of MyAnimeList, retailer or piracy art', () => {
+  const works = [
+    { id: 'mal-manga-664-akira', title: 'Akira', type: 'manga', auth: 'Otomo, Katsuhiro', yr: 1982, sourceCoverUrl: 'https://cdn.myanimelist.net/images/manga/3/271629l.jpg' },
+    { id: 'ol-OL1W', title: 'Akira', type: 'manga', auth: 'Katsuhiro Ōtomo', yr: 2001, sourceCoverUrl: 'https://covers.openlibrary.org/b/id/814991-L.jpg' },
+    { id: 'anilist-30664', title: 'Akira', type: 'manga', auth: 'Katsuhiro Otomo', yr: 1982, sourceCoverUrl: 'https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30664.jpg' }
+  ];
+  organizeCatalog(works, { aliases: {} });
+  const [work] = works;
+  assert.equal(works.length, 1);
+  assert.equal(work.id, 'mal-manga-664-akira');
+  assert.equal(work.sourceCoverUrl, 'https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30664.jpg');
+});

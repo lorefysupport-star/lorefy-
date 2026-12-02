@@ -55,3 +55,12 @@ test('catalogued books, novels and comics reach discovery only with documented, 
   assert.equal(policy.isDiscoveryEligible({ ...book, type: 'لايت نوفل' }), false);
   assert.equal(policy.isDiscoveryEligible({ ...book, isAdult: true }), false);
 });
+
+test('FreeWebNovel keeps only bibliographic facts: no cover, platform label or listing text', () => {
+  const [work] = runQuality([{ id: 'fwn-novel-x', title: 'X', auth: 'Y', ch: 120, pl: 'FreeWebNovel',
+    sourceCoverUrl: 'https://freewebnovel.com/files/article/image/1/1/1s.jpg', synopsis: 'Completed web novel listed on FreeWebNovel with 120 chapters.' }]);
+  assert.equal(work.sourceCoverUrl, '');
+  assert.equal(work.pl, '');
+  assert.equal(work.synopsis, '');
+  assert.equal(work.ch, 120);
+});

@@ -47,7 +47,6 @@ const MEDIA_HOSTS = new Set([
   "myanimelist.net",
   "covers.openlibrary.org",
   "ak-asset.jarir.com",
-  "freewebnovel.com",
   "uploads.mangadex.org",
   "books.google.com",
   "books.googleusercontent.com",

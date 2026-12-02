@@ -21,7 +21,6 @@
     "covers.openlibrary.org",
     "images.ranobedb.org",
     "ak-asset.jarir.com",
-    "freewebnovel.com",
     "uploads.mangadex.org",
     "books.google.com",
     "books.googleusercontent.com",

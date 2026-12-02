@@ -29,6 +29,8 @@
   var MAX_INDEX_CANDIDATES_PER_KEY = 32;
   var MAX_AUTHOR_TOKENS = 24;
   var MAX_AUTHOR_PAIRS = 96;
+  var RISKY_COVER = /^https?:\/\/(?:[^/]*\.)?(?:myanimelist\.net|jarir\.com|freewebnovel\.com)\//i;
+  var SAFE_COVER_ORDER = [/\/\/s\d\.anilist\.co\//i, /\/\/uploads\.mangadex\.org\//i, /\/\/covers\.openlibrary\.org\//i];
   var ALIAS_CACHE = new WeakMap();
   var TEXT_CACHE = new Map();
 
@@ -364,6 +366,16 @@
     ].concat(Array.isArray(primary.alternateCovers) ? primary.alternateCovers : [])
       .concat(Array.isArray(incoming.alternateCovers) ? incoming.alternateCovers : []);
     primary.alternateCovers = uniqueValues(covers);
+    // MAL CDN, retailer and piracy-site art yields to a provider or public cover from the same work.
+    if (RISKY_COVER.test(String(primary.sourceCoverUrl || ""))) {
+      var safe = primary.alternateCovers.filter(function (cover) {
+        return typeof cover === "string" && /^https:\/\//i.test(cover) && !RISKY_COVER.test(cover);
+      });
+      var preferred = SAFE_COVER_ORDER.map(function (host) {
+        return safe.find(function (cover) { return host.test(cover); });
+      }).find(Boolean) || safe[0];
+      if (preferred) primary.sourceCoverUrl = preferred;
+    }
     primary._catalogSources = uniqueValues(
       (Array.isArray(primary._catalogSources) ? primary._catalogSources : [sourceFamily(primary)])
         .concat(Array.isArray(incoming._catalogSources) ? incoming._catalogSources : [sourceFamily(incoming)])
@@ -633,6 +645,7 @@
     mergeRecord: mergeRecord,
     organizeCatalog: organizeCatalog,
     uniqueWorks: uniqueWorks,
-    sourceFamily: sourceFamily
+    sourceFamily: sourceFamily,
+    isRiskyCover: function (url) { return RISKY_COVER.test(String(url || "")); }
   };
 });
