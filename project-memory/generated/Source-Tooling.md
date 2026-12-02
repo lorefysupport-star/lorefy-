@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-02T21:59:40.109Z
-Source commit: 621413d9972bf419101238f50bb56ccef2527b1c
+Observed: 2026-12-02T22:45:19.941Z
+Source commit: de8a4e780cd585d121c173a13d5e1e2509473d56
 
 # Tooling Source Inventory
 
@@ -31,8 +31,8 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/build-chapter-runtime.js](../../tools/build-chapter-runtime.js) (4115 bytes)
 - [tools/build-ios-simulator-local.sh](../../tools/build-ios-simulator-local.sh) (1281 bytes)
 - [tools/build-lucide-runtime.js](../../tools/build-lucide-runtime.js) (1307 bytes)
-- [tools/build-runtime-catalog.js](../../tools/build-runtime-catalog.js) (3726 bytes)
-- [tools/build-tester-lab.mjs](../../tools/build-tester-lab.mjs) (6203 bytes)
+- [tools/build-runtime-catalog.js](../../tools/build-runtime-catalog.js) (3991 bytes)
+- [tools/build-tester-lab.mjs](../../tools/build-tester-lab.mjs) (6130 bytes)
 - [tools/bump-preview-readers-assets.mjs](../../tools/bump-preview-readers-assets.mjs) (951 bytes)
 - [tools/bump-public-appearance-assets.mjs](../../tools/bump-public-appearance-assets.mjs) (1432 bytes)
 - [tools/bundle-beta-decorations.mjs](../../tools/bundle-beta-decorations.mjs) (1051 bytes)

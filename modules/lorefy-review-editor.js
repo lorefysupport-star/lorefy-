@@ -6,7 +6,7 @@
   };
   function copy(lang) { return words[lang === 'en' ? 'en' : 'ar']; }
   function formatLabel(value, lang) {
-    var formats = {'مانجا':'Manga','مانهوا':'Manhwa','مانهوا صيني':'Manhua','مانهوا صينية':'Manhua','مانهوا صينيّة':'Manhua','كوميكس':'Comics','رواية':'Novel','كتاب':'Book','لايت نوفل':'Light novel','ويب نوفل':'Web novel'};
+    var formats = {'مانجا':'Manga','مانهوا':'Manhwa','مانها':'Manhua','مانهوا صيني':'Manhua','مانهوا صينية':'Manhua','مانهوا صينيّة':'Manhua','كوميكس':'Comics','رواية':'Novel','كتاب':'Book','لايت نوفل':'Light novel','ويب نوفل':'Web novel'};
     return lang === 'en' ? formats[value] || value : value;
   }
   function isDislike(value, recommendation) { return value === 0 && (recommendation === 'no' || recommendation === false); }

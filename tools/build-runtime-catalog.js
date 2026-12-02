@@ -50,6 +50,8 @@ function main() {
     const rows = data.extractCatalogRecords(source);
     editorial.apply(rows);
     policy.filterInPlace(rows);
+    // Same rename as uploads/lorefy-catalog-quality.js, so precomputed taste keys match.
+    for (const row of rows) if (/^(?:مانهوا صيني|مانهوا صينية|مانهوا صينيّة|manhua)$/i.test(String(row.type||''))) row.type = 'مانها';
     const payload = JSON.stringify(rows.map(row=>compactRecord(row,features)));
     contentHash.update(name).update(payload);
     const outputName = name.replace('.js','.json');

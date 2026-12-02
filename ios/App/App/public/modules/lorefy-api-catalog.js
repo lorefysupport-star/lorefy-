@@ -15,7 +15,7 @@
   var TYPES = {
     manga: "مانجا",
     manhwa: "مانهوا",
-    manhua: "مانهوا صينية",
+    manhua: "مانها",
     webNovel: "ويب نوفل",
     novel: "رواية",
     lightNovel: "لايت نوفل",
@@ -31,6 +31,7 @@
     "manhua": TYPES.manhua,
     "مانهوا صينية": TYPES.manhua,
     "مانهوا صيني": TYPES.manhua,
+    "مانها": TYPES.manhua,
     "chinese manhua": TYPES.manhua,
     "web novel": TYPES.webNovel,
     "web novels": TYPES.webNovel,
@@ -55,7 +56,7 @@
 
   var TYPE_CONFIG = {};
   var EXPANSION_FILES = {
-    "مانجا": "manga", "مانهوا": "manhwa", "مانهوا صينية": "manhua",
+    "مانجا": "manga", "مانهوا": "manhwa", "مانهوا صينية": "manhua", "مانها": "manhua",
     "كوميكس": "comics", "رواية": "novel", "كتاب": "book",
     "لايت نوفل": "light-novel", "ويب نوفل": "web-novel"
   };
@@ -245,7 +246,7 @@
     if (status === "RELEASING") return "مستمرة";
     if (status === "NOT_YET_RELEASED") return "قادمة";
     if (status === "HIATUS" || status === "CANCELLED") return "متوقفة";
-    return "مستوردة";
+    return "";
   }
 
   function statusFromMangaDex(status) {
@@ -253,7 +254,7 @@
     if (status === "completed") return "مكتملة";
     if (status === "ongoing") return "مستمرة";
     if (status === "hiatus" || status === "cancelled") return "متوقفة";
-    return "مستوردة";
+    return "";
   }
 
   function typeFromAniList(media, requestedType) {
@@ -342,7 +343,7 @@
       sourceCoverUrl: "",
       r: rating,
       rSrc: rating > 0 ? source : '',
-      st: "مستوردة",
+      st: "",
       ch: 0,
       vol: 0,
       pl: source,

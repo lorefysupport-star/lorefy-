@@ -4,7 +4,7 @@
   else root.LorefyPublicAppearance=api;
 })(typeof window!=='undefined'?window:this,function(root,design){
   'use strict';
-  var aliases={'مانجا':'Manga','مانهوا':'Manhwa','مانهوا صيني':'Manhua','كوميكس':'Comics','كتاب':'Book','رواية':'Novel','لايت نوفل':'Light Novel','ويب نوفل':'Web Novel'};
+  var aliases={'مانجا':'Manga','مانهوا':'Manhwa','مانها':'Manhua','مانهوا صيني':'Manhua','كوميكس':'Comics','كتاب':'Book','رواية':'Novel','لايت نوفل':'Light Novel','ويب نوفل':'Web Novel'};
   var types=['Manga','Manhwa','Manhua','Comics','Book','Novel','Light Novel','Web Novel'];
   function format(value){return types.includes(value)?value:aliases[value]||'';}
   function label(value,language){var type=format(value);return language==='en'?type:Object.keys(aliases).find(function(key){return aliases[key]===type;})||'';}

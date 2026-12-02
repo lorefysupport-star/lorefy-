@@ -77,7 +77,7 @@
       comic: "comics", comics: "comics", "graphic novel": "comics", "\u0643\u0648\u0645\u064a\u0643\u0633": "comics",
       manga: "manga", "\u0645\u0627\u0646\u062c\u0627": "manga",
       manhwa: "manhwa", "\u0645\u0627\u0646\u0647\u0648\u0627": "manhwa",
-      manhua: "manhua", "\u0645\u0627\u0646\u0647\u0648\u0627 \u0635\u064a\u0646\u064a\u0629": "manhua", "مانهوا صيني": "manhua",
+      manhua: "manhua", "\u0645\u0627\u0646\u0647\u0648\u0627 \u0635\u064a\u0646\u064a\u0629": "manhua", "مانهوا صيني": "manhua", "مانها": "manhua",
       novel: "novel", "\u0631\u0648\u0627\u064a\u0629": "novel",
       book: "book", "\u0643\u062a\u0627\u0628": "book",
       "light novel": "light novel", "\u0644\u0627\u064a\u062a \u0646\u0648\u0641\u0644": "light novel",

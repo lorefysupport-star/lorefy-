@@ -246,7 +246,7 @@
   function favoriteTypeMarkup(reader,language) {
     var type=reader.favorite_type;
     if(!type)return '';
-    var names={Manga:'مانجا',Manhwa:'مانهوا',Manhua:'مانهوا صيني',Comics:'كوميكس',Book:'كتاب',Novel:'رواية','Light Novel':'لايت نوفل','Web Novel':'ويب نوفل'};
+    var names={Manga:'مانجا',Manhwa:'مانهوا',Manhua:'مانها',Comics:'كوميكس',Book:'كتاب',Novel:'رواية','Light Novel':'لايت نوفل','Web Novel':'ويب نوفل'};
     return '<small class="lf-reader-result-type">'+escapeHtml(language==='en'?'Favorite type: '+type:'النوع المفضل: '+(names[type]||type))+'</small>';
   }
   async function renderInlineReaderResults(page, input, directory) {

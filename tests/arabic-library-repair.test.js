@@ -223,7 +223,7 @@ test('Chinese manhua provider labels use the actual app category so imported wor
   const records=[{id:'old',type:'مانهوا صيني'},{id:'imported',type:'مانهوا صينية'},{id:'english',type:'Manhua'}];
   const scope={window:{LorefyMangaData:records}};
   vm.runInNewContext(fs.readFileSync(require.resolve('../uploads/lorefy-catalog-quality'),'utf8'),scope);
-  for (const record of records) assert.equal(record.type,'مانهوا صيني');
+  for (const record of records) assert.equal(record.type,'مانها');
   assert.equal(identity.sameWork({id:'one',title:'Same',auth:'Writer',type:'مانهوا صيني',yr:2000},
     {id:'two',title:'Same',auth:'Writer',type:'مانهوا صينية',yr:2000},{}),true);
 });

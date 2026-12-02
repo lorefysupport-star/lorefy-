@@ -201,7 +201,7 @@
     const characters = (profile.favorite_character_ids || []).filter(Boolean).slice(0, 4);
     const query = libraryQuery.trim().toLocaleLowerCase();
     const libraryRows = libraryOpen && query ? library.filter(work => [work.title, work.author, work.type].some(value => String(value || '').toLocaleLowerCase().includes(query))) : library;
-    const favoriteTypeLabel = {Manga:'مانجا',Manhwa:'مانهوا',Manhua:'مانهوا صيني',Comics:'كوميكس',Book:'كتاب',Novel:'رواية','Light Novel':'لايت نوفل','Web Novel':'ويب نوفل'}[favoriteType] || favoriteType;
+    const favoriteTypeLabel = {Manga:'مانجا',Manhwa:'مانهوا',Manhua:'مانها',Comics:'كوميكس',Book:'كتاب',Novel:'رواية','Light Novel':'لايت نوفل','Web Novel':'ويب نوفل'}[favoriteType] || favoriteType;
 
     async function follow() {
       const scope = lifecycle.current;

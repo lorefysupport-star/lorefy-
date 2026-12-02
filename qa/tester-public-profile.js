@@ -78,7 +78,7 @@
     const counts = {};
     library.concat(works).forEach(work => { if (work.type) counts[work.type] = (counts[work.type] || 0) + 1; });
     const favoriteType = root.LorefyPublicAppearance ? root.LorefyPublicAppearance.favoriteType(profile,props.workById) || '—' : Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0] || '—';
-    const favoriteTypeLabel = {Manga:'مانجا',Manhwa:'مانهوا',Manhua:'مانهوا صيني',Comics:'كوميكس',Book:'كتاب',Novel:'رواية','Light Novel':'لايت نوفل','Web Novel':'ويب نوفل'}[favoriteType] || favoriteType;
+    const favoriteTypeLabel = {Manga:'مانجا',Manhwa:'مانهوا',Manhua:'مانها',Comics:'كوميكس',Book:'كتاب',Novel:'رواية','Light Novel':'لايت نوفل','Web Novel':'ويب نوفل'}[favoriteType] || favoriteType;
 
     async function follow() {
       if (busy) return;

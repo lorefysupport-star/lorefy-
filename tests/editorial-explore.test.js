@@ -6,7 +6,7 @@ const studio=require('../modules/lorefy-explore-studio');
 const source=file=>fs.readFileSync(path.join(__dirname,'..',file),'utf8');
 test('reviewed launch selections cover previously empty formats without invented ratings',()=>{
  const rows=editor.apply([],true);
- for(const type of ['مانجا','مانهوا','مانهوا صيني','كوميكس','كتاب','رواية','لايت نوفل','ويب نوفل']){
+ for(const type of ['مانجا','مانهوا','مانها','كوميكس','كتاب','رواية','لايت نوفل','ويب نوفل']){
   const works=rows.filter(w=>w.type===type&&policy.isDiscoveryEligible(w));
   assert.ok(works.length>=10,type);assert.ok(new Set(works.map(w=>w.auth)).size>=8,type);
   const shelves=studio.buildShelves(works,{}, {},[],'ar',type);
@@ -20,7 +20,8 @@ test('reviewed launch selections cover previously empty formats without invented
 });
 test('screening remains limited to exact reviewed records and never bypasses explicit or AI flags',()=>{
  const p=editor.picks[0];
- const rows=[{...p,title:'Different title',contentRating:''},{...p,isAdult:true,contentRating:''},{...p,aiGenerated:true,contentRating:''},{id:'unreviewed',title:'Unreviewed',r:5,rSrc:'Open Library'}];
+ // No subjects, so only the editorial review could admit it.
+ const rows=[{...p,title:'Different title',contentRating:'',genres:[]},{...p,isAdult:true,contentRating:''},{...p,aiGenerated:true,contentRating:''},{id:'unreviewed',title:'Unreviewed',r:5,rSrc:'Open Library'}];
  editor.apply(rows);
  for(const w of rows)assert.equal(policy.isDiscoveryEligible(w),false);
  const valid={...p,contentRating:''};editor.apply([valid]);assert.equal(policy.isDiscoveryEligible(valid),true);

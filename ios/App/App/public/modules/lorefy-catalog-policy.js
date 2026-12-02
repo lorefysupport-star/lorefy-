@@ -65,7 +65,8 @@
   function isRecommendationEligible(work) {
     if (!work || typeof work !== 'object') return false;
     var signature = JSON.stringify([work.id,work.title,work.ar,work.isAdult,work.adult,work.contentRating,
-      work.aiGenerated,work.isAiGenerated,work.authorship,work.genres,work.tags,work.r,work.rSrc]);
+      work.aiGenerated,work.isAiGenerated,work.authorship,work.genres,work.tags,work.r,work.rSrc,
+      work.type,work.sourceCoverUrl,work.coverImage,work.cover]);
     var cached = eligibilityCache.get(work);
     if (cached && cached.signature === signature) return cached.eligible;
     var discovery = computeDiscoveryEligibility(work);
@@ -93,7 +94,25 @@
     var mal = /^mal-manga-(\d+)(?:-|$)/.exec(id);
     var ani = /^(?:api-)?anilist-(\d+)(?:-|$)/.exec(id);
     var verified = mal && knownMal.indexOf(Number(mal[1])) !== -1 || ani && knownAniList.indexOf(Number(ani[1])) !== -1;
-    return work.isAdult === false || /^(?:safe|suggestive)$/.test(String(work.contentRating || '').toLowerCase()) || Boolean(verified);
+    return work.isAdult === false || /^(?:safe|suggestive)$/.test(String(work.contentRating || '').toLowerCase()) || Boolean(verified) ||
+      isDocumentedGeneralWork(work);
+  }
+
+  // Library-catalogued books, novels and comics carry no content rating, only
+  // subject headings. Admit those whose subjects are documented and include no
+  // sexual or adult heading; works without subjects or a cover stay out.
+  function isDocumentedGeneralWork(work) {
+    if (!/^(?:كتاب|رواية|كوميكس|book|novel|comics?)$/i.test(String(work.type || '').trim())) return false;
+    if (!(work.sourceCoverUrl || work.coverImage || work.cover)) return false;
+    var subjects = [].concat(work.genres || []).map(function (label) {
+      // "Young adult" is an age band for teens, not adult content.
+      return normalized(typeof label === 'object' && label ? label.name || label.label : label).replace(/young adults?/g, 'ya');
+    }).filter(Boolean);
+    return subjects.length > 0 && !subjects.some(function (subject) {
+      return subject === 'adult' || /(?:^| )adult (?:fiction|comics|content|graphic novels)(?: |$)/.test(subject) ||
+        /(?:^| )(?:sex|sexual\w*|sexuality|erotic\w*|porn\w*|nud\w*|bdsm|fetish\w*|incest|rape|smut|explicit|ecchi|hentai|yaoi|yuri|boys love|shounen ai|mature)(?: |$)/.test(subject) ||
+        /جنس|اباحي|للبالغين/.test(subject);
+    });
   }
 
   function filterInPlace(works) {

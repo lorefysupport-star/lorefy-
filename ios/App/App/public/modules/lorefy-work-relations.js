@@ -32,7 +32,7 @@
     if (!node || !positive(node.id) || !title(node)) return null;
     var name = title(node).trim(), type = node.format === 'NOVEL'
       ? node.countryOfOrigin === 'JP' ? 'لايت نوفل' : 'رواية'
-      : node.countryOfOrigin === 'KR' ? 'مانهوا' : node.countryOfOrigin === 'CN' ? 'مانهوا صيني' : 'مانجا';
+      : node.countryOfOrigin === 'KR' ? 'مانهوا' : node.countryOfOrigin === 'CN' ? 'مانها' : 'مانجا';
     var score = Number(node.averageScore) || 0;
     var author = (node.staff && node.staff.edges || []).find(function (edge) { return /^(?:Story|Story & Art|Author|Writer|Writing)$/.test(edge.role || '') && edge.node && edge.node.name && edge.node.name.full; });
     return {
@@ -43,7 +43,7 @@
       sourceCoverUrl: /^https:\/\//.test(node.coverImage && node.coverImage.large || '') ? node.coverImage.large : '',
       coverMode: 'external', cover: '', r: score > 0 ? Math.min(5, score / 20) : 0,
       rSrc: score > 0 ? 'AniList' : '', ch: Number(node.chapters) || 0, vol: Number(node.volumes) || 0,
-      st: node.status === 'FINISHED' ? 'مكتملة' : node.status === 'RELEASING' ? 'مستمرة' : 'مستوردة',
+      st: node.status === 'FINISHED' ? 'مكتملة' : node.status === 'RELEASING' ? 'مستمرة' : '',
       synopsis: '', genres: node.genres || [], tags: (node.tags || []).map(function (t) { return t.name; }),
       isAdult: node.isAdult, isAiGenerated: node.isAiGenerated === true,
       pop: Number(node.popularity) || 0, related: [], sc: {}, pl: 'AniList',

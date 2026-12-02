@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-02T21:59:40.109Z
-Source commit: 621413d9972bf419101238f50bb56ccef2527b1c
+Observed: 2026-12-02T22:45:19.941Z
+Source commit: de8a4e780cd585d121c173a13d5e1e2509473d56
 
 # Docs Source Inventory
 
@@ -31,6 +31,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [docs/BUILD33_RECOVERY.md](../../docs/BUILD33_RECOVERY.md) (2945 bytes)
 - [docs/BUILD34_KNOWN_GAPS.md](../../docs/BUILD34_KNOWN_GAPS.md) (5536 bytes)
 - [docs/BUILD34_READINESS.md](../../docs/BUILD34_READINESS.md) (3377 bytes)
+- [docs/CATALOG_EXPANSION_PLAN_2026-12-03.md](../../docs/CATALOG_EXPANSION_PLAN_2026-12-03.md) (10966 bytes)
 - [docs/CATALOG_HOTPATH_V716.md](../../docs/CATALOG_HOTPATH_V716.md) (4152 bytes)
 - [docs/CATALOG_LOADING.md](../../docs/CATALOG_LOADING.md) (2382 bytes)
 - [docs/CHAPTER_CATALOG_FIX_2026-10-01.md](../../docs/CHAPTER_CATALOG_FIX_2026-10-01.md) (3327 bytes)

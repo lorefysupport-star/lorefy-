@@ -996,7 +996,7 @@
   var CB_CATS = [
     { key: "manga",      label: "مانجا",       accent: "#7C3AED" },
     { key: "manhwa",     label: "مانهوا",      accent: "#2563EB" },
-    { key: "manhua",     label: "مانهوا صيني", accent: "#DC2626" },
+    { key: "manhua",     label: "مانها", accent: "#DC2626" },
     { key: "comics",     label: "كوميكس",      accent: "#EA580C" },
     { key: "novel",      label: "رواية",       accent: "#0D9488" },
     { key: "book",       label: "كتاب",        accent: "#65A30D" },

@@ -1,6 +1,16 @@
 (function (global) {
   'use strict';
 
+  // Sources mix Arabic, English and placeholder values; unknown stays empty, never "completed".
+  function publicationStatus(value) {
+    var status = String(value || '').trim().toLowerCase();
+    if (/^(?:مكتملة?|completed?|finished)$/.test(status)) return 'مكتملة';
+    if (/^(?:مستمرة?|ongoing|publishing|releasing)$/.test(status)) return 'مستمرة';
+    if (/^(?:متوقفة?|hiatus|paused|stalled|cancelled|canceled|discontinued)$/.test(status)) return 'متوقفة';
+    if (/^(?:قادمة|upcoming|not_yet_released)$/.test(status)) return 'قادمة';
+    return '';
+  }
+
   function apply(records) {
     records = Array.isArray(records) ? records : [];
     var corrected = 0;
@@ -10,13 +20,28 @@
     if (global.LorefyCatalogPolicy) global.LorefyCatalogPolicy.filterInPlace(records);
     records.forEach(function (work) {
       if (!work || typeof work !== 'object') return;
-      if (work.type === 'مانهوا صينية' || /^manhua$/i.test(String(work.type || ''))) {
-        work.type = 'مانهوا صيني';
+      // Manhua is Chinese and keeps its own name; manhwa (مانهوا) is Korean.
+      if (/^(?:مانهوا صيني|مانهوا صينية|مانهوا صينيّة|manhua)$/i.test(String(work.type || ''))) {
+        work.type = 'مانها';
         work._indexed = false;
         corrected += 1;
       }
-      var mangaDex = /^md-/i.test(String(work.id || '')) || /mangadex/i.test(String(work._apiSource || work.pl || ''));
-      var unattributedWebNovel = /^fwn-novel-/i.test(String(work.id || '')) && !String(work.rSrc || '').trim();
+      if (work.type === 'مانها') ['synopsis', 'synopsisAr'].forEach(function (field) {
+        if (typeof work[field] === 'string') work[field] = work[field].replace(/مانهوا صيني(?:ّ?ة)?/g, 'مانها صينية');
+      });
+      work.st = publicationStatus(work.st);
+      // No catalog source reports Lorefy reading activity; these were made up.
+      work.weeklyReads = 0;
+      work.listAdds = 0;
+      var id = String(work.id || '');
+      // Imported scores match the source on checked titles (Monster: MAL 9.15 -> 4.6).
+      if (Number(work.r) > 0 && !String(work.rSrc || '').trim()) {
+        if (/^mal-/i.test(id)) work.rSrc = 'MyAnimeList';
+        else if (/^(?:api-)?anilist-/i.test(id)) work.rSrc = 'AniList';
+      }
+      var mangaDex = /^md-/i.test(id) || /mangadex/i.test(String(work._apiSource || work.pl || ''));
+      // Curated and featured novels carry invented scores that fall in fixed steps.
+      var unattributedWebNovel = /^(?:fwn-novel-|fwn-featured-|wn-|n-)/i.test(id) && !String(work.rSrc || '').trim();
       if (mangaDex || unattributedWebNovel) {
         ['r', 'pop', 'baseRatings', 'baseReviews', 'weeklyReads', 'listAdds'].forEach(function (field) { work[field] = 0; });
         work.rSrc = '';
@@ -59,7 +84,7 @@
 
   global.LorefyCatalogQuality = {
     schema: 1,
-    version: '2026-10-08-library-quality-v5',
+    version: '2026-12-03-catalog-cleanup-v6',
     correctedSyntheticRatings: corrected,
     apply: apply
   };

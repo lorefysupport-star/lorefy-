@@ -1,0 +1,57 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const policy = require('../modules/lorefy-catalog-policy');
+
+function runQuality(records) {
+  const scope = { window: { LorefyMangaData: records } };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'uploads', 'lorefy-catalog-quality.js'), 'utf8'), scope);
+  return records;
+}
+
+test('manhua is its own format, separate from Korean manhwa', () => {
+  const [old, korean] = runQuality([
+    { id: 'mal-manhua-1', type: 'مانهوا صيني', synopsis: '«Douluo» مانهوا صينية من إبداع Tang.' },
+    { id: 'mal-manhwa-1', type: 'مانهوا', synopsis: '«Tower» مانهوا من إبداع SIU.' }
+  ]);
+  assert.equal(old.type, 'مانها');
+  assert.equal(old.synopsis, '«Douluo» مانها صينية من إبداع Tang.');
+  assert.equal(korean.type, 'مانهوا');
+  assert.equal(korean.synopsis, '«Tower» مانهوا من إبداع SIU.');
+});
+
+test('unknown publication status stays empty instead of becoming completed', () => {
+  const rows = runQuality(['مستوردة', 'undefined', 'unknown', 'completed', 'ongoing', 'cancelled', 'مكتمل', 'مستمر'].map((st, i) => ({ id: 'x' + i, st })));
+  assert.deepEqual(rows.map(w => w.st), ['', '', '', 'مكتملة', 'مستمرة', 'متوقفة', 'مكتملة', 'مستمرة']);
+});
+
+test('invented reading counters and curated scores are removed, sourced scores are attributed', () => {
+  const [mal, curated, anilist] = runQuality([
+    { id: 'mal-manga-19-monster', r: 4.6, rSrc: '', pop: 69018, weeklyReads: 9000, listAdds: 800 },
+    { id: 'n-dune', r: 4.4, pop: 28331, baseRatings: 120000, weeklyReads: 40000 },
+    { id: 'anilist-86508', r: 3.6, rSrc: '' }
+  ]);
+  assert.equal(mal.rSrc, 'MyAnimeList');
+  assert.equal(mal.r, 4.6);
+  assert.equal(mal.weeklyReads, 0);
+  assert.equal(mal.listAdds, 0);
+  assert.equal(curated.r, 0);
+  assert.equal(curated.pop, 0);
+  assert.equal(curated.baseRatings, 0);
+  assert.equal(anilist.rSrc, 'AniList');
+});
+
+test('catalogued books, novels and comics reach discovery only with documented, non-adult subjects', () => {
+  const book = { id: 'ol-1', type: 'رواية', sourceCoverUrl: 'https://covers.openlibrary.org/b/id/1-L.jpg', genres: ['Fantasy', 'Young adult fiction'] };
+  assert.equal(policy.isDiscoveryEligible(book), true);
+  assert.equal(policy.isDiscoveryEligible({ ...book, genres: [] }), false);
+  assert.equal(policy.isDiscoveryEligible({ ...book, sourceCoverUrl: '' }), false);
+  assert.equal(policy.isDiscoveryEligible({ ...book, genres: ['Fantasy', 'Erotic comic books, strips'] }), false);
+  assert.equal(policy.isDiscoveryEligible({ ...book, genres: ['Sexual behavior'] }), false);
+  assert.equal(policy.isDiscoveryEligible({ ...book, genres: ['Adult'] }), false);
+  assert.equal(policy.isDiscoveryEligible({ ...book, type: 'لايت نوفل' }), false);
+  assert.equal(policy.isDiscoveryEligible({ ...book, isAdult: true }), false);
+});

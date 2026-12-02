@@ -7,7 +7,7 @@ for(const file of fs.readdirSync(new URL('uploads/',base)).filter(f=>/^lorefy-da
   for(const work of extractCatalogRecords(read('uploads/'+file)))if(work.id&&!records.has(work.id))records.set(work.id,work);
 }
 const all=Array.from(records.values()).filter(w=>w.sourceCoverUrl||w.coverImage||w.cover),used=new Set();
-const specs=[['نورة','Noura','رواية','Romance'],['فهد','Fahad','مانجا','Action'],['ريم','Reem','مانهوا','Fantasy'],['عمر','Omar','مانهوا صيني','Adventure'],['سارة','Sara','كوميكس','Superhero'],['خالد','Khalid','كتاب','History'],['ليان','Layan','لايت نوفل','Drama'],['يوسف','Yousef','ويب نوفل','Mystery'],['مها','Maha','رواية','Classic'],['زياد','Ziyad','مانجا','Sports']];
+const specs=[['نورة','Noura','رواية','Romance'],['فهد','Fahad','مانجا','Action'],['ريم','Reem','مانهوا','Fantasy'],['عمر','Omar','مانها','Adventure'],['سارة','Sara','كوميكس','Superhero'],['خالد','Khalid','كتاب','History'],['ليان','Layan','لايت نوفل','Drama'],['يوسف','Yousef','ويب نوفل','Mystery'],['مها','Maha','رواية','Classic'],['زياد','Ziyad','مانجا','Sports']];
 const profiles=specs.map(([name,latin,type,genre],index)=>{
   let pool=all.filter(w=>w.type===type&&!used.has(w.id));
   if(pool.length<10)pool=all.filter(w=>!used.has(w.id));
@@ -23,7 +23,7 @@ const profiles=specs.map(([name,latin,type,genre],index)=>{
     ...(index===0?{profile_decoration:{frame:'pfpvibes-bunny-hug',page:'pfpvibes-bunny-hug',effect:'pfpvibes-bunny-hug'}}:{}),
     lang:index%2?'en':'ar',theme:index%3===0?'custom-dark-207b69':index%3===1?'custom-light-367faa':'pink',
     library_view:index%3===0?'spines':index%3===1?'grid':'shelf',banner_position:50,
-    favorite_type:({'رواية':'Novel','مانجا':'Manga','مانهوا':'Manhwa','مانهوا صيني':'Manhua','كوميكس':'Comics','كتاب':'Book','لايت نوفل':'Light Novel','ويب نوفل':'Web Novel'})[type],
+    favorite_type:({'رواية':'Novel','مانجا':'Manga','مانهوا':'Manhwa','مانها':'Manhua','كوميكس':'Comics','كتاب':'Book','لايت نوفل':'Light Novel','ويب نوفل':'Web Novel'})[type],
     genres:[genre],formats:[type],favorite_work_ids:ids.slice(0,4),top_work_ids:ids,library_entries:library,ratings,progress,
     follower_count:3,following_count:3,completed_count:2,review_count:1,total_chapters:20+index*13,read_hours:3+index*5,
     social_links:{instagram:'test_'+latin.toLowerCase(),twitter:'test_'+latin.toLowerCase()},following_ids:[],

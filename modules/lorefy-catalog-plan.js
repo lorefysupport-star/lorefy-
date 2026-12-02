@@ -13,6 +13,7 @@
     Manhua: "Manhua",
     "\u0645\u0627\u0646\u0647\u0648\u0627 \u0635\u064a\u0646\u064a": "Manhua",
     "مانهوا صيني": "Manhua",
+    "مانها": "Manhua",
     "مانهوا صينية": "Manhua",
     Comics: "Comics",
     "كوميكس": "Comics",

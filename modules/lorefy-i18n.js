@@ -57,7 +57,7 @@
     'عرض منشوراتي':'My posts', 'اختر الأعمال التي تحبها':'Choose your favorite works',
     'اختر شخصياتك المفضلة':'Choose your favorite characters', 'لا توجد ردود بعد':'No replies yet',
     'ستظهر هنا ردود المجتمع والمراجعات.':'Community and review replies appear here.',
-    'مانجا':'Manga', 'مانهوا':'Manhwa', 'مانهوا صيني':'Manhua', 'مانهوا صينية':'Manhua',
+    'مانجا':'Manga', 'مانهوا':'Manhwa', 'مانها':'Manhua', 'مانهوا صيني':'Manhua', 'مانهوا صينية':'Manhua',
     'مانهوا صينيّة':'Manhua', 'كوميكس':'Comics', 'رواية':'Novel', 'كتاب':'Book',
     'لايت نوفل':'Light novel', 'ويب نوفل':'Web novel',
     'الخصوصية والبيانات':'Privacy and data', 'نسخة من بياناتك':'A copy of your data',
