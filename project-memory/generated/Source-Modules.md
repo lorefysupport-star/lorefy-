@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-02T05:02:14.535Z
-Source commit: b688a86ae5ad41d30ad34a388ce805a9c23167ae
+Observed: 2026-12-02T12:00:51.569Z
+Source commit: b6978e1b11bbfafcf22137ed78d5c1f5ea913be1
 
 # Modules Source Inventory
 
@@ -84,7 +84,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-reading-metrics.js](../../modules/lorefy-reading-metrics.js) (7240 bytes)
 - [modules/lorefy-review-editor.js](../../modules/lorefy-review-editor.js) (26934 bytes)
 - [modules/lorefy-scroll-memory.js](../../modules/lorefy-scroll-memory.js) (6127 bytes)
-- [modules/lorefy-share-composer.js](../../modules/lorefy-share-composer.js) (47178 bytes)
+- [modules/lorefy-share-composer.js](../../modules/lorefy-share-composer.js) (64766 bytes)
 - [modules/lorefy-share-studio.js](../../modules/lorefy-share-studio.js) (41246 bytes)
 - [modules/lorefy-storage-budget.js](../../modules/lorefy-storage-budget.js) (1067 bytes)
 - [modules/lorefy-subscriptions.js](../../modules/lorefy-subscriptions.js) (2856 bytes)

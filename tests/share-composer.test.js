@@ -29,18 +29,18 @@ test('new templates use different image geometry and allocate separate rating an
   assert.ok(ticket.stub.y+ticket.stub.h===ticket.footerY);
   assert.ok(ticket.score.y>=ticket.stub.y && ticket.caption.y+ticket.caption.h<=ticket.stub.y);
   assert.ok(print.items[0].tilt<0 && print.items[0].image.w===print.items[0].image.h);
-  assert.equal(new Set(a.templates.map(t=>JSON.stringify(get(t.id).items[0].image))).size,6);
+  assert.equal(new Set(a.templates.map(t=>JSON.stringify(get(t.id).items[0].image))).size,a.templates.length);
  }
 });
 test('new review templates render a deliberate zero and honor all content controls',()=>{
  const a=api(),model=a.normalize({kind:'review',rating:0,title:'Title sample',subtitle:'Genre sample',text:'Reader notes sample',profile:{name:'Reader identity'},items:[{image:'cover.jpg'}]});
  function strings(template,show){
   const all=[],s=a.settings({template,showRating:show,showText:show,showProfile:show});
-  const ctx=new Proxy({fillText:value=>all.push(value),measureText:t=>({width:t.length*6}),createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]||(()=>{})});
+  const ctx=new Proxy({fillText:value=>all.push(value),measureText:t=>({width:t.length*6}),createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]||(()=>{})});
   a.draw(ctx,model,s,{plan:a.plan(model,s,0),images:[{naturalWidth:400,naturalHeight:600}]},a.palette(s),'en');
   return all;
  }
- for(const id of ['cinema','ticket','polaroid']){
+ for(const id of ['cinema','ticket','polaroid','pixel','orbit','shelf']){
   assert.ok(strings(id,true).includes('0 / 5'));
   assert.ok(strings(id,true).includes('Reader notes sample'));
   assert.ok(strings(id,true).includes('Reader identity'));
@@ -73,9 +73,10 @@ test('export model preserves deliberate zero, item order and long lists without 
  assert.equal(a.normalize({items:[null,{name:'Guts',rank:3}]}).items[0].rank,3);
  const image='data:image/png;base64,'+'A'.repeat(9000),withPhoto=a.normalize({profile:{avatar:image},items:[{image}]});assert.equal(withPhoto.items[0].image,image);assert.equal(withPhoto.profile.avatar,image);
 });
-test('share palette follows custom app colors by default and allows independent background, ink and accent',()=>{
+test('share palette defaults to Lorefy night, can follow app colors and allows independent background, ink and accent',()=>{
  const a=api(),theme={background:'#fdeaf2',accent:'#af235a',ink:'#30212a'};
- assert.equal(a.palette(a.settings(),theme).background,theme.background);
+ assert.equal(a.palette(a.settings(),theme).background,'#0e0718');assert.equal(a.palette(a.settings(),theme).accent,'#7b2fd6');
+ assert.equal(a.palette(a.settings({theme:'app'}),theme).background,theme.background);assert.equal(a.palette(a.settings({theme:'dawn'}),theme).accent,'#7b2fd6');
  const s=a.settings({followTheme:false,background:'#192833',accent:'#82e4c8',ink:'#fafafa'});
  assert.equal(a.palette(s,theme).accent,'#82e4c8');assert.equal(a.palette(s,theme).background,'#192833');assert.equal(a.palette(s,theme).ink,'#fafafa');
  assert.equal(a.settings({template:'invalid',format:'bad',background:'url(evil)'}).template,'spotlight');
@@ -107,8 +108,8 @@ test('selected design becomes the default once without resetting colors or later
  assert.equal(old.template,'spotlight');assert.equal(old.accent,'#cc3355');assert.equal(old.format,'square');assert.equal(old.followTheme,false);
  assert.equal(scope.preferences({...old,template:'gallery'}).template,'gallery');
 });
-test('six export designs paginate every item and keep every image and text box in frame',()=>{
- const a=api();assert.deepEqual(Array.from(a.templates,t=>t.id),['spotlight','gallery','journal','cinema','ticket','polaroid']);
+test('nine export designs paginate every item and keep every image and text box in frame',()=>{
+ const a=api();assert.deepEqual(Array.from(a.templates,t=>t.id),['spotlight','gallery','journal','cinema','ticket','polaroid','pixel','orbit','shelf']);
  for(const kind of ['work','review','ranking','top','list'])for(const template of a.templates)for(const format of ['story','portrait','square'])for(const n of [1,3,10,27]){
   const model=a.normalize({kind,items:Array.from({length:n},(_,i)=>({name:'A long title '+i,rank:i+1,image:'assets/'+i+'.jpg'}))}),s=a.settings({template:template.id,format});
   const seen=[];for(let page=0;page<a.pageCount(model,s);page++){

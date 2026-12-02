@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-02T05:02:14.535Z
-Source commit: b688a86ae5ad41d30ad34a388ce805a9c23167ae
+Observed: 2026-12-02T12:00:51.569Z
+Source commit: b6978e1b11bbfafcf22137ed78d5c1f5ea913be1
 
 # Tests Source Inventory
 
@@ -412,7 +412,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/session-read-owner.test.js](../../tests/session-read-owner.test.js) (5490 bytes)
 - [tests/session-teardown-owner.test.js](../../tests/session-teardown-owner.test.js) (7676 bytes)
 - [tests/settings-studio.test.js](../../tests/settings-studio.test.js) (7395 bytes)
-- [tests/share-composer.test.js](../../tests/share-composer.test.js) (12210 bytes)
+- [tests/share-composer.test.js](../../tests/share-composer.test.js) (12550 bytes)
 - [tests/share-render-lifecycle.test.js](../../tests/share-render-lifecycle.test.js) (6223 bytes)
 - [tests/social-artwork-chapters.test.js](../../tests/social-artwork-chapters.test.js) (6288 bytes)
 - [tests/social-profile-ui.test.js](../../tests/social-profile-ui.test.js) (6204 bytes)

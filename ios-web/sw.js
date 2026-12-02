@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v721-public-profile-display-apple-foundation-v3';
+const CACHE = 'lorefy-v721-public-profile-display-apple-foundation-v5';
 const freshAssetPaths = [
   '/launch/decorations/crafted/',
   '/launch/decorations/halloween/',
@@ -20,9 +20,9 @@ const CORE = [
  './launch/decorations/crafted/collections.json',
  './launch/decorations/halloween/collections.json',
  './launch/decorations/halloween/atlas-metadata.json',
- './styles/lorefy-share-composer.css?v=20261202-share-sheet-v3',
+ './styles/lorefy-share-composer.css?v=20261202-share-identity-v1',
  './styles/lorefy-character-studio.css?v=20261202-studio-v1',
- './modules/lorefy-share-composer.js?v=20261202-frames-v2',
+ './modules/lorefy-share-composer.js?v=20261202-share-identity-v2',
  './modules/lorefy-image-upload.js?v=20261201-image-budget-v1',
  './assets/share-fonts/cairo-ar.woff2',
  './assets/share-fonts/cairo.woff2',

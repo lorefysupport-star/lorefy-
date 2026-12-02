@@ -69,7 +69,7 @@
 .lf-export-workspace{flex:none!important;min-width:0!important}
 .lf-export-stage{
   display:grid!important;grid-template:minmax(0,1fr)/minmax(0,1fr)!important;place-items:center!important;position:relative!important;isolation:isolate!important;
-  height:clamp(108px,36vh,390px)!important;height:clamp(108px,min(48cqh,calc(100cqh - 432px)),448px)!important;overflow:hidden!important;background:var(--export-stage)!important;
+  height:clamp(108px,36vh,390px)!important;height:clamp(108px,min(46cqh,calc(100cqh - 470px)),440px)!important;overflow:hidden!important;background:var(--export-stage)!important;
   border:0!important;border-radius:var(--radius-l)!important;padding:16px!important
 }
 .lf-export-preview{
@@ -92,7 +92,7 @@
 .lf-export-status,.lf-export-photo-note{margin:0!important;color:var(--export-muted)!important;font-size:12px!important;line-height:1.45!important}
 .lf-export-retry{min-height:44px!important;border:0!important;padding:4px 8px!important;color:var(--ui-ink)!important;background:none!important;text-decoration:underline}
 .lf-export-tabs{
-  flex:none!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  flex:none!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
   min-height:52px!important;padding:4px!important;background:var(--ui-fill-soft)!important;border:0!important;border-radius:999px!important
 }
 .lf-export-tabs button{
@@ -127,10 +127,24 @@
 .lf-export-template-art>*{grid-area:1/1;min-height:0}
 .lf-export-template-art img{display:block!important;max-width:100%!important;width:auto!important;height:100%!important;object-fit:contain!important;border-radius:2px!important;pointer-events:none!important}
 .lf-export-template-art:not(:has(img[src])) img,.lf-export-template-art:has(img[src]) svg{visibility:hidden!important}
-.lf-export-options button i{height:26px;width:21px;border:1.5px solid currentColor;border-radius:4px}
-.lf-export-options button i[data-ratio=story]{width:15px}
-.lf-export-options button i[data-ratio=square]{width:26px}
-.lf-export-options bdi{font-variant-numeric:tabular-nums;color:var(--ui-muted)!important;font-size:var(--type-caption)}
+/* Size sits under the preview as a segmented control: it changes the image the most. */
+.lf-export-formats{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:2px!important;margin:8px auto 0!important;
+  width:min(100%,360px)!important;padding:3px!important;background:var(--ui-fill-soft)!important;border-radius:999px!important
+}
+.lf-export-formats button{
+  display:flex!important;align-items:baseline!important;justify-content:center!important;gap:5px!important;min-width:0!important;min-height:40px!important;
+  padding:4px 6px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--ui-secondary)!important;
+  font-size:var(--type-footnote)!important;font-weight:600!important;line-height:1.3!important
+}
+.lf-export-formats bdi{font-variant-numeric:tabular-nums;font-size:var(--type-caption);opacity:.72}
+.lf-export-formats [aria-pressed=true]{background:var(--ui-selected)!important;color:var(--ui-action)!important;box-shadow:0 1px 4px rgb(0 0 0 / .17)!important}
+.lf-export-themes{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;padding-bottom:6px!important}
+.lf-export-themes button{min-height:84px!important;gap:6px!important}
+.lf-export-themes i{display:block;width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--export-line)}
+.lf-export-label{margin:10px 3px 6px!important;color:var(--ui-secondary)!important;font-size:var(--type-footnote)!important;font-weight:600!important}
+.lf-export-colors{padding:4px 0 6px!important}
+.lf-export-photo-row{margin-top:12px!important}
 .lf-export-fonts button{min-height:72px!important;font-size:var(--type-caption)!important;padding:6px 2px!important}
 .lf-export-font-sample{font-size:20px!important;font-weight:700!important;line-height:1.35!important}
 .lf-export-field{display:grid!important;gap:6px!important;padding:6px 0 10px!important;color:var(--ui-secondary)!important;font-size:var(--type-footnote)!important;font-weight:600!important}
@@ -139,7 +153,7 @@
   border-radius:var(--radius-m)!important;background:var(--ui-fill)!important;color:var(--ui-ink)!important;font-size:16px!important;line-height:1.5!important
 }
 .lf-export-controls textarea{resize:vertical!important}
-.lf-export-toggle,.lf-export-custom summary{
+.lf-export-toggle{
   display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
   border-bottom:.5px solid var(--ui-separator)!important;min-height:50px!important;padding:0 3px!important;
   color:var(--ui-ink)!important;font-size:var(--type-subhead)!important;line-height:1.4!important
@@ -160,9 +174,6 @@
   border-radius:999px!important;border:0!important;background:var(--ui-fill)!important;color:var(--ui-ink)!important;font-size:var(--type-subhead)!important;font-weight:600!important
 }
 .lf-export-photo-note{padding:4px 3px}
-.lf-export-custom summary{cursor:pointer!important}
-.lf-export-custom summary::after{content:"+";font:500 18px/1 system-ui}
-.lf-export-custom[open] summary::after{content:"−"}
 .lf-export-colors{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 10px!important}
 .lf-export-colors label{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:3px!important;font-size:12px!important}
 .lf-export-colors input{width:44px!important;height:44px!important;flex:none!important;border:0!important;padding:7px!important;background:none!important;cursor:pointer!important}

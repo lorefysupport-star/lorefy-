@@ -57,10 +57,28 @@ Removal of superseded CSS remains outside the work page.
   Rating is one inset list (circle portrait, name, role as text, feather slider);
   lists use the inline bar, a podium board, a four-column cast with a numbered
   selection ring, and an inline delete confirmation. Back inside a list returns to
-  the hub. All three screens' strings are localized. The share sheet uses the shared
-  segmented control, borderless tiles and capsule actions; frames show one Lorefy
-  brand, fit long titles by shrinking, align the Journal caption with the cover and
-  put the subtitle in an unrated Ticket stub.
+  the hub. All three screens' strings are localized.
+
+- Share images (2026-12-02, supersedes the first share pass): the owner found the six
+  frames without Lorefy identity. [Share composer](../../modules/lorefy-share-composer.js)
+  now draws the brand procedurally: the pixel feather (rounded cells, white to violet),
+  the four-point sparkle, a violet halo, pixel rules, and ratings as five pixel feathers
+  that fill from the reading side, followed by the number. Frames: Poster (glowing cover,
+  centered), Gallery (pixel-dot frame), Journal (dot grid and tape), Cinema (pixel
+  sprockets, fade into the page), Ticket (stitched border, pixel tear, mirrored stub,
+  barcode when unrated), Polaroid (lavender paper, tape, sparkle sticker). Default palette
+  is Lorefy Night (#0e0718 to #2a1257, accent #7b2fd6); Dawn, app colors and custom remain
+  (`settings.theme`; `followTheme` mirrors app). Preferences saved before
+  `lorefy-identity-v2` reset the template once. The sheet has a title per kind, size as a
+  segmented control under the preview, and three tabs: Frame, Colors (theme chips, custom
+  colors only when Custom, gradient, photo) and Text (title, font, toggles, text).
+  Three more frames (same day, owner request): Pixel (the cover redrawn as rounded pixel
+  cells in an app-icon frame), Orbit (a cover moon with a dotted orbit; lists become a
+  constellation of circles joined in rank order) and Shelf (covers standing on glowing
+  shelves; a single cover gets a spotlight and a reflection). Their layouts are in
+  `extraPlan`, drawing in `drawExtra`.
+  Evidence: share tests and Chromium renders of all frames, Arabic and English, night and
+  dawn, story, post and square. Device rendering is unverified.
 
 ## Cleanup
 
