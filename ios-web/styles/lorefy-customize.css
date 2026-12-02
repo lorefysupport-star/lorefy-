@@ -19,7 +19,6 @@
 .lf-customize-presets summary { padding:10px 0;font-size:var(--type-footnote);color:var(--ui-muted);min-height:44px; }
 .lf-customize-profile-panel div { min-width:0; }
 .lf-customize-profile-panel input:not([type=file]),.lf-customize-profile-panel textarea { font-size:var(--type-body)!important;min-width:0;box-sizing:border-box; }
-.lf-customize-profile-style .lf-shop-settings-entry { margin-bottom:0; }
 .lf-customize-profile-style .lf-profile-layout-picker { margin:0; }
 
 /* Reuse the existing profile actions as one compact list. */
@@ -40,4 +39,3 @@
 .lf-photo-framer-actions button { min-height:48px;padding:10px 14px;border:1px solid var(--ui-line);border-radius:var(--radius-s);background:var(--ui-fill);color:var(--ui-ink);font:inherit; }
 .lf-photo-framer-actions button:last-child { background:var(--ui-action);color:var(--ui-on-action);flex:1; }
 .lf-photo-framer-actions button:disabled { opacity:.5; }
-.lf-app.lf-app.lf-app .lf-bottom-nav { direction:ltr!important; }

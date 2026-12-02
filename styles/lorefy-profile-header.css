@@ -27,7 +27,6 @@ html .lf-app.lf-app :is(#lf-profile-header,[data-profile-header-ready='true']) .
 html .lf-app.lf-app :is(#lf-profile-header,[data-profile-header-ready='true']) > .lf-reader-surface {
   background: transparent !important; position: relative; z-index: 2;
 }
-html .lf-app.lf-app :is(#lf-profile-header,[data-profile-header-ready='true']) :is(.lf-profile-name p,.lf-profile-handle,.lf-reader-identity h1,.lf-reader-handle) { color: var(--ui-ink) !important; }
 html .lf-app.lf-app .lf-customize-banner {
   box-sizing: content-box; height: auto; aspect-ratio: var(--profile-preview-ratio, 8 / 3);
 }

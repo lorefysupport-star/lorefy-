@@ -25,7 +25,6 @@
 .lf-explore-shelf { padding-block:6px 20px; border-bottom:1px solid var(--ui-line); margin-bottom:16px; }
 .lf-explore-rail { display:grid; grid-auto-flow:column; grid-auto-columns:126px; gap:14px; overflow-x:auto; scrollbar-width:none; padding:0 18px 4px; scroll-padding-inline:18px; scroll-snap-type:x proximity; box-sizing:border-box; }
 .lf-explore-work { min-width:0; scroll-snap-align:start; }
-.lf-explore-work-open strong { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; margin-top:10px; min-height:38px; font-size:var(--type-footnote); font-weight:700; line-height:1.6; }
 .lf-explore-work-open small { display:block; font-size:var(--type-caption); color:var(--ui-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:4px; }
 .lf-explore-browse { padding:22px 18px; }
 .lf-explore-category-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:18px; }
@@ -63,14 +62,12 @@
   padding-top:calc(var(--nc-top,0px) + 12px);
 }
 .lf-app .lf-explore-studio :is(button,input,select,img,fieldset,label,.lf-explore-dialog,.lf-explore-feature-card,.lf-explore-category-placeholder,.lf-friend-empty,.lf-friend-score-value,.lf-friend-avatar) { border-radius:0 !important; }
-.lf-explore-header { gap:10px; padding:0 18px 10px; }
 .lf-explore-header > div { flex:1; min-width:0; }
 .lf-explore-header h1 { font-size:var(--type-title1); }
 .lf-explore-studio .lf-explore-search { margin-bottom:10px; background:var(--ui-surface); border:1px solid var(--ui-line); }
 .lf-explore-tabs { gap:4px; margin:0 18px 12px; padding:4px; background:var(--ui-fill); border:0; }
 .lf-explore-tabs button { min-height:44px; border:0; }
 .lf-explore-tabs button[aria-selected='true'] { background:var(--ui-surface); color:var(--ui-action); }
-.lf-explore-section-head { margin-bottom:8px; gap:8px; }
 .lf-explore-studio h2,.lf-explore-studio .lf-friend-section h2 { font-size:var(--type-body); line-height:1.4; }
 .lf-explore-section-head > button { min-height:44px; }
 .lf-explore-shelf { padding:0; margin:4px 0 12px; border:0; }
@@ -78,11 +75,9 @@
 .lf-explore-work { position:relative; width:var(--lf-explore-card); }
 .lf-explore-work-open img { aspect-ratio:2 / 3; box-shadow:none; }
 .lf-explore-work-options { position:absolute; inset-inline-end:0; bottom:0; width:32px; height:44px; display:grid; place-items:center; padding:0; background:var(--ui-surface) !important; color:var(--ui-action) !important; opacity:.9; }
-.lf-explore-feature { margin:0 18px 4px; }
 .lf-explore-feature-card { position:relative; background:var(--ui-fill); border:1px solid var(--ui-line); }
 .lf-explore-feature-open { width:100%; min-height:196px; display:grid; grid-template-columns:86px minmax(0,1fr); gap:18px; align-items:center; padding:18px; text-align:start; }
 .lf-explore-feature-open > img { display:block; width:86px; aspect-ratio:2 / 3; object-fit:cover; background:var(--ui-surface); }
-.lf-explore-feature-controls { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; min-height:44px; }
 .lf-explore-feature-controls > button { display:grid; place-items:center; width:44px; height:44px; padding:0; color:var(--ui-action); }
 .lf-explore-feature-controls > .lf-explore-feature-rotation { width:auto; min-width:60px; padding-inline:8px; border-radius:var(--radius-s); background:var(--ui-fill); font-size:var(--type-footnote); }
 .lf-explore-feature-dot > span { display:block; width:5px; height:5px; background:var(--ui-line); }
@@ -104,7 +99,6 @@
 .lf-explore-studio .lf-friend-activity.is-compact { padding:0 18px; border:0; color:var(--ui-ink); margin:0 0 12px; }
 .lf-explore-studio .lf-friend-section + .lf-friend-section { margin-top:12px; }
 .lf-explore-studio .lf-friend-section > header { margin-bottom:8px; min-height:44px; }
-.lf-explore-studio .lf-friend-section > header button { color:var(--ui-action); }
 .lf-explore-studio .lf-friend-rail { gap:10px; padding:0; align-items:start; }
 .lf-explore-studio .lf-friend-rail.is-expanded { grid-template-columns:repeat(auto-fill,var(--lf-explore-card)); justify-content:space-between; gap:10px; }
 .lf-explore-studio .lf-friend-item { width:var(--lf-explore-card); flex-basis:var(--lf-explore-card); }
@@ -130,7 +124,6 @@
 .lf-app.lf-app.lf-app .lf-explore-studio .lf-explore-icon { border-radius:50% !important; }
 .lf-app.lf-app.lf-app .lf-explore-studio :is(.lf-explore-search,.lf-explore-format-search) { border-radius:var(--radius-m) !important; }
 .lf-app.lf-app.lf-app .lf-explore-studio .lf-explore-format-search input { border-radius:0 !important; }
-.lf-app.lf-app.lf-app .lf-explore-studio .lf-explore-tabs { border-radius:var(--radius-m); }
 .lf-app.lf-app.lf-app .lf-explore-studio .lf-explore-tabs button { border-radius:var(--radius-s) !important; }
 .lf-app.lf-app.lf-app .lf-explore-studio .lf-explore-tabs button[aria-selected=true] { box-shadow:0 1px 3px rgba(23,40,43,.08); }
 .lf-app.lf-app.lf-app .lf-explore-studio :is(.lf-explore-category,.lf-explore-more button,.lf-explore-sorts button) { border-radius:var(--radius-m) !important; }
@@ -200,8 +193,6 @@
 .lf-design-person img{width:36px;height:36px;object-fit:cover;border-radius:50%;}
 
 .lf-design-search-modes{margin-inline:18px}.lf-design-person{width:100%;border:0;background:transparent;text-align:start}.lf-design-search-grid .lf-explore-work{width:var(--lf-explore-card)}
-
-.lf-app.lf-app.lf-app.lf-app .lf-rating-star > span > svg { max-width:none!important; }
 
 /* Friend identity and rating each get a full row, independent of name length. */
 .lf-app.lf-app.lf-app .lf-friend-activity .lf-friend-item {

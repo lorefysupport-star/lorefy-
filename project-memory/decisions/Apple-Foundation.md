@@ -69,4 +69,11 @@ Removal of superseded CSS remains outside the work page.
   contain, scroll-behavior): removing both at once changed the page. Other sheets are
   not yet swept.
 
+- Wave 3 (2026-12-02): the same sweep over the remaining 50 sheets (all but design
+  system, legal, iOS controls and the wave 2 sheets) removed 227 overridden rules from
+  38 files (about 13.5 KB, 125 !important). Any rule that shared an element and
+  property with another no-effect rule was kept, as were ten rules pinned by tests.
+  Fingerprints matched in all three modes; the only difference was the More menu's
+  first item, whose :focus-visible fill depends on window focus.
+
 [[00-Home]] | [[playbooks/Apple-Interaction-Quality]]

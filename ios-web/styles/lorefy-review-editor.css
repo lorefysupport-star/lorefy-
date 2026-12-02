@@ -9,8 +9,6 @@
   border: 1px solid var(--ui-line, #dce4e4); border-bottom: 0;
   border-radius: 22px 22px 0 0 !important; letter-spacing: 0;
 }
-.lf-rating-sheet * { box-sizing: border-box; }
-.lf-rating-sheet button, .lf-rating-sheet input, .lf-rating-sheet textarea { font-family: inherit; }
 .lf-rating-header { flex: 0 0 auto; min-height: 56px; padding: 4px 20px 8px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--ui-line); }
 .lf-rating-header h2 { margin: 0; font-size: var(--type-body); font-weight: 600; }
 .lf-rating-header button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; color: var(--ui-muted); background: transparent; }
@@ -23,10 +21,8 @@
 .lf-rating-work span, .lf-rating-work p { font-size: var(--type-footnote); line-height: 1.5; margin: 0; color: var(--ui-muted); overflow-wrap: anywhere; }
 .lf-rating-primary { border-block: 1px solid var(--ui-line); padding: 16px 0 12px; }
 .lf-rating-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.lf-rating-heading h3 { font-size: var(--type-subhead); font-weight: 600; margin: 0; }
 .lf-rating-number { font-size: var(--type-large); line-height: 1.1; font-weight: 600; color: var(--ui-rating, var(--ui-action)); font-variant-numeric: tabular-nums; text-align: end; }
 .lf-rating-number small { display: block; color: var(--ui-muted); font-size: var(--type-caption); line-height: 1.6; font-weight: 400; margin-top: 4px; }
-.lf-rating-recommendation { padding: 16px 0 18px; }
 .lf-rating-recommendation p { font-size: var(--type-footnote); font-weight: 600; margin: 0 0 10px; }
 .lf-rating-recommendation > div { display: flex; gap: 8px; }
 .lf-rating-recommendation button { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px; font-size: var(--type-footnote); border: 1px solid var(--ui-line); border-radius: var(--radius-s); color: var(--ui-muted); background: transparent; }
@@ -39,13 +35,11 @@
 .lf-rating-writing-meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin: 5px 0 10px; font-size: var(--type-caption); color: var(--ui-muted); }
 .lf-rating-spoiler { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; font-size: var(--type-footnote); cursor: pointer; }
 .lf-rating-spoiler input { width: 18px; height: 18px; accent-color: var(--ui-action); }
-.lf-rating-sheet details { border-top: 1px solid var(--ui-line); }
 .lf-rating-sheet summary { min-height: 52px; display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: var(--type-subhead); font-weight: 600; list-style: none; }
 .lf-rating-sheet summary::-webkit-details-marker { display: none; }
 .lf-rating-sheet summary::after { content: '+'; margin-inline-start: auto; color: var(--ui-muted); font-size: var(--type-title3); font-weight: 400; }
 .lf-rating-sheet details[open] > summary::after { content: '−'; }
 .lf-rating-metrics { padding-bottom: 10px; }
-.lf-rating-metric { border-top: 1px solid var(--ui-line); padding: 12px 0; }
 .lf-rating-metric > div:first-child { display: flex; justify-content: space-between; font-size: var(--type-footnote); }
 .lf-rating-metric output { color: var(--ui-rating); font-variant-numeric: tabular-nums; }
 .lf-rating-extras > label { display: block; font-size: var(--type-footnote); margin: 4px 0 8px; }
@@ -63,5 +57,5 @@
 .lf-rating-footer > p { color: var(--ui-danger, #d33d48); font-size: var(--type-footnote); line-height: 1.5; margin: 0 0 8px; }
 .lf-rating-sheet button { cursor: pointer; touch-action: manipulation; }
 .lf-rating-sheet :is(button,input,summary):focus-visible { outline: 2px solid var(--ui-action); outline-offset: 2px; }
-@media (max-width: 360px) { .lf-rating-body { padding: 16px; } .lf-rating-header, .lf-rating-footer { padding-inline: 16px; } .lf-rating-work h3 { font-size: var(--type-body); } }
+@media (max-width: 360px) { .lf-rating-body { padding: 16px; } }
 @media (prefers-reduced-motion: reduce) { .lf-review-editor-overlay, .lf-rating-sheet { animation: none !important; transition: none !important; } }

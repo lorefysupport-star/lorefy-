@@ -60,7 +60,6 @@ html .lf-app.lf-app :is(#lf-book-showcase,.is-showcase-view) > .lf-empty-state {
 html .lf-app.lf-app .lf-interface-preview-books.is-showcase-view { max-width: 440px !important; padding: 8px 10px 4px !important; }
 html .lf-app.lf-app .lf-interface-preview-books.is-showcase-view > .lf-showcase-book { overflow: visible !important; box-shadow: none !important; }
 html .lf-app.lf-app .lf-interface-preview-books.is-showcase-view .lf-showcase-title { font-size: 12px; }
-html .lf-app.lf-app .lf-library-view-switch { flex-wrap: wrap; }
 html .lf-app.lf-app .lf-interface-layouts { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
 @media(max-width:360px) {
   html .lf-app.lf-app :is(#lf-book-showcase,.is-showcase-view) { padding-inline: 16px !important; }

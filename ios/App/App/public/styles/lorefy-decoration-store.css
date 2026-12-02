@@ -1,6 +1,5 @@
 /* Retail surfaces only. Profile artwork, eligibility and the shared motion clock stay unchanged. */
 .lf-shop-dialog.lf-store-v2 { width:100%; max-width:1040px; margin-inline:auto; background:var(--ui-bg); }
-.lf-store-v2 *, .lf-store-v2 *::before, .lf-store-v2 *::after { letter-spacing:0; }
 .lf-store-v2 .lf-shop-header { padding:calc(var(--nc-top,0px) + 12px) 20px 14px; border-bottom:1px solid var(--ui-line); }
 .lf-store-v2 .lf-shop-brand-mark { font-size:10px; gap:5px; color:var(--ui-muted); }
 .lf-store-v2 .lf-shop-header h1 { font-size:var(--type-title3); line-height:1.5; margin:1px 0 0; }
@@ -102,10 +101,8 @@
   .lf-store-v2 .lf-shop-tabs button { font-size:var(--type-footnote); }
   .lf-store-v2 .lf-store-search { margin-inline:14px; }
   .lf-store-v2 .lf-store-families { margin-inline:14px; }
-  .lf-store-v2 .lf-store-families button { font-size:var(--type-footnote); padding-inline:6px; }
   .lf-store-v2 .lf-store-arrivals header { padding-inline:14px; }
   .lf-store-v2 .lf-store-arrival-art { padding-inline:14px; gap:5px; }
-  .lf-store-v2 .lf-store-arrival-art button { font-size:var(--type-caption); }
   .lf-store-v2 .lf-store-results { padding-inline:14px; }
   .lf-store-v2 .lf-store-results > div { gap:5px; }
   .lf-store-v2 .lf-store-results h2 { font-size:var(--type-body); }

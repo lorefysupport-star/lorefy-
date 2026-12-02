@@ -2,7 +2,6 @@
 html:root:root:root:root .lf-interface-entry { display:flex; align-items:center; gap:12px; width:100%; min-height:76px; padding:12px 4px; margin:0 0 20px; color:var(--ui-ink); background:transparent; border:0; border-bottom:1px solid var(--ui-line); border-radius:0; text-align:start; cursor:pointer; font:inherit; }
 .lf-interface-entry > span { display:grid; gap:5px; flex:1; min-width:0; }
 .lf-interface-entry strong { font-size:var(--type-subhead); font-weight:600; }
-.lf-interface-entry small { color:var(--ui-muted); font-size:var(--type-footnote); }
 .lf-interface-entry > svg:first-child { color:var(--ui-action); flex:none; }
 .lf-interface-entry > svg:last-child { color:var(--ui-muted); flex:none; }
 .lf-interface-overlay { position:absolute; inset:0; z-index:500; background:var(--ui-bg); }
@@ -13,8 +12,6 @@ html:root:root:root:root .lf-interface-header button { display:grid; place-items
 .lf-interface-body { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding-bottom:max(24px,env(safe-area-inset-bottom)); scrollbar-width:thin; }
 .lf-interface-preview { padding:20px 20px 16px; background:var(--ui-surface); border-bottom:1px solid var(--ui-line); }
 .lf-interface-preview-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; }
-.lf-interface-preview-head strong { font-size:var(--type-subhead); font-weight:600; }
-.lf-interface-preview-head > span { font-size:var(--type-caption); color:var(--ui-muted); }
 .lf-interface-preview-books { height:202px; display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); align-items:end; gap:5px; position:relative; isolation:isolate; }
 .lf-interface-preview-book { position:relative; min-width:0; align-self:end; height:var(--spine-height); overflow:hidden; border-radius:3px 3px 2px 2px; background:var(--ui-fill); box-shadow:inset 1px 0 rgba(255,255,255,.24), 0 3px 5px rgba(0,0,0,.10); }
 .lf-interface-preview-book img { display:block; width:100%; height:100%; object-fit:cover; }
@@ -42,7 +39,6 @@ html:root:root:root:root .lf-interface-themes button[aria-pressed='true'] { colo
 .lf-interface-swatch[data-theme='pink'] { background:#f7dfe9; color:#a53662; }
 .lf-interface-custom { border:0; border-top:1px solid var(--ui-line); padding:18px 0 0; margin:20px 0 0; min-width:0; }
 .lf-interface-custom legend { padding-inline-end:10px; font-size:var(--type-subhead); font-weight:600; }
-.lf-interface-color-row { display:flex; align-items:center; gap:12px; }
 html:root:root:root:root .lf-interface-color-row input { box-sizing:border-box; height:46px; border:1px solid var(--ui-separator); border-radius:var(--radius-s); background:var(--ui-fill); color:var(--ui-ink); font:inherit; min-width:0; }
 .lf-interface-color-row input[type='color'] { width:46px; flex:none; padding:4px; cursor:pointer; }
 .lf-interface-color-row input[type='text'] { width:100%; padding:0 12px; font-size:var(--type-body); }
@@ -54,7 +50,6 @@ html:root:root:root:root .lf-interface-color-swatches button { display:grid; pla
 .lf-interface-color-swatches button[aria-pressed='true'] { outline:2px solid var(--ui-action); outline-offset:-2px; }
 .lf-interface-color-base { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; padding:4px; background:var(--ui-fill); border-radius:var(--radius-s); }
 html:root:root:root:root .lf-interface-color-base button { display:flex; justify-content:center; align-items:center; gap:8px; min-height:44px; padding:8px; border:0; border-radius:var(--radius-s); font:inherit; font-size:var(--type-footnote); color:var(--ui-muted); background:transparent; cursor:pointer; }
-html:root:root:root:root .lf-interface-color-base button[aria-pressed='true'] { color:var(--ui-action); background:var(--ui-surface); }
 html:root:root:root:root .lf-interface-color-apply { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:46px; margin-top:14px; border:0; border-radius:var(--radius-s); background:var(--ui-action); color:var(--ui-on-action); font:inherit; font-size:var(--type-subhead); cursor:pointer; }
 .lf-interface-color-apply:disabled { opacity:.65; cursor:default; }
 .lf-interface-color-row input:focus-visible { outline:2px solid var(--ui-action); outline-offset:3px; }

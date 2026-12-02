@@ -1,4 +1,4 @@
-.lf-app.lf-app.lf-app .lf-detail-page { background: var(--ui-bg, #f7f9f9) !important; }
+
 .lf-app.lf-app.lf-app .lf-detail-hero { height: 218px !important; min-height: 218px !important; border-radius: 0 !important; }
 .lf-app.lf-app.lf-app .lf-detail-hero > img { filter: none !important; }
 .lf-app.lf-app.lf-app .lf-detail-content { padding: 19px var(--ui-inline, 20px) calc(var(--nc-bottom, 24px) + 110px) !important; }
@@ -18,7 +18,6 @@
 .lf-detail-content:has(.lf-chapter-section) > .lf-diary-detail-entrypoint { display: none !important; }
 
 .lf-chapter-section { --chapter-line: var(--ui-line, #dce5e6); --chapter-ink: var(--ui-ink, #17282b); --chapter-muted: var(--ui-muted, #566c70); --chapter-accent: var(--ui-action, #006f6b); --chapter-surface: var(--ui-surface, #fff); --chapter-selected: var(--ui-selected, #e1f1ee); direction: rtl; margin-top: 30px; border-top: 1px solid var(--chapter-line); color: var(--chapter-ink); font-family: var(--ui-font); }
-.lf-chapter-section * { box-sizing: border-box; }
 .lf-chapter-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 25px 0 17px; }
 .lf-chapter-heading-copy { display: grid; gap: 1px; }
 .lf-chapter-heading h2 { margin: 0; color: var(--chapter-ink); font-size: var(--type-title2); line-height: 1.34; font-weight: 700; }
@@ -50,15 +49,12 @@
 .lf-chapter-art { position: relative; display: grid; place-items: center; width: 100px; height: 122px; overflow: hidden; border-radius: var(--radius-s); background: var(--chapter-selected); box-shadow: 0 3px 10px rgba(13, 32, 36, .1); }
 .lf-chapter-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .lf-chapter-copy { display: flex; flex-direction: column; justify-content: center; min-width: 0; gap: 4px; }
-.lf-chapter-number { color: var(--chapter-accent); font-size: var(--type-footnote); font-weight: 700; }
 .lf-chapter-title { display: -webkit-box; min-width: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--chapter-ink); font-size: var(--type-body); font-weight: 700; line-height: 1.4; text-align: start; }
 .lf-chapter-meta { display: block; overflow: hidden; color: var(--chapter-muted); font-size: var(--type-caption); line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
 .lf-chapter-date { color: var(--chapter-muted); font-size: var(--type-caption); line-height: 1.5; }
 .lf-chapter-date:empty { display: none; }
 .lf-chapter-trailing { display: grid; place-items: center; width: 20px; color: var(--chapter-muted); }
 .lf-chapter-summary { display: inline-flex; align-items: center; gap: 6px; margin-top: 5px; color: var(--chapter-accent); font-size: var(--type-footnote); font-weight: 600; white-space: nowrap; }
-.lf-chapter-summary svg { color: var(--chapter-accent); }
-.lf-chapter-trailing > svg:last-child { color: var(--chapter-muted); }
 .lf-chapter-editor { padding: 18px 16px 20px; margin: 0 0 16px; border-radius: var(--radius-s); background: color-mix(in srgb, var(--chapter-selected) 70%, var(--chapter-surface)); }
 .lf-chapter-editor-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
 .lf-chapter-editor-heading strong { min-width: 0; color: var(--chapter-ink); font-size: var(--type-subhead); line-height: 1.5; }
@@ -94,7 +90,7 @@
 .lf-chapter-footer button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--chapter-accent); font-family: inherit; font-size: var(--type-footnote); font-weight: 600; cursor: pointer; }
 .lf-chapter-credit { display: inline-flex; align-items: center; min-height: 44px; color: var(--chapter-muted); font-size: var(--type-caption); text-decoration: underline; text-underline-offset: 3px; }
 .lf-chapter-status:not(:empty) { display: block; padding: 4px 0 12px; color: var(--chapter-accent); font-size: var(--type-footnote); }
-@media (max-width: 360px) { .lf-chapter-row { grid-template-columns: 88px minmax(0,1fr) 16px; gap: 9px; min-height: 132px; } .lf-chapter-art { width: 88px; height: 106px; } .lf-chapter-title { font-size: var(--type-subhead); } .lf-chapter-summary { font-size: var(--type-caption); } .lf-chapter-editor { padding-inline: 12px; } }
+@media (max-width: 360px) { .lf-chapter-summary { font-size: var(--type-caption); } .lf-chapter-editor { padding-inline: 12px; } }
 @media (min-width: 700px) { .lf-app.lf-app.lf-app .lf-detail-hero { height: 290px !important; } }
 
 .lf-chapter-discussion { padding: 4px 0 20px; color: var(--chapter-ink); }

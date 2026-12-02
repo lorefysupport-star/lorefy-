@@ -14,10 +14,6 @@
     --profile-apple-edge: color-mix(in srgb,var(--ui-line) 75%,var(--ui-ink) 25%);
   }
 }
-:is([data-profile-layout='normal'],[data-profile-layout='immersive'],[data-profile-layout='reader']) :is(button,input,textarea,p,span,small,strong,h1,h2,h3,h4,a) {
-  font-family: inherit !important;
-  letter-spacing: 0 !important;
-}
 :is([data-profile-layout='normal'],[data-profile-layout='immersive'],[data-profile-layout='reader']) :is(.lf-profile-name p,.lf-reader-identity h1) {
   font-size: var(--type-title1) !important;
   font-weight: 700 !important;
@@ -161,7 +157,6 @@
   backdrop-filter: blur(24px) saturate(130%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(130%) !important;
 }
-.lf-app:has(.lf-profile-page:is([data-profile-layout='normal'],[data-profile-layout='immersive'],[data-profile-layout='reader'])) .lf-bottom-nav :is(button,span) { font-family: inherit !important; letter-spacing: 0 !important; }
 @media (hover:hover) {
   :is([data-profile-layout='normal'],[data-profile-layout='immersive'],[data-profile-layout='reader']) :is(.lf-profile-banner button:not(.lf-profile-avatar),.lf-reader-layout-tools button,.lf-reader-back):hover:not(:disabled) { border-color: var(--ui-muted) !important; }
 }

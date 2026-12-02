@@ -2,30 +2,22 @@
 .lf-detail-content[data-work-tab]>*{order:9;flex-shrink:0}
 .lf-detail-content[data-work-tab]>.lf-work-identity{order:0}
 .lf-detail-content[data-work-tab]>.lf-work-story{order:1}
-.lf-detail-content[data-work-tab]>.lf-chapter-section{order:2}
 .lf-detail-content[data-work-tab]>.lf-work-reader-tabs{order:3}
 .lf-detail-content[data-work-tab]>.lf-work-reader-tabs+div{order:3}
 .lf-detail-content[data-work-tab]>.lf-work-suggestions{order:4;margin-top:22px}
 .lf-detail-content[data-work-tab]>.lf-work-relations{order:5}
 /* Remove stacked section spacing while retaining comfortable reading and tap areas. */
-.lf-app.lf-app.lf-app.lf-app .lf-detail-content[data-work-tab] .lf-work-story{margin-block:0 12px!important;padding-bottom:0!important}
+
 .lf-detail-content[data-work-tab] .lf-work-story>p{margin-block:0 8px!important;line-height:1.65!important}
 .lf-detail-content[data-work-tab] .lf-work-story>button{min-height:44px!important;margin:0!important;padding-block:6px!important}
 .lf-app.lf-app.lf-app.lf-app .lf-detail-content[data-work-tab] .lf-chapter-section{margin-top:0!important}
-.lf-detail-content[data-work-tab] .lf-chapter-heading{padding:14px 0 12px!important}
-.lf-detail-content[data-work-tab] .lf-chapter-reading{padding:12px 0!important;margin-bottom:0!important;gap:8px 16px;border-bottom:0!important}
-.lf-detail-content[data-work-tab] .lf-chapter-reading-copy{gap:8px 12px!important}
 .lf-detail-content[data-work-tab] .lf-chapter-reading-actions:empty{display:none!important}
-.lf-detail-content[data-work-tab] .lf-chapter-controls{margin-bottom:6px!important;border-top:0!important}
-
-.lf-detail-content[data-work-tab]>.lf-detail-actions{display:none!important}
 .lf-app.lf-app.lf-app.lf-app .lf-detail-page .lf-detail-hero{height:clamp(192px,51.2vw,240px)!important;min-height:192px!important}
 .lf-detail-content[data-work-tab] .lf-work-author-button{min-height:36px;padding-block:0!important}
 .lf-work-action-slot{grid-column:1/-1}
 .lf-app.lf-app.lf-app.lf-app .lf-work-action-slot .lf-chapter-quick-actions{margin:4px 0 0!important}
 .lf-work-action-slot .lf-chapter-quick-actions>button{min-height:48px;font-size:var(--type-footnote);border-radius:var(--radius-m)}
 .lf-work-action-slot .lf-chapter-quick-add{background:var(--ui-fill);border-color:var(--ui-line);color:var(--ui-ink)}
-.lf-work-action-slot .lf-chapter-quick-review{background:var(--ui-action);color:var(--ui-on-action);border-color:transparent}
 .lf-detail-content[data-work-tab] .lf-chapter-item{display:grid;grid-template-columns:minmax(0,1fr)}
 .lf-detail-content[data-work-tab] .lf-chapter-row{grid-column:1;grid-row:1;min-height:164px!important;padding-block:8px!important}
 .lf-detail-content[data-work-tab] .lf-chapter-copy{transform:translateY(-16px)}

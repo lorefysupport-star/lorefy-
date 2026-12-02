@@ -55,7 +55,6 @@
 /* Media remains sharp. Only the fade blends into the selected page color. */
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) .lf-cinema-resume::before { background:linear-gradient(transparent 8%,color-mix(in srgb,var(--custom-bg) 68%,transparent) 50%,var(--custom-bg) 99%) !important; }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) .lf-detail-hero>div:nth-child(2) { background:linear-gradient(180deg,transparent,transparent 30%,var(--custom-bg)) !important; }
-.lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) .lf-explore-immersive-art::after { background:linear-gradient(180deg,transparent 8%,color-mix(in srgb,var(--custom-bg) 32%,transparent) 34%,color-mix(in srgb,var(--custom-bg) 90%,transparent) 69%,var(--custom-bg) 100%) !important; }
 
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-home-cinema,.lf-library-cinema,.lf-explore-cinema,.lf-detail-page,.lf-work-panel,.lf-community-compose-sheet) :is(h1,h2,h3,h4,strong),
 :root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme='dark']) .lf-character-page :is(h1,h2,h3,strong) { color:var(--custom-ink) !important; }
@@ -97,7 +96,7 @@
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(button,a,input,textarea,select,summary):focus-visible { outline-color:var(--custom-action) !important; }
 
 /* On-art titles use a stable scrim; page labels and actions use the owner palette. */
-.lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) .lf-explore-cinema.has-feature .lf-explore-header h1 { color:var(--custom-ink) !important; text-shadow:none !important; }
+
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-explore-section-head>button,.lf-library-search>svg,.lf-library-controls>span,.lf-design-feature-copy,.lf-explore-feature-meta,.lf-community-compose-audience,.lf-community-compose-length) { color:var(--custom-secondary) !important; }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-explore-feature-add,.lf-detail-hero button,.lf-chapter-quick-actions>button:not(.lf-chapter-quick-add),.lf-community-compose-tools button) { background:var(--custom-glass) !important; color:var(--custom-ink) !important; border-color:var(--custom-edge) !important; }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) .lf-community-compose-submit { background:var(--custom-action) !important; color:var(--custom-on-action) !important; }
@@ -115,7 +114,6 @@
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) .lf-review-studio .lf-rating-footer>button:disabled { background:var(--custom-fill) !important; color:var(--custom-muted) !important; }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) .lf-review-studio :is(.lf-review-score-controls>button,.lf-rating-recommendation button) { background:var(--custom-fill-soft) !important; border-color:var(--custom-line) !important; }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) .lf-review-studio .lf-rating-recommendation button[aria-pressed='true'] { background:var(--custom-selected) !important; border-color:var(--custom-action) !important; color:var(--custom-action) !important; }
-.lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) .lf-review-studio .lf-rating-scale span { color:var(--custom-muted) !important; }
 :root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme='dark']) :is(.lf-character-page-shell,.lf-character-toolbar) { background:var(--custom-bg) !important; }
 :root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme='dark']) .lf-character-page :is(.lf-character-stat-grid b,.lf-character-score-value) { color:var(--custom-action) !important; }
 :root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme='dark']) .lf-character-page :is(.lf-character-stat-grid span,.lf-character-score-label) { color:var(--custom-muted) !important; }
@@ -136,7 +134,6 @@
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-friend-reader,.lf-friend-score,.lf-friend-section header button) { color:var(--custom-ink) !important; }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-cinema-rating,.lf-friend-score-value) { color:var(--custom-action) !important; }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-community-card-action,.lf-community-post-actions button):not(.is-active) { color:var(--custom-secondary) !important; }
-.lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-community-card-action,.lf-community-post-actions button):not(.is-active) :is(span,svg) { color:inherit !important; }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-community-like-button,.lf-community-post-like).is-active { color:var(--ui-danger) !important; }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-community-dislike-button,.lf-community-post-dislike).is-active { color:var(--ui-gold) !important; }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) .lf-community-compose-fab {

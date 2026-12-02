@@ -39,7 +39,6 @@
   border-radius:0 !important;
   box-shadow:none !important;
 }
-.lf-settings-sheet .lf-settings-row { gap:12px !important; min-height:60px; padding:12px 0 !important; border-bottom:1px solid var(--ui-line) !important; }
 .lf-settings-sheet .lf-settings-row>span { min-width:0; font-size:var(--type-subhead) !important; line-height:1.6 !important; }
 .lf-settings-sheet .lf-settings-row>span:last-child:not(:nth-child(2)) { font-size:var(--type-footnote) !important; }
 .lf-settings-sheet .lf-settings-row>svg { flex:none; }
@@ -55,7 +54,6 @@
 :is(.lf-settings-sheet,.lf-customize-sheet) .lf-interface-entry { margin-bottom:12px !important; padding:12px !important; min-height:60px !important; border:0 !important; border-radius:var(--radius-m) !important; background:var(--ui-fill-soft) !important; }
 :is(.lf-settings-sheet,.lf-customize-sheet) .lf-interface-entry strong { color:var(--ui-ink) !important; font-size:var(--type-subhead) !important; font-weight:600 !important; line-height:1.5 !important; }
 :is(.lf-settings-sheet,.lf-customize-sheet) .lf-interface-entry small { color:var(--ui-secondary) !important; font-size:var(--type-footnote) !important; line-height:1.5 !important; }
-.lf-customize-tabs { background:var(--glass-reflection),var(--glass-fill) !important; border:1px solid var(--glass-edge) !important; border-radius:var(--radius-s) !important; }
 .lf-customize-tabs button { color:var(--ui-glass-secondary) !important; font-weight:500 !important; border-radius:var(--radius-s) !important; }
 .lf-customize-tabs button[aria-selected='true'] { background:var(--ui-selected) !important; color:var(--ui-action) !important; font-weight:600 !important; }
 .lf-customize-sheet :is(.lf-interface-preview,.lf-interface-section) { background:transparent !important; border-color:var(--ui-line) !important; }
@@ -69,9 +67,7 @@
 .lf-interface-color-field { display:grid; min-width:0; gap:8px; color:var(--ui-ink); font-size:var(--type-footnote); line-height:1.5; }
 :is(.lf-customize-sheet,.lf-interface-panel) .lf-interface-color-row input { width:100% !important; background:var(--ui-fill) !important; color:var(--ui-ink) !important; border-color:var(--ui-line) !important; border-radius:var(--radius-s) !important; }
 .lf-interface-color-field input[type='text'] { font-size:var(--type-body) !important; }
-.lf-interface-color-field input[type='color'] { min-height:46px; }
 .lf-interface-color-field input[aria-invalid='true'] { border-color:var(--ui-danger) !important; }
-:is(.lf-customize-sheet,.lf-interface-panel) .lf-interface-color-apply { background:var(--ui-action) !important; color:var(--ui-on-action) !important; border-radius:var(--radius-s) !important; }
 .lf-customize-profile-panel :is(input:not([type='file']),textarea) { background:var(--ui-fill) !important; color:var(--ui-ink) !important; border:1px solid var(--ui-line) !important; border-radius:var(--radius-s) !important; font-size:var(--type-body) !important; line-height:1.5 !important; }
 :is(.lf-customize-sheet,.lf-interface-panel) .lf-interface-error { background:var(--ui-fill-soft); color:var(--ui-ink) !important; border-inline-start:3px solid var(--ui-danger); margin:16px 20px; padding:10px 12px; font-size:var(--type-footnote) !important; line-height:1.6 !important; }
 :is(.lf-customize-sheet,.lf-interface-panel) .lf-interface-custom>.lf-interface-error { margin-inline:0; }
@@ -80,6 +76,5 @@
 @media (max-width:360px) {
   .lf-settings-sheet>.lf-settings-head+div { padding-inline:16px !important; }
   .lf-settings-sheet .lf-settings-row { gap:8px !important; }
-  :is(.lf-customize-sheet,.lf-interface-panel) .lf-interface-layouts { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
 }
 }

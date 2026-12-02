@@ -196,11 +196,6 @@
   font-weight: 700;
 }
 
-.lf-community-compose-submit:disabled {
-  cursor: default;
-  opacity: 0.42;
-}
-
 .lf-community-post-feed > header {
   display: flex;
   align-items: end;
@@ -213,11 +208,6 @@
 .lf-community-post-feed > header p {
   display: block;
   margin: 0;
-}
-
-.lf-community-post-feed > header strong {
-  color: var(--lf-text, #171521);
-  font-size: var(--type-body);
 }
 
 .lf-community-post-feed > header p,
@@ -712,10 +702,8 @@
 .lf-social-brand { font-size: var(--type-title2); font-weight: 700; }
 .lf-app.lf-app.lf-app .lf-social-timeline .lf-community-card { position: relative; }
 .lf-app.lf-app.lf-app .lf-social-timeline .lf-community-card > .lf-community-delete-button { position: absolute !important; top: 12px !important; right: auto !important; left: auto !important; inset-inline-end: 46px !important; width: 44px !important; height: 44px !important; min-height: 44px !important; background: none !important; }
-.lf-app.lf-app.lf-app .lf-social-timeline .lf-community-author-row { padding-inline-end: 60px; }
 .lf-home-screen { scrollbar-width: none !important; }
 .lf-home-screen::-webkit-scrollbar { display: none !important; width: 0 !important; }
-.lf-social-header { border-bottom: 1px solid var(--lf-border); padding: calc(var(--nc-top) + 8px) 16px 10px !important; }
 .lf-social-header .lf-greeting-row { display: flex; align-items: center; justify-content: space-between; }
 .lf-social-header .lf-user-greeting { display: flex; align-items: center; gap: 12px; }
 .lf-social-avatar { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; border-radius: 50%; cursor: pointer; }
@@ -728,7 +716,6 @@
 .lf-social-timeline :is([data-post-timestamp], [data-review-timestamp]) { margin: 0 !important; padding: 16px !important; border: 0 !important; border-bottom: 1px solid var(--lf-border) !important; border-radius: 0 !important; box-shadow: none !important; background: var(--lf-bg) !important; width: 100% !important; min-width: 0; }
 .lf-social-timeline .lf-community-load-more { order: 2147483647; margin: 16px !important; }
 .lf-social-timeline .lf-community-post-empty { order: 2147483646; }
-.lf-social-timeline .lf-community-post-empty[hidden] { display: none !important; }
 .lf-social-timeline .lf-community-post-card > header { flex-wrap: nowrap; }
 .lf-social-timeline .lf-community-post-author { flex-basis: auto; }
 .lf-discovery-hub-header { padding: calc(var(--nc-top) + 18px) 16px 24px; }
@@ -747,7 +734,7 @@
 }
 
 /* 2026 social pass: edge-to-edge feed, system sheets, and complete reactions. */
-.lf-app { position: relative; }
+
 
 .lf-community-page.lf-community-v2 {
   position: relative;
@@ -853,12 +840,6 @@
   box-shadow: 0 -12px 46px rgba(16, 15, 24, 0.18);
 }
 
-.lf-community-compose-sheet > section {
-  height: 100%;
-  border-radius: 0;
-  box-shadow: none;
-}
-
 .lf-community-compose-head,
 .lf-community-profile-posts > section > header {
   display: grid;
@@ -871,25 +852,14 @@
 }
 
 .lf-community-compose-head > strong { font-size: var(--type-body); text-align: center; }
-.lf-community-compose-close { justify-self: start; min-height: 44px; padding: 10px 0; border: 0; background: transparent; color: var(--lf-sub, #918c9d); font-size: var(--type-subhead); }
 .lf-community-compose-submit { justify-self: end; min-width: 64px; min-height: 38px; border-radius: var(--radius-s); font-size: var(--type-subhead); }
-.lf-community-compose-sheet .lf-community-composer-main { flex: 1; grid-template-columns: 42px minmax(0, 1fr); align-content: start; gap: 12px; padding: 24px 18px 12px; overflow-y: auto; }
-.lf-community-compose-sheet .lf-community-composer-copy { display: flex; min-height: 0; flex-direction: column; }
-.lf-community-compose-glass .lf-community-composer-main { display:flex;flex-direction:column; }
 .lf-community-composer-author { display:flex;align-items:center;gap:12px;min-width:0; }
-.lf-community-composer-byline { min-width:0; }
-.lf-community-composer-identity { display: flex; align-items: baseline; gap: 7px; text-align: start; }
 .lf-community-composer-identity strong { color: var(--lf-text, #171521); font-size: var(--type-subhead); }
 .lf-community-composer-identity small { color: var(--lf-sub, #918c9d); font-size: var(--type-caption); }
 .lf-community-compose-sheet .lf-community-compose-text { min-height: 180px; max-height: 50vh; flex: 0 0 auto; margin-top: 12px; resize: none; padding: 0; font-size: var(--type-body); line-height: 1.7; }
 .lf-community-compose-sheet .lf-community-compose-text:focus-visible { outline: 0 !important; box-shadow: none !important; }
-.lf-community-compose-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--lf-border, #e5e3e9); }
 .lf-community-compose-footer .lf-community-compose-count { margin: 0; }
 .lf-community-compose-footer .lf-community-compose-tools button { min-height: 44px; color: var(--lf-accent, #0a84ff); }
-
-.lf-community-compose-modes {
-  gap: 8px;
-}
 
 .lf-community-compose-footer .lf-community-compose-modes button {
   padding: 0 8px;
@@ -907,8 +877,6 @@
 .lf-community-compose-sheet .lf-community-compose-tools button span { display: inline; }
 
 @media (max-width: 380px) {
-  .lf-community-compose-footer .lf-community-compose-modes button { padding-inline: 4px; }
-  .lf-community-compose-sheet .lf-community-compose-tools button span { font-size: var(--type-caption); }
 }
 
 .lf-community-thread { padding: 0; background: var(--lf-card, #fff); }
@@ -951,8 +919,6 @@
 .lf-community-post-actions button:nth-child(5) { order: 4; }
 .lf-community-post-actions button { flex: 1 1 44px; min-width: 44px; }
 .lf-community-page.lf-community-v2 { background: var(--lf-card, #fff); }
-.lf-community-post-feed { padding: 0; }
-.lf-community-post-feed > header { padding-inline: 16px; }
 .lf-community-post-list { gap: 0; border-top: 1px solid var(--lf-border, #e5e3e9); }
 
 .lf-community-post-card {
@@ -1056,7 +1022,6 @@
 .lf-community-thread-rail { right: auto; inset-inline-start: 36px; }
 .lf-community-thread-reply .lf-community-post-card { padding-inline-start: 16px; }
 .lf-community-post-card .lf-community-attachment { background: var(--ui-fill-soft); }
-html[dir="ltr"] :is(.lf-community-picker, .lf-community-thread, .lf-community-compose-sheet, .lf-community-profile-posts) { direction: ltr; }
 
 .lf-community-thread .lf-community-post-card {
   border: 0;

@@ -1,8 +1,6 @@
 /* Profile merge and Lorefy Share Studio. */
 
-.lf-profile-page {
-  background: #f2f2f7 !important;
-}
+
 
 .lf-profile-banner {
   height: 254px !important;
@@ -85,24 +83,6 @@
   background: #e9e9ee !important;
   scroll-snap-align: start;
   overflow: hidden !important;
-}
-
-.lf-profile-favorites > div > div:first-child {
-  border: 0 !important;
-  border-radius: 12px !important;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.05) !important;
-}
-
-.lf-profile-favorites > div > img,
-.lf-profile-favorites > div > div:first-child img {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover !important;
-  filter: none !important;
-}
-
-.lf-profile-favorites > div > button {
-  display: none !important;
 }
 
 .lf-profile-preference-boards {
@@ -759,12 +739,6 @@
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-}
-
-.lf-search-result > button,
-.lf-search-result > div > button {
-  min-width: 44px !important;
-  min-height: 44px !important;
 }
 
 .lf-character-page-back,

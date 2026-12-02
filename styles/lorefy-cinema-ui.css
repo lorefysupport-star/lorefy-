@@ -59,13 +59,6 @@
   color: var(--cinema-ink) !important;
 }
 
-.lf-app.is-dark :where(.lf-page-header, .lf-home-header, .lf-library-header, .lf-search-header, .lf-discover-header) {
-  background: rgba(13, 13, 15, 0.94) !important;
-  border-color: var(--cinema-line) !important;
-  backdrop-filter: blur(18px) saturate(115%);
-  -webkit-backdrop-filter: blur(18px) saturate(115%);
-}
-
 .lf-app.is-dark :where(.lf-home-header strong, .lf-page-header p, .lf-page-header strong, .lf-section-title, h1, h2, h3) {
   color: var(--cinema-ink) !important;
 }
@@ -112,14 +105,6 @@
   margin-top: 8px !important;
 }
 
-.lf-app.is-dark :where(.lf-cover-card small, .lf-work-card small, .lf-shelf-card small) {
-  color: var(--cinema-muted) !important;
-}
-
-.lf-app.is-dark :where(.lf-library-grid, .lf-discover-grid) {
-  gap: 14px !important;
-}
-
 .lf-app.is-dark :where(.lf-library-grid > *, .lf-discover-grid > *) {
   border-radius: var(--radius-l) !important;
   overflow: hidden;
@@ -136,11 +121,6 @@
 .lf-app.is-dark :where(.lf-icon-button, .lf-back) {
   width: 46px !important;
   height: 46px !important;
-}
-
-.lf-app.is-dark svg {
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .lf-app.is-dark :where(input, textarea, select) {
@@ -199,12 +179,6 @@
 .lf-app.is-dark .lf-nav-item.is-active .lf-nav-icon {
   color: var(--cinema-active) !important;
   background: rgba(255, 110, 97, 0.12) !important;
-}
-
-.lf-app.is-dark :where(.lf-card, .lf-section, .lf-profile-card, .lf-work-list-item, .nc-pop, .nc-sheet) {
-  background: var(--cinema-surface) !important;
-  border-color: var(--cinema-line) !important;
-  box-shadow: var(--cinema-shadow);
 }
 
 .lf-app.is-dark :where(.lf-primary, .lf-app button[data-primary="true"]) {

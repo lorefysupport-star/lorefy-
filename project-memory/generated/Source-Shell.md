@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-02T03:52:46.089Z
-Source commit: 01752c27d653ab30243d0f75c015f7e74072e686
+Observed: 2026-12-02T04:23:53.089Z
+Source commit: 8c68c07b42ae2ff8baf03353095f6dca97518872
 
 # Shell Source Inventory
 
@@ -23,7 +23,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [phone-preview.html](../../phone-preview.html) (1731 bytes)
 - [README.md](../../README.md) (4124 bytes)
 - [Start-Lorefy.ps1](../../Start-Lorefy.ps1) (1268 bytes)
-- [sw.js](../../sw.js) (18165 bytes)
+- [sw.js](../../sw.js) (17823 bytes)
 - [uploads/files/lorefy-app.js](../../uploads/files/lorefy-app.js) (358916 bytes)
 - [uploads/files/lorefy-enrich.js](../../uploads/files/lorefy-enrich.js) (7458 bytes)
 

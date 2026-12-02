@@ -38,9 +38,6 @@
   font-size: var(--type-footnote);
   font-weight: 600;
 }
-.lf-app.lf-app.lf-app .lf-chapter-quick-add {
-  box-shadow: 0 4px 12px rgba(0, 95, 91, .16);
-}
 
 /* One compact identity followed by a scannable single-row summary. */
 .lf-app.lf-app.lf-app .lf-profile-banner {
@@ -169,7 +166,7 @@
 }
 
 /* An optional compact shelf; standard cover grid remains the default. */
-.lf-app.lf-app.lf-app .lf-library-header { position: sticky; }
+
 .lf-app.lf-app.lf-app .lf-library-header h1 { padding-inline-end: 132px; }
 .lf-app.lf-app.lf-app .lf-library-view-switch {
   position: absolute;

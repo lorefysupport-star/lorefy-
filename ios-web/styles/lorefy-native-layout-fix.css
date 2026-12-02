@@ -125,25 +125,11 @@
 }
 
 @media (max-width: 600px), (display-mode: standalone) {
-  #device {
-    --nc-top: max(env(safe-area-inset-top, 0px), 48px);
-    --nc-bottom: max(env(safe-area-inset-bottom, 0px), 26px);
-    height: 100dvh;
-    min-height: 100svh;
-  }
 
   .nc-sheet {
     max-height: min(86dvh, calc(100dvh - var(--lf-safe-top))) !important;
     padding-bottom: max(0px, var(--lf-safe-bottom));
   }
-}
-
-html[data-lorefy-adaptive-shell="true"] #root,
-html[data-lorefy-adaptive-shell="true"] .lf-app {
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
 }
 
 @media (min-width: 700px) {

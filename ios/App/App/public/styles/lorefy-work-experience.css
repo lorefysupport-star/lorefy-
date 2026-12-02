@@ -20,7 +20,6 @@
 .lf-app.lf-app.lf-app .lf-story-tools .lf-story-toggle{display:inline-flex;align-items:center;min-height:44px;min-width:44px;box-sizing:border-box;margin:0;padding:6px 0;border:0;background:none;font:inherit;font-size:var(--type-footnote);line-height:1.6;color:var(--ui-action);text-align:start;cursor:pointer}
 .lf-story-tools button:focus-visible{outline:2px solid var(--ui-action);outline-offset:4px;border-radius:3px}
 .lf-app.lf-app.lf-app .lf-detail-content[data-work-tab] .lf-work-reader-tabs{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--ui-line);border-radius:var(--radius-s);background:var(--ui-fill)}
-.lf-app.lf-app.lf-app .lf-detail-content[data-work-tab] .lf-work-reader-tabs>button{flex:1;min-width:60px;min-height:44px;border-radius:var(--radius-s);font-size:var(--type-footnote)!important;white-space:normal}
 /* Filter appearance follows React state, rather than legacy inline-style selectors. */
 .lf-app.lf-app.lf-app .lf-detail-content[data-work-tab] .lf-work-reader-tabs>button[aria-pressed]{border:0!important;border-bottom:2px solid transparent!important;background:transparent!important;color:var(--ui-muted)!important;line-height:1.6;overflow-wrap:anywhere}
 .lf-app.lf-app.lf-app .lf-detail-content[data-work-tab] .lf-work-reader-tabs>button[aria-pressed=true]{background:var(--ui-surface)!important;color:var(--ui-ink)!important;border-bottom-color:var(--ui-action)!important;font-weight:600!important}
@@ -36,7 +35,6 @@
 .lf-app.lf-app.lf-app .lf-detail-content[data-work-tab] .lf-chapter-title[hidden]{display:none!important}
 
 .lf-app.lf-app.lf-app .lf-detail-content[data-work-tab] .lf-chapter-reading{margin-block:0 12px!important;padding:12px!important;background:var(--ui-fill);border-radius:var(--radius-s)}
-.lf-app.lf-app.lf-app .lf-detail-content[data-work-tab] .lf-chapter-reading-copy{min-width:0}
 
 /* Shared sheet rhythm, but no blanket restyling of unrelated settings dialogs. */
 .lf-app.lf-app.lf-app :is(.lf-work-status-sheet,.lf-work-cover-sheet,.lf-rating-sheet){width:min(100%,600px)!important;margin-inline:auto;max-height:calc(100% - max(24px,var(--nc-top,0px)))!important;overscroll-behavior:contain;color:var(--ui-ink);box-sizing:border-box}
@@ -65,8 +63,6 @@
 .lf-app.lf-app.lf-app .lf-cover-choice[aria-pressed=true]>div>div svg{stroke:currentColor!important}
 .lf-app.lf-app.lf-app .lf-cover-choice[data-cover-state=error]{opacity:.6;cursor:not-allowed}
 .lf-app.lf-app.lf-app .lf-rating-sheet .lf-rating-primary{padding:16px 0;border-top:0}
-.lf-app.lf-app.lf-app .lf-rating-sheet .lf-rating-number{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;font-size:var(--type-title1)}
-.lf-app.lf-app.lf-app .lf-rating-sheet .lf-rating-number small{flex:0 0 100%;text-align:end}
 .lf-app.lf-app.lf-app .lf-rating-sheet .lf-rating-body{padding:18px 20px}
 .lf-app.lf-app.lf-app .lf-rating-sheet .lf-rating-work h3{font-size:var(--type-body);line-height:1.45}
 .lf-app.lf-app.lf-app .lf-rating-sheet .lf-rating-footer{padding-bottom:max(18px,env(safe-area-inset-bottom));box-shadow:0 -6px 16px rgb(0 0 0 / .04)}

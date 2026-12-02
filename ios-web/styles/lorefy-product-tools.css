@@ -1,9 +1,4 @@
-.lf-product-settings,
-.lf-product-detail-tools {
-  direction: rtl;
-  color: var(--lf-text);
-  font-family: var(--lf-font-body);
-}
+
 
 .lf-product-hub {
   display: none !important;
@@ -24,16 +19,6 @@
   margin: 22px 0 4px;
   padding: 0;
   border-block: 1px solid var(--lf-line);
-}
-
-.lf-product-hub-head {
-  padding: 15px 2px 11px;
-}
-
-.lf-product-hub-title {
-  margin: 0;
-  font-size: var(--type-body);
-  font-weight: 700;
 }
 
 .lf-product-hub-subtitle {
@@ -429,28 +414,11 @@
   display: none !important;
 }
 
-.lf-community-card > .lf-product-review-menu {
-  top: 10px;
-  inset-inline-start: auto;
-  inset-inline-end: 10px;
-  background: transparent;
-}
-
 .lf-community-card > span {
   position: absolute;
   inset-inline-start: 14px;
   top: 14px;
   z-index: 1;
-}
-
-.lf-community-review-body {
-  min-width: 0;
-  width: 100%;
-}
-
-.lf-community-review-body > div:first-child {
-  min-height: 32px;
-  padding-inline-start: 42px;
 }
 
 .lf-community-card .lf-rev-top4 {
@@ -475,11 +443,6 @@
 .lf-community-card .lf-community-review-media > img:only-child {
   grid-column: 1 / -1;
   height: 188px !important;
-}
-
-.lf-community-card .lf-community-work-card {
-  margin-bottom: 12px !important;
-  border-radius: var(--radius-l) !important;
 }
 
 .lf-community-card .lf-community-action-row {
