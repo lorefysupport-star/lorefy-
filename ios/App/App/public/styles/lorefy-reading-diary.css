@@ -222,15 +222,12 @@
 .lf-diary-empty strong { font-size: var(--type-subhead); }
 .lf-diary-empty p { max-width: 32ch; margin: 0; color: var(--diary-muted); font-size: var(--type-caption); line-height: 1.75; }
 .lf-diary-form { margin-top: 22px; padding: 18px 0; border-bottom: 1px solid var(--diary-line); }
-.lf-diary-form-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-.lf-diary-form-head strong { font-size: var(--type-body); }
 .lf-diary-compose-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; margin-bottom: 23px; border-radius: var(--radius-s); background: var(--diary-selected); }
 .lf-diary-compose-mode { min-height: 42px; border: 0; border-radius: var(--radius-s); background: transparent; color: var(--diary-muted); font: inherit; font-size: var(--type-footnote); font-weight: 600; cursor: pointer; }
 .lf-diary-compose-mode.is-active { background: var(--diary-surface); color: var(--diary-accent); box-shadow: 0 1px 4px rgba(0,0,0,.07); }
 .lf-diary-no-works { padding: 0 0 14px; }
 .lf-diary-no-works p { margin: 0 0 8px; color: var(--diary-muted); font-size: var(--type-caption); line-height: 1.6; }
 .lf-diary-no-works button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0; border: 0; background: transparent; color: var(--diary-accent); font-family: inherit; font-size: var(--type-caption); font-weight: 700; cursor: pointer; }
-.lf-diary-text-button { padding: 8px; border: 0; background: transparent; color: var(--diary-accent); font: inherit; font-size: var(--type-caption); cursor: pointer; }
 .lf-diary-label { display: grid; gap: 8px; margin: 0 0 18px; font-size: var(--type-footnote); font-weight: 600; }
 .lf-diary-work-context { display: flex; align-items: center; gap: 12px; min-height: 70px; padding-block: 3px 12px; border-bottom: 1px solid var(--diary-line); }
 .lf-diary-work-context .lf-diary-cover { width: 40px; flex: none; }

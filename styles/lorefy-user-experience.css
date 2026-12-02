@@ -32,8 +32,7 @@
 .lf-profile-owner-connection :is(button):focus-visible { outline:2px solid var(--ui-action); outline-offset:2px; }
 .lf-profile-connection-empty { padding:16px 6px 24px; text-align:start; color:var(--ui-secondary); font-size:var(--type-subhead); }
 
-.lf-app.lf-app.lf-app.lf-app :is(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]):not([type=button]):not([type=submit]), textarea, select),
-.lf-auth-root :is(input,textarea,select) { font-size: var(--type-body) !important; }
+.lf-app.lf-app.lf-app.lf-app :is(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]):not([type=button]):not([type=submit]), textarea, select){ font-size: var(--type-body) !important; }
 .lf-social-timeline > .lf-friend-activity { order: -1; }
 .lf-friend-activity { padding: 20px 16px 24px; border-bottom: 1px solid var(--lf-border); color: var(--lf-text); }
 .lf-friend-section + .lf-friend-section { margin-top: 24px; }

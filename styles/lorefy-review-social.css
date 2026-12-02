@@ -777,13 +777,6 @@
   gap: 2px;
 }
 
-.lf-profile-rated-characters-kicker,
-.lf-home-reply-kicker {
-  color: var(--apple-label-2, var(--lf-ink-muted));
-  font-size: var(--type-caption);
-  font-weight: 700;
-}
-
 .lf-profile-rated-characters-head strong,
 .lf-home-reply-head strong {
   color: var(--apple-label, var(--lf-ink));
@@ -894,7 +887,6 @@
 
 .lf-profile-rated-character-star.is-on { color: var(--lf-review-amber); }
 
-.lf-profile-rated-characters-page .lf-overlay-body,
 .lf-profile-rated-characters-page .lf-ov-body {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -921,31 +913,6 @@
   justify-content: start;
   gap: 4px !important;
   direction: ltr;
-}
-
-.lf-character-page .lf-character-score-button {
-  width: 44px !important;
-  min-width: 44px !important;
-  height: 44px !important;
-  min-height: 44px !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: var(--radius-s) !important;
-  background: transparent !important;
-  color: var(--apple-fill-strong, var(--lf-review-track)) !important;
-  box-shadow: none !important;
-  font-size: var(--type-title1) !important;
-  line-height: 1 !important;
-}
-
-.lf-character-page .lf-character-score-button.is-active {
-  background: color-mix(in srgb, var(--lf-review-amber) 11%, transparent) !important;
-  color: var(--lf-review-amber) !important;
-}
-
-.lf-character-page .lf-character-score-button:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--lf-review-amber) 72%, transparent);
-  outline-offset: 2px;
 }
 
 .lf-profile-rated-characters-loading,
@@ -1269,10 +1236,8 @@
   .lf-review-composer-v2 .lf-review-composer-metrics-grid { grid-template-columns: 1fr; }
   .lf-review-composer-v2 .lf-review-composer-metric { min-height: 100px; }
   .lf-profile-rated-characters-rail,
-  .lf-profile-rated-characters-page .lf-overlay-body,
   .lf-profile-rated-characters-page .lf-ov-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lf-character-page .lf-character-score-row { grid-template-columns: repeat(5, minmax(36px, 40px)); }
-  .lf-character-page .lf-character-score-button { width: 40px !important; min-width: 40px !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1292,18 +1257,6 @@
   margin-bottom: 24px;
   padding: 0 2px 18px;
   border-bottom: 1px solid var(--apple-separator-soft, var(--lf-line));
-}
-
-.lf-rated-characters-overview-mark {
-  display: grid;
-  width: 46px;
-  height: 46px;
-  flex: 0 0 46px;
-  place-items: center;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--lf-review-amber) 15%, var(--apple-surface, white));
-  color: var(--lf-review-amber);
-  font-size: var(--type-title2);
 }
 
 .lf-rated-characters-overview > div,
@@ -1368,12 +1321,6 @@
   gap: 18px;
   padding: 16px var(--apple-inline, 16px) calc(30px + var(--nc-bottom, 0px));
 }
-.lf-top-characters-editor-intro {
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--apple-separator-soft, var(--lf-line));
-}
-.lf-top-characters-editor-intro strong { color: var(--apple-label, var(--lf-ink)); font-size: var(--type-body); font-weight: 700; }
-.lf-top-characters-editor-intro p { margin: 5px 0 0; color: var(--apple-label-2, var(--lf-ink-muted)); font-size: var(--type-footnote); line-height: 1.65; }
 .lf-top-characters-editor-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .lf-top-characters-editor-slot {
   position: relative;
@@ -1421,32 +1368,6 @@
   border-radius: 50%;
   background: var(--lf-purple);
   color: #fff;
-  font-size: var(--type-caption);
-  font-weight: 700;
-}
-.lf-top-characters-editor-active-slot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 58px;
-  padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--apple-blue, var(--lf-purple)) 28%, transparent);
-  border-radius: var(--radius-s);
-  background: color-mix(in srgb, var(--apple-blue, var(--lf-purple)) 7%, var(--apple-surface, var(--lf-surface)));
-}
-.lf-top-characters-editor-active-copy { display: grid; min-width: 0; gap: 3px; text-align: start; }
-.lf-top-characters-editor-active-copy strong { color: var(--apple-label, var(--lf-ink)); font-size: var(--type-footnote); font-weight: 700; }
-.lf-top-characters-editor-active-copy small { color: var(--apple-label-2, var(--lf-ink-muted)); font-size: var(--type-caption); line-height: 1.4; }
-.lf-top-characters-editor-remove {
-  flex: 0 0 auto;
-  min-height: 32px;
-  padding: 0 9px;
-  border: 1px solid color-mix(in srgb, #e5484d 34%, transparent);
-  border-radius: var(--radius-s);
-  background: transparent;
-  color: #d5363b;
-  font: inherit;
   font-size: var(--type-caption);
   font-weight: 700;
 }
@@ -1531,7 +1452,6 @@
 .lf-top-characters-editor-work-copy strong { font-size: var(--type-footnote); }
 .lf-top-characters-editor-work-copy small { color: var(--apple-label-2, var(--lf-ink-muted)); font-size: var(--type-caption); }
 .lf-top-characters-editor-work-action { color: var(--apple-blue, var(--lf-purple)); font-size: var(--type-caption); font-weight: 700; }
-.lf-top-characters-editor-work-empty { margin: 0; padding: 16px; color: var(--apple-label-2, var(--lf-ink-muted)); font-size: var(--type-footnote); text-align: center; }
 .lf-top-characters-editor-current-work {
   display: flex;
   align-items: center;
@@ -1796,17 +1716,6 @@
 .lf-top-characters-editor-slot.is-active {
   border:2px solid var(--ui-action,var(--lf-purple));border-style:solid;
   box-shadow:0 0 0 1px var(--ui-action,var(--lf-purple));
-}
-.lf-top-characters-editor-slot > .lf-top-characters-editor-slot-check {
-  position:absolute;top:5px;inset-inline-end:5px;z-index:4;
-  display:grid;place-items:center;width:22px;height:22px;border-radius:50%;
-  background:var(--ui-action,var(--lf-purple));color:var(--ui-on-action,#fff);
-  font-size:var(--type-subhead)!important;font-weight:700;line-height:1;pointer-events:none;
-}
-.lf-top-characters-editor-slot-actions { display:flex;justify-content:flex-end;margin-top:4px; }
-.lf-top-characters-editor-slot-actions[hidden] { display:none!important; }
-.lf-top-characters-editor-slot-actions .lf-top-characters-editor-remove {
-  min-height:44px;padding:0 4px;border:0;background:transparent;font-size:var(--type-footnote);
 }
 
 /* Stable favorite slots with a local remove affordance. */

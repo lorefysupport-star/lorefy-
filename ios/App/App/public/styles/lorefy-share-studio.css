@@ -614,15 +614,6 @@
   z-index: 5 !important;
 }
 
-.lf-review-detail-save-button.is-active {
-  color: #007aff !important;
-  background: rgba(0, 122, 255, .1) !important;
-}
-
-.lf-review-detail-save-button.is-active .lf-review-detail-bookmark-icon {
-  fill: currentColor !important;
-}
-
 .lf-extra-saved {
   grid-column: 1 !important;
   min-height: 68px !important;
@@ -779,7 +770,6 @@
 .lf-character-page-back,
 .lf-character-filter-chip,
 .lf-character-image-edit,
-.lf-character-score-button,
 .lf-cr-star,
 .lf-character-load-more {
   min-width: 44px !important;
@@ -792,13 +782,11 @@
   min-height: 44px !important;
 }
 
-.lf-home-tabs button,
 .lf-community-tabs button {
   height: 44px !important;
   min-height: 44px !important;
 }
 
-.lf-mood-row button,
 .lf-filter-row .lf-pill {
   height: 44px !important;
   min-height: 44px !important;

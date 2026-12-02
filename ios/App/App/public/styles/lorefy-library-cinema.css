@@ -99,7 +99,6 @@ html[dir=ltr] .lf-library-filter-tools{direction:ltr}
 
 /* Library workbench: search and reading state stay visible; secondary controls expand in place. */
 .lf-app .lf-library-page.lf-library-cinema { --lib-gap:20px; --lib-radius:var(--radius-m); }
-.lf-library-cinema .lf-library-byline { margin:4px 0 0; color:var(--ui-secondary); font-size:var(--type-footnote); line-height:1.45; }
 .lf-app .lf-library-page.lf-library-cinema .lf-library-header { gap:10px!important; padding-inline:var(--lib-gap)!important; }
 .lf-app .lf-library-page.lf-library-cinema .lf-library-tabs { gap:12px!important; padding:0!important; scrollbar-width:none!important; }
 .lf-library-cinema .lf-library-tabs::-webkit-scrollbar { display:none; }

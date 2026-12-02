@@ -100,7 +100,6 @@ html:root:root:root:root:root:root [data-profile-layout='immersive'] .lf-reader-
   position: absolute; top: -46px; right: 20px; width: 116px; height: 116px;
   margin: 0; border: 3px solid var(--ui-bg); box-shadow: none; z-index: 4;
 }
-html:root:root:root:root:root:root [data-profile-layout='immersive'] .lf-reader-type-chip { grid-area: type; justify-self: start; }
 html:root:root:root:root:root:root [data-profile-layout='immersive'] .lf-reader-primary-actions { grid-area: actions; justify-content: flex-start; flex-wrap: wrap; gap: 12px; width: 100%; min-width: 0; margin: 0 0 14px; }
 html:root:root:root:root:root:root [data-profile-layout='immersive'] .lf-reader-socials { flex: 1 0 100%; justify-content: flex-start; flex-wrap: wrap; gap: 8px; min-width: 0; }
 html:root:root:root:root:root:root [data-profile-layout='immersive'] .lf-reader-error { grid-area: error; }

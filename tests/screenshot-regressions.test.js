@@ -44,7 +44,6 @@ test('review criteria and profile activity use the shared icon system', () => {
 test('review stars have full-width touch rows and discover does not mask its content', () => {
   assert.match(css, /\.lf-review-composer-metrics-grid\s*\{[^}]*grid-template-columns: minmax\(0,1fr\)/);
   assert.match(css, /\.lf-review-composer-metric button\s*\{[^}]*min-width: 44px/);
-  assert.match(css, /\.lf-discover-header\s*\{[^}]*position: relative !important/);
   assert.match(css, /\.lf-pref-launcher-copy strong\s*\{[^}]*white-space: normal/);
   assert.match(css, /\.lf-review-composer-overall > :not\(\.lf-review-composer-overall-summary\)\s*\{[^}]*display: none/);
 });

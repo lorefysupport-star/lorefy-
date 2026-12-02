@@ -13,7 +13,6 @@
 .lf-shop-dialog button:focus-visible, .lf-shop-shortcut:focus-visible { outline: 2px solid var(--ui-action); outline-offset: 3px; }
 .lf-shop-header { display: grid; grid-template-columns: 44px minmax(0,1fr) 44px; gap: 10px; align-items: center; flex: none; padding: calc(var(--nc-top,0px) + 12px) 16px 12px; border-bottom: 1px solid var(--ui-line); }
 .lf-shop-header h1 { font-size: var(--type-body); line-height: 1.5; }
-.lf-shop-preview-label { display: block; font-size: var(--type-caption); color: var(--ui-muted); }
 .lf-app .lf-shop-icon-button { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--ui-line); border-radius: 50%; background: var(--ui-fill); color: var(--ui-ink); }
 .lf-shop-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .lf-shop-tabs { display: flex; padding: 0 20px; border-bottom: 1px solid var(--ui-line); }
@@ -23,10 +22,6 @@
 .lf-shop-art {
   background-image: url('../launch/shop/lorefy-collection-atlas.jpg'); background-size: auto 300%; background-position: center var(--shop-row); background-repeat: no-repeat;
 }
-.lf-shop-featured { position: relative; padding-bottom: 16px; border-bottom: 1px solid var(--ui-line); }
-.lf-shop-featured-copy { padding: 0 20px; text-align: center; }
-.lf-shop-featured-copy > span { color: var(--ui-muted); font-size: var(--type-caption); }
-.lf-shop-featured-copy h2 { font-size: var(--type-body); line-height: 1.5; margin-top: 5px; }
 .lf-shop-profile { position: relative; isolation: isolate; padding-bottom: 40px; margin: 12px; }
 .lf-shop-profile-banner { height: 210px; width: 100%; mask-image: linear-gradient(#000 65%,transparent); -webkit-mask-image: linear-gradient(#000 65%,transparent); }
 .lf-shop-profile-identity { margin: -48px 24px 0; position: relative; text-align: center; }
@@ -47,21 +42,16 @@
 .lf-shop-effect span { position: absolute; left: calc(8% + var(--i) * 16%); top: calc(15px + var(--i) * 12px); opacity: .75; animation: lf-shop-drift 4s ease-out calc(var(--i) * .15s) 1 both; }
 .lf-shop-effect[data-effect='manuscript'] span { color: var(--shop-second); }
 @keyframes lf-shop-drift { 0% { transform: translateY(-15px) rotate(-15deg); opacity: 0; } 20% { opacity: .9; } 100% { transform: translateY(65px) rotate(25deg); opacity: .28; } }
-.lf-shop-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 18px 20px 14px; }
-.lf-shop-section-head h2 { font-size: var(--type-body); }
-.lf-shop-section-head > span { font-size: var(--type-caption); color: var(--ui-muted); }
 .lf-shop-products { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; padding: 0 20px 24px; }
 .lf-shop-product { position: relative; min-width: 0; border: 1px solid var(--ui-line); border-radius: var(--radius-s); overflow: hidden; background: var(--ui-surface); }
 .lf-app .lf-shop-product-preview { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; border: 0; border-radius: 0; padding: 0; background: #11171a; }
 .lf-shop-product-preview > .lf-shop-art { position: absolute; inset: 0; opacity: .8; }
 .lf-shop-product-preview > .lf-shop-avatar { width: 108px; height: 108px; }
-.lf-shop-piece-count { position: absolute; bottom: 8px; inset-inline-start: 8px; padding: 3px 7px; display: flex; align-items: center; gap: 4px; border-radius: 4px; background: rgb(0 0 0 / .68); color: #fff; font-size: var(--type-caption); }
 .lf-app .lf-shop-wishlist { position: absolute; top: 8px; inset-inline-end: 8px; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid rgb(255 255 255 / .2); border-radius: 50%; color: #fff; background: rgb(0 0 0 / .58); }
 .lf-shop-wishlist[aria-pressed='true'] svg, .lf-shop-icon-button[aria-pressed='true'] svg { fill: currentColor; color: var(--ui-action); }
 .lf-shop-product-copy { padding: 12px; }
 .lf-shop-product-copy h3 { font-size: var(--type-subhead); line-height: 1.5; }
 .lf-shop-product-copy p { font-size: var(--type-caption); color: var(--ui-muted); margin-top: 3px; line-height: 1.5; }
-.lf-app .lf-shop-view { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 44px; padding: 10px 0 0; width: 100%; color: var(--ui-action); background: none; border: 0; font-size: var(--type-footnote); font-weight: 700; }
 .lf-shop-detail { padding: 20px; border-top: 1px solid var(--ui-line); }
 .lf-shop-detail-title { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .lf-shop-detail-title h2 { font-size: var(--type-title3); }
@@ -121,7 +111,6 @@ html[data-lorefy-motion='reduced'] .lf-shop-effect span { animation: none; }
 @media (max-width: 350px) {
   .lf-shop-products { gap: 8px; padding-inline: 12px; }
   .lf-shop-product-copy { padding: 9px; }
-  .lf-shop-section-head { padding-inline: 12px; }
   .lf-shop-product-copy h3 { font-size: var(--type-footnote); }
   .lf-shop-detail { padding: 16px 12px; }
   .lf-shop-profile-banner { height: 180px; }
@@ -142,36 +131,6 @@ html[data-lorefy-motion='reduced'] .lf-shop-effect span { animation: none; }
 .lf-app .lf-shop-dialog .lf-shop-tabs button { min-height: 44px; border: 0; border-radius: var(--radius-m); font-size: var(--type-footnote); }
 .lf-app .lf-shop-dialog .lf-shop-tabs button[aria-pressed='true'] { background: var(--ui-bg); box-shadow: 0 2px 8px rgb(0 0 0 / .06); color: var(--ui-ink); }
 .lf-shop-tabs button span { background: var(--ui-fill); border-radius: var(--radius-s); padding: 2px 5px; }
-.lf-shop-editorial { padding: 14px 20px 0; }
-.lf-shop-eyebrow { display: block; font-size: var(--type-caption); font-weight: 700; color: var(--ui-action); }
-.lf-shop-intro h2 { font-size: clamp(23px,6vw,29px); line-height: 1.5; margin-top: 7px; font-weight: 700; }
-.lf-shop-intro p { margin-top: 5px; font-size: var(--type-footnote); color: var(--ui-muted); line-height: 1.8; }
-.lf-app .lf-shop-dialog .lf-shop-featured {
-  position: relative; display: block; isolation: isolate; overflow: hidden;
-  width: 100%; min-height: 188px; padding: 56px 20px 17px; margin-top: 16px;
-  border: 1px solid #45636b; border-radius: var(--radius-xl); background: #102e39; color: #fff5df;
-  text-align: start; box-shadow: 0 14px 30px rgb(12 32 38 / .15);
-}
-.lf-shop-featured-landscape { position: absolute; inset: 0; opacity: .52; z-index: -2; background-size: auto 300%; background-position: 65% 0; }
-.lf-shop-featured::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg,rgb(6 24 35 / .25),rgb(6 24 35 / .93)); }
-[dir='ltr'] .lf-shop-featured::after { background: linear-gradient(270deg,rgb(6 24 35 / .25),rgb(6 24 35 / .93)); }
-.lf-shop-featured-edition { position: absolute; top: 18px; inset-inline-start: 18px; display: flex; align-items: center; gap: 6px; padding: 6px 9px; border: 1px solid rgb(233 213 168 / .35); background: rgb(11 35 42 / .5); border-radius: var(--radius-s); font-size: var(--type-caption); color: #ead4aa; }
-.lf-shop-featured-portrait { position: absolute; inset-inline-end: 14px; top: 46px; }
-.lf-shop-featured-portrait::before { content: ''; position: absolute; inset: -14px; border-radius: 50%; border: 1px solid rgb(227 214 168 / .24); box-shadow: 0 0 0 13px rgb(206 222 212 / .04); }
-.lf-shop-featured-portrait .lf-shop-avatar { width: clamp(108px,29vw,136px); height: clamp(108px,29vw,136px); }
-.lf-shop-featured-copy { position: relative; max-width: 52%; padding: 0; text-align: start; }
-.lf-shop-featured-copy > span:first-child { font-size: var(--type-caption); color: #d9c6a2; letter-spacing: .8px; }
-.lf-shop-featured-copy h3 { font-size: var(--type-title2); margin-top: 7px; line-height: 1.5; font-weight: 700; }
-[dir='ltr'] .lf-shop-featured-copy h3 { font-size: clamp(16px,4.8vw,22px); overflow-wrap: normal; }
-.lf-shop-featured-copy p { margin-top: 4px; font-size: var(--type-caption); color: #c5d6d7; line-height: 1.7; }
-.lf-shop-featured-copy > .lf-shop-featured-link { display: flex; align-items: center; gap: 8px; margin-top: 17px; font-size: var(--type-caption); font-weight: 700; color: #f1d3a0; }
-.lf-shop-featured-number { position: absolute; bottom: 8px; inset-inline-end: 19px; font-family: Georgia,serif; font-size: 43px; color: rgb(235 216 175 / .27); line-height: 1; }
-.lf-shop-section-head { padding: 20px 20px 14px; align-items: center; }
-.lf-shop-section-head h2 { margin-top: 4px; font-size: var(--type-title3); font-weight: 700; }
-.lf-shop-total { padding: 5px 8px; border: 1px solid var(--ui-line); border-radius: var(--radius-s); white-space: nowrap; }
-.lf-shop-moods { display: flex; gap: 7px; padding: 0 20px 18px; overflow-x: auto; scrollbar-width: none; }
-.lf-app .lf-shop-dialog .lf-shop-moods button { flex: 1 0 auto; min-height: 44px; padding: 8px 12px; background: none; border: 1px solid var(--ui-line); border-radius: var(--radius-m); color: var(--ui-muted); font-size: var(--type-caption); }
-.lf-app .lf-shop-dialog .lf-shop-moods button[aria-pressed='true'] { color: var(--ui-bg); background: var(--ui-ink); border-color: var(--ui-ink); }
 .lf-shop-products { gap: 14px; padding-bottom: 8px; }
 .lf-shop-product { border-radius: var(--radius-xl); background: var(--atelier-surface); border: 1px solid var(--ui-line); overflow: hidden; }
 .lf-app .lf-shop-dialog .lf-shop-product-preview {
@@ -180,17 +139,10 @@ html[data-lorefy-motion='reduced'] .lf-shop-effect span { animation: none; }
 }
 .lf-shop-product-preview::after { content: ''; position: absolute; inset: 0; border: 7px solid rgb(255 255 255 / .025); border-radius: inherit; pointer-events: none; }
 .lf-shop-product-preview > .lf-shop-avatar { width: 77%; height: auto; aspect-ratio: 1; margin-top: 10px; transition: transform .25s ease; }
-.lf-shop-product-orbit { position: absolute; width: 68%; aspect-ratio: 1; border: 1px solid color-mix(in srgb,var(--shop-accent) 28%,transparent); border-radius: 50%; box-shadow: 0 0 0 12px rgb(255 255 255 / .025),0 0 0 24px rgb(255 255 255 / .02); }
-.lf-shop-piece-count { bottom: 10px; inset-inline-start: 10px; background: rgb(13 28 35 / .66); border: 1px solid rgb(255 255 255 / .1); color: #dce8e7; border-radius: var(--radius-s); padding: 4px 7px; font-size: var(--type-caption); }
 .lf-app .lf-shop-dialog .lf-shop-wishlist { top: 7px; inset-inline-end: 7px; width: 44px; height: 44px; color: #f1f5ef; background: rgb(18 34 42 / .6); border: 1px solid rgb(255 255 255 / .15); border-radius: var(--radius-m); z-index: 4; }
 .lf-shop-dialog .lf-shop-wishlist[aria-pressed='true'] svg { color: #f4cbb1; }
 .lf-shop-product-copy { padding: 13px 12px 11px; }
-.lf-shop-product-label { display: block; font-size: var(--type-caption); color: var(--ui-muted); line-height: 1.8; }
 .lf-shop-product-copy h3 { font-size: var(--type-subhead); margin-top: 3px; line-height: 1.65; font-weight: 700; }
-.lf-shop-product-bottom { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-top: 10px; }
-.lf-shop-price { font-size: var(--type-footnote); font-weight: 700; color: var(--ui-action); }
-.lf-app .lf-shop-dialog .lf-shop-view { width: 44px; height: 44px; min-height: 44px; padding: 0; border: 1px solid var(--ui-line); border-radius: var(--radius-m); justify-content: center; background: var(--ui-bg); color: var(--ui-ink); }
-.lf-shop-catalog-note { display: flex; justify-content: center; align-items: center; gap: 7px; padding: 25px 20px 35px; font-size: var(--type-caption); color: var(--ui-muted); }
 .lf-shop-preview-stage { padding: 14px 14px 0; background: radial-gradient(ellipse at top,color-mix(in srgb,var(--shop-accent) 18%,transparent),transparent 70%); }
 .lf-shop-preview-caption { display: flex; justify-content: center; align-items: center; gap: 6px; color: var(--ui-muted); font-size: var(--type-caption); padding: 7px 0 12px; }
 .lf-shop-preview-stage .lf-shop-profile { margin: 0; border: 1px solid var(--ui-line); border-radius: var(--radius-xl); overflow: hidden; padding-bottom: 30px; background: var(--atelier-surface); }
@@ -217,11 +169,6 @@ html[data-lorefy-motion='reduced'] .lf-shop-effect span { animation: none; }
 @media (max-width:350px) {
   .lf-shop-header { padding-inline: 14px; }
   .lf-shop-tabs { margin-inline: 14px; }
-  .lf-shop-editorial { padding-inline: 14px; }
-  .lf-shop-section-head { padding-inline: 14px; }
-  .lf-shop-moods { padding-inline: 14px; gap: 5px; }
-  .lf-app .lf-shop-dialog .lf-shop-moods button { padding-inline: 8px; font-size: var(--type-caption); }
-  .lf-shop-featured-copy h3 { font-size: var(--type-title3); }
   .lf-shop-products { padding-inline: 14px; gap: 10px; }
   .lf-shop-product-copy { padding-inline: 10px; }
   .lf-shop-product-copy h3 { font-size: var(--type-footnote); }

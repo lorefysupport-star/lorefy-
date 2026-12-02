@@ -73,7 +73,6 @@ test('native layout reserves variable safe areas for headers and bottom controls
   assert.match(css, /safe-area-inset-top/);
   assert.match(css, /safe-area-inset-bottom/);
   assert.match(css, /max\(8px,\s*var\(--lf-safe-bottom\)\)/);
-  assert.match(css, /\.lf-home-header,[\s\S]*?padding-top: calc\(var\(--lf-safe-top\) \+ 14px\) !important;/);
   assert.match(css, /\.lf-character-page-top\s*\{\s*top: 0/);
   assert.match(css, /\.lf-character-page-top,[\s\S]*?padding-top:\s*calc\(var\(--lf-safe-top\) \+ 14px\)/);
   assert.match(css, /100dvh - var\(--lf-safe-top\) - var\(--lf-safe-bottom\)/);

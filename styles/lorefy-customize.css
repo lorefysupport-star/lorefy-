@@ -36,9 +36,6 @@
 .lf-photo-framer h2 { font-size:var(--type-title2);margin:0 0 8px; }
 .lf-photo-framer p { font-size:var(--type-subhead);line-height:1.6;color:var(--ui-muted); }
 .lf-photo-framer-preview { display:block;width:min(100%,420px);height:auto;margin:24px auto;background:var(--ui-fill);touch-action:none;cursor:move; }
-
-.lf-photo-framer-control { display:grid;grid-template-columns:1fr;gap:8px;margin:16px 0;font-size:var(--type-subhead); }
-.lf-photo-framer-control input { width:100%;min-height:44px;accent-color:var(--ui-action);direction:ltr; }
 .lf-photo-framer-actions { display:flex;flex-wrap:wrap;gap:10px;margin-top:24px; }
 .lf-photo-framer-actions button { min-height:48px;padding:10px 14px;border:1px solid var(--ui-line);border-radius:var(--radius-s);background:var(--ui-fill);color:var(--ui-ink);font:inherit; }
 .lf-photo-framer-actions button:last-child { background:var(--ui-action);color:var(--ui-on-action);flex:1; }

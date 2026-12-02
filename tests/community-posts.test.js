@@ -178,7 +178,6 @@ test('community interactive controls meet the 44px mobile touch target', () => {
   assert.match(styles, /\.lf-community-v2\s*>\s*\.lf-community-tabs button\s*\{[^}]*min-height:\s*44px/s);
   assert.match(styles, /\.lf-community-picker\s*>\s*section\s*>\s*header\s*>\s*button,[\s\S]*?\.lf-community-thread-close\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px/s);
   assert.match(styles, /\.lf-community-compose-submit\s*\{[^}]*min-height:\s*44px/s);
-  assert.match(styles, /\.lf-community-reply-again\s*\{[^}]*min-height:\s*44px/s);
   assert.match(styles, /\.lf-community-profile-posts\s*>\s*section\s*>\s*header\s*>\s*button\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px/s);
   assert.match(styles, /\.lf-community-page\s+\.lf-community-card\s+\.lf-community-action-row\s*>\s*\.lf-community-card-action\s*\{[^}]*min-height:\s*44px\s*!important/s);
 });

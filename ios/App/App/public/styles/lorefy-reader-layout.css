@@ -188,10 +188,6 @@
 :is(#lf-reader-layout, .lf-profile-page[data-profile-layout='reader']) .lf-profile-section-panel h2 { font-size: var(--type-body) !important; font-weight: 600 !important; line-height: 1.5; }
 :is(#lf-reader-layout, .lf-profile-page[data-profile-layout='reader']) .lf-profile-folder-caption strong { font-size: var(--type-subhead); font-weight: 600; line-height: 1.5; }
 :is(#lf-reader-layout, .lf-profile-page[data-profile-layout='reader']) .lf-profile-reading-statuses button { min-height: 44px; font-size: var(--type-footnote); font-weight: 500; }
-:is(#lf-reader-layout, .lf-profile-page[data-profile-layout='reader']) .lf-reader-layout-utilities { margin: 0 var(--reader-layout-inline) 20px; display: flex; justify-content: flex-end; gap: 8px; min-height: 44px; position: relative; }
-:is(#lf-reader-layout, .lf-profile-page[data-profile-layout='reader']) .lf-reader-layout-utilities > div { position: static !important; height: auto !important; background: none !important; }
-:is(#lf-reader-layout, .lf-profile-page[data-profile-layout='reader']) .lf-reader-layout-utilities > button { position: static !important; color: var(--ui-ink) !important; background: var(--ui-fill) !important; min-width: 44px; min-height: 44px; }
-:is(#lf-reader-layout, .lf-profile-page[data-profile-layout='reader']) .lf-reader-layout-utilities button svg { color: var(--ui-ink) !important; }
 :is(#lf-reader-layout, .lf-profile-page[data-profile-layout='reader']) :is(.lf-reader-layout-utilities button,.lf-profile-top-character-empty,.lf-profile-networks a) > svg:not([stroke='none']) { stroke-width: 1.75; }
 :is(#lf-reader-layout, .lf-profile-page[data-profile-layout='reader']) .lf-reader-surface { margin: 0 !important; border: 0 !important; background: transparent; padding-top: 0 !important; }
 :is(#lf-reader-layout, .lf-profile-page[data-profile-layout='reader']) .lf-reader-identity { position: relative; display: grid !important; grid-template-areas: 'name' 'handle' 'bio' 'social' 'actions' 'error'; padding: 12px var(--reader-layout-inline) 0 !important; text-align: start !important; }

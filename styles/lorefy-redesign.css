@@ -97,7 +97,6 @@ img {
 .lf-page-header h1,
 .lf-library-header h1,
 .lf-search-header h1,
-.lf-discover-header h1,
 .lf-detail-content h1 {
   color: var(--lf-text) !important;
   font-family: var(--ui-font) !important;
@@ -108,8 +107,7 @@ img {
 
 .lf-page-header h1,
 .lf-library-header h1,
-.lf-search-header h1,
-.lf-discover-header h1 { font-size: var(--type-title2) !important; }
+.lf-search-header h1{ font-size: var(--type-title2) !important; }
 
 .lf-section-head {
   align-items: end !important;
@@ -141,10 +139,8 @@ img {
 
 /* Headers */
 .lf-page-header,
-.lf-home-header,
 .lf-library-header,
-.lf-search-header,
-.lf-discover-header {
+.lf-search-header{
   background: color-mix(in srgb, var(--lf-bg) 92%, transparent) !important;
   border-bottom: 1px solid color-mix(in srgb, var(--lf-line) 76%, transparent) !important;
   box-shadow: none !important;
@@ -152,11 +148,6 @@ img {
   padding-top: var(--lf-header-top) !important;
   backdrop-filter: blur(18px) saturate(1.25);
   -webkit-backdrop-filter: blur(18px) saturate(1.25);
-}
-
-.lf-home-header,
-.lf-discover-header {
-  padding-bottom: 10px !important;
 }
 
 .lf-user-greeting,
@@ -203,8 +194,6 @@ img {
 .lf-pill,
 .lf-tab,
 .lf-filter-row button,
-.lf-mood-row button,
-.lf-home-tabs button,
 .lf-library-tabs button,
 .lf-community-tabs button,
 .lf-character-filter-chip {
@@ -218,7 +207,6 @@ img {
   font-weight: 700 !important;
 }
 
-.lf-home-tabs button.is-active,
 .lf-library-tabs button.is-active,
 .lf-community-tabs button.is-active,
 .lf-character-filter-chip.is-active,
@@ -284,9 +272,7 @@ img {
 .lf-library-card,
 .lf-review-card,
 .lf-community-card,
-.lf-growth-detail-card,
 .lf-character-hero,
-.lf-character-rating-card,
 .lf-pref-board-card-shell,
 .lf-cb-card-shell {
   border: 1px solid var(--lf-line) !important;
@@ -311,26 +297,7 @@ img {
   padding-bottom: 104px !important;
 }
 
-.lf-home-tabs {
-  padding: 5px !important;
-  border: 1px solid var(--lf-line) !important;
-  border-radius: var(--lf-radius) !important;
-  background: var(--lf-surface-soft) !important;
-}
-
-.lf-home-tabs button {
-  border: 0 !important;
-  background: transparent !important;
-}
-
-.lf-home-tabs button.is-active {
-  background: var(--lf-surface) !important;
-  color: var(--lf-text) !important;
-  box-shadow: var(--lf-shadow-sm) !important;
-}
-
-.lf-continue-section,
-.lf-mood-section { margin-block: 20px 26px !important; }
+.lf-continue-section{ margin-block: 20px 26px !important; }
 
 .lf-continue-card {
   min-height: 112px !important;
@@ -597,22 +564,6 @@ img {
   box-shadow: none !important;
 }
 
-.lf-community-kicker {
-  color: var(--lf-accent) !important;
-  letter-spacing: 0 !important;
-}
-
-.lf-community-stats {
-  gap: 8px !important;
-  margin-top: 14px !important;
-}
-
-.lf-community-stat {
-  border: 1px solid var(--lf-line) !important;
-  border-radius: var(--lf-radius) !important;
-  background: var(--lf-bg) !important;
-}
-
 .lf-review-card,
 .lf-community-card {
   margin: 0 var(--lf-safe-inline) 12px !important;
@@ -645,15 +596,13 @@ img {
   box-shadow: none !important;
 }
 
-.lf-community-like-button.is-active,
-.lf-review-detail-like-button.is-active {
+.lf-community-like-button.is-active{
   border-color: color-mix(in srgb, var(--lf-blue) 40%, var(--lf-line)) !important;
   color: var(--lf-blue) !important;
   background: color-mix(in srgb, var(--lf-blue) 10%, #fff) !important;
 }
 
-.lf-community-dislike-button.is-active,
-.lf-review-detail-dislike-button.is-active {
+.lf-community-dislike-button.is-active{
   border-color: color-mix(in srgb, var(--lf-danger) 40%, var(--lf-line)) !important;
   color: var(--lf-danger) !important;
   background: color-mix(in srgb, var(--lf-danger) 9%, #fff) !important;
@@ -783,24 +732,6 @@ img {
 
 .lf-character-score-row { gap: 6px !important; }
 
-.lf-character-score-button {
-  width: 38px !important;
-  min-width: 38px !important;
-  height: 38px !important;
-  min-height: 38px !important;
-  border: 1px solid var(--lf-line) !important;
-  border-radius: var(--lf-radius) !important;
-  background: var(--lf-bg) !important;
-  color: var(--lf-text) !important;
-  box-shadow: none !important;
-}
-
-.lf-character-score-button.is-active {
-  border-color: var(--lf-accent) !important;
-  background: var(--lf-accent) !important;
-  color: #fff !important;
-}
-
 /* Pickers, sheets and dialogs */
 .lf-image-choice-sheet,
 .lf-cb-picker,
@@ -843,18 +774,9 @@ img {
   outline-offset: 2px !important;
 }
 
-.lf-skip-link:focus {
-  background: var(--lf-accent-strong) !important;
-  color: #fff !important;
-}
-
 @media (max-width: 370px) {
   .lf-app { --lf-safe-inline: 12px; }
   .lf-library-grid { gap-inline: 8px !important; }
-  .lf-character-score-button {
-    width: 34px !important;
-    min-width: 34px !important;
-  }
   .lf-community-action-label { display: none !important; }
 }
 

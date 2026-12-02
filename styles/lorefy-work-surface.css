@@ -75,8 +75,6 @@ html:root:root:root:root .lf-character-score-row { grid-column: 2; display: flex
 .lf-character-score-value { flex: 0 0 48px; text-align: end; font-size: var(--type-footnote); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ui-rating); }
 html:root:root:root:root .lf-character-review-scale { display: flex; align-items: center; gap: 8px; width: min(240px, 60%); min-width: 0; }
 html:root:root:root:root .lf-character-review-scale input[type="range"] { flex: 1; min-width: 0; }
-html:root:root:root:root .lf-character-score-button { width: auto !important; min-width: 36px !important; flex: 1; max-width: 52px; height: 44px !important; border-radius: var(--radius-s) !important; color: var(--ui-muted) !important; font-size: var(--type-subhead) !important; font-weight: 600; }
-html:root:root:root:root .lf-character-score-button.is-active { background: var(--ui-selected) !important; color: var(--ui-action) !important; box-shadow: inset 0 0 0 1px var(--ui-action) !important; }
 .lf-character-work-review { border-top: 1px solid var(--ui-line); margin-top: 20px; }
 .lf-character-work-review > summary { padding-block: 16px; cursor: pointer; font-size: var(--type-subhead); font-weight: 600; }
 html:root:root:root:root .lf-character-page-head { background: transparent !important; }
@@ -89,4 +87,4 @@ html:root:root:root:root .lf-cr-star { width: 44px !important; height: 44px !imp
 html:root:root:root:root .lf-cr-star.is-on { background: var(--ui-selected) !important; color: var(--ui-action) !important; }
 .lf-app.lf-app.lf-app.lf-app .lf-cr-review-card { border: 0 !important; background: transparent !important; padding: 0 !important; box-shadow: none !important; }
 @media (min-width: 700px) { .lf-app.lf-app.lf-app.lf-app .lf-detail-hero { height: 340px !important; min-height: 340px !important; } html:root:root:root:root .lf-character-rating-row { grid-template-columns: 64px minmax(0,1fr) 270px !important; align-items: center; } html:root:root:root:root .lf-character-score-row { grid-column: 3; grid-row: 1 / 3; } html:root:root:root:root .lf-character-meta { grid-row: 1 / 3; align-self: center; } }
-@media (max-width: 359px) { .lf-app.lf-app.lf-app.lf-app .lf-detail-content,html:root:root:root:root .lf-character-page-shell { padding-inline: 16px !important; } html:root:root:root:root .lf-character-score-button { min-width: 30px !important; } }
+@media (max-width: 359px) { .lf-app.lf-app.lf-app.lf-app .lf-detail-content,html:root:root:root:root .lf-character-page-shell { padding-inline: 16px !important; } }

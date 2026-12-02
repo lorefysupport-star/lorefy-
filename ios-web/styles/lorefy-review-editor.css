@@ -11,7 +11,6 @@
 }
 .lf-rating-sheet * { box-sizing: border-box; }
 .lf-rating-sheet button, .lf-rating-sheet input, .lf-rating-sheet textarea { font-family: inherit; }
-.lf-rating-handle { flex: 0 0 auto; width: 32px; height: 4px; border-radius: 2px; background: var(--ui-separator); margin: 9px auto 0; }
 .lf-rating-header { flex: 0 0 auto; min-height: 56px; padding: 4px 20px 8px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--ui-line); }
 .lf-rating-header h2 { margin: 0; font-size: var(--type-body); font-weight: 600; }
 .lf-rating-header button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; color: var(--ui-muted); background: transparent; }
@@ -27,9 +26,6 @@
 .lf-rating-heading h3 { font-size: var(--type-subhead); font-weight: 600; margin: 0; }
 .lf-rating-number { font-size: var(--type-large); line-height: 1.1; font-weight: 600; color: var(--ui-rating, var(--ui-action)); font-variant-numeric: tabular-nums; text-align: end; }
 .lf-rating-number small { display: block; color: var(--ui-muted); font-size: var(--type-caption); line-height: 1.6; font-weight: 400; margin-top: 4px; }
-.lf-app .lf-rating-feathers { display: flex; direction: ltr; justify-content: space-between; gap: 4px; width: 100%; padding-top: 8px; }
-.lf-app .lf-rating-feathers button { flex: 0 0 44px; width: 44px !important; height: 44px !important; min-width: 44px; min-height: 44px; padding: 0 !important; display: grid !important; place-items: center; color: var(--ui-rating) !important; background: transparent !important; border: 0 !important; border-radius: var(--radius-s) !important; }
-.lf-rating-feathers.is-large { max-width: 320px; margin: 4px auto 0; }
 .lf-rating-recommendation { padding: 16px 0 18px; }
 .lf-rating-recommendation p { font-size: var(--type-footnote); font-weight: 600; margin: 0 0 10px; }
 .lf-rating-recommendation > div { display: flex; gap: 8px; }

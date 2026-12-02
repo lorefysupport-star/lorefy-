@@ -158,7 +158,6 @@ test('primary follow action keeps small white text at WCAG AA contrast', () => {
 test('profile social controls use smooth borderless surfaces instead of framed controls', () => {
   const css = fs.readFileSync(path.join(__dirname, '../styles/lorefy-public-profile.css'), 'utf8');
 
-  assert.match(css, /\.lf-reader-type-chip\s*\{[^}]*border:\s*0;/s);
   assert.match(css, /\.lf-reader-follow\s*\{[^}]*border-radius:\s*999px;/s);
   assert.match(css, /\.lf-reader-follow\.is-following\s*\{[^}]*border:\s*0;/s);
   assert.match(css, /\.lf-reader-socials a\s*\{[^}]*border:\s*0;/s);

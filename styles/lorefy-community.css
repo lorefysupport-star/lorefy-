@@ -617,20 +617,6 @@
   margin-top: 7px;
 }
 
-.lf-community-reply-again {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  margin: 2px 12px 8px 0;
-  padding: 5px 8px;
-  border: 0;
-  background: transparent;
-  color: var(--lf-accent, #0a84ff);
-  font-size: var(--type-caption);
-  font-weight: 700;
-  cursor: pointer;
-}
-
 .lf-community-thread-compose {
   display: grid;
   grid-template-columns: 36px minmax(0, 1fr) 40px;

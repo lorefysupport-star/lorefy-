@@ -47,16 +47,12 @@
 }
 
 .lf-page-header,
-.lf-home-header,
-.lf-profile-header,
 .lf-search-header,
-.lf-library-header,
-.lf-community-header {
+.lf-library-header{
   padding-top: calc(var(--lf-safe-top) + 14px) !important;
 }
 
 .lf-app > main,
-.lf-page-content,
 .lf-home-screen,
 .lf-home-page,
 .lf-profile-page,

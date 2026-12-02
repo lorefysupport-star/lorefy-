@@ -185,7 +185,6 @@ html[dir='ltr'] :is(.lf-pref-board-cover-grid,.lf-cb-cover-grid) { direction:ltr
 .lf-app.lf-app.lf-app .lf-appearance-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px; }
 .lf-app.lf-app.lf-app .lf-appearance-option { min-height: 76px; display: grid; justify-items: center; align-content: center; gap: 8px; padding: 10px 4px; border: 1px solid var(--ui-line); border-radius: var(--radius-s); background: var(--ui-surface); color: var(--ui-ink); font-size: var(--type-footnote); cursor: pointer; }
 .lf-app.lf-app.lf-app .lf-appearance-option[aria-pressed='true'] { border: 2px solid var(--ui-action); background: var(--ui-selected); }
-.lf-appearance-swatch { width: 26px; height: 26px; border: 1px solid #9996; border-radius: 50%; }
 .lf-app.lf-app.lf-app :is(.lf-chapter-star.is-filled,.lf-chapter-personal-summary,.lf-rating-display) { color: var(--ui-rating) !important; }
 .lf-app.lf-app.lf-app .lf-rating-feather { stroke: var(--ui-rating); stroke-width: 1.6; }
 .lf-app.lf-app.lf-app .lf-rating-pick-glyph > .lf-rating-feather { stroke: var(--ui-muted) !important; }
@@ -278,17 +277,13 @@ html[dir='ltr'] :is(.lf-pref-board-cover-grid,.lf-cb-cover-grid) { direction:ltr
 
 /* Repeated app scope outranks late legacy theme rules without touching layout logic. */
 /* Screen chrome stays quiet; the catalog and reader content lead. */
-.lf-app.lf-app.lf-app .lf-page-header,
-.lf-app.lf-app.lf-app .lf-home-header { padding-inline: var(--ui-inline) !important; background: var(--ui-bar) !important; border-bottom-color: var(--ui-line) !important; box-shadow: none !important; }
+.lf-app.lf-app.lf-app .lf-page-header{ padding-inline: var(--ui-inline) !important; background: var(--ui-bar) !important; border-bottom-color: var(--ui-line) !important; box-shadow: none !important; }
 .lf-app.lf-app.lf-app .lf-page-header h1 { margin: 0 0 16px !important; font-size: var(--type-title2) !important; font-weight: 600 !important; line-height: 1.4 !important; }
 .lf-app.lf-app.lf-app .lf-page-header { padding-top: calc(var(--nc-top) + 20px) !important; padding-bottom: 12px !important; }
 .lf-app.lf-app.lf-app .lf-greeting-row { min-height: 58px; }
 .lf-app.lf-app.lf-app .lf-user-greeting strong { font-size: var(--type-body) !important; font-weight: 600 !important; }
 .lf-app.lf-app.lf-app .lf-user-greeting small { color: var(--ui-muted) !important; font-size: var(--type-caption) !important; }
 .lf-app.lf-app.lf-app .lf-icon-button { width: 44px !important; height: 44px !important; border: 0 !important; background: var(--ui-fill) !important; box-shadow: none !important; }
-.lf-app.lf-app.lf-app .lf-home-tabs > div { padding: 4px !important; border: 0 !important; border-radius: var(--radius-m) !important; background: var(--ui-fill) !important; }
-.lf-app.lf-app.lf-app .lf-home-tabs button { min-height: 44px !important; border-radius: var(--radius-s) !important; color: var(--ui-muted) !important; font-size: var(--type-footnote) !important; font-weight: 600 !important; }
-.lf-app.lf-app.lf-app .lf-home-tabs button.is-active { color: var(--ui-ink) !important; background: var(--ui-surface) !important; box-shadow: 0 1px 3px rgba(23,40,43,.07) !important; }
 .lf-app.lf-app.lf-app .lf-bottom-nav {
   width: calc(100% - 24px) !important;
   max-width: 520px !important;
@@ -357,7 +352,6 @@ html[dir='ltr'] :is(.lf-pref-board-cover-grid,.lf-cb-cover-grid) { direction:ltr
 .lf-app.lf-app.lf-app .lf-empty-state span { max-width: 32ch; font-size: var(--type-footnote); line-height: 1.75; }
 .lf-app.lf-app.lf-app .lf-continue-card { background: transparent !important; border: 0 !important; box-shadow: none !important; }
 .lf-app.lf-app.lf-app .lf-continue-row { padding-inline: var(--ui-inline) !important; }
-.lf-app.lf-app.lf-app .lf-mood-row { padding-inline: var(--ui-inline) !important; }
 .lf-app.lf-app.lf-app .lf-feature-card { border-radius: var(--ui-radius) !important; }
 .lf-app.lf-app.lf-app .lf-feature-shade { background: linear-gradient(0deg, rgba(6,16,20,.91), rgba(6,16,20,.30) 66%, rgba(6,16,20,.07)) !important; }
 .lf-app.lf-app.lf-app .lf-feature-meta { color: #fff !important; text-shadow: 0 1px 5px rgba(0,0,0,.38); }
@@ -412,8 +406,6 @@ html[dir='ltr'] :is(.lf-pref-board-cover-grid,.lf-cb-cover-grid) { direction:ltr
 .lf-app.lf-app.lf-app .lf-reader-full .lf-reader-avatar { width: 88px !important; height: 88px !important; margin-bottom: 12px !important; border-color: var(--ui-bg) !important; box-shadow: none !important; }
 .lf-app.lf-app.lf-app .lf-reader-identity h1 { font-size: var(--type-title2) !important; font-weight: 600 !important; }
 .lf-app.lf-app.lf-app .lf-reader-bio { color: var(--ui-muted) !important; margin-bottom: 12px !important; font-size: var(--type-footnote) !important; line-height: 1.75 !important; }
-.lf-app.lf-app.lf-app .lf-reader-type-chip { padding: 2px 0 !important; min-height: 28px !important; gap: 6px !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; font-weight: 600 !important; }
-.lf-app.lf-app.lf-app .lf-reader-type-chip small { font-size: var(--type-caption) !important; }
 .lf-app.lf-app.lf-app .lf-reader-social-summary { gap: 14px !important; margin-bottom: 8px !important; }
 .lf-app.lf-app.lf-app .lf-reader-connection strong { font-size: var(--type-subhead) !important; font-weight: 600 !important; }
 .lf-app.lf-app.lf-app .lf-reader-connection span { font-size: var(--type-footnote) !important; }
@@ -481,8 +473,6 @@ html[dir='ltr'] :is(.lf-pref-board-cover-grid,.lf-cb-cover-grid) { direction:ltr
 .lf-app.lf-app.lf-app .lf-community-post-author strong { color: var(--ui-ink) !important; font-size: var(--type-footnote) !important; font-weight: 600 !important; }
 .lf-app.lf-app.lf-app .lf-community-post-author small { color: var(--ui-muted) !important; font-size: var(--type-caption) !important; }
 .lf-app.lf-app.lf-app .lf-community-post-body { margin-block: 14px !important; color: var(--ui-ink) !important; font-size: var(--type-subhead) !important; line-height: 1.9 !important; }
-.lf-app.lf-app.lf-app .lf-community-post-attachment { margin-inline: 0 !important; padding: 12px 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
-.lf-app.lf-app.lf-app .lf-community-post-attachment h4 { font-size: var(--type-footnote) !important; font-weight: 600 !important; }
 .lf-app.lf-app.lf-app .lf-community-post-actions { margin-top: 6px !important; color: var(--ui-muted) !important; }
 .lf-app.lf-app.lf-app .lf-community-post-actions button { min-height: 44px !important; color: var(--ui-muted) !important; border: 0 !important; border-radius: var(--radius-s) !important; background: transparent !important; box-shadow: none !important; font-size: var(--type-caption) !important; }
 .lf-app.lf-app.lf-app .lf-chapter-quick-actions > button { border-radius: var(--radius-s) !important; box-shadow: none !important; color: var(--ui-ink) !important; background: var(--ui-surface) !important; }
@@ -510,7 +500,6 @@ html[dir='ltr'] :is(.lf-pref-board-cover-grid,.lf-cb-cover-grid) { direction:ltr
 .lf-app.lf-app.lf-app .lf-community-page [role="tab"][aria-selected="true"] { color: var(--ui-action) !important; background: var(--ui-selected) !important; font-weight: 600 !important; }
 .lf-app.lf-app.lf-app .lf-community-compose-footer { border-color: var(--ui-line) !important; padding-inline: var(--ui-inline) !important; background: var(--ui-surface) !important; }
 .lf-app.lf-app.lf-app .lf-community-compose-tools button { color: var(--ui-action) !important; background: transparent !important; border: 0 !important; }
-.lf-app.lf-app.lf-app .lf-community-thread-row { padding: 16px var(--ui-inline) !important; border-color: var(--ui-line) !important; }
 .lf-app.lf-app.lf-app .lf-community-thread-rail { background: var(--ui-line) !important; }
 .lf-app.lf-app.lf-app .lf-community-thread-compose { padding-inline: var(--ui-inline) !important; border-color: var(--ui-line) !important; background: var(--ui-surface) !important; }
 .lf-app.lf-app.lf-app .lf-community-thread-compose textarea { color: var(--ui-ink) !important; background: var(--ui-fill) !important; border: 1px solid transparent !important; border-radius: var(--radius-l) !important; font-size: var(--type-subhead) !important; }
@@ -613,15 +602,6 @@ html[dir='ltr'] :is(.lf-pref-board-cover-grid,.lf-cb-cover-grid) { direction:ltr
 .lf-app.lf-app.lf-app .lf-home-reply-head strong { font-size: var(--type-body) !important; font-weight: 600 !important; }
 .lf-app.lf-app.lf-app .lf-home-reply-all { min-height: 44px; color: var(--ui-action) !important; }
 .lf-app.lf-app.lf-app .lf-home-reply-empty { color: var(--ui-muted) !important; font-size: var(--type-footnote) !important; }
-.lf-app.lf-app.lf-app .lf-discover-filters { display: flex; gap: 4px !important; padding: 10px var(--ui-inline) 18px !important; }
-.lf-app.lf-app.lf-app .lf-discover-header { position: relative !important; top: auto !important; padding-bottom: 0 !important; }
-.lf-app.lf-app.lf-app .lf-discover-header h1 { font-size: var(--type-title2) !important; line-height: 1.5 !important; margin-bottom: 0 !important; }
-.lf-app.lf-app.lf-app .lf-discover-filters > button { min-height: 44px; padding: 8px 14px !important; border: 0 !important; border-radius: var(--radius-m) !important; box-shadow: none !important; font-size: var(--type-footnote) !important; font-weight: 500 !important; background: transparent !important; }
-.lf-app.lf-app.lf-app .lf-discover-filters > button[aria-pressed="true"] { color: var(--ui-action) !important; background: var(--ui-selected) !important; }
-.lf-app.lf-app.lf-app .lf-discover-feature { padding: 0 var(--ui-inline) !important; margin-bottom: 28px !important; min-height: 0 !important; }
-.lf-app.lf-app.lf-app .lf-discover-feature-card { border: 0 !important; border-radius: var(--radius-s) !important; }
-.lf-app.lf-app.lf-app .lf-discover-feature-card h2 { color: #fff !important; font-size: var(--type-title2) !important; font-weight: 600 !important; }
-.lf-app.lf-app.lf-app .lf-discover-feature-card p { color: #eef6f4 !important; }
 .lf-app.lf-app.lf-app .lf-discover-categories { padding: 0 var(--ui-inline) !important; margin-block: 0 28px !important; min-height: 0 !important; }
 .lf-app.lf-app.lf-app .lf-discover-categories { container-type: inline-size; }
 .lf-app.lf-app.lf-app .lf-discover-category-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px !important; background: transparent !important; }

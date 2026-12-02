@@ -87,17 +87,10 @@
 }
 
 /* Home */
-.lf-home-header {
-  border-bottom: 1px solid transparent;
-  box-shadow: none !important;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-}
+
 
 .lf-greeting-row,
-.lf-user-greeting,
-.lf-home-tabs,
-.lf-home-tabs > div {
+.lf-user-greeting{
   display: flex;
   align-items: center;
 }
@@ -174,47 +167,11 @@
   font-weight: 700;
 }
 
-.lf-home-tabs {
-  justify-content: flex-start;
-}
-
-.lf-home-tabs > div {
-  gap: 22px;
-}
-
-.lf-home-tabs button {
-  position: relative;
-  min-height: 32px;
-  padding: 5px 0;
-  color: var(--lf-muted);
-  background: transparent;
-  border: 0;
-  font-size: var(--type-footnote);
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.lf-home-tabs button.is-active {
-  color: var(--lf-accent);
-}
-
-.lf-home-tabs button.is-active::after {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 2px;
-  background: var(--lf-accent);
-  border-radius: 2px;
-  content: "";
-}
-
 .lf-home-content {
   padding-top: 8px;
 }
 
-.lf-continue-section,
-.lf-mood-section {
+.lf-continue-section{
   margin-bottom: 28px;
 }
 
@@ -296,48 +253,12 @@
   font-weight: 700;
 }
 
-.lf-mood-section h2,
 .lf-feature-label h2 {
   margin: 0 16px 12px;
   color: var(--lf-text);
   font-size: var(--type-title3);
   font-weight: 700;
   letter-spacing: -0.025em;
-}
-
-.lf-mood-row {
-  display: flex;
-  gap: 9px;
-  overflow-x: auto;
-  padding: 0 16px 3px;
-  scrollbar-width: none;
-}
-
-.lf-mood-row button {
-  min-height: 36px;
-  padding: 7px 15px;
-  color: #7a3cc0;
-  background: #f0e5fb;
-  border: 0;
-  border-radius: var(--radius-m);
-  font-size: var(--type-footnote);
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.lf-mood-row button:nth-child(2) {
-  color: #278b61;
-  background: #e0f3ea;
-}
-
-.lf-mood-row button:nth-child(3) {
-  color: #e34e55;
-  background: #fbe6e8;
-}
-
-.lf-mood-row button:nth-child(4) {
-  color: #d04d9d;
-  background: #f8e6f1;
 }
 
 .lf-feature-card {
@@ -491,21 +412,6 @@
 .lf-profile-favorites > div > div:first-child {
   border-radius: var(--radius-m) !important;
   box-shadow: 0 5px 14px rgba(35, 25, 52, 0.06);
-}
-
-.lf-discover-header {
-  border-bottom: 0;
-}
-
-.lf-discover-header > div > div > p {
-  display: none;
-}
-
-.lf-discover-header h1 {
-  color: var(--lf-text) !important;
-  font-size: var(--type-title2) !important;
-  line-height: 1.25 !important;
-  letter-spacing: -0.035em !important;
 }
 
 .lf-discover-page > div[style*="padding: 0px 16px"] > div {
@@ -756,10 +662,6 @@
 
   .lf-library-grid {
     gap: 14px 9px;
-  }
-
-  .lf-mood-row button {
-    padding-inline: 12px;
   }
 }
 

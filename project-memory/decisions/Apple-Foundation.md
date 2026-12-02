@@ -50,4 +50,15 @@ Removal of superseded CSS remains outside the work page.
 - Settings, inbox and statistics (2026-12-02): the privacy hub joins the inset groups,
   inbox controls are fills, statistics cards drop borders and use Western digits.
 
+## Cleanup
+
+- Wave 1 (2026-12-02): removed 381 rules and trimmed 49 selector lists whose
+  selectors require an lf-* class that no app source renders (about 62 KB, 301
+  !important). A class counts as live if its name, or a dash prefix followed by a
+  quote or +, appears in modules, uploads/files, backend, auth, config, monitoring or
+  the HTML entry points; classes inside :not/:is/:has never count as dead.
+  Evidence: computed-style fingerprints of 19 screens and sheets matched before and
+  after, apart from cover-load timing and scroll offset. Four tests asserting removed
+  selectors were dropped. Shadowed (overridden) rules are not yet removed.
+
 [[00-Home]] | [[playbooks/Apple-Interaction-Quality]]

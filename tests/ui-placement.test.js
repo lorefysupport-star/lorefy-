@@ -122,7 +122,6 @@ test('character ratings use quarter sliders with a feather emblem and the profil
   assert.match(profileTile, /aria-label": item\.score \+ uiText\(" من 5", " out of 5"\)/);
   assert.doesNotMatch(profileTile, /lf-profile-rated-character-score/);
   assert.match(styles, /\.lf-profile-rated-characters-rail\s*\{[^}]*grid-template-columns:\s*repeat\(4, minmax\(0, 1fr\)\)/s);
-  assert.match(styles, /\.lf-character-page \.lf-character-score-button\.is-active[^}]*var\(--lf-review-amber/s);
   assert.match(styles, /\.lf-character-page \.lf-character-meta strong[^}]*var\(--apple-label/s);
   assert.match(styles, /\.lf-app\.is-dark \.lf-character-page-top/);
 });
