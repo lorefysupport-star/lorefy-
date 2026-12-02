@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-02T18:28:32.011Z
-Source commit: c9feca3dccd4e3ad749fb9904cadd7b1e8fc8e38
+Observed: 2026-12-02T21:25:00.595Z
+Source commit: 6c7ab3a84a013bd0d9d462bc222d4f8c1539471a
 
 # Modules Source Inventory
 
@@ -47,7 +47,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-frame-motion.js](../../modules/lorefy-frame-motion.js) (17969 bytes)
 - [modules/lorefy-frame-restoration.js](../../modules/lorefy-frame-restoration.js) (20243 bytes)
 - [modules/lorefy-friend-activity.js](../../modules/lorefy-friend-activity.js) (13551 bytes)
-- [modules/lorefy-growth-features.js](../../modules/lorefy-growth-features.js) (415417 bytes)
+- [modules/lorefy-growth-features.js](../../modules/lorefy-growth-features.js) (425598 bytes)
 - [modules/lorefy-halloween-art.js](../../modules/lorefy-halloween-art.js) (5369 bytes)
 - [modules/lorefy-halloween-motion.js](../../modules/lorefy-halloween-motion.js) (7748 bytes)
 - [modules/lorefy-home-cinema.js](../../modules/lorefy-home-cinema.js) (9659 bytes)

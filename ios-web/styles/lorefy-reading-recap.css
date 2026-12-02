@@ -126,17 +126,27 @@ html .lf-rc .lf-rc-goal-edit { display: grid !important; grid-template-columns: 
 html .lf-rc .lf-rc-goal-edit input { width: 100% !important; min-height: 48px !important; border-radius: 14px !important; font-size: var(--type-body) !important; font-variant-numeric: tabular-nums; }
 html .lf-rc .lf-rc-goal-edit button { min-height: 48px !important; padding: 0 18px !important; border-radius: 14px !important; font-weight: 700 !important; }
 
-html .lf-rc-months .lf-wr-timeline {
-  height: 132px !important; gap: 6px !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important;
+/* Month map: twelve tiles that fill from the bottom like lamplight; the busiest glows amber. */
+html .lf-rc-quilt { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+html .lf-rc-month {
+  position: relative; isolation: isolate; overflow: hidden; display: grid; align-content: space-between; gap: 6px;
+  min-height: 78px; padding: 10px 10px 9px; border-radius: 18px; background: var(--ui-fill-soft);
 }
-html .lf-rc-months .lf-wr-bar { position: relative; border-radius: 8px; background: var(--ui-fill-soft) !important; }
-html .lf-rc-months .lf-wr-bar i { border-radius: 8px !important; box-shadow: none !important; background: color-mix(in srgb, var(--pj-goal) 45%, var(--ui-fill)) !important; transform-origin: bottom; animation: lf-rc-grow .9s cubic-bezier(.2, .8, .2, 1) both; }
-html .lf-rc-months .lf-wr-bar.is-best i { background: var(--pj-goal) !important; }
-html .lf-rc-months .lf-wr-bar.is-now { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pj-goal) 60%, transparent); }
-html .lf-rc-months .lf-wr-bar.is-future { opacity: .45; }
+html .lf-rc-month-fill {
+  position: absolute; inset: auto 0 0; z-index: -1; transform-origin: bottom;
+  background: linear-gradient(to top, color-mix(in srgb, var(--pj-goal) 46%, transparent), color-mix(in srgb, var(--pj-goal) 16%, transparent));
+  animation: lf-rc-grow .9s cubic-bezier(.2, .8, .2, 1) both;
+}
+html .lf-rc-month span { min-width: 0; overflow: hidden; color: var(--ui-secondary); font-size: var(--type-caption); font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+html .lf-rc-month strong { color: var(--ui-ink); font-size: var(--type-subhead); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+html .lf-rc-month.is-best { box-shadow: 0 10px 24px -14px var(--pj-days); }
+html .lf-rc-month.is-best .lf-rc-month-fill { background: linear-gradient(to top, var(--pj-days), color-mix(in srgb, var(--pj-days) 70%, #fff3d6)); }
+html .lf-rc-month.is-best :is(span, strong) { color: #2b1a12; }
+html .lf-rc-month.is-best::after { content: '✦'; position: absolute; top: 8px; inset-inline-end: 10px; color: #2b1a12; font-size: 12px; }
+html .lf-rc-month.is-now:not(.is-best) { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pj-goal) 65%, transparent); }
+html .lf-rc-month.is-future { background: none; outline: 1.5px dashed var(--ui-line); outline-offset: -1.5px; }
+html .lf-rc-month.is-future :is(span, strong) { opacity: .5; }
 @keyframes lf-rc-grow { from { transform: scaleY(0); } }
-html .lf-rc-month-labels { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; margin-top: -6px; color: var(--ui-secondary); font-size: var(--type-caption); font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
-html .lf-rc-month-labels .is-best { color: var(--pj-goal); font-weight: 800; }
 
 html .lf-rc-taste-line { display: grid; gap: 4px; margin: 0; }
 html .lf-rc-taste-line span { color: var(--ui-secondary); font-size: var(--type-footnote); font-weight: 600; }
@@ -179,6 +189,6 @@ html .lf-rc > .lf-rc-share {
   html .lf-rc-year { font-size: 88px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html .lf-pj-ring-value, html .lf-rc-months .lf-wr-bar i { animation: none !important; }
+  html .lf-pj-ring-value, html .lf-rc-month-fill { animation: none !important; }
   html .lf-pj-hero { transition: none; }
 }

@@ -17,6 +17,17 @@ matching `.lf-reader-*` rules for the three new styles. [The whitelist migration
 applied in production on 2026-12-02 (SQL editor); visitors on older clients still fall back to normal. LTR handles in Arabic need a physical
 `text-align:right`/`padding-right`, because logical properties follow the handle's own `dir=ltr`.
 
+2026-12-03 (owner request, recap share image + month map): the old aurora share poster
+(`wrPosterLocalized`, Arabic-only, no covers) is replaced by `wrRecapPoster`, a 1080×1920 warm
+"reading lamp" story: the year's number, goal bar, three facts, the top three covers as taped
+prints, a 12-month strip with the busiest month in amber, taste and sign-off, in Arabic or English.
+Covers load through `LorefyShareStudio.loadImage` (CORS fallbacks); a tainted canvas is redrawn with
+lettered prints. Sharing goes through `LorefyShareStudio.nativeFileShare` (Capacitor share on
+iOS), falling back to a download. The months bars became `wrBuildMonthMap`, a 4×3 tile map that
+fills by each month's share of the busiest one (amber, ✦); future months are dashed.
+Evidence: recap-integrity and placement tests, full suite, headless Chromium poster downloads in
+Arabic and English. Not checked on a device share sheet.
+
 2026-12-02 (owner request, header fixes + recap redesign): card, cinema and minimal headers are
 fixed in [profile styles](../../styles/lorefy-profile-styles.css): card's top buttons sit inside the
 card, cinema's banner is rounded with a lighter scrim (not clipped when the avatar has a decoration),

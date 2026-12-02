@@ -300,10 +300,14 @@ test('yearly summary is a single clean reading dashboard instead of nested tabs'
   for (const part of ['lf-rc-hero', 'lf-rc-goal', 'lf-rc-months', 'lf-rc-taste', 'lf-rc-ledger']) {
     assert.match(summary, new RegExp(part), part);
   }
-  for (const part of ['lf-rc-hero', 'lf-rc-card', 'lf-rc-months', 'lf-rc-podium', 'lf-rc-bento', 'lf-pj-rings']) {
+  for (const part of ['lf-rc-hero', 'lf-rc-card', 'lf-rc-quilt', 'lf-rc-month', 'lf-rc-podium', 'lf-rc-bento', 'lf-pj-rings']) {
     assert.match(styles, new RegExp('\.' + part), part);
   }
   assert.match(summary, /layout\.journeyRings\(/, 'the summary draws the same rings as the profile card');
+  assert.match(summary, /wrBuildMonthMap\(/);
+  assert.match(source, /function wrRecapPoster\(s, images\)/);
+  assert.match(source, /studio\.loadImage\(src\)/, 'covers load through the share studio CORS fallbacks');
+  assert.match(source, /getImageData\(0, 0, 1, 1\); \} catch \(e\) \{ cv = wrRecapPoster\(summary, \[\]\)/, 'a tainted canvas is redrawn without covers');
   assert.doesNotMatch(summary, /class: "lf-wr-tabs"|lf-wr-summary-hero|lf-wr-summary-kpis/);
   assert.match(index, /styles\/lorefy-reading-recap\.css\?v=/);
 });
