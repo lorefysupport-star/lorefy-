@@ -61,4 +61,12 @@ Removal of superseded CSS remains outside the work page.
   after, apart from cover-load timing and scroll offset. Four tests asserting removed
   selectors were dropped. Shadowed (overridden) rules are not yet removed.
 
+- Wave 2 (2026-12-02): removed 280 overridden rules from the four oldest sheets (ui,
+  system, redesign, apple-ui). A rule went only if blanking it changed no property it
+  declares on any element it matches, across 26 screens and sheets in Arabic dark 390px,
+  English light 390px and Arabic light 320px. Rules that never matched were kept, as were
+  html/body rules, rules pinned by tests, and pairs that duplicate one value (overflow,
+  contain, scroll-behavior): removing both at once changed the page. Other sheets are
+  not yet swept.
+
 [[00-Home]] | [[playbooks/Apple-Interaction-Quality]]

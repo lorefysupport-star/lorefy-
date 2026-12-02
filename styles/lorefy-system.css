@@ -77,11 +77,6 @@ body {
   background: var(--lf-paper) !important;
 }
 
-.lf-app *,
-.lf-auth * {
-  box-sizing: border-box;
-}
-
 .lf-app button,
 .lf-app [role="button"],
 .lf-auth button,
@@ -89,15 +84,6 @@ body {
   min-height: var(--lf-touch) !important;
   touch-action: manipulation;
   -webkit-tap-highlight-color: rgba(124, 58, 237, 0.12);
-}
-
-.lf-app button,
-.lf-auth button,
-.lf-app input,
-.lf-auth input,
-.lf-app textarea,
-.lf-auth textarea {
-  font-family: var(--lf-font-body) !important;
 }
 
 .lf-app button:focus-visible,
@@ -175,18 +161,6 @@ body {
   -webkit-backdrop-filter: blur(16px) saturate(130%);
 }
 
-.lf-page-header h1,
-.lf-library-header h1,
-.lf-search-header h1,
-.lf-detail-content h1 {
-  color: var(--lf-ink) !important;
-  font-size: clamp(22px, 6vw, 26px) !important;
-  font-weight: 700 !important;
-  line-height: 1.35 !important;
-  letter-spacing: -0.025em !important;
-  text-wrap: balance;
-}
-
 .lf-section-head h2,
 .lf-feature-label h2 {
   color: var(--lf-ink) !important;
@@ -209,14 +183,6 @@ body {
   padding-top: var(--lf-space-3) !important;
 }
 
-.lf-greeting-row {
-  margin-bottom: var(--lf-space-4) !important;
-}
-
-.lf-user-greeting {
-  gap: var(--lf-space-3) !important;
-}
-
 .lf-user-greeting span {
   color: var(--lf-ink-muted) !important;
   font-size: var(--type-footnote) !important;
@@ -226,15 +192,6 @@ body {
   color: var(--lf-ink) !important;
   font-size: var(--type-body) !important;
   font-weight: 700 !important;
-}
-
-.lf-icon-button {
-  width: var(--lf-touch) !important;
-  height: var(--lf-touch) !important;
-  min-width: var(--lf-touch) !important;
-  background: var(--lf-surface) !important;
-  border: 1px solid var(--lf-line) !important;
-  box-shadow: 0 3px 10px rgba(37, 25, 50, 0.05) !important;
 }
 
 .lf-continue-section{
@@ -285,18 +242,6 @@ body {
   text-wrap: pretty;
 }
 
-.lf-pill {
-  min-height: var(--lf-touch) !important;
-  border-radius: 999px !important;
-  font-size: var(--type-footnote) !important;
-}
-
-.lf-app .lf-pill[style*="color: rgb(255, 255, 255)"] {
-  color: #ffffff !important;
-  background: var(--lf-purple) !important;
-  border-color: var(--lf-purple) !important;
-}
-
 .lf-cover-card,
 .lf-library-card,
 .lf-search-result,
@@ -318,38 +263,8 @@ body {
   background: var(--lf-surface-subtle);
 }
 
-.lf-type-badge,
-.lf-status-badge {
-  box-shadow: none !important;
-}
-
 /* Library */
-.lf-library-tabs {
-  gap: var(--lf-space-2) !important;
-  padding-block: 2px;
-  scroll-snap-type: x proximity;
-}
 
-.lf-library-tabs button {
-  min-height: var(--lf-touch) !important;
-  color: var(--lf-ink-secondary) !important;
-  background: var(--lf-surface) !important;
-  border: 1px solid var(--lf-line) !important;
-  border-radius: 999px !important;
-  font-size: var(--type-footnote) !important;
-  scroll-snap-align: start;
-}
-
-.lf-library-tabs button.is-active {
-  color: #ffffff !important;
-  background: var(--lf-purple) !important;
-  border-color: var(--lf-purple) !important;
-}
-
-.lf-library-grid {
-  gap: 18px 12px !important;
-  padding: 16px 16px calc(var(--nc-bottom) + 92px) !important;
-}
 
 .lf-library-copy strong {
   color: var(--lf-ink) !important;
@@ -372,11 +287,6 @@ body {
   padding: var(--lf-space-8) var(--lf-space-5);
 }
 
-.lf-empty-state strong {
-  color: var(--lf-ink) !important;
-  font-size: var(--type-body) !important;
-}
-
 .lf-empty-state span {
   color: var(--lf-ink-muted) !important;
   font-size: var(--type-footnote) !important;
@@ -384,24 +294,12 @@ body {
 }
 
 /* Search, discover, community */
-.lf-search-box,
-.lf-work-search {
-  min-height: 48px !important;
-  background: var(--lf-surface) !important;
-  border: 1px solid var(--lf-line) !important;
-  border-radius: var(--lf-radius-md) !important;
-  box-shadow: none !important;
-}
+
 
 .lf-search-box:focus-within,
 .lf-work-search:focus-within {
   border-color: color-mix(in srgb, var(--lf-purple) 55%, var(--lf-line)) !important;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--lf-purple) 12%, transparent) !important;
-}
-
-.lf-search-result {
-  min-height: 88px;
-  border-bottom: 1px solid var(--lf-line);
 }
 
 .lf-discover-page > div[style*="padding: 0px 16px"] > div,
@@ -413,14 +311,8 @@ body {
   box-shadow: none !important;
 }
 
-.lf-community-page {
-  padding-top: var(--lf-space-3) !important;
-}
-
 /* Detail and profile */
-.lf-detail-hero {
-  height: 250px !important;
-}
+
 
 .lf-detail-content {
   background: var(--lf-paper);
@@ -431,23 +323,6 @@ body {
   font-size: var(--type-subhead) !important;
   line-height: 1.85 !important;
   text-wrap: pretty;
-}
-
-.lf-profile-banner {
-  height: 168px !important;
-}
-
-.lf-profile-banner > img,
-.lf-detail-hero > img {
-  filter: saturate(0.78) contrast(0.98) !important;
-}
-
-.lf-profile-identity {
-  padding-top: 44px !important;
-}
-
-.lf-profile-favorites {
-  gap: var(--lf-space-3) !important;
 }
 
 .lf-profile-preference-boards {
@@ -483,20 +358,6 @@ body {
   margin: 0 0 2px !important;
   color: var(--lf-purple) !important;
   font-size: 11px !important;
-  font-weight: 800;
-}
-
-.lf-pref-board-insights button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-width: 88px;
-  color: #ffffff;
-  background: var(--lf-purple);
-  border: 0;
-  border-radius: 999px;
-  font-size: 12px;
   font-weight: 800;
 }
 
@@ -551,11 +412,6 @@ body {
   pointer-events: none;
   border-radius: 25px;
   border: 1px solid rgba(255, 255, 255, 0.48);
-}
-
-.lf-pref-board-card-shell.is-active {
-  border-color: color-mix(in srgb, var(--lf-board-accent) 54%, var(--lf-line));
-  box-shadow: 0 18px 40px color-mix(in srgb, var(--lf-board-accent) 14%, transparent);
 }
 
 .lf-pref-board-card-head {
@@ -642,12 +498,6 @@ body {
   cursor: pointer;
 }
 
-.lf-pref-board-card-actions button:first-child {
-  color: var(--lf-ink);
-  background: color-mix(in srgb, var(--lf-surface-subtle) 86%, #fff);
-  border: 1px solid var(--lf-line);
-}
-
 .lf-pref-board-card:focus-visible {
   border-color: color-mix(in srgb, var(--lf-purple) 60%, var(--lf-line));
 }
@@ -664,17 +514,6 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.lf-pref-board-card-title {
-  font-size: 13px;
-  font-weight: 900;
-}
-
-.lf-pref-board-card-meta {
-  color: var(--lf-ink-muted);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
 }
 
 .lf-pref-board-detail {
@@ -1448,24 +1287,6 @@ body {
     linear-gradient(180deg, color-mix(in srgb, var(--lf-paper) 88%, #ffffff) 0%, var(--lf-paper) 44%);
 }
 
-.lf-profile-page {
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--lf-purple-soft) 34%, transparent) 0 220px, transparent 220px),
-    var(--lf-paper) !important;
-}
-
-.lf-profile-banner {
-  height: 176px !important;
-}
-
-.lf-profile-identity {
-  padding-inline: 18px !important;
-}
-
-.lf-profile-identity p {
-  letter-spacing: 0 !important;
-}
-
 .lf-profile-preference-boards {
   padding: 16px 16px 30px !important;
   container-type: inline-size;
@@ -1503,70 +1324,12 @@ body {
   font-size: 12px !important;
 }
 
-.lf-pref-board-kicker {
-  color: var(--lf-purple-strong) !important;
-  letter-spacing: 0 !important;
-}
-
-.lf-pref-board-rail {
-  gap: 12px !important;
-}
-
-.lf-pref-board-card-shell {
-  gap: 10px !important;
-  padding: 12px !important;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--lf-surface) 96%, #ffffff), color-mix(in srgb, var(--lf-surface-subtle) 72%, var(--lf-surface))),
-    linear-gradient(90deg, color-mix(in srgb, var(--lf-board-accent) 10%, transparent), transparent 58%) !important;
-  border-color: color-mix(in srgb, var(--lf-board-accent) 22%, var(--lf-line)) !important;
-  border-radius: 18px !important;
-  box-shadow: 0 10px 22px rgba(37, 25, 50, 0.06) !important;
-}
-
 .lf-pref-board-card-shell::before {
   inset: 0 !important;
   border: 0 !important;
   border-radius: 18px !important;
   background: linear-gradient(90deg, var(--lf-board-accent) 0 4px, transparent 4px);
   opacity: .9;
-}
-
-.lf-pref-board-card-shell.is-active {
-  box-shadow: 0 12px 24px color-mix(in srgb, var(--lf-board-accent) 13%, transparent) !important;
-}
-
-.lf-pref-board-card-head {
-  align-items: flex-start !important;
-  padding-inline-start: 8px;
-}
-
-.lf-pref-board-card-title {
-  font-size: 13.5px !important;
-  letter-spacing: 0 !important;
-}
-
-.lf-pref-board-card-meta,
-.lf-pref-board-card-note {
-  color: var(--lf-ink-muted) !important;
-}
-
-.lf-pref-board-card-note {
-  margin-top: -2px !important;
-  padding-inline-start: 8px;
-  font-size: 10.5px !important;
-}
-
-.lf-pref-board-card-share {
-  min-width: 42px !important;
-  min-height: 34px !important;
-  padding: 7px 10px !important;
-  border-radius: 10px !important;
-  box-shadow: none !important;
-}
-
-.lf-pref-board-card-shell .lf-pref-board-cover-grid {
-  gap: 7px !important;
-  margin-top: 2px !important;
 }
 
 .lf-pref-board-card-shell .lf-pref-empty-slot {
@@ -1581,23 +1344,6 @@ body {
     linear-gradient(180deg, color-mix(in srgb, var(--lf-surface) 88%, #ffffff), color-mix(in srgb, var(--lf-surface-subtle) 76%, #ffffff));
   border: 1px solid color-mix(in srgb, var(--lf-board-accent) 24%, var(--lf-line)) !important;
   border-radius: 8px !important;
-}
-
-.lf-pref-board-card-shell .lf-pref-empty-slot::after {
-  content: "+";
-  position: absolute;
-  top: 6px;
-  inset-inline-end: 6px;
-  display: grid;
-  width: 17px;
-  height: 17px;
-  place-items: center;
-  color: #ffffff;
-  background: var(--lf-board-accent);
-  border-radius: 50%;
-  font-size: 12px;
-  font-weight: 900;
-  line-height: 1;
 }
 
 .lf-pref-board-card-shell .lf-pref-empty-slot strong {
@@ -1640,16 +1386,6 @@ body {
 
 .lf-pref-board-card-actions {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-}
-
-.lf-pref-board-card-actions button {
-  min-height: 36px !important;
-  border-radius: 10px !important;
-  font-size: 10.5px !important;
-}
-
-.lf-profile-preference-boards {
-  padding: 8px 16px 24px !important;
 }
 
 .lf-profile-preference-boards::before {
@@ -1872,10 +1608,6 @@ body {
   border-radius: 999px 999px 0 0;
 }
 
-.lf-pref-board-tabs button.is-active {
-  color: var(--lf-ink);
-}
-
 .lf-pref-board-tabs button.is-active::after {
   background: var(--lf-purple);
 }
@@ -1889,11 +1621,6 @@ body {
     linear-gradient(90deg, color-mix(in srgb, var(--lf-paper) 100%, transparent), color-mix(in srgb, var(--lf-paper) 72%, transparent));
   border: 0;
   cursor: pointer;
-}
-
-.lf-pref-tab-jump.is-right {
-  background:
-    linear-gradient(270deg, color-mix(in srgb, var(--lf-paper) 100%, transparent), color-mix(in srgb, var(--lf-paper) 72%, transparent));
 }
 
 .lf-pref-tab-jump:focus-visible {
@@ -1927,22 +1654,6 @@ body {
 
 .lf-pref-board-hub .lf-pref-board-card-main {
   pointer-events: none;
-}
-
-.lf-pref-board-hub .lf-pref-board-card-title {
-  font-size: 15px !important;
-}
-
-.lf-pref-board-hub .lf-pref-board-card-note {
-  margin-top: -4px !important;
-}
-
-.lf-pref-board-hub .lf-pref-board-card-shell .lf-pref-board-cover-grid {
-  gap: 8px !important;
-}
-
-.lf-pref-board-hub .lf-pref-board-card-shell .lf-pref-empty-slot {
-  min-height: 82px !important;
 }
 
 .lf-pref-board-hub .lf-pref-slot-picker {
@@ -2085,10 +1796,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   cursor: pointer;
 }
 
-.lf-detail-action-row-with-characters > button:not(.lf-review-action-button):not(.lf-character-action-button) {
-  order: 3;
-}
-
 .lf-detail-action-row-with-characters > button:last-child:not(.lf-review-action-button):not(.lf-character-action-button) {
   order: 4;
 }
@@ -2106,11 +1813,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   direction: rtl;
   padding: calc(var(--nc-top) + 10px) 16px calc(var(--nc-bottom) + 96px);
   -webkit-overflow-scrolling: touch;
-}
-
-.lf-character-page-shell {
-  width: min(100%, 560px);
-  margin: 0 auto;
 }
 
 .lf-character-page-top {
@@ -2276,31 +1978,11 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 }
 
 @media (max-width: 430px) {
-  .lf-character-hero {
-    grid-template-columns: minmax(0, 1fr) 78px;
-    gap: 10px;
-    padding: 10px;
-  }
-
-  .lf-character-hero-cover {
-    grid-column: 2;
-    grid-row: 1 / span 3;
-    width: 78px;
-    min-height: 116px;
-  }
-
-  .lf-character-hero-copy {
-    display: contents;
-  }
 
   .lf-character-kicker,
   .lf-character-hero-copy > strong,
   .lf-character-hero-copy > p {
     grid-column: 1;
-  }
-
-  .lf-character-hero-copy > strong {
-    font-size: var(--type-title3);
   }
 
   .lf-character-hero-copy > p {
@@ -2313,10 +1995,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
     gap: 6px;
     margin-top: 4px;
   }
-}
-
-.lf-character-page-panel {
-  margin-top: 16px;
 }
 
 .lf-character-page-head {
@@ -2389,14 +2067,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   color: color-mix(in srgb, var(--lf-ink-muted) 76%, transparent);
 }
 
-.lf-character-filter-row {
-  display: flex;
-  gap: 7px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-  scrollbar-width: none;
-}
-
 .lf-character-filter-row::-webkit-scrollbar {
   display: none;
 }
@@ -2415,42 +2085,10 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   cursor: pointer;
 }
 
-.lf-character-filter-chip.is-active {
-  border-color: color-mix(in srgb, var(--lf-purple) 34%, transparent);
-  color: #fff;
-  background: linear-gradient(135deg, var(--lf-purple), #176eea);
-  box-shadow: 0 12px 26px -18px color-mix(in srgb, var(--lf-purple) 62%, transparent);
-}
-
 .lf-character-page-list {
   display: grid;
   gap: 9px;
   margin-top: 14px;
-}
-
-.lf-character-page .lf-character-rating-row {
-  grid-template-columns: 68px minmax(0, 1fr);
-  border: 1px solid color-mix(in srgb, var(--lf-line) 86%, transparent);
-  border-radius: var(--radius-l);
-  background: var(--lf-surface);
-  box-shadow: 0 12px 28px -28px rgba(24, 19, 31, 0.42);
-  padding: 10px;
-}
-
-.lf-character-page .lf-character-rating-row:first-child {
-  border-top: 1px solid color-mix(in srgb, var(--lf-line) 86%, transparent);
-  padding-top: 10px;
-}
-
-.lf-character-page .lf-character-portrait {
-  width: 68px;
-  height: 88px;
-  border-radius: var(--radius-m);
-}
-
-.lf-character-page .lf-character-score-row {
-  gap: 6px;
-  margin-top: 2px;
 }
 
 .lf-character-empty-search {
@@ -2482,21 +2120,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   flex: 0 0 auto;
   color: var(--lf-purple);
   text-decoration: none;
-}
-
-.lf-character-rating-row {
-  min-width: 0;
-  display: grid;
-  grid-template-columns: 58px minmax(0, 1fr);
-  gap: 10px;
-  align-items: center;
-  border-top: 1px solid color-mix(in srgb, var(--lf-line) 70%, transparent);
-  padding-top: 10px;
-}
-
-.lf-character-rating-row:first-child {
-  border-top: 0;
-  padding-top: 0;
 }
 
 .lf-character-portrait {
@@ -2739,10 +2362,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   white-space: nowrap;
 }
 
-.lf-character-meta {
-  min-width: 0;
-}
-
 .lf-character-name-line {
   min-width: 0;
   display: grid;
@@ -2774,12 +2393,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   white-space: nowrap;
 }
 
-.lf-character-meta strong {
-  color: var(--lf-ink);
-  font-size: var(--type-footnote);
-  font-weight: 700;
-}
-
 .lf-character-meta span {
   color: var(--lf-ink-muted);
   font-size: var(--type-caption);
@@ -2802,13 +2415,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-character-meta small a {
   color: var(--lf-purple);
   text-decoration: none;
-}
-
-.lf-character-score-row {
-  grid-column: 2;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px;
 }
 
 .lf-character-rating-row.is-hidden {
@@ -2859,49 +2465,9 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 }
 
 /* Bottom navigation */
-.lf-bottom-nav {
-  min-height: 74px !important;
-  padding: 6px 0 max(6px, calc(var(--nc-bottom) - 6px)) !important;
-  background: color-mix(in srgb, var(--lf-surface) 97%, transparent) !important;
-  border-top: 1px solid var(--lf-line) !important;
-  border-radius: 0 !important;
-  box-shadow: 0 -4px 14px rgba(37, 25, 50, 0.045) !important;
-  backdrop-filter: blur(16px) saturate(130%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(130%) !important;
-}
 
-.lf-nav-item {
-  min-height: 54px !important;
-  color: var(--lf-ink-muted) !important;
-}
-
-.lf-nav-item.is-active {
-  color: var(--lf-purple) !important;
-}
-
-.lf-nav-icon {
-  min-width: 42px;
-  min-height: 28px;
-  padding: 3px 10px !important;
-  background: transparent !important;
-  border-radius: 999px !important;
-}
-
-.lf-nav-item.is-active .lf-nav-icon {
-  background: var(--lf-purple-soft) !important;
-}
-
-.lf-nav-item > span:last-child {
-  font-size: var(--type-caption) !important;
-  font-weight: 600 !important;
-}
 
 @media (max-width: 360px) {
-  .lf-library-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px 9px !important;
-    padding-inline: 12px !important;
-  }
 
   .lf-continue-card {
     min-width: calc(100vw - 40px) !important;
@@ -2966,12 +2532,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   to { opacity: 0; transform: translateY(14px); }
 }
 
-.lf-character-page [data-stat],
-.lf-character-page .lf-cr-star,
-.lf-character-page .lf-character-stat-grid b {
-  font-variant-numeric: tabular-nums;
-}
-
 /* Apple segmented-style 1–5 score control */
 .lf-character-page .lf-character-score-row {
   gap: 6px;
@@ -2979,10 +2539,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 }
 
 /* Portraits + rows a touch more iOS */
-.lf-character-page .lf-character-portrait {
-  border-radius: var(--radius-l);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), 0 8px 18px -12px rgba(24, 19, 31, 0.5);
-}
+
 
 .lf-character-page .lf-character-rating-row {
   align-items: center;
@@ -3013,11 +2570,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   font-size: var(--type-body);
   font-weight: 700;
   letter-spacing: -0.02em;
-}
-
-.lf-cr-star-row {
-  display: inline-flex;
-  gap: 4px;
 }
 
 .lf-cr-star {
@@ -3114,10 +2666,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   line-height: 1;
 }
 
-.lf-detail-action-row-with-characters > .lf-character-action-button {
-  box-shadow: 0 12px 26px -14px color-mix(in srgb, var(--lf-purple) 70%, transparent);
-}
-
 /* Preview affordance — design handoff only (?qa=growth-v15) */
 .lf-cr-preview-fab {
   position: fixed;
@@ -3209,22 +2757,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   transform: translateY(1px) scale(0.99) !important;
   box-shadow: 0 6px 18px -10px rgba(60, 30, 110, 0.34) !important;
 }
-.lf-pref-launcher-icon {
-  width: 44px !important;
-  height: 44px !important;
-  border-radius: var(--radius-l) !important;
-  background:
-    linear-gradient(155deg, color-mix(in srgb, var(--lf-purple) 90%, #a970ff) 0%, var(--lf-purple-strong) 100%) !important;
-  box-shadow:
-    0 1px 1px rgba(255, 255, 255, 0.4) inset,
-    0 10px 20px -8px color-mix(in srgb, var(--lf-purple) 60%, transparent) !important;
-}
-.lf-pref-launcher-copy strong {
-  font-family: var(--lf-pref-sf);
-  font-size: var(--type-subhead) !important;
-  font-weight: 700 !important;
-  letter-spacing: -0.01em !important;
-}
 .lf-pref-launcher-copy em {
   font-size: var(--type-caption) !important;
   color: var(--lf-ink-secondary) !important;
@@ -3243,11 +2775,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 }
 
 /* ---- Hub shell + header ---- */
-.lf-pref-board-hub {
-  background:
-    radial-gradient(120% 60% at 50% -8%, color-mix(in srgb, var(--lf-purple) 8%, var(--lf-paper)) 0%, var(--lf-paper) 60%),
-    var(--lf-paper) !important;
-}
+
 .lf-pref-board-hub-head {
   grid-template-columns: 44px minmax(0, 1fr) !important;
   padding: calc(var(--nc-top) + 14px) 18px 14px !important;
@@ -3585,7 +3113,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-cb-card-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; margin-top: 2px; }
 .lf-cb-card-actions button { min-height: 46px; border: 0; border-radius: 14px; cursor: pointer; font-family: var(--lf-cb-sf); font-size: 13.5px; font-weight: 700; letter-spacing: -0.01em; transition: transform 0.15s; }
 .lf-cb-card-actions button:active { transform: scale(0.97); }
-.lf-cb-act-primary { color: #fff; background: linear-gradient(160deg, color-mix(in srgb, var(--lf-cb-accent, var(--lf-purple)) 90%, #fff 6%), var(--lf-cb-accent, var(--lf-purple))); box-shadow: 0 12px 24px -12px color-mix(in srgb, var(--lf-cb-accent, var(--lf-purple)) 70%, transparent); }
 .lf-cb-act-secondary { color: var(--lf-ink); background: color-mix(in srgb, var(--lf-surface-subtle) 70%, #fff); box-shadow: 0 0 0 1px color-mix(in srgb, var(--lf-line) 80%, transparent) inset; }
 
 /* picker sheet */
@@ -3769,20 +3296,12 @@ body.lf-pref-hub-open .lf-pref-board-hub {
    ============================================================ */
 
 /* ---- Bottom tab bar: true iOS finish — tint-only active, hairline, deep blur ---- */
-.lf-bottom-nav {
-  min-height: 70px !important;
-  background: color-mix(in srgb, var(--lf-surface) 80%, transparent) !important;
-  border-top: 0.5px solid color-mix(in srgb, var(--lf-line) 92%, transparent) !important;
-  box-shadow: none !important;
-  backdrop-filter: saturate(180%) blur(22px) !important;
-  -webkit-backdrop-filter: saturate(180%) blur(22px) !important;
-}
+
 .lf-nav-item {
   gap: 3px !important;
   color: color-mix(in srgb, var(--lf-ink-muted) 88%, transparent) !important;
   transition: color 0.2s var(--lf-ease-out) !important;
 }
-.lf-nav-item.is-active { color: var(--lf-purple) !important; }
 .lf-nav-icon {
   min-width: 0 !important;
   min-height: 0 !important;
@@ -3790,22 +3309,9 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   background: transparent !important;
   transition: transform 0.24s var(--lf-ease-out) !important;
 }
-.lf-nav-item.is-active .lf-nav-icon {
-  background: transparent !important;
-  transform: translateY(-1px) scale(1.04);
-}
-.lf-nav-item > span:last-child {
-  font-size: var(--type-caption) !important;
-  font-weight: 600 !important;
-  letter-spacing: -0.01em !important;
-}
-.lf-nav-item.is-active > span:last-child { font-weight: 700 !important; }
 
 /* ---- Profile: refined identity spacing ---- */
-.lf-profile-identity > p:first-of-type,
-.lf-profile-identity p[style*="font-size: 22px"] {
-  letter-spacing: -0.028em !important;
-}
+
 
 /* ---- Profile stat row: grouped Apple metric card (no boxy per-tile borders) ---- */
 /* ---- Profile stat row: reference style — boxless, no icons, big numbers ---- */
@@ -3862,12 +3368,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   gap: 10px !important;
   padding-inline: 6px !important;
 }
-.lf-profile-favorites > div {
-  width: 100% !important;
-  min-height: var(--lf-profile-favorite-min-height) !important;
-  aspect-ratio: 2 / 3 !important;
-  border-radius: var(--radius-l) !important;
-}
 .lf-profile-favorites > div > img {
   width: 100% !important;
   height: 100% !important;
@@ -3900,14 +3400,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 
 /* ---- Detail (work) page: Apple-grade pass ---- */
 /* score tiles (بناء العالم / الشخصيات / الرسومات / القصة): boxy bordered → soft chips */
-.lf-detail-content div[style*="min-width: 66px"] {
-  min-width: 74px !important;
-  padding: 12px 10px !important;
-  background: color-mix(in srgb, var(--lf-purple) 5%, var(--lf-surface-subtle)) !important;
-  border: 0 !important;
-  border-radius: var(--radius-l) !important;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lf-line) 55%, transparent) !important;
-}
+
 .lf-detail-content div[style*="min-width: 66px"] > *:first-child {
   font-size: var(--type-body) !important;
   font-weight: 700 !important;
@@ -3921,26 +3414,10 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   font-weight: 600 !important;
 }
 /* score row: a touch more air */
-.lf-detail-content div[style*="min-width: 66px"]:first-child { margin-inline-start: 0; }
+
 
 /* action buttons: clear hierarchy — primary filled review, secondary tinted rating (no AI gradient) */
-.lf-detail-action-row-with-characters > .lf-review-action-button {
-  border: 0 !important;
-  border-radius: var(--radius-l) !important;
-  color: #ffffff !important;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--lf-purple) 95%, #ffffff), var(--lf-purple-strong)) !important;
-  box-shadow: 0 12px 26px -14px color-mix(in srgb, var(--lf-purple) 72%, transparent) !important;
-  font-weight: 700 !important;
-}
-.lf-detail-action-row-with-characters > .lf-character-action-button {
-  border: 1px solid color-mix(in srgb, var(--lf-purple) 26%, transparent) !important;
-  border-radius: var(--radius-l) !important;
-  color: var(--lf-purple-strong) !important;
-  background: color-mix(in srgb, var(--lf-purple) 10%, var(--lf-surface)) !important;
-  box-shadow: none !important;
-  font-weight: 700 !important;
-}
-.lf-detail-action-row-with-characters > .lf-character-action-button svg { color: currentColor !important; }
+
 
 /* ---- Empty states: bare icon+text (wireframe) → refined ---- */
 .lf-empty-state {
@@ -3958,12 +3435,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   border: 1px solid color-mix(in srgb, var(--lf-purple) 16%, transparent) !important;
   border-radius: 999px !important;
   stroke-width: 1.75 !important;
-}
-.lf-empty-state strong {
-  color: var(--lf-ink) !important;
-  font-size: var(--type-body) !important;
-  font-weight: 700 !important;
-  letter-spacing: -0.02em !important;
 }
 .lf-empty-state span {
   max-width: 32ch;
@@ -3997,37 +3468,14 @@ body.lf-pref-hub-open .lf-pref-board-hub {
    ════════════════════════════════════════════════════════════ */
 
 /* ---------- 1) Profile header: TRUE seamless blend (kills the line) ---------- */
-.lf-profile-banner {
-  background: var(--lf-paper) !important;
-}
-.lf-profile-banner > img {
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 97%) !important;
-  mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 97%) !important;
-}
+
 /* the old overlay gradient is redundant now — the mask does the work */
-.lf-profile-banner::after { content: none !important; }
+
 /* page canvas: flat paper so nothing can mismatch */
-.lf-profile-page,
-.lf-app.is-dark .lf-profile-page {
-  background: var(--lf-paper) !important;
-}
+
 
 /* ---------- 2) Global rhythm: hairlines, radii, quieter chrome ---------- */
-.lf-library-header,
-.lf-search-header{
-  background: color-mix(in srgb, var(--lf-paper) 88%, transparent) !important;
-  border-bottom: 1px solid color-mix(in srgb, var(--lf-line) 55%, transparent) !important;
-  backdrop-filter: blur(18px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
-  box-shadow: none !important;
-}
-.lf-page-header h1,
-.lf-library-header h1,
-.lf-search-header h1{
-  font-size: var(--type-title1) !important;
-  font-weight: 700 !important;
-  letter-spacing: -0.02em !important;
-}
+
 
 /* section heads: quiet editorial label + smaller "more" link */
 .lf-section-head { margin-bottom: 10px !important; }
@@ -4056,7 +3504,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 }
 .lf-cover-frame img,
 .lf-library-cover img { border-radius: var(--radius-m) !important; }
-.lf-cover-card { border-radius: var(--radius-m) !important; }
 
 /* badges: hairline ghosts instead of filled blobs */
 .lf-type-badge,
@@ -4076,10 +3523,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-user-greeting span {
   font-size: var(--type-caption) !important;
   font-weight: 600 !important;
-}
-.lf-user-greeting img,
-.lf-greeting-row img {
-  box-shadow: 0 0 0 2px var(--lf-paper), 0 0 0 3.5px color-mix(in srgb, var(--lf-purple) 45%, transparent) !important;
 }
 
 /* home tabs → soft segmented pills */
@@ -4113,15 +3556,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 }
 
 /* ---------- 4) SEARCH — clean field + ghost filters + airy results ---------- */
-.lf-search-header input,
-.lf-search-header [role="search"] input {
-  min-height: 46px !important;
-  border-radius: var(--radius-l) !important;
-  background: color-mix(in srgb, var(--lf-surface-subtle) 72%, var(--lf-paper)) !important;
-  border: 1px solid color-mix(in srgb, var(--lf-line) 60%, transparent) !important;
-  box-shadow: none !important;
-  font-size: var(--type-subhead) !important;
-}
+
 [data-screen-label="search"] button[style*="border-radius: 20px"],
 [data-screen-label="discover"] button[style*="border-radius: 20px"] {
   background: transparent !important;
@@ -4129,34 +3564,10 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   color: var(--lf-ink-secondary) !important;
   box-shadow: none !important;
 }
-.lf-search-result {
-  border-bottom: 1px solid color-mix(in srgb, var(--lf-line) 45%, transparent) !important;
-  padding-block: 12px !important;
-}
 .lf-search-result strong { font-weight: 700 !important; letter-spacing: -0.01em !important; }
 
 /* ---------- 5) LIBRARY — segmented pills, quiet active ---------- */
-.lf-library-tabs { gap: 7px !important; }
-.lf-library-tabs button {
-  min-height: 38px !important;
-  padding: 0 14px !important;
-  border-radius: 999px !important;
-  font-size: var(--type-footnote) !important;
-  font-weight: 700 !important;
-  background: color-mix(in srgb, var(--lf-surface-subtle) 55%, transparent) !important;
-  border: 1px solid color-mix(in srgb, var(--lf-line) 50%, transparent) !important;
-  color: var(--lf-ink-secondary) !important;
-  box-shadow: none !important;
-}
-.lf-library-tabs button.is-active {
-  color: var(--lf-paper) !important;
-  background: var(--lf-ink) !important;
-  border-color: transparent !important;
-}
-.lf-app.is-dark .lf-library-tabs button.is-active {
-  color: #17141d !important;
-  background: #f2eefa !important;
-}
+
 
 /* ---------- 6) Dark-mode material tuning ---------- */
 .lf-app.is-dark .lf-continue-card,
@@ -4167,10 +3578,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-app.is-dark .lf-cover-frame,
 .lf-app.is-dark .lf-library-cover {
   box-shadow: 0 0 0 1px color-mix(in srgb, #ffffff 8%, transparent) inset !important;
-}
-.lf-app.is-dark .lf-bottom-nav {
-  background: color-mix(in srgb, var(--lf-paper) 78%, transparent) !important;
-  border-top-color: color-mix(in srgb, #ffffff 9%, transparent) !important;
 }
 
 /* a11y: notifications screen small targets → comfortable 44px hit areas */
@@ -4205,18 +3612,9 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 }
 
 /* taller header + push content down (blend handled by CLASSY layer mask) */
-.lf-profile-banner {
-  height: 244px !important;
-  position: relative !important;
-}
-.lf-profile-banner > img { filter: saturate(0.92) !important; }
-.lf-profile-identity { padding-top: 56px !important; }
-.lf-profile-favorites { margin-bottom: 20px !important; }
+
 /* dark: flat canvas (no tint gradient — must equal banner bg exactly) + dim banner */
-.lf-app.is-dark .lf-profile-page {
-  background: var(--lf-paper) !important;
-}
-.lf-app.is-dark .lf-profile-banner > img { filter: saturate(0.85) brightness(0.6) !important; }
+
 /* white 'تعديل' pill → dark surface chip in dark mode */
 .lf-app.is-dark .lf-profile-favorites ~ * [style*="background: rgb(255, 255, 255)"],
 .lf-app.is-dark .lf-text-action[style*="background"] {
@@ -4265,13 +3663,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 }
 .lf-app.is-dark .lf-community-page > .lf-community-tabs > button:not([style*="transparent"]) {
   color: #1c1024 !important;
-}
-
-.lf-community-enhanced {
-  padding-inline: 14px !important;
-}
-.lf-community-tabs {
-  margin-inline: 0 !important;
 }
 .lf-community-hero {
   position: relative;
@@ -4327,14 +3718,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   font-size: var(--type-caption);
   font-weight: 700;
 }
-.lf-community-card {
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--radius-xl) !important;
-  padding: 17px !important;
-  margin-bottom: 14px !important;
-  box-shadow: 0 14px 34px color-mix(in srgb, #241735 10%, transparent) !important;
-}
 .lf-community-card::before {
   content: "";
   position: absolute;
@@ -4343,15 +3726,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   width: 3px;
   border-radius: 999px;
   background: linear-gradient(180deg, var(--lf-purple), #0ea5e9 58%, #22c55e);
-}
-.lf-community-action-row {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 6px !important;
-  margin-top: 12px !important;
-  padding-top: 11px !important;
-  border-top: 1px solid var(--lf-line) !important;
 }
 .lf-community-card-action {
   width: 44px !important;
@@ -4391,14 +3765,10 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   font-weight: 700 !important;
   direction: ltr;
 }
-.lf-community-comment-button { color: #0d9488 !important; }
-.lf-community-like-button { color: #2563eb !important; }
-.lf-community-dislike-button { color: #dc2626 !important; }
 .lf-community-dislike-button.is-active {
   color: #dc2626 !important;
   background: color-mix(in srgb, #dc2626 10%, transparent) !important;
 }
-.lf-community-share-button { color: var(--lf-purple) !important; }
 .lf-community-delete-button { color: var(--lf-danger) !important; }
 .lf-community-action-label {
   display: none !important;
@@ -4406,9 +3776,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 .lf-app.is-dark .lf-community-hero {
   background:
     linear-gradient(135deg, color-mix(in srgb, var(--lf-purple) 18%, var(--lf-surface)) 0%, var(--lf-surface) 48%, color-mix(in srgb, #0ea5e9 14%, var(--lf-surface)) 100%);
-}
-.lf-app.is-dark .lf-community-card {
-  box-shadow: 0 16px 34px rgba(0,0,0,0.24) !important;
 }
 
 /* ── top-4 chips shown on published reviews ───────────────────────── */
@@ -4491,7 +3858,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   margin-bottom: 4px;
 }
 .lf-top4-title { display: flex; align-items: center; gap: 8px; }
-.lf-top4-title strong { font-size: var(--type-subhead); font-weight: 700; color: var(--lf-ink); }
 .lf-top4-optional {
   font-size: var(--type-caption);
   font-weight: 700;
@@ -4818,7 +4184,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   transition: background-color var(--lf-motion-fast) var(--lf-ease-out);
   min-height: 64px;
 }
-.lf-extra-card:last-child { border-bottom: 0; }
 .lf-extra-card:active { background: var(--lf-surface-soft); }
 .lf-extra-card:focus-visible { outline: 2px solid var(--lf-accent); outline-offset: -2px; }
 .lf-extra-ic {
@@ -4830,10 +4195,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   place-items: center;
   color: var(--lf-accent);
 }
-.lf-extra-ic svg { width: 19px; height: 19px; stroke-width: 1.9; }
-.lf-extra-name { grid-column: 2; grid-row: 1; font-size: var(--type-footnote); font-weight: 700; color: var(--lf-ink); }
-.lf-extra-sub { grid-column: 2; grid-row: 2; font-size: var(--type-caption); color: var(--lf-ink-muted); font-weight: 500; line-height: 1.5; }
-.lf-extra-chevron { grid-column: 3; grid-row: 1 / 3; color: var(--lf-ink-muted); }
 .lf-extra-chevron svg { width: 16px; height: 16px; stroke-width: 1.9; }
 .lf-extra-saved-copy { grid-column: 2; display: grid; gap: 2px; }
 .lf-extra-saved-copy .lf-extra-name,
@@ -5051,18 +4412,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-}
-.lf-ml-search {
-  width: 100%;
-  box-sizing: border-box;
-  background: var(--lf-surface);
-  border: 1px solid var(--lf-line);
-  border-radius: var(--radius-m);
-  padding: 11px 13px;
-  font-size: var(--type-footnote);
-  font-family: inherit;
-  color: var(--lf-ink);
-  outline: none;
 }
 .lf-ml-search:focus { border-color: var(--lf-purple); }
 .lf-ml-results { display: flex; flex-direction: column; gap: 5px; max-height: 300px; overflow-y: auto; }
@@ -5418,9 +4767,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 /* ════════════════════════════════════════════════════════════════════
    growth-v22: library import (AniList / MAL / Goodreads)
    ════════════════════════════════════════════════════════════════════ */
-.lf-extra-import { grid-column: 1; }
 
-.lf-im-note { font-size: var(--type-footnote); color: var(--lf-ink-secondary); line-height: 1.8; margin: 0 2px; }
 .lf-im-card {
   background: var(--lf-surface);
   border: 1px solid var(--lf-line);
@@ -5432,9 +4779,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   gap: 10px;
 }
 .lf-im-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.lf-im-card-head strong { font-size: var(--type-subhead); font-weight: 700; color: var(--lf-ink); }
 .lf-im-card-head em { font-style: normal; font-size: var(--type-caption); font-weight: 700; color: var(--lf-ink-muted); }
-.lf-im-row { display: flex; gap: 8px; }
 .lf-im-row .lf-ml-search { flex: 1; direction: ltr; text-align: start; }
 .lf-im-go {
   border: none;
@@ -5463,7 +4808,6 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   cursor: pointer;
   min-height: 44px;
 }
-.lf-im-tip { font-size: var(--type-caption); color: var(--lf-ink-muted); line-height: 1.7; margin: 0; }
 .lf-im-result { display: flex; flex-direction: column; gap: 10px; }
 .lf-im-summary {
   background: color-mix(in srgb, var(--lf-success) 10%, transparent);
@@ -5517,28 +4861,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   cursor: pointer;
   min-height: 36px;
 }
-.lf-im-chip.is-on {
-  background: var(--lf-purple);
-  border-color: var(--lf-purple);
-  color: #fff;
-}
 .lf-app.is-dark .lf-im-chip.is-on { color: #1c1024; }
-.lf-im-paste {
-  width: 100%;
-  box-sizing: border-box;
-  background: var(--lf-paper);
-  border: 1px solid var(--lf-line);
-  border-radius: var(--radius-m);
-  padding: 11px 13px;
-  font-size: var(--type-footnote);
-  font-family: inherit;
-  color: var(--lf-ink);
-  outline: none;
-  resize: vertical;
-  line-height: 1.7;
-}
 .lf-im-paste:focus { border-color: var(--lf-purple); }
-.lf-im-go-wide { width: 100%; }
 
 
 /* ── growth-v25: top-10 characters podium editor ── */
