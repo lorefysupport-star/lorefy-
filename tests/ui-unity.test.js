@@ -37,14 +37,14 @@ test('updated UI assets use fresh cache keys', () => {
     'backend/lorefy-native-runtime.js','modules/lorefy-reading-metrics.js','styles/lorefy-notification-center.css',
     'backend/lorefy-backend.js','modules/lorefy-home-cinema.js']) {
     const versions = {
-      'modules/lorefy-growth-features.js':'20261202-source-cleanup-v1',
+      'modules/lorefy-growth-features.js':'20261202-studio-v1',
       'modules/lorefy-community.js':'20261201-home-timeline-v7',
       'modules/lorefy-chapter-detail.js':'20261201-work-menu-status-v3',
       'styles/lorefy-work-studio.css':'20261201-work-menu-status-v3',
       'modules/lorefy-work-panels.js':'20261201-work-menu-status-v3',
       'modules/lorefy-review-editor.js':'20261201-work-apple-v1',
       'styles/lorefy-work-cinema.css':'20261201-ios-unity-v4',
-      'styles/lorefy-ios-controls.css':'20261201-home-timeline-v7',
+      'styles/lorefy-ios-controls.css':'20261202-screens-layer-v1',
       'styles/lorefy-home-cinema.css':'20261026-work-cinema-v1',
       'styles/lorefy-community.css':'20261113-community-continuity-v712',
       'modules/lorefy-public-profile.js':'20261115-profile-display-v721',

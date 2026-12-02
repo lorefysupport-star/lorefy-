@@ -1,6 +1,6 @@
 /* Component layer precedes legacy skin layers for shared control geometry. */
-/* First declared, so every later layer outranks the app-wide reset. */
-@layer lorefy-reset;
+/* Declared first: later layers outrank the reset, and important rules in lorefy-screens outrank everything else. */
+@layer lorefy-reset, lorefy-screens;
 
 @layer lorefy-ios-controls {
 /* Tab roots share one large title; pushed screens share one inline title and back button. */

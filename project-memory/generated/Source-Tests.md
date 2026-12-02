@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-02T04:23:53.089Z
-Source commit: 8c68c07b42ae2ff8baf03353095f6dca97518872
+Observed: 2026-12-02T05:02:14.535Z
+Source commit: b688a86ae5ad41d30ad34a388ce805a9c23167ae
 
 # Tests Source Inventory
 
@@ -85,7 +85,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/api-catalog-expansion.test.js](../../tests/api-catalog-expansion.test.js) (4964 bytes)
 - [tests/appearance-feather.test.js](../../tests/appearance-feather.test.js) (2248 bytes)
 - [tests/apple-authorization.test.js](../../tests/apple-authorization.test.js) (2410 bytes)
-- [tests/apple-foundation.test.js](../../tests/apple-foundation.test.js) (1326 bytes)
+- [tests/apple-foundation.test.js](../../tests/apple-foundation.test.js) (1481 bytes)
 - [tests/apple-native-guard.test.js](../../tests/apple-native-guard.test.js) (1407 bytes)
 - [tests/apple-press-feedback.test.js](../../tests/apple-press-feedback.test.js) (1832 bytes)
 - [tests/apple-release-package.test.js](../../tests/apple-release-package.test.js) (13215 bytes)
@@ -298,7 +298,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/native-auth-flow.test.js](../../tests/native-auth-flow.test.js) (20008 bytes)
 - [tests/native-notifications-links.test.js](../../tests/native-notifications-links.test.js) (6672 bytes)
 - [tests/native-photo-format.test.js](../../tests/native-photo-format.test.js) (1594 bytes)
-- [tests/new-feature-dialogs.test.js](../../tests/new-feature-dialogs.test.js) (4818 bytes)
+- [tests/new-feature-dialogs.test.js](../../tests/new-feature-dialogs.test.js) (4839 bytes)
 - [tests/notification-backend-session.test.js](../../tests/notification-backend-session.test.js) (12382 bytes)
 - [tests/notification-center-style.test.js](../../tests/notification-center-style.test.js) (517 bytes)
 - [tests/notification-center.test.js](../../tests/notification-center.test.js) (3657 bytes)
@@ -375,7 +375,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/reading-metrics-stability.test.js](../../tests/reading-metrics-stability.test.js) (2664 bytes)
 - [tests/reading-session-ui.test.js](../../tests/reading-session-ui.test.js) (2104 bytes)
 - [tests/reading-status-policy.test.js](../../tests/reading-status-policy.test.js) (2286 bytes)
-- [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6150 bytes)
+- [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6101 bytes)
 - [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (9398 bytes)
 - [tests/recap-integrity.test.js](../../tests/recap-integrity.test.js) (998 bytes)
 - [tests/release-legal.test.js](../../tests/release-legal.test.js) (2531 bytes)
@@ -417,7 +417,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/social-artwork-chapters.test.js](../../tests/social-artwork-chapters.test.js) (6288 bytes)
 - [tests/social-profile-ui.test.js](../../tests/social-profile-ui.test.js) (6204 bytes)
 - [tests/source-attribution-label.test.js](../../tests/source-attribution-label.test.js) (2002 bytes)
-- [tests/stable-picker-rendering.test.js](../../tests/stable-picker-rendering.test.js) (8268 bytes)
+- [tests/stable-picker-rendering.test.js](../../tests/stable-picker-rendering.test.js) (8300 bytes)
 - [tests/state-recovery-runtime.test.js](../../tests/state-recovery-runtime.test.js) (6083 bytes)
 - [tests/state-sync-deletions.test.js](../../tests/state-sync-deletions.test.js) (10597 bytes)
 - [tests/statistics-activity-dates.test.js](../../tests/statistics-activity-dates.test.js) (5176 bytes)
@@ -437,7 +437,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/ui-finish-pass.test.js](../../tests/ui-finish-pass.test.js) (2389 bytes)
 - [tests/ui-placement.test.js](../../tests/ui-placement.test.js) (23679 bytes)
 - [tests/ui-profile-discover-polish.test.js](../../tests/ui-profile-discover-polish.test.js) (3647 bytes)
-- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5779 bytes)
+- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5681 bytes)
 - [tests/user-discovery.test.js](../../tests/user-discovery.test.js) (5208 bytes)
 - [tests/user-reported-fixes.test.js](../../tests/user-reported-fixes.test.js) (4739 bytes)
 - [tests/version-consistency.test.js](../../tests/version-consistency.test.js) (1492 bytes)

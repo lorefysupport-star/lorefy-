@@ -58,7 +58,7 @@ test('work options return focus to the persistent trigger before opening a dialo
 });
 
 test('overlay saves and navigation share the close lifecycle', () => {
-  assert.match(source,/return \{ page: page, head: head, body: body, close: closePage \}/);
+  assert.match(source,/return \{ page: page, head: head, body: body, close: closePage(, setStep: setStep)? \}/);
   assert.doesNotMatch(source,/ov\.page\.remove\(\)/);
 });
 

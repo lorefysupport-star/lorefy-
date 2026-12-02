@@ -9,7 +9,8 @@ test('the app-wide reset stays in the weakest cascade layer so layered spacing s
   const first = read('index.html').match(/<link rel="stylesheet" href="([^"?]+)/)[1];
   assert.equal(first, 'styles/lorefy-ios-controls.css');
   const css = read(first);
-  assert.ok(css.indexOf('@layer lorefy-reset;') >= 0 && css.indexOf('@layer lorefy-reset;') < css.indexOf('@layer lorefy-ios-controls'));
+  // Screen owner sheets (lorefy-screens) are declared with the reset, so their important rules outrank every later layer.
+  assert.ok(css.indexOf('@layer lorefy-reset, lorefy-screens;') >= 0 && css.indexOf('@layer lorefy-reset, lorefy-screens;') < css.indexOf('@layer lorefy-ios-controls'));
 });
 
 test('type tokens meet the iOS 11pt floor on an unscaled root', () => {

@@ -41,7 +41,7 @@ test('review top characters preserve cast portraits and unaffected slots on sele
 });
 test('legacy ranking updates selected badges without rebuilding the cast',()=>{
  const castHost=el('div'),castMeta=el('span'),castSearch={value:''},list={chars:[]};let paints=0;
- const scope={castHost,castMeta,castSearch,castVisible:30,CLX_CAST_BATCH:30,el,clFilterCast:cast=>cast,
+ const scope={uiText:(ar)=>ar,castHost,castMeta,castSearch,castVisible:30,CLX_CAST_BATCH:30,el,clFilterCast:cast=>cast,
   clFace:()=>el('img'),releaseCharacterPortraits(){},inList:ch=>list.chars.findIndex(c=>c.id===ch.id),list,persist(){},paintChosen(){paints++;},refreshHead(){},toastSafe(){}};
  const a=source.indexOf('      var castData = null;',source.indexOf('      function slotEl('));const b=source.indexOf('      paintChosen(); paintCast();',a);
  vm.runInNewContext(source.slice(a,b),scope);scope.castData=[{id:'a',name:'Alpha',image:'a'},{id:'b',name:'Beta',image:'b'}];scope.paintCast();
@@ -64,7 +64,7 @@ test('custom list add/remove keeps search results, covers and unaffected ranked 
 });
 test('ranking podium keeps unchanged portraits when another position changes',()=>{
  const start=source.indexOf('      var chosenPodium='),end=source.indexOf('      var castData = null;',start),chosen=el('div'),list={chars:[{id:'a',name:'Alpha'}]};
- const scope={chosen,list,el,releaseCharacterPortraits(){},slotEl:(i)=>el('button',{},[el('img',{src:list.chars[i]?.id||''})])};vm.runInNewContext(source.slice(start,end),scope);
+ const scope={uiText:(ar)=>ar,chosen,list,el,releaseCharacterPortraits(){},slotEl:(i)=>el('button',{},[el('img',{src:list.chars[i]?.id||''})])};vm.runInNewContext(source.slice(start,end),scope);
  scope.paintChosen();const podium=chosen.children[0],alpha=podium.children[1],portrait=alpha.children[0];
  list.chars.push({id:'b',name:'Beta'});scope.paintChosen();assert.equal(chosen.children[0],podium);assert.equal(podium.children[1],alpha);assert.equal(alpha.children[0],portrait);
 });

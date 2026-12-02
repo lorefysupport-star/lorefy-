@@ -50,6 +50,18 @@ Removal of superseded CSS remains outside the work page.
 - Settings, inbox and statistics (2026-12-02): the privacy hub joins the inset groups,
   inbox controls are fills, statistics cards drop borders and use Western digits.
 
+- Character rating, My lists and share image (2026-12-02): the owner found these
+  inconsistent with the rest of the app. [Character studio](../../styles/lorefy-character-studio.css)
+  is their sole owner, in `@layer lorefy-screens`, declared with the reset in iOS
+  controls so its important rules outrank every unlayered and later-layered rule.
+  Rating is one inset list (circle portrait, name, role as text, feather slider);
+  lists use the inline bar, a podium board, a four-column cast with a numbered
+  selection ring, and an inline delete confirmation. Back inside a list returns to
+  the hub. All three screens' strings are localized. The share sheet uses the shared
+  segmented control, borderless tiles and capsule actions; frames show one Lorefy
+  brand, fit long titles by shrinking, align the Journal caption with the cover and
+  put the subtitle in an unrated Ticket stub.
+
 ## Cleanup
 
 - Wave 1 (2026-12-02): removed 381 rules and trimmed 49 selector lists whose

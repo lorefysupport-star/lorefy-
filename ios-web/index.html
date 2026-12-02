@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<link rel="stylesheet" href="styles/lorefy-ios-controls.css?v=20261201-home-timeline-v7">
+<link rel="stylesheet" href="styles/lorefy-ios-controls.css?v=20261202-screens-layer-v1">
 <link rel="stylesheet" href="styles/lorefy-cover-media.css?v=20261105-profile-polish-v1">
-<link rel="stylesheet" href="styles/lorefy-share-composer.css?v=20261201-share-image-v2">
+<link rel="stylesheet" href="styles/lorefy-share-composer.css?v=20261202-share-sheet-v3">
+<link rel="stylesheet" href="styles/lorefy-character-studio.css?v=20261202-studio-v1">
 <meta charset="utf-8">
 <script src="modules/lorefy-storage-budget.js?v=20261021-save-quota"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -457,13 +458,13 @@
   <script defer src="modules/lorefy-interface-continuity.js?v=20261201-ios-unity-v4"></script>
   <script defer src="uploads/files/lorefy-app.js?v=20261202-source-cleanup-v1"></script>
   <script defer src="modules/lorefy-catalog-detail-cache.js?v=20260924-catalog-search-v1"></script>
-  <script defer src="modules/lorefy-growth-features.js?v=20261202-source-cleanup-v1"></script>
+  <script defer src="modules/lorefy-growth-features.js?v=20261202-studio-v1"></script>
   <script defer src="modules/lorefy-community.js?v=20261201-home-timeline-v7"></script>
   <link rel="stylesheet" href="styles/lorefy-profile-sections.css?v=20261201-profile-folder-detail-v6">
   <script defer src="modules/lorefy-profile-sections.js?v=20261201-profile-folder-detail-v6"></script>
   <script defer src="modules/lorefy-scroll-memory.js?v=20261201-runtime-budget-v6"></script>
   <script defer src="modules/lorefy-share-studio.js?v=20261202-source-cleanup-v1"></script>
-<script defer src="modules/lorefy-share-composer.js?v=20261201-image-budget-v1"></script>
+<script defer src="modules/lorefy-share-composer.js?v=20261202-frames-v2"></script>
   <script defer src="modules/lorefy-product-core.js?v=20261028-report-studio-v1"></script>
   <script defer src="modules/lorefy-catalog-requests.js?v=20261025-open-catalog"></script>
   <script defer src="modules/lorefy-product-tools.js?v=20261028-report-studio-v1"></script>
@@ -701,7 +702,7 @@
           window.__lorefyGrowthRetryCount = (window.__lorefyGrowthRetryCount || 0) + 1;
           if (window.__lorefyGrowthRetryCount > 3) return;
           var script = document.createElement('script');
-      script.src = 'modules/lorefy-growth-features.js?v=20261202-source-cleanup-v1-' + window.__lorefyGrowthRetryCount + '-' + Date.now();
+      script.src = 'modules/lorefy-growth-features.js?v=20261202-studio-v1-' + window.__lorefyGrowthRetryCount + '-' + Date.now();
           script.async = false;
           document.head.appendChild(script);
         }, 400);

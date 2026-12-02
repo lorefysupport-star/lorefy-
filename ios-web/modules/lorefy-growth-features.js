@@ -461,10 +461,10 @@
     paintStars(saved.overall || 0);
     scheduleCharacterActionIcons();
 
-    var area = el("textarea", { class: "lf-cr-textarea", rows: "3", placeholder: "شاركنا رأيك في القصّة والشخصيات…", maxlength: "1200" });
+    var area = el("textarea", { class: "lf-cr-textarea", rows: "3", placeholder: uiText("شاركنا رأيك في القصّة والشخصيات…", "What did you think of the story and characters?"), "aria-label": uiText("نص المراجعة", "Review text"), maxlength: "1200" });
     area.value = saved.text || "";
     var status = el("p", { class: "lf-cr-review-status", "data-character-status": "", text: "" });
-    var saveBtn = el("button", { type: "button", class: "lf-cr-review-save", text: "حفظ المراجعة" });
+    var saveBtn = el("button", { type: "button", class: "lf-cr-review-save", text: uiText("حفظ المراجعة", "Save review") });
     var draftTimer;
     area.addEventListener("input", function () {
       clearTimeout(draftTimer);
@@ -472,15 +472,15 @@
     });
     saveBtn.addEventListener("click", function () {
       setReview(work.workId, { text: area.value });
-      status.textContent = "تم حفظ مراجعتك على هذا الجهاز ✓";
+      status.textContent = uiText("حُفظت مراجعتك على هذا الجهاز.", "Your review is saved on this device.");
       status.setAttribute("data-kind", "ok");
-      saveBtn.textContent = "تم الحفظ";
-      setTimeout(function () { saveBtn.textContent = "حفظ المراجعة"; }, 1600);
+      saveBtn.textContent = uiText("تم الحفظ", "Saved");
+      setTimeout(function () { saveBtn.textContent = uiText("حفظ المراجعة", "Save review"); }, 1600);
     });
 
-    return el("section", { class: "lf-cr-review-card", "aria-label": "اكتب مراجعة" }, [
+    return el("section", { class: "lf-cr-review-card", "aria-label": uiText("اكتب مراجعة", "Write a review") }, [
       el("div", { class: "lf-cr-review-head" }, [
-        el("strong", { text: "اكتب مراجعة" }),
+        el("strong", { text: uiText("تقييمك العام", "Overall rating") }),
         starRow
       ]),
       area,
@@ -500,7 +500,6 @@
     var hero = el("div", { class: "lf-character-hero" }, [
       heroCover,
       el("div", { class: "lf-character-hero-copy" }, [
-        el("span", { class: "lf-character-kicker", text: "تقييم الشخصيات" }),
         el("strong", { text: work.title }),
         el("div", { class: "lf-character-stat-grid" }, [
           el("div", {}, [el("b", { "data-stat": "count", text: String(cast.length) + (work._template ? "+" : "") }), el("span", { text: uiText("شخصية", "Characters") })]),
@@ -651,25 +650,19 @@
     back.addEventListener("click", closePage);
     var top = el("div", { class: "lf-character-page-top" }, [
       back,
-      el("div", {}, [el("strong", { text: "تقييم الشخصيات" }), el("span", { text: work.title })])
-    ]);
-
-    /* rating panel head */
-    var panelHead = el("div", { class: "lf-character-page-head" }, [
-      el("div", {}, [el("strong", { text: "الشخصيات" }), el("span", { text: "اختر تقييمًا من 1 إلى 5 لكل شخصية" })])
+      el("div", {}, [el("strong", { text: uiText("تقييم الشخصيات", "Rate characters") }), el("span", { text: work.title })])
     ]);
 
     var shell = el("div", { class: "lf-character-page-shell" }, [
       top,
       hero,
       el("section", { class: "lf-character-page-panel" }, [
-        panelHead,
         el("div", { class: "lf-character-toolbar" }, [search, filterRow]),
         list,
         addRow,
         source
       ]),
-      el("details", { class: "lf-character-work-review" }, [el("summary", { text: "مراجعة العمل" }), reviewComposer(work)])
+      el("details", { class: "lf-character-work-review" }, [el("summary", { text: uiText("مراجعة العمل", "Review this work") }), reviewComposer(work)])
     ]);
 
     var page = el("div", { class: "lf-character-page", role: "dialog", "aria-modal": "true", "aria-label": uiText("تقييم شخصيات ", "Rate characters in ") + work.title }, shell);
@@ -1873,8 +1866,8 @@
   }
   function ovOpen(cls, titleText) {
     var page = el("div", { class: "lf-ov-page " + cls,role:"dialog","aria-modal":"true","aria-label":titleText });
-    var back = el("button", { type: "button", class: "lf-ov-back", "aria-label": uiText("رجوع", "Back"), text: "‹" });
-    var restoreFocus;
+    var back = el("button", { type: "button", class: "lf-ov-back", "aria-label": uiText("رجوع", "Back") }, [el("i", { "data-lucide": uiText("chevron-right", "chevron-left"), "aria-hidden": "true" })]);
+    var restoreFocus, backAction = null;
     function closePage() {
       releaseCharacterPortraits(page);
       page.classList.add("is-leaving");
@@ -1882,13 +1875,18 @@
       page.inert=true;
       setTimeout(function () { page.remove(); }, 210);
     }
-    back.addEventListener("click", closePage);
-    var head = el("header", { class: "lf-ov-head" }, [back, el("strong", { class: "lf-ov-title", text: titleText }), el("span", { class: "lf-ov-headslot" })]);
+    // A nested step (list editor) goes back to its parent before the page closes.
+    back.addEventListener("click", function () { if (backAction) backAction(); else closePage(); });
+    var title = el("strong", { class: "lf-ov-title", text: titleText });
+    var head = el("header", { class: "lf-ov-head" }, [back, title, el("span", { class: "lf-ov-headslot" })]);
     var body = el("div", { class: "lf-ov-body" });
     page.appendChild(head); page.appendChild(body);
     (doc.getElementById("screen") || doc.body).appendChild(page);
     restoreFocus=bindDialogKeys(page, closePage, back);
-    return { page: page, head: head, body: body, close: closePage };
+    if (typeof scheduleCharacterActionIcons === "function") scheduleCharacterActionIcons();
+    // A nested step renames the bar and sends Back to its parent instead of closing.
+    function setStep(text, action) { title.textContent = text; page.setAttribute("aria-label", text); backAction = action || null; if (page.scrollTo) page.scrollTo(0, 0); }
+    return { page: page, head: head, body: body, close: closePage, setStep: setStep };
   }
 
   /* ── poster helpers (aurora style, shared) ── */
@@ -2053,7 +2051,7 @@
       } else cell.textContent = mlTitleOf(w).slice(0, 1);
       strip.appendChild(cell);
     });
-    if (!(list.works || []).length) strip.appendChild(el("span", { class: "lf-ml-strip-empty", text: "قائمة فارغة — اضغط للإضافة" }));
+    if (!(list.works || []).length) strip.appendChild(el("span", { class: "lf-ml-strip-empty", text: uiText("قائمة فارغة. اضغط للإضافة.", "Empty list. Tap to add works.") }));
     return strip;
   }
   function mlResultCover(w) {
@@ -2095,22 +2093,34 @@
   };
   function openListsHub(opts) {
     opts = opts || {};
-    var ov = ovOpen("lf-ml-page", "قوائمي");
+    var ov = ovOpen("lf-ml-page", uiText("قوائمي", "My lists"));
+    /* Destructive actions confirm in place, like profile folders. */
+    function confirmInline(trigger, message, onYes) {
+      var host = trigger.parentNode, group = el("div", { class: "lf-ml-confirm", role: "group", "aria-label": message }, [el("p", { text: message })]);
+      var no = el("button", { type: "button", class: "lf-ml-confirm-no", text: uiText("إلغاء", "Cancel") });
+      var yes = el("button", { type: "button", class: "lf-ml-confirm-yes", text: uiText("حذف", "Delete") });
+      no.addEventListener("click", function () { host.replaceChild(trigger, group); trigger.focus(); });
+      yes.addEventListener("click", onYes);
+      group.appendChild(el("div", { class: "lf-ml-confirm-actions" }, [no, yes]));
+      host.replaceChild(group, trigger); no.focus();
+    }
     function renderHub() {
+      direct = false;
+      ov.setStep(uiText("قوائمي", "My lists"), null);
       releaseCharacterPortraits(ov.body);
       ov.body.textContent = "";
       var add = el("button", { type: "button", class: "lf-ml-add" }, [
         el("span", { class: "lf-ml-add-plus", text: "+" }),
-        el("span", { text: "قائمة أعمال" })
+        el("span", { text: uiText("قائمة أعمال", "Works list") })
       ]);
       add.addEventListener("click", function () {
         var lists = mlLists();
-        var nl = { id: "l" + Date.now(), name: "قائمة جديدة", accent: ML_ACCENTS[lists.length % ML_ACCENTS.length], works: [], ts: Date.now() };
+        var nl = { id: "l" + Date.now(), name: uiText("قائمة جديدة", "New list"), accent: ML_ACCENTS[lists.length % ML_ACCENTS.length], works: [], ts: Date.now() };
         renderEditor(nl.id, nl);
       });
       var addCl = el("button", { type: "button", class: "lf-ml-add lf-ml-add-chars" }, [
-        el("span", { class: "lf-ml-add-plus", text: "★" }),
-        el("span", { text: "أفضل ١٠ شخصيات" })
+        el("span", { class: "lf-ml-add-plus", text: "+" }),
+        el("span", { text: uiText("أفضل ١٠ شخصيات", "Top 10 characters") })
       ]);
       addCl.addEventListener("click", function () {
         var lists = clLists();
@@ -2121,8 +2131,8 @@
       var lists = mlLists(), cls = clLists();
       if (!lists.length && !cls.length) {
         ov.body.appendChild(el("div", { class: "lf-ml-empty" }, [
-          el("strong", { text: "لا قوائم بعد" }),
-          el("p", { text: "أنشئ قوائم مثل «أعمال أبكتني» أو «أفضل مانهوا 2026» وشاركها كصورة." })
+          el("strong", { text: uiText("لا قوائم بعد", "No lists yet") }),
+          el("p", { text: uiText("أنشئ قوائم مثل «أعمال أبكتني» أو «أفضل مانهوا 2026» وشاركها كصورة.", "Make lists like “Works that made me cry” or “Best manhwa of 2026” and share them as an image.") })
         ]));
       }
       lists.forEach(function (l) {
@@ -2132,7 +2142,7 @@
           el("div", { class: "lf-ml-card-head" }, [
             dot,
             el("strong", { class: "lf-ml-card-name", text: l.name }),
-            el("span", { class: "lf-ml-card-count", text: (l.works || []).length + " عمل" })
+            el("span", { class: "lf-ml-card-count", text: uiText((l.works || []).length + " عمل", (l.works || []).length + ((l.works || []).length === 1 ? " work" : " works")) })
           ]),
           mlCoverStrip(l)
         ]);
@@ -2144,12 +2154,12 @@
         dot.style.background = l.accent || ML_ACCENTS[0];
         var strip = el("div", { class: "lf-ml-strip" });
         (l.chars || []).slice(0, 6).forEach(function (ch) { strip.appendChild(clFace(ch)); });
-        if (!(l.chars || []).length) strip.appendChild(el("span", { class: "lf-ml-strip-empty", text: "لم تُضف شخصيات بعد" }));
+        if (!(l.chars || []).length) strip.appendChild(el("span", { class: "lf-ml-strip-empty", text: uiText("لم تُضف شخصيات بعد", "No characters yet") }));
         var card = el("button", { type: "button", class: "lf-ml-card lf-ml-card-chars" }, [
           el("div", { class: "lf-ml-card-head" }, [
             dot,
-            el("strong", { class: "lf-ml-card-name", text: l.title ? "أفضل شخصيات " + l.title : "قائمة شخصيات" }),
-            el("span", { class: "lf-ml-card-count", text: (l.chars || []).length + " / 10" })
+            el("strong", { class: "lf-ml-card-name", text: l.title ? uiText("أفضل شخصيات " + l.title, "Top characters · " + l.title) : uiText("قائمة شخصيات", "Character list") }),
+            el("span", { class: "lf-ml-card-count", text: uiText((l.chars || []).length + " من 10", (l.chars || []).length + " of 10") })
           ]),
           strip
         ]);
@@ -2166,14 +2176,12 @@
       function persist() { clSave(lists); }
       releaseCharacterPortraits(ov.body);
       ov.body.textContent = "";
-      var backRow = el("button", { type: "button", class: "lf-ml-backrow", text: "‹ كل القوائم" });
-      backRow.addEventListener("click", renderHub);
-      ov.body.appendChild(backRow);
+      ov.setStep(uiText("أفضل ١٠ شخصيات", "Top 10 characters"), direct ? null : renderHub);
 
       /* step 1 — pick the work */
       if (!list.mid) {
-        ov.body.appendChild(el("p", { class: "lf-clx-step", text: "اختر العمل الذي سترتّب أفضل ١٠ شخصياته" }));
-        var search = el("input", { class: "lf-ml-search", type: "search", placeholder: "ابحث عن عمل…", "aria-label": "ابحث عن عمل" });
+        ov.body.appendChild(el("p", { class: "lf-clx-step", text: uiText("اختر العمل الذي سترتّب أفضل ١٠ شخصياته", "Choose the work whose top 10 characters you’ll rank") }));
+        var search = el("input", { class: "lf-ml-search", type: "search", placeholder: uiText("ابحث عن عمل…", "Search works…"), "aria-label": uiText("ابحث عن عمل", "Search works") });
         var results = el("div", { class: "lf-ml-results" });
         search.addEventListener("input", function () {
           var q = search.value.trim().toLowerCase();
@@ -2189,7 +2197,7 @@
                 mlResultCover(w),
                 el("span", { class: "lf-ml-result-title", text: mlTitleOf(w) }),
                 el("span", { class: "lf-ml-result-type", text: w.type || "" }),
-                el("span", { class: "lf-ml-result-add", text: "اختيار" })
+                el("span", { class: "lf-ml-result-add", text: uiText("اختيار", "Choose") })
               ]);
               r.addEventListener("click", function () {
                 list.mid = String(w.id); list.title = mlTitleOf(w); persist();
@@ -2198,11 +2206,11 @@
               results.appendChild(r);
             })(w);
           }
-          if (!found) results.appendChild(el("span", { class: "lf-ml-noresults", text: "لا نتائج" }));
+          if (!found) results.appendChild(el("span", { class: "lf-ml-noresults", text: uiText("لا نتائج", "No results") }));
         });
         ov.body.appendChild(search);
         ov.body.appendChild(results);
-        var delEarly = el("button", { type: "button", class: "lf-ml-delete", text: "إلغاء" });
+        var delEarly = el("button", { type: "button", class: "lf-ml-cancel", text: uiText("إلغاء", "Cancel") });
         delEarly.addEventListener("click", function () {
           var at = lists.indexOf(list); if (at >= 0) { lists.splice(at, 1); clSave(lists); }
           renderHub();
@@ -2220,13 +2228,14 @@
       ov.body.appendChild(el("div", { class: "lf-clx-workhead" }, [
         headCover,
         el("span", { class: "lf-clx-workhead-copy" }, [
-          el("strong", { text: "أفضل شخصيات " + (list.title || "") }),
-          el("em", { text: (list.chars || []).length + " / 10 شخصيات" })
+          el("strong", { text: list.title || "" }),
+          el("em", { text: rankedCount() })
         ])
       ]));
+      function rankedCount() { var n = (list.chars || []).length; return uiText(n + " من 10 مرتّبة", n + " of 10 ranked"); }
       var chosen = el("div", { class: "lf-ml-chosen" });
       var castHost = el("div", { class: "lf-clx-cast" });
-      var castSearch = el("input", { class: "lf-ml-search lf-clx-search", type: "search", placeholder: "\u0627\u0628\u062d\u062b \u062f\u0627\u062e\u0644 \u0634\u062e\u0635\u064a\u0627\u062a \u0627\u0644\u0639\u0645\u0644...", "aria-label": "\u0628\u062d\u062b \u0634\u062e\u0635\u064a\u0627\u062a \u0627\u0644\u0639\u0645\u0644" });
+      var castSearch = el("input", { class: "lf-ml-search lf-clx-search", type: "search", placeholder: uiText("ابحث في شخصيات العمل…", "Search this work’s characters…"), "aria-label": uiText("بحث شخصيات العمل", "Search this work’s characters") });
       var castMeta = el("span", { class: "lf-clx-meta", text: "" });
       var castTools = el("div", { class: "lf-clx-tools" }, [castSearch, castMeta]);
       var castVisible = CLX_CAST_BATCH;
@@ -2236,7 +2245,7 @@
       });
       function refreshHead() {
         var em = ov.body.querySelector(".lf-clx-workhead-copy em");
-        if (em) em.textContent = (list.chars || []).length + " / 10 شخصيات";
+        if (em) em.textContent = rankedCount();
       }
       function inList(ch) {
         for (var i = 0; i < list.chars.length; i++) if (list.chars[i].id === ch.id || list.chars[i].name === ch.name) return i;
@@ -2251,7 +2260,7 @@
         else faceWrap.appendChild(el("span", { class: "lf-clx-slot-hole", text: "+" }));
         faceWrap.appendChild(el("span", { class: "lf-clx-slot-rank" + (ix === 0 ? " is-gold" : ""), text: String(ix + 1) }));
         slot.appendChild(faceWrap);
-        slot.appendChild(el("span", { class: "lf-clx-slot-name", text: ch ? ch.name : "فارغ" }));
+        slot.appendChild(el("span", { class: "lf-clx-slot-name", text: ch ? ch.name : "" }));
         if (ch) {
           var remove = el("button", {type:"button",class:"lf-clx-slot-select","aria-label":uiText("إزالة ","Remove ")+ch.name+uiText(" من المركز "," from rank ")+(ix+1)});
           remove.addEventListener("click", function () { list.chars.splice(ix, 1); persist(); paintChosen(); updateCastSelection(); refreshHead(); var next=chosen.querySelector('.lf-clx-slot-select');if(next)next.focus();else castSearch.focus(); });
@@ -2284,7 +2293,7 @@
         }
         updateSlot(1,"md",chosenPodium);updateSlot(0,"lg",chosenPodium);updateSlot(2,"md",chosenPodium);
         for(var ri=3;ri<10;ri++)updateSlot(ri,"sm",chosenRest);
-        chosenHint.textContent=(list.chars||[]).length?"اضغط على شخصية مُرتّبة لإزالتها":"اضغط على الشخصيات بالأسفل — أول اختيار يأخذ المركز الأول";
+        chosenHint.textContent=(list.chars||[]).length>=10?uiText("اكتملت القائمة. اضغط على شخصية مرتّبة لإزالتها.","Your list is full. Tap a ranked character to remove it."):(list.chars||[]).length?uiText("اضغط على شخصية مرتّبة لإزالتها.","Tap a ranked character to remove it."):uiText("اختر من الشخصيات بالأسفل. أول اختيار يأخذ المركز الأول.","Pick from the characters below. Your first pick takes first place.");
       }
       var castData = null;
       var castSelectionUpdates=[];
@@ -2295,18 +2304,18 @@
         castHost.textContent = "";
         if (castData === null) {
           castMeta.textContent = "";
-          castHost.appendChild(el("p", { class: "lf-clx-hint", text: "جاري تحميل شخصيات العمل..." }));
+          castHost.appendChild(el("p", { class: "lf-clx-hint", text: uiText("جارٍ تحميل شخصيات العمل…", "Loading this work’s characters…") }));
           return;
         }
         if (!castData.length) {
           castMeta.textContent = "";
-          castHost.appendChild(el("p", { class: "lf-clx-hint", text: "تعذر جلب شخصيات هذا العمل تلقائيا - أضفها بالاسم من الحقل بالأسفل" }));
+          castHost.appendChild(el("p", { class: "lf-clx-hint", text: uiText("تعذّر جلب شخصيات هذا العمل. أضفها بالاسم من الحقل بالأسفل.", "Couldn’t load this work’s characters. Add them by name below.") }));
           return;
         }
         var filtered = clFilterCast(castData, castSearch.value);
-        castMeta.textContent = filtered.length + " / " + castData.length + " شخصية";
+        castMeta.textContent = castSearch.value.trim() ? uiText(filtered.length + " من " + castData.length, filtered.length + " of " + castData.length) : uiText(castData.length + " شخصية", castData.length + " characters");
         if (!filtered.length) {
-          castHost.appendChild(el("p", { class: "lf-clx-hint", text: "لا توجد شخصية مطابقة" }));
+          castHost.appendChild(el("p", { class: "lf-clx-hint", text: uiText("لا توجد شخصية مطابقة", "No matching characters") }));
           return;
         }
         filtered.slice(0, castVisible).forEach(function (c) {
@@ -2326,13 +2335,13 @@
           select.addEventListener("click", function () {
             var ix = inList(ch);
             if (ix >= 0) list.chars.splice(ix, 1);
-            else { if (list.chars.length >= 10) { toastSafe("الحد ١٠ شخصيات"); return; } list.chars.push(ch); }
+            else { if (list.chars.length >= 10) { toastSafe(uiText("الحد ١٠ شخصيات", "You can rank up to 10 characters")); return; } list.chars.push(ch); }
             persist(); paintChosen(); updateCastSelection(); refreshHead();
           });
           castHost.appendChild(item);
         });
         if (filtered.length > castVisible) {
-          var more = el("button", { type: "button", class: "lf-clx-load-more", text: "عرض المزيد" });
+          var more = el("button", { type: "button", class: "lf-clx-load-more", text: uiText("عرض المزيد", "Show more") });
           more.addEventListener("click", function () {
             castVisible += CLX_CAST_BATCH;
             paintCast();
@@ -2346,22 +2355,27 @@
       ov.body.appendChild(castHost);
       clLoadCast(list.mid, function (cast) { if (!ov.page.isConnected || ov.page.inert || chosen.parentNode !== ov.body) return; castData = cast || []; paintCast(); });
       /* manual add — works even when the cast can't be fetched */
-      var man = el("input", { class: "lf-ml-search", type: "text", maxlength: "40", placeholder: "أو أضف شخصية باسمها…", "aria-label": "أضف شخصية باسمها" });
-      man.addEventListener("keydown", function (e) {
-        if (e.key !== "Enter") return;
+      var man = el("input", { class: "lf-ml-search", type: "text", maxlength: "40", placeholder: uiText("شخصية غير موجودة؟ اكتب اسمها", "Missing someone? Type a name"), "aria-label": uiText("أضف شخصية باسمها", "Add a character by name") });
+      var manAdd = el("button", { type: "button", class: "lf-clx-manual-add", text: uiText("إضافة", "Add"), disabled: "" });
+      man.addEventListener("input", function () { manAdd.disabled = man.value.trim().length < 2; });
+      man.addEventListener("keydown", function (e) { if (e.key === "Enter") addManual(); });
+      manAdd.addEventListener("click", addManual);
+      function addManual() {
         var nm = man.value.trim();
         if (nm.length < 2) return;
-        if (list.chars.length >= 10) { toastSafe("الحد ١٠ شخصيات"); return; }
+        if (list.chars.length >= 10) { toastSafe(uiText("الحد ١٠ شخصيات", "You can rank up to 10 characters")); return; }
         list.chars.push({ id: "manual-" + Date.now(), name: nm, img: "" });
-        man.value = ""; persist(); paintChosen(); paintCast(); refreshHead();
-      });
-      ov.body.appendChild(man);
-      var share = el("button", { type: "button", class: "lf-ml-share", text: "مشاركة أو حفظ الصورة" });
+        man.value = ""; manAdd.disabled = true; persist(); paintChosen(); paintCast(); refreshHead();
+      }
+      ov.body.appendChild(el("div", { class: "lf-clx-manual" }, [man, manAdd]));
+      var share = el("button", { type: "button", class: "lf-ml-share", text: uiText("مشاركة كصورة", "Share as image") });
       share.addEventListener("click", function () { clPoster(list); });
-      var del = el("button", { type: "button", class: "lf-ml-delete", text: "حذف القائمة" });
+      var del = el("button", { type: "button", class: "lf-ml-delete", text: uiText("حذف القائمة", "Delete list") });
       del.addEventListener("click", function () {
-        var at = lists.indexOf(list); if (at >= 0) { lists.splice(at, 1); clSave(lists); }
-        renderHub();
+        confirmInline(del, uiText("حذف هذه القائمة؟ لا يمكن التراجع.", "Delete this list? This can’t be undone."), function () {
+          var at = lists.indexOf(list); if (at >= 0) { lists.splice(at, 1); clSave(lists); }
+          renderHub();
+        });
       });
       ov.body.appendChild(el("div", { class: "lf-ml-actions" }, [share, del]));
     }
@@ -2374,12 +2388,10 @@
       function persist() { mlSave(lists); }
       releaseCharacterPortraits(ov.body);
       ov.body.textContent = "";
-      var backRow = el("button", { type: "button", class: "lf-ml-backrow", text: "‹ كل القوائم" });
-      backRow.addEventListener("click", renderHub);
-      ov.body.appendChild(backRow);
-      var name = el("input", { class: "lf-ml-name", type: "text", maxlength: "40", placeholder: "اسم القائمة" });
+      ov.setStep(uiText("قائمة أعمال", "Works list"), direct ? null : renderHub);
+      var name = el("input", { class: "lf-ml-name", type: "text", maxlength: "40", placeholder: uiText("اسم القائمة", "List name"), "aria-label": uiText("اسم القائمة", "List name") });
       name.value = list.name || "";
-      name.addEventListener("input", function () { list.name = name.value.trim() || "قائمة"; persist(); });
+      name.addEventListener("input", function () { list.name = name.value.trim() || uiText("قائمة", "List"); persist(); });
       ov.body.appendChild(name);
       var sw = el("div", { class: "lf-ml-swatches" });
       ML_ACCENTS.forEach(function (c) {
@@ -2410,7 +2422,7 @@
             cover,
             el("span", { class: "lf-ml-row-title", text: mlTitleOf(w) })
           ]);
-          var rm = el("button", { type: "button", class: "lf-ml-row-remove", "aria-label": "إزالة", text: "×" });
+          var rm = el("button", { type: "button", class: "lf-ml-row-remove", "aria-label": uiText("إزالة ", "Remove ") + mlTitleOf(w), text: "×" });
           rm.addEventListener("click", function () { list.works.splice(ix, 1); persist(); paintChosen(); });
           row.appendChild(rm);
           chosen.appendChild(row);
@@ -2418,7 +2430,7 @@
       }
       paintChosen();
       ov.body.appendChild(chosen);
-      var search = el("input", { class: "lf-ml-search", type: "search", placeholder: "أضف عملاً… ابحث بالاسم", "aria-label": "ابحث عن عمل لإضافته" });
+      var search = el("input", { class: "lf-ml-search", type: "search", placeholder: uiText("أضف عملاً… ابحث بالاسم", "Add a work… search by name"), "aria-label": uiText("ابحث عن عمل لإضافته", "Search for a work to add") });
       var results = el("div", { class: "lf-ml-results" });
       search.addEventListener("input", function () {
         var q = search.value.trim().toLowerCase();
@@ -2435,13 +2447,13 @@
               mlResultCover(w),
               el("span", { class: "lf-ml-result-title", text: mlTitleOf(w) }),
               el("span", { class: "lf-ml-result-type", text: w.type || "" }),
-              el("span", { class: "lf-ml-result-add", text: inList ? "✓" : "إضافة" })
+              el("span", { class: "lf-ml-result-add", text: inList ? uiText("مضاف", "Added") : uiText("إضافة", "Add") })
             ]);
             r.addEventListener("click", function () {
               var at = list.works.indexOf(String(w.id));
               if (at >= 0) list.works.splice(at, 1);
               else {
-                if (list.works.length >= 50) { toastSafe("الحد 50 عملاً"); return; }
+                if (list.works.length >= 50) { toastSafe(uiText("الحد 50 عملاً", "Lists hold up to 50 works")); return; }
                 list.works.push(String(w.id));
               }
               persist(); paintChosen();
@@ -2450,21 +2462,25 @@
             results.appendChild(r);
           })(w);
         }
-        if (!found) results.appendChild(el("span", { class: "lf-ml-noresults", text: "لا نتائج" }));
+        if (!found) results.appendChild(el("span", { class: "lf-ml-noresults", text: uiText("لا نتائج", "No results") }));
       });
       ov.body.appendChild(search);
       ov.body.appendChild(results);
-      var share = el("button", { type: "button", class: "lf-ml-share", text: "مشاركة أو حفظ الصورة" });
+      var share = el("button", { type: "button", class: "lf-ml-share", text: uiText("مشاركة كصورة", "Share as image") });
       share.addEventListener("click", function () { mlPoster(list); });
-      var del = el("button", { type: "button", class: "lf-ml-delete", text: "حذف القائمة" });
+      var del = el("button", { type: "button", class: "lf-ml-delete", text: uiText("حذف القائمة", "Delete list") });
       del.addEventListener("click", function () {
-        var at = lists.indexOf(list);
-        if (at >= 0) { lists.splice(at, 1); mlSave(lists); }
-        renderHub();
+        confirmInline(del, uiText("حذف هذه القائمة؟ لا يمكن التراجع.", "Delete this list? This can’t be undone."), function () {
+          var at = lists.indexOf(list);
+          if (at >= 0) { lists.splice(at, 1); mlSave(lists); }
+          renderHub();
+        });
       });
       var actions = el("div", { class: "lf-ml-actions" }, [share, del]);
       ov.body.appendChild(actions);
     }
+    // An editor opened from a work page goes Back to that page, not to the hub.
+    var direct = !!(opts.charListId || opts.listId);
     if (opts.charListId) renderCharEditor(opts.charListId); else if (opts.listId) renderEditor(opts.listId); else renderHub();
   }
 

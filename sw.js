@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v721-public-profile-display-apple-foundation-v2';
+const CACHE = 'lorefy-v721-public-profile-display-apple-foundation-v3';
 const freshAssetPaths = [
   '/launch/decorations/crafted/',
   '/launch/decorations/halloween/',
@@ -20,8 +20,9 @@ const CORE = [
  './launch/decorations/crafted/collections.json',
  './launch/decorations/halloween/collections.json',
  './launch/decorations/halloween/atlas-metadata.json',
- './styles/lorefy-share-composer.css?v=20261201-share-image-v2',
- './modules/lorefy-share-composer.js?v=20261201-image-budget-v1',
+ './styles/lorefy-share-composer.css?v=20261202-share-sheet-v3',
+ './styles/lorefy-character-studio.css?v=20261202-studio-v1',
+ './modules/lorefy-share-composer.js?v=20261202-frames-v2',
  './modules/lorefy-image-upload.js?v=20261201-image-budget-v1',
  './assets/share-fonts/cairo-ar.woff2',
  './assets/share-fonts/cairo.woff2',
@@ -44,7 +45,7 @@ const CORE = [
  './styles/lorefy-work-cinema.css?v=20261201-ios-unity-v4',
  './styles/lorefy-home-immersive.css?v=20261201-home-timeline-v7',
  './styles/lorefy-glass-materials.css?v=20261113-glass-unity-v715',
- './styles/lorefy-ios-controls.css?v=20261201-home-timeline-v7',
+ './styles/lorefy-ios-controls.css?v=20261202-screens-layer-v1',
  './styles/lorefy-data-studio.css?v=20261028-trust-studio-v2',
  './styles/lorefy-trust-studio.css?v=20261028-report-studio-v1',
  './styles/lorefy-settings-studio.css?v=20261028-settings-studio-v1',
@@ -206,7 +207,7 @@ const CORE = [
   './modules/lorefy-open-catalog.js?v=20261025-open-catalog-search-audit-v2',
   './modules/lorefy-api-catalog.js?v=20261113-comics-coverage-v717',
   './uploads/lorefy-data-part05.js?v=20261013-discover-reviewed-v2',
-  './modules/lorefy-growth-features.js?v=20261202-source-cleanup-v1',
+  './modules/lorefy-growth-features.js?v=20261202-studio-v1',
   './modules/lorefy-share-studio.js?v=20261202-source-cleanup-v1',
   './uploads/files/lorefy-enrich.js?v=20261110-demand-v1',
   './launch/icons/icon-180.png',
