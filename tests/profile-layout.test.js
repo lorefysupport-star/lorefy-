@@ -36,8 +36,10 @@ test('layout sync is account scoped, and editor commits only after successful sa
 
 test('picker has translated choices and standard native radios', () => {
   const api = require('../modules/lorefy-profile-layout.js');
-  assert.deepEqual(api.options('en').map(x => x.label), ['Normal', 'Panoramic', 'Reader']);
-  assert.equal(api.options('ar').length, 3);
+  assert.deepEqual(api.options('en').map(x => x.label), ['Normal', 'Panoramic', 'Reader', 'Card', 'Cinema', 'Minimal']);
+  assert.equal(api.options('ar').length, 6);
+  assert.deepEqual(api.attrs('cinema'), {'data-profile-layout':'immersive', 'data-profile-style':'cinema'});
+  assert.equal(api.base('pink'), 'normal');
   assert.match(read('modules/lorefy-profile-layout.js'), /type:'radio'/);
   assert.match(read('index.html'), /modules\/lorefy-profile-layout.js/);
   assert.match(read('sw.js'), /modules\/lorefy-profile-layout.js/);
@@ -73,7 +75,7 @@ test('picker selects a draft via callback without writing account data', () => {
   const tree = window.LorefyProfileLayout.Picker({lang:'en', value:'normal', banner:'https://example.com/banner.jpg', avatar:'https://example.com/avatar.jpg', onChange:value => changes.push(value)});
   const flatten = tree => tree && typeof tree === 'object' ? [tree, ...tree.children.flatMap(flatten)] : [];
   const radios = flatten(tree).filter(node => node.type === 'input');
-  assert.equal(radios.length, 3);
+  assert.equal(radios.length, 6);
   assert.equal(radios[0].props.checked, true);
   assert.equal(radios[1].props.checked, false);
   radios[1].props.onChange();
@@ -86,4 +88,12 @@ test('public SQL projects a whitelisted layout and preserves visibility guards',
   assert.match(sql, /s.profile_layout = '"immersive"'::jsonb then 'immersive' else 'normal'/);
   for (const guard of ['auth.uid() is not null', 'not p.is_private', 'not private.author_has_blocked_viewer', 'not private.reader_has_blocked_author']) assert.ok(sql.includes(guard));
   assert.match(sql, /from public, anon/);
+});
+
+test('profile styles migration whitelists every picker style and fails closed on drift', () => {
+  const api = require('../modules/lorefy-profile-layout.js');
+  const sql = read('supabase/migrations/20261202120000_profile_style_layouts.sql');
+  for (const {value} of api.options('en').filter(o => o.value !== 'normal')) assert.ok(sql.includes(`'"${value}"'::jsonb`), value);
+  assert.match(sql, /raise exception/);
+  assert.match(read('styles/lorefy-profile-styles.css'), /:not\(:has\(\.lf-profile-avatar\.has-decoration\)\) \.lf-profile-identity/);
 });

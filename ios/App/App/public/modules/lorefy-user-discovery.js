@@ -35,7 +35,7 @@
       avatar: safeText(reader.avatar || reader.av, 12000),
       av: safeText(reader.avatar || reader.av, 12000),
       banner: safeText(reader.banner, 24000),
-      profile_layout: reader.profile_layout === 'immersive' || reader.profile_layout === 'reader' ? reader.profile_layout : 'normal',
+      profile_layout: root.LorefyProfileLayout ? root.LorefyProfileLayout.normalize(reader.profile_layout) : reader.profile_layout === 'immersive' || reader.profile_layout === 'reader' ? reader.profile_layout : 'normal',
       theme: root.LorefyPublicAppearance ? root.LorefyPublicAppearance.normalize(reader).theme : reader.theme || 'dark',
       library_view: ['spines','shelf','showcase'].includes(reader.library_view) ? reader.library_view : 'grid',
       favorite_type: safeText(reader.favorite_type,30),

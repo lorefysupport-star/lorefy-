@@ -310,7 +310,7 @@
     return compose(h('div', { className:'lf-public-profile-page lf-profile-page lf-reader-full', 'data-profile-renderer':'full', 'aria-busy':loading,
       style:ownerStyle, 'data-owner-theme':appearance.theme, 'data-owner-library-view':appearance.library_view,
       'data-profile-decoration':JSON.stringify(root.LorefyProfileShop ? root.LorefyProfileShop.normalizeDecoration(profile.profile_decoration) : {}),
-      'data-profile-layout':root.LorefyProfileLayout ? root.LorefyProfileLayout.forProfile(profile) : (profile.profile_layout === 'immersive' ? 'immersive' : 'normal'), 'data-lf-public-profile-id':profile.id },
+      ...(root.LorefyProfileLayout ? root.LorefyProfileLayout.attrs(root.LorefyProfileLayout.forProfile(profile)) : {'data-profile-layout':profile.profile_layout === 'immersive' ? 'immersive' : 'normal'}), 'data-lf-public-profile-id':profile.id },
       h('div', { className:'lf-reader-banner',style:{'--owner-banner-position':appearance.banner_position+'%'} }, image(banner, ''),
         h('button', { type:'button', className:'lf-reader-back', onClick:props.onBack, 'aria-label':root.document?.documentElement?.lang === 'en' ? 'Back' : 'رجوع' }, icon(root.document?.documentElement?.lang === 'en' ? 'ChevronLeft' : 'ChevronRight'))),
       h('div', { className:'lf-reader-surface' },

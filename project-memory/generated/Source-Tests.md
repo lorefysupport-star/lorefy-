@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-02T13:16:00.781Z
-Source commit: 07ea917492d6dbe1623892bcdbdb625a9dc6e219
+Observed: 2026-12-02T16:25:58.534Z
+Source commit: 16a3dbba3d5f9e3033386af26e8bd6e9622b135c
 
 # Tests Source Inventory
 
@@ -100,7 +100,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/auth-production-guard.test.js](../../tests/auth-production-guard.test.js) (11822 bytes)
 - [tests/author-bibliography.test.js](../../tests/author-bibliography.test.js) (2370 bytes)
 - [tests/avatar-rig.test.js](../../tests/avatar-rig.test.js) (4767 bytes)
-- [tests/banner-repairs.test.js](../../tests/banner-repairs.test.js) (3511 bytes)
+- [tests/banner-repairs.test.js](../../tests/banner-repairs.test.js) (3448 bytes)
 - [tests/beta-catalog-safety.test.js](../../tests/beta-catalog-safety.test.js) (2851 bytes)
 - [tests/beta-decorations.test.js](../../tests/beta-decorations.test.js) (3260 bytes)
 - [tests/beta-final-recovery.test.js](../../tests/beta-final-recovery.test.js) (2356 bytes)
@@ -335,7 +335,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/profile-header-shelf-polish.test.js](../../tests/profile-header-shelf-polish.test.js) (2474 bytes)
 - [tests/profile-image-editor.test.js](../../tests/profile-image-editor.test.js) (19050 bytes)
 - [tests/profile-journey.test.js](../../tests/profile-journey.test.js) (1525 bytes)
-- [tests/profile-layout.test.js](../../tests/profile-layout.test.js) (5442 bytes)
+- [tests/profile-layout.test.js](../../tests/profile-layout.test.js) (5624 bytes)
 - [tests/profile-list-keyboard.test.js](../../tests/profile-list-keyboard.test.js) (8283 bytes)
 - [tests/profile-list-layout.test.js](../../tests/profile-list-layout.test.js) (1074 bytes)
 - [tests/profile-list-media.test.js](../../tests/profile-list-media.test.js) (4454 bytes)
@@ -377,8 +377,8 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/reading-metrics-stability.test.js](../../tests/reading-metrics-stability.test.js) (2664 bytes)
 - [tests/reading-session-ui.test.js](../../tests/reading-session-ui.test.js) (2104 bytes)
 - [tests/reading-status-policy.test.js](../../tests/reading-status-policy.test.js) (2286 bytes)
-- [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6111 bytes)
-- [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (9391 bytes)
+- [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6107 bytes)
+- [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (9390 bytes)
 - [tests/recap-integrity.test.js](../../tests/recap-integrity.test.js) (998 bytes)
 - [tests/release-legal.test.js](../../tests/release-legal.test.js) (2531 bytes)
 - [tests/release-output-integrity.test.js](../../tests/release-output-integrity.test.js) (4202 bytes)
@@ -439,7 +439,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/ui-finish-pass.test.js](../../tests/ui-finish-pass.test.js) (2389 bytes)
 - [tests/ui-placement.test.js](../../tests/ui-placement.test.js) (23679 bytes)
 - [tests/ui-profile-discover-polish.test.js](../../tests/ui-profile-discover-polish.test.js) (3647 bytes)
-- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5679 bytes)
+- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5675 bytes)
 - [tests/user-discovery.test.js](../../tests/user-discovery.test.js) (5208 bytes)
 - [tests/user-reported-fixes.test.js](../../tests/user-reported-fixes.test.js) (4739 bytes)
 - [tests/version-consistency.test.js](../../tests/version-consistency.test.js) (1492 bytes)

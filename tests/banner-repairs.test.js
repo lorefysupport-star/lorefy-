@@ -29,7 +29,7 @@ test('editor preview maps final banner geometry without changing its focal posit
   const source=fs.readFileSync('modules/lorefy-profile-header.js','utf8');
   assert.match(source,/syncPreview/);
   const app=fs.readFileSync('uploads/files/lorefy-app.js','utf8');
-  assert.match(app,/normalize\(yn\?profileLayoutDraft:profileLayout\)/);
+  assert.match(app,/attrs\(yn\?profileLayoutDraft:profileLayout\)/);
   assert.match(app,/bannerPreviewHeight/);
 });
 

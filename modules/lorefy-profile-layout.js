@@ -4,13 +4,21 @@
   if (root) root.LorefyProfileLayout = api;
 })(typeof window !== 'undefined' ? window : globalThis, function (root) {
   'use strict';
-  const normalize = value => value === 'immersive' || value === 'reader' ? value : 'normal';
-  const forProfile = profile => normalize(profile && profile.profile_layout);
-  const options = lang => [
-    {value:'normal', label:lang === 'en' ? 'Normal' : '\u0639\u0627\u062f\u064a'},
-    {value:'immersive', label:lang === 'en' ? 'Panoramic' : '\u0628\u0627\u0646\u0648\u0631\u0627\u0645\u064a'},
-    {value:'reader', label:lang === 'en' ? 'Reader' : '\u0627\u0644\u0642\u0627\u0631\u0626'}
+  // Each style borrows the geometry of a base layout; newer styles only restyle that base.
+  const LAYOUTS = [
+    {value:'normal', base:'normal', ar:'عادي', en:'Normal'},
+    {value:'immersive', base:'immersive', ar:'بانورامي', en:'Panoramic'},
+    {value:'reader', base:'reader', ar:'القارئ', en:'Reader'},
+    {value:'card', base:'normal', ar:'بطاقة', en:'Card'},
+    {value:'cinema', base:'immersive', ar:'سينمائي', en:'Cinema'},
+    {value:'minimal', base:'normal', ar:'بسيط', en:'Minimal'}
   ];
+  const find = value => LAYOUTS.find(layout => layout.value === value) || LAYOUTS[0];
+  const normalize = value => find(value).value;
+  const base = value => find(value).base;
+  const attrs = value => ({'data-profile-layout':base(value), 'data-profile-style':normalize(value)});
+  const forProfile = profile => normalize(profile && profile.profile_layout);
+  const options = lang => LAYOUTS.map(layout => ({value:layout.value, label:lang === 'en' ? layout.en : layout.ar}));
   function Picker(props) {
     const h = root.React.createElement;
     const en = props.lang === 'en';
@@ -26,5 +34,5 @@
             h('i', {className:'lf-layout-mini-name'}), h('i', {className:'lf-layout-mini-stats'})),
           h('strong', null, option.label)))));
   }
-  return {normalize, forProfile, options, Picker};
+  return {normalize, base, attrs, forProfile, options, Picker};
 });

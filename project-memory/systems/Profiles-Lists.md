@@ -6,6 +6,18 @@ aliases: ["بروفايل", "شخص", "لست", "قوائم", "مفضلة", "pro
 ---
 # البروفايلات والمفضلة واللستات
 
+2026-12-02 (owner request, six profile styles): [profile layout](../../modules/lorefy-profile-layout.js)
+now lists six styles. Each maps to a base geometry via `attrs()`: `data-profile-layout` stays
+normal/immersive/reader so every older sheet keeps working, and `data-profile-style` names the look:
+normal, immersive (Panoramic), reader, card (normal base), cinema (immersive base), minimal (normal base).
+All finishing lives in [profile styles](../../styles/lorefy-profile-styles.css) inside
+`@layer lorefy-screens` with `!important`, which outranks the unlayered `html:root:root...` layout
+rules. The banner art now fades out before the name in every style. The visitor page has
+matching `.lf-reader-*` rules for the three new styles. Visitors see new styles only after
+[the whitelist migration](../../supabase/migrations/20261202120000_profile_style_layouts.sql) is applied
+in production; until then the server projects them as normal. LTR handles in Arabic need a physical
+`text-align:right`/`padding-right`, because logical properties follow the handle's own `dir=ltr`.
+
 2026-12-02 (owner request, all three layouts): the owner overview gains a reading journey card
 and a setup checklist in [reader layout](../../modules/lorefy-reader-layout.js). The journey reads
 `lorefy.user.readLog.v1`: streak, this week against last week, a 16-week calendar (weeks start
