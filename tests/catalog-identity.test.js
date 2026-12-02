@@ -271,3 +271,16 @@ test('every catalog entrypoint organizes records before refreshing the interface
   assert.match(apiCatalog, /LorefyCatalogIdentity\.uniqueWorks/);
   assert.match(apiCatalog, /LorefyCatalogIdentity\.sameWork/);
 });
+
+test('duplicates across sources merge despite articles, initials, accents and pen-name notes', () => {
+  const work = (id, title, auth, yr, type = 'book') => ({ id, title, auth, yr, type });
+  assert.equal(sameWork(work('a', 'The Mirror of Her Dreams', 'Stephen R. Donaldson', 1986), work('b', 'Mirror of Her Dreams', 'Stephen R. Donaldson', 1986)), true);
+  assert.equal(sameWork(work('a', 'Bestsellers', 'C. Bloom', 2002), work('b', 'Bestsellers', 'Clive Bloom', 2002)), true);
+  assert.equal(sameWork(work('a', 'Uzumaki', 'Itou Junji', 1998, 'manga'), work('b', 'Uzumaki', 'Junji Itō', 2007, 'manga')), true);
+  assert.equal(sameWork(work('a', 'Run, Meil', 'Ellianyang', 2022, 'manhwa'), work('b', 'Run, Meil', 'Ellian Yang (엘리아냥)', 2022, 'manhwa')), true);
+  assert.equal(sameWork(work('a', "Mike Mignola's B.P.R.D", 'Mike Mignola', 2003, 'comics'), work('b', 'Mike Mignolas Bprd', 'Mike Mignola', 0, 'comics')), true);
+  // Different people and different comic runs stay apart.
+  assert.equal(sameWork(work('a', 'Wild Worlds', 'Alan Moore', 1997), work('b', 'Wild Worlds', 'John Francis Moore', 1999)), false);
+  assert.equal(sameWork(work('a', 'Batman (2011)', 'Scott Snyder', 2011, 'comics'), work('b', 'Batman (2016)', 'Scott Snyder', 2016, 'comics')), false);
+  assert.equal(sameWork(work('a', 'Dune', 'Frank Herbert', 1965), work('b', 'Dune', 'Brian Herbert', 2020)), false);
+});

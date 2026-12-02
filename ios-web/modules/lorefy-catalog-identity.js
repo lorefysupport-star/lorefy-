@@ -38,7 +38,11 @@
     var cacheable = text.length <= 256;
     var cached = cacheable ? TEXT_CACHE.get(input) : undefined;
     if (cached !== undefined) return cached;
-    try { text = text.normalize("NFKC"); } catch (error) { cacheable = false; }
+    // Latin diacritics fold ("Shūichi" = "Shuichi"); Arabic letters recompose unchanged.
+    try {
+      text = text.normalize("NFKC");
+      if (/[\u00c0-\u024f\u1e00-\u1eff]/.test(text)) text = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
+    } catch (error) { cacheable = false; }
     var result = text
       .toLowerCase()
       .replace(/[\u2018\u2019'`]/g, "")
@@ -54,13 +58,16 @@
   }
 
   function canonicalWorkKey(title) {
-    return normalizeText(String(title || "")
+    var key = normalizeText(String(title || "")
       .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "")
       .replace(/[،,]\s*(?:كتاب\s+إلكتروني|e-?book)\s*$/i, "")
       .replace(VOLUME_WORDS, " ")
       .replace(ISSUE_WORDS, " ")
       .replace(SERIES_YEAR, " ")
       .replace(ARABIC_VOLUME_WORDS, " "));
+    // "The Mirror of Her Dreams" and "Mirror of Her Dreams" are one work.
+    // Spacing and punctuation slips ("B.P.R.D" / "Bprd") stay one key; sameWork still needs author evidence.
+    return key.replace(/^(?:the|a|an) (?=\S)/, "").replace(/ /g, "");
   }
 
   function validWorkTitle(title, work) {
@@ -107,11 +114,12 @@
   }
 
   function canonicalAuthor(value) {
-    return normalizeText(String(value || "").slice(0, 2048)
+    // "(Mangaka)", "(펭키)" and similar notes are not part of the name.
+    return normalizeText(String(value || "").slice(0, 2048).replace(/[(\[][^)\]]*[)\]]/g, " ")
       .replace(/[\u064b-\u065f\u0670\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي"))
       .split(" ")
       .filter(function (token) { return token && token !== "unknown" && token !== "various"; })
-      .map(function (token) { return token.replace(/ou$/g, "o"); })
+      .map(function (token) { return token.replace(/ou$/g, "o").replace(/([aeiou])\1/g, "$1"); })
       .sort()
       .join(" ");
   }
@@ -120,12 +128,35 @@
     var left = canonicalAuthor(a);
     var right = canonicalAuthor(b);
     if (!left || !right) return false;
-    if (left === right) return true;
+    if (left === right || left.replace(/ /g, "") === right.replace(/ /g, "")) return true;
     var leftTokens = new Set(left.split(" "));
     var rightTokens = new Set(right.split(" "));
     var common = 0;
     leftTokens.forEach(function (token) { if (rightTokens.has(token)) common += 1; });
-    return common >= 2 || common / Math.max(leftTokens.size, rightTokens.size) >= 0.75;
+    if (common >= 2 || common / Math.max(leftTokens.size, rightTokens.size) >= 0.75) return true;
+    return initialsMatch(left.split(" "), right.split(" "));
+  }
+
+  // "C. Bloom" is "Clive Bloom"; "Alan Moore" is not "John Francis Moore".
+  function initialsMatch(left, right) {
+    var short = left.length <= right.length ? left : right;
+    var rest = (short === left ? right : left).slice();
+    if (short.length < 2) return false;
+    var full = 0;
+    for (var i = 0; i < short.length; i += 1) {
+      var token = short[i];
+      var at = rest.indexOf(token);
+      if (at >= 0) {
+        if (token.length > 1) full += 1;
+      } else {
+        at = rest.findIndex(function (other) {
+          return (token.length === 1 && other.charAt(0) === token) || (other.length === 1 && token.charAt(0) === other);
+        });
+        if (at < 0) return false;
+      }
+      rest.splice(at, 1);
+    }
+    return full >= 1;
   }
 
   function canonicalCover(value) {
@@ -240,6 +271,12 @@
     var rightCover = coverKey(b);
     if (leftCover && leftCover === rightCover) return true;
     if (authorsMatch(a.auth, b.auth) && yearsClose(a, b, 3)) return true;
+    // Serial formats: an English edition years after serialization is the same work (differing comic
+    // run years returned above). Books and novels keep the year window, since "Poems" or "Stories" by
+    // one author in different years are different collections.
+    var exactAuthor = canonicalAuthor(a.auth);
+    if (/^(?:manga|manhwa|manhua|light novel|web novel|comics)$/.test(normalizeType(a.type)) &&
+      exactAuthor.indexOf(" ") > 0 && exactAuthor === canonicalAuthor(b.auth)) return true;
     var pair = [sourceFamily(a), sourceFamily(b)].sort().join("|");
     return pair === "anilist|mal" && yearsClose(a, b, 3);
   }
