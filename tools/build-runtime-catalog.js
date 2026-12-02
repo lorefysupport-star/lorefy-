@@ -69,7 +69,13 @@ function main() {
   });
   const covers = safeCovers(parts);
   for (const {name, sourceBytes: bytes, rows} of parts) {
-    for (const row of rows) if (identity.isRiskyCover(row.sourceCoverUrl) && covers.has(String(row.id))) row.sourceCoverUrl = covers.get(String(row.id));
+    for (const row of rows) {
+      if (identity.isRiskyCover(row.sourceCoverUrl) && covers.has(String(row.id))) row.sourceCoverUrl = covers.get(String(row.id));
+      // Same rule as uploads/lorefy-catalog-quality.js, so precomputed discovery eligibility matches.
+      for (const field of ['sourceCoverUrl','cover','coverImage']) {
+        if (/^https?:\/\/(?:[^/]*\.)?(?:freewebnovel\.com|jarir\.com)\//i.test(String(row[field]||''))) row[field] = '';
+      }
+    }
     const payload = JSON.stringify(rows.map(row=>compactRecord(row,features)));
     contentHash.update(name).update(payload);
     const outputName = name.replace('.js','.json');

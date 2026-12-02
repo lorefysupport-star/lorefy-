@@ -297,10 +297,9 @@ test('page URLs are excluded from cover sources and image URLs use the validated
     api.displayUrl('https://uploads.mangadex.org/covers/akame-ga-kill/cover.jpg.512.jpg'),
     '/api/media?url=' + encodeURIComponent('https://uploads.mangadex.org/covers/akame-ga-kill/cover.jpg.512.jpg')
   );
-  assert.equal(
-    api.displayUrl('https://ak-asset.jarir.com/example/cover.jpg'),
-    '/api/media?url=' + encodeURIComponent('https://ak-asset.jarir.com/example/cover.jpg')
-  );
+  // Retailer and piracy-site art is no longer displayed (2026-12-03 catalog cleanup).
+  assert.equal(api.displayUrl('https://ak-asset.jarir.com/example/cover.jpg'), '');
+  assert.equal(api.displayUrl('https://freewebnovel.com/files/article/image/1/1/1s.jpg'), '');
 });
 
 test('Capacitor iOS keeps remote cover URLs instead of routing them to the unavailable localhost proxy', () => {

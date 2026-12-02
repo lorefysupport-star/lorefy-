@@ -64,3 +64,9 @@ test('FreeWebNovel keeps only bibliographic facts: no cover, platform label or l
   assert.equal(work.synopsis, '');
   assert.equal(work.ch, 120);
 });
+
+test('Jarir store photos are not shown as covers', () => {
+  const [work] = runQuality([{ id: 'jarir-214569', title: 'هاري بوتر', sourceCoverUrl: 'https://ak-asset.jarir.com/akeneo-prod/asset/m1images/2/1/214569.jpeg' }]);
+  assert.equal(work.sourceCoverUrl, '');
+  assert.equal(work.title, 'هاري بوتر');
+});
