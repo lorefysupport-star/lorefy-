@@ -213,6 +213,153 @@
     }));
   }
 
+  // Server mentions use the same pattern (notify_text_mentions), so a highlighted @name is one that notifies.
+  var TEXT_TOKENS = /#[\p{L}\p{N}_]{2,40}|@[A-Za-z0-9_]{3,24}(?![A-Za-z0-9_])/gu;
+  function hashtags(text) {
+    var found = [];
+    String(text || "").replace(TEXT_TOKENS, function (match, offset, whole) {
+      if (match[0] === "#" && !/[\p{L}\p{N}_#@]/u.test(whole[offset - 1] || "")) found.push(match.slice(1).toLowerCase());
+      return match;
+    });
+    return Array.from(new Set(found));
+  }
+  function knownReaders() {
+    var readers = new Map();
+    function add(profile, id) {
+      var username = String(profile && profile.username || "").replace(/^@/, "");
+      if (!username || readers.has(username.toLowerCase())) return;
+      readers.set(username.toLowerCase(), { id:String(id || profile.id || ""), name:profile.name || username, username:username, avatar:profile.avatar || "" });
+    }
+    state.posts.concat(state.seenReplies || []).forEach(function (post) { add(post.profile, post.user_id); });
+    // Review cards belong to React; read their author handle without touching them.
+    Array.prototype.forEach.call(doc.querySelectorAll(".lf-review-card[data-user-id]"), function (card) {
+      var id = card.getAttribute("data-user-id");
+      if (!id || id === "me") return;
+      var handle = Array.prototype.find.call(card.querySelectorAll("span[data-no-translate]"), function (node) { return /^@[A-Za-z0-9_]{3,24}$/.test(node.textContent); });
+      if (handle) add({ username:handle.textContent.slice(1), name:handle.parentElement && handle.parentElement.firstChild && handle.parentElement.firstChild.textContent }, id);
+    });
+    var me = identity();
+    if (me.username) readers.delete(String(me.username).replace(/^@/, "").toLowerCase());
+    return Array.from(readers.values());
+  }
+  function openMention(username, onProfile, anchor) {
+    var reader = knownReaders().find(function (row) { return row.username.toLowerCase() === String(username).toLowerCase(); });
+    if (reader && reader.id) return onProfile ? onProfile(reader, anchor) : openProfile(reader);
+    global.dispatchEvent(new global.CustomEvent("lorefy:find-readers", { detail:{ query:username } }));
+  }
+  function openWork(id) {
+    if (global.__lorefyOpenWork && global.__lorefyOpenWork(id)) return true;
+    toast(uiText("تعذر فتح العمل", "Could not open this work"));
+    return false;
+  }
+  // Text with tappable #tags and @mentions; everything else stays plain text.
+  function richText(node, text, onProfile) {
+    text = String(text || "");
+    var last = 0;
+    text.replace(TEXT_TOKENS, function (match, offset) {
+      if (/[\p{L}\p{N}_#@]/u.test(text[offset - 1] || "")) return match;
+      if (offset > last) node.appendChild(doc.createTextNode(text.slice(last, offset)));
+      var tag = match[0] === "#";
+      var link = el("button", { type:"button", class:tag ? "lf-post-tag" : "lf-post-mention", dir:"auto", "data-no-translate":"1", text:match });
+      link.addEventListener("click", function (event) {
+        event.stopPropagation();
+        if (tag) openTopic(match.slice(1).toLowerCase()); else openMention(match.slice(1), onProfile, link);
+      });
+      node.appendChild(link);
+      last = offset + match.length;
+      return match;
+    });
+    if (last < text.length) node.appendChild(doc.createTextNode(text.slice(last)));
+    return node;
+  }
+  function fullDate(value) {
+    var date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return "";
+    return new Intl.DateTimeFormat(uiText("ar-SA-u-nu-latn", "en-GB"), { hour:"numeric", minute:"2-digit", day:"numeric", month:"long", year:"numeric" }).format(date);
+  }
+  function countWord(n, one, two, few, many, en) {
+    if (doc.documentElement.lang === "en") return n + " " + en + (n === 1 ? "" : "s");
+    return n === 1 ? one : n === 2 ? two : n <= 10 ? n + " " + few : n + " " + many;
+  }
+
+  // Trending: tags from loaded posts and the works most discussed across loaded cards.
+  function trendingSignals() {
+    var page = state.page, tags = new Map(), worksSeen = new Map();
+    visibleCommunityPosts().forEach(function (post) {
+      hashtags(post.body).forEach(function (tag) { tags.set(tag, (tags.get(tag) || 0) + 1); });
+    });
+    if (page) Array.prototype.forEach.call(page.querySelectorAll("[data-feed-work-id]"), function (card) {
+      var id = card.getAttribute("data-feed-work-id");
+      if (!id) return;
+      var row = worksSeen.get(id) || { id:id, count:0, time:0 };
+      row.count++; row.time = Math.max(row.time, Number(card.dataset.reviewTimestamp || card.dataset.postTimestamp) || 0);
+      worksSeen.set(id, row);
+    });
+    return {
+      tags:Array.from(tags.entries()).sort(function (a, b) { return b[1] - a[1] || a[0].localeCompare(b[0]); }).slice(0, 6),
+      works:Array.from(worksSeen.values()).filter(function (row) { return row.count > 1 && workById(row.id); })
+        .sort(function (a, b) { return b.count - a.count || b.time - a.time; }).slice(0, 6)
+    };
+  }
+  function trendingSection(host, signals) {
+    var key = JSON.stringify([signals, doc.documentElement.lang]);
+    if (host.__lorefyTrending && host.__lorefyTrending.key === key) return host.__lorefyTrending.node;
+    var row = el("div", { class:"lf-trending-row" });
+    signals.tags.forEach(function (entry) {
+      var chip = el("button", { type:"button", class:"lf-trending-tag", "data-no-translate":"1" }, [el("strong", { dir:"auto", text:"#" + entry[0] }), el("small", { text:countWord(entry[1], "منشور واحد", "منشوران", "منشورات", "منشورًا", "post") })]);
+      chip.addEventListener("click", function () { openTopic(entry[0]); });
+      row.appendChild(chip);
+    });
+    signals.works.forEach(function (entry) {
+      var work = workById(entry.id), cover = workCover(work), art = el("span", { class:"lf-trending-cover", "aria-hidden":"true" });
+      if (cover) { var image = el("img", { src:cover, alt:"", loading:"lazy", decoding:"async", referrerpolicy:"no-referrer" }); image.addEventListener("error", function () { image.remove(); }); art.appendChild(image); }
+      var chip = el("button", { type:"button", class:"lf-trending-work" }, [art, el("span", null, [
+        el("strong", { dir:"auto", "data-no-translate":"1", text:work.title || workTitle(work) }),
+        el("small", { text:countWord(entry.count, "نقاش واحد", "نقاشان", "نقاشات", "نقاشًا", "discussion") })
+      ])]);
+      chip.addEventListener("click", function () { openWork(entry.id); });
+      row.appendChild(chip);
+    });
+    var node = el("section", { class:"lf-community-trending", "aria-label":uiText("الرائج في المجتمع", "Trending in the community") }, [
+      el("header", null, [icon("trending-up", 16), el("strong", { text:uiText("الرائج الآن", "Trending now") })]), row
+    ]);
+    hydrateIcons(node);
+    host.__lorefyTrending = { key:key, node:node };
+    return node;
+  }
+
+  // A topic collects every loaded post with one hashtag, and invites a new one.
+  function openTopic(tag) {
+    tag = String(tag || "").replace(/^#/, "").toLowerCase();
+    if (!tag || doc.querySelector(".lf-community-topic")) return;
+    var previousFocus = doc.activeElement, dismissed = false;
+    var rows = state.posts.filter(function (post) { return !post.parent_id && hashtags(post.body).indexOf(tag) >= 0; });
+    var overlay = el("div", { class:"lf-community-thread lf-community-topic", role:"dialog", "aria-modal":"true", "aria-label":"#" + tag });
+    var close = el("button", { type:"button", class:"lf-community-thread-close", "aria-label":uiText("إغلاق", "Close") }, icon("x", 20));
+    var write = el("button", { type:"button", class:"lf-topic-compose" }, [icon("pen-line", 18), el("span", { text:uiText("اكتب عن هذا الوسم", "Post about this tag") })]);
+    var list = el("div", { class:"lf-community-thread-replies" });
+    var releaseIsolation;
+    function dismiss() {
+      if (dismissed) return; dismissed = true;
+      overlay.remove(); if (releaseIsolation) releaseIsolation();
+      if (previousFocus && previousFocus.isConnected) previousFocus.focus({ preventScroll:true });
+    }
+    rows.forEach(function (post) { list.appendChild(postCard(post, false, null, dismiss)); });
+    if (!rows.length) list.appendChild(el("p", { class:"lf-community-thread-empty", text:uiText("لا توجد منشورات بهذا الوسم بعد", "No posts with this tag yet") }));
+    overlay.appendChild(el("section", null, [
+      el("header", { class:"lf-community-thread-head" }, [close, el("strong", { dir:"auto", "data-no-translate":"1", text:"#" + tag }), el("span", { class:"lf-topic-count", text:countWord(rows.length, "منشور واحد", "منشوران", "منشورات", "منشورًا", "post") })]),
+      el("div", { class:"lf-community-thread-body" }, [list]),
+      el("footer", { class:"lf-topic-footer" }, [write])
+    ]));
+    close.addEventListener("click", dismiss);
+    write.addEventListener("click", function () { dismiss(); openComposerSheet({ initialText:"#" + tag + " " }); });
+    overlay.addEventListener("keydown", function (event) { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); dismiss(); } });
+    communityOverlayHost().appendChild(overlay);
+    releaseIsolation = isolateCommunityOverlay(overlay);
+    hydrateIcons(overlay);
+    close.focus({ preventScroll:true });
+  }
+
   function normalizePost(row) {
     row = row || {};
     var sourceReactions = row.reactions || {};
@@ -702,7 +849,7 @@
       var input = sheet.querySelector('.lf-community-compose-text');
       var key = sheet.dataset.draftOwner;
       if (clearDraft === true) composerDrafts.delete(key);
-      else if (input && (input.value.trim() || state.attachment)) composerDrafts.set(key, {body:input.value,attachment:state.attachment});
+      else if (input && (input.value.trim() || state.attachment)) composerDrafts.set(key, {body:input.value,attachment:state.attachment,spoiler:!!sheet.__spoiler});
       else composerDrafts.delete(key);
       if (composerDrafts.size > 20) composerDrafts.delete(composerDrafts.keys().next().value);
     }
@@ -733,6 +880,8 @@
     submit.disabled = !(textarea.value.trim() || state.attachment);
     var close = el("button", { type:"button", class:"lf-community-compose-close", "aria-label":"إلغاء النشر", title:"إلغاء النشر" }, icon('x', 22));
     var attachmentHost = el("div", { class:"lf-community-composer-attachment", hidden:true });
+    var suggestions = el("div", { class:"lf-compose-suggestions", role:"listbox", "aria-label":uiText("اقتراحات", "Suggestions"), hidden:true });
+    var spoilerOn = !!(draft && draft.spoiler);
     var composer = el("div", { class:"lf-community-compose-sheet lf-community-compose-glass", role:"dialog", "aria-modal":"true", "aria-label":"إنشاء منشور" }, [
       el("section", null, [
         el("header", { class:"lf-community-compose-head" }, [close, el("strong", { text:"منشور جديد" }), submit]),
@@ -750,10 +899,12 @@
           el("div", { class:"lf-community-compose-tools lf-community-compose-modes", role:"group", "aria-label":"نوع المرفق" }, [
             el("button", { type:"button", "aria-label":"إرفاق قائمة", title:"إرفاق قائمة" }, [icon("list", 20), el("span", { text:"قائمة" })]),
             el("button", { type:"button", "aria-label":"إرفاق ترتيب الشخصيات", title:"إرفاق ترتيب الشخصيات" }, [icon("trophy", 20), el("span", { text:"ترتيب الشخصيات" })]),
-            el("button", { type:"button", "aria-label":"إرفاق اقتباس", title:"إرفاق اقتباس" }, [icon("quote", 20), el("span", { text:"اقتباس" })])
+            el("button", { type:"button", "aria-label":"إرفاق اقتباس", title:"إرفاق اقتباس" }, [icon("quote", 20), el("span", { text:"اقتباس" })]),
+            el("button", { type:"button", class:"lf-community-compose-spoiler", "aria-pressed":"false", "aria-label":uiText("إخفاء النص كحرق", "Hide text as a spoiler"), title:uiText("حرق", "Spoiler") }, [icon("eye-off", 20), el("span", { text:uiText("حرق", "Spoiler") })])
           ]),
           el('div',{class:'lf-community-compose-length'},[meter,count])
-        ])
+        ]),
+        suggestions
       ])
     ]);
     state.composeSheet = composer;
@@ -787,6 +938,44 @@
     toolButtons[0].addEventListener("click", function () { if(available())openAttachmentPicker("list"); });
     toolButtons[1].addEventListener("click", function () { if(available())openAttachmentPicker("top"); });
     toolButtons[2].addEventListener("click", function () { if(available())openAttachmentPicker("quote"); });
+    toolButtons[3].setAttribute("aria-pressed", String(spoilerOn));
+    toolButtons[3].addEventListener("click", function () {
+      if(!available())return;
+      spoilerOn = !spoilerOn;
+      toolButtons[3].setAttribute("aria-pressed", String(spoilerOn));
+      composer.__spoiler = spoilerOn;
+      toast(spoilerOn ? uiText("سيُخفى النص حتى يختار القارئ عرضه", "Text stays hidden until a reader taps it") : uiText("أُلغي إخفاء الحرق", "Spoiler hiding off"));
+    });
+    composer.__spoiler = spoilerOn;
+    // Suggest readers after @ and known tags after #, from what is already loaded.
+    function suggest() {
+      var before = textarea.value.slice(0, textarea.selectionStart || 0), match = before.match(/(^|\s)([@#])([\p{L}\p{N}_]{0,24})$/u);
+      suggestions.textContent = "";
+      if (!match) { suggestions.hidden = true; return; }
+      var prefix = match[3].toLowerCase(), options = [];
+      if (match[2] === "@") options = knownReaders().filter(function (reader) { return reader.username.toLowerCase().indexOf(prefix) === 0 || String(reader.name).toLowerCase().indexOf(prefix) === 0; })
+        .slice(0, 5).map(function (reader) { return { insert:"@" + reader.username, node:[avatar(reader, 24), el("span", null, [el("strong", { dir:"auto", text:reader.name }), el("small", { dir:"ltr", text:"@" + reader.username })])] }; });
+      else {
+        var tags = new Map();
+        state.posts.forEach(function (post) { hashtags(post.body).forEach(function (tag) { tags.set(tag, (tags.get(tag) || 0) + 1); }); });
+        options = Array.from(tags.entries()).filter(function (entry) { return entry[0].indexOf(prefix) === 0 && entry[0] !== prefix; })
+          .sort(function (a, b) { return b[1] - a[1]; }).slice(0, 5).map(function (entry) { return { insert:"#" + entry[0], node:[el("strong", { dir:"auto", text:"#" + entry[0] })] }; });
+      }
+      options.forEach(function (option) {
+        var button = el("button", { type:"button", role:"option", "data-no-translate":"1" }, option.node);
+        button.addEventListener("mousedown", function (event) { event.preventDefault(); });
+        button.addEventListener("click", function () {
+          var start = before.length - match[2].length - match[3].length, after = textarea.value.slice(textarea.selectionStart || 0);
+          textarea.value = (textarea.value.slice(0, start) + option.insert + " " + after.replace(/^\s+/, "")).slice(0, 500);
+          var caret = Math.min(500, start + option.insert.length + 1);
+          textarea.setSelectionRange(caret, caret);
+          textarea.dispatchEvent(new global.Event("input"));
+          textarea.focus();
+        });
+        suggestions.appendChild(button);
+      });
+      suggestions.hidden = !options.length;
+    }
     close.addEventListener("click", closeComposerSheet);
     composer.addEventListener("click", function (event) { if (event.target === composer && !publishing) closeComposerSheet(); });
     composer.addEventListener('keydown', function (event) {
@@ -803,7 +992,9 @@
       count.textContent = textarea.value.length + " / 500";
       meter.value = textarea.value.length;
       submit.disabled = publishing || !(textarea.value.trim() || state.attachment);
+      suggest();
     });
+    textarea.addEventListener("blur", function () { global.setTimeout(function () { if (doc.activeElement !== textarea) suggestions.hidden = true; }, 120); });
     submit.addEventListener("click", async function () {
       if (publishing || !available()) return;
       var body = textarea.value.trim();
@@ -816,7 +1007,7 @@
       toolButtons.forEach(function (button) { button.disabled = true; });
       submit.disabled = true;
       var kind = attachment && (attachment.kind === "list" || attachment.kind === "top") ? attachment.kind : "text";
-      var input = { body:body, kind:kind, attachment:attachment || {} };
+      var input = { body:body, kind:kind, attachment:spoilerOn && body ? Object.assign({}, attachment || {}, { spoilerBody:true }) : attachment || {} };
       try {
         var backend = global.LorefyBackend;
         var post;
@@ -925,6 +1116,12 @@
 
   async function sharePost(post) {
     if(global.LorefyShareComposer&&post.kind!=='text'&&post.attachment){var attachment=post.attachment;return global.LorefyShareComposer.open({kind:post.kind==='top'?'top':'list',title:attachment.title,text:post.body,items:attachment.items||[],profile:post.profile||{}});}
+    // Posts and quotes share as an image card too: a quote carries its work cover, a post its words.
+    if(global.LorefyShareComposer){
+      var shared=quoteAttachment(post.attachment),hidden=!!(post.attachment&&post.attachment.spoilerBody===true);
+      if(shared)return global.LorefyShareComposer.open({kind:'work',label:uiText('اقتباس','QUOTE'),heading:uiText('مشاركة الاقتباس','Share quote'),title:shared.title,text:'«'+shared.quote+'»',items:[{name:shared.title,image:shared.image}],profile:post.profile||{}});
+      return global.LorefyShareComposer.open({kind:'review',label:uiText('منشور','POST'),heading:uiText('مشاركة المنشور','Share post'),title:uiText('من مجتمع Lorefy','From the Lorefy community'),text:hidden?uiText('يحتوي على حرق · افتحه في Lorefy','Contains spoilers · Open it in Lorefy'):post.body,items:[],profile:post.profile||{}});
+    }
     var quote = quoteAttachment(post.attachment);
     var text = (post.body ? post.body + "\n" : "") + (quote ? "«" + quote.quote + "»\n" + quote.title + " · " + { chapter:"الفصل", page:"الصفحة", volume:"المجلد" }[quote.anchorType] + " " + quote.anchorValue + "\n" : post.attachment && post.attachment.title ? post.attachment.title + "\n" : "") + "#Lorefy";
     var studio = global.LorefyShareStudio;
@@ -993,7 +1190,8 @@
       preview=(chars.length>240?chars.slice(0,240).join('').replace(/\s+\S*$/u,''):firstLines).trimEnd();
     }
     var abbreviated=preview!==fullText;
-    var body = el("p", { class:"lf-community-post-body", dir:"auto", text:abbreviated?preview+'…':fullText });
+    var body = richText(el("p", { class:"lf-community-post-body", dir:"auto" }), abbreviated?preview+'…':fullText, onProfile);
+    var spoiler = !!(post.attachment && post.attachment.spoilerBody === true && post.body);
     var card = el("article", { dir:uiText('rtl','ltr'), class:"lf-community-post-card" + (compact ? " is-compact" : ""), "data-community-post-id":post.id, "data-community-post-kind":hasQuote ? "quote" : post.kind,
       "data-user-id":post.user_id, "data-feed-work-id":hasQuote ? post.attachment.workId : null }, [header]);
     var replyTo = post.attachment && post.attachment.replyTo;
@@ -1006,9 +1204,15 @@
       });
       card.appendChild(reference);
     }
+    if (spoiler) {
+      body.hidden = true;
+      var gate = el('button',{type:'button',class:'lf-post-spoiler-gate'},[icon('eye-off',16),el('span',{text:uiText('يحتوي على حرق · اضغط للعرض','Contains spoilers · Tap to show')})]);
+      gate.addEventListener('click',function(event){event.stopPropagation();body.hidden=false;if(more)more.hidden=false;gate.remove();});
+      card.appendChild(gate);
+    }
     if (post.body) card.appendChild(body);
     if(abbreviated){
-      var more=el('button',{type:'button',class:'lf-post-read-more',text:uiText('قراءة التغريدة كاملة','Read full post')});
+      var more=el('button',{type:'button',class:'lf-post-read-more',text:uiText('قراءة المنشور كاملًا','Read full post'),hidden:spoiler});
       more.addEventListener('click',function(){if(beforeOverlay)beforeOverlay();openThread(post);});
       card.appendChild(more);
     }
@@ -1072,6 +1276,24 @@
     clearTarget.addEventListener('click',function () { if(!availableThread())return; replyTarget = null; targetBar.hidden = true; rememberDraft(); input.focus(); });
     var send = el("button", { type:"button", disabled:"disabled", "aria-label":uiText('إرسال الرد', 'Send reply') }, icon("send", 18));
     var draftKey = String(identity().id || identity().username) + ':' + post.id;
+    var sortMode = 'oldest', sortBar = el('div',{class:'lf-thread-sort',role:'group','aria-label':uiText('ترتيب الردود','Sort replies')});
+    [['oldest',uiText('بالترتيب','In order')],['top',uiText('الأهم','Top')]].forEach(function (choice) {
+      var button = el('button',{type:'button','aria-pressed':String(choice[0]===sortMode),'data-sort':choice[0],text:choice[1]});
+      button.addEventListener('click',function () {
+        if(sortMode===choice[0]||!availableThread())return;
+        sortMode=choice[0];
+        sortBar.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed',String(b.dataset.sort===sortMode)); });
+        drawReplies();
+      });
+      sortBar.appendChild(button);
+    });
+    function originCard() {
+      var card = postCard(post, true, targetReply, null, visitProfile);
+      card.classList.add('is-focus');
+      var stamp = fullDate(post.created_at), actions = card.querySelector('.lf-community-post-actions');
+      if (stamp && actions) card.insertBefore(el('p',{class:'lf-post-focus-meta',text:stamp}),actions);
+      return card;
+    }
     var draft=replyDrafts.get(draftKey);
     input.value = draft ? draft.body : '';
     if(draft && draft.target){
@@ -1095,8 +1317,8 @@
       input.focus();
     }
     var sheet = el("section", null, [
-      el("header", { class:"lf-community-thread-head" }, [close, el("strong", { text:uiText('المنشور', 'Post') }), el("span", { "aria-hidden":"true" })]),
-      el("div", { class:"lf-community-thread-body" }, [el("div", { class:"lf-community-thread-origin" }, [postCard(post, true, targetReply, null, visitProfile)]), el('h2',{class:'lf-post-replies-heading',text:uiText('الردود','Replies')}), repliesHost]),
+      el("header", { class:"lf-community-thread-head" }, [close, el("strong", { text:uiText('المحادثة', 'Conversation') }), el("span", { "aria-hidden":"true" })]),
+      el("div", { class:"lf-community-thread-body" }, [el("div", { class:"lf-community-thread-origin" }, [originCard()]), el('div',{class:'lf-post-replies-bar'},[el('h2',{class:'lf-post-replies-heading',text:uiText('الردود','Replies')}),sortBar]), repliesHost]),
       targetBar, el("footer", { class:"lf-community-thread-compose" }, [avatar(identity(), 36), input, send])
     ]);
     function currentThread(){return !dismissed&&overlay.isConnected&&ownsSession();}
@@ -1182,24 +1404,8 @@
           var replyButton = sheet.querySelector('.lf-community-thread-origin .lf-community-post-replies');
           updatePostCounter(replyButton, 'reply', post.replyCount, true);
         }
-        var replies = replyRows;
-        repliesHost.textContent = "";
-        if(linkedReply&&!replyRows.some(function(row){return row.id===linkedReply.id;})){
-          var linkedHost=el('section',{class:'lf-notification-linked-reply','aria-label':uiText('الرد المشار إليه','Linked reply')},[postCard(linkedReply,true,targetReply,null,visitProfile)]);
-          repliesHost.appendChild(linkedHost);
-        }
-        if (hasOlderReplies || older && chunk.length === 40) {
-          var previous = el('button', { type:'button', class:'lf-community-load-more', text:uiText('عرض الردود السابقة', 'Older replies') });
-          previous.addEventListener('click', function () { previous.disabled = true; paintReplies(true); }); repliesHost.appendChild(previous);
-        }
-        if (!replies.length) repliesHost.appendChild(el("p", { class:"lf-community-thread-empty", text:uiText('كن أول من يرد', 'Be the first to reply') }));
-        replies.forEach(function (replyPost) {
-          var row = el("div", { class:"lf-community-thread-reply" }, [
-            el("span", { class:"lf-community-thread-rail", "aria-hidden":"true" }),
-            postCard(replyPost, true, targetReply, null, visitProfile)
-          ]);
-          repliesHost.appendChild(row);
-        });
+        state.seenReplies = replyRows;
+        drawReplies();
         hydrateIcons(repliesHost);
         if(notificationReplyId&&!linkedReplyFocused){
           var linkedNode=Array.from(repliesHost.querySelectorAll('[data-community-post-id]')).find(function(node){return node.getAttribute('data-community-post-id')===notificationReplyId;});
@@ -1211,6 +1417,48 @@
         var retry = el('button', { type:'button', class:'lf-community-retry', text:uiText('تعذر تحميل الردود · إعادة المحاولة', 'Could not load replies · Retry') });
         retry.addEventListener('click', function () { retry.remove(); paintReplies(older); }); repliesHost.appendChild(retry);
       }
+    }
+    // Replies to a reply sit under the reply they answer, one level deep, like a conversation.
+    function drawReplies() {
+      var replies = replyRows, byId = new Map(replies.map(function (row) { return [String(row.id), row]; })), groups = new Map();
+      function rootOf(row) {
+        for (var depth = 0, node = row; depth < 20; depth++) {
+          var to = node.attachment && node.attachment.replyTo && String(node.attachment.replyTo.id || '');
+          var parent = to && to !== String(post.id) && byId.get(to);
+          if (!parent || parent === node) return node;
+          node = parent;
+        }
+        return node;
+      }
+      replies.forEach(function (row) {
+        var root = rootOf(row), group = groups.get(root.id);
+        if (!group) { group = { root:root, children:[] }; groups.set(root.id, group); }
+        if (root !== row) group.children.push(row);
+      });
+      var ordered = Array.from(groups.values());
+      function weight(group) { return Number(group.root.reactions && group.root.reactions.like || 0) * 2 + group.children.length; }
+      if (sortMode === 'top') ordered.sort(function (a, b) { return weight(b) - weight(a) || new Date(a.root.created_at) - new Date(b.root.created_at); });
+      repliesHost.textContent = "";
+      if(linkedReply&&!replyRows.some(function(row){return row.id===linkedReply.id;})){
+        var linkedHost=el('section',{class:'lf-notification-linked-reply','aria-label':uiText('الرد المشار إليه','Linked reply')},[postCard(linkedReply,true,targetReply,null,visitProfile)]);
+        repliesHost.appendChild(linkedHost);
+      }
+      if (hasOlderReplies) {
+        var previous = el('button', { type:'button', class:'lf-community-load-more', text:uiText('عرض الردود السابقة', 'Older replies') });
+        previous.addEventListener('click', function () { previous.disabled = true; paintReplies(true); }); repliesHost.appendChild(previous);
+      }
+      sortBar.hidden = groups.size < 2;
+      if (!replies.length) repliesHost.appendChild(el("p", { class:"lf-community-thread-empty", text:uiText('كن أول من يرد', 'Be the first to reply') }));
+      ordered.forEach(function (group) {
+        [group.root].concat(group.children).forEach(function (replyPost, index) {
+          var row = el("div", { class:"lf-community-thread-reply" + (index ? " is-child" : "") }, [
+            el("span", { class:"lf-community-thread-rail", "aria-hidden":"true" }),
+            postCard(replyPost, true, targetReply, null, visitProfile)
+          ]);
+          repliesHost.appendChild(row);
+        });
+      });
+      hydrateIcons(repliesHost);
     }
     send.addEventListener("click", async function () {
       var body = input.value.trim();
@@ -1252,7 +1500,7 @@
       if (!availableThread()) return;
       if (post.is_deleted) { dismiss(); return; }
       var origin = sheet.querySelector('.lf-community-thread-origin');
-      origin.textContent = ''; origin.appendChild(postCard(post,true,targetReply,null,visitProfile));
+      origin.textContent = ''; origin.appendChild(originCard());
       paintReplies();
     }
     global.addEventListener('lorefy:community-post-changed',changed);
@@ -1277,7 +1525,10 @@
       });
       if(canonical.size)state.posts=state.posts.map(function(post){return canonical.get(post)||post;});
     }
-    var signature = JSON.stringify([cardContext, saved, posts, state.filter, !!state.error, !!state.loading,
+    var timelinePage = state.page && state.page.closest && state.page.closest('.lf-home-screen');
+    var trending = state.filter === 'all' && timelinePage ? trendingSignals() : null;
+    if (trending && !trending.tags.length && !trending.works.length) trending = null;
+    var signature = JSON.stringify([cardContext, saved, posts, state.filter, trending, !!state.error, !!state.loading,
       !!state.hasMore, !!state.updatesPending, state.reviewFeed || {}, doc.documentElement.lang, Math.floor(Date.now() / 60000)]);
     if (host.__lorefyFeedSignature === signature && host.__lorefyFeedList === list) return;
     var page=state.page,scrollRoot=page && (page.closest && page.closest('.lf-screen-scroll') || page),anchors=[];
@@ -1296,6 +1547,7 @@
     host.__lorefyFeedList = list;
     var desired=[], previousCards=host.__lorefyPostCards || new Map(), nextCards=new Map();
     function append(node){desired.push(node);return node;}
+    if (trending) append(trendingSection(host, trending));
 
     if (state.updatesPending || state.reviewFeed && state.reviewFeed.updates) {
       var updates = el('button', {type:'button',class:'lf-community-updates'},[icon('arrow-up',16),el('span',{text:uiText('عرض الجديد','Show new activity')})]);
@@ -1750,7 +2002,9 @@
     renderPostFeed();
   });
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot); else boot();
-  global.LorefyCommunity = { enhance:enhance, openThread:openThread, openThreadById:openThreadById, replyActivity:replyActivity,
+  global.LorefyCommunity = {
+    openTopic: openTopic,
+    hashtags: hashtags, enhance:enhance, openThread:openThread, openThreadById:openThreadById, replyActivity:replyActivity,
     refreshReplyActivity:refreshReplyActivity, savedPosts:savedPosts, toggleSavedPost:toggleSavedPost, postCard:postCard,
     openComposer:openComposerSheet, openReaderPosts:openReaderPosts, readProfilePosts:readProfilePosts, refresh:function () { state.loaded = false; return loadPosts(true); } };
 })(typeof window !== "undefined" ? window : this);

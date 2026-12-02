@@ -10,7 +10,7 @@ function fixture(timeline=true){
  const scope={Date,doc:{documentElement:{lang:'en'},querySelector:()=>host},state,
   identity:()=>({id:'owner'}),savedPosts:()=>({}),visibleCommunityPosts:()=>state.posts,
   el:(...args)=>new Node(...args),icon:()=>new Node('i'),uiText:(ar,en)=>en,
-  updatePostCounter(){},orderCommunityFeed(){},hydrateIcons(){},timeLabel:()=>'',postCard:()=>{const card=new Node('article');card.querySelector=()=>null;return card;}};
+  updatePostCounter(){},orderCommunityFeed(){},hydrateIcons(){},timeLabel:()=>'',trendingSignals:()=>null,postCard:()=>{const card=new Node('article');card.querySelector=()=>null;return card;}};
  const start=source.indexOf('  function renderPostFeed()');
  vm.runInNewContext(source.slice(start,source.indexOf('  function orderCommunityFeed()',start)),scope);
  return{state,list,render:scope.renderPostFeed,reads:()=>reads};

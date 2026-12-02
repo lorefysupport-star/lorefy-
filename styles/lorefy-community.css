@@ -1106,6 +1106,14 @@
   }
   .lf-community-thread .lf-community-post-actions button,
   .lf-community-thread .lf-community-thread-close { min-width:44px !important; min-height:44px !important; }
+  /* Conversation: replies run full width; an answer to a reply hangs under it on a rail. */
+  .lf-community-thread .lf-community-thread-reply .lf-community-post-card { margin-inline-start:0 !important; border-inline-start:0 !important; }
+  .lf-community-thread .lf-community-thread-reply.is-child .lf-community-post-card {
+    width:auto !important; box-sizing:border-box !important; margin-inline-start:44px !important; padding-inline-start:12px !important;
+    border-inline-start:2px solid var(--ui-line,var(--lf-border)) !important;
+  }
+  .lf-community-thread .lf-post-replies-bar .lf-post-replies-heading { padding:0 !important; }
+  .lf-community-thread .lf-community-thread-reply:has(+ .lf-community-thread-reply.is-child) .lf-community-post-card { border-bottom:0 !important; }
   .lf-post-read-more:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
 }
 .lf-app.lf-app.lf-app .lf-social-header .lf-home-feed-tabs > button {
@@ -1113,3 +1121,79 @@
 }
 .lf-community-thread[hidden] { display:none !important; }
 .lf-review-card button.lf-review-feedback-button { min-inline-size:44px; min-block-size:44px; justify-content:center; }
+
+/* Community overhaul (2026-12-02): one action order for posts and reviews, tappable tags and
+   mentions, spoiler gates, trending, topics, nested conversations and the review page. */
+.lf-community-post-actions { direction: inherit; }
+.lf-app .lf-post-tag.lf-post-tag, .lf-app .lf-post-mention.lf-post-mention, .lf-post-tag, .lf-post-mention { display: inline !important; min-width: 0 !important; min-height: 0 !important; height: auto !important; margin: 0; padding: 0; border: 0; background: none; color: var(--ui-action, var(--lf-accent)); font: inherit; font-weight: 600; line-height: inherit; cursor: pointer; unicode-bidi: isolate; }
+.lf-post-tag:hover, .lf-post-mention:hover { text-decoration: underline; }
+.lf-post-tag:focus-visible, .lf-post-mention:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 4px; }
+.lf-community-post-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.lf-post-spoiler-gate { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 10px; padding: 10px 14px; border: 0; border-radius: var(--radius-m); background: repeating-linear-gradient(135deg, var(--ui-fill-soft, rgba(127,127,127,.1)) 0 8px, var(--ui-fill, rgba(127,127,127,.16)) 8px 16px); color: var(--lf-sub, #918c9d); font: inherit; font-size: var(--type-footnote); font-weight: 600; text-align: start; cursor: pointer; }
+.lf-post-spoiler-gate:focus-visible { outline: 2px solid var(--lf-accent, #7b2fd6); outline-offset: 2px; }
+
+.lf-community-trending { order: -1; width: 100%; box-sizing: border-box; padding: 14px 0; border-bottom: 1px solid var(--lf-border, #e5e3e9); background: transparent; }
+.lf-community-trending > header { display: flex; align-items: center; gap: 6px; padding: 0 16px 10px; color: var(--lf-text, inherit); font-size: var(--type-footnote); }
+.lf-community-trending > header svg { color: var(--lf-accent, #7b2fd6); }
+.lf-trending-row { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 2px; scrollbar-width: none; scroll-snap-type: x proximity; }
+.lf-trending-row::-webkit-scrollbar { display: none; }
+.lf-trending-tag, .lf-trending-work { display: flex; flex: none; align-items: center; gap: 10px; max-width: 220px; min-height: 56px; padding: 8px 14px; border: 0; border-radius: var(--radius-m); background: var(--ui-fill-soft, rgba(127,127,127,.1)); color: var(--lf-text, inherit); font: inherit; text-align: start; scroll-snap-align: start; cursor: pointer; }
+.lf-trending-work { padding-inline-start: 8px; }
+.lf-trending-tag { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; }
+.lf-trending-tag strong { color: var(--lf-accent, #7b2fd6); }
+.lf-trending-tag strong, .lf-trending-work strong { display: block; overflow: hidden; font-size: var(--type-footnote); white-space: nowrap; text-overflow: ellipsis; }
+.lf-trending-tag small, .lf-trending-work small { color: var(--lf-sub, #918c9d); font-size: var(--type-caption); }
+.lf-trending-work > span:last-child { display: grid; gap: 2px; min-width: 0; }
+.lf-trending-cover { display: block; width: 30px; height: 44px; flex: none; overflow: hidden; border-radius: 6px; background: var(--ui-fill, rgba(127,127,127,.16)); }
+.lf-trending-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lf-trending-tag:focus-visible, .lf-trending-work:focus-visible { outline: 2px solid var(--lf-accent, #7b2fd6); outline-offset: 2px; }
+
+.lf-community-thread .lf-community-post-card.is-focus .lf-community-post-body { font-size: var(--type-body); line-height: 1.8; }
+.lf-post-focus-meta { margin: 12px 0 0; padding-bottom: 10px; border-bottom: 1px solid var(--lf-border, #e5e3e9); color: var(--lf-sub, #918c9d); font-size: var(--type-footnote); }
+.lf-post-replies-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 6px; }
+.lf-post-replies-bar .lf-post-replies-heading { margin: 0; padding: 0; font-size: var(--type-subhead); }
+.lf-thread-sort { display: inline-flex; padding: 2px; border-radius: 999px; background: var(--ui-fill-soft, rgba(127,127,127,.1)); }
+.lf-thread-sort[hidden] { display: none; }
+.lf-community-thread .lf-thread-sort button { min-height: 32px; padding: 4px 12px; border: 0; border-radius: 999px; background: none; color: var(--lf-sub, #918c9d); font-size: var(--type-caption); font-weight: 600; cursor: pointer; }
+.lf-community-thread .lf-thread-sort button[aria-pressed="true"] { background: var(--lf-card, #fff); color: var(--lf-text, #171521); box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+.lf-app .lf-community-thread .lf-community-reply-reference.lf-community-reply-reference { min-height: 0 !important; margin: 4px 0 0; padding: 0; border: 0; background: none; color: var(--lf-sub, #918c9d); font-size: var(--type-caption); }
+
+.lf-community-topic .lf-community-thread-head { grid-template-columns: 44px minmax(0,1fr) auto; }
+.lf-community-topic .lf-community-thread-head > strong { overflow: hidden; color: var(--lf-accent, #7b2fd6); white-space: nowrap; text-overflow: ellipsis; }
+.lf-topic-count { width: auto !important; white-space: nowrap; color: var(--lf-sub, #918c9d); font-size: var(--type-caption); }
+.lf-topic-footer { flex: 0 0 auto; padding: 10px 16px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--lf-border, #e5e3e9); }
+.lf-community-thread .lf-topic-compose { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; border: 0; border-radius: 999px; background: var(--ui-action, var(--lf-accent)); color: var(--ui-on-action, #fff); font-weight: 700; cursor: pointer; }
+
+/* lorefy-screens is declared first, so its important rules outrank the later glass layers. */
+@layer lorefy-screens {
+  .lf-app .lf-community-compose-tools .lf-community-compose-spoiler[aria-pressed="true"] { background: var(--ui-action, var(--lf-accent)) !important; color: var(--ui-on-action, #fff) !important; }
+  .lf-app .lf-community-trending :is(.lf-trending-tag, .lf-trending-work) { background: var(--ui-fill-soft, rgba(127,127,127,.12)) !important; border-radius: var(--radius-m) !important; }
+}
+.lf-community-compose-sheet > section > .lf-community-compose-footer { order: 1; }
+.lf-compose-suggestions { display: flex; gap: 6px; overflow-x: auto; padding: 8px 14px; scrollbar-width: none; }
+.lf-compose-suggestions[hidden] { display: none; }
+.lf-compose-suggestions button { display: flex; flex: none; align-items: center; gap: 8px; min-height: 40px; padding: 4px 12px 4px 6px; border: 0; border-radius: 999px; background: var(--ui-fill-soft, rgba(127,127,127,.12)); color: inherit; font: inherit; cursor: pointer; }
+.lf-compose-suggestions button > span { display: grid; text-align: start; }
+.lf-compose-suggestions strong { font-size: var(--type-footnote); }
+.lf-compose-suggestions small { color: var(--lf-sub, #918c9d); font-size: var(--type-caption); }
+
+.lf-review-detail-stats { display: flex; gap: 16px; padding: 10px 2px; border-top: 1px solid var(--lf-border, #e5e3e9); color: var(--lf-sub, #918c9d); font-size: var(--type-footnote); }
+.lf-review-detail-stats b { color: var(--lf-text, inherit); font-variant-numeric: tabular-nums; }
+.lf-review-detail-actions { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); margin-bottom: 14px; border-block: 1px solid var(--lf-border, #e5e3e9); }
+.lf-review-detail-action { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 0; border: 0; background: none; color: var(--lf-sub, #918c9d); font: inherit; font-size: var(--type-footnote); font-variant-numeric: tabular-nums; cursor: pointer; }
+.lf-review-detail-action:focus-visible { outline: 2px solid var(--lf-accent, #7b2fd6); outline-offset: -2px; border-radius: var(--radius-s); }
+.lf-review-detail-replies-title { margin: 0 0 12px; font-size: var(--type-subhead); font-weight: 700; }
+.lf-review-detail-empty { display: grid; justify-items: center; gap: 8px; padding: 26px 20px 36px; color: var(--lf-sub, #918c9d); font-size: var(--type-footnote); }
+.lf-review-detail-empty p { margin: 0; }
+.lf-review-reply { display: flex; gap: 10px; margin-bottom: 14px; }
+.lf-review-reply.is-child { margin-top: -4px; margin-inline-start: 44px; }
+.lf-review-reply-avatar { flex: none; align-self: flex-start; padding: 0; border: 0; background: none; cursor: pointer; }
+.lf-review-reply-main { flex: 1; min-width: 0; }
+.lf-review-reply-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.lf-review-reply-name { padding: 0; border: 0; background: none; color: var(--lf-text, inherit); font: inherit; font-size: var(--type-footnote); font-weight: 700; cursor: pointer; }
+.lf-review-reply-name:disabled { cursor: default; opacity: 1; }
+.lf-review-reply-handle, .lf-review-reply-time { color: var(--lf-sub, #918c9d); font-size: var(--type-caption); }
+.lf-review-reply-text { margin: 2px 0 0; color: var(--lf-text, inherit); font-size: var(--type-footnote); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lf-review-reply-action { min-height: 28px; margin-top: 2px; padding: 4px 0; border: 0; background: none; color: var(--lf-sub, #918c9d); font: inherit; font-size: var(--type-caption); font-weight: 600; cursor: pointer; }
+.lf-review-reply-action:hover, .lf-review-reply-name:not(:disabled):hover { color: var(--lf-accent, #7b2fd6); }
+.lf-app .lf-community-thread .lf-community-thread-rail { display: none; }

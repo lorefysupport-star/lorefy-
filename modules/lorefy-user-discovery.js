@@ -305,8 +305,9 @@
     if (input.value) refresh();
   }
 
-  function openReaderSearch() {
+  function openReaderSearch(event) {
     if(document.querySelector('.lf-reader-discovery-page')) return;
+    var preset=String(event&&event.detail&&event.detail.query||'').slice(0,40);
     var en=document.documentElement.lang==='en',directory=buildDirectory(),opener=document.activeElement;
     var page=document.createElement('div');page.className='lf-reader-discovery-page';
     page.setAttribute('role','dialog');page.setAttribute('aria-modal','true');page.setAttribute('aria-label',en?'Find readers':'اكتشف قرّاء');
@@ -340,6 +341,7 @@
     });
     results.textContent=en?'Enter a name or username.':'ابحث باسم القارئ أو اسم المستخدم.';
     (document.getElementById('screen') || document.body).appendChild(page);input.focus();
+    if(preset){input.value=preset;input.dispatchEvent(new Event('input'));}
   }
   function install() {
     if (!root.document || root.__lorefyReaderDiscoveryInstalled) return;

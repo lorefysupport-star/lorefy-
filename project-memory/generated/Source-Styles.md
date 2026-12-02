@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-02T12:00:51.569Z
-Source commit: b6978e1b11bbfafcf22137ed78d5c1f5ea913be1
+Observed: 2026-12-02T13:00:02.466Z
+Source commit: 5a70b82bed723a08c7fc155b467af59ce3414506
 
 # Styles Source Inventory
 
@@ -18,7 +18,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-character-studio.css](../../styles/lorefy-character-studio.css) (52881 bytes)
 - [styles/lorefy-cinema-ui.css](../../styles/lorefy-cinema-ui.css) (8305 bytes)
 - [styles/lorefy-comics-search.css](../../styles/lorefy-comics-search.css) (1688 bytes)
-- [styles/lorefy-community.css](../../styles/lorefy-community.css) (40272 bytes)
+- [styles/lorefy-community.css](../../styles/lorefy-community.css) (50577 bytes)
 - [styles/lorefy-cover-media.css](../../styles/lorefy-cover-media.css) (16574 bytes)
 - [styles/lorefy-custom-glass.css](../../styles/lorefy-custom-glass.css) (19110 bytes)
 - [styles/lorefy-customize.css](../../styles/lorefy-customize.css) (4886 bytes)

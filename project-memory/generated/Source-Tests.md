@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-02T12:00:51.569Z
-Source commit: b6978e1b11bbfafcf22137ed78d5c1f5ea913be1
+Observed: 2026-12-02T13:00:02.466Z
+Source commit: 5a70b82bed723a08c7fc155b467af59ce3414506
 
 # Tests Source Inventory
 
@@ -181,17 +181,18 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/comics-taxonomy.test.js](../../tests/comics-taxonomy.test.js) (26957 bytes)
 - [tests/community-cloud.test.js](../../tests/community-cloud.test.js) (15390 bytes)
 - [tests/community-compose-scroll.test.js](../../tests/community-compose-scroll.test.js) (2667 bytes)
-- [tests/community-compose-session.test.js](../../tests/community-compose-session.test.js) (7546 bytes)
-- [tests/community-copy.test.js](../../tests/community-copy.test.js) (9649 bytes)
+- [tests/community-compose-session.test.js](../../tests/community-compose-session.test.js) (7601 bytes)
+- [tests/community-copy.test.js](../../tests/community-copy.test.js) (9661 bytes)
 - [tests/community-edit-lifecycle.test.js](../../tests/community-edit-lifecycle.test.js) (5352 bytes)
 - [tests/community-feed-language.test.js](../../tests/community-feed-language.test.js) (2724 bytes)
-- [tests/community-feed-layout-work.test.js](../../tests/community-feed-layout-work.test.js) (2592 bytes)
+- [tests/community-feed-layout-work.test.js](../../tests/community-feed-layout-work.test.js) (2617 bytes)
+- [tests/community-hashtags.test.js](../../tests/community-hashtags.test.js) (734 bytes)
 - [tests/community-live-subscription.test.js](../../tests/community-live-subscription.test.js) (5910 bytes)
 - [tests/community-modal-isolation.test.js](../../tests/community-modal-isolation.test.js) (2858 bytes)
 - [tests/community-mutation-session.test.js](../../tests/community-mutation-session.test.js) (5385 bytes)
 - [tests/community-navigation-retention.test.js](../../tests/community-navigation-retention.test.js) (2767 bytes)
 - [tests/community-post-invalidation.test.js](../../tests/community-post-invalidation.test.js) (4505 bytes)
-- [tests/community-post-pagination.test.js](../../tests/community-post-pagination.test.js) (11684 bytes)
+- [tests/community-post-pagination.test.js](../../tests/community-post-pagination.test.js) (11709 bytes)
 - [tests/community-posts.test.js](../../tests/community-posts.test.js) (11047 bytes)
 - [tests/community-realtime-routing.test.js](../../tests/community-realtime-routing.test.js) (8120 bytes)
 - [tests/community-refresh-lifecycle.test.js](../../tests/community-refresh-lifecycle.test.js) (10386 bytes)
@@ -375,8 +376,8 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/reading-metrics-stability.test.js](../../tests/reading-metrics-stability.test.js) (2664 bytes)
 - [tests/reading-session-ui.test.js](../../tests/reading-session-ui.test.js) (2104 bytes)
 - [tests/reading-status-policy.test.js](../../tests/reading-status-policy.test.js) (2286 bytes)
-- [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6101 bytes)
-- [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (9398 bytes)
+- [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6111 bytes)
+- [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (9399 bytes)
 - [tests/recap-integrity.test.js](../../tests/recap-integrity.test.js) (998 bytes)
 - [tests/release-legal.test.js](../../tests/release-legal.test.js) (2531 bytes)
 - [tests/release-output-integrity.test.js](../../tests/release-output-integrity.test.js) (4202 bytes)
@@ -437,7 +438,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/ui-finish-pass.test.js](../../tests/ui-finish-pass.test.js) (2389 bytes)
 - [tests/ui-placement.test.js](../../tests/ui-placement.test.js) (23679 bytes)
 - [tests/ui-profile-discover-polish.test.js](../../tests/ui-profile-discover-polish.test.js) (3647 bytes)
-- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5681 bytes)
+- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5679 bytes)
 - [tests/user-discovery.test.js](../../tests/user-discovery.test.js) (5208 bytes)
 - [tests/user-reported-fixes.test.js](../../tests/user-reported-fixes.test.js) (4739 bytes)
 - [tests/version-consistency.test.js](../../tests/version-consistency.test.js) (1492 bytes)

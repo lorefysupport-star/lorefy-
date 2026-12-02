@@ -48,7 +48,7 @@ test('count updates refresh accessible name, tooltip and isolated visible number
 });
 function card(lang, compact = false, kind = 'text', body = 'توقف Review literal') {
   const scope = helpers(lang), actions = [];
-  Object.assign(scope, { el: (...args) => new Node(...args), avatar: () => new Node('span'), icon: () => new Node('i'),
+  Object.assign(scope, { richText: (node, text) => { node.textContent = text; return node; }, el: (...args) => new Node(...args), avatar: () => new Node('span'), icon: () => new Node('i'),
     identity: () => ({ id: 'viewer' }), savedPosts: () => ({}), quoteAttachment: () => null,
     timeLabel: () => 'Now', hydrateIcons() {}, openProfile: p => actions.push(p),
     doc: { documentElement: { lang }, querySelectorAll: () => [] }, global: {},
@@ -130,7 +130,7 @@ test('author and number typography retain natural text direction and scalable re
 test('community copy changes use matching entry and offline asset versions', () => {
   const entry = fs.readFileSync('index.html', 'utf8'), sw = fs.readFileSync('sw.js', 'utf8');
   for (const file of ['modules/lorefy-community.js', 'styles/lorefy-community.css']) {
-    const version=file.endsWith('.css')?'20261113-community-continuity-v712':'20261201-home-timeline-v7';
+    const version='20261202-community-share-v1';
     assert.ok(entry.includes(file + '?v='+version));
     assert.ok(sw.includes(file + '?v='+version));
   }

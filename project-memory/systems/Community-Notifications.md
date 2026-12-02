@@ -261,3 +261,24 @@ Home review Like stability: aligned declarative/enhanced Like and Dislike contro
 account-derived continuation and the existing feed. Dislike now uses guarded
 optimistic rendering with Like exclusion; Save stays independent. Local demo
 interaction verified; no production or native release change.
+
+Community overhaul (2026-12-02, owner request): posts and reviews share one action order.
+Post text turns #tags and @mentions into buttons (`richText`); a known reader opens their
+profile, an unknown name opens reader search with the name filled in. A tag opens a topic
+sheet listing its posts with a button to post under it. Home For You shows a trending strip
+(tags from loaded posts, works with several cards on the page). The composer suggests readers
+after @ and tags after #, and has a spoiler switch: root posts store `spoilerBody` and show a
+gate (reply attachments are cut to `replyTo` by the server, so replies cannot carry it).
+Threads are titled Conversation, show the focus post with its full date, nest one level of
+replies under their root via `replyTo`, and sort In order or Top (likes x2 + replies). The
+review page uses a stats row, the same four actions as the card, and threaded replies where
+Reply targets the root (`parent_id`) and names open profiles; `window.__lorefyOpenWork` lets
+modules open a work page. Evidence: full suite (only the known 240KiB budget failure), Chromium
+Arabic dark 390px and English light 320px. Device rendering and live server mentions untested.
+Sharing (same day): the review page share was blank because product tools prepend a menu
+button, so growth-features' position-based detail classes miss the author, text and cover.
+The page now marks them with `data-share-author`, `data-share-copy` and `data-share-work`, and
+`reviewDetailSnapshot` reads those first (the old position classes are left alone because many
+older sheets style them). Community posts share through the share composer: quotes as a work
+card with the cover, text posts as a card with the words (spoiler posts hide them). The composer
+takes optional `label` and `heading` for these. Quote posts were not checked in the browser.

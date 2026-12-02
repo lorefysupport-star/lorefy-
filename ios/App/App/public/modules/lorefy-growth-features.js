@@ -6643,7 +6643,7 @@
     }
   }
   function reviewDetailSnapshot(root, key) {
-    var author = root.querySelector(".lf-review-detail-author, .lf-community-author-row");
+    var author = root.querySelector("[data-share-author]") || root.querySelector(".lf-review-detail-author, .lf-community-author-row");
     var authorLeaves = author ? Array.prototype.slice.call(author.querySelectorAll("*")).filter(function (node) { return node.childElementCount === 0 && node.textContent.trim(); }) : [];
     var handleNode = authorLeaves.filter(function (node) { return /^@[\w_.-]+$/.test(node.textContent.trim()); })[0];
     var ratingNode = authorLeaves.filter(function (node) { return /^[1-5](?:\.[0-9])?$/.test(node.textContent.trim()); })[0];
@@ -6653,8 +6653,9 @@
     })[0];
     var handle = handleNode ? handleNode.textContent.trim() : "@lorefy_reader";
     var authorName = authorNode ? authorNode.textContent.trim() : "قارئ Lorefy";
-    var copy = root.querySelector(".lf-review-detail-copy, .lf-community-review-copy");
-    var workCards = root.querySelectorAll(".lf-review-detail-work-card, .lf-community-work-card");
+    var copy = root.querySelector("[data-share-copy]") || root.querySelector(".lf-review-detail-copy, .lf-community-review-copy");
+    var workCards = root.querySelectorAll("[data-share-work]");
+    if (!workCards.length) workCards = root.querySelectorAll(".lf-review-detail-work-card, .lf-community-work-card");
     var workCard = workCards.length ? workCards[workCards.length - 1] : null;
     var workTitleNode = workCard && workCard.querySelector("p");
     var workTitle = workTitleNode && workTitleNode.textContent.trim() || "عمل على Lorefy";

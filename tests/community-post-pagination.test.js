@@ -80,7 +80,7 @@ function renderedTimeline(){
  const state={page,filter:'all',posts:[row(0),row(1)]},host={querySelector:selector=>selector.includes('post-list')?list:status};
  const scope={Date,doc:{documentElement:{lang:'en'},querySelector:()=>host},state,
   identity:()=>({id:'owner'}),savedPosts:()=>({}),visibleCommunityPosts:()=>state.posts,uiText:(ar,en)=>en,
-  el:(...args)=>new Node(...args),icon:()=>new Node(),timeLabel:()=>'',updatePostCounter(){},orderCommunityFeed(){},hydrateIcons(){},
+  el:(...args)=>new Node(...args),icon:()=>new Node(),timeLabel:()=>'',trendingSignals:()=>null,updatePostCounter(){},orderCommunityFeed(){},hydrateIcons(){},
   postCard:()=>{const card=new Node('article');card.querySelector=()=>null;card.getBoundingClientRect=()=>({top:list.children.indexOf(card)*100-scroll.scrollTop,bottom:(list.children.indexOf(card)+1)*100-scroll.scrollTop});return card;}};
  const start=source.indexOf('  function renderPostFeed()');vm.runInNewContext(source.slice(start,source.indexOf('  function orderCommunityFeed()',start)),scope);scope.renderPostFeed();
  return{state,list,scroll,render:scope.renderPostFeed};

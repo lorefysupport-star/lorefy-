@@ -27,7 +27,7 @@ test('updated UI assets use fresh cache keys', () => {
   const html = read('index.html');
   assert.match(html, /lorefy-apple-ui\.css\?v=20260925-ui-coherence-v1/);
   assert.match(html, /lorefy-cinema-ui\.css\?v=20261003-appearance-feather-v2/);
-  assert.match(html, /lorefy-community\.css\?v=20261113-community-continuity-v712/);
+  assert.match(html, /lorefy-community\.css\?v=20261202-community-share-v1/);
   for (const asset of ['modules/lorefy-growth-features.js', 'modules/lorefy-i18n.js',
     'modules/lorefy-v2.js', 'modules/lorefy-public-profile.js', 'uploads/files/lorefy-app.js',
     'modules/lorefy-catalog-loader.js', 'modules/lorefy-explore-studio.js', 'styles/lorefy-explore-studio.css',
@@ -37,8 +37,8 @@ test('updated UI assets use fresh cache keys', () => {
     'backend/lorefy-native-runtime.js','modules/lorefy-reading-metrics.js','styles/lorefy-notification-center.css',
     'backend/lorefy-backend.js','modules/lorefy-home-cinema.js']) {
     const versions = {
-      'modules/lorefy-growth-features.js':'20261202-studio-v1',
-      'modules/lorefy-community.js':'20261201-home-timeline-v7',
+      'modules/lorefy-growth-features.js':'20261202-community-share-v1',
+      'modules/lorefy-community.js':'20261202-community-share-v1',
       'modules/lorefy-chapter-detail.js':'20261201-work-menu-status-v3',
       'styles/lorefy-work-studio.css':'20261201-work-menu-status-v3',
       'modules/lorefy-work-panels.js':'20261201-work-menu-status-v3',
@@ -46,11 +46,11 @@ test('updated UI assets use fresh cache keys', () => {
       'styles/lorefy-work-cinema.css':'20261201-ios-unity-v4',
       'styles/lorefy-ios-controls.css':'20261202-screens-layer-v1',
       'styles/lorefy-home-cinema.css':'20261026-work-cinema-v1',
-      'styles/lorefy-community.css':'20261113-community-continuity-v712',
+      'styles/lorefy-community.css':'20261202-community-share-v1',
       'modules/lorefy-public-profile.js':'20261115-profile-display-v721',
       'modules/lorefy-i18n.js':'20261102-inbox-copy-v1',
       'modules/lorefy-v2.js':'20261016-statistics-activity-v1',
-      'uploads/files/lorefy-app.js':'20261202-source-cleanup-v1',
+      'uploads/files/lorefy-app.js':'20261202-community-share-v1',
       'backend/lorefy-backend.js':'20261201-image-budget-v1',
       'modules/lorefy-home-cinema.js':'20261201-home-timeline-v7',
       'backend/lorefy-native-runtime.js':'20261202-source-cleanup-v1',
