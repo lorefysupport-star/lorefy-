@@ -1,0 +1,27 @@
+{
+  "source": "Wikidata",
+  "license": "CC0",
+  "licenseUrl": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+  "covers": "Open Library Covers API (CC0 metadata; images remain the publishers')",
+  "retrievedAt": "2026-12-03T00:00:00.000Z",
+  "queries": [
+    "SELECT ?w ?s ?ord WHERE { ?w p:P179 ?st. ?st ps:P179 ?s; pq:P1545 ?ord. ?w wdt:P136/wdt:P279? wd:Q132311. }",
+    "SELECT ?w ?s ?ord WHERE { ?w p:P179 ?st. ?st ps:P179 ?s; pq:P1545 ?ord. ?w wdt:P136/wdt:P279? wd:Q24925. }"
+  ],
+  "inputHash": "6490c14f07e50075ba9c4dd8c720adecc62eeb24f8e25f5340dd22ff10de7556",
+  "added": 2767,
+  "series": 779,
+  "awarded": 95,
+  "parts": [
+    171,
+    172,
+    173,
+    174,
+    175,
+    176,
+    177,
+    178,
+    179,
+    180
+  ]
+}

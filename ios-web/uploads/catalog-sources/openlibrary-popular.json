@@ -1,0 +1,84 @@
+{
+  "source": "Open Library",
+  "license": "CC0",
+  "licenseUrl": "https://openlibrary.org/developers/licensing",
+  "freeReads": 239,
+  "retrievedAt": "2026-12-03T03:19:15.266Z",
+  "queries": [
+    {
+      "genre": "Fantasy",
+      "q": "subject:fantasy",
+      "sort": "editions",
+      "pages": 3
+    },
+    {
+      "genre": "Fantasy",
+      "q": "subject:fantasy first_publish_year:[2015 TO 2026]",
+      "sort": "readinglog",
+      "pages": 3
+    },
+    {
+      "genre": "Science Fiction",
+      "q": "subject:science_fiction",
+      "sort": "editions",
+      "pages": 3
+    },
+    {
+      "genre": "Science Fiction",
+      "q": "subject:science_fiction first_publish_year:[2015 TO 2026]",
+      "sort": "readinglog",
+      "pages": 3
+    },
+    {
+      "genre": "Horror",
+      "q": "subject:horror",
+      "sort": "editions",
+      "pages": 3
+    },
+    {
+      "genre": "Horror",
+      "q": "subject:horror first_publish_year:[2015 TO 2026]",
+      "sort": "readinglog",
+      "pages": 3
+    },
+    {
+      "genre": "Romance",
+      "q": "subject:romance",
+      "sort": "editions",
+      "pages": 3
+    },
+    {
+      "genre": "Romance",
+      "q": "subject:romance first_publish_year:[2015 TO 2026]",
+      "sort": "readinglog",
+      "pages": 3
+    },
+    {
+      "genre": "Mystery",
+      "q": "subject:mystery",
+      "sort": "editions",
+      "pages": 3
+    },
+    {
+      "genre": "Mystery",
+      "q": "subject:mystery first_publish_year:[2015 TO 2026]",
+      "sort": "readinglog",
+      "pages": 3
+    },
+    {
+      "genre": "",
+      "q": "id_project_gutenberg:*",
+      "sort": "editions",
+      "pages": 20
+    }
+  ],
+  "inputHash": "473fba707d3cff85b524452c0450597bd1f7a4121b810229d39e98f5ac125e3d",
+  "added": 1430,
+  "parts": [
+    181,
+    182,
+    183,
+    184,
+    185
+  ]
+}
