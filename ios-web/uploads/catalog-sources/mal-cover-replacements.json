@@ -1,10 +1,10 @@
 {
  "source": "AniList cover by MyAnimeList or AniList id",
  "sourceUrl": "https://anilist.co/",
- "retrievedAt": "2026-12-03T13:15:44.036Z",
- "inputHash": "28bfe314e9f8d13d4ee647cc6d46ec984f0284b88c6f01073f8377311c821e7d",
- "candidates": 4656,
- "replaced": 4578,
+ "retrievedAt": "2026-12-03T15:48:58.519Z",
+ "inputHash": "60b2e567a849424d7e7a8cd20fc09f2cf13e6182c315979bcea174e1e01bed40",
+ "candidates": 78,
+ "replaced": 4580,
  "replacements": [
   [
    "mal-manga-2-berserk",
@@ -18317,6 +18317,14 @@
   [
    "mal-manhua-163039-wo-de-mama-shi-da-mingxing",
    217363
+  ],
+  [
+   "mal-manhwa-189378-your-ryan",
+   202572
+  ],
+  [
+   "mal-manhwa-183708-return-of-the-demonic-instructor",
+   195513
   ]
  ]
 }

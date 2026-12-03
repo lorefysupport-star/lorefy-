@@ -3,7 +3,7 @@
 self.window = self;
 importScripts(
   "lorefy-catalog-data.js?v=20261017-search-alias-v1-fast-search-v1-search-audit-v2",
-  "lorefy-catalog-plan.js?v=20261203-anilist-meta-v1"
+  "lorefy-catalog-plan.js?v=20261203-catalog-refresh-v1"
 );
 
 var indexPromise = null;

@@ -3,7 +3,7 @@
   "license": "CC0",
   "licenseUrl": "https://openlibrary.org/developers/licensing",
   "freeReads": 239,
-  "retrievedAt": "2026-12-03T03:19:15.266Z",
+  "retrievedAt": "2026-12-03T14:57:38.548Z",
   "queries": [
     {
       "genre": "Fantasy",
@@ -72,7 +72,7 @@
       "pages": 20
     }
   ],
-  "inputHash": "473fba707d3cff85b524452c0450597bd1f7a4121b810229d39e98f5ac125e3d",
+  "inputHash": "61a803332e827673c1eb9c1112a128a95f9067eb84fd45926db520076549f670",
   "added": 1430,
   "parts": [
     181,

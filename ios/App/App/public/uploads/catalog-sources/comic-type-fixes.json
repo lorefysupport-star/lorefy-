@@ -1,10 +1,10 @@
 {
  "source": "MangaUpdates series type (exact title, author check) and Lorefy review",
  "sourceUrl": "https://api.mangaupdates.com/",
- "retrievedAt": "2026-12-03T05:39:39.793Z",
- "inputHash": "117995cd7de544f58ec7db76c549a9b351b09585d99f17bf5edf9d2613ac527c",
- "candidates": 238,
- "fixed": 463,
+ "retrievedAt": "2026-12-03T15:43:23.412Z",
+ "inputHash": "2a026251aeeff039e41bbf8561e210f9acf62d0a757273c7013ac74b4729aeda",
+ "candidates": 198,
+ "fixed": 483,
  "fixes": [
   [
    "ol-comics-works-ol8756324w",
@@ -3246,6 +3246,146 @@
    "مانجا",
    "AniList",
    "38820"
+  ],
+  [
+   "ol-comics-works-ol12534742w",
+   "كوميكس",
+   "مانجا",
+   "MangaUpdates",
+   "7196505728"
+  ],
+  [
+   "ol-comics-works-ol8809150w",
+   "كوميكس",
+   "مانجا",
+   "MangaUpdates",
+   "48962893190"
+  ],
+  [
+   "ol-comics-works-ol8782346w",
+   "كوميكس",
+   "مانجا",
+   "MangaUpdates",
+   "27477581532"
+  ],
+  [
+   "ol-comics-works-ol8214848w",
+   "كوميكس",
+   "مانجا",
+   "MangaUpdates",
+   "24834495138"
+  ],
+  [
+   "ol-comics-works-ol5769568w",
+   "كوميكس",
+   "مانجا",
+   "MangaUpdates",
+   "19676188564"
+  ],
+  [
+   "ol-comics-works-ol8699527w",
+   "كوميكس",
+   "مانجا",
+   "MangaUpdates",
+   "43491889764"
+  ],
+  [
+   "ol-comics-works-ol13723287w",
+   "كوميكس",
+   "مانجا",
+   "MangaUpdates",
+   "24834495138"
+  ],
+  [
+   "ol-comics-works-ol8783039w",
+   "كوميكس",
+   "مانجا",
+   "MangaUpdates",
+   "72324071528"
+  ],
+  [
+   "ol-comics-works-ol21083902w",
+   "كوميكس",
+   "مانجا",
+   "MangaUpdates",
+   "72687724880"
+  ],
+  [
+   "ol-comics-works-ol20755254w",
+   "كوميكس",
+   "مانجا",
+   "MangaUpdates",
+   "69847780057"
+  ],
+  [
+   "ol-comics-works-ol13748300w",
+   "كوميكس",
+   "مانجا",
+   "MangaUpdates",
+   "46750647970"
+  ],
+  [
+   "ol-comics-works-ol8860083w",
+   "كوميكس",
+   "مانجا",
+   "MangaUpdates",
+   "420561570"
+  ],
+  [
+   "ol-comics-works-ol19723099w",
+   "كوميكس",
+   "مانجا",
+   "MangaUpdates",
+   "270105846"
+  ],
+  [
+   "ol-OL20005749W",
+   "كوميكس",
+   "مانجا",
+   "MangaUpdates",
+   "16354735346"
+  ],
+  [
+   "ol-OL3982301W",
+   "كوميكس",
+   "مانهوا",
+   "MangaUpdates",
+   "45230985993"
+  ],
+  [
+   "ol-OL19740487W",
+   "كوميكس",
+   "مانجا",
+   "MangaUpdates",
+   "270105846"
+  ],
+  [
+   "ol-OL19943343W",
+   "كوميكس",
+   "مانجا",
+   "MangaUpdates",
+   "716844093"
+  ],
+  [
+   "ol-OL27060351W",
+   "كوميكس",
+   "مانهوا",
+   "MangaUpdates",
+   "30364334021"
+  ],
+  [
+   "ol-OL17835166W",
+   "كوميكس",
+   "مانهوا",
+   "MangaUpdates",
+   "31352069087"
+  ],
+  [
+   "ol-OL20310027W",
+   "كوميكس",
+   "مانجا",
+   "MangaUpdates",
+   "73162816637"
   ]
  ]
 }

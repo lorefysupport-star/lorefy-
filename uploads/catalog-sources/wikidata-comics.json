@@ -3,7 +3,7 @@
   "license": "CC0",
   "licenseUrl": "https://www.wikidata.org/wiki/Wikidata:Licensing",
   "covers": "Open Library cover ids and Wikimedia Commons files (P18) only; no publisher images are copied",
-  "retrievedAt": "2026-12-03T03:49:38.288Z",
+  "retrievedAt": "2026-12-03T15:15:35.829Z",
   "classes": {
     "Q14406742": {
       "min": 0,
@@ -33,10 +33,10 @@
       "level": "work"
     }
   },
-  "inputHash": "be245543db264a1ec15150b7a889bcb7171c4f26c97899f65d4e804a8c774fca",
+  "inputHash": "f05d4b7f87f42b588aa42b7127b0c76d33a42c72ed2699f0b90ff36c8180e7ef",
   "count": 7205,
-  "enriched": 1978,
-  "added": 5205,
+  "enriched": 7178,
+  "added": 0,
   "parts": [
     164,
     165,

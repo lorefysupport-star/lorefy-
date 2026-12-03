@@ -111,7 +111,7 @@ test('cover material reserves space, uses theme tokens and does not animate layo
 test('cover media is present before consumers with matching offline keys',()=>{
  const entry=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
  for(const file of ['modules/lorefy-cover-media.js','styles/lorefy-cover-media.css','modules/lorefy-review-editor.js','modules/lorefy-explore-studio.js','modules/lorefy-profile-sections.js']){
-  const version=file==='styles/lorefy-cover-media.css'?'20261105-profile-polish-v1':file==='modules/lorefy-profile-sections.js'?'20261201-profile-folder-detail-v6':file==='modules/lorefy-explore-studio.js'?'20261203-anilist-meta-v1':file==='modules/lorefy-review-editor.js'?'20261203-anilist-meta-v1':'20261101-image-delivery-v1';
+  const version=file==='styles/lorefy-cover-media.css'?'20261105-profile-polish-v1':file==='modules/lorefy-profile-sections.js'?'20261201-profile-folder-detail-v6':file==='modules/lorefy-explore-studio.js'?'20261203-catalog-refresh-v1':file==='modules/lorefy-review-editor.js'?'20261203-catalog-refresh-v1':'20261101-image-delivery-v1';
   assert.ok(entry.includes(file+'?v='+version));
   assert.ok(sw.includes(file+'?v='+version));
  }

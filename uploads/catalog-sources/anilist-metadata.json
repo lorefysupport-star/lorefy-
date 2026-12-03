@@ -1,13 +1,13 @@
 {
  "source": "AniList status, chapters, volumes and titles by MyAnimeList or AniList id",
  "sourceUrl": "https://anilist.co/",
- "retrievedAt": "2026-12-03T13:29:28.068Z",
- "inputHash": "74e40ed5c7eb657f3789f4791327557a510c11c949ec0a1146d5e915b0ec2ea7",
- "candidates": 6993,
- "enriched": 6909,
+ "retrievedAt": "2026-12-03T15:52:49.683Z",
+ "inputHash": "23d0ace75376ba618555870772cfb1b14c4cccef5e5ed69c85b5c25488f864bc",
+ "candidates": 4313,
+ "enriched": 6911,
  "count": {
-  "st": 4593,
-  "altTitles": 6877,
+  "st": 4595,
+  "altTitles": 6879,
   "ch": 3383,
   "vol": 2040
  },
@@ -58354,6 +58354,22 @@
   [
    "anilist-53942",
    53942,
+   [
+    "st",
+    "altTitles"
+   ]
+  ],
+  [
+   "mal-manhwa-189378-your-ryan",
+   202572,
+   [
+    "st",
+    "altTitles"
+   ]
+  ],
+  [
+   "mal-manhwa-183708-return-of-the-demonic-instructor",
+   195513,
    [
     "st",
     "altTitles"

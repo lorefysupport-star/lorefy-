@@ -3,17 +3,18 @@
   "license": "CC0",
   "licenseUrl": "https://openlibrary.org/developers/licensing",
   "series": "Wikidata comic series with 3+ Wikipedia articles and a named creator",
-  "retrievedAt": "2026-12-03T04:15:40.234Z",
-  "inputHash": "95f728b7cf365b9e360a51a6a917aa702ce691609f90d65d726bf0b46119abf3",
-  "queried": 971,
-  "seriesWithVolumes": 171,
-  "added": 1254,
+  "retrievedAt": "2026-12-03T15:35:46.748Z",
+  "inputHash": "532fb69a4542ea49145a0fbdcc4d2763b4115661aa6c19fa7ace2cc04027381c",
+  "queried": 972,
+  "seriesWithVolumes": 172,
+  "added": 1256,
   "parts": [
     204,
     205,
     206,
     207,
-    208
+    208,
+    210
   ],
-  "seriesCovers": 142
+  "seriesCovers": 143
 }
