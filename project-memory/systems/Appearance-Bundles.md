@@ -40,6 +40,13 @@ that skips the arrivals collection. Blurbs in `STORIES` describe the art only. M
 the reading journey (see Reading-Library). JS/CSS v=20261204-store-phase1-v1, cache v15; 3713 pass;
 browser-checked AR/EN, dark/light at 375px. Not device-verified. Ink currency and achievement frames
 still wait for the owner's decisions (currency name, what ink buys, which seasons).
+Phase 2, first piece (local): the shared `Av` avatar in lorefy-app.js takes `uid`; when
+`LorefyProfileShop.avatarFrame(uid)` finds the signed-in reader's own frame it draws a two-colour
+ring (pack accent/second) around the photo. The full frame art was tried and rejected: under 48px it
+either shrinks the photo to half or spills and gets clipped by its button. Other readers stay plain
+because the server returns decorations one profile at a time (get_public_profile, with entitlement and
+block checks); showing theirs needs a batch RPC on production Supabase, not written or applied yet.
+App/shop/store CSS v=20261204-mini-frames-v1, cache v16; 3714 pass.
 
 [[sessions/2026-12-01-Neutral-Light-Palette]] replaces the teal stock
 Light theme with neutral grays and white. Custom Light keeps a readable

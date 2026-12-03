@@ -265,6 +265,12 @@
         h('span', {className:'lf-shop-avatar-letter', 'aria-hidden':true}, (profile.name || 'Lorefy').slice(0,1))),
       decorated && h(FrameArt, {pack,kind:'avatar',className:'lf-shop-frame lf-shop-frame-art',animated}));
   }
+  // Small avatars across the app wear a ring in the colours of the reader's frame; the full art is too large under 48px.
+  // shortcut: only your own frame is known on this device; other readers' small avatars stay plain until the server returns their frames in bulk.
+  function avatarFrame(uid) {
+    const me = ownerId();
+    return uid && me && (uid === 'me' || uid === me) ? findBundle(readDecoration(root.localStorage,me).frame) || null : null;
+  }
   function FrameArt({pack,kind,className,animated=true}) {
     const ref=root.React.useRef(null);
     root.React.useEffect(()=>(animated||['halloween','crafted'].includes(pack.renderer))&&root.LorefyFrameMotion ? root.LorefyFrameMotion.mount(ref.current,{...(kind==='avatar'?avatarMotion(pack):pack.motion),...motionOriginal(pack),still:!animated},kind) : undefined,[pack.id,kind,animated]);
@@ -649,5 +655,5 @@
     };
     if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded',boot,{once:true}); else boot();
   }
-  return Object.freeze({get bundles(){return bundles;},get offered(){return offeredBundles();},collectionKey,filterCatalog,featuredStory,installShopCatalog,installRestoration,installCraftedCollections,installHalloweenCollections,installAtelierCollections,installElvenCollections,installLocalCollections,installBetaCollections,isLocalLab,findBundle,isAvailable,DECORATION_KEY,normalizeDecoration,readDecoration,applyDecoration,frameGeometry,avatarSize,connectionInset,previewParts,readWishlist,writeWishlist,readCollected,writeCollected,priceLabel,Catalog,ProfilePreview,Entry,Shop,open,start});
+  return Object.freeze({get bundles(){return bundles;},get offered(){return offeredBundles();},collectionKey,filterCatalog,featuredStory,avatarFrame,installShopCatalog,installRestoration,installCraftedCollections,installHalloweenCollections,installAtelierCollections,installElvenCollections,installLocalCollections,installBetaCollections,isLocalLab,findBundle,isAvailable,DECORATION_KEY,normalizeDecoration,readDecoration,applyDecoration,frameGeometry,avatarSize,connectionInset,previewParts,readWishlist,writeWishlist,readCollected,writeCollected,priceLabel,Catalog,ProfilePreview,Entry,Shop,open,start});
 });

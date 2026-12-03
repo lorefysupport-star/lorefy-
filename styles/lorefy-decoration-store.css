@@ -177,3 +177,7 @@
 .lf-reader-banner > .lf-store-try svg { width:16px; height:16px; flex:none; }
 /* Decorated pages pin the back button to the right; this one takes the left. */
 .has-page-decoration .lf-reader-banner > .lf-store-try { inset-inline-end:auto; left:26px; top:var(--profile-frame-controls-top,calc(var(--nc-top,0px) + 8px)); }
+
+/* A small avatar wearing its frame as a two-colour ring; the photo keeps its place in the layout. */
+.lf-mini-frame { display:inline-grid; place-items:center; flex:none; border-radius:50%; background:conic-gradient(from 210deg,var(--mini-a),var(--mini-b),var(--mini-a)); }
+.lf-mini-frame > img { box-shadow:0 0 0 1.5px var(--ui-bg); }

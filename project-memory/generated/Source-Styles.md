@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-03T23:06:28.343Z
-Source commit: 9893d28fb6a1808a6b8910adf1053e35e6e9595e
+Observed: 2026-12-03T23:26:15.496Z
+Source commit: 041ca5e793d5a92a3bff7cf3cb0b3e58923dcfb0
 
 # Styles Source Inventory
 
@@ -23,7 +23,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-custom-glass.css](../../styles/lorefy-custom-glass.css) (20184 bytes)
 - [styles/lorefy-customize.css](../../styles/lorefy-customize.css) (4886 bytes)
 - [styles/lorefy-data-studio.css](../../styles/lorefy-data-studio.css) (5923 bytes)
-- [styles/lorefy-decoration-store.css](../../styles/lorefy-decoration-store.css) (21327 bytes)
+- [styles/lorefy-decoration-store.css](../../styles/lorefy-decoration-store.css) (21664 bytes)
 - [styles/lorefy-design-system.css](../../styles/lorefy-design-system.css) (108173 bytes)
 - [styles/lorefy-discovery-cozy.css](../../styles/lorefy-discovery-cozy.css) (12610 bytes)
 - [styles/lorefy-explore-apple.css](../../styles/lorefy-explore-apple.css) (20699 bytes)

@@ -182,3 +182,21 @@ test('"Try this look" opens the store on that pack, and only an offered pack id 
   for (const option of [{select:'observatory'},{select:'not-a-pack'},{select:{id:'observatory'}},{type:'click'},undefined]) window.LorefyProfileShop.open(option);
   assert.deepEqual(selections.slice(-5), ['observatory',null,null,null,null]);
 });
+
+test('small avatars wear only the signed-in reader\'s own frame', () => {
+  const store = new Map();
+  const window = {location:{hostname:'lorefy.app',search:''}, LorefyBackend:{mode:'live',user:{id:'reader-a'}},
+    localStorage:{getItem:key => store.get(key) ?? null, setItem:(key,value) => store.set(key,value)}};
+  vm.runInNewContext(read('modules/lorefy-profile-shop.js'), {window, URLSearchParams});
+  const shop = window.LorefyProfileShop, frame = shop.bundles[0].id;
+  assert.equal(shop.avatarFrame('me'), null, 'no frame applied yet');
+  store.set(shop.DECORATION_KEY, JSON.stringify({ownerId:'reader-a', frame, page:null, effect:null}));
+  assert.equal(shop.avatarFrame('me').id, frame);
+  assert.equal(shop.avatarFrame('reader-a').id, frame);
+  assert.equal(shop.avatarFrame('reader-b'), null, 'another reader never borrows your frame');
+  assert.equal(shop.avatarFrame(undefined), null);
+  store.set(shop.DECORATION_KEY, JSON.stringify({ownerId:'reader-b', frame, page:null, effect:null}));
+  assert.equal(shop.avatarFrame('me'), null, 'a frame saved by another account on this device is ignored');
+  const app = read('uploads/files/lorefy-app.js');
+  assert.equal((app.match(/createElement\(Av,\{src:/g) || []).length, 0, 'every avatar passes whose it is');
+});
