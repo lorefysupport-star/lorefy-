@@ -200,3 +200,26 @@ test('small avatars wear only the signed-in reader\'s own frame', () => {
   const app = read('uploads/files/lorefy-app.js');
   assert.equal((app.match(/createElement\(Av,\{src:/g) || []).length, 0, 'every avatar passes whose it is');
 });
+
+test('other readers\' frames are fetched in one batch, once per id, and a missing server function leaves avatars plain', async () => {
+  const calls = [], timers = [], events = [];
+  let reply = ids => Promise.resolve(Object.fromEntries(ids.filter(id => id !== 'b').map(id => [id, 'observatory'])));
+  const window = {location:{hostname:'lorefy.app',search:''}, localStorage:{getItem:() => null},
+    LorefyBackend:{mode:'live', user:{id:'me-1'}, getProfileFrames:ids => {calls.push(ids); return reply(ids);}},
+    setTimeout:fn => {timers.push(fn); return timers.length;}, dispatchEvent:event => events.push(event.type),
+    CustomEvent:class {constructor(type){this.type = type;}}};
+  vm.runInNewContext(read('modules/lorefy-profile-shop.js'), {window, URLSearchParams});
+  const shop = window.LorefyProfileShop, flush = async () => {while (timers.length) timers.shift()(); await new Promise(r => setImmediate(r));};
+  assert.equal(shop.avatarFrame('a'), null); assert.equal(shop.avatarFrame('b'), null); assert.equal(shop.avatarFrame('a'), null);
+  await flush();
+  assert.equal(JSON.stringify(calls), '[["a","b"]]', 'one request for the whole screen');
+  assert.equal(shop.avatarFrame('a').id, 'observatory'); assert.equal(shop.avatarFrame('b'), null);
+  assert.deepEqual(events, ['lorefy:profile-frames']);
+  await flush(); assert.equal(calls.length, 1, 'known ids are never asked again');
+  window.LorefyBackend.user.id = 'me-2'; reply = () => Promise.reject(new Error('function missing'));
+  assert.equal(shop.avatarFrame('a'), null, 'another account starts with an empty cache'); await flush();
+  shop.avatarFrame('c'); await flush();
+  assert.equal(calls.length, 2, 'after a failure no more requests this session');
+  window.LorefyBackend.mode = 'demo'; window.LorefyBackend.user.id = 'me-3'; shop.avatarFrame('d'); await flush();
+  assert.equal(calls.length, 2, 'demo never calls the server');
+});

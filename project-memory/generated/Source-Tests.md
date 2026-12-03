@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-03T23:26:15.496Z
-Source commit: 041ca5e793d5a92a3bff7cf3cb0b3e58923dcfb0
+Observed: 2026-12-03T23:33:35.828Z
+Source commit: b4ef573d583557179b1d0fc34854ff3c87afd2fb
 
 # Tests Source Inventory
 
@@ -340,6 +340,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/profile-empty-layout.test.js](../../tests/profile-empty-layout.test.js) (1528 bytes)
 - [tests/profile-fade-cover-polish.test.js](../../tests/profile-fade-cover-polish.test.js) (6819 bytes)
 - [tests/profile-favorites-spines.test.js](../../tests/profile-favorites-spines.test.js) (9303 bytes)
+- [tests/profile-frames-sql-runtime.test.js](../../tests/profile-frames-sql-runtime.test.js) (2424 bytes)
 - [tests/profile-header-extent.test.js](../../tests/profile-header-extent.test.js) (5079 bytes)
 - [tests/profile-header-shelf-polish.test.js](../../tests/profile-header-shelf-polish.test.js) (2474 bytes)
 - [tests/profile-image-editor.test.js](../../tests/profile-image-editor.test.js) (19050 bytes)
@@ -352,13 +353,13 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/profile-lists-unified.test.js](../../tests/profile-lists-unified.test.js) (1410 bytes)
 - [tests/profile-mutation-owner.test.js](../../tests/profile-mutation-owner.test.js) (8331 bytes)
 - [tests/profile-post-window.test.js](../../tests/profile-post-window.test.js) (2628 bytes)
-- [tests/profile-read-session.test.js](../../tests/profile-read-session.test.js) (7155 bytes)
+- [tests/profile-read-session.test.js](../../tests/profile-read-session.test.js) (7986 bytes)
 - [tests/profile-refinement.test.js](../../tests/profile-refinement.test.js) (1997 bytes)
 - [tests/profile-relationship-session.test.js](../../tests/profile-relationship-session.test.js) (4294 bytes)
 - [tests/profile-secondary.test.js](../../tests/profile-secondary.test.js) (2222 bytes)
 - [tests/profile-section-theme.test.js](../../tests/profile-section-theme.test.js) (1311 bytes)
 - [tests/profile-sections.test.js](../../tests/profile-sections.test.js) (9407 bytes)
-- [tests/profile-shop.test.js](../../tests/profile-shop.test.js) (12286 bytes)
+- [tests/profile-shop.test.js](../../tests/profile-shop.test.js) (14027 bytes)
 - [tests/project-memory-workflow.test.js](../../tests/project-memory-workflow.test.js) (3462 bytes)
 - [tests/project-memory.test.js](../../tests/project-memory.test.js) (13430 bytes)
 - [tests/public-appearance.test.js](../../tests/public-appearance.test.js) (3984 bytes)
@@ -386,8 +387,8 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/reading-metrics-stability.test.js](../../tests/reading-metrics-stability.test.js) (2664 bytes)
 - [tests/reading-session-ui.test.js](../../tests/reading-session-ui.test.js) (2104 bytes)
 - [tests/reading-status-policy.test.js](../../tests/reading-status-policy.test.js) (2286 bytes)
-- [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6098 bytes)
-- [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (9362 bytes)
+- [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6101 bytes)
+- [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (9365 bytes)
 - [tests/recap-integrity.test.js](../../tests/recap-integrity.test.js) (1400 bytes)
 - [tests/release-legal.test.js](../../tests/release-legal.test.js) (2531 bytes)
 - [tests/release-output-integrity.test.js](../../tests/release-output-integrity.test.js) (4202 bytes)
@@ -448,7 +449,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/ui-finish-pass.test.js](../../tests/ui-finish-pass.test.js) (2389 bytes)
 - [tests/ui-placement.test.js](../../tests/ui-placement.test.js) (24025 bytes)
 - [tests/ui-profile-discover-polish.test.js](../../tests/ui-profile-discover-polish.test.js) (3647 bytes)
-- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5725 bytes)
+- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5730 bytes)
 - [tests/user-discovery.test.js](../../tests/user-discovery.test.js) (5208 bytes)
 - [tests/user-reported-fixes.test.js](../../tests/user-reported-fixes.test.js) (4739 bytes)
 - [tests/version-consistency.test.js](../../tests/version-consistency.test.js) (1492 bytes)

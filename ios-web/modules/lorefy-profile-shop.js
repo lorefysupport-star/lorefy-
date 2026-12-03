@@ -266,10 +266,32 @@
       decorated && h(FrameArt, {pack,kind:'avatar',className:'lf-shop-frame lf-shop-frame-art',animated}));
   }
   // Small avatars across the app wear a ring in the colours of the reader's frame; the full art is too large under 48px.
-  // shortcut: only your own frame is known on this device; other readers' small avatars stay plain until the server returns their frames in bulk.
+  // Your own frame comes from this device; other readers' frames arrive in batches from get_profile_frames.
+  // An id is asked for once per account; if the server lacks the function, avatars simply stay plain.
+  let frames = new Map(), framesViewer = '', framesOff = false, framesWanted = new Set(), framesTimer = 0;
+  function requestFrames() {
+    framesTimer = 0;
+    const backend = root.LorefyBackend, viewer = framesViewer, ids = [...framesWanted].slice(0,50);
+    ids.forEach(id => {framesWanted.delete(id);frames.set(id,null);});
+    if (framesWanted.size) framesTimer = root.setTimeout(requestFrames,0);
+    backend.getProfileFrames(ids).then(found => {
+      if (framesViewer !== viewer) return;
+      Object.entries(found || {}).forEach(([id,frame]) => {if (frames.has(id) && typeof frame === 'string') frames.set(id,frame);});
+      root.dispatchEvent(new root.CustomEvent('lorefy:profile-frames'));
+    }).catch(() => {framesOff = true;});
+  }
   function avatarFrame(uid) {
     const me = ownerId();
-    return uid && me && (uid === 'me' || uid === me) ? findBundle(readDecoration(root.localStorage,me).frame) || null : null;
+    if (!uid || !me) return null;
+    if (uid === 'me' || uid === me) return findBundle(readDecoration(root.localStorage,me).frame) || null;
+    if (framesViewer !== me) {frames = new Map();framesWanted = new Set();framesViewer = me;framesOff = false;}
+    if (frames.has(uid)) return findBundle(frames.get(uid)) || null;
+    const backend = root.LorefyBackend;
+    if (!framesOff && backend && backend.mode === 'live' && typeof backend.getProfileFrames === 'function') {
+      framesWanted.add(uid);
+      if (!framesTimer) framesTimer = root.setTimeout(requestFrames,0);
+    }
+    return null;
   }
   function FrameArt({pack,kind,className,animated=true}) {
     const ref=root.React.useRef(null);

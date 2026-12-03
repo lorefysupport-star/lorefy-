@@ -92,3 +92,15 @@ test('invalid profile IDs, short queries and demo reads keep their empty-result 
   assert.equal(await actions.profile(h),null); assert.equal((await actions.search(h)).length,0);
   assert.equal((await actions.connections(h)).length,0); assert.equal((await actions.followed(h))[0],target); assert.equal(h.calls.length,0);
 });
+
+test('profile frames ask once per valid id, at most 50, and never outside live mode', async () => {
+  const h = harness(), sent = [];
+  h.api.client = { rpc: async (name, args) => { sent.push([name, args.profile_refs.length, args.profile_refs[0]]); return { data: { [target]: 'observatory' } }; } };
+  const ids = [target, target, 'not-a-uuid', ''].concat(Array.from({ length: 60 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`));
+  assert.equal((await h.api.getProfileFrames(ids))[target], 'observatory');
+  assert.equal(JSON.stringify(sent), JSON.stringify([['get_profile_frames', 50, target]]));
+  assert.equal(JSON.stringify(await h.api.getProfileFrames([])), '{}');
+  h.api.mode = 'demo';
+  assert.equal(JSON.stringify(await h.api.getProfileFrames([target])), '{}');
+  assert.equal(sent.length, 1);
+});

@@ -614,6 +614,16 @@
       if (result.error) throw result.error;
       return following;
     },
+    // Frames for a screenful of readers' small avatars; the server applies the public-profile checks per id.
+    getProfileFrames: async function(ids){
+      ids = Array.from(new Set((Array.isArray(ids) ? ids : []).map(function(id){ return String(id || "").trim(); }).filter(isUuid))).slice(0, 50);
+      if (this.mode !== "live" || !ids.length) return {};
+      var request = mediaRequestScope(this);
+      var result = await this.client.rpc("get_profile_frames", { profile_refs:ids });
+      assertMediaRequest(this, request);
+      if (result.error) throw result.error;
+      return result.data && typeof result.data === "object" && !Array.isArray(result.data) ? result.data : {};
+    },
     getPublicProfile: async function(profileId){
       profileId = String(profileId || "").trim();
       if (this.mode !== "live" || !isUuid(profileId)) return null;

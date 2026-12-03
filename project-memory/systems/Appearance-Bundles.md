@@ -44,9 +44,15 @@ Phase 2, first piece (local): the shared `Av` avatar in lorefy-app.js takes `uid
 `LorefyProfileShop.avatarFrame(uid)` finds the signed-in reader's own frame it draws a two-colour
 ring (pack accent/second) around the photo. The full frame art was tried and rejected: under 48px it
 either shrinks the photo to half or spills and gets clipped by its button. Other readers stay plain
-because the server returns decorations one profile at a time (get_public_profile, with entitlement and
-block checks); showing theirs needs a batch RPC on production Supabase, not written or applied yet.
-App/shop/store CSS v=20261204-mini-frames-v1, cache v16; 3714 pass.
+because the server returns decorations one profile at a time. Committed b4ef573.
+Batch lookup written, NOT applied to production: supabase/migrations/20261204120000_profile_frames_batch.sql
+defines get_profile_frames(uuid[]) (security invoker, authenticated only, max 50 ids) that calls
+get_public_profile_appearance per id, so sign-in, privacy, both-way blocks and ownership stay in one place.
+Backend getProfileFrames (live only, uuid-filtered, deduped); the shop batches unknown ids per tick, asks
+each id once per account, resets on account switch, and stops for the session after one failure, so the
+client is safe to ship before the migration. Av redraws on lorefy:profile-frames / decoration-change.
+Tests: profile-frames-sql-runtime (PGlite), profile-shop, profile-read-session. Backend/shop/app
+v=20261204-profile-frames-v1, cache v17; 3719 pass.
 
 [[sessions/2026-12-01-Neutral-Light-Palette]] replaces the teal stock
 Light theme with neutral grays and white. Custom Light keeps a readable
