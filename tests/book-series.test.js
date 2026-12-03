@@ -101,3 +101,23 @@ test('Open Library popular import adds vetted genre novels and links Gutenberg t
   assert.equal(series.gutenbergFor({ works: { old: 84 } }, { id: 'new' }, { old: 'new' }), 84);
   assert.equal(series.gutenbergFor(null, { id: 'x', gutenberg: 11 }, {}), 11);
 });
+
+test('comic volumes are numbered from their titles, grouped under the Wikidata series and shown on the series page', () => {
+  const volumes = require('../tools/import-openlibrary-comic-volumes.cjs');
+  assert.equal(volumes.volumeOf('Saga', 'Saga, Volume Five'), 5);
+  assert.equal(volumes.volumeOf('Lucky Luke', 'Lucky Luke, tome 34'), 34);
+  assert.equal(volumes.volumeOf('X-Men', 'X-Men: Vol. 3'), 3);
+  assert.equal(volumes.volumeOf('Y: The Last Man', 'Y The Last Man, Vol. 4'), 4);
+  for (const title of ['SAGA #58', 'Saga, Compendium One', 'Saga of the Swamp Thing, Vol. 2', 'Saga nº 09']) assert.equal(volumes.volumeOf('Saga', title), 0, title);
+  const doc = (key, title, extra) => Object.assign({ key: '/works/' + key, title, author_name: ['Brian K. Vaughan'], cover_i: 7, edition_count: 3, first_publish_year: 2012 }, extra);
+  const result = volumes.plan({ series: [{ id: 'Q1', title: 'Saga', author: 'Brian K. Vaughan' }], results: [{ series: 'Q1', docs: [
+    doc('OL1W', 'Saga, Vol. 1'), doc('OL2W', 'SAGA - Tome 1', { edition_count: 1 }), doc('OL3W', 'Saga, Volume Two', { cover_i: 0 }),
+    doc('OL4W', 'Saga, Book Two'), doc('OL5W', 'Saga, Vol. 3')
+  ] }] }, [{ id: 'wd-Q1', title: 'Saga', type: 'كوميكس', genres: ['Comics', 'Science Fiction'], pl: 'Image Comics' }, { id: 'ol-OL5W', title: 'Saga, Vol. 3', type: 'كوميكس' }]);
+  assert.deepEqual(result.series.Q1[2].map(e => [e[0], e[1]]), [[1, 'ol-OL1W'], [3, 'ol-OL5W']], 'the most-published edition wins, coverless new volumes and Book hardcovers are left out');
+  assert.deepEqual(result.newRows.map(w => [w.id, w.vol, w.pl, w.genres.join()]), [['ol-OL1W', 1, 'Image Comics', 'Comics,Science Fiction']]);
+  const data = { series: result.series, awards: {} };
+  const own = series.lookup(data, { id: 'wd-Q1', wikidataId: 'Q1', title: 'Saga', auth: 'Brian K. Vaughan', type: 'كوميكس' }, {});
+  assert.equal(own.id, 'Q1');
+  assert.equal(own.current, null);
+});

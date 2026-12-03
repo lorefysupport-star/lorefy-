@@ -24,7 +24,7 @@ function compactRecord(record, features) {
     'cover','sourceCover','genres','tags','altTitles','authorAliases','st','rec',
     'contentRating','isAdult','adult','aiGenerated','isAiGenerated','language','originalLanguage','malId','anilistId','_apiDynamic','_apiSource','pl','related','sc',
     '_catalogMergedIds','_catalogEditions','alternateCovers',
-    'metadataOnly','catalogLevel','wikidataId','source','sourceUrl','sourceLicense','awards','seriesFirst','gutenberg'];
+    'metadataOnly','catalogLevel','wikidataId','source','sourceUrl','sourceLicense','awards','seriesFirst','comicSeriesFirst','gutenberg'];
   const card = {_catalogCompact:true};
   for (const key of fields) if(record[key]!==undefined) card[key]=record[key];
   card._tasteGenreKeys = features.workGenreKeys(record).filter(key=>key.length<=40).slice(0,32);
@@ -86,6 +86,10 @@ function main() {
     seriesLength.set(first, Math.max(seriesLength.get(first) || 0, score));
   }
   const seriesFirst = new Set(seriesLength.keys());
+  // Volume 1 of each comic series (tools/import-openlibrary-comic-volumes.cjs), ranked by how many volumes follow.
+  const comicWindow = {};
+  vm.runInNewContext(fs.readFileSync(path.join(root,'uploads/lorefy-comic-series.js'),'utf8'), {window: comicWindow});
+  const comicFirst = new Map(Object.values(comicWindow.LorefyComicSeries.series).filter(s => s[2][0][0] === 1).map(s => [String(s[2][0][1]), s[2].length]));
   const freeWindow = {};
   vm.runInNewContext(fs.readFileSync(path.join(root,'uploads/lorefy-free-reads.js'),'utf8'), {window: freeWindow});
   const freeReads = freeWindow.LorefyFreeReads.works;
@@ -96,6 +100,7 @@ function main() {
       if (books.awards[row.id]) row.awards = books.awards[row.id];
       if (seriesFirst.has(String(row.id))) row.seriesFirst = true;
       if (freeReads[row.id]) row.gutenberg = freeReads[row.id];
+      if (comicFirst.has(String(row.id))) row.comicSeriesFirst = true;
       if (books.arabic[row.id] && (!row.ar || row.ar === row.title)) row.ar = books.arabic[row.id];
       if (identity.isRiskyCover(row.sourceCoverUrl) && covers.has(String(row.id))) row.sourceCoverUrl = covers.get(String(row.id));
       // Same rule as uploads/lorefy-catalog-quality.js, so precomputed discovery eligibility matches.
@@ -104,7 +109,7 @@ function main() {
       }
     }
     const cards = rows.map(row=>compactRecord(row,features));
-    for (const card of cards) if ((card.seriesFirst || card.awards || card.gutenberg) && card._discoveryEligible && card.sourceCoverUrl) shelfCards.push(card);
+    for (const card of cards) if ((card.seriesFirst || card.awards || card.gutenberg || card.comicSeriesFirst) && card._discoveryEligible && card.sourceCoverUrl) shelfCards.push(card);
     const payload = JSON.stringify(cards);
     contentHash.update(name).update(payload);
     const outputName = name.replace('.js','.json');
@@ -115,7 +120,8 @@ function main() {
   const pick = (rank, test) => shelfCards.filter(test).sort((a, b) => rank(b) - rank(a) || String(a.id).localeCompare(String(b.id))).slice(0, 48);
   const shelves = new Map([...pick(card => seriesLength.get(String(card.id)) || 0, card => card.seriesFirst),
     ...pick(card => card.awards.length * 10000 + (Number(card.yr) || 0), card => card.awards),
-    ...pick(card => Number(card.r) || 0, card => card.gutenberg && card.type === 'رواية')].map(card => [card.id, card]));
+    ...pick(card => Number(card.r) || 0, card => card.gutenberg && card.type === 'رواية'),
+    ...pick(card => comicFirst.get(String(card.id)) || 0, card => card.comicSeriesFirst)].map(card => [card.id, card]));
   fs.writeFileSync(path.join(root,'uploads/lorefy-book-shelves.json'), JSON.stringify([...shelves.values()]));
   const report={sourceBytes,runtimeBytes,count,contentHash:contentHash.digest('hex')};
   fs.writeFileSync(path.join(dir,'manifest.json'),JSON.stringify(report));

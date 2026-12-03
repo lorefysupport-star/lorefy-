@@ -124,6 +124,7 @@
     // Series order and awards come from Wikidata (tools/import-wikidata-series.cjs).
     add('series-start', en ? 'Series to start from book one' : 'سلاسل تبدأها من الجزء الأول', candidates.filter(function (w) { return w.seriesFirst === true; }), en ? 'Fantasy and science fiction with a set reading order' : 'فانتازيا وخيال علمي بترتيب قراءة واضح');
     add('awards', en ? 'Award-winning novels' : 'روايات حائزة على جوائز', candidates.filter(function (w) { return (w.awards || []).length > 0; }), en ? 'Hugo, Nebula, World Fantasy and Locus' : 'هوغو ونيبولا والفانتازيا العالمية ولوكس');
+    add('comic-series', en ? 'Comic series from volume one' : 'سلاسل كوميكس تبدأها من المجلد الأول', candidates.filter(function (w) { return w.comicSeriesFirst === true; }), en ? 'Every volume in order, from Lucky Luke to The Walking Dead' : 'كل المجلدات بالترتيب، من لاكي لوك إلى The Walking Dead');
     add('free-classics', en ? 'Free classics to read now' : 'كلاسيكيات تقرأها مجانًا', candidates.filter(function (w) { return w.gutenberg > 0 && w.type === 'رواية'; }), en ? 'Public-domain texts on Project Gutenberg' : 'نصوص ملكية عامة على Project Gutenberg');
     // Author bibliographies remain on author pages; general discovery mixes writers.
     add('short', en ? 'A shorter next read' : 'قراءات لوقت أقصر', candidates.filter(function (w) {
@@ -154,6 +155,7 @@
       if(key==='short')return first(work,['pages','pageCount'])>0&&first(work,['pages','pageCount'])<=250||first(work,['ch','chapters'])>0&&first(work,['ch','chapters'])<=40;
       if(key==='series-start')return work.seriesFirst===true;
       if(key==='awards')return (work.awards||[]).length>0;
+      if(key==='comic-series')return work.comicSeriesFirst===true;
       if(key==='free-classics')return work.gutenberg>0&&work.type==='رواية';
       if(key==='finished')return /^(مكتمل|مكتملة|completed|finished)$/i.test(work.st||work.status||'');
       if(key==='new-voices')return !!work.auth&&!authors.has(normalized(work.auth));

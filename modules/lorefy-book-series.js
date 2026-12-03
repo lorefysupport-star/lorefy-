@@ -20,7 +20,10 @@
     });
     return loading[name];
   }
-  function load(src) { return inject('LorefySeriesCatalog', src || 'uploads/lorefy-series-catalog.js?v=20261203-comics-library-v1'); }
+  function load(src) { return inject('LorefySeriesCatalog', src || 'uploads/lorefy-series-catalog.js?v=20261203-comic-volumes-v1'); }
+  // Comic series and their numbered volumes (tools/import-openlibrary-comic-volumes.cjs).
+  function loadComics() { return inject('LorefyComicSeries', 'uploads/lorefy-comic-series.js?v=20261203-comic-volumes-v1'); }
+  function isComic(work) { return /^(?:كوميكس|comics?)$/i.test(String(work && work.type || '')); }
   function identityApi() { return root.LorefyCatalogIdentity || (typeof require === 'function' ? require('./lorefy-catalog-identity') : null); }
   function buildIndex(data) {
     var byWork = {}, byTitle = {}, identity = identityApi();
@@ -47,7 +50,9 @@
     if (!data || !work) return null;
     if (!index || index.data !== data) index = Object.assign({ data: data }, buildIndex(data));
     var keys = ids(work, aliases), sid = null, current = null, awards = [], identity = identityApi();
-    if (identity && work.title && work.auth && !keys.some(function (key) { return index.byWork[key]; })) {
+    // A series' own record (wd-Q…) shows its volumes without a current one; its title would match "<series>, Vol. 1".
+    var own = work.wikidataId && data.series[work.wikidataId] ? String(work.wikidataId) : null;
+    if (!own && identity && work.title && work.auth && !keys.some(function (key) { return index.byWork[key]; })) {
       (index.byTitle[identity.canonicalWorkKey(work.title)] || []).forEach(function (hit) {
         if (identity.normalizeText(data.series[hit[0]][3] || '') === identity.normalizeText(work.auth)) keys.push(hit[1]);
       });
@@ -58,6 +63,7 @@
       });
       (data.awards && data.awards[key] || []).forEach(function (award) { if (awards.indexOf(award) < 0) awards.push(award); });
     });
+    if (own) { sid = own; current = null; }
     if (!sid && !awards.length) return null;
     var series = sid && data.series[sid];
     return {
@@ -70,11 +76,11 @@
     return (root.LorefyMangaData || []).find(function (w) { return w && (String(w.id) === canonical || String(w.id) === String(id)); });
   }
   function Section(props) {
-    var React = root.React, h = React.createElement, en = props.language === 'en';
-    var state = React.useState(root.LorefySeriesCatalog || null), data = state[0], set = state[1];
+    var React = root.React, h = React.createElement, en = props.language === 'en', comic = isComic(props.work);
+    var state = React.useState((comic ? root.LorefyComicSeries : root.LorefySeriesCatalog) || null), data = state[0], set = state[1];
     React.useEffect(function () {
       var live = true;
-      if (!data) load().then(function (value) { if (live && value) set(value); });
+      if (!data) (comic ? loadComics() : load()).then(function (value) { if (live && value) set(value); });
       return function () { live = false; };
     }, []);
     var info = lookup(data, props.work, root.LorefyCatalogAliases);
@@ -86,10 +92,13 @@
       var loader = root.LorefyCatalogLoader;
       if (loader && loader.loadWorks) loader.loadWorks([entry.id]).then(function () { var loaded = find(entry.id); if (loaded) props.onOpen(loaded); });
     }
+    var unit = comic ? (en ? 'Vol. ' : 'المجلد ') : (en ? 'Book ' : 'الجزء ');
     function label(entry, i) {
-      if (i === position) return en ? 'This book · Book ' + entry.n : 'هذا الجزء · الجزء ' + entry.n;
-      if (position >= 0 && i === position + 1) return en ? 'Up next · Book ' + entry.n : 'التالي · الجزء ' + entry.n;
-      return en ? 'Book ' + entry.n : 'الجزء ' + entry.n;
+      if (i === position) return (en ? (comic ? 'This volume · ' : 'This book · ') : (comic ? 'هذا المجلد · ' : 'هذا الجزء · ')) + unit + entry.n;
+      if (position >= 0 && i === position + 1) return (en ? 'Up next · ' : 'التالي · ') + unit + entry.n;
+      // On the series' own page the first volume is where to start.
+      if (position < 0 && i === 0) return (en ? 'Start here · ' : 'ابدأ من هنا · ') + unit + entry.n;
+      return unit + entry.n;
     }
     var name = en ? info.title : info.titleAr || info.title;
     return h('section', { className: 'lf-work-relations lf-book-series', dir: en ? 'ltr' : 'rtl', 'aria-label': en ? 'Series and awards' : 'السلسلة والجوائز' },
@@ -118,7 +127,7 @@
     var known = props.work && props.work.gutenberg > 0;
     React.useEffect(function () {
       var live = true;
-      if (!data && !known) inject('LorefyFreeReads', 'uploads/lorefy-free-reads.js?v=20261203-comics-library-v1').then(function (value) { if (live && value) set(value); });
+      if (!data && !known) inject('LorefyFreeReads', 'uploads/lorefy-free-reads.js?v=20261203-comic-volumes-v1').then(function (value) { if (live && value) set(value); });
       return function () { live = false; };
     }, []);
     var pg = gutenbergFor(data, props.work, root.LorefyCatalogAliases);
@@ -132,7 +141,7 @@
   function ensureShelves() {
     if (shelvesLoaded || !root.fetch || !root.LorefyCatalogUpdater) return;
     shelvesLoaded = true;
-    root.fetch('uploads/lorefy-book-shelves.json?v=20261203-comics-library-v1').then(function (r) { if (!r.ok) throw new Error('shelves'); return r.json(); })
+    root.fetch('uploads/lorefy-book-shelves.json?v=20261203-comic-volumes-v1').then(function (r) { if (!r.ok) throw new Error('shelves'); return r.json(); })
       .then(function (rows) {
         var known = new Set((root.LorefyMangaData || []).map(function (w) { return w && String(w.id); }));
         var fresh = (Array.isArray(rows) ? rows : []).filter(function (w) { return w && w.id && !known.has(String(w.id)); });
