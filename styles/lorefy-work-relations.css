@@ -17,3 +17,7 @@
 @media (hover: hover) { .lf-work-relation:hover { background: var(--ui-fill); } }
 .lf-book-awards { margin: 0; padding-block: 12px; border-bottom: 1px solid var(--ui-line); color: var(--ui-ink); font-size: var(--type-subhead); line-height: 1.6; }
 .lf-app .lf-work-relation[aria-current="true"] { cursor: default; background: var(--ui-fill); }
+.lf-free-read { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 44px; margin-block: 12px; padding: 10px 14px; border-radius: var(--radius-s); background: var(--ui-fill); color: var(--ui-action); text-decoration: none; }
+.lf-free-read strong { font-size: var(--type-subhead); font-weight: 600; }
+.lf-free-read span { color: var(--ui-muted); font-size: var(--type-footnote); }
+.lf-free-read:focus-visible { outline: 2px solid var(--ui-action); outline-offset: 3px; }

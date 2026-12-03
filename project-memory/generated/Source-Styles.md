@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-03T03:03:55.426Z
-Source commit: 2818740ff1ecd59c62624ba80816443e979d3994
+Observed: 2026-12-03T03:25:08.668Z
+Source commit: a7c23da1c596fd4b4a95d838e849c4f0c5b750d5
 
 # Styles Source Inventory
 
@@ -69,7 +69,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-work-cinema.css](../../styles/lorefy-work-cinema.css) (22792 bytes)
 - [styles/lorefy-work-experience.css](../../styles/lorefy-work-experience.css) (13627 bytes)
 - [styles/lorefy-work-layout.css](../../styles/lorefy-work-layout.css) (2438 bytes)
-- [styles/lorefy-work-relations.css](../../styles/lorefy-work-relations.css) (2432 bytes)
+- [styles/lorefy-work-relations.css](../../styles/lorefy-work-relations.css) (2965 bytes)
 - [styles/lorefy-work-studio.css](../../styles/lorefy-work-studio.css) (26463 bytes)
 - [styles/lorefy-work-surface.css](../../styles/lorefy-work-surface.css) (11161 bytes)
 - [styles/redesign/profile-promptsite.css](../../styles/redesign/profile-promptsite.css) (5547 bytes)

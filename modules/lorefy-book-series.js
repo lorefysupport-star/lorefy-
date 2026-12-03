@@ -6,20 +6,21 @@
     'world-fantasy': ['جائزة الفانتازيا العالمية', 'World Fantasy Award'], 'locus-fantasy': ['جائزة لوكس للفانتازيا', 'Locus Award'],
     'locus-sf': ['جائزة لوكس للخيال العلمي', 'Locus Award'], clarke: ['جائزة آرثر سي كلارك', 'Arthur C. Clarke Award']
   };
-  var loading = null, index = null;
-  function load(src) {
-    if (root.LorefySeriesCatalog) return Promise.resolve(root.LorefySeriesCatalog);
-    if (loading) return loading;
-    loading = new Promise(function (resolve) {
+  var loading = {}, index = null;
+  function inject(name, src) {
+    if (root[name]) return Promise.resolve(root[name]);
+    if (loading[name]) return loading[name];
+    loading[name] = new Promise(function (resolve) {
       var script = root.document.createElement('script');
-      script.src = src || 'uploads/lorefy-series-catalog.js?v=20261203-book-series-v1';
+      script.src = src;
       script.async = true;
-      script.onload = function () { resolve(root.LorefySeriesCatalog || null); };
-      script.onerror = function () { loading = null; resolve(null); };
+      script.onload = function () { resolve(root[name] || null); };
+      script.onerror = function () { loading[name] = null; resolve(null); };
       root.document.head.appendChild(script);
     });
-    return loading;
+    return loading[name];
   }
+  function load(src) { return inject('LorefySeriesCatalog', src || 'uploads/lorefy-series-catalog.js?v=20261203-free-reads-v1'); }
   function identityApi() { return root.LorefyCatalogIdentity || (typeof require === 'function' ? require('./lorefy-catalog-identity') : null); }
   function buildIndex(data) {
     var byWork = {}, byTitle = {}, identity = identityApi();
@@ -104,19 +105,41 @@
           props.Chevron && i !== position ? h(props.Chevron, { size: 18, 'aria-hidden': true }) : h('span', { 'aria-hidden': true }));
       })) : null);
   }
+  // Project Gutenberg number for a work (uploads/lorefy-free-reads.js), through merged ids and aliases.
+  function gutenbergFor(data, work, aliases) {
+    if (!work) return 0;
+    if (work.gutenberg > 0) return Number(work.gutenberg);
+    var works = data && data.works || {}, hit = ids(work, aliases).find(function (key) { return works[key] > 0; });
+    return hit ? Number(works[hit]) : 0;
+  }
+  function FreeRead(props) {
+    var React = root.React, h = React.createElement, en = props.language === 'en';
+    var state = React.useState(root.LorefyFreeReads || null), data = state[0], set = state[1];
+    var known = props.work && props.work.gutenberg > 0;
+    React.useEffect(function () {
+      var live = true;
+      if (!data && !known) inject('LorefyFreeReads', 'uploads/lorefy-free-reads.js?v=20261203-free-reads-v1').then(function (value) { if (live && value) set(value); });
+      return function () { live = false; };
+    }, []);
+    var pg = gutenbergFor(data, props.work, root.LorefyCatalogAliases);
+    if (!pg) return null;
+    return h('a', { className: 'lf-free-read', href: 'https://www.gutenberg.org/ebooks/' + pg, target: '_blank', rel: 'noopener noreferrer', dir: en ? 'ltr' : 'rtl' },
+      h('strong', null, en ? 'Read free' : 'اقرأ مجانًا'),
+      h('span', null, en ? 'Public domain · Project Gutenberg' : 'ملكية عامة · Project Gutenberg'));
+  }
   var shelvesLoaded = false;
   // Explore's series and award shelves: a small build-time file (tools/build-runtime-catalog.js) of ready works.
   function ensureShelves() {
     if (shelvesLoaded || !root.fetch || !root.LorefyCatalogUpdater) return;
     shelvesLoaded = true;
-    root.fetch('uploads/lorefy-book-shelves.json?v=20261203-book-series-v1').then(function (r) { if (!r.ok) throw new Error('shelves'); return r.json(); })
+    root.fetch('uploads/lorefy-book-shelves.json?v=20261203-free-reads-v1').then(function (r) { if (!r.ok) throw new Error('shelves'); return r.json(); })
       .then(function (rows) {
         var known = new Set((root.LorefyMangaData || []).map(function (w) { return w && String(w.id); }));
         var fresh = (Array.isArray(rows) ? rows : []).filter(function (w) { return w && w.id && !known.has(String(w.id)); });
         if (fresh.length) root.LorefyCatalogUpdater.applyDelta({ schema: 1, upserts: fresh }, { cache: false, canonicalize: false });
       }).catch(function () { shelvesLoaded = false; });
   }
-  var api = { load: load, ensureShelves: ensureShelves, lookup: lookup, Section: Section };
+  var api = { load: load, ensureShelves: ensureShelves, lookup: lookup, gutenbergFor: gutenbergFor, Section: Section, FreeRead: FreeRead };
   root.LorefyBookSeries = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

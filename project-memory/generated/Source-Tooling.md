@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-03T03:03:55.426Z
-Source commit: 2818740ff1ecd59c62624ba80816443e979d3994
+Observed: 2026-12-03T03:25:08.668Z
+Source commit: a7c23da1c596fd4b4a95d838e849c4f0c5b750d5
 
 # Tooling Source Inventory
 
@@ -31,7 +31,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/build-chapter-runtime.js](../../tools/build-chapter-runtime.js) (4115 bytes)
 - [tools/build-ios-simulator-local.sh](../../tools/build-ios-simulator-local.sh) (1281 bytes)
 - [tools/build-lucide-runtime.js](../../tools/build-lucide-runtime.js) (1307 bytes)
-- [tools/build-runtime-catalog.js](../../tools/build-runtime-catalog.js) (7775 bytes)
+- [tools/build-runtime-catalog.js](../../tools/build-runtime-catalog.js) (8040 bytes)
 - [tools/build-tester-lab.mjs](../../tools/build-tester-lab.mjs) (6130 bytes)
 - [tools/bump-preview-readers-assets.mjs](../../tools/bump-preview-readers-assets.mjs) (951 bytes)
 - [tools/bump-public-appearance-assets.mjs](../../tools/bump-public-appearance-assets.mjs) (1432 bytes)
@@ -51,6 +51,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/import-arabic-open-catalog.js](../../tools/import-arabic-open-catalog.js) (7942 bytes)
 - [tools/import-mangadex-metadata.js](../../tools/import-mangadex-metadata.js) (5698 bytes)
 - [tools/import-openlibrary-dump.js](../../tools/import-openlibrary-dump.js) (7124 bytes)
+- [tools/import-openlibrary-popular.cjs](../../tools/import-openlibrary-popular.cjs) (8921 bytes)
 - [tools/import-ranobedb-dump.js](../../tools/import-ranobedb-dump.js) (7297 bytes)
 - [tools/import-wikidata-comics.cjs](../../tools/import-wikidata-comics.cjs) (5587 bytes)
 - [tools/import-wikidata-series.cjs](../../tools/import-wikidata-series.cjs) (13395 bytes)

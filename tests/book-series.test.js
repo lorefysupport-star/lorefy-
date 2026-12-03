@@ -82,3 +82,22 @@ test('generated series catalog only points at works that exist in the catalog', 
   assert.ok(shelves.some(w => w.seriesFirst) && shelves.some(w => w.awards));
   assert.deepEqual(shelves.filter(w => !ids.has(String(w.id)) || !w._discoveryEligible || !w.sourceCoverUrl), [], 'Explore shelves hold only eligible works with covers');
 });
+
+test('Open Library popular import adds vetted genre novels and links Gutenberg texts', () => {
+  const popular = require('../tools/import-openlibrary-popular.cjs');
+  const doc = (key, title, extra) => Object.assign({ key: '/works/' + key, title, author_name: ['A. Writer'], first_publish_year: 1990, cover_i: 5, edition_count: 9, subject: ['Fantasy fiction'] }, extra);
+  const result = popular.plan({ results: [
+    { genre: 'Fantasy', docs: [
+      doc('OL1W', 'Known Book', { id_project_gutenberg: ['900', '84'] }), doc('OL2W', 'New Book', { ratings_count: 40, ratings_average: 4.123 }),
+      doc('OL3W', 'Fresh Hype', { first_publish_year: 2024, edition_count: 1 }), doc('OL4W', 'Drawn Tale', { subject: ['Graphic novels'] }),
+      doc('OL5W', 'Verse', { subject: ['Poetry'] }), doc('OL6W', 'コーヒー')
+    ] },
+    { genre: '', docs: [doc('OL7W', 'Gutenberg Only', { id_project_gutenberg: ['5'] })] }
+  ] }, [{ id: 'n-known', title: 'Known Book', auth: 'A. Writer', type: 'رواية' }]);
+  assert.deepEqual(result.newRows.map(w => w.id), ['ol-OL2W'], 'old hit, unvetted 2024 book, graphic novel, poetry, non-Latin title and nonfiction Gutenberg-only are left out');
+  assert.equal(result.newRows[0].r, 4.12);
+  assert.equal(result.newRows[0].rSrc, 'Open Library');
+  assert.deepEqual(result.freeReads, { 'n-known': 84 }, 'the lowest Gutenberg number is the original upload');
+  assert.equal(series.gutenbergFor({ works: { old: 84 } }, { id: 'new' }, { old: 'new' }), 84);
+  assert.equal(series.gutenbergFor(null, { id: 'x', gutenberg: 11 }, {}), 11);
+});
