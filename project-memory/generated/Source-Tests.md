@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-03T05:21:58.839Z
-Source commit: 0cddbc7d1d83f97e6d91ff06700da6ce6a8d1b71
+Observed: 2026-12-03T07:48:03.704Z
+Source commit: 2940780200e356c1b63d6d879ff608687f69521b
 
 # Tests Source Inventory
 
@@ -178,10 +178,10 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/character-studio-actions.test.js](../../tests/character-studio-actions.test.js) (1423 bytes)
 - [tests/cinema-workflow.test.js](../../tests/cinema-workflow.test.js) (5438 bytes)
 - [tests/cinematic-ui.test.js](../../tests/cinematic-ui.test.js) (1210 bytes)
-- [tests/comic-types.test.js](../../tests/comic-types.test.js) (3640 bytes)
+- [tests/comic-types.test.js](../../tests/comic-types.test.js) (4431 bytes)
 - [tests/comics-coverage.test.js](../../tests/comics-coverage.test.js) (7055 bytes)
 - [tests/comics-progress-regressions.test.js](../../tests/comics-progress-regressions.test.js) (8949 bytes)
-- [tests/comics-taxonomy.test.js](../../tests/comics-taxonomy.test.js) (26957 bytes)
+- [tests/comics-taxonomy.test.js](../../tests/comics-taxonomy.test.js) (26811 bytes)
 - [tests/community-cloud.test.js](../../tests/community-cloud.test.js) (15390 bytes)
 - [tests/community-compose-scroll.test.js](../../tests/community-compose-scroll.test.js) (2667 bytes)
 - [tests/community-compose-session.test.js](../../tests/community-compose-session.test.js) (7601 bytes)

@@ -294,7 +294,7 @@
   var comicPublishers = null, publishersRequest = null;
   function loadPublishers(done) {
     if (comicPublishers || publishersRequest || !root.fetch) return;
-    publishersRequest = root.fetch('uploads/lorefy-comic-publishers.json?v=20261203-comic-types-v1').then(function (r) { if (!r.ok) throw new Error('publishers'); return r.json(); })
+    publishersRequest = root.fetch('uploads/lorefy-comic-publishers.json?v=20261203-comic-types-v2').then(function (r) { if (!r.ok) throw new Error('publishers'); return r.json(); })
       .then(function (rows) { if (Array.isArray(rows)) { comicPublishers = rows; done(); } }).catch(function () {}).then(function () { publishersRequest = null; });
   }
   function Explore(props) {

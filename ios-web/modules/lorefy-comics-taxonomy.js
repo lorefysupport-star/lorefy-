@@ -171,7 +171,9 @@
     var before = work.type;
     var reason = '';
     var classicText = classicOriginalText(work) || earlyOpenLibraryText(work, value);
-    if (mangaDexSource(work)) { work.type = MANGA; reason = 'mangadex-manga'; }
+    // A type confirmed by MangaUpdates or review (tools/fix-comic-types.cjs) outranks subject headings.
+    if (work.typeSource) reason = '';
+    else if (mangaDexSource(work)) { work.type = MANGA; reason = 'mangadex-manga'; }
     else if (explicitReferenceBook(value) || explicitMangaGuide(value) || classicText) { work.type = BOOK; reason = classicText ? 'classic-original-text' : 'reference-book'; }
     else if (explicitTextNovel(value) || originalWithLaterGraphicEdition(work, value) || mahfouzProse(work)) { work.type = NOVEL; reason = 'text-novel'; }
     else if (explicitManga(value) || eastAsianManga(work)) { work.type = MANGA; reason = 'manga'; }

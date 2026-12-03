@@ -91,6 +91,13 @@ test('Open Library manga creators and original prose are not filed as comics', (
   assert.deepEqual(records.map((work) => work.type), ['مانجا', 'مانجا', 'رواية', 'كوميكس']);
 });
 
+test('a comic type confirmed by MangaUpdates outranks a manga subject heading', () => {
+  const records = [{ id: 'usagi', title: 'Usagi Yojimbo', auth: 'Stan Sakai', pl: 'Open Library', type: 'كوميكس', typeSource: 'MangaUpdates',
+    genres: ['Comics & graphic novels, manga, general', 'History'] }];
+  loadTaxonomy(records);
+  assert.equal(records[0].type, 'كوميكس');
+});
+
 test('comic histories and criticism are reference books, not comic stories', () => {
   const records = [
     { id: 'history', title: 'Origins of Marvel Comics', auth: 'Stan Lee', type: 'كوميكس', pl: 'Open Library', genres: ['Comic Books, Strips, Etc., History and Criticism'] },

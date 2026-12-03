@@ -1,14 +1,21 @@
 'use strict';
-// Manga, manhwa and manhua filed as «كوميكس», confirmed against MangaUpdates, are given their real type in place.
+// Manga, manhwa and manhua filed as «كوميكس», and library records filed as manga by a subject heading, are given
+// the type MangaUpdates confirms, in place.
 // --fetch <dir>  searches MangaUpdates for each candidate; --input <snapshot.json>  rewrites the raw catalog parts.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{execFileSync}=require('node:child_process');
 const identity=require('../modules/lorefy-catalog-identity');
 const root=path.resolve(__dirname,'..');
 const UA={'User-Agent':'LorefyCatalog/1.0 (lorefysupport@gmail.com)','Content-Type':'application/json'};
-const TYPES={Manga:'مانجا',Manhwa:'مانهوا',Manhua:'مانها'};
+// MangaUpdates files Western, European and Southeast Asian comics under their origin; Lorefy calls them all comics.
+const TYPES={Manga:'مانجا',Manhwa:'مانهوا',Manhua:'مانها',OEL:'كوميكس',French:'كوميكس',Spanish:'كوميكس',Nordic:'كوميكس',
+ Thai:'كوميكس',Indonesian:'كوميكس',Vietnamese:'كوميكس',Malaysian:'كوميكس',Filipino:'كوميكس'};
 const ASIAN=/^(?:مانجا|مانهوا|مانها)$/;
-// Naguib Mahfouz's Cairo Trilogy novels, imported with the Open Library comics.
-const NOVELS={'ol-OL1599738W':'رواية','ol-OL1599727W':'رواية'};
+// Reviewed by hand where MangaUpdates cannot decide: Naguib Mahfouz's Cairo Trilogy novels; Western graphic novels
+// filed as manga by a subject heading (Giardino, Hannah Berry, SelfMadeHero's Manga Shakespeare, the Wapsi Square
+// webcomic); Korean manhwa whose creators MangaUpdates romanizes differently; Satomi Ikezawa's Othello.
+const REVIEWED={'ol-OL1599738W':'رواية','ol-OL1599727W':'رواية','ol-OL2058399W':'كوميكس','ol-OL11976368W':'كوميكس',
+ 'ol-OL2991481W':'كوميكس','ol-OL258751W':'كوميكس','ol-OL2569663W':'كوميكس','ol-OL13753553W':'مانهوا','ol-OL8993288W':'مانهوا',
+ 'ol-OL12433949W':'مانهوا','ol-OL12518704W':'مانهوا','ol-comics-works-ol5739799w':'مانجا'};
 const MARKER='Array.prototype.push.apply(window.LorefyMangaData,';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const norm=t=>identity.normalizeText(t).replace(/^the /,'');
@@ -22,12 +29,18 @@ function catalogRows(){
  const dir=path.join(root,'uploads','catalog-runtime');
  return fs.readdirSync(dir).filter(n=>/^lorefy-data-part\d+\.json$/.test(n)).flatMap(n=>JSON.parse(fs.readFileSync(path.join(dir,n),'utf8')));
 }
-// Comics with Japanese, Chinese or Korean titles, manga tags, or the same title and author as a manga/manhwa/manhua record.
-function candidates(catalog){
+const FIXES=path.join(root,'uploads','catalog-sources','comic-type-fixes.json');
+const previous=()=>fs.existsSync(FIXES)?JSON.parse(fs.readFileSync(FIXES,'utf8')).fixes:[];
+// Comics with Japanese, Chinese or Korean titles, manga tags, or the same title and author as a manga/manhwa/manhua record;
+// and manga, manhwa and manhua from library catalogues (a subject heading, not the origin, set their type).
+// Records an earlier run confirmed are skipped.
+function candidates(catalog,confirmed=new Set()){
  const asian=new Map();
  for(const r of catalog)if(ASIAN.test(r.type))for(const t of [r.title].concat(r.altTitles||[])){const k=norm(baseTitle(t));(asian.get(k)||asian.set(k,[]).get(k)).push(r);}
  return catalog.filter(r=>{
-  if(r.type!=='كوميكس'||NOVELS[r.id])return false;
+  if(REVIEWED[r.id]||confirmed.has(String(r.id)))return false;
+  if(ASIAN.test(r.type))return /^(?:ol|wd)-/.test(String(r.id));
+  if(r.type!=='كوميكس')return false;
   if(/[぀-ヿ一-鿿가-힯]/.test(r.title||'')||/\bmanga\b|manhwa|manhua|webtoon/i.test([].concat(r.genres||[],r.tags||[]).join(' ')))return true;
   const a=tokens(r.auth);
   return a.size>0&&(asian.get(norm(baseTitle(r.title)))||[]).some(m=>[...tokens(m.auth)].some(x=>a.has(x)));
@@ -43,7 +56,7 @@ async function request(url,body){
  throw Error('MangaUpdates request failed: '+url);
 }
 async function fetchSnapshot(dir){
- const list=candidates(catalogRows()),searches={},series={};
+ const list=candidates(catalogRows(),new Set(previous().map(f=>String(f[0])))),searches={},series={};
  fs.mkdirSync(dir,{recursive:true});
  for(const c of list){
   if(!c.base||searches[c.base])continue;
@@ -75,7 +88,7 @@ function plan(snapshot){
   if(a.size&&!hits.some(x=>((snapshot.series[x.id]||{}).authors||[]).some(name=>[...tokens(name)].some(t=>a.has(t)))))continue;
   fixes.push({id:c.id,to:[...types][0],source:'MangaUpdates',ref:hits[0].id});
  }
- for(const id of Object.keys(NOVELS))fixes.push({id,to:NOVELS[id],source:'Lorefy review',ref:''});
+ for(const id of Object.keys(REVIEWED))fixes.push({id,to:REVIEWED[id],source:'Lorefy review',ref:''});
  return fixes;
 }
 
@@ -100,10 +113,14 @@ function writeOutputs(snapshotPath){
  const fixes=plan(snapshot),byId=new Map(fixes.map(f=>[f.id,f])),done=[];
  const uploads=path.join(root,'uploads');
  for(const name of fs.readdirSync(uploads).filter(n=>/^lorefy-data-part\d+\.js$/.test(n)))
-  rewritePart(path.join(uploads,name),row=>{const f=byId.get(String(row.id));if(!f||row.type===f.to)return false;done.push([row.id,row.type,f.to,f.source,f.ref]);row.type=f.to;return true;});
- fs.writeFileSync(path.join(uploads,'catalog-sources','comic-type-fixes.json'),JSON.stringify({source:'MangaUpdates series type (exact title, author check) and Lorefy review',
+  rewritePart(path.join(uploads,name),row=>{const f=byId.get(String(row.id));if(!f||row.type===f.to&&row.typeSource)return false;
+   if(row.type!==f.to)done.push([row.id,row.type,f.to,f.source,f.ref]);row.type=f.to;row.typeSource=f.source;return true;});
+ // The log is cumulative and keeps each record's original type: the runtime build reads it (build-runtime-catalog.js).
+ const log=new Map(previous().map(f=>[String(f[0]),f]));
+ for(const f of done){const old=log.get(String(f[0]));if(old&&old[1]===f[2])log.delete(String(f[0]));else log.set(String(f[0]),old?[f[0],old[1],f[2],f[3],f[4]]:f);}
+ fs.writeFileSync(FIXES,JSON.stringify({source:'MangaUpdates series type (exact title, author check) and Lorefy review',
   sourceUrl:'https://api.mangaupdates.com/',retrievedAt:snapshot.retrievedAt,inputHash:crypto.createHash('sha256').update(payload).digest('hex'),
-  candidates:snapshot.candidates.length,fixed:done.length,fixes:done},null,1)+'\n');
+  candidates:snapshot.candidates.length,fixed:log.size,fixes:[...log.values()]},null,1)+'\n');
  execFileSync(process.execPath,[path.join(root,'tools','build-catalog-map.js')],{stdio:'inherit'});
  const count={};for(const f of done)count[f[2]]=(count[f[2]]||0)+1;
  console.log(JSON.stringify({candidates:snapshot.candidates.length,fixed:done.length,count}));

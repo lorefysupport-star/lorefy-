@@ -1,10 +1,10 @@
 {
  "source": "MangaUpdates series type (exact title, author check) and Lorefy review",
  "sourceUrl": "https://api.mangaupdates.com/",
- "retrievedAt": "2026-12-03T05:09:28.861Z",
- "inputHash": "7b513e1a52caa8287816a79e506312b7f8a0bdac1a1f3109674931f9b823377d",
- "candidates": 609,
- "fixed": 412,
+ "retrievedAt": "2026-12-03T05:39:39.793Z",
+ "inputHash": "117995cd7de544f58ec7db76c549a9b351b09585d99f17bf5edf9d2613ac527c",
+ "candidates": 238,
+ "fixed": 430,
  "fixes": [
   [
    "ol-comics-works-ol8756324w",
@@ -2887,6 +2887,132 @@
    "ol-OL1599727W",
    "كوميكس",
    "رواية",
+   "Lorefy review",
+   ""
+  ],
+  [
+   "ol-comics-works-ol13734716w",
+   "كوميكس",
+   "مانجا",
+   "MangaUpdates",
+   "27334276127"
+  ],
+  [
+   "ol-comics-works-ol5739799w",
+   "كوميكس",
+   "مانجا",
+   "Lorefy review",
+   ""
+  ],
+  [
+   "ol-OL11661688W",
+   "كوميكس",
+   "مانجا",
+   "MangaUpdates",
+   "40319778780"
+  ],
+  [
+   "ol-comics-works-ol5753050w",
+   "كوميكس",
+   "مانجا",
+   "MangaUpdates",
+   "40319778780"
+  ],
+  [
+   "ol-OL11976368W",
+   "مانجا",
+   "كوميكس",
+   "Lorefy review",
+   ""
+  ],
+  [
+   "ol-OL13753553W",
+   "مانجا",
+   "مانهوا",
+   "Lorefy review",
+   ""
+  ],
+  [
+   "ol-OL2991481W",
+   "مانجا",
+   "كوميكس",
+   "Lorefy review",
+   ""
+  ],
+  [
+   "ol-OL8993288W",
+   "مانجا",
+   "مانهوا",
+   "Lorefy review",
+   ""
+  ],
+  [
+   "ol-OL258751W",
+   "مانجا",
+   "كوميكس",
+   "Lorefy review",
+   ""
+  ],
+  [
+   "ol-OL12295745W",
+   "مانجا",
+   "مانهوا",
+   "MangaUpdates",
+   "8457760155"
+  ],
+  [
+   "ol-OL2569663W",
+   "مانجا",
+   "كوميكس",
+   "Lorefy review",
+   ""
+  ],
+  [
+   "ol-OL2058399W",
+   "مانجا",
+   "كوميكس",
+   "Lorefy review",
+   ""
+  ],
+  [
+   "ol-OL13519011W",
+   "مانجا",
+   "مانهوا",
+   "MangaUpdates",
+   "27490445106"
+  ],
+  [
+   "ol-OL13743762W",
+   "مانجا",
+   "مانهوا",
+   "MangaUpdates",
+   "19633425381"
+  ],
+  [
+   "ol-OL3407176W",
+   "مانجا",
+   "كوميكس",
+   "MangaUpdates",
+   "66318217691"
+  ],
+  [
+   "ol-OL13751222W",
+   "مانجا",
+   "كوميكس",
+   "MangaUpdates",
+   "54029056197"
+  ],
+  [
+   "ol-OL12433949W",
+   "مانجا",
+   "مانهوا",
+   "Lorefy review",
+   ""
+  ],
+  [
+   "ol-OL12518704W",
+   "مانجا",
+   "مانهوا",
    "Lorefy review",
    ""
   ]

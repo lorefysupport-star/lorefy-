@@ -35,7 +35,7 @@ function compactRecord(record, features) {
     'cover','sourceCover','genres','tags','altTitles','authorAliases','st','rec',
     'contentRating','isAdult','adult','aiGenerated','isAiGenerated','language','originalLanguage','malId','anilistId','_apiDynamic','_apiSource','pl','related','sc',
     '_catalogMergedIds','_catalogEditions','alternateCovers',
-    'metadataOnly','catalogLevel','wikidataId','source','sourceUrl','sourceLicense','awards','seriesFirst','comicSeriesFirst','gutenberg'];
+    'metadataOnly','catalogLevel','typeSource','wikidataId','source','sourceUrl','sourceLicense','awards','seriesFirst','comicSeriesFirst','gutenberg'];
   const card = {_catalogCompact:true};
   for (const key of fields) if(record[key]!==undefined) card[key]=record[key];
   card._tasteGenreKeys = features.workGenreKeys(record).filter(key=>key.length<=40).slice(0,32);
@@ -123,7 +123,7 @@ function main() {
     const cards = rows.map(row => {
       const card = compactRecord(row, features), from = retyped.get(String(row.id));
       // A comic retyped as manga keeps the subject-heading check it passed as a comic; library manga is not admitted by headings.
-      if (from) Object.assign(card, {_recommendationEligible: policy.isRecommendationEligible({...row, type: from}), _discoveryEligible: policy.isDiscoveryEligible({...row, type: from})});
+      if (from === 'كوميكس') Object.assign(card, {_recommendationEligible: policy.isRecommendationEligible({...row, type: from}), _discoveryEligible: policy.isDiscoveryEligible({...row, type: from})});
       return card;
     });
     for (const card of cards) if ((card.seriesFirst || card.awards || card.gutenberg || card.comicSeriesFirst) && card._discoveryEligible && card.sourceCoverUrl) shelfCards.push(card);
