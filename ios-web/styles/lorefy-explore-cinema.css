@@ -88,6 +88,8 @@
 .lf-explore-cinema .lf-explore-category-grid{display:grid!important;gap:16px!important}
 .lf-explore-cinema .lf-explore-category{position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:158px minmax(48px,auto)!important;gap:0!important;padding:0!important;overflow:hidden!important;border:0!important;border-radius:var(--radius-l)!important;background:var(--ui-fill-soft)!important;text-align:start!important}
 .lf-explore-cinema .lf-explore-browse>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.lf-explore-cinema .lf-explore-publishers{margin-top:28px}
+.lf-explore-cinema .lf-explore-publishers>.lf-explore-section-head{padding:0!important}
 .lf-explore-cinema .lf-explore-category-art{grid-area:1 / 1!important;display:flex!important;justify-content:center!important;align-items:center!important;width:100%!important;height:158px!important;min-width:0!important;overflow:hidden!important;background:#25272e!important;color:#b6b9c4!important}
 .lf-explore-cinema .lf-explore-category-art img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;object-position:center 25%!important;border-radius:0!important;filter:none!important}
 .lf-explore-cinema .lf-explore-category-copy{grid-area:2 / 1!important;align-self:stretch!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;min-width:0!important;padding:10px 12px!important;box-sizing:border-box!important;background:var(--ui-fill-soft)!important}

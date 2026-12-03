@@ -289,6 +289,14 @@
     });
     return Array.from(groups.values()).filter(function(entry){return entry.rep;}).map(function(entry){return {type:entry.type,count:entry.count,rep:entry.rep};});
   }
+  // Comic publishers (tools/build-runtime-catalog.js): [key, name, cover, workIds], shown under Formats.
+  // Module state rather than a hook: tests address Explore's hooks by position.
+  var comicPublishers = null, publishersRequest = null;
+  function loadPublishers(done) {
+    if (comicPublishers || publishersRequest || !root.fetch) return;
+    publishersRequest = root.fetch('uploads/lorefy-comic-publishers.json?v=20261203-comic-publishers-v1').then(function (r) { if (!r.ok) throw new Error('publishers'); return r.json(); })
+      .then(function (rows) { if (Array.isArray(rows)) { comicPublishers = rows; done(); } }).catch(function () {}).then(function () { publishersRequest = null; });
+  }
   function Explore(props) {
     var React = root.React, h = React.createElement, en = props.language === 'en';
     var owner = String(props.userKey || 'local'), saved = (!props.onCancelAdd && viewMemory.get(owner)) || {mode:'you', format:'', query:'', sort:'popular', limit:60, scroll:0};
@@ -385,6 +393,7 @@
       function changed() { setRevision(function (n) { return n + 1; }); }
       function dataChanged() { dataRevision.current++;changed(); }
       if (root.LorefyBookSeries) root.LorefyBookSeries.ensureShelves();
+      loadPublishers(changed);
       root.addEventListener('lorefy:catalog-ingested', dataChanged);
       root.addEventListener('lorefy:catalog-progress', changed);
       root.addEventListener('lorefy:reader-safety-changed', dataChanged);
@@ -394,6 +403,7 @@
         root.removeEventListener('lorefy:reader-safety-changed', dataChanged);
       };
     }, []);
+    var publishers = comicPublishers;
     var catalogState = root.LorefyCatalogLoader && root.LorefyCatalogLoader.state();
     var catalogReady = !catalogState || catalogState.ready, catalogPartial = !!(catalogState && catalogState.partial);
     // Search has its own relevance/filter pipeline. Catalog progress must not
@@ -654,8 +664,20 @@
       open({kind:'shelf',title:title,items:[],shelf:shelf,loading:true});
       fillCollection(shelf,title,60,request);
     }
+    // A publisher's works load by id: they are spread over many catalog parts.
+    function openPublisher(entry,retry) {
+      var request=++collectionRequest.current,loader=root.LorefyCatalogLoader;
+      function active(){return collectionRequest.current===request;}
+      function items(){return entry[3].map(props.getWork).filter(Boolean);}
+      (retry?setDialog:open)({kind:'shelf',title:entry[1],items:items(),publisher:entry,loading:true});
+      if(!retry)setCollectionLimit(60);
+      Promise.resolve(loader&&loader.loadWorks&&loader.loadWorks(entry[3])).then(function(){
+        if(active())setDialog({kind:'shelf',title:entry[1],items:items(),publisher:entry,loading:false});
+      },function(){if(active())setDialog({kind:'shelf',title:entry[1],items:items(),publisher:entry,loading:false,error:true});});
+    }
     function moreCollection(){
       if(dialog.loading)return;
+      if(dialog.error&&dialog.publisher)return openPublisher(dialog.publisher,true);
       var target=collectionLimit+60;setCollectionLimit(target);
       if(dialog.shelf)fillCollection(dialog.shelf,dialog.title,target,collectionRequest.current,dialog.pager);
     }
@@ -782,7 +804,10 @@
             var categoryCard=h('button',{key:type,className:'lf-explore-category',onClick:function(){chooseFormat(type);}},h('span',{className:'lf-explore-category-art'},representative?cover(representative):Icon('BookOpen',32)),
               h('span',{className:'lf-explore-category-copy'},h('strong',null,props.typeLabel(type)),Icon('ChevronLeft',18)));
             return root.LorefyLibraryMedia&&representative?root.LorefyLibraryMedia.card(categoryCard,{lang:props.language,workId:'format:'+type+':'+representative.id,title:props.typeLabel(type)}):categoryCard;
-          })))),
+          })),(publishers||[]).length>0&&h('div',{className:'lf-explore-publishers'},h('header',{className:'lf-explore-section-head'},h('div',null,h('h2',null,t('ناشرو الكوميكس','Comic publishers')))),h('div',{className:'lf-explore-category-grid'},publishers.map(function(entry){
+            return h('button',{key:entry[0],className:'lf-explore-category',onClick:function(){openPublisher(entry);}},h('span',{className:'lf-explore-category-art'},h('img',{src:entry[2],alt:'',loading:'lazy',decoding:'async'})),
+              h('span',{className:'lf-explore-category-copy'},h('strong',{dir:'ltr','data-no-translate':'1'},entry[1]),Icon('ChevronLeft',18)));
+          }))))),
       dialog&&h('div',{className:'lf-explore-overlay'+(dialog.kind==='shelf'?' is-fullscreen':''),onClick:function(event){if(event.target===event.currentTarget)close();},onKeyDown:trap},h('section',{className:'lf-explore-dialog'+(dialog.kind==='editions'?' lf-search-editions-dialog':''),ref:panel,role:'dialog','aria-modal':true,'aria-label':dialog.title},
         h('header',null,h('h2',{dir:'auto'},dialog.title),h('button',{className:'lf-explore-icon','aria-label':t('إغلاق','Close'),onClick:close},Icon('X'))),
         dialog.kind==='editions'?h('div',{className:'lf-explore-dialog-grid lf-search-edition-grid'},dialog.items.map(function(work){return item(work,false,true);})):dialog.kind==='preferences'?preferencesBody():dialog.kind==='filters'||dialog.kind==='searchFilters'?filtersBody():dialog.kind==='feedback'?h('div',{className:'lf-explore-feedback'},[['more_like_this',t('المزيد مثل هذا','More like this'),'Sparkles'],['not_interested',t('غير مهتم','Not interested'),'EyeOff']].map(function(action){return h('button',{key:action[0],onClick:function(){props.onFeedback(dialog.work.id,action[0]);setRevision(function(n){return n+1;});close();}},Icon(action[2]),action[1]);})):

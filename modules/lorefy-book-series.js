@@ -20,9 +20,9 @@
     });
     return loading[name];
   }
-  function load(src) { return inject('LorefySeriesCatalog', src || 'uploads/lorefy-series-catalog.js?v=20261203-comic-volumes-v1'); }
+  function load(src) { return inject('LorefySeriesCatalog', src || 'uploads/lorefy-series-catalog.js?v=20261203-comic-publishers-v1'); }
   // Comic series and their numbered volumes (tools/import-openlibrary-comic-volumes.cjs).
-  function loadComics() { return inject('LorefyComicSeries', 'uploads/lorefy-comic-series.js?v=20261203-comic-volumes-v1'); }
+  function loadComics() { return inject('LorefyComicSeries', 'uploads/lorefy-comic-series.js?v=20261203-comic-publishers-v1'); }
   function isComic(work) { return /^(?:كوميكس|comics?)$/i.test(String(work && work.type || '')); }
   function identityApi() { return root.LorefyCatalogIdentity || (typeof require === 'function' ? require('./lorefy-catalog-identity') : null); }
   function buildIndex(data) {
@@ -127,7 +127,7 @@
     var known = props.work && props.work.gutenberg > 0;
     React.useEffect(function () {
       var live = true;
-      if (!data && !known) inject('LorefyFreeReads', 'uploads/lorefy-free-reads.js?v=20261203-comic-volumes-v1').then(function (value) { if (live && value) set(value); });
+      if (!data && !known) inject('LorefyFreeReads', 'uploads/lorefy-free-reads.js?v=20261203-comic-publishers-v1').then(function (value) { if (live && value) set(value); });
       return function () { live = false; };
     }, []);
     var pg = gutenbergFor(data, props.work, root.LorefyCatalogAliases);
@@ -141,7 +141,7 @@
   function ensureShelves() {
     if (shelvesLoaded || !root.fetch || !root.LorefyCatalogUpdater) return;
     shelvesLoaded = true;
-    root.fetch('uploads/lorefy-book-shelves.json?v=20261203-comic-volumes-v1').then(function (r) { if (!r.ok) throw new Error('shelves'); return r.json(); })
+    root.fetch('uploads/lorefy-book-shelves.json?v=20261203-comic-publishers-v1').then(function (r) { if (!r.ok) throw new Error('shelves'); return r.json(); })
       .then(function (rows) {
         var known = new Set((root.LorefyMangaData || []).map(function (w) { return w && String(w.id); }));
         var fresh = (Array.isArray(rows) ? rows : []).filter(function (w) { return w && w.id && !known.has(String(w.id)); });

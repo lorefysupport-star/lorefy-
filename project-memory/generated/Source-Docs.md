@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-03T04:21:29.177Z
-Source commit: 65bae96cc2f2d088a4f3f6f1fe5be8fc01311037
+Observed: 2026-12-03T04:36:39.954Z
+Source commit: 023c550ac99e1206d75836b4eeaffa9a5176f113
 
 # Docs Source Inventory
 

@@ -83,6 +83,21 @@ test('generated series catalog only points at works that exist in the catalog', 
   assert.deepEqual(shelves.filter(w => !ids.has(String(w.id)) || !w._discoveryEligible || !w.sourceCoverUrl), [], 'Explore shelves hold only eligible works with covers');
 });
 
+test('comic publisher browsing lists eligible comics with covers, without later volumes', () => {
+  const root = path.join(__dirname, '..');
+  const dir = path.join(root, 'uploads', 'catalog-runtime');
+  const byId = new Map(fs.readdirSync(dir).filter(n => /part\d+\.json$/.test(n)).flatMap(n => JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8'))).map(w => [String(w.id), w]));
+  const publishers = JSON.parse(fs.readFileSync(path.join(root, 'uploads', 'lorefy-comic-publishers.json'), 'utf8'));
+  assert.ok(['marvel', 'dc', 'image', 'dupuis'].every(key => publishers.some(p => p[0] === key)));
+  for (const [key, , cover, workIds] of publishers) {
+    assert.ok(workIds.length >= 6 && cover, key);
+    assert.deepEqual(workIds.filter(id => { const w = byId.get(String(id)); return !w || w.type !== 'كوميكس' || !w._discoveryEligible || !w.sourceCoverUrl || w.vol > 1 && w.catalogLevel === 'volume'; }), [], key);
+  }
+  const studio = fs.readFileSync(path.join(root, 'modules', 'lorefy-explore-studio.js'), 'utf8');
+  assert.match(studio, /ناشرو الكوميكس/);
+  assert.match(studio, /loader\.loadWorks\(entry\[3\]\)/, 'a publisher opens its works by id');
+});
+
 test('Open Library popular import adds vetted genre novels and links Gutenberg texts', () => {
   const popular = require('../tools/import-openlibrary-popular.cjs');
   const doc = (key, title, extra) => Object.assign({ key: '/works/' + key, title, author_name: ['A. Writer'], first_publish_year: 1990, cover_i: 5, edition_count: 9, subject: ['Fantasy fiction'] }, extra);

@@ -18,6 +18,17 @@ function featuresRuntime() {
   vm.runInContext(source.slice(start,end) + ';window.features={workGenreKeys,normTasteKey};', context);
   return context.window.features;
 }
+// Comic publishers Explore can browse, matched on the record's `pl`; imprints join their publisher.
+const COMIC_PUBLISHERS = [
+  ['marvel', 'Marvel', /^(?:marvel|icon comics|epic comics)/i], ['dc', 'DC', /^(?:dc comics|vertigo|wildstorm)/i],
+  ['image', 'Image', /^(?:image comics|top cow|skybound)/i], ['dark-horse', 'Dark Horse', /^dark horse/i],
+  ['boom', 'BOOM! Studios', /^boom/i], ['idw', 'IDW', /^idw/i], ['archie', 'Archie', /^archie/i],
+  ['oni', 'Oni Press', /^oni press/i], ['fantagraphics', 'Fantagraphics', /^fantagraphics/i],
+  ['drawn-quarterly', 'Drawn & Quarterly', /^drawn & quarterly/i], ['king-features', 'King Features', /^king features/i],
+  ['dupuis', 'Dupuis', /^dupuis/i], ['dargaud', 'Dargaud', /^dargaud/i], ['lombard', 'Le Lombard', /^(?:le )?lombard/i],
+  ['casterman', 'Casterman', /^casterman/i], ['delcourt', 'Delcourt', /^delcourt/i], ['glenat', 'Glénat', /^gl[ée]nat/i],
+  ['bonelli', 'Sergio Bonelli', /^sergio bonelli/i], ['norma', 'Norma Editorial', /^norma editorial/i]
+];
 function compactRecord(record, features) {
   const fields = ['id','title','ar','auth','type','yr','ch','vol','pages','r','rSrc','pop',
     'weeklyReads','listAdds','baseRatings','baseReviews','sourceCoverUrl','coverImage',
@@ -93,7 +104,7 @@ function main() {
   const freeWindow = {};
   vm.runInNewContext(fs.readFileSync(path.join(root,'uploads/lorefy-free-reads.js'),'utf8'), {window: freeWindow});
   const freeReads = freeWindow.LorefyFreeReads.works;
-  const shelfCards = [];
+  const shelfCards = [], publisherCards = {};
   for (const {name, sourceBytes: bytes, rows} of parts) {
     for (const row of rows) {
       row.st = statusFor(row);
@@ -110,6 +121,12 @@ function main() {
     }
     const cards = rows.map(row=>compactRecord(row,features));
     for (const card of cards) if ((card.seriesFirst || card.awards || card.gutenberg || card.comicSeriesFirst) && card._discoveryEligible && card.sourceCoverUrl) shelfCards.push(card);
+    for (const card of cards) {
+      // Volume 2+ would fill a publisher page with one series; its series page lists them.
+      if (card.type !== 'كوميكس' || !card._discoveryEligible || !card.sourceCoverUrl || card.catalogLevel === 'volume' && card.vol > 1) continue;
+      const brand = COMIC_PUBLISHERS.find(p => p[2].test(String(card.pl || '')));
+      if (brand) (publisherCards[brand[0]] = publisherCards[brand[0]] || []).push(card);
+    }
     const payload = JSON.stringify(cards);
     contentHash.update(name).update(payload);
     const outputName = name.replace('.js','.json');
@@ -123,6 +140,11 @@ function main() {
     ...pick(card => Number(card.r) || 0, card => card.gutenberg && card.type === 'رواية'),
     ...pick(card => comicFirst.get(String(card.id)) || 0, card => card.comicSeriesFirst)].map(card => [card.id, card]));
   fs.writeFileSync(path.join(root,'uploads/lorefy-book-shelves.json'), JSON.stringify([...shelves.values()]));
+  // Explore's publisher browsing: [key, name, cover, ids], series openers first; works load by id when a publisher opens.
+  const publishers = COMIC_PUBLISHERS.map(([key, label]) => [key, label, (publisherCards[key] || [])
+    .sort((a, b) => (comicFirst.get(String(b.id)) || 0) - (comicFirst.get(String(a.id)) || 0) || String(a.id).localeCompare(String(b.id))).slice(0, 120)])
+    .filter(([, , cards]) => cards.length >= 6).map(([key, label, cards]) => [key, label, cards[0].sourceCoverUrl, cards.map(card => card.id)]);
+  fs.writeFileSync(path.join(root,'uploads/lorefy-comic-publishers.json'), JSON.stringify(publishers));
   const report={sourceBytes,runtimeBytes,count,contentHash:contentHash.digest('hex')};
   fs.writeFileSync(path.join(dir,'manifest.json'),JSON.stringify(report));
   console.log(report);

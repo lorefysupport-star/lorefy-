@@ -197,4 +197,4 @@ async function main(args){
  throw Error('Use --fetch <dir> or --input <snapshot.json>');
 }
 if(require.main===module)main(process.argv.slice(2)).catch(e=>{console.error(e);process.exitCode=1;});
-module.exports={plan,describe,enrich};
+module.exports={plan,describe,enrich,readPart,writePart};
