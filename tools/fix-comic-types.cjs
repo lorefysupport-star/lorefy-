@@ -113,6 +113,9 @@ function logFixes(done,meta={}){
  fs.writeFileSync(FIXES,JSON.stringify(Object.assign(file,meta,{fixed:log.size,fixes:[...log.values()]}),null,1)+'\n');
 }
 
+// Source logs are cumulative too: a refresh (tools/catalog-refresh.cjs) adds its parts and records to an earlier run's.
+const previousLog=file=>fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{};
+
 function writeOutputs(snapshotPath){
  const payload=fs.readFileSync(snapshotPath,'utf8'),snapshot=JSON.parse(payload);
  if(!Array.isArray(snapshot.candidates)||!snapshot.searches)throw Error('Invalid snapshot');
@@ -139,4 +142,4 @@ async function main(args){
  throw Error('Use --fetch <dir> or --input <snapshot.json>');
 }
 if(require.main===module)main(process.argv.slice(2)).catch(e=>{console.error(e);process.exitCode=1;});
-module.exports={plan,baseTitle,candidates,rewritePart,logFixes,catalogRows};
+module.exports={plan,baseTitle,candidates,rewritePart,logFixes,catalogRows,previousLog};

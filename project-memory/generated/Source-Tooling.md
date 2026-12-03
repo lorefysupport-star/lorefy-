@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-03T13:37:28.438Z
-Source commit: 1cadd08cc5977fae8cf7a963de8e36b7b93d4238
+Observed: 2026-12-03T13:53:24.524Z
+Source commit: 066277fad84bce437046af7b8280fdf49472ae53
 
 # Tooling Source Inventory
 
@@ -42,23 +42,24 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/catalog-import-lock.js](../../tools/catalog-import-lock.js) (676 bytes)
 - [tools/catalog-metadata-audit.js](../../tools/catalog-metadata-audit.js) (2532 bytes)
 - [tools/catalog-provider-gateway.js](../../tools/catalog-provider-gateway.js) (5376 bytes)
+- [tools/catalog-refresh.cjs](../../tools/catalog-refresh.cjs) (3340 bytes)
 - [tools/catalog-summary.cjs](../../tools/catalog-summary.cjs) (527 bytes)
 - [tools/check-frame-art.ps1](../../tools/check-frame-art.ps1) (927 bytes)
-- [tools/enrich-anilist-metadata.cjs](../../tools/enrich-anilist-metadata.cjs) (5396 bytes)
+- [tools/enrich-anilist-metadata.cjs](../../tools/enrich-anilist-metadata.cjs) (5941 bytes)
 - [tools/enrich-mangadex-links.js](../../tools/enrich-mangadex-links.js) (1521 bytes)
 - [tools/extract-atelier-headers.ps1](../../tools/extract-atelier-headers.ps1) (1639 bytes)
 - [tools/extract-elven-art.ps1](../../tools/extract-elven-art.ps1) (7788 bytes)
 - [tools/extract-motion-atelier.ps1](../../tools/extract-motion-atelier.ps1) (6906 bytes)
 - [tools/fix-capacitor-spm-paths.mjs](../../tools/fix-capacitor-spm-paths.mjs) (611 bytes)
-- [tools/fix-comic-types.cjs](../../tools/fix-comic-types.cjs) (9947 bytes)
+- [tools/fix-comic-types.cjs](../../tools/fix-comic-types.cjs) (10170 bytes)
 - [tools/import-arabic-open-catalog.js](../../tools/import-arabic-open-catalog.js) (7942 bytes)
 - [tools/import-mangadex-metadata.js](../../tools/import-mangadex-metadata.js) (5698 bytes)
-- [tools/import-openlibrary-comic-volumes.cjs](../../tools/import-openlibrary-comic-volumes.cjs) (11164 bytes)
+- [tools/import-openlibrary-comic-volumes.cjs](../../tools/import-openlibrary-comic-volumes.cjs) (11330 bytes)
 - [tools/import-openlibrary-dump.js](../../tools/import-openlibrary-dump.js) (7124 bytes)
-- [tools/import-openlibrary-popular.cjs](../../tools/import-openlibrary-popular.cjs) (8921 bytes)
+- [tools/import-openlibrary-popular.cjs](../../tools/import-openlibrary-popular.cjs) (9063 bytes)
 - [tools/import-ranobedb-dump.js](../../tools/import-ranobedb-dump.js) (7297 bytes)
 - [tools/import-wikidata-comics.cjs](../../tools/import-wikidata-comics.cjs) (14819 bytes)
-- [tools/import-wikidata-series.cjs](../../tools/import-wikidata-series.cjs) (13395 bytes)
+- [tools/import-wikidata-series.cjs](../../tools/import-wikidata-series.cjs) (13537 bytes)
 - [tools/inspect-ranobedb-dump.js](../../tools/inspect-ranobedb-dump.js) (652 bytes)
 - [tools/link-native-titles.cjs](../../tools/link-native-titles.cjs) (6085 bytes)
 - [tools/lorefy-api-server.js](../../tools/lorefy-api-server.js) (16479 bytes)
@@ -125,6 +126,6 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/refresh-search-edition-assets.mjs](../../tools/refresh-search-edition-assets.mjs) (1797 bytes)
 - [tools/refresh-shelf-acceptance-assets.mjs](../../tools/refresh-shelf-acceptance-assets.mjs) (1544 bytes)
 - [tools/refresh-work-editor-media-assets.mjs](../../tools/refresh-work-editor-media-assets.mjs) (774 bytes)
-- [tools/replace-mal-covers.cjs](../../tools/replace-mal-covers.cjs) (4543 bytes)
+- [tools/replace-mal-covers.cjs](../../tools/replace-mal-covers.cjs) (4667 bytes)
 
 [[07-Source-Atlas]] | [[00-Home]]

@@ -4,7 +4,7 @@
 // --fetch <dir>  queries AniList in pages of 50 ids; --input <snapshot.json>  rewrites the raw catalog parts.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{execFileSync}=require('node:child_process');
 const data=require('../modules/lorefy-catalog-data');
-const {rewritePart}=require('./fix-comic-types.cjs');
+const {rewritePart,previousLog}=require('./fix-comic-types.cjs');
 const {anilist,sleep}=require('./anilist.cjs');
 const root=path.resolve(__dirname,'..'),uploads=path.join(root,'uploads');
 const LOG=path.join(uploads,'catalog-sources','anilist-metadata.json');
@@ -55,6 +55,13 @@ function fill(row,m){
  return add;
 }
 
+// Earlier runs' records stay; a record enriched again lists every field AniList has filled. Records: [id, anilistId, fields].
+function mergeRecords(previous,done){
+ const records=new Map((previous||[]).map(r=>[r[0],r]));
+ for(const [id,al,keys] of done)records.set(id,[id,al,[...new Set((records.get(id)||[0,0,[]])[2].concat(keys))]]);
+ return [...records.values()];
+}
+
 function writeOutputs(snapshotPath){
  const payload=fs.readFileSync(snapshotPath,'utf8'),snapshot=JSON.parse(payload);
  if(!Array.isArray(snapshot.candidates)||!Array.isArray(snapshot.media))throw Error('Invalid snapshot');
@@ -65,9 +72,11 @@ function writeOutputs(snapshotPath){
   const add=fill(row,m),keys=Object.keys(add);if(!keys.length)return false;
   Object.assign(row,add);for(const k of keys)count[k]=(count[k]||0)+1;done.push([row.id,m.id,keys]);return true;
  });
+ const records=mergeRecords(previousLog(LOG).records,done);
+ const total={};for(const r of records)for(const k of r[2])total[k]=(total[k]||0)+1;
  fs.writeFileSync(LOG,JSON.stringify({source:'AniList status, chapters, volumes and titles by MyAnimeList or AniList id',sourceUrl:'https://anilist.co/',
   retrievedAt:snapshot.retrievedAt,inputHash:crypto.createHash('sha256').update(payload).digest('hex'),candidates:snapshot.candidates.length,
-  enriched:done.length,count,records:done},null,1)+'\n');
+  enriched:records.length,count:total,records},null,1)+'\n');
  execFileSync(process.execPath,[path.join(root,'tools','build-catalog-map.js')],{stdio:'inherit'});
  console.log(JSON.stringify({candidates:snapshot.candidates.length,enriched:done.length,count}));
 }
@@ -79,4 +88,4 @@ async function main(args){
  throw Error('Use --fetch <dir> or --input <snapshot.json>');
 }
 if(require.main===module)main(process.argv.slice(2)).catch(e=>{console.error(e);process.exitCode=1;});
-module.exports={fill,lookup,candidates};
+module.exports={fill,lookup,candidates,mergeRecords};

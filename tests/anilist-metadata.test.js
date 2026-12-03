@@ -13,6 +13,12 @@ test('AniList fills only the status, counts and titles a record lacks', () => {
     'what a record already states is kept');
 });
 
+test('a second run keeps the earlier records and adds the fields it filled', () => {
+  const merged = meta.mergeRecords([['mal-a', 10, ['st', 'ch']], ['mal-b', 11, ['altTitles']]], [['mal-a', 10, ['vol']], ['mal-c', 12, ['st']]]);
+  assert.deepEqual(merged, [['mal-a', 10, ['st', 'ch', 'vol']], ['mal-b', 11, ['altTitles']], ['mal-c', 12, ['st']]]);
+  assert.deepEqual(meta.mergeRecords(undefined, [['mal-a', 10, ['st']]]), [['mal-a', 10, ['st']]], 'a first run has no earlier log');
+});
+
 test('records are found by AniList id first, and a MyAnimeList id shared by two entries is ambiguous', () => {
   const find = meta.lookup([null, series, { id: 11, idMal: 2 }, { id: 12, idMal: 2 }, { id: 14, idMal: 2 }, { id: 13, idMal: 3 }]);
   assert.equal(find({ anilist: 13, mal: 1 }).id, 13);

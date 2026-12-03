@@ -11,6 +11,7 @@
     "memory:audit": "node tools/project-memory.mjs audit",
     "test": "node --test --test-concurrency=1 tests/*.test.js",
     "catalog:search-index": "node tools/build-catalog-search-index.mjs",
+    "catalog:refresh": "node tools/catalog-refresh.cjs",
     "community:patch": "node tools/patch-community-cloud.js && node tools/patch-community-social.js && node tools/patch-product-report-cloud.js && node tools/patch-community-followups.js",
     "ios:prepare": "node tools/prepare-ios-web.mjs",
     "ios:add": "npm run ios:prepare && npx cap add ios",

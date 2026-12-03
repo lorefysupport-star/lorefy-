@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-03T13:37:28.438Z
-Source commit: 1cadd08cc5977fae8cf7a963de8e36b7b93d4238
+Observed: 2026-12-03T13:53:24.524Z
+Source commit: 066277fad84bce437046af7b8280fdf49472ae53
 
 # Shell Source Inventory
 
@@ -19,7 +19,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [index.html](../../index.html) (52793 bytes)
 - [ios/App/App.xcodeproj/project.pbxproj](../../ios/App/App.xcodeproj/project.pbxproj) (17113 bytes)
 - [package-lock.json](../../package-lock.json) (53316 bytes)
-- [package.json](../../package.json) (2077 bytes)
+- [package.json](../../package.json) (2083 bytes)
 - [phone-preview.html](../../phone-preview.html) (1731 bytes)
 - [README.md](../../README.md) (4124 bytes)
 - [Start-Lorefy.ps1](../../Start-Lorefy.ps1) (1268 bytes)

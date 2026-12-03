@@ -5,7 +5,7 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{execFileSync}=require('node:child_process');
 const data=require('../modules/lorefy-catalog-data');
 const identity=require('../modules/lorefy-catalog-identity');
-const {rewritePart}=require('./fix-comic-types.cjs');
+const {rewritePart,previousLog}=require('./fix-comic-types.cjs');
 const root=path.resolve(__dirname,'..'),uploads=path.join(root,'uploads');
 const LOG=path.join(uploads,'catalog-sources','mal-cover-replacements.json');
 const {anilist,sleep}=require('./anilist.cjs');
@@ -56,8 +56,9 @@ function writeOutputs(snapshotPath){
   for(const k of FIELDS)if(identity.isRiskyCover(row[k])){row[k]=p.cover;changed=true;}
   if(changed)done.push([row.id,p.anilist]);return changed;
  });
+ const replaced=new Map((previousLog(LOG).replacements||[]).concat(done).map(r=>[r[0],r]));
  fs.writeFileSync(LOG,JSON.stringify({source:'AniList cover by MyAnimeList or AniList id',sourceUrl:'https://anilist.co/',retrievedAt:snapshot.retrievedAt,
-  inputHash:crypto.createHash('sha256').update(payload).digest('hex'),candidates:snapshot.candidates.length,replaced:done.length,replacements:done},null,1)+'\n');
+  inputHash:crypto.createHash('sha256').update(payload).digest('hex'),candidates:snapshot.candidates.length,replaced:replaced.size,replacements:[...replaced.values()]},null,1)+'\n');
  execFileSync(process.execPath,[path.join(root,'tools','build-catalog-map.js')],{stdio:'inherit'});
  console.log(JSON.stringify({candidates:snapshot.candidates.length,replaced:done.length}));
 }

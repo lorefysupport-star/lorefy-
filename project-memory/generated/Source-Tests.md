@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-03T13:37:28.438Z
-Source commit: 1cadd08cc5977fae8cf7a963de8e36b7b93d4238
+Observed: 2026-12-03T13:53:24.524Z
+Source commit: 066277fad84bce437046af7b8280fdf49472ae53
 
 # Tests Source Inventory
 
@@ -82,7 +82,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/account-page-refresh.test.js](../../tests/account-page-refresh.test.js) (5327 bytes)
 - [tests/account-surface-isolation.test.js](../../tests/account-surface-isolation.test.js) (3993 bytes)
 - [tests/account-sync-isolation.test.js](../../tests/account-sync-isolation.test.js) (4275 bytes)
-- [tests/anilist-metadata.test.js](../../tests/anilist-metadata.test.js) (1505 bytes)
+- [tests/anilist-metadata.test.js](../../tests/anilist-metadata.test.js) (1994 bytes)
 - [tests/api-catalog-expansion.test.js](../../tests/api-catalog-expansion.test.js) (4964 bytes)
 - [tests/appearance-feather.test.js](../../tests/appearance-feather.test.js) (2248 bytes)
 - [tests/apple-authorization.test.js](../../tests/apple-authorization.test.js) (2410 bytes)
@@ -128,6 +128,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/catalog-hotpath-reuse.test.js](../../tests/catalog-hotpath-reuse.test.js) (3619 bytes)
 - [tests/catalog-identity.test.js](../../tests/catalog-identity.test.js) (15013 bytes)
 - [tests/catalog-input-privacy.test.js](../../tests/catalog-input-privacy.test.js) (6415 bytes)
+- [tests/catalog-integrity.test.js](../../tests/catalog-integrity.test.js) (3078 bytes)
 - [tests/catalog-local-search-efficiency.test.js](../../tests/catalog-local-search-efficiency.test.js) (8665 bytes)
 - [tests/catalog-map-loading.test.js](../../tests/catalog-map-loading.test.js) (6962 bytes)
 - [tests/catalog-metadata-audit.test.js](../../tests/catalog-metadata-audit.test.js) (1221 bytes)

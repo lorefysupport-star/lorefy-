@@ -5,12 +5,12 @@ status: generated
 <!-- project-memory:generated -->
 # Current Source Snapshot
 
-Observed: 2026-12-03T13:37:28.438Z
-Source commit: 1cadd08cc5977fae8cf7a963de8e36b7b93d4238
+Observed: 2026-12-03T13:53:24.524Z
+Source commit: 066277fad84bce437046af7b8280fdf49472ae53
 Branch: ui/apple-foundation
 
 This is a source fingerprint, not proof of a successful test run, deployment or device certification.
-Indexed source files: 937. Freshness includes untracked source additions, edits and removals within the allowlist.
+Indexed source files: 939. Freshness includes untracked source additions, edits and removals within the allowlist.
 Bulk catalogs, media, secrets, vendor packages, frozen archives and generated native web copies are not indexed. Verify them separately.
 
 ## Current Capacitor Packages
@@ -32,6 +32,7 @@ Bulk catalogs, media, secrets, vendor packages, frozen archives and generated na
 - npm run memory:audit
 - npm run test
 - npm run catalog:search-index
+- npm run catalog:refresh
 - npm run community:patch
 - npm run ios:prepare
 - npm run ios:add
