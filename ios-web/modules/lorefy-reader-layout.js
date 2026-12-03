@@ -113,6 +113,18 @@
     return {streak,week,lastWeek,daysWeek,cells,total,active,year,yearTotal,goal,
       bestDay:active?weekdays.indexOf(Math.max(...weekdays)):-1};
   }
+  // "Your month in Lorefy": the first week of a month recaps the finished month, later days show this month so far.
+  // The comparison uses the same number of days of the month before, so a half month is never measured against a full one.
+  function monthStats(log,now) {
+    log=log&&typeof log==='object'?log:{};
+    const recap=now.getDate()<=7,base=recap?new Date(now.getFullYear(),now.getMonth()-1,1):new Date(now.getFullYear(),now.getMonth(),1);
+    const year=base.getFullYear(),month=base.getMonth(),length=new Date(year,month+1,0).getDate(),span=recap?length:now.getDate();
+    let chapters=0,days=0,best=0,bestDate=null,previous=0;
+    for(let d=1;d<=span;d++){const v=logValue(log,new Date(year,month,d));chapters+=v;if(v)days++;if(v>best){best=v;bestDate=new Date(year,month,d);}}
+    const before=new Date(year,month,0).getDate();
+    for(let d=1;d<=Math.min(span,before);d++)previous+=logValue(log,new Date(year,month-1,d));
+    return {recap,year,month,chapters,days,best,bestDate,previous};
+  }
   // Three rings, outer to inner: the yearly goal, this week's chapters against the goal's weekly pace
   // (or last week without a goal), and reading days this week. Shared with the year summary page.
   function journeyRings(s) {
@@ -143,6 +155,10 @@
     const dayName=d=>new Intl.DateTimeFormat(en?'en':'ar',{weekday:'long'}).format(new Date(2026,0,4+d));
     const delta=!s.lastWeek?(s.week?text(lang,'بداية جديدة','A fresh start'):text(lang,'لا قراءة بعد','Nothing yet')):s.week===s.lastWeek?text(lang,'مثل الأسبوع الماضي','Same as last week')
       :(s.week>s.lastWeek?'↑ ':'↓ ')+n(Math.round(Math.abs(s.week-s.lastWeek)/s.lastWeek*100))+'% '+text(lang,'عن الماضي','vs last week');
+    const month=monthStats(props.readLog,props.now||new Date()),monthName=new Intl.DateTimeFormat(en?'en':'ar',{month:'long'}).format(new Date(month.year,month.month,1));
+    const monthTitle=month.recap?text(lang,'شهرك في Lorefy · ','Your month in Lorefy · ')+monthName:text(lang,monthName+' حتى الآن',monthName+' so far');
+    const monthDelta=!month.previous?text(lang,'بداية جديدة','A fresh start'):month.chapters===month.previous?text(lang,'مثل الشهر الماضي','Same as last month')
+      :(month.chapters>month.previous?'↑ ':'↓ ')+n(Math.round(Math.abs(month.chapters-month.previous)/month.previous*100))+'% '+text(lang,month.recap?'عن الشهر الذي قبله':'عن الفترة نفسها من الشهر الماضي',month.recap?'vs the month before':'vs the same days last month');
     const label=d=>new Intl.DateTimeFormat(en?'en':'ar-u-nu-latn',{day:'numeric',month:'short'}).format(d);
     const row=(key,caption,value,note)=>h('span',{className:'lf-pj-row is-'+key},
       h('span',{className:'lf-pj-row-label'},caption),h('strong',null,value),note?h('small',null,note):null);
@@ -164,6 +180,13 @@
       h('div',{className:'lf-pj-calendar',role:'img','aria-label':text(lang,n(s.total)+' فصلًا في '+n(s.active)+' يومًا خلال آخر 16 أسبوعًا',n(s.total)+' chapters over '+n(s.active)+' days in the last 16 weeks')},
         s.cells.map((cell,index)=>h('i',{key:index,'data-level':cell.level,className:index===s.cells.length-1?'is-today':undefined,
           title:label(cell.date)+' · '+n(cell.value)+text(lang,' فصل',' chapters')}))),
+      month.chapters>0&&h('section',{className:'lf-pj-month','aria-label':monthTitle},
+        h('h3',null,monthTitle),
+        h('div',{className:'lf-pj-month-facts'},
+          h('span',null,h('strong',null,n(month.chapters)),h('small',null,text(lang,'فصلًا','chapters'))),
+          h('span',null,h('strong',null,n(month.days)),h('small',null,text(lang,'يوم قراءة','reading days'))),
+          h('span',null,h('strong',null,n(month.best)),h('small',null,text(lang,'أعلى يوم','Best day')),h('small',null,label(month.bestDate)))),
+        h('p',null,monthDelta)),
       h('footer',{className:'lf-pj-foot'},
         h('span',null,s.bestDay>=0?text(lang,'يومك الأنشط: ','Most active on ')+dayName(s.bestDay):text(lang,'كل فصل تسجّله يملأ هذا التقويم','Every chapter you log fills this calendar')),
         h('span',{className:'lf-pj-scale','aria-hidden':true},text(lang,'أقل','Less'),[0,1,2,3,4].map(level=>h('i',{key:level,'data-level':level})),text(lang,'أكثر','More'))));
@@ -224,5 +247,5 @@
         h(Statistics,{key:'reading-statistics',metrics,lang:props.lang}),first,...shelves),
       ...nodes.filter(node=>node!==banner&&node!==surface));
   }
-  return {composeOwner,composePublic,ReadingLately,RecentActivity,OverviewLibrary,Toolbar,Statistics,ReadingJourney,ProfileChecklist,journeyStats,journeyRings};
+  return {composeOwner,composePublic,ReadingLately,RecentActivity,OverviewLibrary,Toolbar,Statistics,ReadingJourney,ProfileChecklist,journeyStats,journeyRings,monthStats};
 });

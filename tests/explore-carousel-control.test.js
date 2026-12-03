@@ -81,5 +81,19 @@ test('the view switch on a shelf sheet saves list view and lays every result out
   assert.equal(grid().attrs.className,'lf-explore-dialog-grid');
   h.nodes().find(n=>/lf-explore-view-toggle/.test(n.attrs.className||'')).attrs.onClick();h.render();
   assert.equal(store.get('lorefy.explore.view.v1'),'list');assert.equal(grid().attrs.className,'lf-explore-dialog-grid is-list');
+  h.nodes().find(n=>/lf-explore-view-toggle/.test(n.attrs.className||'')).attrs.onClick();h.render();
+  assert.equal(store.get('lorefy.explore.view.v1'),'covers');assert.equal(grid().attrs.className,'lf-explore-dialog-grid is-covers');
+  h.nodes().find(n=>/lf-explore-view-toggle/.test(n.attrs.className||'')).attrs.onClick();h.render();
+  assert.equal(store.get('lorefy.explore.view.v1'),'grid');assert.equal(grid().attrs.className,'lf-explore-dialog-grid');
+ }finally{h.dispose();}
+});
+test('a mood holds works of any of its genres; Surprise me opens a work not in the library',()=>{
+ const h=harness({count:8});try{
+  const {sectionWorks}=h.win.LorefyExploreStudio,catalog=[{id:'a',genres:['Horror']},{id:'b',genres:['رعب']},{id:'c',genres:['Comedy']},{id:'d',genres:['Psychological']}];
+  assert.deepEqual(sectionWorks('mood-dark',catalog,{},{d:'x'},[]).map(w=>w.id),['a','b']);
+  assert.deepEqual(sectionWorks('mood-unknown',catalog,{},{},[]),[]);
+  const moods=h.nodes().filter(n=>/^lf-explore-mood$/.test(n.attrs.className||''));assert.equal(moods.length,8);
+  h.nodes().find(n=>n.attrs.className==='lf-explore-surprise').attrs.onClick();
+  assert.equal(h.actions.at(-1).kind,'open');assert.ok(h.works.some(w=>w.id===h.actions.at(-1).id));
  }finally{h.dispose();}
 });

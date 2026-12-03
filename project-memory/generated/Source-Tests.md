@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-03T20:04:12.225Z
-Source commit: d20e8919d4cb5ab3cb76dc99857dae292585a7a4
+Observed: 2026-12-03T23:06:28.343Z
+Source commit: 9893d28fb6a1808a6b8910adf1053e35e6e9595e
 
 # Tests Source Inventory
 
@@ -209,7 +209,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/connection-keyboard.test.js](../../tests/connection-keyboard.test.js) (2478 bytes)
 - [tests/corrections-studio.test.js](../../tests/corrections-studio.test.js) (5081 bytes)
 - [tests/cover-edition-choice.test.js](../../tests/cover-edition-choice.test.js) (5954 bytes)
-- [tests/cover-media.test.js](../../tests/cover-media.test.js) (10978 bytes)
+- [tests/cover-media.test.js](../../tests/cover-media.test.js) (10980 bytes)
 - [tests/cover-preparation-performance.test.js](../../tests/cover-preparation-performance.test.js) (2909 bytes)
 - [tests/cover-source-lock.test.js](../../tests/cover-source-lock.test.js) (15969 bytes)
 - [tests/crafted-frames.test.js](../../tests/crafted-frames.test.js) (7593 bytes)
@@ -219,7 +219,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/custom-glass-theme.test.js](../../tests/custom-glass-theme.test.js) (4297 bytes)
 - [tests/data-studio.test.js](../../tests/data-studio.test.js) (7007 bytes)
 - [tests/decoration-lab.test.js](../../tests/decoration-lab.test.js) (2787 bytes)
-- [tests/decoration-store.test.js](../../tests/decoration-store.test.js) (5928 bytes)
+- [tests/decoration-store.test.js](../../tests/decoration-store.test.js) (9396 bytes)
 - [tests/demo-community.test.js](../../tests/demo-community.test.js) (3412 bytes)
 - [tests/design-system.test.js](../../tests/design-system.test.js) (5415 bytes)
 - [tests/discord-followup-regressions.test.js](../../tests/discord-followup-regressions.test.js) (6180 bytes)
@@ -233,7 +233,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/editorial-travel-fiction-summary.test.js](../../tests/editorial-travel-fiction-summary.test.js) (1672 bytes)
 - [tests/elf-concepts.test.js](../../tests/elf-concepts.test.js) (3223 bytes)
 - [tests/elven-motion.test.js](../../tests/elven-motion.test.js) (7980 bytes)
-- [tests/explore-carousel-control.test.js](../../tests/explore-carousel-control.test.js) (8480 bytes)
+- [tests/explore-carousel-control.test.js](../../tests/explore-carousel-control.test.js) (9765 bytes)
 - [tests/explore-category-budget.test.js](../../tests/explore-category-budget.test.js) (1793 bytes)
 - [tests/explore-cinema.test.js](../../tests/explore-cinema.test.js) (3960 bytes)
 - [tests/explore-hero-title.test.js](../../tests/explore-hero-title.test.js) (718 bytes)
@@ -286,7 +286,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/interface-continuity.test.js](../../tests/interface-continuity.test.js) (6624 bytes)
 - [tests/interface-personalization.test.js](../../tests/interface-personalization.test.js) (5233 bytes)
 - [tests/legal-studio.test.js](../../tests/legal-studio.test.js) (4973 bytes)
-- [tests/library-cinema.test.js](../../tests/library-cinema.test.js) (8852 bytes)
+- [tests/library-cinema.test.js](../../tests/library-cinema.test.js) (9896 bytes)
 - [tests/library-collection.test.js](../../tests/library-collection.test.js) (15283 bytes)
 - [tests/library-cover-media.test.js](../../tests/library-cover-media.test.js) (9138 bytes)
 - [tests/library-refinement.test.js](../../tests/library-refinement.test.js) (1630 bytes)
@@ -343,7 +343,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/profile-header-extent.test.js](../../tests/profile-header-extent.test.js) (5079 bytes)
 - [tests/profile-header-shelf-polish.test.js](../../tests/profile-header-shelf-polish.test.js) (2474 bytes)
 - [tests/profile-image-editor.test.js](../../tests/profile-image-editor.test.js) (19050 bytes)
-- [tests/profile-journey.test.js](../../tests/profile-journey.test.js) (2263 bytes)
+- [tests/profile-journey.test.js](../../tests/profile-journey.test.js) (3231 bytes)
 - [tests/profile-layout.test.js](../../tests/profile-layout.test.js) (6179 bytes)
 - [tests/profile-list-keyboard.test.js](../../tests/profile-list-keyboard.test.js) (8283 bytes)
 - [tests/profile-list-layout.test.js](../../tests/profile-list-layout.test.js) (1074 bytes)
@@ -358,7 +358,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/profile-secondary.test.js](../../tests/profile-secondary.test.js) (2222 bytes)
 - [tests/profile-section-theme.test.js](../../tests/profile-section-theme.test.js) (1311 bytes)
 - [tests/profile-sections.test.js](../../tests/profile-sections.test.js) (9407 bytes)
-- [tests/profile-shop.test.js](../../tests/profile-shop.test.js) (9713 bytes)
+- [tests/profile-shop.test.js](../../tests/profile-shop.test.js) (11010 bytes)
 - [tests/project-memory-workflow.test.js](../../tests/project-memory-workflow.test.js) (3462 bytes)
 - [tests/project-memory.test.js](../../tests/project-memory.test.js) (13430 bytes)
 - [tests/public-appearance.test.js](../../tests/public-appearance.test.js) (3984 bytes)
@@ -386,7 +386,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/reading-metrics-stability.test.js](../../tests/reading-metrics-stability.test.js) (2664 bytes)
 - [tests/reading-session-ui.test.js](../../tests/reading-session-ui.test.js) (2104 bytes)
 - [tests/reading-status-policy.test.js](../../tests/reading-status-policy.test.js) (2286 bytes)
-- [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6098 bytes)
+- [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6100 bytes)
 - [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (9364 bytes)
 - [tests/recap-integrity.test.js](../../tests/recap-integrity.test.js) (1400 bytes)
 - [tests/release-legal.test.js](../../tests/release-legal.test.js) (2531 bytes)
@@ -448,12 +448,12 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/ui-finish-pass.test.js](../../tests/ui-finish-pass.test.js) (2389 bytes)
 - [tests/ui-placement.test.js](../../tests/ui-placement.test.js) (24025 bytes)
 - [tests/ui-profile-discover-polish.test.js](../../tests/ui-profile-discover-polish.test.js) (3647 bytes)
-- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5724 bytes)
+- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5727 bytes)
 - [tests/user-discovery.test.js](../../tests/user-discovery.test.js) (5208 bytes)
 - [tests/user-reported-fixes.test.js](../../tests/user-reported-fixes.test.js) (4739 bytes)
 - [tests/version-consistency.test.js](../../tests/version-consistency.test.js) (1492 bytes)
 - [tests/wood-shelf-clipping.test.js](../../tests/wood-shelf-clipping.test.js) (1583 bytes)
-- [tests/work-byline-typography.test.js](../../tests/work-byline-typography.test.js) (7908 bytes)
+- [tests/work-byline-typography.test.js](../../tests/work-byline-typography.test.js) (7910 bytes)
 - [tests/work-detail-language.test.js](../../tests/work-detail-language.test.js) (10895 bytes)
 - [tests/work-dislike-backend.test.js](../../tests/work-dislike-backend.test.js) (3659 bytes)
 - [tests/work-dislike.test.js](../../tests/work-dislike.test.js) (9311 bytes)

@@ -71,3 +71,51 @@ test('failed preview artwork leaves loading state and exposes a working retry co
   assert.equal(attrs['data-preview-ready'],'true');assert.equal(attrs['data-preview-failed'],'true');
   nodes.find(n=>n.type==='button'&&n.children.includes('إعادة المحاولة')).props.onClick();assert.equal(retries,1);
 });
+
+function webShop(){
+  const window={location:{hostname:'app.lorefy',search:''},LorefyBackend:{mode:'live'}};
+  vm.runInNewContext(read('modules/lorefy-profile-shop.js'),{window,URLSearchParams});
+  return window.LorefyProfileShop;
+}
+test('without beta packs the paid catalog still installs, skipping only the missing free IDs',()=>{
+  const api=webShop(),catalog=JSON.parse(read('launch/decorations/originals/catalog.json'));
+  assert.equal(api.installShopCatalog(catalog),true);
+  assert.equal(api.offered.length,12);
+  assert.ok(api.offered.every(p=>p.productId));
+  assert.equal(api.installShopCatalog({...catalog,freeIds:[1,2,3,4,5]}),false);
+});
+test('My collection lists purchased or collected packs, not every free pack, and prices are never hardcoded',()=>{
+  const api=localShop(),free=api.offered.find(p=>p.free),paid={...api.offered.find(p=>p.productId),free:false};
+  assert.equal(api.filterCatalog({view:'owned'}).length,0);
+  assert.equal(api.filterCatalog({view:'owned',collected:[free.id]}).map(p=>p.id).join(),free.id);
+  // A refunded paid pack that was once applied must not stay in My collection.
+  assert.equal(api.filterCatalog({items:[paid],view:'owned',collected:[paid.id]}).length,0);
+  assert.equal(api.filterCatalog({items:[paid],view:'owned',owned:[paid.productId]}).length,1);
+  assert.equal(api.priceLabel(paid,'ar'),'مدفوعة');
+  assert.equal(api.priceLabel(paid,'en',{[paid.productId]:'SAR 12.99'}),'SAR 12.99');
+  assert.equal(api.priceLabel(free,'en'),'Free');
+  assert.doesNotMatch(read('modules/lorefy-profile-shop.js'),/13 ر\.س|SAR 13/);
+  const values={},store={getItem:k=>values[k]||null,setItem:(k,v)=>{values[k]=v;}};
+  assert.equal(api.writeCollected(store,'a',[free.id,'nope']),true);
+  assert.equal(api.readCollected(store,'a').join(),free.id);
+  assert.equal(api.readCollected(store,'b').length,0);
+  assert.ok(Object.keys(values).every(k=>k.startsWith('lorefy.user.')),'cleared on sign-out with other account data');
+});
+test('the store keeps saved packs in localStorage and badges only the newest family as new',()=>{
+  const js=read('modules/lorefy-profile-shop.js');
+  assert.match(js,/readWishlist\(root\.localStorage/);assert.doesNotMatch(js,/sessionStorage/);
+  assert.match(js,/pack\.renderer===newest\?\['جديد','New'\]/);
+});
+
+test('the featured story is the running season, otherwise a weekly rotation that skips the arrivals collection',()=>{
+  const api=localShop(),items=api.offered,keys=[...new Set(items.map(api.collectionKey))];
+  const seasonal=[{renderer:'halloween'},{renderer:'elven'}];
+  const season=api.featuredStory(seasonal,new Date(2026,9,21),'halloween');
+  assert.equal(season.key,'halloween');assert.equal(season.season,true);assert.equal(season.ends.getMonth(),9);assert.equal(season.ends.getDate(),31);
+  assert.equal(api.featuredStory(seasonal,new Date(2026,10,1),'halloween').key,'elven','the season ends with October');
+  const monday=api.featuredStory(items,new Date(2026,11,7),'elven'),sunday=api.featuredStory(items,new Date(2026,11,13),'elven'),next=api.featuredStory(items,new Date(2026,11,14),'elven');
+  assert.equal(monday.season,false);assert.notEqual(monday.key,'elven');assert.ok(keys.includes(monday.key));
+  assert.equal(sunday.key,monday.key,'one story for the whole week');
+  if(keys.length>2)assert.notEqual(next.key,monday.key,'a new story each Monday');
+  assert.equal(api.featuredStory([],new Date(2026,9,21),null),null);
+});

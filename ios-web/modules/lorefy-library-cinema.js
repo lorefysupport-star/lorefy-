@@ -50,6 +50,73 @@
         h('span',{className:'lf-library-checkpoint-bar','aria-hidden':true},h('i',{style:{width:Math.round(pick.ratio*100)+'%'}}))),
       h('span',{className:'lf-library-checkpoint-units'},stepLabel(step,props.language,true)));
   }
+  // The library at a glance, from the shelf itself: what is on it, what is finished, chapters read,
+  // the reading streak (reading log) and which formats and genres it leans to.
+  var BAR_COLORS=['#8a3be0','#2fb8a1','#e0a020','#cf4f78','#5c6178'];
+  function libraryStats(rows,progress,genreLabel,language){
+    var chapters=0,genres=new Map();
+    rows.forEach(function(row){
+      var saved=savedUnit(row.m,progress&&progress[row.id]);if(saved&&saved.unit.en==='chapters')chapters+=saved.current;
+      // Only genres the app can name in both languages; tags such as "Long Strip" or "Arabic" are not genres.
+      (row.m.genres||[]).forEach(function(g){
+        if(!genreLabel||genreLabel(g,'en')===genreLabel(g,'ar'))return;
+        var key=genreLabel(g,'en');genres.set(key,(genres.get(key)||0)+1);
+      });
+    });
+    return {chapters:chapters,genres:Array.from(genres).sort(function(a,b){return b[1]-a[1];}).slice(0,3).map(function(e){return genreLabel(e[0],language);})};
+  }
+  function formatShares(formats){
+    var sorted=(formats||[]).filter(function(f){return f.count>0;}).slice().sort(function(a,b){return b.count-a.count;});
+    if(sorted.length<=5)return sorted;
+    var rest=sorted.slice(4).reduce(function(sum,f){return sum+f.count;},0);
+    return sorted.slice(0,4).concat({value:'other',label:null,count:rest});
+  }
+  function Insights(props){
+    var h=root.React.createElement,en=props.language==='en',icons=root.NenIcons||{};
+    var studio=root.LorefyExploreStudio,s=libraryStats(props.rows,props.progress,studio&&studio.genreLabel,props.language);
+    var log;try{log=JSON.parse(root.localStorage.getItem('lorefy.user.readLog.v1')||'{}');}catch(_){log={};}
+    var layout=root.LorefyReaderLayout,streak=layout&&layout.journeyStats?layout.journeyStats(log,new Date(),en?0:6,{}).streak:0;
+    var shares=formatShares(props.formats),total=shares.reduce(function(sum,f){return sum+f.count;},0)||1;
+    var n=function(value){return new Intl.NumberFormat(en?'en':'ar-u-nu-latn').format(value);};
+    function tile(key,value,label){return h('span',{key:key,className:'lf-library-insight'},h('strong',null,n(value)),h('small',null,label));}
+    return h('section',{className:'lf-library-insights',dir:en?'ltr':'rtl','aria-label':en?'Your library at a glance':'لمحة عن مكتبتك'},
+      h('header',null,h('h2',null,en?'At a glance':'لمحة عن مكتبتك'),
+        props.onJourney&&h('button',{type:'button',onClick:props.onJourney},en?'My journey':'رحلتي القرائية',icons[en?'ChevronRight':'ChevronLeft']&&h(icons[en?'ChevronRight':'ChevronLeft'],{size:15,'aria-hidden':true}))),
+      h('div',{className:'lf-library-insight-row'},
+        tile('done',props.done,en?'finished':'أنهيتها'),
+        tile('reading',props.reading,en?'reading':'أقرؤها'),
+        tile('chapters',s.chapters,en?'chapters read':'فصلًا قرأته'),
+        tile('streak',streak,en?'day streak':'أيام متواصلة')),
+      shares.length>1&&h('div',{className:'lf-library-format-bar',role:'img','aria-label':shares.map(function(f){return (f.label||(en?'Other':'أخرى'))+' '+Math.round(f.count/total*100)+'%';}).join('، ')},
+        shares.map(function(f,i){return h('i',{key:f.value,style:{width:(f.count/total*100)+'%',background:BAR_COLORS[i]}});})),
+      shares.length>1&&h('ul',{className:'lf-library-format-legend','aria-hidden':true},shares.map(function(f,i){
+        return h('li',{key:f.value},h('i',{style:{background:BAR_COLORS[i]}}),f.label||(en?'Other':'أخرى'),h('b',null,n(f.count)));})),
+      s.genres.length>0&&h('p',{className:'lf-library-genres'},h('span',null,en?'You lean to':'تميل إلى'),s.genres.map(function(g){return h('b',{key:g},g);})));
+  }
+  // "What should I read next?": a random work from the want-to-read shelf, rolled again on request.
+  function NextPick(props){
+    var React=root.React,h=React.createElement,en=props.language==='en',icons=root.NenIcons||{};
+    var state=React.useState(null),pickId=state[0],setPick=state[1];
+    var wish=props.rows.filter(function(row){return row.st===props.wishStatus;});
+    if(!wish.length)return null;
+    var current=wish.find(function(row){return row.id===pickId;});
+    function roll(){
+      var pool=wish.length>1&&current?wish.filter(function(row){return row.id!==current.id;}):wish;
+      setPick(pool[Math.floor(Math.random()*pool.length)].id);
+    }
+    function icon(name,size){var Icon=icons[name];return Icon&&h(Icon,{size:size,'aria-hidden':true});}
+    if(!current)return h('button',{type:'button',className:'lf-library-next is-prompt',dir:en?'ltr':'rtl',onClick:roll},
+      h('span',{className:'lf-library-next-icon'},icon('Dices',22)),
+      h('span',{className:'lf-library-next-copy'},h('b',null,en?'Not sure what to read next?':'لا تعرف ماذا تقرأ بعدها؟'),
+        h('small',null,en?'Let us pick from your want-to-read list ('+wish.length+')':'دعنا نختار لك من قائمة «أرغب بالقراءة» ('+wish.length+')')),
+      icon(en?'ChevronRight':'ChevronLeft',18));
+    var work=current.m,src=props.cover&&props.cover(work);
+    return h('div',{className:'lf-library-next',dir:en?'ltr':'rtl',role:'group','aria-label':en?'Your next read':'قراءتك التالية'},
+      h('button',{type:'button',className:'lf-library-next-open',onClick:function(){props.onOpen(work);}},
+        src?h('img',{className:'lf-library-checkpoint-cover',src:src,alt:'',loading:'lazy',decoding:'async','data-fallback':props.fallback?props.fallback(work):undefined,onError:props.onCoverError}):icon('BookOpen',21),
+        h('span',{className:'lf-library-next-copy'},h('small',null,en?'Your next read':'قراءتك التالية'),h('b',{dir:'auto'},work.title),work.auth&&h('small',{dir:'auto'},work.auth))),
+      wish.length>1&&h('button',{type:'button',className:'lf-library-next-roll','aria-label':en?'Pick another':'اختر عملًا آخر',title:en?'Pick another':'اختر عملًا آخر',onClick:roll},icon('Shuffle',18)));
+  }
   function shelfCount(n,en){
     if(en)return n+(n===1?' work on your shelf':' works on your shelf');
     // Arabic counted noun follows the last two digits: 3-10 plural, 11-99 singular accusative, else singular.
@@ -199,6 +266,6 @@
       h('p',null,search?(en?'Try a different title or author.':'جرّب عنوانًا أو مؤلفًا آخر.'):props.filtered?(en?'Try another format or reading status.':'جرّب نوعًا أو حالة قراءة أخرى.'):(en?'Keep the stories you want to return to.':'احتفظ بالأعمال التي تود العودة إليها.')),
       h('button',{type:'button',onClick:search?props.onClear:props.filtered&&props.onReset?props.onReset:props.onExplore},en?(search?'Clear search':props.filtered&&props.onReset?'Show all works':'Explore works'):(search?'مسح البحث':props.filtered&&props.onReset?'عرض كل الأعمال':'استكشف الأعمال')));
   }
-  var api={shelfCount:shelfCount,CheckpointLink:CheckpointLink,closestToFinish:closestToFinish,hasTotal:hasTotal,checkpoint:checkpoint,percentage:percentage,Heading:Heading,Search:Search,Summary:Summary,Tools:Tools,Empty:Empty,Collection:Collection};
+  var api={shelfCount:shelfCount,libraryStats:libraryStats,formatShares:formatShares,Insights:Insights,NextPick:NextPick,CheckpointLink:CheckpointLink,closestToFinish:closestToFinish,hasTotal:hasTotal,checkpoint:checkpoint,percentage:percentage,Heading:Heading,Search:Search,Summary:Summary,Tools:Tools,Empty:Empty,Collection:Collection};
   root.LorefyLibraryCinema=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

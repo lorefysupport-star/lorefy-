@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const {journeyStats,journeyRings}=require('../modules/lorefy-reader-layout.js');
+const {journeyStats,journeyRings,monthStats}=require('../modules/lorefy-reader-layout.js');
 
 test('reading journey counts streak, weeks, calendar, goal and busiest weekday from the read log',()=>{
  const log={'2026-12-2':4,'2026-12-01':2,'2026-11-30':{chapters:3},'2026-11-25':5,'2025-12-1':9,bad:7};
@@ -37,4 +37,18 @@ test('journey rings measure the goal, the weekly pace and reading days',()=>{
  assert.equal(none[0].empty,true);assert.equal(none[0].pct,0);
  assert.equal(none[1].pct,100,'without a goal, last week is the pace and is capped at 100');
  assert.equal(journeyRings(journeyStats(null,new Date(2026,11,2),6,null))[1].pct,0);
+});
+
+test('the month card recaps the finished month in its first week, then shows this month against the same days before',()=>{
+ const log={'2026-11-3':4,'2026-11-20':6,'2026-10-2':2,'2026-10-25':8,'2026-12-1':1,'2026-12-9':3,'2026-11-9':5};
+ const recap=monthStats(log,new Date(2026,11,4));
+ assert.equal(recap.recap,true);assert.equal(recap.month,10);
+ assert.equal(recap.chapters,15);assert.equal(recap.days,3);assert.equal(recap.best,6);assert.equal(recap.bestDate.getDate(),20);
+ assert.equal(recap.previous,10,'the whole of October');
+ const now=monthStats(log,new Date(2026,11,10));
+ assert.equal(now.recap,false);assert.equal(now.month,11);assert.equal(now.chapters,4);
+ assert.equal(now.previous,9,'only November 1-10');
+ const january=monthStats({'2025-12-31':2},new Date(2026,0,3));
+ assert.equal(january.year,2025);assert.equal(january.month,11);assert.equal(january.chapters,2);
+ assert.equal(monthStats(null,new Date(2026,2,31)).chapters,0);
 });

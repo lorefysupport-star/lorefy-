@@ -82,6 +82,17 @@
     ['خيال علمي','Science Fiction'],['غموض','Mystery'],['كوميدي','Comedy'],['دراما','Drama'],['رعب','Horror'],
     ['إيسيكاي','Isekai'],['شونين','Shounen'],['شوجو','Shoujo'],['سينين','Seinen'],['نفسي','Psychological'],
     ['تاريخي','Historical'],['تاريخ','History'],['تطوير الذات','Self-help'],['سيرة ذاتية','Biography'],['فلسفة','Philosophy'],['غير خيالي','Nonfiction']];
+  // Browse by mood: each mood is a set of catalog genres; a work matching any of them belongs to it.
+  var MOODS = [
+    ['thrill','مشوّق وسريع','Fast and thrilling','Zap',['Action','Thriller','Mystery']],
+    ['light','خفيف ومضحك','Light and funny','Laugh',['Comedy','Slice of Life','Humorous Stories']],
+    ['dark','مظلم ومخيف','Dark and eerie','Ghost',['Horror','Psychological','Supernatural','Vampires']],
+    ['love','رومانسي','Romantic','Heart',['Romance']],
+    ['worlds','عوالم ومغامرات','Worlds and quests','Compass',['Adventure','Fantasy','Isekai','Magic','Reincarnation']],
+    ['moving','مؤثر وعميق','Moving','Drama',['Drama','Literary','Classic Literature']],
+    ['mind','يحرّك التفكير','Thought-provoking','Lightbulb',['Philosophy','Psychology','Science','History']],
+    ['future','نحو المستقبل','Into the future','Rocket',['Science Fiction','Sci-Fi','Time Travel']]
+  ];
   function genreLabel(value, lang) {
     var pair = GENRES.find(function (entry) { return entry.some(function (label) { return normalized(label) === normalized(value); }); });
     return pair ? pair[lang === 'en' ? 1 : 0] : value;
@@ -151,6 +162,7 @@
       if(work._discoveryEligible===false||work._discoveryEligible!==true&&work._recommendationEligible===false||feedback[id]&&feedback[id].value==='not_interested')return false;
       var policy=root.LorefyCatalogPolicy;if(policy&&(policy.isExcludedWork(work)||policy.isExplicitWork(work)||policy.isAiGeneratedWork(work)))return false;
       if(definition)return formatKey(work.type)===formatKey(definition[1])&&(curated.has(id)||(work.editorialTopics||[]).includes(definition[0])||(SECTION_TOPICS[topic]||[]).some(function(g){return genreMatches(work,g);}));
+      if(key.indexOf('mood-')===0)return (MOODS.find(function(row){return 'mood-'+row[0]===key;})||[0,0,0,0,[]])[4].some(function(g){return genreMatches(work,g);});
       if(key.indexOf('genre-')===0)return genreMatches(work,(preferences.genres||[])[Number(key.slice(6))]);
       if(key==='short')return first(work,['pages','pageCount'])>0&&first(work,['pages','pageCount'])<=250||first(work,['ch','chapters'])>0&&first(work,['ch','chapters'])<=40;
       if(key==='series-start')return work.seriesFirst===true;
@@ -279,9 +291,9 @@
   function clearSearchHistory(storage,owner){try{storage.removeItem(searchHistoryKey(owner));}catch(_){}return [];}
   // Transient navigation only; preferences and library still use their existing owner storage.
   var viewMemory = new Map();
-  // Grid or list for result pages, kept across visits. Module state, not a hook: tests address Explore's hooks by position.
-  var VIEW_KEY = 'lorefy.explore.view.v1', heroSwipe = {x:null, moved:false};
-  function readView() { try { return root.localStorage && root.localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid'; } catch (_) { return 'grid'; } }
+  // Grid, list or a wall of covers for result pages, kept across visits. Module state, not a hook: tests address Explore's hooks by position.
+  var VIEW_KEY = 'lorefy.explore.view.v1', VIEWS = ['grid','list','covers'], heroSwipe = {x:null, moved:false};
+  function readView() { try { var value = root.localStorage && root.localStorage.getItem(VIEW_KEY); return VIEWS.indexOf(value) > 0 ? value : 'grid'; } catch (_) { return 'grid'; } }
   function buildCategories(catalog, types, coverOf) {
     var groups = new Map(types.map(function(type){return [type,{type:type,count:0,rep:null,hasCover:false}];}));
     (catalog||[]).forEach(function(work){
@@ -364,14 +376,31 @@
       return component ? h(component, {size:size || 19, 'aria-hidden':true}) : null;
     };
     var view = readView();
+    // One button steps through the views; its icon and label name the view it switches to.
     function viewToggle() {
-      var list = view === 'list', label = list ? t('عرض شبكي', 'Grid view') : t('عرض قائمة', 'List view');
+      var next = VIEWS[(VIEWS.indexOf(view) + 1) % VIEWS.length];
+      var label = {grid:t('عرض شبكي', 'Grid view'), list:t('عرض قائمة', 'List view'), covers:t('عرض الأغلفة', 'Cover wall')}[next];
       return h('button', {type:'button', className:'lf-explore-icon lf-explore-view-toggle', 'aria-label':label, title:label, onClick:function () {
-        try { root.localStorage.setItem(VIEW_KEY, list ? 'grid' : 'list'); } catch (_) {}
+        try { root.localStorage.setItem(VIEW_KEY, next); } catch (_) {}
         setRevision(function (n) { return n + 1; });
-      }}, Icon(list ? 'LayoutGrid' : 'Rows3', 20));
+      }}, Icon({grid:'LayoutGrid', list:'Rows3', covers:'Grid3x3'}[next], 20));
     }
-    function gridClass(base) { return base + (view === 'list' ? ' is-list' : ''); }
+    function gridClass(base) { return base + (view === 'grid' ? '' : ' is-' + view); }
+    function moods() {
+      return h('section', {key:'moods', className:'lf-explore-shelf lf-explore-moods', 'data-shelf':'moods'},
+        h('header', {className:'lf-explore-section-head'}, h('div', null, h('small',{className:'lf-explore-section-eyebrow'},t('اختر ما يناسب يومك','Pick what fits your day')), h('h2', null, t('حسب مزاجك', 'By mood'))),
+          h('button', {type:'button', className:'lf-explore-surprise', onClick:surprise}, Icon('Shuffle', 16), t('فاجئني', 'Surprise me'))),
+        h('div', {className:'lf-explore-mood-grid'}, MOODS.map(function (mood) {
+          var title = en ? mood[2] : mood[1];
+          return h('button', {key:mood[0], type:'button', className:'lf-explore-mood', 'data-mood':mood[0], onClick:function () { openShelf({key:'mood-' + mood[0]}, title); }},
+            h('span', {className:'lf-explore-mood-icon', 'aria-hidden':true}, Icon(mood[3], 22)), h('strong', null, title));
+        })));
+    }
+    // A random work from the recommendation pool, never one already in the library.
+    function surprise() {
+      var pool = sectionWorks('for-you', ranked, shelfPreferences, props.library, seeds).slice(0, 120);
+      if (pool.length) openWork(pool[Math.floor(Math.random() * pool.length)]);
+    }
     function remember(scroll) {
       if(props.onCancelAdd)return;
       if(scroll != null)scrollPosition.current=scroll;
@@ -826,6 +855,7 @@
         searchActive?searchBody():h('div',{role:'tabpanel',id:'explore-panel','aria-labelledby':'explore-tab-'+mode},mode==='you'?h(React.Fragment,null,carousel(),
           !catalogReady&&h('p',{className:'lf-explore-catalog-status',role:'status'},t('جارٍ تحديث المكتبة…','Updating the library…')),
           shelves.length?shelves.slice(0,1).map(section):h('div',{className:'lf-explore-empty'},h('h2',null,t('لا توجد اقتراحات بعد','No suggestions yet'))),
+          moods(),
           root.LorefyFriendActivity&&props.friendProps&&h(root.LorefyFriendActivity.Rails,Object.assign({},props.friendProps,{compact:true,showRecent:false,onSeeAll:function(title,items){setCollectionLimit(60);open({kind:'shelf',title:title,items:items});}})),shelves.slice(1).map(section)):
           h('section',{className:'lf-explore-browse'},h('h2',null,t('أنواع الأعمال','Formats')),h('div',{className:'lf-explore-category-grid'},props.types.filter(function(type){return type!==props.allType;}).map(function(type){
             var category=categories.find(function(entry){return entry.type===type;})||{type:type,count:0};

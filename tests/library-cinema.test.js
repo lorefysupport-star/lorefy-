@@ -110,3 +110,17 @@ test('the All view leads with the closest-to-finish work among those being read'
  assert.match(src,/props\.status==='all'\?closestToFinish\(results\.filter\(function\(row\)\{return row\.st===props\.readingStatus;\}\)/);
  assert.match(fs.readFileSync('uploads/files/lorefy-app.js','utf8'),/CheckpointLink,\{pick:libraryModel\.checkpointPick,language:W,onOpen:T,cover:I,fallback:legalCoverOf,onCoverError:R\}/);
 });
+test('library at a glance counts chapters read and names only real genres, merged across languages',()=>{
+ const labels={Fantasy:['خيال','Fantasy'],'خيال':['خيال','Fantasy'],Drama:['دراما','Drama']};
+ const genreLabel=(g,lang)=>labels[g]?labels[g][lang==='en'?1:0]:g;
+ const rows=[{id:'a',m:{ch:10,genres:['Fantasy','Long Strip']}},{id:'b',m:{pages:300,genres:['خيال','Drama']}},{id:'c',m:{genres:['Arabic']}}];
+ const s=api().libraryStats(rows,{a:{chapter:7},b:{page:90}},genreLabel,'ar');
+ assert.equal(s.chapters,7,'pages are not chapters');
+ assert.deepEqual(s.genres,['خيال','دراما']);
+});
+test('the format mix keeps four formats and folds the rest into one share',()=>{
+ const f=(value,count)=>({value,label:value,count});
+ assert.deepEqual(api().formatShares([f('a',1),f('b',5),f('c',0)]).map(x=>x.value),['b','a']);
+ const many=api().formatShares([f('a',6),f('b',5),f('c',4),f('d',3),f('e',2),f('g',1)]);
+ assert.deepEqual(many.map(x=>[x.value,x.count]),[['a',6],['b',5],['c',4],['d',3],['other',3]]);
+});

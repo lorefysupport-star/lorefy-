@@ -6,6 +6,41 @@ aliases: ["إطارات", "بنرات", "حزم", "مجانية", "ثيم", "ز�
 ---
 # المظهر والإطارات والحزم
 
+2026-12-04 store study and first store fixes: [study](../../docs/FRAME_STORE_STUDY_2026-12-04.md)
+(problems, phased plan, ChatGPT concept images). Fixed in
+[profile shop](../../modules/lorefy-profile-shop.js): missing beta free IDs no longer
+drop the12 originals (web went14→26 packs; iOS beta still31); Saved persists in
+`lorefy.user.storeWishlist.v1:<owner>` (was sessionStorage); My collection = purchased
+or applied free (`lorefy.user.storeCollected.v1:<owner>`; a refunded paid pack drops out), not every free pack; only the
+newest renderer batch is badged New, Halloween Seasonal; no hardcoded "13 SAR" price.
+Both keys are local only (not in the cloud sync list) and cleared on sign-out by the
+`lorefy.user.` prefix. Mirrored (versions superseded below). Browser-checked
+in demo; not device-verified. Editing existing frame art was deferred by the owner.
+
+2026-12-04 store redesign (owner asked for a clean store matching the app): the
+[store skin](../../styles/lorefy-decoration-store.css) was rewritten on shared tokens:
+circle header buttons, pill search/chips, glass segmented tabs, bordered tiles,
+grouped lists, a part switch under the preview and a one-row price/Apply bar. No brand
+mark; the detail header shows the pack name and Save. Free-only chip shows only when
+paid offers exist. A global `.lf-app input` !important surface forces the search
+input's `transparent !important`. Shop/CSS `v=20261204-store-redesign-v1`, cache
+`...apple-foundation-v13` (tests pin the `lorefy-v721-public-profile-display` prefix).
+Full 3710 pass; browser-checked dark/light, AR/EN at 375px. Not device-verified.
+Owner found the 2-column tiles too small: phones now show one large card per row
+(4:3 tile, frame up to 240px, price pill beside the name), 2 columns from 560px, 3 from
+760px. CSS v=20261204-store-redesign-v2, cache v14. Feature research and a phased plan
+(earned "ink" currency, achievement frames, seasonal drops, decorations on small avatars):
+[ideas](../../docs/STORE_AND_APP_IDEAS_2026-12-04.md). Phase 1 (UI only, no server) built the same day:
+"Try this look" pill on another reader's public profile banner (opposite the back button; only for an
+offered pack, signed-in viewers) calls `open({select})`; `open` accepts only a string id of an offered
+pack because it is also a click listener. Store catalog gains a featured card from `featuredStory`:
+the season's collection while it runs (`SEASONS` lists only Halloween/October, labelled "until Oct 31",
+no countdown and no unannounced packs), otherwise a Monday-to-Sunday rotation over offered collections
+that skips the arrivals collection. Blurbs in `STORIES` describe the art only. Monthly recap lives in
+the reading journey (see Reading-Library). JS/CSS v=20261204-store-phase1-v1, cache v15; 3713 pass;
+browser-checked AR/EN, dark/light at 375px. Not device-verified. Ink currency and achievement frames
+still wait for the owner's decisions (currency name, what ink buys, which seasons).
+
 [[sessions/2026-12-01-Neutral-Light-Palette]] replaces the teal stock
 Light theme with neutral grays and white. Custom Light keeps a readable
 accent without tinting the whole canvas. Segments, filter chips and the

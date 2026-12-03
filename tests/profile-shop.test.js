@@ -52,7 +52,7 @@ test('part previews are reversible and never mutate the profile or grant ownersh
   assert.equal(JSON.stringify(original), before);
 });
 
-test('wishlist is session-only and scoped to the current demo account', () => {
+test('wishlist is persistent, account-scoped and stored under the sign-out-cleared user namespace', () => {
   const shop = api(), values = {};
   const store = {getItem:key => values[key] || null, setItem:(key,value) => {values[key]=value;}};
   assert.equal(shop.writeWishlist(store, 'a', ['observatory','invalid','observatory','blossom']), true);
@@ -75,7 +75,7 @@ test('catalog uses real original art, RTL/LTR labels and accessible dialog contr
   assert.match(code, /Escape/);
   assert.match(code, /node\.inert/);
   assert.match(code, /previous\.focus\(\)/);
-  assert.match(code, /sessionStorage/);
+  assert.match(code, /lorefy\.user\.storeWishlist\.v1/);
   assert.match(code, /applyDecoration/);
   assert.match(read('index.html'), /modules\/lorefy-profile-shop\.js/);
   assert.match(read('modules/lorefy-interface-settings.js'), /LorefyProfileShop\.Entry/);
@@ -165,4 +165,20 @@ test('opening a bundle or changing the catalog tab resets the preview scroll', (
   assert.ok(reset, 'reset must react to request, selection and tab');
   reset.fn();
   assert.equal(scroll.scrollTop,0);
+});
+
+test('"Try this look" opens the store on that pack, and only an offered pack id can preselect one', () => {
+  const selections = [];
+  const window = {
+    location:{hostname:'localhost',search:'?preview=demo'}, LorefyBackend:{mode:'demo',user:{id:'demo-a'}},
+    localStorage:{getItem:() => null}, document:{querySelector:() => null, documentElement:{lang:'en'}, activeElement:null},
+    React:{useState:initial => {const index=window.__state++; return [initial,value => {if(index===2)selections.push(value);}];}, useRef:() => ({current:null}), useEffect:fn => fn()},
+    addEventListener:(name,fn) => {window['on'+name]=fn;}, removeEventListener:() => {},
+    dispatchEvent:event => {const fn=window['on'+event.type];if(fn)fn(event);},
+    CustomEvent:class {constructor(type,props){this.type=type;this.detail=props.detail;}}, sessionStorage:{getItem:() => null}, __state:0
+  };
+  vm.runInNewContext(read('modules/lorefy-profile-shop.js'), {window, URLSearchParams});
+  window.LorefyProfileShop.Shop();
+  for (const option of [{select:'observatory'},{select:'not-a-pack'},{select:{id:'observatory'}},{type:'click'},undefined]) window.LorefyProfileShop.open(option);
+  assert.deepEqual(selections.slice(-5), ['observatory',null,null,null,null]);
 });

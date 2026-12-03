@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-03T20:04:12.225Z
-Source commit: d20e8919d4cb5ab3cb76dc99857dae292585a7a4
+Observed: 2026-12-03T23:06:28.343Z
+Source commit: 9893d28fb6a1808a6b8910adf1053e35e6e9595e
 
 # Docs Source Inventory
 
@@ -64,6 +64,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [docs/FOLLOWUP_STATUS_2026-10-19.md](../../docs/FOLLOWUP_STATUS_2026-10-19.md) (9870 bytes)
 - [docs/FRAME_GEOMETRY_20261012.md](../../docs/FRAME_GEOMETRY_20261012.md) (8313 bytes)
 - [docs/FRAME_MOTION_VERIFICATION_2026-10-09.md](../../docs/FRAME_MOTION_VERIFICATION_2026-10-09.md) (2330 bytes)
+- [docs/FRAME_STORE_STUDY_2026-12-04.md](../../docs/FRAME_STORE_STUDY_2026-12-04.md) (20508 bytes)
 - [docs/FREE_PROFILE_DECORATIONS_2026-10-08.md](../../docs/FREE_PROFILE_DECORATIONS_2026-10-08.md) (4923 bytes)
 - [docs/FRIEND_RATINGS_USER_FIXES_2026-10-11.md](../../docs/FRIEND_RATINGS_USER_FIXES_2026-10-11.md) (5612 bytes)
 - [docs/FULL_APP_AUDIT_2026-10-04.md](../../docs/FULL_APP_AUDIT_2026-10-04.md) (36684 bytes)
@@ -120,6 +121,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [docs/SOURCE_CHECKPOINT_2026-10-29.md](../../docs/SOURCE_CHECKPOINT_2026-10-29.md) (2504 bytes)
 - [docs/SOURCE_CHECKPOINT_2026-11-04.md](../../docs/SOURCE_CHECKPOINT_2026-11-04.md) (2772 bytes)
 - [docs/STATE_RECOVERY_FIX_2026-10-03.md](../../docs/STATE_RECOVERY_FIX_2026-10-03.md) (2927 bytes)
+- [docs/STORE_AND_APP_IDEAS_2026-12-04.md](../../docs/STORE_AND_APP_IDEAS_2026-12-04.md) (12318 bytes)
 - [docs/SUPABASE_PRO_ADOPTION_2026-10-30.md](../../docs/SUPABASE_PRO_ADOPTION_2026-10-30.md) (18257 bytes)
 - [docs/SUPABASE_PRO_OPTIMIZATION_2026-10-29.md](../../docs/SUPABASE_PRO_OPTIMIZATION_2026-10-29.md) (7886 bytes)
 - [docs/TESTER_LAB_LANGUAGE_AUDIT_2026-10-09.md](../../docs/TESTER_LAB_LANGUAGE_AUDIT_2026-10-09.md) (4684 bytes)

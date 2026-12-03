@@ -152,6 +152,37 @@
 #root .lf-explore-cinema .is-list .lf-explore-work-author { min-block-size: 0 !important; max-block-size: none !important; -webkit-line-clamp: 1 !important; margin-top: 2px !important; }
 #root .lf-explore-cinema .is-list .lf-explore-work-meta { display: block !important; margin-top: 4px; font-size: var(--type-footnote); line-height: 1.4; color: var(--apple-muted); }
 
+/* Cover wall: covers only, four across on a phone, for browsing by artwork. The title stays for screen readers on the button. */
+#root .lf-explore-cinema .is-covers:is(.lf-explore-format-grid, .lf-design-search-grid, .lf-explore-dialog-grid) { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)) !important; gap: 8px !important; }
+#root .lf-explore-cinema .is-covers :is(.lf-explore-work-caption, .lf-explore-work-author, .lf-explore-work-meta, .lf-search-edition-meta) { display: none !important; }
+#root .lf-explore-cinema .is-covers .lf-explore-work-open :is(.lf-cover-surface, img) { border-radius: 8px !important; }
+
+/* Moods: tinted tiles, two across on a phone, with the icon in a soft disc. */
+#root .lf-explore-cinema .lf-explore-moods { padding-inline: 20px !important; }
+#root .lf-explore-cinema .lf-explore-moods > .lf-explore-section-head { padding-inline: 0 !important; }
+#root .lf-explore-cinema .lf-explore-surprise {
+  display: inline-flex !important; align-items: center !important; gap: 6px !important; min-height: 36px !important; padding: 0 14px !important;
+  border: 0 !important; border-radius: 18px !important; background: var(--apple-fill) !important; color: var(--apple-ink) !important; font-weight: 600 !important;
+}
+#root .lf-explore-cinema .lf-explore-surprise:active { transform: scale(.96) !important; }
+#root .lf-explore-cinema .lf-explore-mood-grid { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)) !important; gap: 10px !important; }
+#root .lf-explore-cinema .lf-explore-mood {
+  --mood: #8a3be0 !important;
+  display: flex !important; align-items: center !important; gap: 10px !important; min-height: 60px !important; padding: 10px 12px !important; border: 0 !important; border-radius: 16px !important; text-align: start !important;
+  background: color-mix(in srgb, var(--mood) 22%, var(--custom-surface, #1c1c1e)) !important; color: var(--apple-ink) !important; font: inherit !important;
+  box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--mood) 40%, transparent) !important; transition: transform .4s var(--apple-ease) !important;
+}
+#root .lf-explore-cinema .lf-explore-mood:active { transform: scale(.97) !important; transition-duration: .12s !important; }
+#root .lf-explore-cinema .lf-explore-mood strong { font-size: var(--type-subhead) !important; font-weight: 700 !important; line-height: 1.25 !important; }
+#root .lf-explore-cinema .lf-explore-mood-icon { display: grid !important; place-items: center !important; flex: none !important; width: 38px !important; height: 38px !important; border-radius: 50% !important; background: var(--mood) !important; color: #fff !important; }
+#root .lf-explore-cinema .lf-explore-mood[data-mood=light] { --mood: #e0a020 !important; }
+#root .lf-explore-cinema .lf-explore-mood[data-mood=dark] { --mood: #4a4f6a !important; }
+#root .lf-explore-cinema .lf-explore-mood[data-mood=love] { --mood: #cf4f78 !important; }
+#root .lf-explore-cinema .lf-explore-mood[data-mood=worlds] { --mood: #2fb8a1 !important; }
+#root .lf-explore-cinema .lf-explore-mood[data-mood=moving] { --mood: #3478d8 !important; }
+#root .lf-explore-cinema .lf-explore-mood[data-mood=mind] { --mood: #d26a2e !important; }
+#root .lf-explore-cinema .lf-explore-mood[data-mood=future] { --mood: #5457e0 !important; }
+
 /* Sheets: the full-screen collection keeps a material header over the covers. */
 #root .lf-explore-cinema .is-fullscreen .lf-explore-dialog > header {
   background: var(--apple-bar) !important; -webkit-backdrop-filter: blur(24px) saturate(180%) !important; backdrop-filter: blur(24px) saturate(180%) !important;
@@ -172,7 +203,7 @@
   #root .lf-explore-cinema .is-list:is(.lf-explore-format-grid, .lf-design-search-grid, .lf-explore-dialog-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; column-gap: 24px !important; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #root .lf-explore-cinema :is(.lf-explore-feature, .lf-explore-category, .lf-cover-surface, img, .lf-explore-navbar > span, .lf-explore-feature-pager > span) { transition: none !important; transform: none !important; }
+  #root .lf-explore-cinema :is(.lf-explore-feature, .lf-explore-category, .lf-explore-mood, .lf-explore-surprise, .lf-cover-surface, img, .lf-explore-navbar > span, .lf-explore-feature-pager > span) { transition: none !important; transform: none !important; }
   #root .lf-explore-cinema :is(.lf-explore-feature-card, .lf-explore-dialog, .lf-explore-immersive-art img) { animation: lf-apple-fade .2s ease both !important; }
   #root .lf-explore-cinema .lf-explore-category-art { transform: none !important; }
 }
