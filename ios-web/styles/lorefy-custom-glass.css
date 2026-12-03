@@ -163,6 +163,11 @@
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-explore-feature-controls>button,.lf-explore-feature-meta>.lf-explore-feature-score,.lf-explore-category-copy svg) { color:var(--custom-secondary) !important; }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) .lf-explore-feature-controls>.lf-explore-feature-dot[aria-pressed='true']>span { background:var(--custom-action) !important; }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-explore-category,.lf-explore-category-art) { background:var(--custom-fill-soft) !important; border-color:var(--custom-line) !important; }
+/* Explore sheets take the palette of the page behind them; their titles already do, so a dark sheet hid them in light themes. */
+.lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) .lf-explore-cinema :is(.lf-explore-dialog,.lf-explore-overlay.is-fullscreen,.is-fullscreen .lf-explore-dialog>header,.lf-explore-dialog>header>.lf-explore-icon) { background:var(--custom-surface) !important; color:var(--custom-ink) !important; border-color:var(--custom-line) !important; }
+.lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) .lf-explore-cinema :is(.lf-explore-preferences label,.lf-explore-filter-field select) { background:var(--custom-fill-soft) !important; color:var(--custom-ink) !important; border-color:var(--custom-line) !important; }
+/* Chosen tastes read as chosen, not only through a small checkbox. */
+.lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) .lf-explore-cinema .lf-explore-preferences label:has(input:checked) { background:color-mix(in srgb,var(--custom-ink) 12%,transparent) !important; border-color:var(--custom-ink) !important; font-weight:600; }
 
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
   .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark),:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme='dark']) .lf-character-page { --custom-glass:var(--custom-surface); }

@@ -62,3 +62,24 @@ test('reference recommendations preview exactly three works without trimming the
   assert.equal(h.works.length,8);
  }finally{h.dispose();}
 });
+for(const lang of ['ar','en'])test('a horizontal swipe turns the featured card with the reading direction and the ending tap opens nothing: '+lang,()=>{
+ const h=harness({lang});try{
+  const hero=()=>h.nodes().find(n=>n.attrs.className==='lf-explore-feature'),before=h.slide(),forward=lang==='en'?-60:60;
+  hero().attrs.onPointerDown({isPrimary:true,clientX:200});hero().attrs.onPointerUp({clientX:200+forward});h.render();
+  const viaArrow=harness({lang});try{viaArrow.nodes().find(n=>n.attrs['aria-label']===(lang==='ar'?'العمل التالي':'Next work')).attrs.onClick();viaArrow.render();assert.equal(h.slide(),viaArrow.slide());}finally{viaArrow.dispose();}assert.notEqual(h.slide(),before);
+  let blocked=false;hero().attrs.onClickCapture({preventDefault(){blocked=true;},stopPropagation(){}});assert.equal(blocked,true);
+  hero().attrs.onPointerDown({isPrimary:true,clientX:200});hero().attrs.onPointerUp({clientX:200-forward});h.render();assert.equal(h.slide(),before);
+  hero().attrs.onPointerDown({isPrimary:true,clientX:200});hero().attrs.onPointerUp({clientX:220});h.render();assert.equal(h.slide(),before);
+  blocked=false;hero().attrs.onClickCapture({preventDefault(){blocked=true;},stopPropagation(){}});assert.equal(blocked,false);
+ }finally{h.dispose();}
+});
+test('the view switch on a shelf sheet saves list view and lays every result out as rows',()=>{
+ const h=harness({count:8});try{
+  const store=new Map();h.win.localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
+  h.nodes().find(n=>n.tag==='button'&&n.attrs.className!=='lf-explore-feature-add'&&/lf-explore-section-head/.test(h.nodes().find(p=>p.children.includes(n))?.attrs.className||'')).attrs.onClick();h.render();
+  const grid=()=>h.nodes().find(n=>/lf-explore-dialog-grid/.test(n.attrs.className||''));
+  assert.equal(grid().attrs.className,'lf-explore-dialog-grid');
+  h.nodes().find(n=>/lf-explore-view-toggle/.test(n.attrs.className||'')).attrs.onClick();h.render();
+  assert.equal(store.get('lorefy.explore.view.v1'),'list');assert.equal(grid().attrs.className,'lf-explore-dialog-grid is-list');
+ }finally{h.dispose();}
+});

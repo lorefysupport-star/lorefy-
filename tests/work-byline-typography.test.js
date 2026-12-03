@@ -34,7 +34,7 @@ test('unlinked creator and secondary title stay full and are protected from UI t
  assert.ok(!r.nodes.some(n=>n.props.className==='lf-work-author-name'));
 });
 function item(work){
- const calls=[],scope={h,root:{},cover:()=>h('img',{}),openWork:value=>calls.push(value),t:(ar,en)=>en,Icon:()=>null};
+ const calls=[],scope={h,root:{},props:{typeLabel:x=>x},cover:()=>h('img',{}),openWork:value=>calls.push(value),t:(ar,en)=>en,Icon:()=>null};
  vm.runInNewContext(explore.slice(explore.indexOf('    function item(work, feedback'),explore.indexOf('    var collectionRequest=',explore.indexOf('    function item(work, feedback'))),scope);
  const before=JSON.stringify(work),tree=scope.item(work,false);
  return{nodes:walk(tree),calls,before,after:JSON.stringify(work)};

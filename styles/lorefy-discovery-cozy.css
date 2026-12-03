@@ -5,7 +5,7 @@
 html :is(.lf-explore-cinema,.lf-library-cinema) { --cozy-tint:color-mix(in srgb, var(--ui-ink, #f6f6f8) 5%, transparent); --cozy-line:color-mix(in srgb, var(--ui-ink, #f6f6f8) 10%, transparent); }
 
 /* Section heads: a small accent eyebrow over the first genre shelf. */
-html .lf-explore-cinema .lf-explore-section-eyebrow { display:block; margin:0 0 2px; font-size:var(--type-caption); font-weight:600; line-height:1.4; color:var(--ui-accent); }
+html .lf-explore-cinema .lf-explore-section-eyebrow { display:block; margin:0 0 2px; font-size:var(--type-footnote); font-weight:600; line-height:1.4; color:var(--ui-accent); }
 
 /* "You might like": one lead pick and two quieter ones, in a lit card. */
 html .lf-explore-picks { --pick-glow:rgba(108,242,216,.10); display:grid; gap:0; margin:0 20px; padding:6px 14px; border-radius:22px; background:radial-gradient(120% 90% at 100% 0%, var(--pick-glow), transparent 60%), var(--cozy-tint); border:1px solid var(--cozy-line); }
@@ -25,7 +25,7 @@ html .lf-explore-pick-copy > strong { display:-webkit-box; -webkit-box-orient:ve
 html .lf-explore-pick.is-lead .lf-explore-pick-copy > strong { -webkit-line-clamp:3; font-size:var(--type-title3); font-weight:700; line-height:1.25; }
 html .lf-explore-pick-copy > small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--type-footnote); line-height:1.4; color:var(--ui-muted); }
 html .lf-explore-pick-meta { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin-top:4px; }
-html .lf-explore-pick-why { order:2; padding:3px 9px; border-radius:999px; background:rgba(108,242,216,.12); color:var(--ui-accent); font-size:var(--type-caption); font-style:normal; font-weight:600; line-height:1.5; }
+html .lf-explore-pick-why { order:2; padding:3px 9px; border-radius:999px; background:rgba(108,242,216,.12); color:var(--ui-accent); font-size:var(--type-footnote); font-style:normal; font-weight:600; line-height:1.5; }
 html .lf-explore-pick:not(.is-lead) .lf-explore-pick-why { display:none; }
 html .lf-explore-pick-facts { display:inline-flex; align-items:center; gap:8px; font-size:var(--type-footnote); color:var(--ui-muted); }
 html .lf-explore-pick-facts > b { font-weight:600; color:var(--ui-rating,#f2da97); font-variant-numeric:tabular-nums; }
@@ -71,6 +71,15 @@ html .lf-library-checkpoint-link .lf-library-checkpoint-units { align-self:end; 
 @media (prefers-reduced-motion: reduce) {
   html .lf-explore-pick.is-lead .lf-explore-pick-open > :is(.lf-cover-surface,img) { transform:none; }
 }
+/* Explore polish (2026-12-03): existing class names, so these sit in the cinema layer itself,
+   where a more specific !important rule wins (a layered !important beats any unlayered one). */
+@layer lorefy-explore-cinema {
+  /* The title takes focus only so screen readers land on it after Cancel; it is not a control, so no ring. */
+  html .lf-explore-cinema .lf-explore-header h1:focus { outline:none !important; }
+  /* A format without a usable cover: a quiet icon tile instead of an empty frame. */
+  html .lf-explore-cinema .lf-explore-category-art > svg { width:40px; height:40px; color:var(--ui-accent); opacity:.85; }
+}
+
 @media (min-width:700px) {
   html .lf-explore-picks { max-width:860px; margin-inline:auto; }
   html .lf-explore-short-cta { max-width:860px; margin-inline:auto; }
