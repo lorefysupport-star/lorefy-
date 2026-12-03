@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-02T23:46:17.096Z
-Source commit: fd866160edacd8dd6c331f6f594f858fea47ea56
+Observed: 2026-12-03T03:03:55.426Z
+Source commit: 2818740ff1ecd59c62624ba80816443e979d3994
 
 # Tooling Source Inventory
 
@@ -31,7 +31,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/build-chapter-runtime.js](../../tools/build-chapter-runtime.js) (4115 bytes)
 - [tools/build-ios-simulator-local.sh](../../tools/build-ios-simulator-local.sh) (1281 bytes)
 - [tools/build-lucide-runtime.js](../../tools/build-lucide-runtime.js) (1307 bytes)
-- [tools/build-runtime-catalog.js](../../tools/build-runtime-catalog.js) (5910 bytes)
+- [tools/build-runtime-catalog.js](../../tools/build-runtime-catalog.js) (7775 bytes)
 - [tools/build-tester-lab.mjs](../../tools/build-tester-lab.mjs) (6130 bytes)
 - [tools/bump-preview-readers-assets.mjs](../../tools/bump-preview-readers-assets.mjs) (951 bytes)
 - [tools/bump-public-appearance-assets.mjs](../../tools/bump-public-appearance-assets.mjs) (1432 bytes)
@@ -53,6 +53,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/import-openlibrary-dump.js](../../tools/import-openlibrary-dump.js) (7124 bytes)
 - [tools/import-ranobedb-dump.js](../../tools/import-ranobedb-dump.js) (7297 bytes)
 - [tools/import-wikidata-comics.cjs](../../tools/import-wikidata-comics.cjs) (5587 bytes)
+- [tools/import-wikidata-series.cjs](../../tools/import-wikidata-series.cjs) (13395 bytes)
 - [tools/inspect-ranobedb-dump.js](../../tools/inspect-ranobedb-dump.js) (652 bytes)
 - [tools/lorefy-api-server.js](../../tools/lorefy-api-server.js) (16479 bytes)
 - [tools/lorefy-ios-usb-session.sh](../../tools/lorefy-ios-usb-session.sh) (772 bytes)

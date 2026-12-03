@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-02T23:46:17.096Z
-Source commit: fd866160edacd8dd6c331f6f594f858fea47ea56
+Observed: 2026-12-03T03:03:55.426Z
+Source commit: 2818740ff1ecd59c62624ba80816443e979d3994
 
 # Tests Source Inventory
 
@@ -107,6 +107,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/beta-interaction-regressions.test.js](../../tests/beta-interaction-regressions.test.js) (13357 bytes)
 - [tests/beta-persistence.test.js](../../tests/beta-persistence.test.js) (9321 bytes)
 - [tests/beta-remediation.test.js](../../tests/beta-remediation.test.js) (7816 bytes)
+- [tests/book-series.test.js](../../tests/book-series.test.js) (5512 bytes)
 - [tests/book-showcase.test.js](../../tests/book-showcase.test.js) (7041 bytes)
 - [tests/book-spine-design.test.js](../../tests/book-spine-design.test.js) (2241 bytes)
 - [tests/booktok-library.test.js](../../tests/booktok-library.test.js) (2234 bytes)
@@ -205,7 +206,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/connection-keyboard.test.js](../../tests/connection-keyboard.test.js) (2478 bytes)
 - [tests/corrections-studio.test.js](../../tests/corrections-studio.test.js) (5081 bytes)
 - [tests/cover-edition-choice.test.js](../../tests/cover-edition-choice.test.js) (5954 bytes)
-- [tests/cover-media.test.js](../../tests/cover-media.test.js) (10984 bytes)
+- [tests/cover-media.test.js](../../tests/cover-media.test.js) (10978 bytes)
 - [tests/cover-preparation-performance.test.js](../../tests/cover-preparation-performance.test.js) (2909 bytes)
 - [tests/cover-source-lock.test.js](../../tests/cover-source-lock.test.js) (15683 bytes)
 - [tests/crafted-frames.test.js](../../tests/crafted-frames.test.js) (7593 bytes)
@@ -379,8 +380,8 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/reading-metrics-stability.test.js](../../tests/reading-metrics-stability.test.js) (2664 bytes)
 - [tests/reading-session-ui.test.js](../../tests/reading-session-ui.test.js) (2104 bytes)
 - [tests/reading-status-policy.test.js](../../tests/reading-status-policy.test.js) (2286 bytes)
-- [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6110 bytes)
-- [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (9367 bytes)
+- [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6098 bytes)
+- [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (9364 bytes)
 - [tests/recap-integrity.test.js](../../tests/recap-integrity.test.js) (1400 bytes)
 - [tests/release-legal.test.js](../../tests/release-legal.test.js) (2531 bytes)
 - [tests/release-output-integrity.test.js](../../tests/release-output-integrity.test.js) (4202 bytes)
@@ -441,12 +442,12 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/ui-finish-pass.test.js](../../tests/ui-finish-pass.test.js) (2389 bytes)
 - [tests/ui-placement.test.js](../../tests/ui-placement.test.js) (24025 bytes)
 - [tests/ui-profile-discover-polish.test.js](../../tests/ui-profile-discover-polish.test.js) (3647 bytes)
-- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5745 bytes)
+- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5724 bytes)
 - [tests/user-discovery.test.js](../../tests/user-discovery.test.js) (5208 bytes)
 - [tests/user-reported-fixes.test.js](../../tests/user-reported-fixes.test.js) (4739 bytes)
 - [tests/version-consistency.test.js](../../tests/version-consistency.test.js) (1492 bytes)
 - [tests/wood-shelf-clipping.test.js](../../tests/wood-shelf-clipping.test.js) (1583 bytes)
-- [tests/work-byline-typography.test.js](../../tests/work-byline-typography.test.js) (7891 bytes)
+- [tests/work-byline-typography.test.js](../../tests/work-byline-typography.test.js) (7885 bytes)
 - [tests/work-detail-language.test.js](../../tests/work-detail-language.test.js) (10895 bytes)
 - [tests/work-dislike-backend.test.js](../../tests/work-dislike-backend.test.js) (3659 bytes)
 - [tests/work-dislike.test.js](../../tests/work-dislike.test.js) (9311 bytes)

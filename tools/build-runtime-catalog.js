@@ -24,7 +24,7 @@ function compactRecord(record, features) {
     'cover','sourceCover','genres','tags','altTitles','authorAliases','st','rec',
     'contentRating','isAdult','adult','aiGenerated','isAiGenerated','language','originalLanguage','malId','anilistId','_apiDynamic','_apiSource','pl','related','sc',
     '_catalogMergedIds','_catalogEditions','alternateCovers',
-    'metadataOnly','catalogLevel','wikidataId','source','sourceUrl','sourceLicense'];
+    'metadataOnly','catalogLevel','wikidataId','source','sourceUrl','sourceLicense','awards','seriesFirst'];
   const card = {_catalogCompact:true};
   for (const key of fields) if(record[key]!==undefined) card[key]=record[key];
   card._tasteGenreKeys = features.workGenreKeys(record).filter(key=>key.length<=40).slice(0,32);
@@ -74,21 +74,44 @@ function main() {
   const qualityWindow = {LorefyMangaData: []};
   vm.runInNewContext(fs.readFileSync(path.join(root,'uploads/lorefy-catalog-quality.js'),'utf8'), {window: qualityWindow});
   const statusFor = work => qualityWindow.LorefyCatalogQuality.statusFor(work, chapterWindow.LorefyChapterData);
+  // Explore shelves read these from the worker catalog; the full series order loads on the work page.
+  const seriesWindow = {};
+  vm.runInNewContext(fs.readFileSync(path.join(root,'uploads/lorefy-series-catalog.js'),'utf8'), {window: seriesWindow});
+  const books = seriesWindow.LorefySeriesCatalog;
+  const seriesLength = new Map();
+  for (const [, , entries] of Object.values(books.series)) {
+    const first = String((entries.find(e => e[0] === 1) || entries[0])[1]);
+    // Series with an award-winning book first; length alone favours long TV tie-in lines.
+    const score = (entries.some(e => books.awards[e[1]]) ? 100 : 0) + Math.min(entries.length, 12);
+    seriesLength.set(first, Math.max(seriesLength.get(first) || 0, score));
+  }
+  const seriesFirst = new Set(seriesLength.keys());
+  const shelfCards = [];
   for (const {name, sourceBytes: bytes, rows} of parts) {
     for (const row of rows) {
       row.st = statusFor(row);
+      if (books.awards[row.id]) row.awards = books.awards[row.id];
+      if (seriesFirst.has(String(row.id))) row.seriesFirst = true;
+      if (books.arabic[row.id] && (!row.ar || row.ar === row.title)) row.ar = books.arabic[row.id];
       if (identity.isRiskyCover(row.sourceCoverUrl) && covers.has(String(row.id))) row.sourceCoverUrl = covers.get(String(row.id));
       // Same rule as uploads/lorefy-catalog-quality.js, so precomputed discovery eligibility matches.
       for (const field of ['sourceCoverUrl','cover','coverImage']) {
         if (/^https?:\/\/(?:[^/]*\.)?(?:freewebnovel\.com|jarir\.com)\//i.test(String(row[field]||''))) row[field] = '';
       }
     }
-    const payload = JSON.stringify(rows.map(row=>compactRecord(row,features)));
+    const cards = rows.map(row=>compactRecord(row,features));
+    for (const card of cards) if ((card.seriesFirst || card.awards) && card._discoveryEligible && card.sourceCoverUrl) shelfCards.push(card);
+    const payload = JSON.stringify(cards);
     contentHash.update(name).update(payload);
     const outputName = name.replace('.js','.json');
     fs.writeFileSync(path.join(dir,outputName),payload);
     sourceBytes+=bytes; runtimeBytes+=Buffer.byteLength(payload); count+=rows.length;
   }
+  // Explore loads only a few catalog parts, so its series and award shelves get their own small file.
+  const pick = (rank, test) => shelfCards.filter(test).sort((a, b) => rank(b) - rank(a) || String(a.id).localeCompare(String(b.id))).slice(0, 48);
+  const shelves = new Map([...pick(card => seriesLength.get(String(card.id)) || 0, card => card.seriesFirst),
+    ...pick(card => card.awards.length * 10000 + (Number(card.yr) || 0), card => card.awards)].map(card => [card.id, card]));
+  fs.writeFileSync(path.join(root,'uploads/lorefy-book-shelves.json'), JSON.stringify([...shelves.values()]));
   const report={sourceBytes,runtimeBytes,count,contentHash:contentHash.digest('hex')};
   fs.writeFileSync(path.join(dir,'manifest.json'),JSON.stringify(report));
   console.log(report);

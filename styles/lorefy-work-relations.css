@@ -15,3 +15,5 @@
 .lf-work-relations-status button { min-height: 44px; padding-inline: 12px; border: 0; border-radius: var(--radius-s); background: var(--ui-fill); color: var(--ui-action); font: inherit; cursor: pointer; }
 .lf-work-relation:focus-visible,.lf-work-relations a:focus-visible,.lf-work-relations-status button:focus-visible { outline: 2px solid var(--ui-action); outline-offset: 3px; }
 @media (hover: hover) { .lf-work-relation:hover { background: var(--ui-fill); } }
+.lf-book-awards { margin: 0; padding-block: 12px; border-bottom: 1px solid var(--ui-line); color: var(--ui-ink); font-size: var(--type-subhead); line-height: 1.6; }
+.lf-app .lf-work-relation[aria-current="true"] { cursor: default; background: var(--ui-fill); }

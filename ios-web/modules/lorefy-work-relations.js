@@ -188,7 +188,9 @@
         .catch(function () { if (current) set({ key: key, status: 'error', items: [] }); });
       return function () { current = false; };
     }, [key, attempt]);
-    if (!key || (result.key === key && result.status === 'ready' && !result.items.length)) return null;
+    // Books and novels have no AniList entry; their series order comes from Wikidata.
+    if (!key) return root.LorefyBookSeries ? h(root.LorefyBookSeries.Section, props) : null;
+    if (result.key === key && result.status === 'ready' && !result.items.length) return null;
     var loading = result.key !== key || result.status === 'loading', error = result.status === 'error';
     function open(item) {
       var catalog = root.LorefyMangaData || [], w = resolve(item.node, catalog);

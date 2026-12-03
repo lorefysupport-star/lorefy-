@@ -1,0 +1,84 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { plan, ordinal } = require('../tools/import-wikidata-series.cjs');
+const series = require('../modules/lorefy-book-series');
+
+const detail = (x, en, extra) => Object.assign({ x, type: 'Q7725634', en, auth: 'Brandon Sanderson', date: '2006-07-17T00:00:00Z' }, extra);
+const snapshot = {
+  core: [
+    { w: 'Q1', s: 'Q100', ord: '1', genre: 'Fantasy' }, { w: 'Q2', s: 'Q100', ord: '2', genre: 'Fantasy' },
+    { w: 'Q3', s: 'Q100', ord: 'Book Three', genre: 'Fantasy' }, { w: 'Q4', s: 'Q100', ord: '3', genre: 'Fantasy' },
+    { w: 'Q5', s: 'Q100', ord: '4', genre: 'Fantasy' },
+    { w: 'Q6', s: 'Q300', ord: '1', genre: 'Fantasy' }, { w: 'Q7', s: 'Q300', ord: '2', genre: 'Fantasy' }
+  ],
+  details: [
+    detail('Q1', 'The Final Empire', { ol: 'OL1W', award: 'Q255032' }),
+    detail('Q2', 'The Well of Ascension', { ol: 'OL2W', ar: 'بئر الصعود' }),
+    detail('Q3', 'The Hero of Ages'),
+    detail('Q4', 'The Final Empire', { type: 'Q11424' }),
+    detail('Q5', 'The Alloy of Law', { ol: 'OL5W' }),
+    detail('Q6', 'Land of the Lustrous, Volume 1', { auth: 'Haruko Ichikawa' }),
+    detail('Q7', 'Spice Wolf', { auth: 'Isuna Hasekura' }),
+    { x: 'Q100', type: 'Q1667921', en: 'Mistborn', ar: 'مولود الضباب' }
+  ],
+  openLibrary: { docs: { OL9W: { key: '/works/OL9W', cover_i: 77, subject: ['Magic', 'Fantasy fiction'] } }, redirect: { OL5W: 'OL9W' } }
+};
+const catalog = [
+  { id: 'ol-OL1W', title: 'The Final Empire', auth: 'Brandon Sanderson', yr: 2006, type: 'رواية', sourceCoverUrl: 'https://covers.openlibrary.org/b/id/1-L.jpg' },
+  { id: 'n-well', title: 'The Well of Ascension', auth: 'Brandon Sanderson', yr: 2007, type: 'رواية' },
+  { id: 'ln-spice', title: 'Spice Wolf', auth: 'Isuna Hasekura', yr: 2006, type: 'لايت نوفل' }
+];
+
+test('series import matches catalog works, adds the missing books and keeps only numeric order', () => {
+  const result = plan(snapshot, catalog);
+  assert.deepEqual(result.series.Q100[2].map(e => [e[0], e[1]]), [[1, 'ol-OL1W'], [2, 'n-well'], [4, 'wd-Q5']]);
+  assert.deepEqual(result.series.Q100.slice(0, 2), ['Mistborn', 'مولود الضباب']);
+  assert.deepEqual(result.newRows.map(w => w.id), ['wd-Q3', 'wd-Q5'], 'film Q4, a manga volume and a light novel are left out; Q3 has no numeric order');
+  assert.equal(result.series.Q300, undefined);
+  const added = result.newRows.find(w => w.id === 'wd-Q5');
+  assert.equal(added.sourceCoverUrl, 'https://covers.openlibrary.org/b/id/77-L.jpg', 'merged Open Library work is followed');
+  assert.deepEqual(added.genres, ['Fantasy', 'Magic']);
+  assert.equal(added.sourceLicense, 'CC0');
+  assert.deepEqual(result.awards, { 'ol-OL1W': ['hugo'] });
+  assert.deepEqual(result.arabic, { 'n-well': 'بئر الصعود' });
+  assert.equal(ordinal('2.5'), 2.5);
+  assert.equal(ordinal('Book 2'), null);
+});
+
+test('work page shows the longest series, marks the current and next book, and lists awards', () => {
+  const data = { series: {
+    Q100: ['Mistborn', 'مولود الضباب', [[1, 'a', 'One', 2006, ''], [2, 'b', 'Two', 2007, ''], [3, 'c', 'Three', 2008, '']], ''],
+    Q200: ['Era One', '', [[1, 'b', 'Two', 2007, ''], [2, 'c', 'Three', 2008, '']]]
+  }, awards: { old: ['hugo'] }, arabic: {} };
+  const info = series.lookup(data, { id: 'b', _catalogMergedIds: ['old'] }, {});
+  assert.equal(info.id, 'Q100');
+  assert.equal(info.current, 'b');
+  assert.deepEqual(info.awards, ['hugo']);
+  assert.equal(series.lookup(data, { id: 'missing' }, {}), null);
+  data.series.Q100[3] = 'Brandon Sanderson';
+  const curated = series.lookup(Object.assign({}, data), { id: 'n-mistborn', title: 'Mistborn: Two', auth: 'Brandon Sanderson' }, {});
+  assert.equal(curated.current, 'b', 'a curated "Series: Book" copy finds its place');
+  assert.equal(series.lookup(Object.assign({}, data), { id: 'x', title: 'Two', auth: 'Someone Else' }, {}), null);
+  assert.equal(series.lookup(data, { id: 'new' }, { old: 'new' }).awards[0], 'hugo', 'aliases of merged works are honored');
+});
+
+test('generated series catalog only points at works that exist in the catalog', () => {
+  const root = path.join(__dirname, '..');
+  const scope = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'uploads', 'lorefy-series-catalog.js'), 'utf8'), scope);
+  const data = scope.window.LorefySeriesCatalog;
+  const dir = path.join(root, 'uploads', 'catalog-runtime');
+  const ids = new Set(fs.readdirSync(dir).filter(n => /part\d+\.json$/.test(n)).flatMap(n => JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8')).map(w => String(w.id))));
+  const entries = Object.values(data.series).flatMap(s => s[2]);
+  assert.ok(Object.keys(data.series).length > 300);
+  assert.deepEqual(entries.filter(e => !ids.has(e[1])), []);
+  assert.deepEqual(Object.keys(data.awards).filter(id => !ids.has(id)), []);
+  for (const s of Object.values(data.series)) assert.ok(s[2].length >= 2 && s[2].every((e, i, all) => !i || all[i - 1][0] < e[0]));
+  const shelves = JSON.parse(fs.readFileSync(path.join(root, 'uploads', 'lorefy-book-shelves.json'), 'utf8'));
+  assert.ok(shelves.some(w => w.seriesFirst) && shelves.some(w => w.awards));
+  assert.deepEqual(shelves.filter(w => !ids.has(String(w.id)) || !w._discoveryEligible || !w.sourceCoverUrl), [], 'Explore shelves hold only eligible works with covers');
+});

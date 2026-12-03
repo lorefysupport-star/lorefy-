@@ -121,6 +121,9 @@
       if(genreKeys.has(key)||genreKeys.size>=3)return;genreKeys.add(key);
       add('genre-' + index, genre, candidates.filter(function (w) { return genreMatches(w, genre); }), en ? 'From your favorite genres' : 'من أنواعك المفضلة');
     });
+    // Series order and awards come from Wikidata (tools/import-wikidata-series.cjs).
+    add('series-start', en ? 'Series to start from book one' : 'سلاسل تبدأها من الجزء الأول', candidates.filter(function (w) { return w.seriesFirst === true; }), en ? 'Fantasy and science fiction with a set reading order' : 'فانتازيا وخيال علمي بترتيب قراءة واضح');
+    add('awards', en ? 'Award-winning novels' : 'روايات حائزة على جوائز', candidates.filter(function (w) { return (w.awards || []).length > 0; }), en ? 'Hugo, Nebula, World Fantasy and Locus' : 'هوغو ونيبولا والفانتازيا العالمية ولوكس');
     // Author bibliographies remain on author pages; general discovery mixes writers.
     add('short', en ? 'A shorter next read' : 'قراءات لوقت أقصر', candidates.filter(function (w) {
       var pages = first(w, ['pages', 'pageCount']), chapters = first(w, ['ch', 'chapters']);
@@ -148,6 +151,8 @@
       if(definition)return formatKey(work.type)===formatKey(definition[1])&&(curated.has(id)||(work.editorialTopics||[]).includes(definition[0])||(SECTION_TOPICS[topic]||[]).some(function(g){return genreMatches(work,g);}));
       if(key.indexOf('genre-')===0)return genreMatches(work,(preferences.genres||[])[Number(key.slice(6))]);
       if(key==='short')return first(work,['pages','pageCount'])>0&&first(work,['pages','pageCount'])<=250||first(work,['ch','chapters'])>0&&first(work,['ch','chapters'])<=40;
+      if(key==='series-start')return work.seriesFirst===true;
+      if(key==='awards')return (work.awards||[]).length>0;
       if(key==='finished')return /^(مكتمل|مكتملة|completed|finished)$/i.test(work.st||work.status||'');
       if(key==='new-voices')return !!work.auth&&!authors.has(normalized(work.auth));
       if(key==='beyond')return !(preferences.genres||[]).some(function(g){return genreMatches(work,g);});
@@ -375,6 +380,7 @@
     React.useEffect(function () {
       function changed() { setRevision(function (n) { return n + 1; }); }
       function dataChanged() { dataRevision.current++;changed(); }
+      if (root.LorefyBookSeries) root.LorefyBookSeries.ensureShelves();
       root.addEventListener('lorefy:catalog-ingested', dataChanged);
       root.addEventListener('lorefy:catalog-progress', changed);
       root.addEventListener('lorefy:reader-safety-changed', dataChanged);
