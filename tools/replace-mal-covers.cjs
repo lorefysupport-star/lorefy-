@@ -8,8 +8,8 @@ const identity=require('../modules/lorefy-catalog-identity');
 const {rewritePart}=require('./fix-comic-types.cjs');
 const root=path.resolve(__dirname,'..'),uploads=path.join(root,'uploads');
 const LOG=path.join(uploads,'catalog-sources','mal-cover-replacements.json');
+const {anilist,sleep}=require('./anilist.cjs');
 const FIELDS=['sourceCoverUrl','cover','coverImage'];
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const parts=()=>fs.readdirSync(uploads).filter(n=>/^lorefy-data-part\d+\.js$/.test(n)).map(n=>path.join(uploads,n));
 
 function candidates(rows){
@@ -19,14 +19,8 @@ function candidates(rows){
 }
 
 async function page(field,ids){
- const query='query($ids:[Int]){Page(perPage:50){media('+field+':$ids,type:MANGA){id idMal coverImage{extraLarge large}}}}';
- for(let t=0;t<5;t++){
-  const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json','User-Agent':'LorefyCatalog/1.0 (lorefysupport@gmail.com)'},
-   body:JSON.stringify({query,variables:{ids}}),signal:AbortSignal.timeout(60000)}).catch(()=>null);
-  if(r&&r.ok)return (await r.json()).data.Page.media.map(m=>({id:m.id,idMal:m.idMal,cover:m.coverImage.extraLarge||m.coverImage.large||''}));
-  await sleep(r&&r.status===429?(Number(r.headers.get('retry-after'))||60)*1000:5000*(t+1));
- }
- throw Error('AniList request failed');
+ const d=await anilist('query($ids:[Int]){Page(perPage:50){media('+field+':$ids,type:MANGA){id idMal coverImage{extraLarge large}}}}',{ids});
+ return d.Page.media.map(m=>({id:m.id,idMal:m.idMal,cover:m.coverImage.extraLarge||m.coverImage.large||''}));
 }
 async function fetchSnapshot(dir){
  const list=candidates(parts().flatMap(f=>data.extractCatalogRecords(fs.readFileSync(f,'utf8')))),media=[];
@@ -42,7 +36,7 @@ async function fetchSnapshot(dir){
 // An AniList id wins over a MyAnimeList id; a MyAnimeList id shared by two AniList entries is ambiguous.
 function plan(snapshot){
  const byId=new Map(),byMal=new Map();
- for(const m of snapshot.media){byId.set(m.id,m);if(m.idMal)byMal.set(m.idMal,byMal.has(m.idMal)&&byMal.get(m.idMal).id!==m.id?null:m);}
+ for(const m of snapshot.media.filter(Boolean)){byId.set(m.id,m);if(m.idMal)byMal.set(m.idMal,byMal.has(m.idMal)&&(byMal.get(m.idMal)||{}).id!==m.id?null:m);}
  const out=[];
  for(const c of snapshot.candidates){
   const m=c.anilist&&byId.get(c.anilist)||c.mal&&byMal.get(c.mal);

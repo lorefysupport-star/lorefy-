@@ -9,7 +9,7 @@ const root=path.resolve(__dirname,'..');
 const LINKS=path.join(root,'uploads','catalog-sources','native-title-links.json');
 const CJK=/[぀-ヿ一-鿿가-힯]/;
 const ORIGIN={JP:'مانجا',KR:'مانهوا',CN:'مانها',TW:'مانها'};
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const {anilist,sleep}=require('./anilist.cjs');
 // "らんま½" and "らんま1/2" are one title.
 const key=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[\s・·\-–—_:;!?、。,.'"「」『』~〜()[\]⁄/]/g,'');
 // "愛蔵版 フルーツバスケット 4", "バガボンド(8)", "魔探偵ロキ　６巻" -> series title and volume.
@@ -28,14 +28,7 @@ function candidates(catalog){
 }
 
 async function request(search){
- const query='query($s:String){Page(perPage:8){media(search:$s,type:MANGA){id idMal format countryOfOrigin title{romaji english native} synonyms staff(perPage:8){nodes{name{full native}}}}}}';
- for(let t=0;t<5;t++){
-  const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json','User-Agent':'LorefyCatalog/1.0 (lorefysupport@gmail.com)'},
-   body:JSON.stringify({query,variables:{s:search}}),signal:AbortSignal.timeout(60000)}).catch(()=>null);
-  if(r&&r.ok)return (await r.json()).data.Page.media;
-  await sleep(r&&r.status===429?(Number(r.headers.get('retry-after'))||60)*1000:5000*(t+1));
- }
- throw Error('AniList request failed: '+search);
+ return (await anilist('query($s:String){Page(perPage:8){media(search:$s,type:MANGA){id idMal format countryOfOrigin title{romaji english native} synonyms staff(perPage:8){nodes{name{full native}}}}}}',{s:search})).Page.media;
 }
 async function fetchSnapshot(dir){
  const list=candidates(types.catalogRows()),searches={};

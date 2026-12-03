@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-03T13:19:20.123Z
-Source commit: 8c74398cc2d7c8be14623b9e08899f153343da61
+Observed: 2026-12-03T13:37:28.438Z
+Source commit: 1cadd08cc5977fae8cf7a963de8e36b7b93d4238
 
 # Tooling Source Inventory
 
@@ -12,6 +12,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 
 - [scripts/upload-asc-build.mjs](../../scripts/upload-asc-build.mjs) (9284 bytes)
 - [tools/align-native-capacitor.mjs](../../tools/align-native-capacitor.mjs) (1275 bytes)
+- [tools/anilist.cjs](../../tools/anilist.cjs) (788 bytes)
 - [tools/apple-release-audit.mjs](../../tools/apple-release-audit.mjs) (5830 bytes)
 - [tools/arabic-open-catalog-core.js](../../tools/arabic-open-catalog-core.js) (9468 bytes)
 - [tools/audit-arabic-library.js](../../tools/audit-arabic-library.js) (3786 bytes)
@@ -43,6 +44,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/catalog-provider-gateway.js](../../tools/catalog-provider-gateway.js) (5376 bytes)
 - [tools/catalog-summary.cjs](../../tools/catalog-summary.cjs) (527 bytes)
 - [tools/check-frame-art.ps1](../../tools/check-frame-art.ps1) (927 bytes)
+- [tools/enrich-anilist-metadata.cjs](../../tools/enrich-anilist-metadata.cjs) (5396 bytes)
 - [tools/enrich-mangadex-links.js](../../tools/enrich-mangadex-links.js) (1521 bytes)
 - [tools/extract-atelier-headers.ps1](../../tools/extract-atelier-headers.ps1) (1639 bytes)
 - [tools/extract-elven-art.ps1](../../tools/extract-elven-art.ps1) (7788 bytes)
@@ -58,7 +60,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/import-wikidata-comics.cjs](../../tools/import-wikidata-comics.cjs) (14819 bytes)
 - [tools/import-wikidata-series.cjs](../../tools/import-wikidata-series.cjs) (13395 bytes)
 - [tools/inspect-ranobedb-dump.js](../../tools/inspect-ranobedb-dump.js) (652 bytes)
-- [tools/link-native-titles.cjs](../../tools/link-native-titles.cjs) (6577 bytes)
+- [tools/link-native-titles.cjs](../../tools/link-native-titles.cjs) (6085 bytes)
 - [tools/lorefy-api-server.js](../../tools/lorefy-api-server.js) (16479 bytes)
 - [tools/lorefy-ios-usb-session.sh](../../tools/lorefy-ios-usb-session.sh) (772 bytes)
 - [tools/lorefy-performance-local.js](../../tools/lorefy-performance-local.js) (1991 bytes)
@@ -123,6 +125,6 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/refresh-search-edition-assets.mjs](../../tools/refresh-search-edition-assets.mjs) (1797 bytes)
 - [tools/refresh-shelf-acceptance-assets.mjs](../../tools/refresh-shelf-acceptance-assets.mjs) (1544 bytes)
 - [tools/refresh-work-editor-media-assets.mjs](../../tools/refresh-work-editor-media-assets.mjs) (774 bytes)
-- [tools/replace-mal-covers.cjs](../../tools/replace-mal-covers.cjs) (4994 bytes)
+- [tools/replace-mal-covers.cjs](../../tools/replace-mal-covers.cjs) (4543 bytes)
 
 [[07-Source-Atlas]] | [[00-Home]]
