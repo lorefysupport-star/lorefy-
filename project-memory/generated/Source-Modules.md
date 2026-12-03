@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-03T03:25:08.668Z
-Source commit: a7c23da1c596fd4b4a95d838e849c4f0c5b750d5
+Observed: 2026-12-03T03:54:31.230Z
+Source commit: afddb0cd2e283dd5c9b0b7658ef4ffd25f338c63
 
 # Modules Source Inventory
 
@@ -15,18 +15,18 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-avatar-rig.js](../../modules/lorefy-avatar-rig.js) (8522 bytes)
 - [modules/lorefy-bibliographic-overrides.js](../../modules/lorefy-bibliographic-overrides.js) (16454 bytes)
 - [modules/lorefy-bitmap-rig.js](../../modules/lorefy-bitmap-rig.js) (4436 bytes)
-- [modules/lorefy-book-series.js](../../modules/lorefy-book-series.js) (9758 bytes)
+- [modules/lorefy-book-series.js](../../modules/lorefy-book-series.js) (9770 bytes)
 - [modules/lorefy-catalog-data.js](../../modules/lorefy-catalog-data.js) (12655 bytes)
 - [modules/lorefy-catalog-detail-cache.js](../../modules/lorefy-catalog-detail-cache.js) (1069 bytes)
 - [modules/lorefy-catalog-identity.js](../../modules/lorefy-catalog-identity.js) (29433 bytes)
-- [modules/lorefy-catalog-loader.js](../../modules/lorefy-catalog-loader.js) (31770 bytes)
+- [modules/lorefy-catalog-loader.js](../../modules/lorefy-catalog-loader.js) (31782 bytes)
 - [modules/lorefy-catalog-map-loader.js](../../modules/lorefy-catalog-map-loader.js) (1838 bytes)
 - [modules/lorefy-catalog-plan.js](../../modules/lorefy-catalog-plan.js) (12215 bytes)
 - [modules/lorefy-catalog-policy.js](../../modules/lorefy-catalog-policy.js) (6939 bytes)
 - [modules/lorefy-catalog-requests.js](../../modules/lorefy-catalog-requests.js) (2313 bytes)
-- [modules/lorefy-catalog-search-worker.js](../../modules/lorefy-catalog-search-worker.js) (2310 bytes)
+- [modules/lorefy-catalog-search-worker.js](../../modules/lorefy-catalog-search-worker.js) (2314 bytes)
 - [modules/lorefy-catalog-updater.js](../../modules/lorefy-catalog-updater.js) (13302 bytes)
-- [modules/lorefy-catalog-worker.js](../../modules/lorefy-catalog-worker.js) (3281 bytes)
+- [modules/lorefy-catalog-worker.js](../../modules/lorefy-catalog-worker.js) (3297 bytes)
 - [modules/lorefy-chapter-detail-core.js](../../modules/lorefy-chapter-detail-core.js) (5071 bytes)
 - [modules/lorefy-chapter-detail.js](../../modules/lorefy-chapter-detail.js) (51827 bytes)
 - [modules/lorefy-chapter-metadata.js](../../modules/lorefy-chapter-metadata.js) (14018 bytes)

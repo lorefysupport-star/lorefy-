@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-03T03:25:08.668Z
-Source commit: a7c23da1c596fd4b4a95d838e849c4f0c5b750d5
+Observed: 2026-12-03T03:54:31.230Z
+Source commit: afddb0cd2e283dd5c9b0b7658ef4ffd25f338c63
 
 # Tooling Source Inventory
 
@@ -53,7 +53,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/import-openlibrary-dump.js](../../tools/import-openlibrary-dump.js) (7124 bytes)
 - [tools/import-openlibrary-popular.cjs](../../tools/import-openlibrary-popular.cjs) (8921 bytes)
 - [tools/import-ranobedb-dump.js](../../tools/import-ranobedb-dump.js) (7297 bytes)
-- [tools/import-wikidata-comics.cjs](../../tools/import-wikidata-comics.cjs) (5587 bytes)
+- [tools/import-wikidata-comics.cjs](../../tools/import-wikidata-comics.cjs) (14600 bytes)
 - [tools/import-wikidata-series.cjs](../../tools/import-wikidata-series.cjs) (13395 bytes)
 - [tools/inspect-ranobedb-dump.js](../../tools/inspect-ranobedb-dump.js) (652 bytes)
 - [tools/lorefy-api-server.js](../../tools/lorefy-api-server.js) (16479 bytes)

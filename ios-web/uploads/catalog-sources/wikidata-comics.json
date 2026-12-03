@@ -2,10 +2,41 @@
   "source": "Wikidata",
   "license": "CC0",
   "licenseUrl": "https://www.wikidata.org/wiki/Wikidata:Licensing",
-  "retrievedAt": "2026-11-13T17:16:13.499Z",
-  "query": "SELECT DISTINCT ?item ?title ?ar ?kind\nWHERE {\n ?item wdt:P31 wd:Q14406742.\n FILTER NOT EXISTS { ?item wdt:P31 wd:Q8274. }\n BIND(wd:Q14406742 AS ?kind)\n ?item rdfs:label ?title. FILTER(LANG(?title)=\"en\")\n OPTIONAL { ?item rdfs:label ?ar. FILTER(LANG(?ar)=\"ar\") }\n} LIMIT 2000",
-  "inputHash": "e3fa6cd5ffb45d93ba0381375f68db7f60a486251668d8a5dec4cd80b54b62af",
-  "count": 2000,
+  "covers": "Open Library cover ids and Wikimedia Commons files (P18) only; no publisher images are copied",
+  "retrievedAt": "2026-12-03T03:49:38.288Z",
+  "classes": {
+    "Q14406742": {
+      "min": 0,
+      "level": "series"
+    },
+    "Q725377": {
+      "min": 0,
+      "level": "work",
+      "genre": "Graphic Novel"
+    },
+    "Q838795": {
+      "min": 1,
+      "level": "series",
+      "genre": "Comic Strip"
+    },
+    "Q213369": {
+      "min": 1,
+      "level": "series",
+      "genre": "Webcomic"
+    },
+    "Q1004": {
+      "min": 2,
+      "level": "work"
+    },
+    "Q1760610": {
+      "min": 2,
+      "level": "work"
+    }
+  },
+  "inputHash": "be245543db264a1ec15150b7a889bcb7171c4f26c97899f65d4e804a8c774fca",
+  "count": 7205,
+  "enriched": 1978,
+  "added": 5205,
   "parts": [
     164,
     165,
@@ -13,6 +44,24 @@
     167,
     168,
     169,
-    170
+    170,
+    186,
+    187,
+    188,
+    189,
+    190,
+    191,
+    192,
+    193,
+    194,
+    195,
+    196,
+    197,
+    198,
+    199,
+    200,
+    201,
+    202,
+    203
   ]
 }

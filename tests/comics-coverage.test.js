@@ -37,14 +37,24 @@ test('long comic queries retain the full title within the gateway limit',async()
  const h=catalog();await h.api.search(title,'Comics');
  const q=h.calls[0].searchParams.get('q');assert.ok(q.length<=160);assert.ok(q.includes(title));
 });
-test('Wikidata comic import retains verified series provenance with no invented score or art',()=>{
- const {mapBinding}=require('../tools/import-wikidata-comics.cjs');
- const w=mapBinding({item:{value:'http://www.wikidata.org/entity/Q2515'},title:{value:'Kick-Ass'},ar:{value:'كيك آس'},authors:{value:'Mark Millar'},date:{value:'2008-01-01T00:00:00Z'},kind:{value:'http://www.wikidata.org/entity/Q14406742'}});
- assert.equal(w.id,'wd-Q2515');assert.equal(w.catalogLevel,'series');assert.equal(w.type,'كوميكس');
- assert.equal(w.sourceLicense,'CC0');assert.equal(w.sourceUrl,'https://www.wikidata.org/wiki/Q2515');
- assert.equal(w.ch,0);assert.equal(w.r,0);assert.equal(w.sourceCoverUrl,'');assert.equal(w.metadataOnly,true);
- assert.equal(mapBinding({item:{value:'http://evil.invalid/Q2515'},title:{value:'Fake'}}),null);
- assert.equal(mapBinding({item:{value:'http://www.wikidata.org/entity/Q1'},title:{value:'Universe'},kind:{value:'http://www.wikidata.org/entity/Q5'}}),null);
+test('Wikidata comics import fills creators, publisher, year, genres and a free cover, and leaves out manga and adult comics',()=>{
+ const {plan}=require('../tools/import-wikidata-comics.cjs');
+ const prop=(x,p,v,label)=>[x,p,v,label||''];
+ const snapshot={core:{Q1:{s:40,classes:['Q14406742']},Q2:{s:9,classes:['Q725377']},Q3:{s:5,classes:['Q14406742']},Q4:{s:5,classes:['Q14406742']},Q5:{s:5,classes:['Q725377']}},
+  labels:[['Q1','fr','Blake et Mortimer'],['Q1','en','Blake and Mortimer'],['Q1','ar','بليك ومورتيمر'],['Q2','fr','Persepolis'],['Q3','en','Ninja Scroll'],['Q4','en','Lust'],['Q5','en','Already There']],
+  props:[prop('Q1','P50','Q9','Edgar P. Jacobs'),prop('Q1','P123','Q8','Dargaud'),prop('Q1','P136','Q7','adventure comic'),prop('Q1','P577','1946-09-26T00:00:00Z'),prop('Q1','P582','1977-01-01T00:00:00Z'),
+   prop('Q2','P170','Q6','Marjane Satrapi'),prop('Q2','P577','2000-01-01T00:00:00Z'),prop('Q2','P18','http://commons.wikimedia.org/wiki/Special:FilePath/Persepolis%20cover.jpg'),
+   prop('Q3','P495','Q17','Japan'),prop('Q4','P136','Q5','erotic comics'),prop('Q5','P648','OL5W')],
+  openLibrary:{docs:{OL6W:{key:'/works/OL6W',cover_i:12}},redirect:{OL5W:'OL6W'}}};
+ const result=plan(snapshot,[{id:'wd-Q1',title:'Blake and Mortimer',ar:'Blake and Mortimer',type:'كوميكس'},{id:'ol-OL6W',title:'Already There',type:'كوميكس'}]);
+ const shell=result.updates['wd-Q1'];
+ assert.equal(shell.title,'Blake and Mortimer');assert.equal(shell.ar,'بليك ومورتيمر');assert.equal(shell.auth,'Edgar P. Jacobs');assert.equal(shell.yr,1946);
+ assert.equal(shell.publisher,'Dargaud');assert.equal(shell.st,'مكتملة');assert.deepEqual(shell.genres,['Comics','Adventure']);assert.ok(shell.tags.includes('Dargaud'));
+ assert.deepEqual(result.newRows.map(w=>w.id),['wd-Q2'],'Japanese series, an erotic comic and an Open Library duplicate are left out');
+ const added=result.newRows[0];
+ assert.equal(added.title,'Persepolis','a French label is used when there is no English one');assert.deepEqual(added.genres,['Comics','Graphic Novel']);
+ assert.equal(added.catalogLevel,'work');assert.equal(added.sourceCoverUrl,'https://commons.wikimedia.org/wiki/Special:FilePath/Persepolis%20cover.jpg?width=480');
+ assert.equal(added.r,0);assert.equal(added.ch,0);assert.equal(added.sourceLicense,'CC0');assert.equal(added.isAdult,undefined);
 });
 test('compact runtime preserves imported series/source boundaries and missing-media policy',()=>{
  const {compactRecord,featuresRuntime}=require('../tools/build-runtime-catalog');
@@ -52,14 +62,15 @@ test('compact runtime preserves imported series/source boundaries and missing-me
  const c=compactRecord(record,featuresRuntime());
  for(const key of ['catalogLevel','metadataOnly','wikidataId','source','sourceUrl','sourceLicense'])assert.equal(c[key],record[key],key);
 });
-test('bundled comics source is indexed, bounded and never fabricates content classification or reading totals',()=>{
+test('bundled comics source is indexed, bounded and never fabricates content classification, reading totals or cover rights',()=>{
  const manifest=JSON.parse(fs.readFileSync('uploads/catalog-sources/wikidata-comics.json','utf8'));
  const index=JSON.parse(fs.readFileSync('uploads/catalog-search-index.json','utf8'));
  const records=manifest.parts.flatMap(part=>JSON.parse(fs.readFileSync('uploads/catalog-runtime/lorefy-data-part'+part+'.json','utf8')));
- assert.equal(records.length,2000);assert.equal(manifest.count,records.length);
+ assert.ok(records.length>2000);assert.equal(manifest.count,records.length);
  assert.equal(new Set(records.map(w=>w.id)).size,records.length);
  const indexed=new Set(index.records.map(r=>r[1]));
- for(const w of records){assert.ok(indexed.has(w.id));assert.equal(w.type,'كوميكس');assert.equal(w.catalogLevel,'series');assert.equal(w.sourceLicense,'CC0');
-  assert.equal(w.metadataOnly,true);assert.equal(w.r,0);assert.equal(w.ch,0);assert.equal(w.isAdult,undefined);assert.equal(w.sourceCoverUrl,'');
+ for(const w of records){assert.ok(indexed.has(w.id));assert.equal(w.type,'كوميكس');assert.match(w.catalogLevel,/^(?:series|work)$/);assert.equal(w.sourceLicense,'CC0');
+  assert.equal(w.metadataOnly,true);assert.equal(w.r,0);assert.equal(w.ch,0);assert.equal(w.isAdult,undefined);
+  assert.match(w.sourceCoverUrl,/^(?:$|https:\/\/covers\.openlibrary\.org\/|https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/)/);
   assert.ok(w.sourceUrl.endsWith(w.wikidataId));}
 });
