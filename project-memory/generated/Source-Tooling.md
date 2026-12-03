@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-03T07:48:03.704Z
-Source commit: 2940780200e356c1b63d6d879ff608687f69521b
+Observed: 2026-12-03T13:07:48.244Z
+Source commit: 4325dbaf7798e10c4c8c923f8730461356a3f982
 
 # Tooling Source Inventory
 
@@ -48,7 +48,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/extract-elven-art.ps1](../../tools/extract-elven-art.ps1) (7788 bytes)
 - [tools/extract-motion-atelier.ps1](../../tools/extract-motion-atelier.ps1) (6906 bytes)
 - [tools/fix-capacitor-spm-paths.mjs](../../tools/fix-capacitor-spm-paths.mjs) (611 bytes)
-- [tools/fix-comic-types.cjs](../../tools/fix-comic-types.cjs) (9654 bytes)
+- [tools/fix-comic-types.cjs](../../tools/fix-comic-types.cjs) (9947 bytes)
 - [tools/import-arabic-open-catalog.js](../../tools/import-arabic-open-catalog.js) (7942 bytes)
 - [tools/import-mangadex-metadata.js](../../tools/import-mangadex-metadata.js) (5698 bytes)
 - [tools/import-openlibrary-comic-volumes.cjs](../../tools/import-openlibrary-comic-volumes.cjs) (11164 bytes)
@@ -58,6 +58,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/import-wikidata-comics.cjs](../../tools/import-wikidata-comics.cjs) (14819 bytes)
 - [tools/import-wikidata-series.cjs](../../tools/import-wikidata-series.cjs) (13395 bytes)
 - [tools/inspect-ranobedb-dump.js](../../tools/inspect-ranobedb-dump.js) (652 bytes)
+- [tools/link-native-titles.cjs](../../tools/link-native-titles.cjs) (6577 bytes)
 - [tools/lorefy-api-server.js](../../tools/lorefy-api-server.js) (16479 bytes)
 - [tools/lorefy-ios-usb-session.sh](../../tools/lorefy-ios-usb-session.sh) (772 bytes)
 - [tools/lorefy-performance-local.js](../../tools/lorefy-performance-local.js) (1991 bytes)

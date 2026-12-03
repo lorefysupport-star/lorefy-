@@ -104,6 +104,15 @@ function rewritePart(file,change){
  return changed;
 }
 
+// The log is cumulative and keeps each record's original type: the runtime build reads it (build-runtime-catalog.js).
+// done: [id, from, to, source, ref]; meta replaces the file's description fields, other fields are kept.
+function logFixes(done,meta={}){
+ const file=fs.existsSync(FIXES)?JSON.parse(fs.readFileSync(FIXES,'utf8')):{fixes:[]};
+ const log=new Map(file.fixes.map(f=>[String(f[0]),f]));
+ for(const f of done){const old=log.get(String(f[0]));if(old&&old[1]===f[2])log.delete(String(f[0]));else log.set(String(f[0]),old?[f[0],old[1],f[2],f[3],f[4]]:f);}
+ fs.writeFileSync(FIXES,JSON.stringify(Object.assign(file,meta,{fixed:log.size,fixes:[...log.values()]}),null,1)+'\n');
+}
+
 function writeOutputs(snapshotPath){
  const payload=fs.readFileSync(snapshotPath,'utf8'),snapshot=JSON.parse(payload);
  if(!Array.isArray(snapshot.candidates)||!snapshot.searches)throw Error('Invalid snapshot');
@@ -115,12 +124,9 @@ function writeOutputs(snapshotPath){
  for(const name of fs.readdirSync(uploads).filter(n=>/^lorefy-data-part\d+\.js$/.test(n)))
   rewritePart(path.join(uploads,name),row=>{const f=byId.get(String(row.id));if(!f||row.type===f.to&&row.typeSource)return false;
    if(row.type!==f.to)done.push([row.id,row.type,f.to,f.source,f.ref]);row.type=f.to;row.typeSource=f.source;return true;});
- // The log is cumulative and keeps each record's original type: the runtime build reads it (build-runtime-catalog.js).
- const log=new Map(previous().map(f=>[String(f[0]),f]));
- for(const f of done){const old=log.get(String(f[0]));if(old&&old[1]===f[2])log.delete(String(f[0]));else log.set(String(f[0]),old?[f[0],old[1],f[2],f[3],f[4]]:f);}
- fs.writeFileSync(FIXES,JSON.stringify({source:'MangaUpdates series type (exact title, author check) and Lorefy review',
+ logFixes(done,{source:'MangaUpdates series type (exact title, author check) and Lorefy review',
   sourceUrl:'https://api.mangaupdates.com/',retrievedAt:snapshot.retrievedAt,inputHash:crypto.createHash('sha256').update(payload).digest('hex'),
-  candidates:snapshot.candidates.length,fixed:log.size,fixes:[...log.values()]},null,1)+'\n');
+  candidates:snapshot.candidates.length});
  execFileSync(process.execPath,[path.join(root,'tools','build-catalog-map.js')],{stdio:'inherit'});
  const count={};for(const f of done)count[f[2]]=(count[f[2]]||0)+1;
  console.log(JSON.stringify({candidates:snapshot.candidates.length,fixed:done.length,count}));
@@ -133,4 +139,4 @@ async function main(args){
  throw Error('Use --fetch <dir> or --input <snapshot.json>');
 }
 if(require.main===module)main(process.argv.slice(2)).catch(e=>{console.error(e);process.exitCode=1;});
-module.exports={plan,baseTitle,candidates,rewritePart};
+module.exports={plan,baseTitle,candidates,rewritePart,logFixes,catalogRows};
