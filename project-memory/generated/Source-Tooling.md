@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-03T04:36:39.954Z
-Source commit: 023c550ac99e1206d75836b4eeaffa9a5176f113
+Observed: 2026-12-03T05:21:58.839Z
+Source commit: 0cddbc7d1d83f97e6d91ff06700da6ce6a8d1b71
 
 # Tooling Source Inventory
 
@@ -31,7 +31,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/build-chapter-runtime.js](../../tools/build-chapter-runtime.js) (4115 bytes)
 - [tools/build-ios-simulator-local.sh](../../tools/build-ios-simulator-local.sh) (1281 bytes)
 - [tools/build-lucide-runtime.js](../../tools/build-lucide-runtime.js) (1307 bytes)
-- [tools/build-runtime-catalog.js](../../tools/build-runtime-catalog.js) (10933 bytes)
+- [tools/build-runtime-catalog.js](../../tools/build-runtime-catalog.js) (11470 bytes)
 - [tools/build-tester-lab.mjs](../../tools/build-tester-lab.mjs) (6130 bytes)
 - [tools/bump-preview-readers-assets.mjs](../../tools/bump-preview-readers-assets.mjs) (951 bytes)
 - [tools/bump-public-appearance-assets.mjs](../../tools/bump-public-appearance-assets.mjs) (1432 bytes)
@@ -48,6 +48,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/extract-elven-art.ps1](../../tools/extract-elven-art.ps1) (7788 bytes)
 - [tools/extract-motion-atelier.ps1](../../tools/extract-motion-atelier.ps1) (6906 bytes)
 - [tools/fix-capacitor-spm-paths.mjs](../../tools/fix-capacitor-spm-paths.mjs) (611 bytes)
+- [tools/fix-comic-types.cjs](../../tools/fix-comic-types.cjs) (7829 bytes)
 - [tools/import-arabic-open-catalog.js](../../tools/import-arabic-open-catalog.js) (7942 bytes)
 - [tools/import-mangadex-metadata.js](../../tools/import-mangadex-metadata.js) (5698 bytes)
 - [tools/import-openlibrary-comic-volumes.cjs](../../tools/import-openlibrary-comic-volumes.cjs) (11164 bytes)

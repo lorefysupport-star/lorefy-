@@ -69,7 +69,9 @@ test('bundled comics source is indexed, bounded and never fabricates content cla
  assert.ok(records.length>2000);assert.equal(manifest.count,records.length);
  assert.equal(new Set(records.map(w=>w.id)).size,records.length);
  const indexed=new Set(index.records.map(r=>r[1]));
- for(const w of records){assert.ok(indexed.has(w.id));assert.equal(w.type,'كوميكس');assert.match(w.catalogLevel,/^(?:series|work)$/);assert.equal(w.sourceLicense,'CC0');
+ // Manga confirmed by MangaUpdates (tools/fix-comic-types.cjs) keep their corrected type.
+ const retyped=new Map(JSON.parse(fs.readFileSync('uploads/catalog-sources/comic-type-fixes.json','utf8')).fixes.map(f=>[f[0],f[2]]));
+ for(const w of records){assert.ok(indexed.has(w.id));assert.equal(w.type,retyped.get(w.id)||'كوميكس');assert.match(w.catalogLevel,/^(?:series|work)$/);assert.equal(w.sourceLicense,'CC0');
   assert.equal(w.metadataOnly,true);assert.equal(w.r,0);assert.equal(w.ch,0);assert.equal(w.isAdult,undefined);
   assert.match(w.sourceCoverUrl,/^(?:$|https:\/\/covers\.openlibrary\.org\/|https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/)/);
   assert.ok(w.sourceUrl.endsWith(w.wikidataId));}

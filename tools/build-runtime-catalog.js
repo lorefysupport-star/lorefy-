@@ -104,6 +104,7 @@ function main() {
   const freeWindow = {};
   vm.runInNewContext(fs.readFileSync(path.join(root,'uploads/lorefy-free-reads.js'),'utf8'), {window: freeWindow});
   const freeReads = freeWindow.LorefyFreeReads.works;
+  const retyped = new Map(require('../uploads/catalog-sources/comic-type-fixes.json').fixes.map(f => [String(f[0]), f[1]]));
   const shelfCards = [], publisherCards = {};
   for (const {name, sourceBytes: bytes, rows} of parts) {
     for (const row of rows) {
@@ -119,7 +120,12 @@ function main() {
         if (/^https?:\/\/(?:[^/]*\.)?(?:freewebnovel\.com|jarir\.com)\//i.test(String(row[field]||''))) row[field] = '';
       }
     }
-    const cards = rows.map(row=>compactRecord(row,features));
+    const cards = rows.map(row => {
+      const card = compactRecord(row, features), from = retyped.get(String(row.id));
+      // A comic retyped as manga keeps the subject-heading check it passed as a comic; library manga is not admitted by headings.
+      if (from) Object.assign(card, {_recommendationEligible: policy.isRecommendationEligible({...row, type: from}), _discoveryEligible: policy.isDiscoveryEligible({...row, type: from})});
+      return card;
+    });
     for (const card of cards) if ((card.seriesFirst || card.awards || card.gutenberg || card.comicSeriesFirst) && card._discoveryEligible && card.sourceCoverUrl) shelfCards.push(card);
     for (const card of cards) {
       // Volume 2+ would fill a publisher page with one series; its series page lists them.
