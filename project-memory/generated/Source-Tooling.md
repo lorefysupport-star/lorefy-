@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-03T13:07:48.244Z
-Source commit: 4325dbaf7798e10c4c8c923f8730461356a3f982
+Observed: 2026-12-03T13:19:20.123Z
+Source commit: 8c74398cc2d7c8be14623b9e08899f153343da61
 
 # Tooling Source Inventory
 
@@ -123,5 +123,6 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/refresh-search-edition-assets.mjs](../../tools/refresh-search-edition-assets.mjs) (1797 bytes)
 - [tools/refresh-shelf-acceptance-assets.mjs](../../tools/refresh-shelf-acceptance-assets.mjs) (1544 bytes)
 - [tools/refresh-work-editor-media-assets.mjs](../../tools/refresh-work-editor-media-assets.mjs) (774 bytes)
+- [tools/replace-mal-covers.cjs](../../tools/replace-mal-covers.cjs) (4994 bytes)
 
 [[07-Source-Atlas]] | [[00-Home]]
