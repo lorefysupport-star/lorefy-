@@ -300,6 +300,9 @@ test('page URLs are excluded from cover sources and image URLs use the validated
   // Retailer and piracy-site art is no longer displayed (2026-12-03 catalog cleanup).
   assert.equal(api.displayUrl('https://ak-asset.jarir.com/example/cover.jpg'), '');
   assert.equal(api.displayUrl('https://freewebnovel.com/files/article/image/1/1/1s.jpg'), '');
+  // The hosted media proxy does not fetch them either.
+  const gateway = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'functions', 'lorefy-public', 'index.ts'), 'utf8');
+  assert.doesNotMatch(gateway.match(/IMAGE_HOSTS = new Set\(\[([^\]]*)\]/)[1], /jarir|freewebnovel/);
 });
 
 test('Capacitor iOS keeps remote cover URLs instead of routing them to the unavailable localhost proxy', () => {

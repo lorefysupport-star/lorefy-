@@ -118,8 +118,6 @@ test("the public gateway bounds provider paths instead of proxying arbitrary URL
   assert.match(gateway, /search\.delete\("path"\)/);
   assert.match(gateway, /search\.delete\("work"\)/);
   assert.match(gateway, /provider !== "catalog-openlibrary"/);
-  assert.match(gateway, /ak-asset\.jarir\.com/);
-  assert.match(gateway, /freewebnovel\.com/);
   assert.match(gateway, /catalog-wikipedia/);
   assert.match(gateway, /catalog-wikidata/);
   assert.match(gateway, /catalog-commons/);

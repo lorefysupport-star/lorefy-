@@ -5,7 +5,7 @@ const IMAGE_HOSTS = new Set([
   "covers.openlibrary.org", "images.ranobedb.org", "uploads.mangadex.org", "books.google.com",
   "books.googleusercontent.com", "lh3.googleusercontent.com", "m.media-amazon.com",
   "images-na.ssl-images-amazon.com", "commons.wikimedia.org", "upload.wikimedia.org",
-  "images.weserv.nl", "wsrv.nl", "archive.org", "ak-asset.jarir.com", "freewebnovel.com"
+  "images.weserv.nl", "wsrv.nl", "archive.org"
 ]);
 const MAX_MEDIA_BYTES = 8 * 1024 * 1024;
 const MAX_CATALOG_BYTES = 4 * 1024 * 1024;

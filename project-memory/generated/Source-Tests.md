@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-03T13:53:24.524Z
-Source commit: 066277fad84bce437046af7b8280fdf49472ae53
+Observed: 2026-12-03T14:29:22.742Z
+Source commit: 40ac9b3306ad2faaa319204278a01c1e1d655d60
 
 # Tests Source Inventory
 
@@ -211,7 +211,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/cover-edition-choice.test.js](../../tests/cover-edition-choice.test.js) (5954 bytes)
 - [tests/cover-media.test.js](../../tests/cover-media.test.js) (10980 bytes)
 - [tests/cover-preparation-performance.test.js](../../tests/cover-preparation-performance.test.js) (2909 bytes)
-- [tests/cover-source-lock.test.js](../../tests/cover-source-lock.test.js) (15683 bytes)
+- [tests/cover-source-lock.test.js](../../tests/cover-source-lock.test.js) (15969 bytes)
 - [tests/crafted-frames.test.js](../../tests/crafted-frames.test.js) (7593 bytes)
 - [tests/crafted-projection-sql.test.js](../../tests/crafted-projection-sql.test.js) (5557 bytes)
 - [tests/custom-appearance.test.js](../../tests/custom-appearance.test.js) (7565 bytes)
@@ -391,7 +391,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/release-legal.test.js](../../tests/release-legal.test.js) (2531 bytes)
 - [tests/release-output-integrity.test.js](../../tests/release-output-integrity.test.js) (4202 bytes)
 - [tests/release-v11-regressions.test.js](../../tests/release-v11-regressions.test.js) (5410 bytes)
-- [tests/release-v13-readiness.test.js](../../tests/release-v13-readiness.test.js) (7174 bytes)
+- [tests/release-v13-readiness.test.js](../../tests/release-v13-readiness.test.js) (6937 bytes)
 - [tests/report-studio.test.js](../../tests/report-studio.test.js) (8589 bytes)
 - [tests/review-backend-owner.test.js](../../tests/review-backend-owner.test.js) (7855 bytes)
 - [tests/review-earned-progress.test.js](../../tests/review-earned-progress.test.js) (2106 bytes)
