@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-02T23:23:06.020Z
-Source commit: 882314150f438fee60710e1842753e860266eba3
+Observed: 2026-12-02T23:46:17.096Z
+Source commit: fd866160edacd8dd6c331f6f594f858fea47ea56
 
 # Tests Source Inventory
 
@@ -119,7 +119,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/build33-recovery.test.js](../../tests/build33-recovery.test.js) (4401 bytes)
 - [tests/catalog-api-integrity-performance.test.js](../../tests/catalog-api-integrity-performance.test.js) (11305 bytes)
 - [tests/catalog-bulk-import.test.js](../../tests/catalog-bulk-import.test.js) (4812 bytes)
-- [tests/catalog-cleanup.test.js](../../tests/catalog-cleanup.test.js) (3938 bytes)
+- [tests/catalog-cleanup.test.js](../../tests/catalog-cleanup.test.js) (4777 bytes)
 - [tests/catalog-content-policy.test.js](../../tests/catalog-content-policy.test.js) (7640 bytes)
 - [tests/catalog-demand-loading.test.js](../../tests/catalog-demand-loading.test.js) (13046 bytes)
 - [tests/catalog-discovery-language.test.js](../../tests/catalog-discovery-language.test.js) (1344 bytes)

@@ -6,9 +6,16 @@
     var status = String(value || '').trim().toLowerCase();
     if (/^(?:مكتملة?|completed?|finished)$/.test(status)) return 'مكتملة';
     if (/^(?:مستمرة?|ongoing|publishing|releasing)$/.test(status)) return 'مستمرة';
-    if (/^(?:متوقفة?|hiatus|paused|stalled|cancelled|canceled|discontinued)$/.test(status)) return 'متوقفة';
+    if (/^(?:متوقفة?|(?:on )?hiatus|paused|stalled|cancelled|canceled|discontinued)$/.test(status)) return 'متوقفة';
     if (/^(?:قادمة|upcoming|not_yet_released)$/.test(status)) return 'قادمة';
     return '';
+  }
+
+  // Chapter metadata carries a dated provider status (Vagabond: MAL "On Hiatus", catalog said ongoing).
+  function statusFor(work, chapterData) {
+    var chapter = chapterData && chapterData[work.id];
+    var verified = chapter && !/freewebnovel/i.test(String(chapter.source || '')) && publicationStatus(chapter.status);
+    return verified || publicationStatus(work.st);
   }
 
   function apply(records) {
@@ -29,7 +36,7 @@
       if (work.type === 'مانها') ['synopsis', 'synopsisAr'].forEach(function (field) {
         if (typeof work[field] === 'string') work[field] = work[field].replace(/مانهوا صيني(?:ّ?ة)?/g, 'مانها صينية');
       });
-      work.st = publicationStatus(work.st);
+      work.st = statusFor(work, global.LorefyChapterData);
       // No catalog source reports Lorefy reading activity; these were made up.
       work.weeklyReads = 0;
       work.listAdds = 0;
@@ -91,8 +98,9 @@
 
   global.LorefyCatalogQuality = {
     schema: 1,
-    version: '2026-12-03-catalog-covers-v8',
+    version: '2026-12-03-catalog-status-v9',
     correctedSyntheticRatings: corrected,
+    statusFor: statusFor,
     apply: apply
   };
 })(window);

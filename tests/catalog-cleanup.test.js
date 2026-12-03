@@ -70,3 +70,18 @@ test('Jarir store photos are not shown as covers', () => {
   assert.equal(work.sourceCoverUrl, '');
   assert.equal(work.title, 'هاري بوتر');
 });
+
+test('provider chapter metadata supplies the publication status, but piracy listings do not', () => {
+  const chapters = {
+    'mal-manga-656-vagabond': { status: 'On Hiatus', source: 'Jikan / MyAnimeList' },
+    'mal-manga-1-monster': { status: 'Finished', source: 'Jikan / MyAnimeList' },
+    'fwn-novel-x': { status: 'مكتملة', source: 'FreeWebNovel metadata' }
+  };
+  const scope = { window: { LorefyMangaData: [
+    { id: 'mal-manga-656-vagabond', st: 'مستمرة' },
+    { id: 'mal-manga-1-monster', st: '' },
+    { id: 'fwn-novel-x', st: 'مستوردة' }
+  ], LorefyChapterData: chapters } };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'uploads', 'lorefy-catalog-quality.js'), 'utf8'), scope);
+  assert.deepEqual(scope.window.LorefyMangaData.map(w => w.st), ['متوقفة', 'مكتملة', '']);
+});

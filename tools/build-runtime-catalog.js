@@ -68,8 +68,15 @@ function main() {
     return {name, sourceBytes: Buffer.byteLength(source), rows};
   });
   const covers = safeCovers(parts);
+  // The catalog worker never loads chapter metadata, so its provider statuses are applied here.
+  const chapterWindow = {};
+  vm.runInNewContext(fs.readFileSync(path.join(root,'uploads/lorefy-chapter-overrides.js'),'utf8'), {window: chapterWindow});
+  const qualityWindow = {LorefyMangaData: []};
+  vm.runInNewContext(fs.readFileSync(path.join(root,'uploads/lorefy-catalog-quality.js'),'utf8'), {window: qualityWindow});
+  const statusFor = work => qualityWindow.LorefyCatalogQuality.statusFor(work, chapterWindow.LorefyChapterData);
   for (const {name, sourceBytes: bytes, rows} of parts) {
     for (const row of rows) {
+      row.st = statusFor(row);
       if (identity.isRiskyCover(row.sourceCoverUrl) && covers.has(String(row.id))) row.sourceCoverUrl = covers.get(String(row.id));
       // Same rule as uploads/lorefy-catalog-quality.js, so precomputed discovery eligibility matches.
       for (const field of ['sourceCoverUrl','cover','coverImage']) {
