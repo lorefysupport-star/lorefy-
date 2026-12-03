@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-03T16:01:32.741Z
-Source commit: a69af974e63c3c3fa63875cbf824fc24c5c2b416
+Observed: 2026-12-03T20:04:12.225Z
+Source commit: d20e8919d4cb5ab3cb76dc99857dae292585a7a4
 
 # Tooling Source Inventory
 
@@ -45,8 +45,8 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/catalog-refresh.cjs](../../tools/catalog-refresh.cjs) (3340 bytes)
 - [tools/catalog-summary.cjs](../../tools/catalog-summary.cjs) (527 bytes)
 - [tools/check-frame-art.ps1](../../tools/check-frame-art.ps1) (927 bytes)
-- [tools/enrich-anilist-metadata.cjs](../../tools/enrich-anilist-metadata.cjs) (5941 bytes)
-- [tools/enrich-gcd-series.cjs](../../tools/enrich-gcd-series.cjs) (6314 bytes)
+- [tools/enrich-anilist-metadata.cjs](../../tools/enrich-anilist-metadata.cjs) (5947 bytes)
+- [tools/enrich-gcd-series.cjs](../../tools/enrich-gcd-series.cjs) (8764 bytes)
 - [tools/enrich-mangadex-links.js](../../tools/enrich-mangadex-links.js) (1521 bytes)
 - [tools/extract-atelier-headers.ps1](../../tools/extract-atelier-headers.ps1) (1639 bytes)
 - [tools/extract-elven-art.ps1](../../tools/extract-elven-art.ps1) (7788 bytes)

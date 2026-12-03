@@ -88,4 +88,4 @@ async function main(args){
  throw Error('Use --fetch <dir> or --input <snapshot.json>');
 }
 if(require.main===module)main(process.argv.slice(2)).catch(e=>{console.error(e);process.exitCode=1;});
-module.exports={fill,lookup,candidates,mergeRecords};
+module.exports={fill,lookup,candidates,mergeRecords,KNOWN};
