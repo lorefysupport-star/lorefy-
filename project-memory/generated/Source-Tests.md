@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-04T16:20:22.254Z
-Source commit: fc5fed0d467c00d07d3f87d86be01818fb7d4ff1
+Observed: 2026-12-04T16:40:28.023Z
+Source commit: ffe59427cfeb5f9738273689cde61ba2c1a097a3
 
 # Tests Source Inventory
 
@@ -102,7 +102,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/auth-flow-design.test.js](../../tests/auth-flow-design.test.js) (1274 bytes)
 - [tests/auth-production-guard.test.js](../../tests/auth-production-guard.test.js) (11822 bytes)
 - [tests/author-bibliography.test.js](../../tests/author-bibliography.test.js) (2370 bytes)
-- [tests/author-page.test.js](../../tests/author-page.test.js) (6145 bytes)
+- [tests/author-page.test.js](../../tests/author-page.test.js) (7941 bytes)
 - [tests/avatar-rig.test.js](../../tests/avatar-rig.test.js) (4767 bytes)
 - [tests/banner-repairs.test.js](../../tests/banner-repairs.test.js) (3448 bytes)
 - [tests/beta-catalog-safety.test.js](../../tests/beta-catalog-safety.test.js) (2851 bytes)

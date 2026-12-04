@@ -73,9 +73,29 @@
       var v = c.mainsnak && c.mainsnak.datavalue && c.mainsnak.datavalue.value; return v && v.id;
     }).filter(Boolean).slice(0, limit || 2);
   }
+  // Wikidata's portrait (P18) as a Commons thumbnail, when Wikipedia has no lead image.
+  function commonsImage(claims) {
+    var claim = claims && claims.P18 && claims.P18[0], file = claim && claim.mainsnak && claim.mainsnak.datavalue && claim.mainsnak.datavalue.value;
+    return typeof file === 'string' && file ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(file.replace(/ /g, '_')) + '?width=480' : '';
+  }
+  // Catalog and AniList spellings differ in hyphens and long vowels: Yongje Park = Yong-Je Park, Eiichiro = Eiichirou.
+  function nameKey(value) { return authorKey(String(value || '').replace(/[-‐]/g, '')); }
+  var WRITER_JOBS = /manga|author|writer|artist|illustrat|novel|creator|comic|story/i;
+  // The first AniList staff member whose name matches the author and who writes or draws; AniList's placeholder is skipped.
+  function staffImage(staff, name) {
+    var key = nameKey(name);
+    var hit = (staff || []).filter(function (s) {
+      var n = s && s.name || {}, image = s && s.image && s.image.large || '', jobs = s && s.primaryOccupations || [];
+      return /^https:\/\//.test(image) && !/\/default\.(jpg|png)$/i.test(image)
+        && (!jobs.length || jobs.some(function (job) { return WRITER_JOBS.test(job); }))
+        && [n.full, n.native].concat(n.alternative || []).some(function (x) { return x && nameKey(x) === key; });
+    })[0];
+    return hit ? hit.image.large : '';
+  }
 
   var api = { K_RATINGS: K_RATINGS, K_TOP: K_TOP, TOP_MAX: TOP_MAX, authorKey: authorKey, workAuthors: workAuthors,
-    matchAuthors: matchAuthors, displayName: displayName, stats: stats, normalizeTop: normalizeTop, wikidataYear: wikidataYear };
+    matchAuthors: matchAuthors, displayName: displayName, stats: stats, normalizeTop: normalizeTop, wikidataYear: wikidataYear,
+    commonsImage: commonsImage, staffImage: staffImage };
   if (!doc) return api;
 
   /* ── storage ── */
@@ -183,9 +203,9 @@
   /* ── Wikipedia + Wikidata, through the app's public catalog gateway ── */
   var infoCache = new Map();
   function gateway(provider, url) { return global.LorefyDataProxy ? global.LorefyDataProxy.catalogUrl(provider, url) : url; }
-  function getJson(url) {
+  function getJson(url, init) {
     var controller = new global.AbortController(), timer = global.setTimeout(function () { controller.abort(); }, 9000);
-    return global.fetch(url, { signal: controller.signal, headers: { Accept: 'application/json' } })
+    return global.fetch(url, Object.assign({ headers: { Accept: 'application/json' } }, init, { signal: controller.signal }))
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .finally(function () { global.clearTimeout(timer); });
   }
@@ -203,13 +223,27 @@
     var q = new URLSearchParams({ action: 'wbgetentities', format: 'json', origin: '*', ids: ids.join('|'), props: props, languages: 'ar|en' });
     return getJson(gateway('wikidata', 'https://www.wikidata.org/w/api.php?' + q)).then(function (json) { return json && json.entities || {}; });
   }
+  // AniList staff covers most manga, manhwa and manhua creators that Wikipedia has no free photo of.
+  function aniListPortrait(name) {
+    function search(text) {
+      return getJson(gateway('anilist', 'https://graphql.anilist.co'), { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ query: 'query($s:String){Page(perPage:25){staff(search:$s){name{full native alternative} image{large} primaryOccupations}}}', variables: { s: text } }) })
+        .then(function (json) { return staffImage(json && json.data && json.data.Page && json.data.Page.staff, name); });
+    }
+    var readable = displayName(name), parts = readable.split(/\s+/).filter(function (x) { return x.length >= 2; }).sort(function (a, b) { return a.length - b.length; });
+    return search(readable).then(function (image) {
+      // Another romanization misses the full-name search (Eiichiro vs Eiichirou): retry on the shortest part, usually the family name.
+      if (image || parts.length < 2) return image;
+      return search(parts[0]);
+    }).catch(function () { return ''; });
+  }
   function label(entity, lang) { var v = entity && entity.labels && (entity.labels[lang] || entity.labels.en); return v ? v.value : ''; }
   function describe(entity, lang) { var v = entity && entity.descriptions && entity.descriptions[lang]; return v ? v.value : ''; }
   // Resolves to null when no matching person is found; the page then shows catalog data only.
   function info(name) {
     var key = authorKey(name);
     if (infoCache.has(key)) return infoCache.get(key);
-    var readable = displayName(name);
+    var readable = displayName(name), wikiFailed = false;  // a failed Wikipedia lookup is retried on the next open
     var request = wikiPage({ titles: readable })
       .then(function (page) {
         if (page) return page;
@@ -228,7 +262,7 @@
           if (wikidataIds(claims, 'P31', 5).indexOf('Q5') < 0) return null;  // not a person
           var places = wikidataIds(claims, 'P27', 1), jobs = wikidataIds(claims, 'P106', 2), more = places.concat(jobs);
           var image = page.thumbnail && page.thumbnail.source || '';
-          var result = { qid: qid, title: page.title, extract: page.extract || '', image: /^https:\/\//.test(image) ? image : '',
+          var result = { qid: qid, title: page.title, extract: page.extract || '', image: /^https:\/\//.test(image) ? image : commonsImage(claims),
             labels: { ar: label(entity, 'ar'), en: label(entity, 'en') }, descriptions: { ar: describe(entity, 'ar'), en: describe(entity, 'en') },
             born: wikidataYear(claims, 'P569'), died: wikidataYear(claims, 'P570'), country: null, jobs: [] };
           if (!more.length) return result;
@@ -239,7 +273,16 @@
           }, function () { return result; });
         });
       })
-      .catch(function () { infoCache.delete(key); return null; });
+      .catch(function () { wikiFailed = true; return null; })
+      .then(function (result) {
+        if (result && result.image) return result;
+        return aniListPortrait(name).then(function (image) {
+          if (!image) return result;
+          return Object.assign(result || { qid: '', title: '', extract: '', labels: { ar: '', en: '' }, descriptions: { ar: '', en: '' },
+            born: 0, died: 0, country: null, jobs: [] }, { image: image });
+        });
+      })
+      .then(function (result) { if (wikiFailed) infoCache.delete(key); return result; }, function () { infoCache.delete(key); return null; });
     infoCache.set(key, request);
     return request;
   }

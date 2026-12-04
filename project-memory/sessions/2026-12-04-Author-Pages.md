@@ -56,6 +56,16 @@ folders in the Lists tab.
 - `authorKey` folds Japanese romanization (ou→o, uu→u, oo→o): Eiichirou Oda, Eiichiro Oda and
   Oda Eiichirō are one author everywhere `authorWorks` matches. Keys changed (kentarou miura →
   kentaro miura); only today's unshipped ratings used the old keys.
+- Portraits (commit after ffe5942): `info()` takes the English Wikipedia lead image, then Wikidata
+  P18 (`commonsImage`, a Commons `Special:FilePath` thumbnail), then AniList staff through the
+  `anilist` gateway (`aniListPortrait`/`staffImage`). AniList is searched by full name, then by
+  the shortest name part; a hit needs the same `authorKey` after removing hyphens (Yong-Je Park =
+  Yongje Park, Eiichirou = Eiichiro) on its full, native or alternative name, a writing/drawing
+  occupation or none, and not AniList's `default.jpg`. With no Wikipedia person, `info()` still
+  returns a minimal result carrying only the image. Probe 2026-12-04: English Wikipedia had no
+  photo for Eiichiro Oda or Kentaro Miura; AniList had both, plus Akutami, Fujimoto, Urasawa,
+  Park Yong-je, Mo Xiang Tong Xiu and Stan Lee; Chugong has only the placeholder. Alan Moore is
+  not on AniList (Wikipedia covers him).
 
 ## Evidence and limits
 

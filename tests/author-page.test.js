@@ -70,7 +70,7 @@ test('search, work detail and the page are wired in and cache-pinned', () => {
   assert.match(read('modules/lorefy-product-tools.js'), /global\.LorefyAuthorPage && global\.LorefyAuthorPage\.open\(author\)\) return;/);
   for (const file of ['index.html', 'sw.js']) {
     const text = read(file);
-    assert.ok(text.includes('modules/lorefy-author-page.js?v=20261204-authors-v1'), file);
+    assert.ok(text.includes('modules/lorefy-author-page.js?v=20261204-authors-v2'), file);
     assert.ok(text.includes('styles/lorefy-author-page.css?v=20261204-authors-v1'), file);
   }
   const css = read('styles/lorefy-author-page.css');
@@ -84,6 +84,27 @@ test('romanization variants of one author share a key and a search row', () => {
   assert.notEqual(api.authorKey('Jun Miura'), api.authorKey('Kentaro Miura'));
   const rows = api.matchAuthors('oda', [{id: 1, author: 'Eiichirou Oda'}, {id: 2, author: 'Eiichiro Oda'}], 5);
   assert.deepEqual(rows.map(r => [r.key, r.count]), [['eiichiro oda', 2]]);
+});
+
+test('portraits fall back to Wikidata P18, then to the matching AniList creator', () => {
+  assert.equal(api.commonsImage({P18: [{mainsnak: {datavalue: {value: 'Hajime Isayama 2019.jpg'}}}]}),
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Hajime_Isayama_2019.jpg?width=480');
+  assert.equal(api.commonsImage({}), '');
+  const staff = (full, image, jobs = ['Mangaka'], extra = {}) => ({name: {full, native: '', alternative: [], ...extra}, image: {large: image}, primaryOccupations: jobs});
+  const img = 'https://s4.anilist.co/file/anilistcdn/staff/large/n1.png';
+  // Romanization and hyphen variants match; word order does not matter.
+  assert.equal(api.staffImage([staff('Eiichirou Oda', img)], 'Oda, Eiichiro'), img);
+  assert.equal(api.staffImage([staff('Yong-Je Park', img)], 'Yongje Park'), img);
+  assert.equal(api.staffImage([staff('Someone', img, [], {native: '尾田栄一郎'})], '尾田栄一郎'), img);
+  // A namesake who does not write or draw, AniList's placeholder, a different person, or http are all rejected.
+  assert.equal(api.staffImage([staff('Eiichirou Oda', img, ['Voice Actor'])], 'Eiichiro Oda'), '');
+  assert.equal(api.staffImage([staff('Chu-Gong', 'https://s4.anilist.co/file/anilistcdn/staff/large/default.jpg', ['Writer'])], 'Chugong'), '');
+  assert.equal(api.staffImage([staff('Tomohito Oda', img)], 'Eiichiro Oda'), '');
+  assert.equal(api.staffImage([staff('Eiichirou Oda', 'http://x/y.png')], 'Eiichiro Oda'), '');
+  const source = read('modules/lorefy-author-page.js');
+  assert.match(source, /gateway\('anilist', 'https:\/\/graphql\.anilist\.co'\)/);
+  // AniList only fills a missing portrait; it never replaces the Wikipedia image.
+  assert.match(source, /if \(result && result\.image\) return result;\s*return aniListPortrait\(name\)/);
 });
 
 test('visitors see the owner Top authors through a narrow, guarded projection', () => {

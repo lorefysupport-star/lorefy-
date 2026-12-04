@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-04T16:20:22.254Z
-Source commit: fc5fed0d467c00d07d3f87d86be01818fb7d4ff1
+Observed: 2026-12-04T16:40:28.023Z
+Source commit: ffe59427cfeb5f9738273689cde61ba2c1a097a3
 
 # Modules Source Inventory
 
@@ -13,7 +13,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-ads.js](../../modules/lorefy-ads.js) (2338 bytes)
 - [modules/lorefy-api-catalog.js](../../modules/lorefy-api-catalog.js) (63354 bytes)
 - [modules/lorefy-arabic-enrichment-loader.js](../../modules/lorefy-arabic-enrichment-loader.js) (4351 bytes)
-- [modules/lorefy-author-page.js](../../modules/lorefy-author-page.js) (37723 bytes)
+- [modules/lorefy-author-page.js](../../modules/lorefy-author-page.js) (41030 bytes)
 - [modules/lorefy-avatar-rig.js](../../modules/lorefy-avatar-rig.js) (8522 bytes)
 - [modules/lorefy-bibliographic-overrides.js](../../modules/lorefy-bibliographic-overrides.js) (16454 bytes)
 - [modules/lorefy-bitmap-rig.js](../../modules/lorefy-bitmap-rig.js) (4436 bytes)
