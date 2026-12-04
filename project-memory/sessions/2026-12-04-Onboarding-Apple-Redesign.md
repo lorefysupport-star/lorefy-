@@ -37,8 +37,9 @@ steps to be redesigned as one consistent Apple-style interface.
 - Ready screen: the first three pick covers are fanned out.
 - New strings, in both languages: maxWorks, picks, noResults, fiction, nonfiction,
   clear, remove.
-- Versions: auth js and css are `20261204-onboarding-apple-v1`; the service worker
-  cache is `...onboarding-apple-v30`.
+- Versions: auth js is `20261204-onboarding-recovery-v2`, css is
+  `20261204-onboarding-apple-v1`, and the service worker cache is
+  `...onboarding-recovery-v31`.
 - Mirrors: `ios-web` and `ios/App/App/public` were copied file by file; before the copy
   they matched the old source.
 
@@ -64,6 +65,23 @@ steps to be redesigned as one consistent Apple-style interface.
   - No console errors.
 - Not seen in the browser: the sign-up and sign-in tabs. The gate always passes
   `sessionAccount` for the account stage, so they cannot be reached.
-- `startStep: "recovery"` shows profile mode, because `sessionAccount` wins over
-  `initialMode`. This predates the redesign.
 - Not checked on a physical iPhone.
+
+## Follow-up fixes (same day, after commit 56a89ba)
+
+- Password recovery: [index.html](../../index.html) mounts the gate with
+  `startStep: "recovery"` for reset links. `fe` started in profile mode whenever a
+  session existed, so a reset link showed the name and username form and the password
+  could never be changed. Its initial state now honours recovery first:
+  `f(n==="recovery"?n:i?"profile":n)`.
+  - Recovery has its own subtitle, `recoveryBody`; the email-reset text did not fit.
+  - Browser check: Arabic shows only the new-password field and "Update password",
+    English shows the new subtitle, and profile mode is unchanged.
+- The inline styles `Q` are global, and the app reuses `.lf-progress` for its
+  continue-reading bar. Removed the retired `.lf-head`, `.lf-progress`, `.lf-genre*`,
+  `.lf-mark` and `.lf-sticky` rules so in-app preference editing cannot restyle it.
+  Also removed the unused `arrow` and `search` icons in `E` and the `selected`
+  string.
+- Tests: two more cases in `tests/onboarding-apple-redesign.test.js`.
+- Not checked: a real reset link against Supabase. Only the gate state was checked
+  in the demo.

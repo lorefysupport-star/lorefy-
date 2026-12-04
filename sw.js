@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v721-public-profile-display-onboarding-apple-v30';
+const CACHE = 'lorefy-v721-public-profile-display-onboarding-recovery-v31';
 const freshAssetPaths = [
   '/launch/decorations/crafted/',
   '/launch/decorations/halloween/',
@@ -158,7 +158,7 @@ const CORE = [
   './backend/lorefy-ios-oauth.js?v=20261003-beta-final-v1',
   './backend/lorefy-native-runtime.js?v=20261202-source-cleanup-v1',
   './backend/lorefy-native-photos.js?v=20261001-build33',
-'./auth/lorefy-auth.js?v=20261204-onboarding-apple-v1',
+'./auth/lorefy-auth.js?v=20261204-onboarding-recovery-v2',
   './modules/lorefy-catalog-updater.js?v=20261202-source-cleanup-v1',
   './uploads/lorefy-chapter-runtime.js?v=20261110-factored-v1',
   './uploads/lorefy-catalog-aliases.js?v=20260622-audit1',
