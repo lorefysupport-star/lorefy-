@@ -15,7 +15,7 @@ function runtime(works) {
   const context = {
     window: { LorefyCatalogPolicy: { isRecommendationEligible: () => true }, LorefyCatalogData: data },
     MANGA: works, workById: id => works.find(w => w.id === id),
-    STATUS_READING: 'reading', STATUS_DONE: 'done', STATUS_WISHLIST: 'wish', STATUS_PAUSED: 'paused',
+    STATUS_READING: 'reading', STATUS_DONE: 'done', STATUS_WISHLIST: 'wish', STATUS_PAUSED: 'paused', STATUS_DROPPED: 'dropped',
     normalizeProgress: x => x || {}, arGenreOf: x => x, sourceRating: w => w.r || 0,
     workWeight: () => 0, workYear: w => w.yr || 0, currentUILang: () => 'ar',
     ratingConfidenceScore: w => w.r || 0

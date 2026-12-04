@@ -5,6 +5,10 @@ date: 2026-10-14
 aliases: ["استكشاف", "تفاصيل", "أعمال", "شخصيات", "مشابه", "explore", "relations", "characters"]
 ---
 
+[[sessions/2026-12-04-Taste-Recency]] confirms one per-account taste engine for
+Home and Explore, built on onboarding choices, and makes recent reading (from the
+diary) outweigh old reading. Home now applies recommendation feedback too.
+
 [[sessions/2026-10-30-Search-Audit]] adds measured search/character work budgets:
 hidden recommendations stop during search, native format input debounces scans,
 People query no longer awaits follow IDs, and character cache/remote misses skip
