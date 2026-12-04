@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-04T20:36:16.386Z
-Source commit: 31a36926048667420363299bdb3294e4966c8560
+Observed: 2026-12-04T21:02:36.152Z
+Source commit: 937f84543f22fa9e4670143d6d0b75a34eb7cd7c
 
 # Modules Source Inventory
 
@@ -78,10 +78,10 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-profile-header.js](../../modules/lorefy-profile-header.js) (8455 bytes)
 - [modules/lorefy-profile-layout.js](../../modules/lorefy-profile-layout.js) (2642 bytes)
 - [modules/lorefy-profile-sections.js](../../modules/lorefy-profile-sections.js) (54036 bytes)
-- [modules/lorefy-profile-shop.js](../../modules/lorefy-profile-shop.js) (73981 bytes)
+- [modules/lorefy-profile-shop.js](../../modules/lorefy-profile-shop.js) (80221 bytes)
 - [modules/lorefy-public-appearance.js](../../modules/lorefy-public-appearance.js) (4420 bytes)
 - [modules/lorefy-public-profile.js](../../modules/lorefy-public-profile.js) (36994 bytes)
-- [modules/lorefy-reader-layout.js](../../modules/lorefy-reader-layout.js) (28584 bytes)
+- [modules/lorefy-reader-layout.js](../../modules/lorefy-reader-layout.js) (28626 bytes)
 - [modules/lorefy-reading-diary-core.js](../../modules/lorefy-reading-diary-core.js) (10222 bytes)
 - [modules/lorefy-reading-diary.js](../../modules/lorefy-reading-diary.js) (51712 bytes)
 - [modules/lorefy-reading-metrics.js](../../modules/lorefy-reading-metrics.js) (7240 bytes)

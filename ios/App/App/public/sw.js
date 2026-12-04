@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v721-public-profile-display-work-votes-v39';
+const CACHE = 'lorefy-v721-public-profile-display-ink-wallet-v40';
 const freshAssetPaths = [
   '/launch/decorations/crafted/',
   '/launch/decorations/halloween/',
@@ -55,7 +55,7 @@ const CORE = [
  './styles/lorefy-profile-styles.css?v=20261204-authors-v1',
  './styles/lorefy-author-page.css?v=20261204-author-votes-v1',
  './styles/lorefy-updates.css?v=20261204-updates-v1',
-  './styles/lorefy-reading-recap.css?v=20261204-apple-motion-v1',
+  './styles/lorefy-reading-recap.css?v=20261204-ink-wallet-v1',
  './styles/lorefy-library-views.css?v=20261204-apple-motion-v1',
   './styles/lorefy-discovery-cozy.css?v=20261203-explore-moods-v1',
   './styles/lorefy-explore-apple.css?v=20261204-apple-motion-v1',
@@ -154,7 +154,7 @@ const CORE = [
   './config/lorefy-config.js?v=20260924-catalog-v1',
   './backend/lorefy-secure-storage.js?v=20260824-keychain-v2',
   './modules/lorefy-storage-budget.js?v=20261021-save-quota',
-  './backend/lorefy-backend.js?v=20261204-work-votes-v1',
+  './backend/lorefy-backend.js?v=20261204-ink-wallet-v1',
   './backend/lorefy-custom-artwork.js?v=20261019-artwork-quota-v1',
   './backend/lorefy-native-crypto.js?v=20261001-auth-recovery-v1',
   './modules/lorefy-subscriptions.js?v=20260722-billing-guard-v1',
@@ -174,8 +174,8 @@ const CORE = [
   './modules/lorefy-page-refresh.js?v=20261027-ui-refinement-v1',
   './modules/lorefy-library-view.js?v=20261202-library-views-v1',
   './modules/lorefy-interface-settings.js?v=20261028-settings-studio-v1',
-  './modules/lorefy-profile-shop.js?v=20261204-review-ink-v1',
-  './styles/lorefy-decoration-store.css?v=20261204-store-ink-v2',
+  './modules/lorefy-profile-shop.js?v=20261204-ink-wallet-v1',
+  './styles/lorefy-decoration-store.css?v=20261204-ink-wallet-v1',
   './styles/lorefy-profile-shop.css?v=20261013-all-profile-frames-v6',
   './modules/lorefy-halloween-art.js?v=20261102-halloween-v1',
   './modules/lorefy-halloween-motion.js?v=20261102-halloween-v1',
@@ -208,7 +208,7 @@ const CORE = [
   './styles/lorefy-explore-studio.css?v=20261021-explore-refine-v2',
   './styles/lorefy-profile-layout.css?v=20261009-panoramic-identity-v3',
   './modules/lorefy-profile-layout.js?v=20261202-profile-styles-v1',
-  './modules/lorefy-reader-layout.js?v=20261204-review-ink-v1',
+  './modules/lorefy-reader-layout.js?v=20261204-ink-wallet-v1',
   './styles/lorefy-reader-layout.css?v=20261115-profile-display-v721',
   './styles/lorefy-book-showcase.css?v=20261115-profile-display-v721',
   './styles/lorefy-profile-header.css?v=20261111-profile-flow-v707',

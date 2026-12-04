@@ -179,7 +179,7 @@
     const dateLabel=new Intl.DateTimeFormat(en?'en':'ar-u-nu-latn',{weekday:'long'}).format(new Date((offer||'2026-01-01')+'T00:00'));
     return h('section',{className:'lf-pj-ink','aria-label':text(lang,'تحديات الأسبوع','Weekly challenges')},
       h('header',null,h('h3',null,text(lang,'تحديات الأسبوع','Weekly challenges')),
-        h('span',{className:'lf-pj-ink-balance'},glyph('Droplet',14),h('bdi',null,n(Number(ink.balance)||0)),h('span',null,text(lang,' حبر',' Ink')))),
+        h('span',{className:'lf-pj-ink-balance'},root.LorefyInkMark?root.LorefyInkMark(14):glyph('Droplet',14),h('bdi',null,n(Number(ink.balance)||0)),h('span',null,text(lang,' حبر',' Ink')))),
       h('ul',null,week.items.map(item=>{
         const ref=item.key+':'+week.week,done=claimed.has('challenge:'+ref),ready=item.value==null||item.value>=item.goal;
         return h('li',{key:item.key,className:done?'is-done':undefined},

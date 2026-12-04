@@ -641,6 +641,15 @@
       if (result.error) throw result.error;
       return result.data;
     },
+    // The reader's latest Ink movements; row security returns only their own ledger rows.
+    getInkHistory: async function(limit){
+      if (this.mode !== "live") return null;
+      var request = mediaRequestScope(this);
+      var result = await this.client.from("ink_ledger").select("reason,amount,created_at").order("created_at", { ascending:false }).limit(Math.max(1, Math.min(50, Math.floor(Number(limit) || 20))));
+      assertMediaRequest(this, request);
+      if (result.error) throw result.error;
+      return Array.isArray(result.data) ? result.data : [];
+    },
     spendInk: async function(item, ref){
       if (this.mode !== "live") return null;
       var request = mediaRequestScope(this);
