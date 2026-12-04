@@ -18,8 +18,3 @@
 .lf-app.lf-app.lf-app.lf-app .lf-work-action-slot .lf-chapter-quick-actions{margin:4px 0 0!important}
 .lf-work-action-slot .lf-chapter-quick-actions>button{min-height:48px;font-size:var(--type-footnote);border-radius:var(--radius-m)}
 .lf-work-action-slot .lf-chapter-quick-add{background:var(--ui-fill);border-color:var(--ui-line);color:var(--ui-ink)}
-.lf-detail-content[data-work-tab] .lf-chapter-item{display:grid;grid-template-columns:minmax(0,1fr)}
-.lf-detail-content[data-work-tab] .lf-chapter-row{grid-column:1;grid-row:1;min-height:164px!important;padding-block:8px!important}
-.lf-detail-content[data-work-tab] .lf-chapter-copy{transform:translateY(-16px)}
-.lf-detail-content[data-work-tab] .lf-chapter-read-mark{grid-column:1;grid-row:1;align-self:end;justify-self:start;position:relative;margin:0 0 8px!important;margin-inline-start:113px!important;min-height:44px!important;width:auto!important;padding:0 6px!important;justify-content:flex-start!important;z-index:2}
-@media(max-width:359px){.lf-detail-content[data-work-tab] .lf-chapter-read-mark{margin-inline-start:97px!important}}

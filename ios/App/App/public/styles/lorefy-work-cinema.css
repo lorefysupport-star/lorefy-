@@ -104,6 +104,31 @@
 .lf-detail-page .lf-work-public-metrics .lf-work-rating { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px !important; margin: 0 !important; color: var(--ui-rating); }
 .lf-detail-page .lf-work-rating .lf-work-rating-value { font-size: var(--type-body) !important; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ui-rating); }
 .lf-detail-page .lf-work-rating-source { font-size: var(--type-footnote); color: var(--ui-muted); }
+.lf-detail-page .lf-work-rating[data-empty] { display: none !important; }
+/* Readers' verdict: two equal capsules, a like-share meter and one quiet line; your vote is a tint of its own color. */
+.lf-detail-page .lf-work-votes { display: grid; gap: 8px; width: min(100%, 360px); margin-block-start: 8px; }
+.lf-detail-page .lf-work-vote-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.lf-detail-page .lf-work-vote {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 44px; padding: 0 12px;
+  border: 0 !important; border-radius: 999px !important; background: var(--ui-fill) !important; color: var(--ui-ink) !important;
+  font: inherit; font-size: var(--type-footnote); font-weight: 600; cursor: pointer;
+  transition: transform 120ms ease-out, background-color 200ms ease, color 200ms ease;
+}
+.lf-detail-page .lf-work-vote svg { flex: none; width: 18px; height: 18px; }
+.lf-detail-page .lf-work-vote strong { font-weight: 700; font-variant-numeric: tabular-nums; }
+.lf-detail-page .lf-work-vote.is-like[aria-pressed=true] { background: color-mix(in srgb, var(--ui-action) 18%, transparent) !important; color: var(--ui-action) !important; }
+.lf-detail-page .lf-work-vote.is-dislike[aria-pressed=true] { background: color-mix(in srgb, var(--ui-danger) 18%, transparent) !important; color: var(--ui-danger) !important; }
+.lf-detail-page .lf-work-vote[aria-pressed=true] svg { fill: currentColor; fill-opacity: .25; }
+.lf-detail-page .lf-work-vote:active { transform: scale(.96); }
+.lf-detail-page .lf-work-vote:focus-visible { outline: 2px solid var(--ui-action); outline-offset: 2px; }
+.lf-detail-page .lf-work-vote.is-pop svg { animation: lf-work-vote-pop 420ms var(--lf-spring-bounce, cubic-bezier(.34,1.4,.64,1)); }
+@keyframes lf-work-vote-pop { 40% { transform: scale(1.3) rotate(-8deg); } }
+.lf-detail-page .lf-work-vote-meter { display: block; height: 4px; overflow: hidden; border-radius: 2px; background: color-mix(in srgb, var(--ui-danger) 55%, var(--ui-fill)); }
+.lf-detail-page .lf-work-vote-fill { display: block; height: 100%; background: var(--ui-action); transform: scaleX(var(--share, 0)); transform-origin: left; transition: transform 500ms var(--lf-spring, cubic-bezier(.22,1,.36,1)); }
+[dir=rtl] .lf-detail-page .lf-work-vote-fill { transform-origin: right; }
+.lf-detail-page .lf-work-vote-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; margin: 0 !important; color: var(--ui-secondary); font-size: var(--type-caption); line-height: 1.5; }
+.lf-detail-page .lf-work-vote-note:empty { display: none; }
+.lf-detail-page .lf-work-controversy { padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--ui-danger) 15%, transparent); color: var(--ui-danger); font-weight: 700; }
 .lf-detail-page .lf-work-facts {
   grid-column: 1/-1;
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px !important;
@@ -200,10 +225,7 @@
 .lf-detail-page .lf-chapter-heading { padding: 0 0 12px !important; }
 .lf-detail-page .lf-chapter-reading { padding: 12px 16px !important; border: 0 !important; border-radius: var(--radius-m) !important; background: var(--ui-fill-soft) !important; }
 .lf-detail-page .lf-chapter-reading-copy span { white-space: nowrap; }
-.lf-detail-page .lf-chapter-controls {
-  margin-block: 12px !important; padding-inline: 10px; background: var(--ui-fill-soft) !important;
-  border: 0 !important; border-radius: var(--radius-s);
-}
+.lf-detail-page .lf-chapter-controls { margin-block: 8px 4px !important; padding: 0 !important; background: transparent !important; border: 0 !important; }
 .lf-detail-page .lf-chapter-controls .lf-chapter-jump-toggle[aria-expanded=true] { background: var(--ui-selected); border-radius: 50%; }
 .lf-detail-page .lf-product-detail-tools .lf-product-segment {
   display: flex; flex-direction: column; align-items: stretch; gap: 0 !important;
@@ -214,21 +236,6 @@
   border-block-end: 1px solid var(--ui-line) !important; border-radius: 0 !important;
 }
 .lf-detail-page .lf-product-detail-tools .lf-product-segment>button.is-active { color: var(--ui-ink) !important; font-weight: 700; }
-/* The work cover repeated on every row says nothing; keep only real chapter art. */
-.lf-detail-page .lf-chapter-item:not(:has(.has-chapter-image)) { --work-chapter-art: 0px; }
-.lf-detail-page .lf-chapter-item:not(:has(.has-chapter-image)) .lf-chapter-art { display: none !important; }
-.lf-detail-page .lf-chapter-item:not(:has(.has-chapter-image)) .lf-chapter-row { grid-template-columns: minmax(0,1fr) 20px !important; min-height: 96px !important; }
-.lf-detail-page .lf-chapter-item:not(:has(.has-chapter-image)) .lf-chapter-read-mark { margin-inline-start: -6px !important; }
-.lf-detail-page .lf-chapter-item { scroll-margin-block-start: calc(var(--nc-top,0px) + 56px); }
-.lf-detail-page .lf-chapter-item .lf-chapter-row {
-  grid-template-columns: var(--work-chapter-art) minmax(0,1fr) 20px !important;
-  min-height: 112px !important; padding-block: 12px !important; gap: 12px !important;
-  align-items: center;
-}
-.lf-detail-page .lf-chapter-art { width: var(--work-chapter-art) !important; height: 88px !important; border-radius: var(--radius-s); box-shadow: none; }
-.lf-detail-page .lf-chapter-copy { transform: none !important; padding-block-end: 36px !important; }
-.lf-detail-page .lf-chapter-title { font-size: var(--type-footnote) !important; line-height: 1.5; text-align: -webkit-match-parent; }
-.lf-detail-page .lf-chapter-item .lf-chapter-read-mark { margin-inline-start: calc(var(--work-chapter-art) + 6px) !important; }
 .lf-app:has(.lf-detail-page) :is(.lf-work-status-sheet,.lf-work-cover-sheet,.lf-rating-sheet) {
   --work-material: color-mix(in srgb, var(--ui-surface) 94%, transparent);
   background: var(--work-material) !important; color: var(--ui-ink) !important;
@@ -293,6 +300,8 @@ html:has(.lf-character-page) .lf-app:has(.lf-detail-page) .lf-bottom-nav { visib
 }
 @media (prefers-reduced-motion: reduce) {
   .lf-detail-page :is(button,summary) { transition: none !important; transform: none !important; }
+  .lf-detail-page .lf-work-vote.is-pop svg { animation: none; }
+  .lf-detail-page .lf-work-vote-fill { transition: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .lf-detail-page .lf-detail-content>[role=tabpanel] { animation: lf-work-content-in 140ms ease-out both; }

@@ -54,6 +54,23 @@
       owned: works.filter(function (w) { return library && library[String(w.id)]; }).length
     };
   }
+  // Votes: likes, dislikes and the reader's own vote (-1, 0 or 1) as the server returns them.
+  function cleanVotes(data) {
+    var count = function (n) { return Math.max(0, Math.floor(Number(n) || 0)); }, mine = Number(data && data.mine);
+    return { likes: count(data && data.likes), dislikes: count(data && data.dislikes), mine: mine === 1 || mine === -1 ? mine : 0 };
+  }
+  // The counts right after the reader moves their vote to `next`, before the server answers.
+  function tally(votes, next) {
+    var v = cleanVotes(votes), out = { likes: v.likes, dislikes: v.dislikes, mine: next };
+    if (v.mine === 1) out.likes--; else if (v.mine === -1) out.dislikes--;
+    if (next === 1) out.likes++; else if (next === -1) out.dislikes++;
+    return out;
+  }
+  // Divisive: at least 10 votes and neither side above 60%.
+  function verdictOf(likes, dislikes) {
+    var total = likes + dislikes, share = total ? likes / total : 0;
+    return { total: total, share: share, divisive: total >= 10 && share >= 0.4 && share <= 0.6 };
+  }
   function normalizeTop(list) {
     var seen = {};
     return (Array.isArray(list) ? list : []).filter(function (row) {
@@ -95,7 +112,7 @@
 
   var api = { K_RATINGS: K_RATINGS, K_TOP: K_TOP, TOP_MAX: TOP_MAX, authorKey: authorKey, workAuthors: workAuthors,
     matchAuthors: matchAuthors, displayName: displayName, stats: stats, normalizeTop: normalizeTop, wikidataYear: wikidataYear,
-    commonsImage: commonsImage, staffImage: staffImage };
+    commonsImage: commonsImage, staffImage: staffImage, cleanVotes: cleanVotes, tally: tally, verdictOf: verdictOf };
   if (!doc) return api;
 
   /* ── storage ── */
@@ -344,7 +361,7 @@
       art, el('strong', { dir: 'auto', 'data-no-translate': '', text: title }), meta ? el('small', { text: meta }) : null
     ]);
   }
-  function fact(value, caption) { return el('div', { class: 'lf-author-stat' }, [el('strong', { text: value }), el('span', { text: caption })]); }
+  function fact(value, caption) { return el('div', { class: 'lf-author-stat' }, [el('strong', { dir: 'auto', text: value }), el('span', { text: caption })]); }
 
   function open(name) {
     name = String(name || '').trim();
@@ -397,20 +414,67 @@
       });
       paintFollow();
     }
-    var rate = el('section', { class: 'lf-author-actions', 'aria-label': t('تقييمك', 'Your rating') }, [
-      el('div', { class: 'lf-author-rate' }, [el('span', { class: 'lf-author-rate-label', text: t('تقييمك', 'Your rating') }), stars(name)]),
-      el('div', { class: 'lf-author-action-buttons' }, [topButton, followButton])
-    ]);
+    hero.append(el('div', { class: 'lf-author-hero-actions' }, [followButton, topButton]));
 
-    var statsRow = el('section', { class: 'lf-author-stats', 'aria-label': t('أرقام', 'At a glance') });
+    // Readers' verdict: shared likes and dislikes (one vote each), then your own star rating.
+    var votes = null, voting = false, touched = false, signedIn = !!(global.LorefyBackend && global.LorefyBackend.user && global.LorefyBackend.user.id);
+    var likeButton = el('button', { type: 'button', class: 'lf-author-vote is-like' });
+    var dislikeButton = el('button', { type: 'button', class: 'lf-author-vote is-dislike' });
+    var meter = el('div', { class: 'lf-author-vote-meter', 'aria-hidden': 'true', hidden: true }, [el('span', { class: 'lf-author-vote-fill' })]);
+    var badge = el('span', { class: 'lf-author-controversy', hidden: true }, [icon('flame'), el('span', { text: t('مثير للجدل', 'Divisive') })]);
+    var voteNote = el('p', { class: 'lf-author-vote-note', role: 'status' });
+    var verdict = el('section', { class: 'lf-author-verdict', 'aria-label': t('رأي القراء', 'Readers’ verdict') }, [
+      el('header', { class: 'lf-author-verdict-head' }, [el('h2', { text: t('رأي القراء', 'Readers’ verdict') }), badge]),
+      el('div', { class: 'lf-author-votes' }, [likeButton, dislikeButton]), meter, voteNote,
+      el('div', { class: 'lf-author-rate' }, [el('span', { class: 'lf-author-rate-label', text: t('تقييمك', 'Your rating') }), stars(name)])
+    ]);
+    function paintVotes() {
+      var v = votes || { likes: 0, dislikes: 0, mine: 0 }, summary = verdictOf(v.likes, v.dislikes);
+      [[likeButton, 1, 'thumbs-up', v.likes, t('أعجبني', 'Like')], [dislikeButton, -1, 'thumbs-down', v.dislikes, t('لم يعجبني', 'Dislike')]].forEach(function (row) {
+        var button = row[0];
+        button.setAttribute('aria-pressed', String(v.mine === row[1]));
+        button.setAttribute('aria-label', row[4] + (votes ? '، ' + number(row[3]) : ''));
+        button.replaceChildren(icon(row[2]), el('span', { text: row[4] }), votes ? el('strong', { text: number(row[3]) }) : null);
+      });
+      refreshIcons(verdict);
+      meter.hidden = !summary.total;
+      meter.style.setProperty('--share', String(summary.share));
+      badge.hidden = !summary.divisive;
+      voteNote.textContent = !votes ? (signedIn ? '' : t('سجّل دخولك لتصوّت وترى رأي القراء', 'Sign in to vote and see what readers think'))
+        : summary.total ? t(number(Math.round(summary.share * 100)) + '٪ أعجبهم · ' + number(summary.total) + ' صوت', Math.round(summary.share * 100) + '% liked · ' + summary.total + (summary.total === 1 ? ' vote' : ' votes'))
+        : t('لا أصوات بعد. كن أول من يصوّت.', 'No votes yet. Be the first.');
+    }
+    function vote(direction, button) {
+      var backend = global.LorefyBackend;
+      if (!signedIn || !backend || !backend.setAuthorVote) { toast(t('سجّل دخولك لتصوّت', 'Sign in to vote')); return; }
+      if (voting) return;
+      var before = votes || { likes: 0, dislikes: 0, mine: 0 }, next = before.mine === direction ? 0 : direction;
+      votes = tally(before, next); voting = true; touched = true; paintVotes();
+      if (next) { button.classList.remove('is-pop'); void button.offsetWidth; button.classList.add('is-pop'); }
+      backend.setAuthorVote(authorKey(name), next).then(function (data) { if (data) votes = cleanVotes(data); },
+        function () { votes = before; toast(t('تعذر حفظ صوتك. حاول مرة أخرى.', 'Could not save your vote. Try again.')); })
+        .then(function () { voting = false; if (view.page.isConnected) paintVotes(); });
+    }
+    likeButton.addEventListener('click', function () { vote(1, likeButton); });
+    dislikeButton.addEventListener('click', function () { vote(-1, dislikeButton); });
+    paintVotes();
+    if (global.LorefyBackend && global.LorefyBackend.getAuthorVotes) {
+      global.LorefyBackend.getAuthorVotes(authorKey(name)).then(function (data) {
+        // A vote made while this loads is newer; keep it.
+        if (data && view.page.isConnected && !touched) { votes = cleanVotes(data); paintVotes(); }
+      }, function () {});
+    }
+
+    // At a glance: one sideways strip, like the App Store's; birth and country join it once known.
+    var strip = el('section', { class: 'lf-author-strip', 'aria-label': t('أرقام', 'At a glance') }), lifeFacts = [];
     function paintStats() {
       var s = stats(works, library());
-      statsRow.replaceChildren(
+      strip.replaceChildren.apply(strip, [
         fact(number(s.works), t('عمل', s.works === 1 ? 'Work' : 'Works')),
         fact(number(s.types.length || 0), t('صيغة', s.types.length === 1 ? 'Format' : 'Formats')),
         fact(s.from ? (s.from === s.to ? String(s.from) : s.from + '–' + s.to) : '—', t('سنوات النشر', 'Published')),
         fact(number(s.owned), t('في مكتبتي', 'In library'))
-      );
+      ].concat(lifeFacts.map(function (f) { return fact(f[0], f[1]); })));
     }
 
     var about = el('section', { class: 'lf-author-about', hidden: true });
@@ -450,7 +514,7 @@
     }
     function paintAll() { paintStats(); paintOwned(); paintFilter(); paintWorks(); }
 
-    body.append(hero, rate, statsRow, about, owned, worksSection);
+    body.append(hero, strip, verdict, about, owned, worksSection);
     paintAll();
     refreshIcons(body);
 
@@ -476,28 +540,26 @@
         hero.classList.add('has-image');
         rememberImage(name, data.image);
       }
-      var facts = [];
-      if (data.born) facts.push([t('الميلاد', 'Born'), String(data.born)]);
-      if (data.died) facts.push([t('الوفاة', 'Died'), String(data.died)]);
-      if (data.country && data.country[lang]) facts.push([t('الجنسية', 'Country'), data.country[lang]]);
-      var jobs = data.jobs.map(function (j) { return j[lang]; }).filter(Boolean);
-      if (jobs.length) facts.push([t('المهنة', 'Occupation'), jobs.join('، ')]);
-      if (!facts.length && !data.extract) return;
-      var kids = [el('header', { class: 'lf-author-section-head' }, [el('h2', { text: t('عن المؤلف', 'About') })])];
-      if (facts.length) kids.push(el('dl', { class: 'lf-author-facts' }, facts.map(function (f) { return el('div', null, [el('dt', { text: f[0] }), el('dd', { dir: 'auto', text: f[1] })]); })));
-      if (data.extract) {
-        var bio = el('p', { class: 'lf-author-bio', lang: 'en', dir: 'ltr', text: data.extract });
-        var toggle = el('button', { type: 'button', class: 'lf-author-bio-more', 'aria-expanded': 'false', text: t('المزيد', 'More') });
-        toggle.addEventListener('click', function () {
-          var open = bio.classList.toggle('is-open');
-          toggle.setAttribute('aria-expanded', String(open)); toggle.textContent = open ? t('أقل', 'Less') : t('المزيد', 'More');
-        });
-        if (!en()) kids.push(el('p', { class: 'lf-author-bio-note', text: t('من ويكيبيديا الإنجليزية', '') }));
-        kids.push(bio, toggle);
-        global.requestAnimationFrame(function () { toggle.hidden = bio.scrollHeight <= bio.clientHeight + 2; });
-      }
-      kids.push(el('a', { class: 'lf-author-source', href: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(data.title.replace(/ /g, '_')), target: '_blank', rel: 'noopener noreferrer', text: 'Wikipedia · CC BY-SA' }));
-      about.replaceChildren.apply(about, kids);
+      lifeFacts = [];
+      if (data.born) lifeFacts.push([String(data.born), t('الميلاد', 'Born')]);
+      if (data.died) lifeFacts.push([String(data.died), t('الوفاة', 'Died')]);
+      if (data.country && data.country[lang]) lifeFacts.push([data.country[lang], t('الجنسية', 'Country')]);
+      paintStats();
+      if (!data.extract) return;
+      var bio = el('p', { class: 'lf-author-bio', lang: 'en', dir: 'ltr', text: data.extract });
+      var toggle = el('button', { type: 'button', class: 'lf-author-bio-more', 'aria-expanded': 'false', text: t('المزيد', 'More') });
+      toggle.addEventListener('click', function () {
+        var open = bio.classList.toggle('is-open');
+        toggle.setAttribute('aria-expanded', String(open)); toggle.textContent = open ? t('أقل', 'Less') : t('المزيد', 'More');
+      });
+      about.replaceChildren(
+        el('header', { class: 'lf-author-section-head' }, [el('h2', { text: t('عن المؤلف', 'About') })]),
+        el('div', { class: 'lf-author-about-card' }, [
+          en() ? null : el('p', { class: 'lf-author-bio-note', text: 'من ويكيبيديا الإنجليزية' }), bio,
+          el('footer', { class: 'lf-author-about-foot' }, [toggle,
+            el('a', { class: 'lf-author-source', href: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(data.title.replace(/ /g, '_')), target: '_blank', rel: 'noopener noreferrer', text: 'Wikipedia · CC BY-SA' })])
+        ]));
+      global.requestAnimationFrame(function () { toggle.hidden = bio.scrollHeight <= bio.clientHeight + 2; });
       about.hidden = false;
     });
     return true;

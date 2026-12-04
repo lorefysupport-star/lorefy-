@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-04T19:26:20.199Z
-Source commit: 442e78d0d1f9a802a09ec33a1b1023d10c4bbe2f
+Observed: 2026-12-04T20:36:16.386Z
+Source commit: 31a36926048667420363299bdb3294e4966c8560
 
 # Database Source Inventory
 
@@ -78,6 +78,8 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [supabase/migrations/20261204170000_ink_review_rewards.sql](../../supabase/migrations/20261204170000_ink_review_rewards.sql) (4889 bytes)
 - [supabase/migrations/20261204180000_profile_author_lists.sql](../../supabase/migrations/20261204180000_profile_author_lists.sql) (2312 bytes)
 - [supabase/migrations/20261204190000_profile_top_authors.sql](../../supabase/migrations/20261204190000_profile_top_authors.sql) (1853 bytes)
+- [supabase/migrations/20261204200000_author_votes.sql](../../supabase/migrations/20261204200000_author_votes.sql) (2485 bytes)
+- [supabase/migrations/20261204210000_work_votes.sql](../../supabase/migrations/20261204210000_work_votes.sql) (2419 bytes)
 - [supabase/tests/profile_username_changes.sql](../../supabase/tests/profile_username_changes.sql) (3114 bytes)
 - [supabase/tests/quarter_ratings.sql](../../supabase/tests/quarter_ratings.sql) (2033 bytes)
 - [supabase/tests/review_account_privacy.sql](../../supabase/tests/review_account_privacy.sql) (2879 bytes)

@@ -27,34 +27,46 @@
 .lf-chapter-resume { display: inline-flex; align-items: center; justify-content: flex-end; gap: 7px; min-height: 44px; max-width: 62%; padding: 0; border: 0; background: transparent; color: var(--chapter-accent); font: inherit; font-size: var(--type-footnote); font-weight: 600; text-align: end; cursor: pointer; }
 .lf-chapter-resume svg { flex: none; }
 .lf-chapter-resume:focus-visible { outline: 2px solid var(--chapter-accent); outline-offset: 4px; border-radius: 3px; }
-.lf-chapter-controls { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 0 8px; margin-bottom: 4px; border-block: 1px solid var(--chapter-line); }
+.lf-chapter-controls { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; gap: 0 4px; margin-bottom: 4px; }
 .lf-chapter-controls:has(.lf-chapter-jump:first-child) { grid-template-columns: 1fr; }
-.lf-chapter-range-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--chapter-muted); font-size: var(--type-footnote); }
-.lf-chapter-range-wrap > span { flex: none; }
-.lf-chapter-range, .lf-chapter-jump { min-height: 48px; border: 0; background: transparent; color: var(--chapter-ink); font-family: inherit; font-size: var(--type-footnote); }
-.lf-chapter-range { width: 100%; min-width: 0; padding: 0 8px; cursor: pointer; }
-.lf-chapter-jump-toggle { display: grid; place-items: center; width: 44px; height: 48px; border: 0; background: transparent; color: var(--chapter-accent); cursor: pointer; }
-.lf-chapter-jump { display: flex; grid-column: 1 / -1; align-items: stretch; min-width: 0; border-top: 1px solid var(--chapter-line); }
+/* Ranges of ten as a sideways chip row, like a segmented scrubber; the active chip is filled. */
+.lf-chapter-ranges { display: flex; gap: 6px; min-width: 0; padding-block: 6px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); padding-inline: 10px; }
+.lf-chapter-ranges::-webkit-scrollbar { display: none; }
+.lf-chapter-range-chip { flex: none; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--ui-fill, rgba(120,120,128,.12)); color: var(--chapter-ink); font-family: inherit; font-size: var(--type-footnote); font-weight: 600; font-variant-numeric: tabular-nums; scroll-snap-align: center; cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
+.lf-chapter-range-chip.is-read { color: var(--chapter-accent); }
+.lf-chapter-range-chip[aria-pressed="true"] { background: var(--chapter-accent); color: var(--ui-on-action, #fff); }
+.lf-chapter-range-chip:focus-visible { outline: 2px solid var(--chapter-accent); outline-offset: 2px; }
+.lf-chapter-jump { display: flex; grid-column: 1 / -1; align-items: stretch; min-width: 0; min-height: 44px; margin-block: 6px 2px; border: 0; border-radius: var(--radius-s); background: var(--ui-fill, rgba(120,120,128,.12)); color: var(--chapter-ink); font-family: inherit; font-size: var(--type-footnote); }
+.lf-chapter-jump-toggle { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--chapter-accent); cursor: pointer; }
 .lf-chapter-jump[hidden] { display: none; }
 .lf-chapter-jump input { width: 100%; min-width: 0; padding: 0 12px; border: 0; border-radius: 0 !important; outline: 0 !important; background: transparent; color: var(--chapter-ink); font-family: inherit; font-size: var(--type-footnote); }
 .lf-app .lf-chapter-jump input:focus-visible { outline: 0 !important; }
 .lf-chapter-jump input::placeholder { color: var(--chapter-muted); opacity: 1; }
 .lf-chapter-jump button { flex: none; min-width: 52px; padding: 0 5px; border: 0; background: transparent; color: var(--chapter-accent); font-family: inherit; font-size: var(--type-footnote); font-weight: 700; cursor: pointer; }
-.lf-chapter-range:focus-visible, .lf-chapter-jump:focus-within, .lf-chapter-jump-toggle:focus-visible { outline: 2px solid var(--chapter-accent); outline-offset: -2px; }
+.lf-chapter-jump:focus-within, .lf-chapter-jump-toggle:focus-visible { outline: 2px solid var(--chapter-accent); outline-offset: -2px; }
 .lf-chapter-unavailable { margin: 0; padding: 22px 0; color: var(--chapter-muted); font-size: var(--type-footnote); line-height: 1.6; }
-.lf-chapter-item { border-bottom: 1px solid var(--chapter-line); }
-.lf-chapter-row { display: grid; grid-template-columns: 100px minmax(0,1fr) 20px; align-items: center; gap: 13px; width: 100%; min-height: 148px; padding: 13px 0; border: 0; background: transparent; color: var(--chapter-ink); font-family: inherit; text-align: start; cursor: pointer; }
-.lf-chapter-row:hover, .lf-chapter-item.is-expanded .lf-chapter-row { background: color-mix(in srgb, var(--chapter-selected) 25%, transparent); }
+/* One compact row per chapter: art or number tile, the words, and a round read check beside it. */
+.lf-chapter-item { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; column-gap: 4px; border-bottom: 1px solid var(--chapter-line); }
+.lf-chapter-item > :not(.lf-chapter-row):not(.lf-chapter-read-mark) { grid-column: 1 / -1; }
+.lf-chapter-row { grid-column: 1; display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; min-height: 76px; padding: 10px 0; border: 0; border-radius: var(--radius-s); background: transparent; color: var(--chapter-ink); font-family: inherit; text-align: start; cursor: pointer; }
+.lf-chapter-row:hover, .lf-chapter-item.is-expanded .lf-chapter-row { background: color-mix(in srgb, var(--chapter-selected) 35%, transparent); }
 .lf-chapter-row:focus-visible { outline: 2px solid var(--chapter-accent); outline-offset: -2px; }
-.lf-chapter-art { position: relative; display: grid; place-items: center; width: 100px; height: 122px; overflow: hidden; border-radius: var(--radius-s); background: var(--chapter-selected); box-shadow: 0 3px 10px rgba(13, 32, 36, .1); }
-.lf-chapter-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.lf-chapter-copy { display: flex; flex-direction: column; justify-content: center; min-width: 0; gap: 4px; }
-.lf-chapter-title { display: -webkit-box; min-width: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--chapter-ink); font-size: var(--type-body); font-weight: 700; line-height: 1.4; text-align: start; }
+.lf-chapter-art { position: relative; display: grid; place-items: center; width: 52px; height: 68px; overflow: hidden; border-radius: 8px; background: var(--ui-fill, var(--chapter-selected)); }
+.lf-chapter-art img { position: absolute; inset: 0; display: none; width: 100%; height: 100%; object-fit: cover; }
+.lf-chapter-art.has-chapter-image img { display: block; }
+.lf-chapter-art-number { color: var(--chapter-muted); font-size: var(--type-subhead); font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; }
+.lf-chapter-item.is-next .lf-chapter-art { box-shadow: inset 0 0 0 2px var(--chapter-accent); }
+.lf-chapter-item.is-next .lf-chapter-art-number { color: var(--chapter-accent); }
+.lf-chapter-copy { display: flex; flex-direction: column; justify-content: center; min-width: 0; gap: 2px; }
+.lf-chapter-number { display: flex; align-items: center; gap: 6px; color: var(--chapter-muted); font-size: var(--type-caption); line-height: 1.5; }
+.lf-chapter-next-badge { padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--chapter-accent) 16%, transparent); color: var(--chapter-accent); font-size: var(--type-caption); font-weight: 700; }
+.lf-chapter-title { display: -webkit-box; min-width: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--chapter-ink); font-size: var(--type-subhead); font-weight: 600; line-height: 1.45; text-align: start; }
+.lf-chapter-item.is-read .lf-chapter-title { color: var(--chapter-muted); font-weight: 500; }
 .lf-chapter-meta { display: block; overflow: hidden; color: var(--chapter-muted); font-size: var(--type-caption); line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
+.lf-chapter-meta:empty { display: none; }
 .lf-chapter-date { color: var(--chapter-muted); font-size: var(--type-caption); line-height: 1.5; }
 .lf-chapter-date:empty { display: none; }
-.lf-chapter-trailing { display: grid; place-items: center; width: 20px; color: var(--chapter-muted); }
-.lf-chapter-summary { display: inline-flex; align-items: center; gap: 6px; margin-top: 5px; color: var(--chapter-accent); font-size: var(--type-footnote); font-weight: 600; white-space: nowrap; }
+.lf-chapter-summary { display: inline-flex; align-items: center; gap: 5px; color: var(--chapter-accent); font-size: var(--type-caption); font-weight: 600; white-space: nowrap; }
 .lf-chapter-editor { padding: 18px 16px 20px; margin: 0 0 16px; border-radius: var(--radius-s); background: color-mix(in srgb, var(--chapter-selected) 70%, var(--chapter-surface)); }
 .lf-chapter-editor-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
 .lf-chapter-editor-heading strong { min-width: 0; color: var(--chapter-ink); font-size: var(--type-subhead); line-height: 1.5; }
@@ -118,16 +130,17 @@
 .lf-chapter-reader-actions button, .lf-chapter-report select { min-height: 44px; padding: 8px; border: 1px solid var(--chapter-line); border-radius: var(--radius-s); background: var(--chapter-surface); color: var(--chapter-ink); font: inherit; font-size: var(--type-footnote); }
 .lf-chapter-report { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 8px; }
 .lf-chapter-report select { flex: 1; min-width: 0; }
-.lf-chapter-reading { display:flex; flex-wrap:wrap; align-items:center; gap:14px 24px; padding:16px 0; border-block:1px solid var(--chapter-line); margin-bottom:12px; }
+.lf-chapter-reading { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; padding:16px 0; border-block:1px solid var(--chapter-line); margin-bottom:12px; }
 .lf-chapter-reading-copy { display:grid; grid-template-columns:1fr auto; gap:8px 12px; flex:1; min-width:180px; font-size:var(--type-footnote); }
 .lf-chapter-reading-copy span { color:var(--chapter-muted); font-variant-numeric:tabular-nums; direction:ltr; unicode-bidi:isolate; }
-.lf-chapter-reading progress { grid-column:1/-1; width:100%; height:4px; appearance:none; border:0; background:var(--chapter-line); accent-color:var(--chapter-accent); }
-.lf-chapter-reading progress::-webkit-progress-bar { background:var(--chapter-line); }
-.lf-chapter-reading progress::-webkit-progress-value { background:var(--chapter-accent); }
+.lf-chapter-reading progress { grid-column:1/-1; width:100%; height:6px; appearance:none; border:0; border-radius:999px; overflow:hidden; background:var(--chapter-line); accent-color:var(--chapter-accent); }
+.lf-chapter-reading progress::-webkit-progress-bar { background:var(--chapter-line); border-radius:999px; }
+.lf-chapter-reading progress::-webkit-progress-value { background:var(--chapter-accent); border-radius:999px; }
 .lf-chapter-reading-actions { display:flex; flex-wrap:wrap; gap:8px 16px; }
-.lf-chapter-reading-actions button, .lf-chapter-read-mark { display:inline-flex; align-items:center; gap:6px; min-height:44px; border:0; background:transparent; color:var(--chapter-accent); padding:0; font:inherit; font-size:var(--type-footnote); cursor:pointer; }
-.lf-chapter-read-mark { margin-inline-start:132px; color:var(--chapter-muted); }
-.lf-chapter-read-mark[aria-pressed="true"] { color:var(--chapter-accent); }
-.lf-chapter-reading button:focus-visible, .lf-chapter-read-mark:focus-visible { outline:2px solid var(--chapter-accent); outline-offset:3px; }
-@media(max-width:360px) { .lf-chapter-read-mark { margin-inline-start:97px; } }
-.lf-chapter-reading-actions > button[hidden] { display:none!important; }
+.lf-chapter-reading-actions button { display:inline-flex; align-items:center; gap:6px; min-height:44px; border:0; background:transparent; color:var(--chapter-accent); padding:0; font:inherit; font-size:var(--type-footnote); font-weight:600; cursor:pointer; }
+.lf-chapter-read-mark { grid-column:2; grid-row:1; display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; background:transparent; color:var(--chapter-muted); cursor:pointer; }
+.lf-chapter-read-mark svg { box-sizing:content-box; width:14px; height:14px; padding:4px; border:1.5px solid color-mix(in srgb, var(--chapter-muted) 55%, transparent); border-radius:50%; color:transparent; transition:background-color 160ms ease, border-color 160ms ease, color 160ms ease; }
+.lf-chapter-read-mark:hover svg { color:var(--chapter-muted); }
+.lf-chapter-read-mark[aria-pressed="true"] svg { border-color:var(--chapter-accent); background:var(--chapter-accent); color:var(--ui-on-action, #fff); }
+.lf-chapter-reading button:focus-visible, .lf-chapter-read-mark:focus-visible { outline:2px solid var(--chapter-accent); outline-offset:-2px; border-radius:50%; }
+@media (prefers-reduced-motion: reduce) { .lf-chapter-range-chip, .lf-chapter-read-mark svg { transition: none; } }

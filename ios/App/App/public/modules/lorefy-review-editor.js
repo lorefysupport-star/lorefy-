@@ -16,17 +16,6 @@
     if (review.rec === true) return 'yes';
     return review.rec === false && canPublish(review.r, 'no') ? 'no' : null;
   }
-  function localDislikeCount(rows, workId, ownerId) {
-    var latest=new Map();
-    (rows||[]).forEach(function(row){
-      if(!row || String(row.mid)!==String(workId))return;
-      var user=row.userId==='me' ? ownerId||'me' : row.userId;
-      if(!user)return;
-      var old=latest.get(user);
-      if(!old || (Number(row.ts)||0)>(Number(old.ts)||0))latest.set(user,row);
-    });
-    return Array.from(latest.values()).filter(function(row){return row.is_public!==false && isDislike(row.r,recommendationOf(row));}).length;
-  }
   function ratingValue(index, part) { return Math.min(5, Math.max(0.25, index + ([0.25,0.5,0.75,1].includes(part) ? part : 1))); }
   function savedDraft(review) {
     review = review || {};
@@ -49,41 +38,49 @@
     return {rating:latest.r,disliked:isDislike(latest.r,recommendationOf(latest))};
   }
   root.LorefyPersonalWorkRating=personalWorkRating;
-  if (typeof module === 'object' && module.exports) module.exports = { copy:copy, canPublish:canPublish, isDislike:isDislike, localDislikeCount:localDislikeCount, ratingValue:ratingValue, formatLabel:formatLabel, savedDraft:savedDraft };
+  if (typeof module === 'object' && module.exports) module.exports = { copy:copy, canPublish:canPublish, isDislike:isDislike, ratingValue:ratingValue, formatLabel:formatLabel, savedDraft:savedDraft };
 
-  root.LorefyWorkDislikes = function WorkDislikes(p) {
-    var R=root.React,h=R.createElement,backend=root.LorefyBackend,owner=backend&&backend.user&&backend.user.id;
-    var live=!!(backend&&backend.mode==='live'),workId=String(p.workId||''),en=p.language==='en';
-    var context=[live,owner,backend&&backend._communityEpoch].join(':'),state=R.useState(null),result=state[0],setResult=state[1];
-    var revision=JSON.stringify((p.reviews||[]).filter(function(row){return String(row.mid)===workId;}).map(function(row){return [row.id,row.r,row.recVal];}));
-    var retryRef=R.useRef(null);
+  // Work likes and dislikes: everyone sees the totals, each reader keeps one vote that moves or clears.
+  // The vote math is the author page's (LorefyAuthorPage.tally/cleanVotes/verdictOf), so both pages agree.
+  root.LorefyWorkVotes = function WorkVotes(p) {
+    var R=root.React,h=R.createElement,backend=root.LorefyBackend,math=root.LorefyAuthorPage,icons=root.NenIcons||{},en=p.language==='en';
+    var owner=backend&&backend.mode==='live'&&backend.user&&backend.user.id||'',workId=String(p.workId||''),key=workId+':'+owner;
+    var st=R.useState(null),saved=st[0],setSaved=st[1],busy=R.useRef(false),touched=R.useRef(''),pop=R.useState(0),popped=pop[0],setPop=pop[1];
     R.useEffect(function(){
-      if(!live)return;
-      var active=true,sequence=0,client=backend.client,epoch=backend._communityEpoch;
-      function current(){
-        try{return active&&backend===root.LorefyBackend&&backend.mode==='live'&&backend.user&&backend.user.id===owner&&backend.client===client&&backend._communityEpoch===epoch&&(!root.localStorage.getItem('lorefy.activeUser.v1')||root.localStorage.getItem('lorefy.activeUser.v1')===owner);}catch(_){return false;}
-      }
-      async function load(){
-        var request=++sequence;
-        if(!current())return;
-        setResult({workId:workId,context:context,count:null,failed:false});
-        try{
-          if(!backend.countWorkDislikes)throw new Error('Count is unavailable');
-          var count=await backend.countWorkDislikes(workId);
-          if(!Number.isSafeInteger(count)||count<0)throw new Error('Count is unavailable');
-          if(current()&&request===sequence)setResult({workId:workId,context:context,count:count,failed:false});
-        }catch(_){if(current()&&request===sequence)setResult({workId:workId,context:context,count:null,failed:true});}
-      }
-      retryRef.current=load;load();
-      if(root.addEventListener)root.addEventListener('lorefy:community-refresh',load);
-      return function(){active=false;retryRef.current=null;if(root.removeEventListener)root.removeEventListener('lorefy:community-refresh',load);};
-    },[workId,context,backend,revision]);
-    var matching=result&&result.workId===workId&&result.context===context;
-    var count=live?(matching?result.count:null):localDislikeCount(p.reviews,workId,owner),failed=live&&matching&&result.failed;
-    var icons=root.NenIcons||{};
-    return h('div',{className:'lf-work-dislikes','aria-live':'polite','aria-label':en?'Public work dislikes':'عدم الإعجاب بالعمل في المراجعات العامة'},
-      icons.ThumbsDown&&h(icons.ThumbsDown,{size:16,'aria-hidden':true}),h('strong',{'data-work-dislike-count':'',dir:'ltr'},count===null?'—':String(count)),
-      h('span',null,en?'Dislikes':'عدم إعجاب'),failed&&h('button',{type:'button',title:en?'Retry dislike count':'إعادة تحميل عدد عدم الإعجاب','aria-label':en?'Retry dislike count':'إعادة تحميل عدد عدم الإعجاب',onClick:function(){retryRef.current&&retryRef.current();}},icons.RotateCw?h(icons.RotateCw,{size:16,'aria-hidden':true}):(en?'Retry':'إعادة المحاولة')));
+      if(!owner||!math||!backend.getWorkVotes)return;
+      var active=true;
+      backend.getWorkVotes(workId).then(function(data){
+        // A vote made while this loads is newer; keep it.
+        if(active&&data&&touched.current!==key)setSaved({key:key,votes:math.cleanVotes(data)});
+      },function(){});
+      return function(){active=false;};
+    },[key]);
+    var votes=saved&&saved.key===key?saved.votes:null,t=function(ar,enText){return en?enText:ar;};
+    function number(n){return Number(n).toLocaleString(en?'en-US':'ar-SA-u-nu-latn');}
+    function toast(text){if(root.LorefyUI&&root.LorefyUI.toast)root.LorefyUI.toast(text);}
+    function vote(direction){
+      if(!owner||!math||!backend.setWorkVote){toast(t('سجّل دخولك لتصوّت','Sign in to vote'));return;}
+      if(busy.current)return;
+      var before=votes||math.cleanVotes(null),next=before.mine===direction?0:direction;
+      busy.current=true;touched.current=key;setSaved({key:key,votes:math.tally(before,next)});setPop(next);
+      backend.setWorkVote(workId,next).then(function(data){if(data)setSaved({key:key,votes:math.cleanVotes(data)});},
+        function(){setSaved({key:key,votes:before});toast(t('تعذر حفظ صوتك. حاول مرة أخرى.','Could not save your vote. Try again.'));})
+        .then(function(){busy.current=false;});
+    }
+    var v=votes||{likes:0,dislikes:0,mine:0},summary=math?math.verdictOf(v.likes,v.dislikes):{total:0,share:0},percent=Math.round(summary.share*100);
+    var note=!votes?(owner?'':t('سجّل دخولك لتصوّت وترى رأي القراء','Sign in to vote and see what readers think'))
+      :summary.total?t(number(percent)+'٪ أعجبهم · '+number(summary.total)+' صوت',percent+'% liked · '+number(summary.total)+(summary.total===1?' vote':' votes'))
+      :t('لا أصوات بعد. كن أول من يصوّت.','No votes yet. Be the first.');
+    function button(direction,Icon,label,count){
+      var pressed=v.mine===direction;
+      return h('button',{type:'button',className:'lf-work-vote '+(direction>0?'is-like':'is-dislike')+(pressed&&popped===direction?' is-pop':''),
+        'aria-pressed':pressed,'aria-label':label+(votes?'، '+number(count):''),onClick:function(){vote(direction);}},
+        Icon&&h(Icon,{size:18,'aria-hidden':true}),h('span',null,label),votes&&h('strong',{dir:'ltr'},number(count)));
+    }
+    return h('div',{className:'lf-work-votes',role:'group','aria-label':t('رأي القراء','Readers’ verdict')},
+      h('div',{className:'lf-work-vote-buttons'},button(1,icons.ThumbsUp,t('أعجبني','Like'),v.likes),button(-1,icons.ThumbsDown,t('لم يعجبني','Dislike'),v.dislikes)),
+      summary.total>0&&h('span',{className:'lf-work-vote-meter','aria-hidden':true},h('span',{className:'lf-work-vote-fill',style:{'--share':String(summary.share)}})),
+      h('p',{className:'lf-work-vote-note',role:'status'},summary.divisive&&h('span',{className:'lf-work-controversy'},t('مثير للجدل','Divisive')),note));
   };
 
   root.LorefyWorkHeroMedia = function WorkHeroMedia(p) {
@@ -162,8 +159,8 @@
           ? h('button',{type:'button',className:'lf-work-creator lf-work-author-button',title:p.creator,'data-no-translate':'1',onClick:function(){ root.LorefyProductTools.openAuthor(p.creator); },'aria-label':(english?'Works by ':'أعمال ')+p.creator},h('span',{className:'lf-work-author-name',dir:'auto','data-no-translate':'1'},p.creator),root.NenIcons && h(english?root.NenIcons.ChevronRight:root.NenIcons.ChevronLeft,{size:14,'aria-hidden':true}))
           : h('p',{className:'lf-work-creator',dir:'auto',title:p.creator,'data-no-translate':'1'},p.creator)),
         h('div',{className:'lf-work-public-metrics'},
-          h('div',{className:'lf-work-rating','aria-label':english?'Work rating':'تقييم العمل'},feather&&h(feather,{size:18,'aria-hidden':true}),h('strong',{className:'lf-work-rating-value'},Number(p.rating)>0?Number(p.rating).toFixed(1):'—'),h('span',{className:'lf-work-rating-caption'},english?'out of 5':'من 5'),p.ratingSource&&h('span',{className:'lf-work-rating-source',dir:'auto'},p.ratingSource)),
-          h(root.LorefyWorkDislikes,{workId:w.id,language:p.language,reviews:p.reviews}))),
+          h('div',{className:'lf-work-rating','data-empty':Number(p.rating)>0?undefined:'','aria-label':english?'Work rating':'تقييم العمل'},feather&&h(feather,{size:18,'aria-hidden':true}),h('strong',{className:'lf-work-rating-value'},Number(p.rating)>0?Number(p.rating).toFixed(1):'—'),h('span',{className:'lf-work-rating-caption'},english?'out of 5':'من 5'),p.ratingSource&&h('span',{className:'lf-work-rating-source',dir:'auto'},p.ratingSource)),
+          h(root.LorefyWorkVotes,{workId:w.id,language:p.language}))),
       h('div',{className:'lf-work-facts'},w.st && h('span',null,w.st),p.metadata && h('span',null,p.metadata),w.pl && h('span',{dir:'auto'},w.pl)),
       h('section',{className:'lf-work-log','aria-label':english?'Your reading':'سجلك القرائي'},
         h('div',{className:'lf-work-action-slot'}),

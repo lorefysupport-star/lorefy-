@@ -1,7 +1,4 @@
 @layer lorefy-work-studio {
-.lf-detail-page .lf-work-dislikes{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px!important;min-height:28px!important;margin-block:6px!important;color:var(--ui-muted)!important;font-size:var(--type-footnote)!important;line-height:1.5!important}
-.lf-detail-page .lf-work-dislikes strong{color:var(--ui-ink)!important;font-size:var(--type-subhead)!important;font-weight:600!important;font-variant-numeric:tabular-nums!important}
-.lf-detail-page .lf-work-dislikes button{display:grid!important;place-items:center!important;width:44px!important;height:44px!important;border:1px solid var(--ui-line)!important;border-radius:50%!important;background:var(--ui-fill-soft)!important;color:var(--ui-ink)!important;padding:10px!important}
 .lf-review-studio [data-review-dislike]{min-height:44px!important;white-space:normal!important;line-height:1.5!important}
 .lf-review-studio [data-review-dislike][aria-pressed=true]{color:var(--ui-danger)!important;border-color:currentColor!important;background:color-mix(in srgb,var(--ui-danger) 12%,transparent)!important}
 /* The sheet backdrop is a typed colour so a drag or a fade can move it under this !important rule. */

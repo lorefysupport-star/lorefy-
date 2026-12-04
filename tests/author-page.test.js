@@ -70,8 +70,8 @@ test('search, work detail and the page are wired in and cache-pinned', () => {
   assert.match(read('modules/lorefy-product-tools.js'), /global\.LorefyAuthorPage && global\.LorefyAuthorPage\.open\(author\)\) return;/);
   for (const file of ['index.html', 'sw.js']) {
     const text = read(file);
-    assert.ok(text.includes('modules/lorefy-author-page.js?v=20261204-updates-v1'), file);
-    assert.ok(text.includes('styles/lorefy-author-page.css?v=20261204-updates-v1'), file);
+    assert.ok(text.includes('modules/lorefy-author-page.js?v=20261204-author-votes-v1'), file);
+    assert.ok(text.includes('styles/lorefy-author-page.css?v=20261204-author-votes-v1'), file);
   }
   const css = read('styles/lorefy-author-page.css');
   assert.doesNotMatch(css, /letter-spacing:\s*[^0\s]/);
@@ -118,4 +118,27 @@ test('visitors see the owner Top authors through a narrow, guarded projection', 
   const page = read('modules/lorefy-public-profile.js');
   assert.match(page, /shelf\('characters', characters\.map\(characterCard\)\),\s*authorsShelf\(\),/);
   assert.match(page, /onClick:\(\) => pages\.open\(author\.name\)/);
+});
+
+test('author votes: one vote per reader that moves or clears, and a divisive mark only for a close, real split', () => {
+  const start = { likes: 6, dislikes: 4, mine: 0 };
+  assert.deepEqual(api.tally(start, 1), { likes: 7, dislikes: 4, mine: 1 });
+  assert.deepEqual(api.tally({ likes: 7, dislikes: 4, mine: 1 }, -1), { likes: 6, dislikes: 5, mine: -1 }, 'switching moves the vote');
+  assert.deepEqual(api.tally({ likes: 6, dislikes: 5, mine: -1 }, 0), { likes: 6, dislikes: 4, mine: 0 }, 'tapping again clears it');
+  assert.deepEqual(api.cleanVotes({ likes: '3', dislikes: -2, mine: 5 }), { likes: 3, dislikes: 0, mine: 0 });
+  assert.equal(api.verdictOf(5, 5).divisive, true);
+  assert.equal(api.verdictOf(3, 2).divisive, false, 'too few votes');
+  assert.equal(api.verdictOf(9, 3).divisive, false, '75% is not a split');
+  assert.equal(api.verdictOf(0, 0).share, 0);
+});
+
+test('author votes live behind two guarded functions with the reaction rate limit', () => {
+  const sql = read('supabase/migrations/20261204200000_author_votes.sql');
+  assert.match(sql, /primary key \(author_key, user_id\)/);
+  assert.match(sql, /alter table public\.author_votes enable row level security;\s*revoke all on table public\.author_votes from public, anon, authenticated;/);
+  assert.match(sql, /perform private\.consume_reaction_quota\(\);/);
+  assert.match(sql, /grant execute on function public\.set_author_vote\(text, integer\) to authenticated;/);
+  assert.doesNotMatch(sql, /to anon/);
+  const backend = read('backend/lorefy-backend.js');
+  assert.match(backend, /rpc\("set_author_vote", \{ author_ref:authorKey, vote_value:vote > 0 \? 1 : vote < 0 \? -1 : 0 \}\)/);
 });

@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-04T19:26:20.199Z
-Source commit: 442e78d0d1f9a802a09ec33a1b1023d10c4bbe2f
+Observed: 2026-12-04T20:36:16.386Z
+Source commit: 31a36926048667420363299bdb3294e4966c8560
 
 # Styles Source Inventory
 
@@ -12,9 +12,9 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 
 - [styles/lorefy-apple-ui.css](../../styles/lorefy-apple-ui.css) (23309 bytes)
 - [styles/lorefy-auth-flow.css](../../styles/lorefy-auth-flow.css) (23148 bytes)
-- [styles/lorefy-author-page.css](../../styles/lorefy-author-page.css) (17616 bytes)
+- [styles/lorefy-author-page.css](../../styles/lorefy-author-page.css) (20807 bytes)
 - [styles/lorefy-book-showcase.css](../../styles/lorefy-book-showcase.css) (12658 bytes)
-- [styles/lorefy-chapter-detail.css](../../styles/lorefy-chapter-detail.css) (18222 bytes)
+- [styles/lorefy-chapter-detail.css](../../styles/lorefy-chapter-detail.css) (20726 bytes)
 - [styles/lorefy-character-atlas.css](../../styles/lorefy-character-atlas.css) (20970 bytes)
 - [styles/lorefy-character-studio.css](../../styles/lorefy-character-studio.css) (52881 bytes)
 - [styles/lorefy-cinema-ui.css](../../styles/lorefy-cinema-ui.css) (8305 bytes)
@@ -69,11 +69,11 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-updates.css](../../styles/lorefy-updates.css) (3324 bytes)
 - [styles/lorefy-user-experience.css](../../styles/lorefy-user-experience.css) (7956 bytes)
 - [styles/lorefy-visual-polish.css](../../styles/lorefy-visual-polish.css) (8550 bytes)
-- [styles/lorefy-work-cinema.css](../../styles/lorefy-work-cinema.css) (22792 bytes)
-- [styles/lorefy-work-experience.css](../../styles/lorefy-work-experience.css) (13627 bytes)
-- [styles/lorefy-work-layout.css](../../styles/lorefy-work-layout.css) (2438 bytes)
+- [styles/lorefy-work-cinema.css](../../styles/lorefy-work-cinema.css) (24268 bytes)
+- [styles/lorefy-work-experience.css](../../styles/lorefy-work-experience.css) (13514 bytes)
+- [styles/lorefy-work-layout.css](../../styles/lorefy-work-layout.css) (1691 bytes)
 - [styles/lorefy-work-relations.css](../../styles/lorefy-work-relations.css) (2965 bytes)
-- [styles/lorefy-work-studio.css](../../styles/lorefy-work-studio.css) (26650 bytes)
+- [styles/lorefy-work-studio.css](../../styles/lorefy-work-studio.css) (25882 bytes)
 - [styles/lorefy-work-surface.css](../../styles/lorefy-work-surface.css) (11161 bytes)
 - [styles/redesign/profile-promptsite.css](../../styles/redesign/profile-promptsite.css) (5547 bytes)
 - [styles/redesign/profile.css](../../styles/redesign/profile.css) (10087 bytes)

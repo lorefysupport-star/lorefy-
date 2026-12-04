@@ -649,6 +649,44 @@
       if (result.error) throw result.error;
       return result.data;
     },
+    // Author likes and dislikes: shared counts plus this reader's own vote (-1, 0 or 1).
+    getAuthorVotes: async function(authorKey){
+      authorKey = String(authorKey || "").trim().slice(0, 160);
+      if (this.mode !== "live" || !authorKey) return null;
+      var request = mediaRequestScope(this);
+      var result = await this.client.rpc("get_author_votes", { author_ref:authorKey });
+      assertMediaRequest(this, request);
+      if (result.error) throw result.error;
+      return result.data && typeof result.data === "object" ? result.data : null;
+    },
+    setAuthorVote: async function(authorKey, vote){
+      authorKey = String(authorKey || "").trim().slice(0, 160);
+      if (this.mode !== "live" || !authorKey) return null;
+      var request = mediaRequestScope(this);
+      var result = await this.client.rpc("set_author_vote", { author_ref:authorKey, vote_value:vote > 0 ? 1 : vote < 0 ? -1 : 0 });
+      assertMediaRequest(this, request);
+      if (result.error) throw result.error;
+      return result.data && typeof result.data === "object" ? result.data : null;
+    },
+    // Work likes and dislikes, the same shape: shared counts plus this reader's own vote.
+    getWorkVotes: async function(workId){
+      workId = String(workId || "").trim().slice(0, 200);
+      if (this.mode !== "live" || !workId) return null;
+      var request = mediaRequestScope(this);
+      var result = await this.client.rpc("get_work_votes", { work_ref:workId });
+      assertMediaRequest(this, request);
+      if (result.error) throw result.error;
+      return result.data && typeof result.data === "object" ? result.data : null;
+    },
+    setWorkVote: async function(workId, vote){
+      workId = String(workId || "").trim().slice(0, 200);
+      if (this.mode !== "live" || !workId) return null;
+      var request = mediaRequestScope(this);
+      var result = await this.client.rpc("set_work_vote", { work_ref:workId, vote_value:vote > 0 ? 1 : vote < 0 ? -1 : 0 });
+      assertMediaRequest(this, request);
+      if (result.error) throw result.error;
+      return result.data && typeof result.data === "object" ? result.data : null;
+    },
     getPublicProfile: async function(profileId){
       profileId = String(profileId || "").trim();
       if (this.mode !== "live" || !isUuid(profileId)) return null;
@@ -1618,17 +1656,6 @@
       }));
       assertMediaRequest(this, request);
       return hydratedRows;
-    },
-    countWorkDislikes: async function(workId){
-      if (this.mode !== "live") return null;
-      if (typeof workId !== "string" || !workId.trim() || workId.length > 200) throw new Error("Invalid work reference.");
-      var request = mediaRequestScope(this);
-      var result = await this.client.from("reviews").select("id", { count:"exact", head:true })
-        .eq("work_id", workId.trim()).eq("is_public", true).eq("rating", 0).eq("recommend", false);
-      assertMediaRequest(this, request);
-      if (result.error) throw result.error;
-      if (!Number.isSafeInteger(result.count) || result.count < 0) throw new Error("Dislike count is unavailable.");
-      return result.count;
     },
     listReviewCollection: async function(options){
       options = options || {};

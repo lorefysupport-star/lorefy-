@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-04T19:26:20.199Z
-Source commit: 442e78d0d1f9a802a09ec33a1b1023d10c4bbe2f
+Observed: 2026-12-04T20:36:16.386Z
+Source commit: 31a36926048667420363299bdb3294e4966c8560
 
 # Modules Source Inventory
 
@@ -13,7 +13,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-ads.js](../../modules/lorefy-ads.js) (4416 bytes)
 - [modules/lorefy-api-catalog.js](../../modules/lorefy-api-catalog.js) (63354 bytes)
 - [modules/lorefy-arabic-enrichment-loader.js](../../modules/lorefy-arabic-enrichment-loader.js) (4351 bytes)
-- [modules/lorefy-author-page.js](../../modules/lorefy-author-page.js) (42356 bytes)
+- [modules/lorefy-author-page.js](../../modules/lorefy-author-page.js) (47138 bytes)
 - [modules/lorefy-avatar-rig.js](../../modules/lorefy-avatar-rig.js) (8522 bytes)
 - [modules/lorefy-bibliographic-overrides.js](../../modules/lorefy-bibliographic-overrides.js) (16454 bytes)
 - [modules/lorefy-bitmap-rig.js](../../modules/lorefy-bitmap-rig.js) (4436 bytes)
@@ -30,7 +30,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-catalog-updater.js](../../modules/lorefy-catalog-updater.js) (13302 bytes)
 - [modules/lorefy-catalog-worker.js](../../modules/lorefy-catalog-worker.js) (3285 bytes)
 - [modules/lorefy-chapter-detail-core.js](../../modules/lorefy-chapter-detail-core.js) (5071 bytes)
-- [modules/lorefy-chapter-detail.js](../../modules/lorefy-chapter-detail.js) (51827 bytes)
+- [modules/lorefy-chapter-detail.js](../../modules/lorefy-chapter-detail.js) (53186 bytes)
 - [modules/lorefy-chapter-metadata.js](../../modules/lorefy-chapter-metadata.js) (14018 bytes)
 - [modules/lorefy-character-system.js](../../modules/lorefy-character-system.js) (104121 bytes)
 - [modules/lorefy-comics-search.js](../../modules/lorefy-comics-search.js) (4569 bytes)
@@ -85,7 +85,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-reading-diary-core.js](../../modules/lorefy-reading-diary-core.js) (10222 bytes)
 - [modules/lorefy-reading-diary.js](../../modules/lorefy-reading-diary.js) (51712 bytes)
 - [modules/lorefy-reading-metrics.js](../../modules/lorefy-reading-metrics.js) (7240 bytes)
-- [modules/lorefy-review-editor.js](../../modules/lorefy-review-editor.js) (26956 bytes)
+- [modules/lorefy-review-editor.js](../../modules/lorefy-review-editor.js) (27042 bytes)
 - [modules/lorefy-scroll-memory.js](../../modules/lorefy-scroll-memory.js) (6127 bytes)
 - [modules/lorefy-share-composer.js](../../modules/lorefy-share-composer.js) (64865 bytes)
 - [modules/lorefy-share-studio.js](../../modules/lorefy-share-studio.js) (41246 bytes)

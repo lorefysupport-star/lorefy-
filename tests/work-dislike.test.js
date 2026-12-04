@@ -56,20 +56,6 @@ test('canonical unknown recommendation stays unknown instead of becoming a zero 
  assert.equal(api.savedDraft({r:0,recVal:'no',rec:false}).recommendation,'no');
 });
 
-test('newest canonical unknown zero removes a prior local dislike without losing legacy explicit zero',()=>{
- const {api}=model(),rows=[{id:'old',mid:'work',userId:'reader',r:0,recVal:'no',ts:1},
- {id:'new',mid:'work',userId:'reader',r:0,recVal:null,rec:false,ts:2}];
- assert.equal(api.localDislikeCount(rows,'work'),0);
- assert.equal(api.localDislikeCount(rows.concat({mid:'work',userId:'other',r:0,rec:false,ts:3}),'work'),1);
-});
-test('demo dislike counts deduplicate owners and exclude unrated, private and different works',()=>{
- const {api}=model();assert.equal(typeof api.localDislikeCount,'function');
- const rows=[{mid:'work',r:0,recVal:'no',userId:'me'},{mid:'work',r:0,recVal:'no',userId:'owner'},
- {mid:'work',r:0,recVal:'no',userId:'other'}, {mid:'work',r:null,recVal:'no',userId:'unrated'},
- {mid:'work',r:2,recVal:'no',userId:'legacy'}, {mid:'work',r:0,recVal:'no',userId:'private',is_public:false},
- {mid:'else',r:0,recVal:'no',userId:'different'}];
- assert.equal(api.localDislikeCount(rows,'work','owner'),2);
-});
 test('stale dislike controls cannot change a replacement editor',()=>{
  let calls=0;const m=model({isCurrent:()=>false,onRating:()=>calls++,onRecommend:()=>calls++});
  const no=find(m.tree,n=>n.attributes['data-review-dislike']!==undefined);assert.ok(no);no.attributes.onClick();assert.equal(calls,0);
@@ -89,29 +75,41 @@ test('review sharing preserves explicit zero instead of borrowing another displa
  assert.equal(scope.reviewDetailRating({getAttribute:()=> null,setAttribute(){}},[]),'4.5');
 });
 
-function countModel(){
- const writes=[],events={},effects=[];let finish;
- const scope={localStorage:{getItem:()=> 'owner'},addEventListener:(n,f)=>events[n]=f,removeEventListener:(n,f)=>{if(events[n]===f)delete events[n];},
-  React:{createElement:(type,attributes,...children)=>({type,attributes:attributes||{},children:children.flat(Infinity)}),useState:v=>[v,n=>writes.push(n)],useRef:v=>({current:v}),useEffect:fn=>effects.push(fn)},
-  LorefyBackend:{mode:'live',user:{id:'owner'},client:{},_communityEpoch:1,countWorkDislikes:()=>new Promise(r=>finish=r)}};
- vm.runInNewContext(source,scope);const tree=scope.LorefyWorkDislikes({workId:'work',language:'en',reviews:[]}),cleanup=effects[0]();
- return {scope,tree,writes,events,cleanup,finish:n=>finish(n)};
+function votesModel(backend){
+ // A tiny hook store: state and refs keep their values across renders, by call order.
+ const states=[],effects=[],toasts=[],slots=[];let slot=0;
+ const hook=init=>{const i=slot++;if(!(i in slots))slots[i]=init;return i;};
+ const scope={LorefyUI:{toast:m=>toasts.push(m)},LorefyAuthorPage:require('../modules/lorefy-author-page.js'),NenIcons:{},LorefyBackend:backend,
+  React:{createElement:(type,attributes,...children)=>({type,attributes:attributes||{},children:children.flat(Infinity)}),
+   useState:v=>{const i=hook(v);return [slots[i],n=>{slots[i]=n;if(i===0)states.push(JSON.parse(JSON.stringify(n)));}];},
+   useRef:v=>{const i=hook({current:v});return slots[i];},useEffect:fn=>effects.push(fn)}};
+ vm.runInNewContext(source,scope);
+ const render=()=>{slot=0;return scope.LorefyWorkVotes({workId:'work',language:'en'});};
+ return {scope,states,effects,toasts,render};
 }
-test('live count starts unknown, not a fake zero, and current successful result is shown',async()=>{
- const h=countModel();assert.equal(find(h.tree,n=>n.attributes['data-work-dislike-count']!==undefined).children[0],'—');
- h.finish(734);await new Promise(r=>setImmediate(r));assert.equal(h.writes.at(-1).count,734);
+test('work votes: signed-out readers are asked to sign in and nothing is sent',()=>{
+ const h=votesModel({mode:'demo',user:null});const tree=h.render();assert.equal(h.effects.length,1);h.effects[0]();
+ find(tree,n=>/is-like/.test(n.attributes.className||'')).attributes.onClick();
+ assert.deepEqual(h.toasts,['Sign in to vote']);assert.equal(h.states.length,0);
 });
-for(const kind of ['owner','epoch','client','mode','backend','unmount'])test('count view ignores a response after '+kind,async()=>{
- const h=countModel();h.writes.length=0;
- if(kind==='owner')h.scope.LorefyBackend.user={id:'other'};if(kind==='epoch')h.scope.LorefyBackend._communityEpoch++;
- if(kind==='client')h.scope.LorefyBackend.client={};if(kind==='mode')h.scope.LorefyBackend.mode='demo';if(kind==='backend')h.scope.LorefyBackend={};if(kind==='unmount')h.cleanup();
- h.finish(99);await new Promise(r=>setImmediate(r));assert.equal(h.writes.length,0);
+test('work votes: a tap moves the count at once, the server total wins, and a failure restores it',async()=>{
+ const calls=[];let fail=false;
+ const h=votesModel({mode:'live',user:{id:'owner'},getWorkVotes:async()=>({likes:6,dislikes:4,mine:0}),
+  setWorkVote:async(id,n)=>{calls.push([id,n]);if(fail)throw Error('offline');return {likes:9,dislikes:4,mine:1};}});
+ h.render();h.effects[0]();await new Promise(r=>setImmediate(r));
+ assert.deepEqual(h.states.at(-1),{key:'work:owner',votes:{likes:6,dislikes:4,mine:0}});
+ find(h.render(),n=>/is-like/.test(n.attributes.className||'')).attributes.onClick();
+ assert.deepEqual(h.states.find(s=>s&&s.votes&&s.votes.mine===1).votes,{likes:7,dislikes:4,mine:1},'optimistic');
+ await new Promise(r=>setImmediate(r));assert.deepEqual(calls,[['work',1]]);assert.deepEqual(h.states.at(-1).votes,{likes:9,dislikes:4,mine:1});
+ fail=true;find(h.render(),n=>/is-dislike/.test(n.attributes.className||'')).attributes.onClick();
+ await new Promise(r=>setImmediate(r));await new Promise(r=>setImmediate(r));
+ assert.deepEqual(h.states.at(-1).votes,{likes:9,dislikes:4,mine:1},'restored to the state before the tap');assert.match(h.toasts.at(-1),/Could not save/);
 });
-test('newest count refresh wins and cleanup removes the refresh subscription',async()=>{
- const h=countModel(),first=h.finish;let resolve;
- // Capture the first resolver before starting a replacement request.
- h.scope.LorefyBackend.countWorkDislikes=()=>new Promise(r=>resolve=r);
- h.events['lorefy:community-refresh']();resolve(3);await new Promise(r=>setImmediate(r));
- first(50);await new Promise(r=>setImmediate(r));assert.equal(h.writes.at(-1).count,3);
- h.cleanup();assert.equal(h.events['lorefy:community-refresh'],undefined);
+test('work votes live behind two guarded functions with the reaction rate limit',()=>{
+ const sql=fs.readFileSync('supabase/migrations/20261204210000_work_votes.sql','utf8');
+ for(const guard of ['primary key (work_id, user_id)','alter table public.work_votes enable row level security;\nrevoke all on table public.work_votes from public, anon, authenticated;',
+  'perform private.consume_reaction_quota();','grant execute on function public.set_work_vote(text, integer) to authenticated;',
+  'where auth.uid() is not null and work_id ='])assert.ok(sql.includes(guard),guard);
+ assert.doesNotMatch(sql,/to anon/);
+ assert.ok(fs.readFileSync('backend/lorefy-backend.js','utf8').includes('rpc("set_work_vote", { work_ref:workId, vote_value:vote > 0 ? 1 : vote < 0 ? -1 : 0 })'));
 });

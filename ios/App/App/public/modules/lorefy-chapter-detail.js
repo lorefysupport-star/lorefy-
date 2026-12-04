@@ -375,17 +375,25 @@
     var jump = el('form', 'lf-chapter-jump'); jump.id = 'lf-chapter-jump';
     var input = el('input'); input.type = 'number'; input.min = '1'; input.step = '1';
     if (info.total) {
-      var rangeWrap = el('label', 'lf-chapter-range-wrap');
-      rangeWrap.appendChild(el('span', '', text('نطاق الفصول','Chapter range')));
-      var ranges = el('select', 'lf-chapter-range'); ranges.setAttribute('aria-label', text('نطاق الفصول', 'Chapter range'));
+      // Ranges of ten as a sideways row of chips; the current one is centred and a read range is ticked.
+      var ranges = el('div', 'lf-chapter-ranges'); ranges.setAttribute('role', 'group'); ranges.setAttribute('aria-label', text('نطاق الفصول', 'Chapter range'));
+      var activeStart = core.range(info.total, selected).start, activeChip = null;
       for (var start = 1; start <= info.total; start += 10) {
-        var end = Math.min(start + 9, info.total);
-        var option = el('option', '', start === end ? String(start) : start + '–' + end); option.value = String(start);
-        ranges.appendChild(option);
+        (function (first) {
+          var end = Math.min(first + 9, info.total);
+          var chip = el('button', 'lf-chapter-range-chip' + (end <= readCount ? ' is-read' : ''), first === end ? String(first) : first + '–' + end);
+          chip.type = 'button'; chip.dir = 'ltr'; chip.dataset.last = String(end); chip.setAttribute('aria-pressed', String(first === activeStart));
+          chip.addEventListener('click', function () { if (first === activeStart) return; selected = first; expanded = 0; render(section, info); });
+          if (first === activeStart) activeChip = chip;
+          ranges.appendChild(chip);
+        })(start);
       }
-      ranges.value = String(core.range(info.total, selected).start);
-      ranges.addEventListener('change', function () { selected = Number(ranges.value); expanded = 0; render(section, info); });
-      rangeWrap.appendChild(ranges); controls.appendChild(rangeWrap);
+      controls.appendChild(ranges);
+      if (activeChip) global.requestAnimationFrame(function () {
+        if (!ranges.isConnected) return;
+        var box = ranges.getBoundingClientRect(), chipBox = activeChip.getBoundingClientRect();
+        ranges.scrollLeft += chipBox.left + chipBox.width / 2 - (box.left + box.width / 2);
+      });
       var jumpToggle = button(text('الانتقال إلى رقم فصل','Jump to chapter'), 'lf-chapter-jump-toggle', 'hash', function () {
         jump.hidden = !jump.hidden;
         jumpToggle.setAttribute('aria-expanded', String(!jump.hidden));
@@ -421,6 +429,7 @@
     chapters.forEach(function (chapter) {
       (function (number) {
         var item = el('div', 'lf-chapter-item' + (expanded === number ? ' is-expanded' : ''));
+        if (info.total) { item.classList.toggle('is-read', number <= readCount); item.classList.toggle('is-next', number === next); }
         var row = button(text('الفصل ','Chapter ') + number + (expanded === number ? text('، إغلاق التقييم',', close review') : text('، فتح التقييم والتعليق',', open review and discussion')), 'lf-chapter-row', null, function () {
           expanded = expanded === number ? 0 : number; selected = number; render(section, info);
           if (expanded) { var field = section.querySelector('.lf-chapter-editor .lf-chapter-star'); if (field) field.focus(); }
@@ -441,9 +450,13 @@
         };
         if (info.cover) chapterImage.src = info.cover;
         art.appendChild(chapterImage);
+        // Until real chapter art arrives the tile shows the chapter number, not the work cover again.
+        art.insertBefore(el('span', 'lf-chapter-art-number', String(number)), chapterImage);
         row.appendChild(art);
         var copy = el('span', 'lf-chapter-copy');
-        copy.appendChild(el('span', 'lf-chapter-number', text('الفصل ','Chapter ') + number));
+        var numberLine = el('span', 'lf-chapter-number', text('الفصل ','Chapter ') + number);
+        if (info.total && number === next) numberLine.appendChild(el('span', 'lf-chapter-next-badge', text('التالي', 'Up next')));
+        copy.appendChild(numberLine);
         var headline = el('span', 'lf-chapter-title');
         headline.dir = 'auto'; copy.appendChild(headline);
         copy.appendChild(el('span', 'lf-chapter-meta', ''));
@@ -451,18 +464,15 @@
         updateChapterTitle(row, info.chapterDetails[number] && info.chapterDetails[number].title, !!(metadata && metadata.sourceFor(info.id)));
         var review = reviews[String(number)] || null;
         var summary = el('span', 'lf-chapter-summary');
-        if (review && review.rating) { summary.appendChild(icon('feather', 15)); summary.appendChild(el('span', '', 'تقييمك ' + review.rating + '/5')); }
-        if (review && review.comment) { summary.appendChild(icon('message-circle', 15)); }
-        if (!review || !review.rating) { summary.appendChild(icon('feather', 15)); summary.appendChild(el('span', '', review && review.comment ? 'علّقت' : 'قيّم الآن')); }
-        copy.appendChild(summary);
-        var trailing = el('span', 'lf-chapter-trailing');
-        trailing.appendChild(icon(expanded === number ? 'chevron-down' : doc.documentElement.lang === 'en' ? 'chevron-right' : 'chevron-left', 16));
-        row.appendChild(trailing);
+        // Only say something when there is something: a rating or a note. An unrated row opens the editor on tap.
+        if (review && review.rating) { summary.appendChild(icon('feather', 14)); summary.appendChild(el('span', '', text('تقييمك ', 'You rated ') + review.rating + '/5')); }
+        if (review && review.comment) { summary.appendChild(icon('message-circle', 14)); if (!review.rating) summary.appendChild(el('span', '', text('علّقت', 'Noted'))); }
+        if (summary.childNodes.length) copy.appendChild(summary);
         item.appendChild(row);
         if (info.total) {
+          // A round check beside the row: filled once read, one tap marks everything up to here.
           var mark=button(text('قرأت حتى الفصل ','Read through chapter ') + number,'lf-chapter-read-mark','check',function(){saveReading(section,info,number);});
           mark.setAttribute('aria-pressed',String(number<=readCount));
-          mark.appendChild(el('span','',number<=readCount ? text('مقروء','Read') : text('قرأت حتى هنا','Read through here')));
           item.appendChild(mark);
         }
         if (expanded === number) { item.appendChild(editor(section, info, number)); item.appendChild(chapterDiscussion(info, number)); }
@@ -482,7 +492,7 @@
     diary.appendChild(el('span', '', 'سجل القراءة')); footer.appendChild(diary);
     var source = metadata && metadata.sourceFor(info.id);
     if (source) {
-      var credit = el('a', 'lf-chapter-credit', 'عناوين وأغلفة الفصول: ' + source.label);
+      var credit = el('a', 'lf-chapter-credit', text('عناوين وأغلفة الفصول: ', 'Chapter titles and art: ') + source.label);
       credit.href = 'https://' + source.domain + '.fandom.com/wiki/Category:Chapters';
       credit.target = '_blank'; credit.rel = 'noopener noreferrer'; footer.appendChild(credit);
     }
@@ -683,10 +693,18 @@
     section.querySelectorAll('.lf-chapter-item').forEach(function (item) {
       var row=item.querySelector('.lf-chapter-row'), mark=item.querySelector('.lf-chapter-read-mark');
       if (!row || !mark) return;
-      var read=Number(row.dataset.chapter)<=count, pressed=String(read);
+      var number=Number(row.dataset.chapter), read=number<=count, pressed=String(read);
       if (mark.getAttribute('aria-pressed')!==pressed) mark.setAttribute('aria-pressed',pressed);
-      var caption=mark.querySelector('span'), label=read?text('مقروء','Read'):text('قرأت حتى هنا','Read through here');
-      if (caption && caption.textContent!==label) caption.textContent=label;
+      item.classList.toggle('is-read',read);
+      if (item.classList.contains('is-next')!==(number===next)) {
+        item.classList.toggle('is-next',number===next);
+        var line=row.querySelector('.lf-chapter-number'), badge=line&&line.querySelector('.lf-chapter-next-badge');
+        if (badge && number!==next) badge.remove();
+        else if (line && !badge && number===next) line.appendChild(el('span','lf-chapter-next-badge',text('التالي','Up next')));
+      }
+    });
+    section.querySelectorAll('.lf-chapter-range-chip').forEach(function (chip) {
+      chip.classList.toggle('is-read',Number(chip.dataset.last)<=count);
     });
   }
   function enhance() {

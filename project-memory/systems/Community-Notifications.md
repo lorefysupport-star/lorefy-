@@ -149,7 +149,8 @@ receipt merging. No real report/mute/block or service deployment occurred.
 
 [[sessions/2026-10-28-Local-Work-Dislike]] prepares explicit work-dislike0 and
 the public visible count locally. This is not the existing review-reaction
-Dislike and does not change notification delivery. No backend deployment.
+Dislike and does not change notification delivery. No backend deployment. Since [[sessions/2026-12-04-Work-Page-Chapters-Votes]] the header
+shows explicit work Like/Dislike votes (`work_votes`, live in production since 2026-12-04) instead of that count.
 
 [[sessions/2026-10-26-Work-Cinema]] first refines the post composer: full-width
 writing, independent author row, compact glass icon tools, preserved drafts and

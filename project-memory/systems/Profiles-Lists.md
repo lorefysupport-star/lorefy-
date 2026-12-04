@@ -56,6 +56,7 @@ Arabic dark 390px and English light 320px, normal and reader layouts. Visitor pr
 2026-12-04: [[sessions/2026-12-04-Author-Pages]] adds personal author ratings, a Top authors
 row under Favorite characters (owner page), full author pages, and an `authors` list kind in the
 Lists tab.
+2026-12-04: [[sessions/2026-12-04-Author-Page-Redesign-Votes]] redesigns the author page (capsule actions, info strip, verdict card) and adds shared author likes/dislikes (live in production since 2026-12-04).
 
 2026-12-04: [[sessions/2026-12-04-Profile-Style-Bodies]] carries each of the six styles
 below the tabs (Panoramic and cinema poster rails, card groups, minimal hairlines), adds titles

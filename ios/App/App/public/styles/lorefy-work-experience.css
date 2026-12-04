@@ -26,7 +26,6 @@
 .lf-app.lf-app.lf-app .lf-detail-content[data-work-tab] .lf-work-reader-tabs>button[aria-pressed]:focus-visible{outline:2px solid var(--ui-action)!important;outline-offset:2px}
 
 .lf-app.lf-app.lf-app .lf-detail-content[data-work-tab] .lf-chapter-heading h2{font-size:var(--type-title3)}
-.lf-app.lf-app.lf-app .lf-detail-content[data-work-tab] .lf-chapter-copy{transform:none;padding-block-end:38px}
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R5 V3 */
 /* Hallmark · component: chapter title · genre: modern-minimal · theme: Lorefy
  * states: ready · loading · missing; existing row interactions are preserved. */

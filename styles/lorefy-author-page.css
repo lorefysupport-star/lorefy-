@@ -64,52 +64,87 @@ html .lf-author-portrait img { position: absolute; inset: 0; width: 100%; height
 html .lf-author-portrait.is-hero { width: 124px; height: 124px; font-size: var(--type-large); box-shadow: 0 16px 36px -18px rgba(0,0,0,.55), 0 0 0 4px var(--ui-bg); }
 html .lf-author-portrait.is-small { width: 44px; height: 44px; font-size: var(--type-footnote); }
 
-/* Rating and Top authors. */
-html .lf-author-page .lf-author-actions {
-  display: grid; gap: 12px; margin: 0 16px; padding: 14px 16px; border-radius: 22px; background: var(--ui-surface); border: 1px solid var(--ui-line);
+/* Hero actions: two capsules under the name. Follow is the filled one until you follow. */
+html .lf-author-page .lf-author-hero-actions { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
+html .lf-author-page .lf-author-top-toggle {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px;
+  background: color-mix(in srgb, var(--ui-action) 14%, transparent); color: var(--ui-action);
+  font: inherit; font-size: var(--type-subhead); font-weight: 650; white-space: nowrap; cursor: pointer;
+  transition: transform .12s ease-out, background-color .2s ease, color .2s ease;
 }
-html .lf-author-page .lf-author-rate { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+html .lf-author-page .lf-author-follow[aria-pressed='false'] { background: var(--ui-action); color: var(--ui-on-action); }
+html .lf-author-page .lf-author-top-toggle svg { width: 18px; height: 18px; }
+html .lf-author-page .lf-author-top-toggle:active { transform: scale(.96); }
+
+/* At a glance: a sideways strip with hairline dividers, like the App Store's info row. */
+html .lf-author-page .lf-author-strip {
+  display: flex; overflow-x: auto; scrollbar-width: none; margin: 6px 0 0; padding: 10px 8px; scroll-snap-type: inline proximity;
+  border-block: 1px solid var(--ui-line);
+}
+html .lf-author-page .lf-author-strip::-webkit-scrollbar { display: none; }
+html .lf-author-page .lf-author-stat { flex: none; display: grid; justify-items: center; gap: 2px; min-width: 88px; padding: 2px 12px; text-align: center; scroll-snap-align: start; }
+html .lf-author-page .lf-author-stat + .lf-author-stat { border-inline-start: 1px solid var(--ui-line); }
+html .lf-author-page .lf-author-stat strong { font-size: var(--type-title3); font-weight: 750; line-height: 1.25; white-space: nowrap; font-variant-numeric: tabular-nums; }
+html .lf-author-page .lf-author-stat span { color: var(--ui-secondary); font-size: var(--type-caption); line-height: 1.3; white-space: nowrap; }
+
+/* Readers' verdict: like and dislike with shared counts, the split, then your stars. */
+html .lf-author-page .lf-author-verdict {
+  display: grid; gap: 12px; margin: 20px 16px 0; padding: 16px; border-radius: 22px; background: var(--ui-surface); border: 1px solid var(--ui-line);
+}
+html .lf-author-page .lf-author-verdict-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; }
+html .lf-author-page .lf-author-verdict-head h2 { margin: 0; font-size: var(--type-headline); font-weight: 700; }
+html .lf-author-page .lf-author-controversy {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--ui-danger) 15%, transparent); color: var(--ui-danger);
+  font-size: var(--type-caption); font-weight: 700; animation: lf-author-badge-in .42s var(--lf-spring-bounce, cubic-bezier(.34,1.4,.64,1)) both;
+}
+html .lf-author-page .lf-author-controversy[hidden] { display: none; }
+html .lf-author-page .lf-author-controversy svg { width: 14px; height: 14px; }
+@keyframes lf-author-badge-in { from { opacity: 0; transform: scale(.8); } }
+html .lf-author-page .lf-author-votes { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+html .lf-author-page .lf-author-vote {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 12px; border: 0; border-radius: 14px;
+  background: var(--ui-fill); color: var(--ui-ink); font: inherit; font-size: var(--type-subhead); font-weight: 650; cursor: pointer;
+  transition: transform .12s ease-out, background-color .2s ease, color .2s ease;
+}
+html .lf-author-page .lf-author-vote svg { width: 20px; height: 20px; }
+html .lf-author-page .lf-author-vote strong { font-weight: 750; font-variant-numeric: tabular-nums; }
+/* Your vote: a tint of its own color, so both sides read as equal choices. */
+html .lf-author-page .lf-author-vote.is-like[aria-pressed='true'] { background: color-mix(in srgb, var(--ui-action) 18%, transparent); color: var(--ui-action); }
+html .lf-author-page .lf-author-vote.is-dislike[aria-pressed='true'] { background: color-mix(in srgb, var(--ui-danger) 18%, transparent); color: var(--ui-danger); }
+html .lf-author-page .lf-author-vote[aria-pressed='true'] svg { fill: currentColor; fill-opacity: .25; }
+html .lf-author-page .lf-author-vote:active { transform: scale(.96); }
+html .lf-author-page .lf-author-vote.is-pop svg { animation: lf-author-vote-pop .42s var(--lf-spring-bounce, cubic-bezier(.34,1.4,.64,1)); }
+@keyframes lf-author-vote-pop { 40% { transform: scale(1.3) rotate(-8deg); } }
+html .lf-author-page .lf-author-vote-meter {
+  height: 6px; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--ui-danger) 55%, var(--ui-fill));
+}
+html .lf-author-page .lf-author-vote-meter[hidden] { display: none; }
+html .lf-author-page .lf-author-vote-fill {
+  display: block; height: 100%; border-radius: inherit; background: var(--ui-action);
+  transform: scaleX(var(--share, 0)); transform-origin: left; transition: transform .5s var(--lf-spring, cubic-bezier(.22,1,.36,1));
+}
+html[dir='rtl'] .lf-author-page .lf-author-vote-fill { transform-origin: right; }
+html .lf-author-page .lf-author-vote-note { margin: -4px 0 0; color: var(--ui-secondary); font-size: var(--type-footnote); }
+html .lf-author-page .lf-author-vote-note:empty { display: none; }
+html .lf-author-page .lf-author-rate { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid var(--ui-line); }
 html .lf-author-page .lf-author-rate-label { font-size: var(--type-subhead); font-weight: 650; }
 html .lf-author-stars { display: flex; gap: 2px; }
 html .lf-author-stars .lf-author-star {
   display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent;
   color: var(--ui-muted, var(--ui-secondary)); cursor: pointer; transition: transform .12s ease-out, color .15s ease;
 }
-html .lf-author-stars .lf-author-star svg { width: 26px; height: 26px; fill: none; }
+html .lf-author-stars .lf-author-star svg { width: 24px; height: 24px; fill: none; }
 html .lf-author-stars .lf-author-star.is-on { color: var(--ui-rating, var(--ui-gold)); }
 html .lf-author-stars .lf-author-star.is-on svg { fill: currentColor; }
 html .lf-author-stars .lf-author-star:active { transform: scale(.86); }
-html .lf-author-page .lf-author-top-toggle {
-  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; border: 0; border-radius: 14px;
-  background: var(--ui-action); color: var(--ui-on-action); font: inherit; font-size: var(--type-body); font-weight: 650; cursor: pointer;
-  transition: transform .12s ease-out, background-color .2s ease;
-}
-html .lf-author-page .lf-author-top-toggle[aria-pressed='true'] { background: var(--ui-fill); color: var(--ui-ink); }
-html .lf-author-page .lf-author-top-toggle svg { width: 20px; height: 20px; }
-html .lf-author-page .lf-author-top-toggle:active { transform: scale(.97); }
-/* Follow sits beside Top authors as the secondary, tinted action. */
-html .lf-author-page .lf-author-action-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-html .lf-author-page .lf-author-action-buttons .lf-author-top-toggle { white-space: nowrap; }
-html .lf-author-page .lf-author-follow { background: var(--ui-fill); color: var(--ui-action); }
-html .lf-author-page .lf-author-follow[aria-pressed='true'] { color: var(--ui-ink); }
-
-/* At a glance. */
-html .lf-author-page .lf-author-stats {
-  display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); margin: 14px 16px 0; padding: 12px 4px; border-radius: 22px; background: var(--ui-surface); border: 1px solid var(--ui-line);
-}
-html .lf-author-page .lf-author-stat { display: grid; justify-items: center; gap: 2px; min-width: 0; padding: 0 4px; text-align: center; }
-html .lf-author-page .lf-author-stat + .lf-author-stat { border-inline-start: 1px solid var(--ui-line); }
-html .lf-author-page .lf-author-stat strong { font-size: var(--type-title3); font-weight: 750; white-space: nowrap; font-variant-numeric: tabular-nums; }
-html .lf-author-page .lf-author-stat span { color: var(--ui-secondary); font-size: var(--type-caption); line-height: 1.3; }
 
 /* Sections. */
 html .lf-author-page :is(.lf-author-section,.lf-author-about) { margin: 28px 16px 0; }
 html .lf-author-page .lf-author-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 html .lf-author-page .lf-author-section-head h2 { margin: 0; font-size: var(--type-title2); font-weight: 750; }
-html .lf-author-page .lf-author-facts { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin: 0 0 14px; }
-html .lf-author-page .lf-author-facts div { padding: 10px 12px; border-radius: 14px; background: var(--ui-surface); border: 1px solid var(--ui-line); min-width: 0; }
-html .lf-author-page .lf-author-facts dt { color: var(--ui-secondary); font-size: var(--type-caption); }
-html .lf-author-page .lf-author-facts dd { margin: 2px 0 0; font-size: var(--type-subhead); font-weight: 600; overflow-wrap: anywhere; }
+html .lf-author-page .lf-author-about-card { padding: 14px 16px 6px; border-radius: 22px; background: var(--ui-surface); border: 1px solid var(--ui-line); }
+html .lf-author-page .lf-author-about-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
 html .lf-author-page .lf-author-bio-note { margin: 0 0 4px; color: var(--ui-secondary); font-size: var(--type-caption); }
 html .lf-author-page .lf-author-bio {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; margin: 0;
@@ -117,7 +152,7 @@ html .lf-author-page .lf-author-bio {
 }
 html .lf-author-page .lf-author-bio.is-open { display: block; }
 html .lf-author-page .lf-author-bio-more { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ui-action); font: inherit; font-size: var(--type-subhead); font-weight: 600; cursor: pointer; }
-html .lf-author-page .lf-author-source { display: inline-block; margin-top: 4px; color: var(--ui-secondary); font-size: var(--type-caption); text-decoration: none; }
+html .lf-author-page .lf-author-source { display: inline-block; color: var(--ui-secondary); font-size: var(--type-caption); text-decoration: none; }
 
 /* Works: a format filter, a three-column grid; the library rail scrolls sideways. */
 html .lf-author-page .lf-author-filter {
@@ -212,6 +247,8 @@ html .lf-profile-top-authors-empty svg { width: 20px; height: 20px; }
   html .lf-author-page.is-leaving { animation: lf-author-fade .14s ease reverse both; }
   @keyframes lf-author-fade { from { opacity: 0; } }
   html :is(.lf-author-page,.lf-profile-top-authors,.lf-author-search) :is(button,.lf-author-star):active { transform: none; }
+  html .lf-author-page :is(.lf-author-vote.is-pop svg, .lf-author-controversy) { animation: none; }
+  html .lf-author-page .lf-author-vote-fill { transition: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   html .lf-author-page .lf-author-bar.is-scrolled, html .lf-author-page .lf-author-back { background: var(--ui-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }

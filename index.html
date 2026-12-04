@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="styles/lorefy-page-refresh.css?v=20261027-ui-refinement-v1">
   <link rel="stylesheet" href="styles/lorefy-design-system.css?v=20261201-theme-palette-v5">
   <link rel="stylesheet" href="styles/lorefy-review-editor.css?v=20261004-work-surface-v3">
-  <link rel="stylesheet" href="styles/lorefy-chapter-detail.css?v=20261015-live-spoiler-v1">
+  <link rel="stylesheet" href="styles/lorefy-chapter-detail.css?v=20261204-work-votes-v1">
 <!-- PWA / iOS web-app -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0d0d0f">
@@ -139,8 +139,8 @@
   html[data-lorefy-adaptive-shell="true"] .hint{display:none;}
 </style>
 <link rel="stylesheet" href="styles/lorefy-customize.css?v=20261021-local-review">
-<link rel="stylesheet" href="styles/lorefy-work-layout.css?v=20261201-work-apple-v1">
-<link rel="stylesheet" href="styles/lorefy-work-experience.css?v=20261201-work-apple-v1">
+<link rel="stylesheet" href="styles/lorefy-work-layout.css?v=20261204-work-votes-v1">
+<link rel="stylesheet" href="styles/lorefy-work-experience.css?v=20261204-work-votes-v1">
 </head>
 <body>
   <div id="stage">
@@ -354,7 +354,7 @@
     <script defer src="backend/lorefy-secure-storage.js?v=20260824-keychain-v2"></script>
     <script defer src="backend/lorefy-native-crypto.js?v=20261001-auth-recovery-v1"></script>
     <script defer src="modules/lorefy-image-upload.js?v=20261201-image-budget-v1"></script>
-    <script defer src="backend/lorefy-backend.js?v=20261204-authors-v1"></script>
+    <script defer src="backend/lorefy-backend.js?v=20261204-work-votes-v1"></script>
     <script defer src="backend/lorefy-custom-artwork.js?v=20261019-artwork-quota-v1"></script>
     <script defer src="modules/lorefy-subscriptions.js?v=20260722-billing-guard-v1"></script>
     <script defer src="backend/lorefy-ios-bridge.js?v=20261001-auth-recovery-v1"></script>
@@ -453,7 +453,7 @@
   <script defer src="modules/lorefy-i18n.js?v=20261203-catalog-gcd-v1"></script>
   <script defer src="modules/lorefy-cover-media.js?v=20261101-image-delivery-v1"></script>
   <script defer src="modules/lorefy-library-media.js?v=20261111-profile-favorites-v708"></script>
-  <script defer src="modules/lorefy-review-editor.js?v=20261203-catalog-gcd-v1"></script>
+  <script defer src="modules/lorefy-review-editor.js?v=20261204-work-votes-v1"></script>
   <script defer src="modules/lorefy-book-series.js?v=20261203-catalog-gcd-v1"></script>
   <script defer src="modules/lorefy-work-relations.js?v=20261203-catalog-gcd-v1"></script>
   <script defer src="modules/lorefy-library-view.js?v=20261202-library-views-v1"></script>
@@ -481,8 +481,8 @@
   <link rel="stylesheet" href="styles/lorefy-library-cinema.css?v=20261114-library-format-v719">
   <script defer src="modules/lorefy-library-cinema.js?v=20261203-explore-moods-v1"></script>
   <link rel="stylesheet" href="styles/lorefy-explore-cinema.css?v=20261110-explore-flow-v1">
-  <link rel="stylesheet" href="styles/lorefy-work-studio.css?v=20261204-apple-motion-v1">
-  <link rel="stylesheet" href="styles/lorefy-work-cinema.css?v=20261201-ios-unity-v4">
+  <link rel="stylesheet" href="styles/lorefy-work-studio.css?v=20261204-work-votes-v1">
+  <link rel="stylesheet" href="styles/lorefy-work-cinema.css?v=20261204-work-votes-v1">
   <script defer src="modules/lorefy-work-panels.js?v=20261204-apple-motion-v1"></script>
   <link rel="stylesheet" href="styles/lorefy-interface-continuity.css?v=20261204-apple-motion-v1">
   <script defer src="modules/lorefy-interface-continuity.js?v=20261204-apple-motion-v3"></script>
@@ -492,7 +492,7 @@
   <script defer src="modules/lorefy-community.js?v=20261202-community-share-v1"></script>
   <link rel="stylesheet" href="styles/lorefy-profile-sections.css?v=20261204-glass-folders-v1">
   <link rel="stylesheet" href="styles/lorefy-profile-styles.css?v=20261204-authors-v1">
-  <link rel="stylesheet" href="styles/lorefy-author-page.css?v=20261204-updates-v1">
+  <link rel="stylesheet" href="styles/lorefy-author-page.css?v=20261204-author-votes-v1">
   <link rel="stylesheet" href="styles/lorefy-updates.css?v=20261204-updates-v1">
   <link rel="stylesheet" href="styles/lorefy-reading-recap.css?v=20261204-apple-motion-v1">
   <link rel="stylesheet" href="styles/lorefy-library-views.css?v=20261204-apple-motion-v1">
@@ -505,10 +505,10 @@
   <script defer src="modules/lorefy-product-core.js?v=20261204-updates-v1"></script>
   <script defer src="modules/lorefy-catalog-requests.js?v=20261025-open-catalog"></script>
   <script defer src="modules/lorefy-product-tools.js?v=20261204-authors-v1"></script>
-  <script defer src="modules/lorefy-author-page.js?v=20261204-updates-v1"></script>
+  <script defer src="modules/lorefy-author-page.js?v=20261204-author-votes-v1"></script>
   <script defer src="modules/lorefy-updates.js?v=20261204-updates-v1"></script>
   <script defer src="modules/lorefy-reading-diary.js?v=20261101-diary-retry-v1"></script>
-  <script defer src="modules/lorefy-chapter-detail.js?v=20261201-work-menu-status-v3"></script>
+  <script defer src="modules/lorefy-chapter-detail.js?v=20261204-work-votes-v1"></script>
   <script defer src="modules/lorefy-user-discovery.js?v=20261203-catalog-gcd-v1"></script>
   <script>
   window.LOREFY_DEFERRED_ASSETS = [

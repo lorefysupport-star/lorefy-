@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-04T19:26:20.199Z
-Source commit: 442e78d0d1f9a802a09ec33a1b1023d10c4bbe2f
+Observed: 2026-12-04T20:36:16.386Z
+Source commit: 31a36926048667420363299bdb3294e4966c8560
 
 # Tests Source Inventory
 
@@ -102,7 +102,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/auth-flow-design.test.js](../../tests/auth-flow-design.test.js) (1274 bytes)
 - [tests/auth-production-guard.test.js](../../tests/auth-production-guard.test.js) (11822 bytes)
 - [tests/author-bibliography.test.js](../../tests/author-bibliography.test.js) (2370 bytes)
-- [tests/author-page.test.js](../../tests/author-page.test.js) (7941 bytes)
+- [tests/author-page.test.js](../../tests/author-page.test.js) (9621 bytes)
 - [tests/avatar-rig.test.js](../../tests/avatar-rig.test.js) (4767 bytes)
 - [tests/banner-repairs.test.js](../../tests/banner-repairs.test.js) (3448 bytes)
 - [tests/beta-catalog-safety.test.js](../../tests/beta-catalog-safety.test.js) (2851 bytes)
@@ -212,7 +212,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/connection-keyboard.test.js](../../tests/connection-keyboard.test.js) (2478 bytes)
 - [tests/corrections-studio.test.js](../../tests/corrections-studio.test.js) (5081 bytes)
 - [tests/cover-edition-choice.test.js](../../tests/cover-edition-choice.test.js) (5954 bytes)
-- [tests/cover-media.test.js](../../tests/cover-media.test.js) (10966 bytes)
+- [tests/cover-media.test.js](../../tests/cover-media.test.js) (10965 bytes)
 - [tests/cover-preparation-performance.test.js](../../tests/cover-preparation-performance.test.js) (2909 bytes)
 - [tests/cover-source-lock.test.js](../../tests/cover-source-lock.test.js) (15969 bytes)
 - [tests/crafted-frames.test.js](../../tests/crafted-frames.test.js) (7593 bytes)
@@ -455,7 +455,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/ui-finish-pass.test.js](../../tests/ui-finish-pass.test.js) (2389 bytes)
 - [tests/ui-placement.test.js](../../tests/ui-placement.test.js) (24025 bytes)
 - [tests/ui-profile-discover-polish.test.js](../../tests/ui-profile-discover-polish.test.js) (3647 bytes)
-- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5687 bytes)
+- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5682 bytes)
 - [tests/updates.test.js](../../tests/updates.test.js) (7813 bytes)
 - [tests/user-discovery.test.js](../../tests/user-discovery.test.js) (5208 bytes)
 - [tests/user-reported-fixes.test.js](../../tests/user-reported-fixes.test.js) (4739 bytes)
@@ -463,8 +463,8 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/wood-shelf-clipping.test.js](../../tests/wood-shelf-clipping.test.js) (1583 bytes)
 - [tests/work-byline-typography.test.js](../../tests/work-byline-typography.test.js) (7910 bytes)
 - [tests/work-detail-language.test.js](../../tests/work-detail-language.test.js) (10895 bytes)
-- [tests/work-dislike-backend.test.js](../../tests/work-dislike-backend.test.js) (3659 bytes)
-- [tests/work-dislike.test.js](../../tests/work-dislike.test.js) (9311 bytes)
+- [tests/work-dislike-backend.test.js](../../tests/work-dislike-backend.test.js) (1644 bytes)
+- [tests/work-dislike.test.js](../../tests/work-dislike.test.js) (9236 bytes)
 - [tests/work-editor-media.test.js](../../tests/work-editor-media.test.js) (3883 bytes)
 - [tests/work-experience.test.js](../../tests/work-experience.test.js) (7325 bytes)
 - [tests/work-list-presentation.test.js](../../tests/work-list-presentation.test.js) (3655 bytes)
