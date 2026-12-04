@@ -31,8 +31,19 @@
   --lf-shadow-float: 0 14px 36px rgba(37, 25, 50, 0.13);
   --lf-motion-fast: 160ms;
   --lf-motion-page: 240ms;
-  --lf-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Apple-style springs (WWDC18 Designing Fluid Interfaces): critically damped by default,
+     a little bounce (damping 0.8) only where a gesture carried momentum. A spring has no fixed
+     duration: each rule's duration is its settle time. iOS before 17.2 has no linear() and keeps the curve. */
+  --lf-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --lf-spring-bounce: cubic-bezier(0.3, 1.2, 0.5, 1);
+  --lf-ease-out: var(--lf-spring);
   --lf-ease-in: cubic-bezier(0.4, 0, 1, 1);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --lf-spring: linear(0,0.049,0.158,0.286,0.412,0.527,0.625,0.707,0.773,0.826,0.867,0.9,0.924,0.943,0.958,0.968,0.977,0.983,0.987,0.991,0.993,0.995,0.996,0.997,1);
+    --lf-spring-bounce: linear(0,0.018,0.065,0.131,0.209,0.292,0.377,0.46,0.539,0.612,0.678,0.737,0.789,0.834,0.872,0.904,0.931,0.952,0.97,0.983,0.994,1.002,1.007,1.011,1.013,1.015,1.015,1.015,1.014,1.013,1.012,1.011,1.01,1.008,1.007,1.006,1.005,1.004,1.003,1.003,1);
+  }
 }
 
 html,

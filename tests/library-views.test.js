@@ -50,7 +50,7 @@ test('new views ship in their own stylesheet in every bundle, after the profile 
  }
  const index=fs.readFileSync('index.html','utf8');
  assert.ok(index.indexOf('styles/lorefy-library-views.css')>index.indexOf('styles/lorefy-profile-styles.css'));
- assert.match(fs.readFileSync('sw.js','utf8'),/styles\/lorefy-library-views\.css\?v=20261202-library-views-v1/);
+ assert.match(fs.readFileSync('sw.js','utf8'),/styles\/lorefy-library-views\.css\?v=20261204-apple-motion-v1/);
 });
 
 test('profile shelves get the same three views: class, safe cover tint and the flow tilt',()=>{

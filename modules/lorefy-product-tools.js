@@ -80,8 +80,16 @@
     if (old) old.remove();
     var node = el("div", { class: "lf-product-toast", role: "status", text: message });
     host().appendChild(node);
-    global.setTimeout(function () { node.remove(); }, 2600);
+    global.setTimeout(function () {
+      // It leaves the way it came: back down, on the same spring.
+      var still = doc.documentElement.getAttribute("data-lorefy-motion") === "reduced" || global.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var curve = global.LorefyContinuity && global.LorefyContinuity.spring ? global.LorefyContinuity.spring(.3, 1) : { duration: 220, easing: "ease-out" };
+      if (still || !node.animate || !node.isConnected) return node.remove();
+      node.animate([{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: "0 24px" }], { duration: curve.duration, easing: curve.easing, fill: "forwards" }).finished.then(function () { node.remove(); }, function () { node.remove(); });
+    }, 2600);
   }
+  // Community and other modules ask for LorefyUI.toast; without it their messages were silently dropped.
+  (global.LorefyUI = global.LorefyUI || {}).toast = toast;
 
   function closeSheet(overlay) {
     if (!overlay || overlay.__closed) return;

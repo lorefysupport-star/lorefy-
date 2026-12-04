@@ -5,6 +5,13 @@ date: 2026-10-18
 ---
 # Apple Interaction Quality for Lorefy
 
+2026-12-04: [[sessions/2026-12-04-Apple-Motion]] moves motion to springs
+(`--lf-spring` tokens, `LorefyContinuity.spring`). Sheets leave the way they
+came through one inert copy, at the owner's request. Drags project the flick
+and hand off their velocity. The sheet backdrop follows the drag through
+`--lf-veil`. Check computed values: `!important` rules silently beat both inline
+styles and WAAPI animations.
+
 2026-11-13: [[sessions/2026-11-13-Interface-Continuity]] adds activation-only
 continuity rather than replayed page entrances. Capture geometry and selected
 paint before motion. Back targets a matching card, not hero art. Actions never

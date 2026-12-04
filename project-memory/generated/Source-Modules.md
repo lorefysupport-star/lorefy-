@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-04T04:27:40.926Z
-Source commit: 8a420dc0f7668a3f9c5e5c9f8fd36b8bea544a85
+Observed: 2026-12-04T05:18:13.250Z
+Source commit: 2c0b6f6eb375495379678964c814dbc4514ebff7
 
 # Modules Source Inventory
 
@@ -55,7 +55,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-home-cinema.js](../../modules/lorefy-home-cinema.js) (9659 bytes)
 - [modules/lorefy-i18n.js](../../modules/lorefy-i18n.js) (44650 bytes)
 - [modules/lorefy-image-upload.js](../../modules/lorefy-image-upload.js) (4966 bytes)
-- [modules/lorefy-interface-continuity.js](../../modules/lorefy-interface-continuity.js) (11725 bytes)
+- [modules/lorefy-interface-continuity.js](../../modules/lorefy-interface-continuity.js) (19869 bytes)
 - [modules/lorefy-interface-settings.js](../../modules/lorefy-interface-settings.js) (15005 bytes)
 - [modules/lorefy-legal.js](../../modules/lorefy-legal.js) (5019 bytes)
 - [modules/lorefy-library-cinema.js](../../modules/lorefy-library-cinema.js) (23937 bytes)
@@ -73,7 +73,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-preview-cleanup.js](../../modules/lorefy-preview-cleanup.js) (3491 bytes)
 - [modules/lorefy-preview-readers.js](../../modules/lorefy-preview-readers.js) (7223 bytes)
 - [modules/lorefy-product-core.js](../../modules/lorefy-product-core.js) (14271 bytes)
-- [modules/lorefy-product-tools.js](../../modules/lorefy-product-tools.js) (54510 bytes)
+- [modules/lorefy-product-tools.js](../../modules/lorefy-product-tools.js) (55359 bytes)
 - [modules/lorefy-profile-header.js](../../modules/lorefy-profile-header.js) (8455 bytes)
 - [modules/lorefy-profile-layout.js](../../modules/lorefy-profile-layout.js) (2642 bytes)
 - [modules/lorefy-profile-sections.js](../../modules/lorefy-profile-sections.js) (50263 bytes)
@@ -94,7 +94,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-user-discovery.js](../../modules/lorefy-user-discovery.js) (23631 bytes)
 - [modules/lorefy-user-experience.js](../../modules/lorefy-user-experience.js) (5138 bytes)
 - [modules/lorefy-v2.js](../../modules/lorefy-v2.js) (14209 bytes)
-- [modules/lorefy-work-panels.js](../../modules/lorefy-work-panels.js) (14799 bytes)
+- [modules/lorefy-work-panels.js](../../modules/lorefy-work-panels.js) (18047 bytes)
 - [modules/lorefy-work-relations.js](../../modules/lorefy-work-relations.js) (17366 bytes)
 
 [[07-Source-Atlas]] | [[00-Home]]

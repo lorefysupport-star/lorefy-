@@ -60,7 +60,7 @@ html:root:root:root:root .lf-interface-layouts button { display:flex; flex-direc
 html:root:root:root:root .lf-interface-layouts button[aria-pressed='true'] { color:var(--ui-action); background:var(--ui-surface); box-shadow:0 1px 4px rgba(0,0,0,.06); font-weight:600; }
 .lf-interface-motion { display:flex; align-items:center; justify-content:space-between; gap:16px; font-size:var(--type-subhead); }
 html:root:root:root:root .lf-interface-motion [role='switch'] { display:flex; align-items:center; flex:none; width:50px; min-height:44px; height:44px; padding:8px 3px; position:relative; border:0; border-radius:0; background:transparent; cursor:pointer; }
-.lf-interface-motion [role='switch']::before { content:''; position:absolute; height:28px; width:50px; inset-inline-start:0; top:8px; border-radius:999px; background:var(--ui-separator); }
+.lf-interface-motion [role='switch']::before { content:''; position:absolute; height:28px; width:50px; inset-inline-start:0; top:8px; border-radius:999px; background:var(--ui-separator); transition:background-color 200ms ease; }
 .lf-interface-motion [role='switch'] > span { width:22px; height:22px; border-radius:50%; background:var(--ui-surface); z-index:1; box-shadow:0 1px 3px rgba(0,0,0,.2); }
 .lf-interface-motion [role='switch'][aria-checked='true']::before { background:var(--ui-action); }
 .lf-interface-motion [role='switch'][aria-checked='true'] { justify-content:flex-end; }

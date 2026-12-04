@@ -4,22 +4,40 @@
   else { root.LorefyContinuity = api; api.runtime = api.mount(root); }
 })(typeof window !== 'undefined' ? window : globalThis, function () {
   'use strict';
-  var EASE = 'cubic-bezier(.22,1,.36,1)';
+  var EASE = 'cubic-bezier(.22,1,.36,1)', CURVES = {};
+  // Apple's spring (WWDC18): damping ratio + response in seconds, no fixed duration. Velocity is
+  // normalized (px/s divided by the px still to travel) so a released gesture keeps its speed.
+  function spring(response, damping, velocity) {
+    var v = Math.max(-60, Math.min(60, Math.round((velocity || 0) * 10) / 10)), key = response + ':' + damping + ':' + v;
+    if (CURVES[key]) return CURVES[key];
+    var w = 2 * Math.PI / response, z = Math.min(1, damping), wd = w * Math.sqrt(1 - z * z), end = 0, points = [];
+    function x(t) { return z < 1 ? 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + (z * w - v) / wd * Math.sin(wd * t)) : 1 - (1 + (w - v) * t) * Math.exp(-w * t); }
+    for (var t = 0; t < 3; t += .004) if (Math.abs(1 - x(t)) > .002) end = t;
+    var d = end + .004, n = z < 1 ? 40 : 24;
+    for (var i = 0; i < n; i++) points.push(+x(d * i / n).toFixed(3));
+    points.push(1);
+    var linear = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('transition-timing-function', 'linear(0, 1)');
+    // iOS before 17.2 has no linear(): the same settle, on the old curve.
+    return CURVES[key] = linear ? {duration:Math.round(d * 1000), easing:'linear(' + points.join(',') + ')'} : {duration:Math.round(d * 700), easing:EASE};
+  }
   function flip(from, to) {
     if (!from || !to || ![from.x,from.y,from.width,from.height,to.x,to.y,to.width,to.height].every(Number.isFinite) ||
         Math.min(from.width,from.height,to.width,to.height) <= 0) return null;
     return {transform:'translate3d('+(from.x-to.x)+'px,'+(from.y-to.y)+'px,0) scale('+(from.width/to.width)+','+(from.height/to.height)+')',transformOrigin:'0 0'};
   }
   function reduced(env) {
-    return env.document.hidden || env.document.documentElement.getAttribute('data-lorefy-motion') === 'reduced' ||
+    return env.document.documentElement.getAttribute('data-lorefy-motion') === 'reduced' ||
       !!(env.matchMedia && env.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
   function animator(env) {
     var active = new Map();
     function cancel(node) { var record=active.get(node); if(record)record.finish(true); }
-    function play(node, keys, duration, cleanup) {
+    // calm: opacity-only keyframes kept under Reduce Motion, so a sheet still reads as arriving or leaving.
+    function play(node, keys, spec, cleanup, calm) {
       cancel(node);
-      if (reduced(env) || !node.isConnected || !node.animate) { if(cleanup)cleanup(); return; }
+      var still = reduced(env);
+      if (env.document.hidden || (still && !calm) || !node.isConnected || !node.animate) { if(cleanup)cleanup(); return; }
+      if (typeof spec === 'number') spec = {duration:spec, easing:EASE};
       var animation, done=false;
       function finish() {
         if(done)return;done=true;active.delete(node);
@@ -27,7 +45,7 @@
         if(cleanup)cleanup();
       }
       try {
-        animation=node.animate(keys,{duration:Math.min(280,duration),easing:EASE,fill:'none'});
+        animation=node.animate(still?calm:keys,still?{duration:160,easing:'ease-out',fill:'none'}:{duration:Math.min(600,spec.duration),easing:spec.easing,fill:'none'});
         active.set(node,{finish:finish});animation.finished.then(finish,finish);
       } catch(error) { finish(); }
     }
@@ -39,6 +57,8 @@
     doc.documentElement.setAttribute('data-lf-continuity','ready');
     var motion=animator(env), pending=null, raf=0, expiry=0, observer=null, pill=null;
     var surfaceSelector='[role="dialog"],.lf-settings-sheet,.lf-community-compose-sheet > section,[role="menu"]';
+    var leavingSelector=surfaceSelector+',.nc-sheet,.nc-pop';
+    var fadeIn=[{opacity:0},{opacity:1}],fadeOut=[{opacity:1},{opacity:0}];
     var groupSelector='.lf-bottom-nav,.lf-profile-section-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-library-tabs,[role="tablist"]';
     function visible(node) {
       if(!node || !node.isConnected)return false;
@@ -68,7 +88,7 @@
       ghost.className='lf-continuity-cover';
       Object.assign(ghost.style,{left:to.rect.x+'px',top:to.rect.y+'px',width:to.rect.width+'px',height:to.rect.height+'px'});
       doc.body.appendChild(ghost);
-      motion.play(ghost,[Object.assign({opacity:1},delta),{transform:'translate3d(0,0,0) scale(1,1)',transformOrigin:'0 0',opacity:1},{transform:'translate3d(0,0,0) scale(1,1)',transformOrigin:'0 0',opacity:0}],260,function(){ghost.remove();});
+      motion.play(ghost,[Object.assign({opacity:1},delta),{transform:'translate3d(0,0,0) scale(1,1)',transformOrigin:'0 0',opacity:1},{transform:'translate3d(0,0,0) scale(1,1)',transformOrigin:'0 0',opacity:0}],spring(.36,1),function(){ghost.remove();});
     }
     function movePill(state) {
       var selection=selected(state.group),current=state.icon?selection?.querySelector('.lf-nav-icon'):selection;
@@ -81,10 +101,69 @@
       group.setAttribute('data-lf-moving-pill','');current.setAttribute('data-lf-pill-target','');
       Object.assign(ghost.style,state.paint,{left:(destination.x-host.x+group.scrollLeft)+'px',top:(destination.y-host.y+group.scrollTop)+'px',width:destination.width+'px',height:destination.height+'px'});
       group.appendChild(ghost);pill={node:ghost,paint:state.paint};
-      motion.play(ghost,[delta,{transform:'translate3d(0,0,0) scale(1,1)',transformOrigin:'0 0'}],230,function(){
+      motion.play(ghost,[delta,{transform:'translate3d(0,0,0) scale(1,1)',transformOrigin:'0 0'}],spring(.3,1),function(){
         ghost.remove();current.removeAttribute('data-lf-pill-target');group.removeAttribute('data-lf-moving-pill');if(pill?.node===ghost)pill=null;
       });
       return true;
+    }
+    // The app's own frame, not the window: the demo preview draws the app inside a phone outline.
+    function frame() {var app=doc.querySelector('.lf-app');return app?app.getBoundingClientRect():{top:0,bottom:env.innerHeight,width:env.innerWidth,height:env.innerHeight};}
+    // Floating sheets keep a margin above the home indicator, so "anchored low and wide" is the test.
+    function sheetLike(r) {var f=frame();return r.bottom>=f.bottom-48 && r.width>=f.width*.8;}
+    function scrim(node,out) {
+      if(!node || !node.isConnected || !painted(node))return;
+      var r=node.getBoundingClientRect(),f=frame();if(r.width<f.width*.9 || r.height<f.height*.9)return;
+      var paint=env.getComputedStyle(node).backgroundColor,keys=[{backgroundColor:'transparent','--lf-veil':'transparent'},{backgroundColor:paint,'--lf-veil':paint}];
+      motion.play(node,out?keys.reverse():keys,{duration:out?220:280,easing:'ease'},null,out?fadeOut:fadeIn);
+    }
+    function departure(node) {
+      // Remember where a sheet sits so it can leave the way it came if its owner removes it.
+      var chain=[],n=node;
+      while(n && n!==doc.body && n.parentElement && !n.matches('.lf-app,.nc-screen')){chain.push({node:n,parent:n.parentElement,rect:rect(n)});n=n.parentElement;}
+      return {surface:node,rect:node.getBoundingClientRect(),chain:chain};
+    }
+    function leave(record,gone) {
+      var surface=record.surface;
+      if(surface.isConnected || surface.closest('[data-lf-dragging]'))return false;
+      var top=record.chain.find(function(link){return !link.node.isConnected && link.parent.isConnected && link.node.parentNode!==link.parent;});
+      if(!top || gone.has(top.node) || top.node.querySelector('.nc-screen'))return false;
+      gone.add(top.node);
+      var path=[];for(var n=surface;n!==top.node;n=n.parentNode){if(!n.parentNode)return false;path.unshift(Array.prototype.indexOf.call(n.parentNode.children,n));}
+      // A pointer-transparent, inert copy of the removed sheet: the owner already closed it, nothing waits on this.
+      var ghost=top.node.cloneNode(true);
+      ghost.classList.add('lf-continuity-exit');ghost.setAttribute('aria-hidden','true');ghost.inert=true;ghost.removeAttribute('id');
+      Array.from(ghost.querySelectorAll('[id]')).forEach(function(n){n.removeAttribute('id');});
+      top.parent.appendChild(ghost);
+      var now=rect(ghost),was=top.rect,copy=path.reduce(function(n,i){return n&&n.children[i];},ghost);
+      if(!copy || Math.abs(now.x-was.x)>2 || Math.abs(now.y-was.y)>2 || Math.abs(now.width-was.width)>2){ghost.remove();return false;}
+      var s=record.rect,done=function(){ghost.remove();};
+      if(reduced(env)){motion.play(ghost,null,null,done,fadeOut);return true;}
+      for(var host=ghost,step=0;host!==copy;host=host.children[path[step++]]){
+        scrim(host,true);
+        Array.from(host.children).forEach(function(child,i){if(i!==path[step])motion.play(child,fadeOut,{duration:220,easing:'ease'});});
+      }
+      if(copy.matches('[role="menu"]'))motion.play(copy,[{opacity:1,scale:'1'},{opacity:0,scale:'.96'}],spring(.22,1),done);
+      else if(sheetLike(s))motion.play(copy,[{translate:'0 0'},{translate:'0 '+(frame().bottom-s.top)+'px'}],spring(.32,1),done);
+      else motion.play(copy,[{opacity:1,scale:'1'},{opacity:0,scale:'.96'}],spring(.25,1),done);
+      return true;
+    }
+    function pressedState(node) {return node.getAttribute('aria-pressed')||node.getAttribute('aria-checked')||(node.matches('input[type="checkbox"]')?String(node.checked):null);}
+    // A switch's knob slides to its new side; anything else that turns on answers with a small
+    // spring bounce on its symbol, like an SF Symbol. Turning off stays quiet.
+    function toggled(state) {
+      var t=state.toggle,node=t.node;
+      // Some settings rows are rebuilt on every change: follow the control to its replacement by role and name.
+      if(!node.isConnected && t.label)node=Array.from(doc.querySelectorAll('[role="switch"],[aria-pressed],[aria-checked]')).find(function(n){return n.tagName===t.node.tagName && n.getAttribute('aria-label')===t.label;})||node;
+      var now=node.isConnected&&pressedState(node);
+      if(t.knob && node!==t.node)t.knob=node.firstElementChild;
+      if(!now || now===t.was)return;
+      state.toggle=null;
+      if(t.knob) {
+        var at=t.knob.isConnected&&rect(t.knob),dx=at?t.rect.x-at.x:0;
+        if(Math.abs(dx)>1)motion.play(t.knob,[{translate:dx+'px 0'},{translate:'0 0'}],spring(.3,1));
+      } else if(now==='true') {
+        motion.play(node.querySelector('svg')||node,[{scale:'.82'},{scale:'1'}],spring(.32,.7));
+      }
     }
     function inspect() {
       raf=0;var state=pending;if(!state)return;
@@ -98,7 +177,7 @@
           if(state.back)target=Array.from(screen.querySelectorAll('.lf-managed-cover-card img.lf-cover-image,button img.lf-cover-image')).find(function(n){return visible(n)&&(n.currentSrc||n.src)===state.cover.src;});
           fly(state.cover,target);
         }
-        motion.play(screen,[{opacity:.65,translate:(sign*12)+'px 0'},{opacity:1,translate:'0 0'}],180);
+        motion.play(screen,[{opacity:.65,translate:(sign*12)+'px 0'},{opacity:1,translate:'0 0'}],spring(.28,1));
       }
       var moved=state.group && movePill(state);
       var searchMoved=false;
@@ -107,23 +186,34 @@
         if(visible(search)) {
           var searchRect=rect(search),searchFlip=flip(state.search,searchRect);
           searchMoved=!!searchFlip && (Math.abs(state.search.y-searchRect.y)>1 || Math.abs(state.search.x-searchRect.x)>1);
-          if(searchMoved)motion.play(search,[searchFlip,{transform:'translate3d(0,0,0) scale(1,1)',transformOrigin:'0 0'}],200);
+          if(searchMoved)motion.play(search,[searchFlip,{transform:'translate3d(0,0,0) scale(1,1)',transformOrigin:'0 0'}],spring(.28,1));
         }
       }
-      var opened=Array.from(doc.querySelectorAll(surfaceSelector)).find(function(n){return !state.surfaces.has(n)&&visible(n);});
+      var opened=Array.from(doc.querySelectorAll(surfaceSelector)).find(function(n){return !state.surfaces.has(n)&&visible(n)&&!n.querySelector(surfaceSelector);});
       if(opened) {
         var r=opened.getBoundingClientRect(),origin=state.anchor;
         if(opened.matches('[role="menu"]')) {
           var x=origin?Math.max(0,Math.min(r.width,origin.x+origin.width/2-r.x)):r.width/2;
           var y=origin?Math.max(0,Math.min(r.height,origin.y+origin.height/2-r.y)):0;
-          motion.play(opened,[{opacity:0,scale:'.96',transformOrigin:x+'px '+y+'px'},{opacity:1,scale:'1',transformOrigin:x+'px '+y+'px'}],160);
-        } else motion.play(opened,[{opacity:.65,translate:'0 18px'},{opacity:1,translate:'0 0'}],220);
+          motion.play(opened,[{opacity:0,scale:'.96',transformOrigin:x+'px '+y+'px'},{opacity:1,scale:'1',transformOrigin:x+'px '+y+'px'}],spring(.25,1),null,fadeIn);
+        } else if(sheetLike(r)) {
+          // A sheet rises from the bottom edge and its dimming fades in beneath it.
+          motion.play(opened,[{translate:'0 '+(frame().bottom-r.top)+'px'},{translate:'0 0'}],spring(.36,1),null,fadeIn);
+          scrim(opened.parentElement,false);
+        } else {
+          motion.play(opened,[{opacity:0,scale:'.96'},{opacity:1,scale:'1'}],spring(.3,1),null,fadeIn);
+          scrim(opened.parentElement,false);
+        }
       }
-      if(changed || moved || opened || searchMoved)stopWatching();
+      if(state.toggle)toggled(state);
+      var left=false;
+      var gone=new Set();
+      if(!changed)state.leaving.forEach(function(record){if(leave(record,gone))left=true;});
+      if(changed || moved || opened || searchMoved || left)stopWatching();
     }
     function schedule() {if(!raf)raf=env.requestAnimationFrame(inspect);}
     function arm(target,control) {
-      stopWatching();if(reduced(env))return;
+      stopWatching();if(doc.hidden)return;
       var screen=doc.querySelector('.nc-screen');if(!screen)return;
       var group=control && control.closest(groupSelector);
       if(group?.matches('.lf-library-tabs,.lf-inbox-filters'))group=null;
@@ -137,21 +227,27 @@
       var back=!!(control && (control.matches('.lf-navigation-back') || /^(Back|رجوع)$/.test(control.getAttribute('aria-label')||'')));
       var coverHost=target.closest('.lf-cover-open')?.parentElement || target.closest('[data-work-title],.lf-work-poster') || control?.querySelector('img.lf-cover-image');
       var nav=control?.closest('.lf-nav-item'),active=selected(doc.querySelector('.lf-bottom-nav'));
+      var knob=control?.matches('[role="switch"]')&&control.firstElementChild;
+      var toggle=control&&!control.matches('[role="tab"]')&&pressedState(control)!==null?{node:control,label:control.getAttribute('aria-label'),was:pressedState(control),knob:knob,rect:knob&&rect(knob)}:null;
       pending={screen:screen,back:back,cover:back?image(screen.querySelector('.lf-work-poster')):image(coverHost),
         group:oldRect?group:null,selected:chosen,rect:oldRect,anchor:control&&rect(control),
         paint:paint,icon:chosen?.classList.contains('lf-nav-icon'),
         navDelta:nav&&active?Math.sign(nav.getBoundingClientRect().x-active.getBoundingClientRect().x):0,
         search:target.matches('input[type="search"]')?rect(target.closest('.lf-search-box')||target):null,
-        surfaces:new Set(doc.querySelectorAll(surfaceSelector))};
+        toggle:toggle,
+        surfaces:new Set(doc.querySelectorAll(surfaceSelector)),
+        leaving:Array.from(doc.querySelectorAll(leavingSelector)).filter(function(n){return visible(n)&&!n.querySelector(leavingSelector);}).map(departure)};
       observer=new env.MutationObserver(schedule);
-      observer.observe(doc.querySelector('.lf-app')||doc.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected','aria-current','class']});
+      observer.observe(doc.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected','aria-current','class','aria-pressed','aria-checked']});
       expiry=env.setTimeout(stopWatching,650);schedule();
     }
     function activate(event) {
       var target=event.target;
       if(!target?.closest || target.closest('.lf-continuity-cover,.lf-continuity-pill'))return;
-      var control=target.closest('button,a,[role="tab"],[role="button"],input[type="checkbox"]');
-      if(!control || control.disabled || control.getAttribute('aria-disabled')==='true' || !control.closest('.lf-app'))return;
+      var control=target.closest('button,a,[role="tab"],[role="button"],[role="switch"],input[type="checkbox"]');
+      // A tap on a sheet's dimmed backdrop is not a control, yet it closes the sheet.
+      if(!control){if(doc.querySelector(leavingSelector))arm(target,null);return;}
+      if(control.disabled || control.getAttribute('aria-disabled')==='true' || !(control.closest('.lf-app')||control.closest(surfaceSelector)))return;
       arm(target,control);
     }
     function focusSearch(event) {
@@ -160,7 +256,10 @@
     }
     doc.addEventListener('click', activate, true);
     doc.addEventListener('focusin', focusSearch, true);
-    doc.addEventListener('pointerdown',function(event){var surface=event.target.closest?.(surfaceSelector);if(surface)motion.cancel(surface);},true);
+    doc.addEventListener('keydown',function(event){if(event.key==='Escape' && doc.querySelector(leavingSelector))arm(event.target,null);},true);
+    // Bubble phase on purpose: a sheet's own drag code reads the on-screen position first, so a sheet caught
+    // mid-entrance stays under the finger instead of jumping to its resting place.
+    doc.addEventListener('pointerdown',function(event){var surface=event.target.closest?.(surfaceSelector);if(surface){motion.cancel(surface);motion.cancel(surface.parentElement);}});
     doc.addEventListener('visibilitychange',clear);
     env.addEventListener('pagehide',clear);
     env.addEventListener('resize',clear);
@@ -169,5 +268,5 @@
     env.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change',clear);
     return {clear:clear,active:motion.size,watching:function(){return !!pending;}};
   }
-  return {flip:flip,animator:animator,mount:mount};
+  return {flip:flip,spring:spring,animator:animator,mount:mount};
 });

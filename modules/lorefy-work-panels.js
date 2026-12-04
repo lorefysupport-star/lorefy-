@@ -6,44 +6,91 @@
   function offset(panel) {
    return parseFloat(root.getComputedStyle(panel).translate.split(' ')[1]) || 0;
   }
+  // Pulling up past the top resists more the further it goes, instead of stopping dead (WWDC18 rubber-banding).
+  function position(drag, y) {
+   var d = drag.start + y - drag.y;
+   return d >= 0 ? d : -(-d * 60 * .55) / (60 + .55 * -d);
+  }
+  // The dimming behind a sheet is one value with its position: half dragged away, half as dark.
+  function veil(panel) {
+   var node = panel.parentElement, paint = node && root.getComputedStyle(node).backgroundColor.match(/rgba?\(([^)]+)\)/);
+   var parts = paint ? paint[1].split(',').map(Number) : [];
+   return parts.length >= 3 && (parts[3] == null ? 1 : parts[3]) > 0 ? {node:node, rgb:parts.slice(0, 3).join(','), alpha:parts[3] == null ? 1 : parts[3]} : null;
+  }
+  function shade(drag, y) {
+   if (drag.veil) drag.veil.node.style.setProperty('--lf-veil', 'rgba(' + drag.veil.rgb + ',' + drag.veil.alpha * (1 - Math.min(1, Math.max(0, y / drag.height))) + ')');
+  }
   function finish(e, cancelled) {
    var panel = host.current, drag = panel && sheetDrags.get(panel);
    if (!drag || drag.id !== e.pointerId) return;
    drag.id = null;
-   var distance = cancelled ? offset(panel) : Math.max(0, drag.start + e.clientY - drag.y);
-   var height = panel.offsetHeight;
-   var dismiss = !cancelled && canClose() && distance >= Math.min(104, Math.max(72, height * .2));
+   var distance = cancelled ? offset(panel) : position(drag, e.clientY);
+   var height = panel.offsetHeight, last = drag.samples[0], velocity = 0;
+   if (!cancelled && last && e.timeStamp - last.t > 0 && e.timeStamp - last.t < 120) velocity = (e.clientY - last.y) * 1000 / (e.timeStamp - last.t);
+   // Decide from where the flick is heading, not where the finger let go (Apple's projection, deceleration .998).
+   var projected = distance + velocity / 1000 * .998 / (1 - .998);
+   var dismiss = !cancelled && canClose() && distance > 0 && projected >= Math.min(104, Math.max(72, height * .2));
    if (root.matchMedia('(prefers-reduced-motion: reduce)').matches || !panel.animate || distance === 0) {
     panel.style.translate = '';
+    if (drag.veil) drag.veil.node.style.removeProperty('--lf-veil');
+    panel.removeAttribute('data-lf-dragging');
     if (dismiss) onClose();
     return;
    }
-   var target = dismiss ? height + 40 : 0;
+   var target = dismiss ? height + 40 : 0, travel = target - distance;
+   // The spring starts at the finger's speed; a throw that snaps back may overshoot a little.
+   var curve = root.LorefyContinuity && root.LorefyContinuity.spring ? root.LorefyContinuity.spring(dismiss ? .3 : .34, dismiss ? 1 : .8, Math.abs(travel) > 1 ? velocity / travel : 0) : {duration:dismiss ? 170 : 210, easing:'cubic-bezier(.2,.75,.2,1)'};
    var animation = panel.animate([{translate:'0 '+distance+'px'}, {translate:'0 '+target+'px'}], {
-    duration:dismiss ? 170 : 210, easing:'cubic-bezier(.2,.75,.2,1)', fill:'forwards'
+    duration:Math.min(600, curve.duration), easing:curve.easing, fill:'forwards'
    });
    drag.animation = animation;
+   var dim = drag.veil && drag.veil.node.animate([{'--lf-veil':root.getComputedStyle(drag.veil.node).backgroundColor}, {'--lf-veil':'rgba(' + drag.veil.rgb + ',' + (dismiss ? 0 : drag.veil.alpha) + ')'}], {
+    duration:Math.min(600, curve.duration), easing:curve.easing, fill:'forwards'
+   });
+   panel.setAttribute('data-lf-dragging', '');
    animation.finished.then(function () {
     if (drag.animation !== animation) return;
     drag.animation = null;
-    panel.style.translate = '';
-    animation.cancel();
-    if (dismiss && panel.isConnected && canClose()) onClose();
+    // A dismissed sheet stays where it landed until its owner removes it, so it never flashes back.
+    function settle() {
+     if (drag.animation || sheetDrags.get(panel) !== drag) return;
+     panel.style.translate = '';
+     panel.removeAttribute('data-lf-dragging');
+     animation.cancel();
+     if (drag.veil) { drag.veil.node.style.removeProperty('--lf-veil'); if (dim) dim.cancel(); }
+    }
+    if (dismiss && panel.isConnected && canClose()) {
+     onClose();
+     // If the owner kept the sheet open after all, bring it back rather than leave it off screen.
+     root.setTimeout(function () { if (panel.isConnected) settle(); }, 400);
+     return;
+    }
+    settle();
    }, function () {});
   }
   return {
    onPointerDown:function(e) {
     var panel=host.current, previous=panel&&sheetDrags.get(panel);
     if (!panel || !e.isPrimary || e.button!==0 || !canClose() || previous?.id!=null || e.target.closest('button,input,a,select,textarea')) return;
-    var start=offset(panel);
-    if (previous?.animation) previous.animation.cancel();
-    panel.style.translate='0 '+start+'px';
+    // Capture first: if the pointer is already gone, nothing below has changed yet.
     e.currentTarget.setPointerCapture(e.pointerId);
-    sheetDrags.set(panel,{id:e.pointerId,y:e.clientY,start:start});
+    var start=offset(panel), dim=panel.parentElement;
+    if (previous?.animation) previous.animation.cancel();
+    // Any fade still running behind the sheet ends now, so the drag starts from the full dimming.
+    if (dim && dim.getAnimations) { dim.style.removeProperty('--lf-veil'); dim.getAnimations().forEach(function(a){a.finish();a.cancel();}); }
+    panel.style.translate='0 '+start+'px';
+    panel.setAttribute('data-lf-dragging','');
+    sheetDrags.set(panel,{id:e.pointerId,y:e.clientY,start:start,samples:[],height:panel.offsetHeight||1,veil:veil(panel)});
    },
    onPointerMove:function(e) {
     var panel=host.current, drag=panel&&sheetDrags.get(panel);
-    if (drag?.id===e.pointerId) panel.style.translate='0 '+Math.max(0,drag.start+e.clientY-drag.y)+'px';
+    if (drag?.id!==e.pointerId) return;
+    var y=position(drag,e.clientY);
+    panel.style.translate='0 '+y+'px';
+    shade(drag,y);
+    // Keep the last ~80ms of movement for the release velocity.
+    drag.samples.push({y:e.clientY,t:e.timeStamp});
+    while (drag.samples.length>1 && e.timeStamp-drag.samples[0].t>80) drag.samples.shift();
    },
    onPointerUp:function(e){finish(e,false);},
    onPointerCancel:function(e){finish(e,true);},

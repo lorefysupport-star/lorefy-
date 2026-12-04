@@ -54,7 +54,7 @@ html .lf-pj .lf-journey-link {
 html .lf-pj-hero {
   display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 18px; align-items: center;
   width: 100%; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer;
-  -webkit-tap-highlight-color: transparent; transition: scale .4s cubic-bezier(.3, 1.35, .5, 1);
+  -webkit-tap-highlight-color: transparent; transition: scale .4s var(--lf-spring);
 }
 html .lf-pj-hero:active { scale: .98; transition-duration: .12s; }
 html .lf-pj-hero:focus-visible { outline: 2px solid var(--pj-goal); outline-offset: 6px; border-radius: 18px; }

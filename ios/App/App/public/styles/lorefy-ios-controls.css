@@ -142,7 +142,7 @@ html .lf-app.lf-app :is(.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.
     border-radius: 999px;
     background: var(--ios-segment-thumb);
     box-shadow: 0 1px 4px rgb(0 0 0 / .17);
-    transition: var(--ios-segment-transition, translate 190ms cubic-bezier(.22,.72,.24,1));
+    transition: var(--ios-segment-transition, translate 320ms var(--lf-spring, cubic-bezier(.22,.72,.24,1)));
   }
 
   html .lf-app.lf-app :is(.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-design-search-modes,.lf-explore-sorts,.lf-sort-control,.lf-library-view-switch,.lf-profile-section-tabs,.lf-profile-activity-filters,.lf-customize-tabs,.lf-work-section-nav,.lf-work-reader-tabs,.lf-review-studio-tabs):not(:has(>button:nth-child(6)))>button:is([aria-selected=true],[aria-pressed=true],.is-active) {

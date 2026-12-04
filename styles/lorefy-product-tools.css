@@ -163,7 +163,7 @@
   direction: rtl;
   font-family: var(--lf-font-body);
   box-shadow: 0 -16px 42px rgba(18, 14, 24, 0.17);
-  animation: lf-product-rise 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: lf-product-rise 360ms var(--lf-spring, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .lf-product-grabber {
@@ -388,9 +388,11 @@
   font: 700 var(--type-caption)/1.5 var(--lf-font-body);
   text-align: center;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
+  animation: lf-product-toast-in 420ms var(--lf-spring, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 @keyframes lf-product-fade { from { opacity: 0; } }
+@keyframes lf-product-toast-in { from { opacity: 0; translate: 0 24px; } }
 @keyframes lf-product-rise { from { transform: translateY(32px); opacity: 0.8; } }
 
 @media (prefers-reduced-motion: reduce) {

@@ -5,7 +5,7 @@
    earlier layer wins; lorefy-custom-glass is the earliest Explore layer, and #root outranks its classes. */
 @layer lorefy-custom-glass {
 #root .lf-explore-cinema {
-  --apple-ease: cubic-bezier(.2,.9,.25,1);
+  --apple-ease: var(--lf-spring, cubic-bezier(.2,.9,.25,1));
   --apple-ink: var(--custom-ink, #f6f6f8);
   --apple-muted: var(--custom-muted, #b6b9c4);
   --apple-fill: var(--custom-fill-soft, rgba(118,118,128,.24));

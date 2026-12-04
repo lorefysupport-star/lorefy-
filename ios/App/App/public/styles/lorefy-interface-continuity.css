@@ -11,3 +11,6 @@ html[data-lf-continuity] .lf-app.lf-app.lf-app.lf-app [data-lf-pill-target] { ba
 .lf-continuity-pill {
   position: absolute; z-index: 0; pointer-events: none; margin: 0;
 }
+/* A closed sheet's leaving copy: inert, untouchable, and it must not replay its own entrance. */
+.lf-continuity-exit { pointer-events: none !important; }
+.lf-continuity-exit, .lf-continuity-exit * { animation: none !important; transition: none !important; }

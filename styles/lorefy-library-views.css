@@ -47,10 +47,10 @@ html[dir='rtl'] .lf-library-grid.is-shelf-view .is-reading .lf-library-copy::aft
    The scale property composes with the transforms the views already put on cards and covers. */
 .lf-library-grid .lf-library-cover { outline: .5px solid rgba(0,0,0,.12); outline-offset: -.5px; }
 .lf-app.is-dark .lf-library-grid .lf-library-cover { outline-color: rgba(255,255,255,.1); }
-.lf-library-grid > .lf-library-card { transition: scale .45s cubic-bezier(.3, 1.35, .5, 1), background-color .2s; }
+.lf-library-grid > .lf-library-card { transition: scale .45s var(--lf-spring), background-color .2s; }
 .lf-library-grid:not(.is-shelf-view):not(.is-spine-view) > .lf-library-card:active { scale: .96; transition-duration: .12s; }
 /* Bookshelf: the first book of each row draws the walnut board, so the book lifts off the shelf instead of the card shrinking. */
-.lf-library-grid.is-spine-view .lf-library-cover { transition: transform .16s, translate .4s cubic-bezier(.3, 1.35, .5, 1) !important; }
+.lf-library-grid.is-spine-view .lf-library-cover { transition: transform .16s, translate .4s var(--lf-spring) !important; }
 .lf-library-grid.is-spine-view > .lf-library-card:active .lf-library-cover { translate: 0 -6px; transition-duration: .16s, .12s !important; }
 /* List rows highlight like a table cell instead of shrinking. */
 .lf-library-grid.is-shelf-view > .lf-library-card { border-radius: 12px !important; }
