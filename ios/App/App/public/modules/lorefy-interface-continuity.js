@@ -45,7 +45,8 @@
         if(cleanup)cleanup();
       }
       try {
-        animation=node.animate(still?calm:keys,still?{duration:160,easing:'ease-out',fill:'none'}:{duration:Math.min(600,spec.duration),easing:spec.easing,fill:'none'});
+        // A staggered item holds its first frame while it waits, so it never shows before its turn.
+        animation=node.animate(still?calm:keys,still?{duration:160,easing:'ease-out',fill:'none'}:{duration:Math.min(600,spec.duration),easing:spec.easing,delay:spec.delay||0,fill:spec.delay?'backwards':'none'});
         active.set(node,{finish:finish});animation.finished.then(finish,finish);
       } catch(error) { finish(); }
     }
@@ -60,6 +61,8 @@
     var leavingSelector=surfaceSelector+',.nc-sheet,.nc-pop';
     var fadeIn=[{opacity:0},{opacity:1}],fadeOut=[{opacity:1},{opacity:0}];
     var groupSelector='.lf-bottom-nav,.lf-profile-section-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-library-tabs,[role="tablist"]';
+    // Controls that change what the current screen shows (tabs, segments, sorts, filter pills).
+    var swapSelector='.lf-profile-section-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-library-tabs,[role="tablist"],.lf-home-feed-tabs,.lf-sort-control,[role="radiogroup"],.lf-pill';
     function visible(node) {
       if(!node || !node.isConnected)return false;
       var r=node.getBoundingClientRect();
@@ -165,6 +168,31 @@
         motion.play(node.querySelector('svg')||node,[{scale:'.82'},{scale:'1'}],spring(.32,.7));
       }
     }
+    // A tab or filter changed what the screen shows: the new content settles in like the list folders,
+    // a short blur-and-rise in reading order, instead of appearing all at once.
+    function reveal(state) {
+      var screen=doc.querySelector('.nc-screen'),list=state.swapped.splice(0);
+      var nodes=list.filter(function(n,i){
+        return list.indexOf(n)===i && n.isConnected && screen && screen.contains(n) && n!==screen && !state.swap.contains(n) && !n.contains(state.swap) &&
+          !n.closest(surfaceSelector) && !state.shown.some(function(o){return o.contains(n);});
+      });
+      // Outermost changed blocks only; a block made of several cards or sections settles item by item, not as one slab.
+      nodes=nodes.filter(function(n){return !nodes.some(function(o){return o!==n && o.contains(n);});});
+      nodes=[].concat.apply([],nodes.map(function(n){
+        var items=Array.from(n.children).filter(function(c){return visible(c) && c.getBoundingClientRect().height>=32;});
+        return items.length>1 ? items : [n];
+      }));
+      // Anything already running its own animation (an entrance, a folder filter) is left alone; colour transitions don't count.
+      nodes=nodes.filter(function(n){
+        return visible(n) && n.getBoundingClientRect().height>=32 && !(n.getAnimations && n.getAnimations().some(function(a){return !a.transitionProperty;}));
+      }).sort(function(a,b){return a.getBoundingClientRect().top-b.getBoundingClientRect().top;}).slice(0,16);
+      var settle=spring(.32,1);
+      nodes.forEach(function(n,i){
+        state.shown.push(n);
+        motion.play(n,[{opacity:0,filter:'blur(6px)',translate:'0 8px'},{opacity:1,filter:'blur(0)',translate:'0 0'}],
+          {duration:settle.duration,easing:settle.easing,delay:Math.min(i,7)*35},null,fadeIn);
+      });
+    }
     function inspect() {
       raf=0;var state=pending;if(!state)return;
       var screen=doc.querySelector('.nc-screen'),changed=screen && screen!==state.screen;
@@ -180,6 +208,7 @@
         motion.play(screen,[{opacity:.65,translate:(sign*12)+'px 0'},{opacity:1,translate:'0 0'}],spring(.28,1));
       }
       var moved=state.group && movePill(state);
+      if(moved)state.group=null;
       var searchMoved=false;
       if(state.search) {
         var search=doc.querySelector('.lf-search-box:has(input[type="search"]),input[type="search"]');
@@ -209,7 +238,9 @@
       var left=false;
       var gone=new Set();
       if(!changed)state.leaving.forEach(function(record){if(leave(record,gone))left=true;});
-      if(changed || moved || opened || searchMoved || left)stopWatching();
+      if(state.swap && !changed && !opened)reveal(state);
+      // Swapped content can arrive over several renders, so a tab keeps watching until the window expires.
+      if(changed || opened || searchMoved || left || (moved && !state.swap))stopWatching();
     }
     function schedule() {if(!raf)raf=env.requestAnimationFrame(inspect);}
     function arm(target,control) {
@@ -235,10 +266,19 @@
         navDelta:nav&&active?Math.sign(nav.getBoundingClientRect().x-active.getBoundingClientRect().x):0,
         search:target.matches('input[type="search"]')?rect(target.closest('.lf-search-box')||target):null,
         toggle:toggle,
+        swap:control&&!control.closest('.lf-bottom-nav')&&control.closest(swapSelector)||null,swapped:[],shown:[],
         surfaces:new Set(doc.querySelectorAll(surfaceSelector)),
         leaving:Array.from(doc.querySelectorAll(leavingSelector)).filter(function(n){return visible(n)&&!n.querySelector(leavingSelector);}).map(departure)};
-      observer=new env.MutationObserver(schedule);
-      observer.observe(doc.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected','aria-current','class','aria-pressed','aria-checked']});
+      observer=new env.MutationObserver(function(records){
+        if(pending && pending.swap)records.forEach(function(r){
+          // A filter may only remove cards (Following keeps a subset of For you), so removals count as a change too.
+          if(r.type==='childList'?[].concat(Array.from(r.addedNodes),Array.from(r.removedNodes)).some(function(n){return n.nodeType===1;}):r.attributeName==='hidden'&&!r.target.hidden)pending.swapped.push(r.target);
+          // The profile Overview tab is shown by CSS from this attribute, with no node added or unhidden.
+          else if(r.attributeName==='data-profile-section')Array.prototype.push.apply(pending.swapped,r.target.querySelectorAll('.lf-profile-overview-content,.lf-profile-top-works-head'));
+        });
+        schedule();
+      });
+      observer.observe(doc.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected','aria-current','class','aria-pressed','aria-checked','hidden','data-profile-section']});
       expiry=env.setTimeout(stopWatching,650);schedule();
     }
     function activate(event) {

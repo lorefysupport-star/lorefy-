@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-04T16:40:28.023Z
-Source commit: ffe59427cfeb5f9738273689cde61ba2c1a097a3
+Observed: 2026-12-04T17:28:04.630Z
+Source commit: 28864bcc1da2f31ac4cce7bfc27d6c9021f3bb4b
 
 # Tests Source Inventory
 
@@ -287,7 +287,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/import-studio.test.js](../../tests/import-studio.test.js) (8319 bytes)
 - [tests/import-ui.test.js](../../tests/import-ui.test.js) (2504 bytes)
 - [tests/ink-ledger-sql-runtime.test.js](../../tests/ink-ledger-sql-runtime.test.js) (7062 bytes)
-- [tests/interface-continuity.test.js](../../tests/interface-continuity.test.js) (11988 bytes)
+- [tests/interface-continuity.test.js](../../tests/interface-continuity.test.js) (13814 bytes)
 - [tests/interface-personalization.test.js](../../tests/interface-personalization.test.js) (5233 bytes)
 - [tests/legal-studio.test.js](../../tests/legal-studio.test.js) (4973 bytes)
 - [tests/library-cinema.test.js](../../tests/library-cinema.test.js) (9896 bytes)

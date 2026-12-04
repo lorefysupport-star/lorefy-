@@ -53,6 +53,32 @@ date: 2026-12-04
   transform rules differ per component, and a generic spring release would
   fight them. A rebuilt Settings switch changes its track colour without a fade.
 
+## Third pass: content swaps (owner request, 2026-12-04)
+
+The owner liked the glass list folders and asked for the whole app to feel the same.
+A measured audit (every `getAnimations()` started after a tap) found that tabs,
+segments, sorts and filter pills moved their selection capsule but swapped the
+content instantly. The continuity engine now reveals that content.
+
+- `swapSelector` covers profile section tabs, community/explore/library tabs, any
+  `[role=tablist]`, the Home feed tabs, `.lf-sort-control`, radiogroups and `.lf-pill`;
+  never the dock (that is a screen change).
+- During the 650ms activation window the observer collects containers whose
+  children were added or removed, nodes that lose `hidden`, and, for the profile
+  Overview tab (shown by CSS from `data-profile-section`), the overview sections.
+- `reveal` keeps the outermost changed blocks; a block made of two or more
+  cards or sections settles item by item. Items move in reading order, at most 16,
+  with a 35ms stagger capped at 7 steps. Each uses the folder keyframes (opacity,
+  blur 6px, rise 8px) on `spring(.32,1)`. Under Reduce Motion it is an opacity fade.
+- Nodes that already run their own animation (entrances, the folder filter) are
+  skipped; CSS colour transitions do not count. `animator.play` takes `delay`
+  with `fill: backwards` so waiting items do not flash.
+- Measured after the change: Home For you 5 cards and Following 3 cards; Explore
+  sort 5 results; Profile Lists 2 blocks, Activity 3 and Overview 4. Library filter
+  reveals its summary (the demo library is empty). `qa/profile-folders-browser.cjs`
+  still passes; full suite 3762.
+- The Explore Manga pill changes nothing on screen when the visible list is already manga, so nothing animates.
+
 ## Verification and boundaries
 
 - Full `npm test` passes. The browser demo measured computed values:

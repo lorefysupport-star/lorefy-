@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-04T16:40:28.023Z
-Source commit: ffe59427cfeb5f9738273689cde61ba2c1a097a3
+Observed: 2026-12-04T17:28:04.630Z
+Source commit: 28864bcc1da2f31ac4cce7bfc27d6c9021f3bb4b
 
 # Modules Source Inventory
 
@@ -56,7 +56,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-home-cinema.js](../../modules/lorefy-home-cinema.js) (9659 bytes)
 - [modules/lorefy-i18n.js](../../modules/lorefy-i18n.js) (44650 bytes)
 - [modules/lorefy-image-upload.js](../../modules/lorefy-image-upload.js) (4966 bytes)
-- [modules/lorefy-interface-continuity.js](../../modules/lorefy-interface-continuity.js) (19869 bytes)
+- [modules/lorefy-interface-continuity.js](../../modules/lorefy-interface-continuity.js) (23260 bytes)
 - [modules/lorefy-interface-settings.js](../../modules/lorefy-interface-settings.js) (15005 bytes)
 - [modules/lorefy-legal.js](../../modules/lorefy-legal.js) (5019 bytes)
 - [modules/lorefy-library-cinema.js](../../modules/lorefy-library-cinema.js) (23937 bytes)
