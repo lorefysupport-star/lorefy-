@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-04T00:10:35.899Z
-Source commit: d1803e8dd030e97e46e643ce8c7e2da0d966d5c2
+Observed: 2026-12-04T03:46:41.024Z
+Source commit: bb6db701e0063e0c1fdf68a6d75c6120f9162cc2
 
 # Styles Source Inventory
 
@@ -55,7 +55,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-public-profile.css](../../styles/lorefy-public-profile.css) (19410 bytes)
 - [styles/lorefy-reader-layout.css](../../styles/lorefy-reader-layout.css) (25173 bytes)
 - [styles/lorefy-reading-diary.css](../../styles/lorefy-reading-diary.css) (20115 bytes)
-- [styles/lorefy-reading-recap.css](../../styles/lorefy-reading-recap.css) (19304 bytes)
+- [styles/lorefy-reading-recap.css](../../styles/lorefy-reading-recap.css) (19364 bytes)
 - [styles/lorefy-redesign.css](../../styles/lorefy-redesign.css) (13172 bytes)
 - [styles/lorefy-review-editor.css](../../styles/lorefy-review-editor.css) (7356 bytes)
 - [styles/lorefy-review-social.css](../../styles/lorefy-review-social.css) (53267 bytes)

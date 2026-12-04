@@ -3,14 +3,16 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-04T00:10:35.899Z
-Source commit: d1803e8dd030e97e46e643ce8c7e2da0d966d5c2
+Observed: 2026-12-04T03:46:41.024Z
+Source commit: bb6db701e0063e0c1fdf68a6d75c6120f9162cc2
 
 # Database Source Inventory
 
 Paths and sizes only. Inclusion does not mean the file was semantically reviewed or the feature was tested.
 
 - [supabase/functions/_shared/apple.ts](../../supabase/functions/_shared/apple.ts) (1594 bytes)
+- [supabase/functions/admob-reward/index.ts](../../supabase/functions/admob-reward/index.ts) (2301 bytes)
+- [supabase/functions/admob-reward/policy.mjs](../../supabase/functions/admob-reward/policy.mjs) (1820 bytes)
 - [supabase/functions/apple-authorization/index.ts](../../supabase/functions/apple-authorization/index.ts) (3966 bytes)
 - [supabase/functions/decoration-purchases/index.ts](../../supabase/functions/decoration-purchases/index.ts) (4820 bytes)
 - [supabase/functions/decoration-purchases/policy.mjs](../../supabase/functions/decoration-purchases/policy.mjs) (1319 bytes)
@@ -72,6 +74,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [supabase/migrations/20261202180000_public_library_views.sql](../../supabase/migrations/20261202180000_public_library_views.sql) (1167 bytes)
 - [supabase/migrations/20261204120000_profile_frames_batch.sql](../../supabase/migrations/20261204120000_profile_frames_batch.sql) (957 bytes)
 - [supabase/migrations/20261204150000_ink_ledger.sql](../../supabase/migrations/20261204150000_ink_ledger.sql) (6832 bytes)
+- [supabase/migrations/20261204160000_ink_ad_rewards.sql](../../supabase/migrations/20261204160000_ink_ad_rewards.sql) (2088 bytes)
 - [supabase/tests/profile_username_changes.sql](../../supabase/tests/profile_username_changes.sql) (3114 bytes)
 - [supabase/tests/quarter_ratings.sql](../../supabase/tests/quarter_ratings.sql) (2033 bytes)
 - [supabase/tests/review_account_privacy.sql](../../supabase/tests/review_account_privacy.sql) (2879 bytes)

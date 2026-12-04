@@ -94,9 +94,9 @@ html .lf-pj-ink progress::-moz-progress-bar { background: var(--pj-goal); }
 html .lf-pj-ink button { flex: none; min-height: 44px; min-width: 72px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--pj-goal); color: var(--ui-bg); font: inherit; font-size: var(--type-footnote); font-weight: 700; cursor: pointer; }
 html .lf-pj-ink button:disabled { background: var(--ui-fill); color: var(--ui-secondary); cursor: default; }
 html .lf-pj-ink-done { display: inline-flex; align-items: center; gap: 4px; flex: none; color: var(--ui-secondary); font-size: var(--type-footnote); font-weight: 650; }
-html .lf-pj-ink-freeze { display: flex; align-items: center; gap: 12px; padding-top: 10px; border-top: 1px solid var(--ui-line); }
-html .lf-pj-ink-freeze p { display: flex; align-items: center; gap: 8px; flex: 1; margin: 0; color: var(--ui-ink); font-size: var(--type-footnote); font-weight: 600; }
-html .lf-pj-ink-freeze .lf-reader-layout-glyph { flex: none; color: var(--pj-goal); }
+html :is(.lf-pj-ink-freeze, .lf-pj-ink-ad) { display: flex; align-items: center; gap: 12px; padding-top: 10px; border-top: 1px solid var(--ui-line); }
+html :is(.lf-pj-ink-freeze, .lf-pj-ink-ad) p { display: flex; align-items: center; gap: 8px; flex: 1; margin: 0; color: var(--ui-ink); font-size: var(--type-footnote); font-weight: 600; }
+html :is(.lf-pj-ink-freeze, .lf-pj-ink-ad) .lf-reader-layout-glyph { flex: none; color: var(--pj-goal); }
 html .lf-pj-ink small, html .lf-pj-ink-note { margin: 0; color: var(--ui-secondary); font-size: var(--type-caption); font-weight: 600; }
 html .lf-pj-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--ui-secondary); font-size: var(--type-caption); font-weight: 600; }
 html .lf-pj-scale { display: inline-flex; align-items: center; gap: 3px; flex: none; }

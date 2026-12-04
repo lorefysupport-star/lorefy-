@@ -178,6 +178,8 @@
       const refresh=()=>backend.getInk().then(apply);
       run().then(refresh).catch(error=>{const message=String(error&&error.message||'');return /already claimed/i.test(message)?refresh():setNote(failure(message));}).catch(()=>setNote(offline())).finally(()=>setBusy(''));
     };
+    // Hidden until the server reports the daily ad limit, so an older server never shows "come back tomorrow".
+    const ads=!!(root.LorefyAds&&root.LorefyAds.available())&&ink.ads_limit!=null,adsLeft=Math.max(0,(Number(ink.ads_limit)||0)-(Number(ink.ads_today)||0));
     const offline=()=>text(lang,'تعذّر الاتصال، حاول بعد قليل','Could not connect. Try again shortly.');
     const labels={days3:text(lang,'اقرأ في 3 أيام','Read on 3 days'),chapters15:text(lang,'اقرأ 15 فصلًا','Read 15 chapters'),review:text(lang,'اكتب مراجعة','Write a review')};
     const dateLabel=new Intl.DateTimeFormat(en?'en':'ar-u-nu-latn',{weekday:'long'}).format(new Date((offer||'2026-01-01')+'T00:00'));
@@ -198,6 +200,16 @@
         h('p',null,glyph('Snowflake',16),h('span',null,text(lang,'فاتتك القراءة يوم '+dateLabel+'. جمّده لتبقى سلسلتك.','You missed '+dateLabel+'. Freeze it to keep your streak.'))),
         h('button',{type:'button',disabled:!!busy||Number(ink.balance)<30,onClick:()=>act('freeze',()=>backend.spendInk('freeze',offer),message=>
           /enough/i.test(message)?text(lang,'تحتاج 30 حبرًا','You need 30 Ink'):offline())},text(lang,'جمّد · 30','Freeze · 30'))),
+      ads&&h('div',{className:'lf-pj-ink-ad'},
+        h('p',null,glyph('Play',16),h('span',null,adsLeft>0
+          ?text(lang,'شاهد إعلانًا قصيرًا واكسب حبرًا','Watch a short ad for Ink')
+          :text(lang,'شاهدت إعلانات اليوم كلها، عد غدًا','You watched all of today’s ads. Come back tomorrow.'))),
+        adsLeft>0&&h('button',{type:'button',disabled:!!busy,onClick:()=>act('ad',()=>root.LorefyAds.watch().then(()=>{
+          setNote(text(lang,'يصلك الحبر خلال لحظات','Your Ink arrives in a moment'));
+          // Google confirms the reward to the server a few seconds after the ad closes.
+          [4000,10000].forEach(ms=>root.setTimeout(()=>backend.getInk().then(apply).catch(()=>{}),ms));
+        }),()=>text(lang,'لا يوجد إعلان الآن، جرّب بعد قليل','No ad right now. Try again shortly.'))},
+          text(lang,'شاهد ','Watch '),h('bdi',{dir:'ltr'},'+5'))),
       note&&h('p',{className:'lf-pj-ink-note',role:'status'},note),
       h('small',null,text(lang,'كل فصل تقرؤه يعطيك حبرًا، حتى 10 في اليوم.','Every chapter you read earns Ink, up to 10 a day.')));
   }

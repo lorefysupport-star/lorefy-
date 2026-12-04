@@ -312,6 +312,18 @@
         el("a", { href: "support.html", text: uiText("الدعم وجودة البيانات", "Support and data quality") })
       ]));
       body.appendChild(legal);
+
+      // Shown only where Google's ad consent applies; the section appears once Google answers.
+      var ads = global.LorefyAds;
+      if (ads && ads.privacyChoicesRequired) ads.privacyChoicesRequired().then(function (required) {
+        if (!required || !body.isConnected) return;
+        var adPrivacy = section(uiText("الإعلانات", "Ads"), uiText("غيّر موافقتك على الإعلانات المخصصة متى شئت.", "Change your consent for personalized ads at any time."));
+        adPrivacy.appendChild(button(uiText("خيارات خصوصية الإعلانات", "Ad privacy choices"), "lf-product-secondary", function () {
+          ads.showPrivacyChoices().catch(function () { toast(uiText("تعذر فتح خيارات الإعلانات. حاول مجددًا.", "Could not open ad choices. Try again.")); });
+        }, ICONS.safety));
+        body.insertBefore(adPrivacy, legal);
+        refreshIcons(adPrivacy);
+      });
     }, "lf-data-studio");
   }
 

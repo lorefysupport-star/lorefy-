@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-04T00:10:35.899Z
-Source commit: d1803e8dd030e97e46e643ce8c7e2da0d966d5c2
+Observed: 2026-12-04T03:46:41.024Z
+Source commit: bb6db701e0063e0c1fdf68a6d75c6120f9162cc2
 
 # Tests Source Inventory
 
@@ -82,6 +82,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/account-page-refresh.test.js](../../tests/account-page-refresh.test.js) (5327 bytes)
 - [tests/account-surface-isolation.test.js](../../tests/account-surface-isolation.test.js) (3993 bytes)
 - [tests/account-sync-isolation.test.js](../../tests/account-sync-isolation.test.js) (4275 bytes)
+- [tests/admob-reward.test.js](../../tests/admob-reward.test.js) (4229 bytes)
 - [tests/anilist-metadata.test.js](../../tests/anilist-metadata.test.js) (1994 bytes)
 - [tests/api-catalog-expansion.test.js](../../tests/api-catalog-expansion.test.js) (4964 bytes)
 - [tests/appearance-feather.test.js](../../tests/appearance-feather.test.js) (2248 bytes)
@@ -217,7 +218,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/custom-appearance.test.js](../../tests/custom-appearance.test.js) (7565 bytes)
 - [tests/custom-artwork-persistence.test.js](../../tests/custom-artwork-persistence.test.js) (13763 bytes)
 - [tests/custom-glass-theme.test.js](../../tests/custom-glass-theme.test.js) (4297 bytes)
-- [tests/data-studio.test.js](../../tests/data-studio.test.js) (7007 bytes)
+- [tests/data-studio.test.js](../../tests/data-studio.test.js) (6902 bytes)
 - [tests/decoration-lab.test.js](../../tests/decoration-lab.test.js) (2787 bytes)
 - [tests/decoration-store.test.js](../../tests/decoration-store.test.js) (9396 bytes)
 - [tests/demo-community.test.js](../../tests/demo-community.test.js) (3412 bytes)
@@ -283,7 +284,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/import-selection-retry.test.js](../../tests/import-selection-retry.test.js) (1897 bytes)
 - [tests/import-studio.test.js](../../tests/import-studio.test.js) (8319 bytes)
 - [tests/import-ui.test.js](../../tests/import-ui.test.js) (2504 bytes)
-- [tests/ink-ledger-sql-runtime.test.js](../../tests/ink-ledger-sql-runtime.test.js) (5249 bytes)
+- [tests/ink-ledger-sql-runtime.test.js](../../tests/ink-ledger-sql-runtime.test.js) (6304 bytes)
 - [tests/interface-continuity.test.js](../../tests/interface-continuity.test.js) (6624 bytes)
 - [tests/interface-personalization.test.js](../../tests/interface-personalization.test.js) (5233 bytes)
 - [tests/legal-studio.test.js](../../tests/legal-studio.test.js) (4973 bytes)
@@ -395,7 +396,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/release-output-integrity.test.js](../../tests/release-output-integrity.test.js) (4202 bytes)
 - [tests/release-v11-regressions.test.js](../../tests/release-v11-regressions.test.js) (5410 bytes)
 - [tests/release-v13-readiness.test.js](../../tests/release-v13-readiness.test.js) (6937 bytes)
-- [tests/report-studio.test.js](../../tests/report-studio.test.js) (8589 bytes)
+- [tests/report-studio.test.js](../../tests/report-studio.test.js) (8554 bytes)
 - [tests/review-backend-owner.test.js](../../tests/review-backend-owner.test.js) (7855 bytes)
 - [tests/review-earned-progress.test.js](../../tests/review-earned-progress.test.js) (2106 bytes)
 - [tests/review-editor-ownership.test.js](../../tests/review-editor-ownership.test.js) (9033 bytes)

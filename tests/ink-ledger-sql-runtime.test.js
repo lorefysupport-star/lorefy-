@@ -17,6 +17,7 @@ test.before(async () => {
     create table public.chapter_reviews(id serial primary key, user_id uuid, created_at timestamptz default now());
   `);
   await db.exec(fs.readFileSync(MIGRATION, 'utf8'));
+  await db.exec(fs.readFileSync('supabase/migrations/20261204160000_ink_ad_rewards.sql', 'utf8'));
   await db.exec(`insert into auth.users values ('${A}'), ('${B}')`);
 });
 test.after(async () => db?.close());
@@ -88,4 +89,19 @@ test('readers see only their own ledger and cannot write it directly', async () 
   await db.exec(`set role anon`);
   await assert.rejects(db.query('select public.get_ink()'), /permission denied/);
   await db.exec('reset role');
+});
+
+test('ads pay 5 ink once per transaction, at most 5 a day, and only the service role can record them', async () => {
+  const reward = ref => db.query('select public.record_ad_reward($1, $2) v', [A, ref]).then(r => r.rows[0].v);
+  assert.equal(await reward('t1'), true);
+  assert.equal(await reward('t1'), false, 'a retried callback pays once');
+  for (const ref of ['t2', 't3', 't4', 't5']) assert.equal(await reward(ref), true);
+  assert.equal(await reward('t6'), false, 'the sixth ad of the day pays nothing');
+  assert.equal(await reward("bad ref'"), false);
+  assert.equal((await db.query("select public.record_ad_reward('33333333-3333-4333-8333-333333333333', 't7') v")).rows[0].v, false, 'unknown reader');
+  const state = await ink(A);
+  assert.equal(state.balance, 25);
+  assert.equal(state.ads_today, 5);
+  assert.equal(state.ads_limit, 5);
+  await assert.rejects(as(A, "select public.record_ad_reward($1, 't8')", [A]), /permission denied/);
 });

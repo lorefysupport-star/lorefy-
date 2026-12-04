@@ -76,7 +76,7 @@ test('data studio uses scoped semantic glass, wrapping text and usable controls'
 test('data studio assets and source use fresh offline versions', () => {
   for (const file of ['index.html', 'sw.js']) {
     const text = fs.readFileSync(file, 'utf8');
-    for (const asset of ['modules/lorefy-product-tools.js', 'styles/lorefy-data-studio.css', 'styles/lorefy-glass-materials.css']) assert.ok(text.includes(asset + '?v=' + (asset.endsWith('.js') ? '20261028-report-studio-v1' : asset==='styles/lorefy-glass-materials.css' ? '20261113-glass-unity-v715' : '20261028-trust-studio-v2')), asset);
+    for (const asset of ['modules/lorefy-product-tools.js', 'styles/lorefy-data-studio.css', 'styles/lorefy-glass-materials.css']) assert.ok(text.includes(asset + '?v=' + (asset.endsWith('.js') ? '20261204-ad-privacy-v1' : asset==='styles/lorefy-glass-materials.css' ? '20261113-glass-unity-v715' : '20261028-trust-studio-v2')), asset);
   }
   assert.match(fs.readFileSync('sw.js', 'utf8'), /lorefy-v721-public-profile-display/);
 });

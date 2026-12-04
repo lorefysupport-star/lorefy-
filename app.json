@@ -8,7 +8,7 @@
     "orientation": "portrait",
     "ios": {
       "bundleIdentifier": "com.lorefy.app",
-      "buildNumber": "35",
+      "buildNumber": "38",
       "supportsTablet": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,

@@ -3,15 +3,15 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-04T00:10:35.899Z
-Source commit: d1803e8dd030e97e46e643ce8c7e2da0d966d5c2
+Observed: 2026-12-04T03:46:41.024Z
+Source commit: bb6db701e0063e0c1fdf68a6d75c6120f9162cc2
 
 # Docs Source Inventory
 
 Paths and sizes only. Inclusion does not mean the file was semantically reviewed or the feature was tested.
 
 - [docs/ANIMATED_PROFILE_FRAME_AUTHORING.md](../../docs/ANIMATED_PROFILE_FRAME_AUTHORING.md) (3880 bytes)
-- [docs/APP_PRIVACY_ANSWERS.md](../../docs/APP_PRIVACY_ANSWERS.md) (2012 bytes)
+- [docs/APP_PRIVACY_ANSWERS.md](../../docs/APP_PRIVACY_ANSWERS.md) (3414 bytes)
 - [docs/APP_REVIEW_NOTES.md](../../docs/APP_REVIEW_NOTES.md) (1949 bytes)
 - [docs/APP_UPDATE_2026-10-14.md](../../docs/APP_UPDATE_2026-10-14.md) (1295 bytes)
 - [docs/app-store-metadata.md](../../docs/app-store-metadata.md) (1155 bytes)
