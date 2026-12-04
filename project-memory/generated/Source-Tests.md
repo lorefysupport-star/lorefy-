@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-04T04:09:30.288Z
-Source commit: acece21a9fb5e1d70dd8aaf3b1fb7e1ae2f96d3b
+Observed: 2026-12-04T04:27:40.926Z
+Source commit: 8a420dc0f7668a3f9c5e5c9f8fd36b8bea544a85
 
 # Tests Source Inventory
 
@@ -91,6 +91,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/apple-native-guard.test.js](../../tests/apple-native-guard.test.js) (1407 bytes)
 - [tests/apple-press-feedback.test.js](../../tests/apple-press-feedback.test.js) (1832 bytes)
 - [tests/apple-release-package.test.js](../../tests/apple-release-package.test.js) (13215 bytes)
+- [tests/apple-symbols.test.js](../../tests/apple-symbols.test.js) (999 bytes)
 - [tests/apple-ui-surfaces.test.js](../../tests/apple-ui-surfaces.test.js) (4212 bytes)
 - [tests/arabic-enrichment-demand.test.js](../../tests/arabic-enrichment-demand.test.js) (11058 bytes)
 - [tests/arabic-library-expansion.test.js](../../tests/arabic-library-expansion.test.js) (4328 bytes)
@@ -389,8 +390,8 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/reading-metrics-stability.test.js](../../tests/reading-metrics-stability.test.js) (2664 bytes)
 - [tests/reading-session-ui.test.js](../../tests/reading-session-ui.test.js) (2104 bytes)
 - [tests/reading-status-policy.test.js](../../tests/reading-status-policy.test.js) (2286 bytes)
-- [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6093 bytes)
-- [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (9364 bytes)
+- [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6092 bytes)
+- [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (9363 bytes)
 - [tests/recap-integrity.test.js](../../tests/recap-integrity.test.js) (1400 bytes)
 - [tests/release-legal.test.js](../../tests/release-legal.test.js) (2531 bytes)
 - [tests/release-output-integrity.test.js](../../tests/release-output-integrity.test.js) (4202 bytes)
@@ -451,7 +452,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/ui-finish-pass.test.js](../../tests/ui-finish-pass.test.js) (2389 bytes)
 - [tests/ui-placement.test.js](../../tests/ui-placement.test.js) (24025 bytes)
 - [tests/ui-profile-discover-polish.test.js](../../tests/ui-profile-discover-polish.test.js) (3647 bytes)
-- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5711 bytes)
+- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5710 bytes)
 - [tests/user-discovery.test.js](../../tests/user-discovery.test.js) (5208 bytes)
 - [tests/user-reported-fixes.test.js](../../tests/user-reported-fixes.test.js) (4739 bytes)
 - [tests/version-consistency.test.js](../../tests/version-consistency.test.js) (1492 bytes)

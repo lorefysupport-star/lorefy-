@@ -107,3 +107,11 @@ Removal of superseded CSS remains outside the work page.
   first item, whose :focus-visible fill depends on window focus.
 
 [[00-Home]] | [[playbooks/Apple-Interaction-Quality]]
+
+## Apple-style symbols (2026-12-04)
+
+Owner asked for Apple icons everywhere and chose option 1 of three: Apple-style Lucide rather than real SF Symbols (only obtainable from Apple's Mac app, and licensed for Apple-platform apps, not as copied web assets) or emoji (which HIG rejects for controls: no theme tint, inconsistent per device, screen readers read the emoji name).
+- `index.html` host shim: `symbolStroke(size)` = clamp(36/size, 1.5, 2.25), so the drawn line stays about 1.5 px at any size, like SF Symbols' regular weight. Explicit `strokeWidth` props and CSS `!important` rules (nav 1.7, community 2, review 2.1) still win.
+- `lucide.createIcons` is wrapped once to give `<i data-lucide>` icons the same weight (marked `data-symbol`).
+- Bottom tab bar: the selected tab draws a filled glyph (`filled:h` in `uploads/files/lorefy-app.js`; glyphs for Home/House, Compass, BookOpen and User drawn for Lorefy on a 24 grid in `FILLED`, holes via evenodd).
+- Guarded by tests/apple-symbols.test.js. Verified in the browser on all four tabs; not on a device.
