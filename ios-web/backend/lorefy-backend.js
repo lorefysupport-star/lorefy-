@@ -681,6 +681,12 @@
         copy.profile_lists_error = true;
       }
       assertMediaRequest(this, request);
+      // Top authors are optional: a failure (or a server without the function yet) only hides the shelf.
+      try {
+        var topAuthors = await this.client.rpc("get_public_profile_top_authors", { profile_ref:profileId });
+        copy.profile_top_authors = !topAuthors.error && Array.isArray(topAuthors.data) ? topAuthors.data : [];
+      } catch (error) { copy.profile_top_authors = []; }
+      assertMediaRequest(this, request);
       // Resolve only this owner's projected artwork, never the viewer's choices.
       for (var artworkKey of ["custom_work_covers", "custom_character_images"]){
         var images = copy[artworkKey] || {};

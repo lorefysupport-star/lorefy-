@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-04T09:25:48.384Z
-Source commit: ca15362bc08fa09acf77c496541380745060ccb2
+Observed: 2026-12-04T16:20:22.254Z
+Source commit: fc5fed0d467c00d07d3f87d86be01818fb7d4ff1
 
 # Styles Source Inventory
 
@@ -12,6 +12,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 
 - [styles/lorefy-apple-ui.css](../../styles/lorefy-apple-ui.css) (23309 bytes)
 - [styles/lorefy-auth-flow.css](../../styles/lorefy-auth-flow.css) (23148 bytes)
+- [styles/lorefy-author-page.css](../../styles/lorefy-author-page.css) (17133 bytes)
 - [styles/lorefy-book-showcase.css](../../styles/lorefy-book-showcase.css) (12658 bytes)
 - [styles/lorefy-chapter-detail.css](../../styles/lorefy-chapter-detail.css) (18222 bytes)
 - [styles/lorefy-character-atlas.css](../../styles/lorefy-character-atlas.css) (20970 bytes)
@@ -49,9 +50,9 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-profile-header.css](../../styles/lorefy-profile-header.css) (3973 bytes)
 - [styles/lorefy-profile-layout.css](../../styles/lorefy-profile-layout.css) (10132 bytes)
 - [styles/lorefy-profile-refined.css](../../styles/lorefy-profile-refined.css) (26898 bytes)
-- [styles/lorefy-profile-sections.css](../../styles/lorefy-profile-sections.css) (29394 bytes)
+- [styles/lorefy-profile-sections.css](../../styles/lorefy-profile-sections.css) (29815 bytes)
 - [styles/lorefy-profile-shop.css](../../styles/lorefy-profile-shop.css) (16732 bytes)
-- [styles/lorefy-profile-styles.css](../../styles/lorefy-profile-styles.css) (16731 bytes)
+- [styles/lorefy-profile-styles.css](../../styles/lorefy-profile-styles.css) (26734 bytes)
 - [styles/lorefy-public-profile.css](../../styles/lorefy-public-profile.css) (19410 bytes)
 - [styles/lorefy-reader-layout.css](../../styles/lorefy-reader-layout.css) (25173 bytes)
 - [styles/lorefy-reading-diary.css](../../styles/lorefy-reading-diary.css) (20115 bytes)

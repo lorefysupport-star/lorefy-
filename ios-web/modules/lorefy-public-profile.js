@@ -296,6 +296,24 @@
             : kind==='works' ? 'لا أعمال مفضلة بعد.' : 'لا شخصيات مفضلة بعد.')
       );
     }
+    // The owner's Top authors (projected by get_public_profile_top_authors); hidden when there are none.
+    function authorsShelf() {
+      const pages = root.LorefyAuthorPage, rows = Array.isArray(profile.profile_top_authors) ? profile.profile_top_authors.slice(0, 4) : [];
+      if (!pages || !rows.length) return null;
+      const title = en ? 'Top authors' : 'المؤلفون المفضلون';
+      return h('section', { className:'lf-reader-shelf lf-reader-top-authors', 'data-profile-shelf':'authors', 'aria-label':title },
+        h('header', { className:'lf-reader-shelf-head' }, h('h2', null, title)),
+        h('div', { className:'lf-profile-top-authors-row' }, ...rows.map(author => {
+          const name = pages.displayName(author.name), score = Math.max(0, Math.min(5, Number(author.score) || 0));
+          return h('button', { key:author.key, type:'button', className:'lf-profile-top-author', onClick:() => pages.open(author.name),
+            'aria-label':name + (score ? '، ' + (en ? score + ' of 5' : score + ' من 5') : '') },
+            h('span', { className:'lf-author-portrait', 'aria-hidden':true },
+              h('span', { className:'lf-author-initials' }, pages.initials(name)),
+              safeImage(author.image) && h('img', { src:safeImage(author.image), alt:'', loading:'lazy', decoding:'async' })),
+            h('strong', { dir:'auto', 'data-no-translate':'1' }, name),
+            score > 0 && h('span', { className:'lf-profile-top-author-score', 'aria-hidden':true }, '★'.repeat(score)));
+        })));
+    }
     function libraryCard(work, preview) {
       const status = (profile.library_entries || {})[work.id] || '';
       const card=h('button', {
@@ -363,6 +381,7 @@
           }))),
         shelf('works', works.map(work => workCard(work))),
         shelf('characters', characters.map(characterCard)),
+        authorsShelf(),
         library.length > 0 && h('section', { className:'lf-reader-shelf lf-reader-library-preview', 'aria-label':'المكتبة' },
           h('header', { className:'lf-reader-shelf-head' }, h('h2', null, 'المكتبة'), h('button', { type:'button', className:'lf-reader-view-all', 'data-library-view-all':true, disabled:!ready, onClick:() => { if(!ready)return;closeConnections(); setLibraryQuery(''); setLibraryLimit(LIBRARY_BATCH); setLibraryOpen(true); } }, 'عرض الكل', h('span', null, library.length), icon(root.document?.documentElement?.lang === 'en' ? 'ChevronRight' : 'ChevronLeft', 15))),
           h('div', { className:'lf-reader-library-grid' + (spine ? ' lf-library-grid is-spine-view' : showcase ? ' is-showcase-view' : appearance.library_view==='shelf' ? ' is-owner-list' : tileView), 'data-library-view':appearance.library_view }, ...library.slice(0, tileView ? 5 : 4).map(work => libraryCard(work, true)))),

@@ -97,3 +97,29 @@ test('profile styles migration whitelists every picker style and fails closed on
   assert.match(sql, /raise exception/);
   assert.match(read('styles/lorefy-profile-styles.css'), /:not\(:has\(\.lf-profile-avatar\.has-decoration\)\) \.lf-profile-identity/);
 });
+
+test('each profile style carries its idea below the tabs, without touching the shelf views', () => {
+  const css = read('styles/lorefy-profile-styles.css');
+  const body = css.slice(css.indexOf('/* Body (2026-12-04)'), css.indexOf('/* Visitor page'));
+  // Titles under default favorites only; spine/flow/stack/mosaic and the List view keep their own layout.
+  assert.match(body, /> \.lf-profile-favorites:not\(\[class\*='-view'\],\.is-favorite-list\):not\(\.lf-profile-top-characters-grid\) > \.lf-managed-cover-card\[data-work-title\]::after \{[^}]*content: attr\(data-work-title\)/);
+  assert.match(body, /\.lf-managed-cover-card\[data-work-title\] \{ height: auto !important; aspect-ratio: auto !important;/);
+  // Panoramic and Cinema scroll a rail from its start edge, with the padding kept visible.
+  assert.match(body, /grid-auto-flow: column !important;[\s\S]*?justify-content: start !important;[^}]*scroll-padding-inline: 18px/);
+  assert.match(body, /\[data-profile-style='immersive'\] \{ --pf-poster:/);
+  assert.match(body, /\[data-profile-style='cinema'\] \{ --pf-poster:/);
+  // Card groups sections; Minimal removes surfaces; both stay inside the screen width.
+  assert.match(body, /\[data-profile-style='card'\] > :is\([^)]*\.lf-profile-recent[^)]*\) \{\s*width: auto !important;/);
+  assert.match(body, /\[data-profile-style='minimal'\] :is\(\.lf-profile-journey\.lf-pj,\.lf-profile-checklist\) \{[^}]*background: transparent !important/);
+  assert.match(body, /\[data-profile-style='minimal'\] > \.lf-profile-top-characters \{ width: auto !important;/);
+  // Lists, Activity and the visitor's sections follow the style too; card groups isolate so the shelf board stays visible.
+  assert.match(body, /\[data-profile-style='card'\] > \.lf-profile-section-panel,\s*\.lf-public-profile-page\[data-profile-style='card'\] > \.lf-reader-surface > :is\(\.lf-reader-shelf,\.lf-profile-section-panel\) \{[^}]*isolation: isolate/);
+  assert.match(body, /\[data-profile-style='cinema'\] :is\(\.lf-profile-section-head h2,\.lf-reader-shelf-head h2\)/);
+  assert.match(body, /\.lf-public-profile-page\[data-profile-style='minimal'\] > \.lf-reader-surface > \.lf-reader-shelf \+ \.lf-reader-shelf \{ border-top/);
+  // RTL: the pill fade points at the trailing edge in Arabic.
+  assert.match(body, /html\[dir='rtl'\] \.lf-profile-page\[data-profile-style\] \.lf-profile-reading-statuses \{ --pf-end: left; \}/);
+  assert.doesNotMatch(body, /letter-spacing|#[\da-f]{3,8}\b/i);
+  const index = read('index.html');
+  assert.ok(index.includes('styles/lorefy-profile-styles.css?v=20261204-authors-v1'));
+  assert.ok(read('sw.js').includes('styles/lorefy-profile-styles.css?v=20261204-authors-v1'));
+});

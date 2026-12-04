@@ -15,44 +15,39 @@ const cases=[
 async function verifyGrid(screen,owner,width) {
   const grid=screen.locator('.lf-profile-folder-grid');
   await grid.waitFor();
-  assert.equal(await grid.evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length),width>=620?3:2);
+  // Columns follow the available width; folders never shrink below a readable size.
+  assert.ok(await grid.evaluate(n=>{const cols=getComputedStyle(n).gridTemplateColumns.split(' ');return cols.length>=2 && cols.every(c=>parseFloat(c)>=132);}));
   const populated=grid.locator('[data-profile-folder="long-list"]');
   assert.equal(await populated.locator('button').count(),0);
-  const preview=populated.locator('.lf-profile-folder-previews img');
+  const preview=populated.locator('.lf-profile-folder-covers img');
   await preview.nth(2).waitFor();
   assert.equal(await preview.count(),3);
   assert.deepEqual(await preview.evaluateAll(images=>images.map(img=>new URL(img.src).searchParams.get('v'))),['0','1','2']);
   assert.ok(await preview.evaluateAll(images=>Promise.all(images.map(img=>img.decode())).then(()=>images.every(img=>img.naturalWidth>0))));
-  const portraits=grid.locator('[data-profile-folder="characters"] .lf-profile-folder-previews img');
+  const portraits=grid.locator('[data-profile-folder="characters"] .lf-profile-folder-covers img');
   await portraits.nth(2).waitFor();
   assert.deepEqual(await portraits.evaluateAll(images=>images.map(img=>new URL(img.src).searchParams.get('v'))),['4','5','6']);
   await portraits.evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
   assert.equal(await grid.locator('[data-profile-folder="private-empty"] img').count(),0);
-  assert.equal(await grid.locator('[data-profile-folder="one-cover"] .lf-profile-folder-previews [data-profile-list-media]').count(),1);
+  assert.equal(await grid.locator('[data-profile-folder="one-cover"] .lf-profile-folder-covers [data-profile-list-media]').count(),1);
   for(const selector of ['long-list','characters','one-cover']){
     const geometry=await grid.locator('[data-profile-folder="'+selector+'"] .lf-profile-folder-stage').evaluate(n=>{
-      const front=n.querySelector('.lf-profile-folder-front'),r=front.getBoundingClientRect(),tab=n.querySelector('.lf-profile-folder-back');
-      const stage=n.getBoundingClientRect(),previews=n.querySelector('.lf-profile-folder-previews');
-      const images=[...previews.querySelectorAll('[data-profile-list-media]')].map(el=>el.getBoundingClientRect());
-      const rtl=getComputedStyle(front).direction==='rtl';
-      const frontHigher=Number(getComputedStyle(front).zIndex)>Number(getComputedStyle(previews).zIndex) && !front.contains(previews);
+      const glass=n.querySelector('.lf-profile-folder-glass'),r=glass.getBoundingClientRect();
+      const stage=n.getBoundingClientRect(),covers=n.querySelector('.lf-profile-folder-covers');
+      const images=[...covers.querySelectorAll('[data-profile-list-media]')].map(el=>el.getBoundingClientRect());
+      const rtl=getComputedStyle(glass).direction==='rtl';
+      const glassHigher=Number(getComputedStyle(glass).zIndex)>Number(getComputedStyle(covers).zIndex) && !glass.contains(covers);
+      // Each cover peeks above the pocket and tucks its lower part inside it.
       const coversFit=images.every(b=>{
         const visible=r.top-b.top, concealed=b.bottom-r.top;
-        return b.width>stage.width*.48 && b.left>=stage.left-2 && b.right<=stage.right+2 && b.top>=stage.top &&
-          visible>=b.height*.28 && concealed>=7 && b.bottom<r.bottom;
+        return b.width>stage.width*.45 && b.left>=stage.left-8 && b.right<=stage.right+8 &&
+          visible>=b.height*.2 && concealed>=b.height*.3 && b.bottom<=r.bottom;
       });
       const center=b=>(b.left+b.right)/2;
-      const fanned=images.length<3 || (images[0].top<images[1].top && images[0].top<images[2].top &&
-        (rtl ? center(images[1])<center(images[0]) && center(images[2])>center(images[0])
-             : center(images[1])>center(images[0]) && center(images[2])<center(images[0])));
-      const featured=front.querySelector('.lf-profile-folder-feature img');
-      const wordmark=front.querySelector('.lf-profile-folder-wordmark');
-      const lead=previews.querySelector('img');
-      const hasWordmark=!!wordmark?.textContent && !!featured && featured.src===lead.src &&
-        wordmark.getBoundingClientRect().width>30;
-      return {frontHigher,coversFit,fanned,hasWordmark,tab:getComputedStyle(tab,'::before').content!=='none'};
+      const fanned=images.length<2 || (rtl ? center(images[0])<center(images[1]) : center(images[0])>center(images[1]));
+      return {glassHigher,coversFit,fanned,frosted:getComputedStyle(glass).backdropFilter.includes('blur')};
     });
-    assert.deepEqual(geometry,{frontHigher:true,coversFit:true,fanned:true,hasWordmark:true,tab:true},selector);
+    assert.deepEqual(geometry,{glassHigher:true,coversFit:true,fanned:true,frosted:true},selector);
   }
   assert.equal(await grid.locator('[data-profile-folder="private-empty"]').count(),owner?1:0);
   assert.equal(await grid.locator('.is-folder-delete').count(),0);

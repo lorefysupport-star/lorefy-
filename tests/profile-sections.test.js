@@ -137,3 +137,25 @@ test('profile Posts combines reviews and posts chronologically without borrowing
  assert.deepEqual(api.profileEntries(posts,reviews,{id:'b'},false).map(e=>e.id),['review:other']);
  assert.deepEqual(api.profileEntries(posts,reviews,{id:'c'},false),[]);
 });
+
+test('author lists keep their kind; unknown kinds fall back to works', () => {
+  const item = {id:'author:kentarou miura', workId:'', name:'Kentarou Miura', image:'https://upload.wikimedia.org/a.jpg'};
+  assert.equal(api.normalizeFolders([{id:'a', name:'Mangaka', kind:'authors', items:[item]}])[0].kind, 'authors');
+  assert.equal(api.normalizeFolders([{id:'e', name:'Empty', kind:'authors', items:[]}])[0].kind, 'authors');
+  assert.equal(api.normalizeFolders([{id:'w', name:'Reads', kind:'works', items:[{id:'1', workId:'1', name:'Berserk'}]}])[0].kind, 'works');
+  assert.equal(api.normalizeFolders([{id:'x', name:'Odd', kind:'pink', items:[]}])[0].kind, 'works');
+  assert.deepEqual(Object.keys(api.KINDS), ['works', 'characters', 'authors']);
+  const source = fs.readFileSync(file, 'utf8');
+  assert.match(source, /node\('option',\{value:'authors',text:t\.authors\}\)/);
+  assert.match(source, /if \(draft\.kind==='authors'\) authorResults\(q\);/);
+  assert.match(source, /onclick:\(\)=>authors\.open\(item\.name\)/);
+  assert.equal(api.labels('ar').authors, 'مؤلفون');
+});
+
+test('public lists project the authors kind with the same guards and grants', () => {
+  const sql = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261204180000_profile_author_lists.sql'), 'utf8');
+  assert.match(sql, /'kind',case when folder->>'kind' in \('characters','authors'\) then folder->>'kind' else 'works' end/);
+  for (const guard of ['auth.uid() is not null', 'not p.is_private', 'not private.author_has_blocked_viewer', 'not private.reader_has_blocked_author',
+    "folder->'isPublic'='true'::jsonb", 'revoke all on function public.get_public_profile_lists(uuid) from public, anon',
+    'grant execute on function public.get_public_profile_lists(uuid) to authenticated']) assert.ok(sql.includes(guard), guard);
+});

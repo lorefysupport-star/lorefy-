@@ -290,6 +290,8 @@
     return String(value || '').normalize('NFKD').toLowerCase()
       .replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g,'')
       .replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[^\p{L}\p{N}]+/gu,' ')
+      // Japanese long vowels are romanized several ways: Eiichirou = Eiichiro = Eiichirō, Yuuki = Yuki.
+      .replace(/ou/g,'o').replace(/uu/g,'u').replace(/oo/g,'o')
       .trim().split(/\s+/).sort().join(' ');
   }
   function authorWorks(works, author, identity, aliases) {
@@ -316,6 +318,7 @@
   }
   return {
     authorWorks: authorWorks,
+    authorKey: authorKey,
     KEYS: KEYS,
     REPORT_REASONS: REPORT_REASONS,
     CORRECTION_ISSUES: CORRECTION_ISSUES,

@@ -142,98 +142,83 @@ html:root:root:root:root:root:root:root .lf-reader-full > .lf-reader-banner {
 .lf-profile-section-button.is-back { background: transparent; margin-bottom: 10px; padding-inline: 0; }
 .lf-profile-section-button.is-destructive { background: transparent; color: var(--ui-danger,#dc3545); }
 .lf-profile-section-empty { color: var(--ui-muted); padding: 30px 8px; text-align: center; font-size: var(--type-footnote); line-height: 1.8; }
-.lf-profile-folder-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 12px; }
-@media (min-width:620px) {
-  .lf-profile-folder-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
-}
+/* Folders: a frosted glass pocket with up to three covers tucked inside.
+   Covers peek above the pocket and fan out of it on press. */
+.lf-profile-folder-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,132px),1fr)); gap:26px 16px; align-items:start; align-content:start; }
+.lf-profile-folder-entry[hidden] { display:none; }
+.lf-profile-folder-filters { margin-block-end:16px; }
 .lf-profile-folder {
-  text-align:center; min-width:0; width:100%; padding:8px 4px 10px; border:0; border-radius:var(--radius-s);
-  background:transparent; color:var(--ui-ink); font:inherit;
-  display:grid; grid-template-rows:auto 1fr; align-content:start; justify-items:center; gap:9px; cursor:pointer;
+  display:grid; grid-template-rows:auto auto; justify-items:center; align-content:start; gap:12px;
+  width:100%; min-width:0; padding:0; border:0; border-radius:var(--radius-xl);
+  background:transparent; color:var(--ui-ink); font:inherit; text-align:center; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
 }
-.lf-profile-folder:focus-visible { outline:2px solid var(--ui-action); outline-offset:-2px; }
-.lf-profile-folder:active { background:var(--ui-fill-soft); }
+.lf-profile-folder:focus-visible { outline:2px solid var(--ui-action); outline-offset:4px; }
 .lf-profile-folder small { font-size:var(--type-caption) !important; line-height:1.45; color:var(--ui-secondary); overflow-wrap:anywhere; }
-.lf-profile-folder-visibility { display:inline-flex; align-items:center; gap:5px; min-width:0; }
-.lf-profile-folder-visibility > svg { width:13px; height:13px; flex:0 0 13px; }
-.lf-profile-folder-caption { display:grid; justify-items:start; align-content:start; inline-size:min(100%,196px); min-width:0; gap:4px; text-align:start; }
-.lf-profile-folder-meta { display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; }
+.lf-profile-folder-visibility { display:inline-flex; align-items:center; gap:4px; min-width:0; }
+.lf-profile-folder-visibility > svg { width:12px; height:12px; flex:0 0 12px; }
+.lf-profile-folder-caption { display:grid; justify-items:center; align-content:start; inline-size:100%; min-width:0; gap:2px; text-align:center; }
+.lf-profile-folder-meta { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:2px 8px; }
 .lf-profile-folder-caption strong {
   display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
-  font-size:var(--type-caption) !important; font-weight:600 !important; line-height:1.4; text-align:-webkit-match-parent; overflow-wrap:anywhere;
+  font-size:var(--type-caption) !important; font-weight:600 !important; line-height:1.35; overflow-wrap:anywhere;
 }
 .lf-profile-folder-caption .lf-profile-folder-visibility { color:var(--ui-secondary); }
 .lf-profile-folder-stage {
-  --folder-start-tilt:-10deg;
-  --folder-rim:color-mix(in srgb,var(--ui-line),var(--ui-ink) 20%);
-  position:relative; display:block; inline-size:min(100%,196px); aspect-ratio:1.23;
+  --fold-tilt:1;
+  position:relative; display:block; inline-size:100%; aspect-ratio:1/.96;
   isolation:isolate; color:var(--ui-secondary);
+  transition:transform 360ms var(--lf-spring);
 }
-.lf-profile-folder-stage:dir(rtl) { --folder-start-tilt:10deg; }
-.lf-profile-folder-back,.lf-profile-folder-front {
-  position:absolute; border:1px solid var(--folder-rim,var(--ui-line)); border-radius:var(--radius-s);
+.lf-profile-folder-stage:dir(rtl) { --fold-tilt:-1; }
+.lf-profile-folder-covers { position:absolute; inset:0; z-index:1; }
+.lf-profile-folder-covers > .lf-profile-list-image {
+  position:absolute; inset-block-start:0; width:54%; height:auto; aspect-ratio:2/3;
+  border:0; border-radius:var(--radius-m); background:var(--ui-fill); color:var(--ui-ink);
+  box-shadow:0 4px 14px rgb(0 0 0 / .26);
+  transition:transform 520ms var(--lf-spring-bounce);
 }
-.lf-profile-folder-back {
-  inset-inline:5%; inset-block-end:6%; block-size:60%;
-  background:var(--ui-fill);
-  box-shadow:inset 0 0 0 1px var(--ui-line),0 3px 7px rgb(0 0 0 / .14);
+.lf-profile-folder-covers .lf-profile-list-image img { width:100%; height:100%; object-fit:cover; object-position:center 28%; }
+.lf-profile-folder-covers > :nth-child(1) {
+  z-index:3; inset-block-start:5%; inset-inline-end:6%;
+  transform:rotate(calc(var(--fold-tilt) * 5deg));
 }
-.lf-profile-folder-back::before {
-  content:''; position:absolute; inset-inline-start:-1px; inset-block-end:calc(100% - 6px);
-  inline-size:43%; block-size:29%; border-radius:8px 8px 0 0;
-  background:inherit; border:inherit; border-bottom:0;
+.lf-profile-folder-covers > :nth-child(2) {
+  z-index:2; inset-inline-start:6%;
+  transform:rotate(calc(var(--fold-tilt) * -7deg));
 }
-.lf-profile-folder-front {
-  z-index:2; inset-inline:2%; inset-block-end:3%; block-size:57%;
-  display:grid; place-items:center;
-  border-radius:5px 5px 8px 8px;
-  background:var(--ui-surface);
-  background:linear-gradient(180deg,var(--ui-fill),var(--ui-surface) 54%);
-  box-shadow:inset 0 2px 0 var(--ui-line),0 -4px 8px rgb(0 0 0 / .16),0 5px 8px rgb(0 0 0 / .14);
+.lf-profile-folder-covers > :nth-child(3) {
+  z-index:1; inset-block-start:-3%; inset-inline-start:22%;
+  transform:rotate(calc(var(--fold-tilt) * -1deg));
 }
-.lf-profile-folder-front::after {
-  content:''; position:absolute; z-index:-1; pointer-events:none;
-  inset:auto 5px 4px; height:2px; border-bottom:1px solid var(--ui-line);
+.lf-profile-folder-stage[data-preview-count='1'] .lf-profile-folder-covers > :nth-child(1) { inset-inline-end:22%; }
+.lf-profile-folder-glass {
+  position:absolute; z-index:2; inset:30% 0 0; display:grid; place-items:center;
+  border-radius:var(--radius-xl);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--ui-surface) 34%,transparent),color-mix(in srgb,var(--ui-surface) 14%,transparent));
+  -webkit-backdrop-filter:blur(2px) saturate(160%); backdrop-filter:blur(2px) saturate(160%);
+  border:1px solid color-mix(in srgb,var(--ui-ink) 10%,transparent);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ui-surface) 70%,transparent),0 10px 24px rgb(0 0 0 / .16);
 }
-.lf-profile-folder-front:has(.lf-profile-folder-feature) {
-  grid-template-columns:minmax(0,37fr) minmax(0,63fr); gap:7px;
-  padding:4px 7px !important;
+.lf-profile-folder-stage[data-preview-count='0'] .lf-profile-folder-glass { inset-block-start:12%; background:var(--ui-fill); }
+.lf-profile-folder-glass > svg { width:26px; height:26px; stroke-width:1.6; opacity:.7; }
+@media (prefers-reduced-motion:no-preference) {
+  .lf-profile-folder:active .lf-profile-folder-stage { transform:scale(.96); transition-duration:140ms; }
+  .lf-profile-folder:is(:active,:focus-visible) .lf-profile-folder-covers > :nth-child(1) { transform:translate(calc(var(--fold-tilt) * 6%),-14%) rotate(calc(var(--fold-tilt) * 11deg)); }
+  .lf-profile-folder:is(:active,:focus-visible) .lf-profile-folder-covers > :nth-child(2) { transform:translate(calc(var(--fold-tilt) * -6%),-12%) rotate(calc(var(--fold-tilt) * -14deg)); }
+  .lf-profile-folder:is(:active,:focus-visible) .lf-profile-folder-covers > :nth-child(3) { transform:translateY(-18%) rotate(calc(var(--fold-tilt) * -2deg)); }
 }
-.lf-profile-folder-feature {
-  display:block; width:100%; aspect-ratio:2/3;
-  transform:translateY(-9%) rotate(var(--folder-start-tilt));
+@media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine) {
+  .lf-profile-folder:hover .lf-profile-folder-covers > :nth-child(1) { transform:translate(calc(var(--fold-tilt) * 6%),-14%) rotate(calc(var(--fold-tilt) * 11deg)); }
+  .lf-profile-folder:hover .lf-profile-folder-covers > :nth-child(2) { transform:translate(calc(var(--fold-tilt) * -6%),-12%) rotate(calc(var(--fold-tilt) * -14deg)); }
+  .lf-profile-folder:hover .lf-profile-folder-covers > :nth-child(3) { transform:translateY(-18%) rotate(calc(var(--fold-tilt) * -2deg)); }
 }
-.lf-profile-folder-feature > .lf-profile-list-image {
-  width:100%; height:100%; border:1px solid var(--folder-rim,var(--ui-line));
-  border-radius:var(--radius-s); box-shadow:0 3px 7px rgb(0 0 0 / .25);
+@media (prefers-reduced-motion:reduce) {
+  .lf-profile-folder:active .lf-profile-folder-stage { opacity:.7; }
 }
-.lf-profile-folder-wordmark {
-  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
-  min-width:0; color:var(--ui-ink); font-size:12px; font-weight:750; line-height:1.28;
-  overflow-wrap:anywhere; text-align:start;
+@media (prefers-reduced-transparency:reduce) {
+  .lf-profile-folder-glass { -webkit-backdrop-filter:none; backdrop-filter:none; background:var(--ui-fill); }
 }
-.lf-profile-folder-previews {
-  position:absolute; z-index:1; inset:6% 2% auto; block-size:68%;
-}
-.lf-profile-folder-previews > .lf-profile-list-image {
-  position:absolute; inset-block-start:12%; inset-inline-start:4%; width:56%; height:88%;
-  border:2px solid var(--folder-rim,var(--ui-line)); border-radius:var(--radius-s);
-  background:var(--ui-fill-soft); color:var(--ui-ink);
-  box-shadow:0 2px 7px rgb(0 0 0 / .24);
-  transform:rotate(var(--folder-start-tilt));
-}
-.lf-profile-folder-previews > :first-child {
-  z-index:1; inset-block-start:0; inset-inline-start:21%; width:58%; height:100%;
-  transform:rotate(calc(-.24 * var(--folder-start-tilt)));
-}
-.lf-profile-folder-previews > :nth-child(2) {
-  inset-inline-start:auto; inset-inline-end:4%;
-  transform:rotate(calc(-1 * var(--folder-start-tilt)));
-}
-.lf-profile-folder-previews[data-preview-count='2'] > :first-child { inset-inline-start:11%; }
-.lf-profile-folder-previews .lf-profile-list-image img { object-position:center 28%; }
-.lf-profile-folder-front > svg { width:22px; height:22px; stroke-width:1.7; opacity:.77; }
-@media(hover:hover) { .lf-profile-folder:hover { background:var(--ui-fill-soft); } }
 .lf-profile-list-image {
   width: 44px; height: 58px; overflow: hidden; border-radius: 4px;
   background: var(--ui-fill); color: var(--ui-muted); display: inline-grid; place-items: center; flex-shrink: 0;

@@ -127,6 +127,103 @@ html[dir='rtl'] .lf-profile-page[data-profile-style='minimal']:not(:has(.lf-prof
 .lf-profile-page[data-profile-style='minimal']:not(:has(.lf-profile-avatar.has-decoration)) .lf-profile-connections { justify-content: flex-start !important; }
 .lf-profile-page[data-profile-style='minimal'] .lf-profile-reading-metrics { background: transparent !important; border-width: 1px 0 !important; border-radius: 0 !important; }
 
+/* Body (2026-12-04): below the tabs every style used to look the same. Each style now carries its idea into
+   the content. Only the default favorites grid is touched; the shelf views (spine, flow, stack...) and the List view keep theirs. */
+/* Shared: favorite covers get their title underneath, as the reader style already does. */
+.lf-profile-page[data-profile-style]:not([data-profile-layout='reader']) > .lf-profile-favorites:not([class*='-view'],.is-favorite-list):not(.lf-profile-top-characters-grid) > .lf-managed-cover-card[data-work-title]::after {
+  content: attr(data-work-title); display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  max-height: 2.7em; margin-top: 6px; color: var(--ui-ink); font-size: var(--type-caption); font-weight: 600; line-height: 1.35;
+  text-align: -webkit-match-parent; text-align: match-parent; overflow-wrap: anywhere; unicode-bidi: plaintext;
+}
+/* The card was sized to the cover alone; let it grow by the title so a scrolling rail does not clip it. */
+.lf-profile-page[data-profile-style]:not([data-profile-layout='reader']) > .lf-profile-favorites:not([class*='-view'],.is-favorite-list):not(.lf-profile-top-characters-grid) > .lf-managed-cover-card[data-work-title] { height: auto !important; aspect-ratio: auto !important; border: 0 !important; background: transparent !important; }
+/* A work without art keeps a filled tile on the cover only, so the frame never wraps the title. */
+.lf-profile-page[data-profile-style]:not([data-profile-layout='reader']) > .lf-profile-favorites:not([class*='-view'],.is-favorite-list) > .lf-managed-cover-card [data-lorefy-book-cover]:has([data-cover-state='missing'],[data-cover-state='error']) { background: var(--ui-fill) !important; }
+/* Currently reading covers are 52px wide: keep the icon, drop the wrapped "No cover" words. */
+.lf-profile-page .lf-reader-layout-reading-art .lf-cover-message > span { display: none !important; }
+/* Shared: the "Edit" beside Favorite characters matches the Favorites "Edit" instead of a heading. */
+.lf-profile-page[data-profile-layout='reader'] .lf-profile-top-characters-head > .lf-profile-top-characters-all {
+  font-size: var(--type-footnote) !important; font-weight: 500 !important; line-height: 1.4 !important; color: var(--ui-action) !important;
+}
+/* Shared: a failed cover's retry sits on the small cover in Currently reading, not on the title. */
+.lf-profile-page .lf-reader-layout-reading .lf-managed-cover-card > .lf-cover-retry {
+  inset-inline-start: 4px !important; inset-inline-end: auto !important; inset-block-start: 50% !important; translate: 0 -50%;
+}
+/* Shared: the status pills scroll sideways; fade the trailing edge so the hidden ones read as more. */
+.lf-profile-page[data-profile-style] .lf-profile-reading-statuses {
+  -webkit-mask-image: linear-gradient(to var(--pf-end, right), black calc(100% - 28px), transparent) !important;
+  mask-image: linear-gradient(to var(--pf-end, right), black calc(100% - 28px), transparent) !important;
+}
+html[dir='rtl'] .lf-profile-page[data-profile-style] .lf-profile-reading-statuses { --pf-end: left; }
+
+/* Panoramic and Cinema: wide rails of larger posters that scroll edge to edge. */
+.lf-profile-page:is([data-profile-style='immersive'],[data-profile-style='cinema']) > .lf-profile-favorites:not([class*='-view'],.is-favorite-list):not(.is-empty) {
+  grid-template-columns: none !important; grid-auto-flow: column !important; grid-auto-columns: var(--pf-poster) !important;
+  overflow-x: auto !important; scroll-snap-type: inline proximity; scrollbar-width: none; gap: 12px !important; padding-block-end: 10px !important;
+  justify-content: start !important; align-items: start !important; scroll-padding-inline: 18px;
+}
+.lf-profile-page[data-profile-style='immersive'] { --pf-poster: clamp(104px, 30%, 128px); }
+.lf-profile-page[data-profile-style='cinema'] { --pf-poster: clamp(120px, 36%, 150px); }
+.lf-profile-page:is([data-profile-style='immersive'],[data-profile-style='cinema']) > .lf-profile-favorites:not([class*='-view'],.is-favorite-list) > * { scroll-snap-align: start; }
+.lf-profile-page:is([data-profile-style='immersive'],[data-profile-style='cinema']) .lf-profile-recent-rail { grid-auto-columns: var(--pf-poster) !important; gap: 12px !important; }
+.lf-profile-page[data-profile-style='cinema'] :is(.lf-profile-favorites:not([class*='-view'],.is-favorite-list) [data-lorefy-book-cover],.lf-profile-recent-cover,.lf-profile-overview-book [data-lorefy-book-cover]) {
+  border-radius: 12px !important; border: 0 !important; box-shadow: 0 14px 28px -14px rgba(0,0,0,.6) !important;
+}
+.lf-profile-page[data-profile-style='cinema'] :is(.lf-profile-top-works-head > span,.lf-profile-top-characters-head strong,.lf-profile-top-authors-head strong,.lf-profile-recent h2,.lf-profile-overview-library h2,.lf-pj-head h2,.lf-profile-checklist h2) {
+  font-size: var(--type-title2) !important; font-weight: 800 !important;
+}
+
+/* Card: every section is a rounded group, the iOS inset-grouped look carried below the card header. */
+.lf-profile-page[data-profile-style='card'] {
+  --pf-card: color-mix(in srgb, var(--ui-surface) 88%, var(--ui-fill));
+}
+.lf-profile-page[data-profile-style='card'] > :is(.lf-profile-top-characters,.lf-profile-top-authors,.lf-profile-recent,.lf-profile-overview-library,.lf-reader-layout-reading) {
+  width: auto !important; margin-inline: 12px !important; padding: 10px 14px 14px !important;
+  border: 1px solid var(--ui-line) !important; border-radius: 24px !important; background: var(--pf-card) !important; isolation: isolate;
+}
+.lf-profile-page[data-profile-style='card'] > .lf-profile-top-characters .lf-profile-top-characters-head { padding-inline: 0 !important; }
+.lf-profile-page[data-profile-style='card'] > .lf-profile-top-characters .lf-profile-top-characters-grid { padding-inline: 0 !important; }
+/* Favorites: its title lives in the header, so the title row and the grid join into one group. */
+.lf-profile-page[data-profile-style='card'] .lf-profile-identity > .lf-profile-top-works-head {
+  width: calc(100% + 16px) !important; max-width: none !important; margin: 0 -8px !important; box-sizing: border-box !important; padding: 8px 14px 0 !important;
+  border: 1px solid var(--ui-line) !important; border-bottom: 0 !important; border-radius: 24px 24px 0 0 !important; background: var(--pf-card) !important;
+}
+.lf-profile-page[data-profile-style='card'] > .lf-profile-favorites:not(.lf-profile-top-characters-grid) {
+  width: auto !important; margin: 0 12px var(--profile-content-gap, 28px) !important; padding: 6px 14px 16px !important;
+  border: 1px solid var(--ui-line) !important; border-top: 0 !important; border-radius: 0 0 24px 24px !important; background: var(--pf-card) !important;
+}
+.lf-profile-page[data-profile-style='card'] :is(.lf-profile-journey.lf-pj,.lf-profile-checklist) { margin-inline: 12px !important; border-radius: 24px !important; }
+
+/* Minimal: no surfaces at all. Sections are separated by hairlines and covers lose their frames. */
+.lf-profile-page[data-profile-style='minimal'] :is(.lf-profile-journey.lf-pj,.lf-profile-checklist) {
+  margin-inline: 20px !important; padding: 20px 0 0 !important; border: 0 !important; border-top: 1px solid var(--ui-line) !important;
+  border-radius: 0 !important; background: transparent !important; box-shadow: none !important;
+}
+.lf-profile-page[data-profile-style='minimal'] > :is(.lf-profile-top-characters,.lf-profile-top-authors,.lf-profile-recent,.lf-profile-overview-library) {
+  border-top: 1px solid var(--ui-line) !important; padding-top: 16px !important;
+}
+.lf-profile-page[data-profile-style='minimal'] > .lf-profile-top-characters { width: auto !important; margin-inline: 20px !important; }
+.lf-profile-page[data-profile-style='minimal'] > .lf-profile-top-characters :is(.lf-profile-top-characters-head,.lf-profile-top-characters-grid) { padding-inline: 0 !important; }
+.lf-profile-page[data-profile-style='minimal'] :is(.lf-profile-favorites:not([class*='-view'],.is-favorite-list) [data-lorefy-book-cover],.lf-profile-recent-cover,.lf-profile-overview-book [data-lorefy-book-cover]) {
+  border: 0 !important; border-radius: 6px !important; box-shadow: none !important;
+}
+.lf-profile-page[data-profile-style='minimal'] :is(.lf-profile-top-works-head > span,.lf-profile-top-characters-head strong,.lf-profile-top-authors-head strong,.lf-profile-recent h2,.lf-profile-overview-library h2,.lf-pj-head h2,.lf-profile-checklist h2) {
+  font-size: var(--type-body) !important; font-weight: 650 !important;
+}
+
+
+/* Lists and Activity tabs, and the visitor's sections, carry the same idea as the overview.
+   Card groups isolate so the wood shelf board (z-index -1) paints above their background. */
+.lf-profile-page[data-profile-style='card'] > .lf-profile-section-panel,
+.lf-public-profile-page[data-profile-style='card'] > .lf-reader-surface > :is(.lf-reader-shelf,.lf-profile-section-panel) {
+  width: auto !important; margin-inline: 12px !important; padding: 10px 14px 14px !important;
+  border: 1px solid var(--ui-line) !important; border-radius: 24px !important; background: var(--pf-card) !important; isolation: isolate;
+}
+.lf-public-profile-page[data-profile-style='card'] { --pf-card: color-mix(in srgb, var(--ui-surface) 88%, var(--ui-fill)); }
+.lf-profile-page[data-profile-style='card'] > .lf-profile-section-panel { margin-bottom: var(--profile-content-gap, 28px) !important; }
+.lf-profile-page[data-profile-style='cinema'] :is(.lf-profile-section-head h2,.lf-reader-shelf-head h2) { font-size: var(--type-title2) !important; font-weight: 800 !important; }
+.lf-profile-page[data-profile-style='minimal'] :is(.lf-profile-section-head h2,.lf-reader-shelf-head h2) { font-size: var(--type-body) !important; font-weight: 650 !important; }
+.lf-public-profile-page[data-profile-style='minimal'] > .lf-reader-surface > .lf-reader-shelf + .lf-reader-shelf { border-top: 1px solid var(--ui-line) !important; padding-top: 16px !important; }
 
 /* Visitor page (lf-reader-* markup): the same three new looks on its side-avatar header. */
 .lf-public-profile-page[data-profile-style='card'] > .lf-reader-banner {

@@ -18,6 +18,7 @@ function harness() {
       if (name === 'get_public_profile_artwork') value = { custom_work_covers: { work: 'lorefy-artwork:target/cover' }, custom_character_images: { hero: 'lorefy-artwork:target/portrait' } };
       if (name === 'get_public_profile_appearance') value = { theme: 'full-color' };
       if (name === 'get_public_profile_lists') value = [{ id: 'public-list' }];
+      if (name === 'get_public_profile_top_authors') value = [{ key: 'kentaro miura', name: 'Miura, Kentarou', image: '', score: 4 }];
       if (name === 'search_public_readers' || name === 'list_profile_connections') value = [{ id: target, avatar: 'target/avatar' }];
       calls.push({ name, args });
       return step(name, { data: value, error: null });
@@ -46,7 +47,7 @@ const actions = {
   connections: h => h.api.listProfileFollowers(target, 300, 20000)
 };
 const phases = {
-  profile: ['auth','get_public_profile_social','get_public_profile_artwork','get_public_profile_appearance','get_public_profile_lists','cover','portrait','community_posts','avatar','banner'],
+  profile: ['auth','get_public_profile_social','get_public_profile_artwork','get_public_profile_appearance','get_public_profile_lists','get_public_profile_top_authors','cover','portrait','community_posts','avatar','banner'],
   search: ['search_public_readers','avatar'], followed: ['auth','profile_follows'],
   connections: ['auth','list_profile_connections','avatar']
 };
@@ -72,7 +73,7 @@ test('a current viewer can read a different public profile and its own following
   assert.equal(profile.id,target); assert.equal(profile.theme,'full-color'); assert.equal(profile.post_count,3);
   assert.equal(profile.custom_work_covers.work,'signed:target/cover'); assert.equal(profile.custom_character_images.hero,'signed:target/portrait');
   assert.equal(profile.avatar,'signed:target/avatar'); assert.equal(profile.banner,'signed:target/banner');
-  assert.equal(profile.profile_lists[0].id,'public-list');
+  assert.equal(profile.profile_lists[0].id,'public-list'); assert.equal(profile.profile_top_authors[0].score,4);
   assert.equal((await actions.search(h))[0].id,target); assert.equal((await actions.followed(h))[0],target);
   assert.equal((await actions.connections(h))[0].avatar,'signed:target/avatar');
   assert.ok(h.calls.some(c=>c.table==='profile_follows'&&c.key==='follower_id'&&c.value==='viewer-a'));
@@ -81,9 +82,9 @@ test('a current viewer can read a different public profile and its own following
 });
 test('optional list/count/media failures retain the current public profile fallback', async () => {
   const h=harness();
-  for(const phase of ['get_public_profile_lists','community_posts','avatar','banner']) h.hooks[phase]=async()=>{throw Error('offline');};
+  for(const phase of ['get_public_profile_lists','get_public_profile_top_authors','community_posts','avatar','banner']) h.hooks[phase]=async()=>{throw Error('offline');};
   const p=await actions.profile(h); assert.equal(p.id,target); assert.equal(p.profile_lists_error,true);
-  assert.equal(p.profile_lists.length,0); assert.equal(p.avatar,''); assert.equal(p.banner,''); assert.equal(p.post_count,0);
+  assert.equal(p.profile_lists.length,0); assert.equal(p.profile_top_authors.length,0); assert.equal(p.avatar,''); assert.equal(p.banner,''); assert.equal(p.post_count,0);
 });
 test('invalid profile IDs, short queries and demo reads keep their empty-result contracts', async () => {
   const h=harness(); assert.equal(await h.api.getPublicProfile('bad'),null);

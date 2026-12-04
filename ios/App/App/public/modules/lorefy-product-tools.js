@@ -703,6 +703,7 @@
 
   var authorRefresh = null;
   function openAuthor(author) {
+    if (global.LorefyAuthorPage && global.LorefyAuthorPage.open(author)) return;
     var en = doc.documentElement.lang === 'en';
     openSheet(String(author),en ? 'Works in the catalog' : 'الأعمال المتاحة في المكتبة',function (body) {
       var works = factory.authorWorks(global.LorefyMangaData || [],author,global.LorefyCatalogIdentity,global.LorefyCatalogAliases);

@@ -53,6 +53,19 @@ when done or dismissed (`lorefy.user.profileChecklistDismissed.v1`, local only).
 shows the chapter or reading status instead of the type. Evidence: journey test, full suite, Chromium
 Arabic dark 390px and English light 320px, normal and reader layouts. Visitor profiles unchanged.
 
+2026-12-04: [[sessions/2026-12-04-Author-Pages]] adds personal author ratings, a Top authors
+row under Favorite characters (owner page), full author pages, and an `authors` list kind in the
+Lists tab.
+
+2026-12-04: [[sessions/2026-12-04-Profile-Style-Bodies]] carries each of the six styles
+below the tabs (Panoramic and cinema poster rails, card groups, minimal hairlines), adds titles
+under favorite covers and fixes the reader Edit size and retry overlap. Owner page only.
+
+2026-12-04: [[sessions/2026-12-04-Glass-Folders]] replaces the open-folder
+artwork: up to three tilted covers peek out of one frosted glass pocket and fan
+out on press, in a 2-column grid with name and count below. Profiles with both
+works and character folders get filter pills that fade the others out.
+
 2026-12-01: [[sessions/2026-11-30-Apple-Profile-Controls]] gives all three
 layouts the same content hierarchy and quieter chrome. Owner and visitor
 lists share a theme-matched open-folder grid. The first three images form
