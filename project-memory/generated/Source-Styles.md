@@ -3,15 +3,15 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-04T05:18:13.250Z
-Source commit: 2c0b6f6eb375495379678964c814dbc4514ebff7
+Observed: 2026-12-04T08:52:39.377Z
+Source commit: 8a975018164d2b3be2bcea33aa3f5861c80eee20
 
 # Styles Source Inventory
 
 Paths and sizes only. Inclusion does not mean the file was semantically reviewed or the feature was tested.
 
 - [styles/lorefy-apple-ui.css](../../styles/lorefy-apple-ui.css) (23309 bytes)
-- [styles/lorefy-auth-flow.css](../../styles/lorefy-auth-flow.css) (13094 bytes)
+- [styles/lorefy-auth-flow.css](../../styles/lorefy-auth-flow.css) (23148 bytes)
 - [styles/lorefy-book-showcase.css](../../styles/lorefy-book-showcase.css) (12658 bytes)
 - [styles/lorefy-chapter-detail.css](../../styles/lorefy-chapter-detail.css) (18222 bytes)
 - [styles/lorefy-character-atlas.css](../../styles/lorefy-character-atlas.css) (20970 bytes)

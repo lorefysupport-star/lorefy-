@@ -3,14 +3,14 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-04T05:18:13.250Z
-Source commit: 2c0b6f6eb375495379678964c814dbc4514ebff7
+Observed: 2026-12-04T08:52:39.377Z
+Source commit: 8a975018164d2b3be2bcea33aa3f5861c80eee20
 
 # Backend Source Inventory
 
 Paths and sizes only. Inclusion does not mean the file was semantically reviewed or the feature was tested.
 
-- [auth/lorefy-auth.js](../../auth/lorefy-auth.js) (36538 bytes)
+- [auth/lorefy-auth.js](../../auth/lorefy-auth.js) (41465 bytes)
 - [backend/lorefy-backend.js](../../backend/lorefy-backend.js) (118070 bytes)
 - [backend/lorefy-custom-artwork.js](../../backend/lorefy-custom-artwork.js) (7601 bytes)
 - [backend/lorefy-ios-bridge.js](../../backend/lorefy-ios-bridge.js) (5327 bytes)

@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v721-public-profile-display-apple-motion-v29';
+const CACHE = 'lorefy-v721-public-profile-display-onboarding-apple-v30';
 const freshAssetPaths = [
   '/launch/decorations/crafted/',
   '/launch/decorations/halloween/',
@@ -104,7 +104,7 @@ const CORE = [
   './styles/lorefy-review-social.css?v=20261021-stable-rendering',
   './styles/lorefy-community.css?v=20261202-community-share-v1',
   './styles/lorefy-comics-search.css?v=20261201-theme-palette-v5',
-  './styles/lorefy-auth-flow.css?v=20261018-minimal-entry-v1',
+  './styles/lorefy-auth-flow.css?v=20261204-onboarding-apple-v1',
   './styles/lorefy-page-refresh.css?v=20261027-ui-refinement-v1',
   './styles/lorefy-design-system.css?v=20261201-theme-palette-v5',
   './modules/lorefy-design-system.js?v=20261201-theme-palette-v5',
@@ -158,7 +158,7 @@ const CORE = [
   './backend/lorefy-ios-oauth.js?v=20261003-beta-final-v1',
   './backend/lorefy-native-runtime.js?v=20261202-source-cleanup-v1',
   './backend/lorefy-native-photos.js?v=20261001-build33',
-'./auth/lorefy-auth.js?v=20261007-review-identity-v1',
+'./auth/lorefy-auth.js?v=20261204-onboarding-apple-v1',
   './modules/lorefy-catalog-updater.js?v=20261202-source-cleanup-v1',
   './uploads/lorefy-chapter-runtime.js?v=20261110-factored-v1',
   './uploads/lorefy-catalog-aliases.js?v=20260622-audit1',

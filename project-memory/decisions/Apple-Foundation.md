@@ -50,6 +50,12 @@ Removal of superseded CSS remains outside the work page.
 - Settings, inbox and statistics (2026-12-02): the privacy hub joins the inset groups,
   inbox controls are fills, statistics cards drop borders and use Western digits.
 
+- Account completion and onboarding (2026-12-04): see
+  [Onboarding Apple redesign](../sessions/2026-12-04-Onboarding-Apple-Redesign.md).
+  One nav bar (fill back circle, spring progress capsule, step count), a docked capsule
+  action, grouped fields, glyph format tiles, capsule genre tags in two groups, and a
+  grouped works list with a picks strip. The welcome screen is unchanged.
+
 - Character rating, My lists and share image (2026-12-02): the owner found these
   inconsistent with the rest of the app. [Character studio](../../styles/lorefy-character-studio.css)
   is their sole owner, in `@layer lorefy-screens`, declared with the reset in iOS

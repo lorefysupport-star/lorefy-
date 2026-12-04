@@ -12,6 +12,11 @@ and hand off their velocity. The sheet backdrop follows the drag through
 `--lf-veil`. Check computed values: `!important` rules silently beat both inline
 styles and WAAPI animations.
 
+2026-12-04: [[sessions/2026-12-04-Onboarding-Apple-Redesign]] rebuilds account
+completion and the three preference steps on the same foundation. Later
+`.lf-auth` sheets in design-system outrank equal selectors: scope new rules
+under `.lf-ob`.
+
 2026-11-13: [[sessions/2026-11-13-Interface-Continuity]] adds activation-only
 continuity rather than replayed page entrances. Capture geometry and selected
 paint before motion. Back targets a matching card, not hero art. Actions never

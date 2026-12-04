@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-04T05:18:13.250Z
-Source commit: 2c0b6f6eb375495379678964c814dbc4514ebff7
+Observed: 2026-12-04T08:52:39.377Z
+Source commit: 8a975018164d2b3be2bcea33aa3f5861c80eee20
 
 # Tests Source Inventory
 
@@ -40,7 +40,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [qa/image-upload-budget-browser.cjs](../../qa/image-upload-budget-browser.cjs) (7511 bytes)
 - [qa/ios-app-unity-browser.cjs](../../qa/ios-app-unity-browser.cjs) (11271 bytes)
 - [qa/library-workbench-preview.cjs](../../qa/library-workbench-preview.cjs) (1309 bytes)
-- [qa/minimal-entry.html](../../qa/minimal-entry.html) (3441 bytes)
+- [qa/minimal-entry.html](../../qa/minimal-entry.html) (3445 bytes)
 - [qa/motion-atelier.html](../../qa/motion-atelier.html) (5095 bytes)
 - [qa/notification-studio.html](../../qa/notification-studio.html) (6410 bytes)
 - [qa/original-frame-fit-browser.cjs](../../qa/original-frame-fit-browser.cjs) (6991 bytes)
@@ -64,7 +64,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [qa/surface-recovery.html](../../qa/surface-recovery.html) (1338 bytes)
 - [qa/teal-ui/README.md](../../qa/teal-ui/README.md) (2189 bytes)
 - [qa/tester-adapter.js](../../qa/tester-adapter.js) (3214 bytes)
-- [qa/tester-app.html](../../qa/tester-app.html) (39524 bytes)
+- [qa/tester-app.html](../../qa/tester-app.html) (39525 bytes)
 - [qa/tester-boot.js](../../qa/tester-boot.js) (3146 bytes)
 - [qa/tester-data.js](../../qa/tester-data.js) (63300 bytes)
 - [qa/tester-lab.html](../../qa/tester-lab.html) (2582 bytes)
@@ -319,6 +319,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/notification-delivery-runtime.test.js](../../tests/notification-delivery-runtime.test.js) (28609 bytes)
 - [tests/notification-navigation.test.js](../../tests/notification-navigation.test.js) (1938 bytes)
 - [tests/notification-sql-runtime.test.js](../../tests/notification-sql-runtime.test.js) (11753 bytes)
+- [tests/onboarding-apple-redesign.test.js](../../tests/onboarding-apple-redesign.test.js) (1568 bytes)
 - [tests/onboarding-work-titles.test.js](../../tests/onboarding-work-titles.test.js) (2083 bytes)
 - [tests/open-catalog-providers.test.js](../../tests/open-catalog-providers.test.js) (5101 bytes)
 - [tests/page-refresh-surfaces.test.js](../../tests/page-refresh-surfaces.test.js) (1062 bytes)
