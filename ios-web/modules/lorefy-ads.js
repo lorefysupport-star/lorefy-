@@ -37,5 +37,34 @@
     await ad.showPrivacyOptionsForm();
     ready=null; // the reader may have withdrawn consent: check again before the next ad
   }
-  root.LorefyAds={available:()=>!!plugin()&&!!account(),watch,privacyChoicesRequired,showPrivacyChoices};
+  // Banner: AdMob adaptive banner, native only, and off until config sets LOREFY_ADS.bannerUnit.
+  // It shows only on the tab screens (dock visible, nothing open on top) and sits just above the dock;
+  // a spacer at the end of the scroll keeps the last row reachable.
+  const banner={shown:false,busy:null,size:false};
+  function bannerUnit(){return String(root.LOREFY_ADS&&root.LOREFY_ADS.bannerUnit||'');}
+  function wantBanner(){
+    const d=root.document,nav=d&&d.querySelector('.lf-bottom-nav');
+    return !!(nav&&nav.getBoundingClientRect().height&&!d.querySelector('[aria-modal="true"],.lf-detail-page,.lf-author-page,.lf-reader-full'));
+  }
+  function syncBanner(){
+    const ad=plugin(),d=root.document,want=!!bannerUnit()&&!!ad&&wantBanner();
+    if(want===banner.shown||banner.busy)return;
+    if(ad&&!banner.size){banner.size=true;ad.addListener('bannerAdSizeChanged',size=>{
+      const height=Math.max(0,Math.round(size&&size.height||0));
+      d.documentElement.style.setProperty('--lf-banner-height',height+'px');d.documentElement.classList.toggle('lf-has-banner',height>0);
+    });}
+    banner.shown=want;
+    banner.busy=(want?prepare(ad).then(()=>{
+      const nav=d.querySelector('.lf-bottom-nav'),margin=nav?Math.max(0,Math.round(root.innerHeight-nav.getBoundingClientRect().top)):0;
+      return ad.showBanner({adId:bannerUnit(),adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin,isTesting:TESTING});
+    }):ad.hideBanner().then(()=>d.documentElement.classList.remove('lf-has-banner')))
+      .catch(()=>{banner.shown=false;}).then(()=>{banner.busy=null;syncBanner();});
+    return banner.busy;
+  }
+  if(root.document&&root.MutationObserver){
+    let queued=false;
+    const boot=()=>{if(!plugin()||!bannerUnit())return;new root.MutationObserver(()=>{if(queued)return;queued=true;root.requestAnimationFrame(()=>{queued=false;syncBanner();});}).observe(root.document.body,{childList:true,subtree:true});syncBanner();};
+    if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',boot);else boot();
+  }
+  root.LorefyAds={available:()=>!!plugin()&&!!account(),watch,privacyChoicesRequired,showPrivacyChoices,syncBanner};
 })(typeof window!=='undefined'?window:globalThis);

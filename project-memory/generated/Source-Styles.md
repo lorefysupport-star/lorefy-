@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-04T17:28:04.630Z
-Source commit: 28864bcc1da2f31ac4cce7bfc27d6c9021f3bb4b
+Observed: 2026-12-04T19:26:20.199Z
+Source commit: 442e78d0d1f9a802a09ec33a1b1023d10c4bbe2f
 
 # Styles Source Inventory
 
@@ -12,7 +12,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 
 - [styles/lorefy-apple-ui.css](../../styles/lorefy-apple-ui.css) (23309 bytes)
 - [styles/lorefy-auth-flow.css](../../styles/lorefy-auth-flow.css) (23148 bytes)
-- [styles/lorefy-author-page.css](../../styles/lorefy-author-page.css) (17133 bytes)
+- [styles/lorefy-author-page.css](../../styles/lorefy-author-page.css) (17616 bytes)
 - [styles/lorefy-book-showcase.css](../../styles/lorefy-book-showcase.css) (12658 bytes)
 - [styles/lorefy-chapter-detail.css](../../styles/lorefy-chapter-detail.css) (18222 bytes)
 - [styles/lorefy-character-atlas.css](../../styles/lorefy-character-atlas.css) (20970 bytes)
@@ -66,6 +66,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-system.css](../../styles/lorefy-system.css) (173036 bytes)
 - [styles/lorefy-trust-studio.css](../../styles/lorefy-trust-studio.css) (7054 bytes)
 - [styles/lorefy-ui.css](../../styles/lorefy-ui.css) (9147 bytes)
+- [styles/lorefy-updates.css](../../styles/lorefy-updates.css) (3324 bytes)
 - [styles/lorefy-user-experience.css](../../styles/lorefy-user-experience.css) (7956 bytes)
 - [styles/lorefy-visual-polish.css](../../styles/lorefy-visual-polish.css) (8550 bytes)
 - [styles/lorefy-work-cinema.css](../../styles/lorefy-work-cinema.css) (22792 bytes)

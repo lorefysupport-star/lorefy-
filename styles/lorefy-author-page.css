@@ -87,6 +87,11 @@ html .lf-author-page .lf-author-top-toggle {
 html .lf-author-page .lf-author-top-toggle[aria-pressed='true'] { background: var(--ui-fill); color: var(--ui-ink); }
 html .lf-author-page .lf-author-top-toggle svg { width: 20px; height: 20px; }
 html .lf-author-page .lf-author-top-toggle:active { transform: scale(.97); }
+/* Follow sits beside Top authors as the secondary, tinted action. */
+html .lf-author-page .lf-author-action-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+html .lf-author-page .lf-author-action-buttons .lf-author-top-toggle { white-space: nowrap; }
+html .lf-author-page .lf-author-follow { background: var(--ui-fill); color: var(--ui-action); }
+html .lf-author-page .lf-author-follow[aria-pressed='true'] { color: var(--ui-ink); }
 
 /* At a glance. */
 html .lf-author-page .lf-author-stats {

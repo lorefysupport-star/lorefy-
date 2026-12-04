@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-04T17:28:04.630Z
-Source commit: 28864bcc1da2f31ac4cce7bfc27d6c9021f3bb4b
+Observed: 2026-12-04T19:26:20.199Z
+Source commit: 442e78d0d1f9a802a09ec33a1b1023d10c4bbe2f
 
 # Tests Source Inventory
 
@@ -399,7 +399,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/release-output-integrity.test.js](../../tests/release-output-integrity.test.js) (4202 bytes)
 - [tests/release-v11-regressions.test.js](../../tests/release-v11-regressions.test.js) (5410 bytes)
 - [tests/release-v13-readiness.test.js](../../tests/release-v13-readiness.test.js) (6937 bytes)
-- [tests/report-studio.test.js](../../tests/report-studio.test.js) (8546 bytes)
+- [tests/report-studio.test.js](../../tests/report-studio.test.js) (8620 bytes)
 - [tests/review-backend-owner.test.js](../../tests/review-backend-owner.test.js) (7855 bytes)
 - [tests/review-earned-progress.test.js](../../tests/review-earned-progress.test.js) (2106 bytes)
 - [tests/review-editor-ownership.test.js](../../tests/review-editor-ownership.test.js) (9033 bytes)
@@ -455,7 +455,8 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/ui-finish-pass.test.js](../../tests/ui-finish-pass.test.js) (2389 bytes)
 - [tests/ui-placement.test.js](../../tests/ui-placement.test.js) (24025 bytes)
 - [tests/ui-profile-discover-polish.test.js](../../tests/ui-profile-discover-polish.test.js) (3647 bytes)
-- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5694 bytes)
+- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5687 bytes)
+- [tests/updates.test.js](../../tests/updates.test.js) (7813 bytes)
 - [tests/user-discovery.test.js](../../tests/user-discovery.test.js) (5208 bytes)
 - [tests/user-reported-fixes.test.js](../../tests/user-reported-fixes.test.js) (4739 bytes)
 - [tests/version-consistency.test.js](../../tests/version-consistency.test.js) (1492 bytes)

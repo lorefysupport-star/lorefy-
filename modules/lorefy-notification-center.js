@@ -1,7 +1,7 @@
 (function(root,factory){var api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.LorefyNotificationCenter=api;})(typeof window!=='undefined'?window:globalThis,function(root){
  'use strict';
- var labels={all:['الكل','All'],unread:['غير مقروءة','Unread'],mentions:['الإشارات','Mentions'],replies:['الردود','Replies'],likes:['الإعجابات','Likes'],follows:['المتابعات','Follows']};
- var emptyCopy={all:['كل شيء هادئ الآن','You’re all caught up'],unread:['لا إشعارات غير مقروءة','No unread notifications'],mentions:['لم يشر إليك أحد بعد','No mentions yet'],replies:['لا توجد ردود بعد','No replies yet'],likes:['لا توجد إعجابات بعد','No likes yet'],follows:['لا متابعين جدد','No new followers']};
+ var labels={all:['الكل','All'],unread:['غير مقروءة','Unread'],mentions:['الإشارات','Mentions'],replies:['الردود','Replies'],likes:['الإعجابات','Likes'],follows:['المتابعات','Follows'],updates:['التحديثات','Updates']};
+ var emptyCopy={all:['كل شيء هادئ الآن','You’re all caught up'],unread:['لا إشعارات غير مقروءة','No unread notifications'],mentions:['لم يشر إليك أحد بعد','No mentions yet'],replies:['لا توجد ردود بعد','No replies yet'],likes:['لا توجد إعجابات بعد','No likes yet'],follows:['لا متابعين جدد','No new followers'],updates:['تابع مؤلفًا أو فعّل تنبيه الفصول لعمل، وستظهر تحديثاته هنا','Follow an author or turn on chapter alerts for a work to see updates here']};
  var messages={
   post_like:['إعجاب بمنشورك','Post liked',' أعجب بمنشورك',' liked your post'],
   post_dislike:['تفاعل بمنشورك','Post reaction',' لم يعجبه منشورك',' disliked your post'],
@@ -16,7 +16,7 @@
   comment_mention:['أشار إليك في تعليق','Mentioned in a comment',' أشار إليك في تعليق',' mentioned you in a comment'],
   follow:['متابع جديد','New follower',' بدأ بمتابعتك',' started following you']
  };
- function category(row){var e=row.data?.event||'';if(row.kind==='mention'||e.endsWith('_mention'))return 'mentions';if(row.kind==='follow'||e==='follow')return 'follows';if(row.kind==='comment')return 'replies';if(/reply|comment/.test(e))return 'replies';if(row.kind==='reaction'||/like|heart/.test(e))return 'likes';return 'other';}
+ function category(row){var e=row.data?.event||'';if(row.kind==='update')return 'updates';if(row.kind==='mention'||e.endsWith('_mention'))return 'mentions';if(row.kind==='follow'||e==='follow')return 'follows';if(row.kind==='comment')return 'replies';if(/reply|comment/.test(e))return 'replies';if(row.kind==='reaction'||/like|heart/.test(e))return 'likes';return 'other';}
  function copy(row,lang){var en=lang==='en',data=row.data||{},m=messages[data.event];return m?{title:m[en?1:0],body:(data.actorName||(en?'A Lorefy reader':'قارئ Lorefy'))+m[en?3:2]}:{title:String(row.title||(en?'New notification':'إشعار جديد')),body:String(row.body||'')};}
  function select(rows,filter){var seen=new Set();return (rows||[]).filter(function(r){return r?.id&&!seen.has(r.id)&&seen.add(r.id);}).filter(function(r){return filter==='all'||(filter==='unread'?!r.read_at:category(r)===filter);}).slice().sort(function(a,b){return (Date.parse(b.created_at)||0)-(Date.parse(a.created_at)||0)||String(b.id).localeCompare(String(a.id));});}
  function render(p){
@@ -54,7 +54,7 @@
     button.type='button';content.appendChild(title);content.appendChild(body);content.appendChild(time);button.appendChild(symbol);button.appendChild(content);button.appendChild(dot);
     record={button:button,symbol:symbol,title:title,body:body,time:time,dot:dot};button.addEventListener('click',function(){state.props.open(record.item);});state.rows.set(item.id,record);
    }
-   record.item=item;if(record.signature!==signature){var text=copy(item,p.language),kind=category(item),glyph={mentions:'at-sign',replies:'message-circle',likes:'heart',follows:'user-plus',other:'bell'}[kind];
+   record.item=item;if(record.signature!==signature){var text=copy(item,p.language),kind=category(item),glyph=item.data?.event==='new_chapter'?'book-open':{mentions:'at-sign',replies:'message-circle',likes:'heart',follows:'user-plus',updates:'feather',other:'bell'}[kind];
     record.button.className='lf-cloud-notification'+(!item.read_at?' is-unread':'');record.button.setAttribute('data-notification-id',item.id);record.button.setAttribute('data-kind',kind);
     record.title.textContent=text.title;record.body.textContent=text.body;record.time.setAttribute('datetime',item.created_at||'');record.dot.hidden=!!item.read_at;
     record.symbol.textContent='';record.symbol.appendChild(icon(glyph));record.signature=signature;

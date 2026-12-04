@@ -316,7 +316,28 @@
     }
     return attributed.sort(function (a,b) { return (Number(a.yr || a.year) || 9999) - (Number(b.yr || b.year) || 9999); });
   }
+  // Two readers' taste: shared works (library or favorites) and how alike their genre mix is.
+  // Each side needs 3+ works; the score is 0-100, favorites shared by both lead the list.
+  function tasteMatch(mine, theirs, workById) {
+    function ids(side) { return new Set(Object.keys(side && side.library || {}).concat(side && side.favorites || []).map(String)); }
+    var a = ids(mine), b = ids(theirs);
+    if (a.size < 3 || b.size < 3) return null;
+    function genres(set) {
+      var counts = {};
+      set.forEach(function (id) { var w = workById(id); (w && w.genres || []).forEach(function (g) { counts[g] = (counts[g] || 0) + 1; }); });
+      return counts;
+    }
+    var ga = genres(a), gb = genres(b), dot = 0, na = 0, nb = 0, genre = '', best = 0;
+    Object.keys(ga).forEach(function (g) { na += ga[g] * ga[g]; if (gb[g]) { dot += ga[g] * gb[g]; if (Math.min(ga[g], gb[g]) > best) { best = Math.min(ga[g], gb[g]); genre = g; } } });
+    Object.keys(gb).forEach(function (g) { nb += gb[g] * gb[g]; });
+    var shared = Array.from(a).filter(function (id) { return b.has(id); });
+    var favA = new Set((mine.favorites || []).map(String)), favB = new Set((theirs.favorites || []).map(String));
+    shared.sort(function (x, y) { return (favA.has(y) && favB.has(y)) - (favA.has(x) && favB.has(x)); });
+    var overlap = shared.length / Math.min(a.size, b.size), cosine = na && nb ? dot / Math.sqrt(na * nb) : 0;
+    return { score: Math.round(100 * Math.min(1, 0.55 * Math.sqrt(overlap) + 0.45 * cosine)), shared: shared, genre: genre };
+  }
   return {
+    tasteMatch: tasteMatch,
     authorWorks: authorWorks,
     authorKey: authorKey,
     KEYS: KEYS,

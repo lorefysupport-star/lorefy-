@@ -314,6 +314,32 @@
             score > 0 && h('span', { className:'lf-profile-top-author-score', 'aria-hidden':true }, '★'.repeat(score)));
         })));
     }
+    // The viewer's side comes from their own saved library on this device; nothing new is sent.
+    function tasteCard() {
+      const core = root.LorefyProductCore, viewerId = root.LorefyBackend?.user?.id;
+      if (!ready || !core?.tasteMatch || !viewerId || viewerId === profile.id) return null;
+      const saved = key => { try { return JSON.parse(root.localStorage.getItem(key) || 'null'); } catch (e) { return null; } };
+      const mine = saved('lorefy.user.library.v2'), myFavorites = saved('lorefy.user.favorites.v2');
+      const match = core.tasteMatch({ library:mine && typeof mine === 'object' ? mine : {}, favorites:Array.isArray(myFavorites) ? myFavorites : [] },
+        { library:profile.library_entries || {}, favorites:profile.favorite_work_ids || [] }, props.workById);
+      if (!match) return null;
+      const shared = match.shared.map(props.workById).filter(Boolean), count = match.shared.length;
+      const label = match.genre && root.LorefyExploreStudio?.genreLabel ? root.LorefyExploreStudio.genreLabel(match.genre, en ? 'en' : 'ar') : match.genre;
+      const genre = en || /[؀-ۿ]/.test(label || '') ? label : ''; // no Arabic name: leave the genre out
+      const summary = (count ? (en ? count + (count === 1 ? ' work' : ' works') + ' in common' : count + ' من الأعمال المشتركة') : (en ? 'No works in common yet' : 'لا أعمال مشتركة بعد'))
+        + (genre ? (en ? ' · You both love ' : ' · أكثر ما يجمعكما: ') + genre : '');
+      const radius = 26, length = 2 * Math.PI * radius;
+      return h('section', { className:'lf-taste-match', 'data-taste-score':match.score, 'aria-label':(en ? 'Taste match ' : 'توافق الذوق ') + match.score + '%' },
+        h('div', { className:'lf-taste-head' },
+          h('span', { className:'lf-taste-gauge', 'aria-hidden':true },
+            h('svg', { viewBox:'0 0 64 64' }, h('circle', { cx:32, cy:32, r:radius, className:'lf-taste-track' }),
+              h('circle', { cx:32, cy:32, r:radius, className:'lf-taste-value', style:{ strokeDasharray:length, strokeDashoffset:length * (1 - match.score / 100) } })),
+            h('strong', null, match.score + '%')),
+          h('div', { className:'lf-taste-copy' }, h('h2', null, en ? 'Taste match' : 'توافق الذوق'), h('p', null, summary))),
+        shared.length > 0 && h('div', { className:'lf-taste-rail' }, ...shared.slice(0, 8).map(work => h('button', {
+          key:work.id, type:'button', className:'lf-taste-work', onClick:() => props.onWork(work), 'aria-label':(en ? 'Open ' : 'فتح ') + work.title
+        }, image(ownerCover(work), work.title)))));
+    }
     function libraryCard(work, preview) {
       const status = (profile.library_entries || {})[work.id] || '';
       const card=h('button', {
@@ -379,6 +405,7 @@
               } : undefined
             }, icon(symbol), h('strong', null, ready ? value : '—'), h('span', null, label));
           }))),
+        tasteCard(),
         shelf('works', works.map(work => workCard(work))),
         shelf('characters', characters.map(characterCard)),
         authorsShelf(),

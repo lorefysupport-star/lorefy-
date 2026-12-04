@@ -89,6 +89,13 @@ async function catalogProxy(request: Request, provider: string, url: URL) {
       const search = new URLSearchParams(url.search);
       search.delete("path");
       target = targetBase + "/" + safePath + (search.toString() ? "?" + search.toString() : "");
+    } else if (provider === "catalog-mangadex" && url.searchParams.has("feed")) {
+      // New-chapter checks: feed=<manga uuid> reads that manga's chapter feed; the path is never free-form.
+      const mangaId = String(url.searchParams.get("feed") || "").toLowerCase();
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(mangaId)) return new Response("Invalid manga id", { status: 400, headers: corsHeaders() });
+      const search = new URLSearchParams(url.search);
+      search.delete("feed");
+      target = targetBase + "/" + mangaId + "/feed" + (search.toString() ? "?" + search.toString() : "");
     } else if (provider === "catalog-openlibrary-editions") {
       const workId = String(url.searchParams.get("work") || "").toUpperCase();
       if (!/^OL\d+W$/.test(workId)) return new Response("Invalid work id", { status: 400, headers: corsHeaders() });

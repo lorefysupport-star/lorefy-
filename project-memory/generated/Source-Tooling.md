@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-04T17:28:04.630Z
-Source commit: 28864bcc1da2f31ac4cce7bfc27d6c9021f3bb4b
+Observed: 2026-12-04T19:26:20.199Z
+Source commit: 442e78d0d1f9a802a09ec33a1b1023d10c4bbe2f
 
 # Tooling Source Inventory
 
@@ -63,7 +63,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/import-wikidata-series.cjs](../../tools/import-wikidata-series.cjs) (13537 bytes)
 - [tools/inspect-ranobedb-dump.js](../../tools/inspect-ranobedb-dump.js) (652 bytes)
 - [tools/link-native-titles.cjs](../../tools/link-native-titles.cjs) (6085 bytes)
-- [tools/lorefy-api-server.js](../../tools/lorefy-api-server.js) (16479 bytes)
+- [tools/lorefy-api-server.js](../../tools/lorefy-api-server.js) (16927 bytes)
 - [tools/lorefy-ios-usb-session.sh](../../tools/lorefy-ios-usb-session.sh) (772 bytes)
 - [tools/lorefy-performance-local.js](../../tools/lorefy-performance-local.js) (1991 bytes)
 - [tools/patch-account-boundaries.js](../../tools/patch-account-boundaries.js) (4738 bytes)

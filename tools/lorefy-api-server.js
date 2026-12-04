@@ -324,6 +324,12 @@ async function handleApi(req, res, url) {
   }
   const query = url.searchParams.toString();
   if (url.pathname === "/api/catalog/mangadex") {
+    const feed = url.searchParams.get("feed");
+    if (feed !== null) {
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(feed)) return send(res, 400, JSON.stringify({ error: "Invalid manga id" }));
+      const rest = new URLSearchParams(url.search); rest.delete("feed");
+      return proxyJson(req, res, "https://api.mangadex.org/manga/" + feed.toLowerCase() + "/feed" + (rest.toString() ? "?" + rest : ""));
+    }
     return proxyJson(req, res, "https://api.mangadex.org/manga" + (query ? "?" + query : ""));
   }
   if (url.pathname === "/api/catalog/mangadex-covers") {

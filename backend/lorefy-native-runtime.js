@@ -15,6 +15,8 @@
   var cloudNotifications = [];
   var olderNotifications=[],olderJob=null,hasOlderNotifications=false,olderError=false;
   function getInboxRows(){var seen=new Set();return cloudNotifications.concat(olderNotifications).filter(function(r){return !seen.has(r.id)&&seen.add(r.id);});}
+  // Device-made update alerts (new works, new chapters) show in the bell but never reach the server.
+  function allInboxRows(){var u=root.LorefyUpdates;return getInboxRows().concat(u&&u.rows?u.rows():[]);}
   var cloudUnsubscribe = null;
   var started = false;
   var pushRegistration = null;
@@ -75,6 +77,7 @@
     return job.promise;
   }
   function markInboxRead(ids) {
+    if(root.LorefyUpdates)root.LorefyUpdates.markRead(ids);
     var selected=ids?new Set(ids):new Set(getInboxRows().map(function(item){return item.id;})),now=new Date().toISOString();
     var changed=false;
     getInboxRows().forEach(function(item){if(selected.has(item.id)&&!item.read_at){item.read_at=now;pendingReads.add(item.id);changed=true;}});
@@ -326,7 +329,7 @@
 
   function updateBellBadges() {
     if (!root.document) return;
-    var unread = getInboxRows().filter(function (item) { return !item.read_at; }).length;
+    var unread = allInboxRows().filter(function (item) { return !item.read_at; }).length;
     Array.prototype.forEach.call(root.document.querySelectorAll('button[aria-label="الإشعارات"],button[aria-label="Notifications"]'), function (button) {
       var badge = button.querySelector(".lf-cloud-unread-badge");
       if (!unread) { if (badge) badge.remove(); return; }
@@ -343,7 +346,7 @@
   function syncInboxActions(page) {
     var action=page.querySelector('[data-inbox-mark-all]');
     if(!action)return;
-    var available=action.getAttribute('data-local-unread')==='true'||getInboxRows().some(function(item){return !item.read_at;});
+    var available=action.getAttribute('data-local-unread')==='true'||allInboxRows().some(function(item){return !item.read_at;});
     var disabled=String(!available);
     if(action.getAttribute('aria-disabled')!==disabled)action.setAttribute('aria-disabled',disabled);
   }
@@ -356,7 +359,7 @@
     syncInboxActions(page);
     renderInboxStatus(page);
     if(root.LorefyNotificationCenter){
-      root.LorefyNotificationCenter.render({page:page,rows:getInboxRows(),language:root.document.documentElement.lang,
+      root.LorefyNotificationCenter.render({page:page,rows:allInboxRows(),language:root.document.documentElement.lang,
         loading:!!refreshJob,status:inboxState,loadingOlder:!!olderJob,hasOlder:hasOlderNotifications,olderError:olderError,time:formatNotificationTime,
         refresh:function(){return refreshCloudNotifications(false,true);},older:loadOlderNotifications,
         open:function(item){markInboxRead([item.id]);var route=notificationRoute(item);if(route)openRoute(route);}});
@@ -628,6 +631,7 @@
     var ready = function () {
       installDocumentHooks();
       setupNativeListeners();
+      root.addEventListener("lorefy:updates-changed", renderCloudNotifications);
       var attempts = 0;
       var backendTimer = root.setInterval(function () {
         if (root.LorefyBackend) {

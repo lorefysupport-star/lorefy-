@@ -282,3 +282,5 @@ The page now marks them with `data-share-author`, `data-share-copy` and `data-sh
 older sheets style them). Community posts share through the share composer: quotes as a work
 card with the cover, text posts as a card with the words (spoiler posts hide them). The composer
 takes optional `label` and `heading` for these. Quote posts were not checked in the browser.
+
+2026-12-04: [[sessions/2026-12-04-Updates-Taste-Banners]] adds author follows and new-chapter alerts in the bell (Updates filter), a "New chapter" capsule on library cards, and native-only AdMob banner slots that stay off until a banner unit is configured. The MangaDex feed gateway route is live in production (2026-12-04).

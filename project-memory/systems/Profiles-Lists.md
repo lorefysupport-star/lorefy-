@@ -379,3 +379,5 @@ Local profile workbench: owner and visitor use Overview, Lists and Activity. Act
 2026-12-01 (local): owner and visitor share the cover-stack list detail and numbered rows. The owner's options menu opens the correct editor for modern or older lists and keeps confirmation on Delete; the grid is navigation only. See [[sessions/2026-11-30-Apple-Profile-Controls]].
 
 Favorite slot save investigation: bounded downloaded catalog cache, quota-only safe cache reclaim, and honest failed-save feedback; 82 focused checks plus save/reopen/reload in isolated demo. Device Hub storage pressure removed without changing saved favorites. [[sessions/2026-10-21-Favorite-Save-Quota]].
+
+2026-12-04: [[sessions/2026-12-04-Updates-Taste-Banners]] adds a taste match card to visitor profiles (computed on the device) and a Follow button on author pages.

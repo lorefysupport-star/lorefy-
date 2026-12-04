@@ -70,8 +70,8 @@ test('search, work detail and the page are wired in and cache-pinned', () => {
   assert.match(read('modules/lorefy-product-tools.js'), /global\.LorefyAuthorPage && global\.LorefyAuthorPage\.open\(author\)\) return;/);
   for (const file of ['index.html', 'sw.js']) {
     const text = read(file);
-    assert.ok(text.includes('modules/lorefy-author-page.js?v=20261204-authors-v2'), file);
-    assert.ok(text.includes('styles/lorefy-author-page.css?v=20261204-authors-v1'), file);
+    assert.ok(text.includes('modules/lorefy-author-page.js?v=20261204-updates-v1'), file);
+    assert.ok(text.includes('styles/lorefy-author-page.css?v=20261204-updates-v1'), file);
   }
   const css = read('styles/lorefy-author-page.css');
   assert.doesNotMatch(css, /letter-spacing:\s*[^0\s]/);

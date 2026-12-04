@@ -370,7 +370,9 @@
     function paintTop() {
       var on = inTop(name);
       topButton.setAttribute('aria-pressed', String(on));
-      topButton.replaceChildren(icon(on ? 'check' : 'plus'), el('span', { text: on ? t('في مؤلفيني المفضلين', 'In Top authors') : t('أضف لمؤلفيني المفضلين', 'Add to Top authors') }));
+      // Short labels fit beside Follow; the full wording stays the accessible name.
+      topButton.setAttribute('aria-label', on ? t('في مؤلفيني المفضلين', 'In Top authors') : t('أضف لمؤلفيني المفضلين', 'Add to Top authors'));
+      topButton.replaceChildren(icon(on ? 'check' : 'plus'), el('span', { text: on ? t('في المفضلين', 'In Top') : t('أضف للمفضلين', 'Add to Top') }));
       refreshIcons(topButton);
     }
     topButton.addEventListener('click', function () {
@@ -380,9 +382,24 @@
       paintTop();
     });
     paintTop();
+    var updates = global.LorefyUpdates, followButton = updates ? el('button', { type: 'button', class: 'lf-author-top-toggle lf-author-follow' }) : null;
+    function paintFollow() {
+      var on = updates.followsAuthor(name);
+      followButton.setAttribute('aria-pressed', String(on));
+      followButton.setAttribute('aria-label', on ? t('تتابع أعماله الجديدة', 'Following new works') : t('تابِع أعماله الجديدة', 'Follow new works'));
+      followButton.replaceChildren(icon(on ? 'bell-ring' : 'bell'), el('span', { text: on ? t('تتابعه', 'Following') : t('تابِع', 'Follow') }));
+      refreshIcons(followButton);
+    }
+    if (followButton) {
+      followButton.addEventListener('click', function () {
+        toast(updates.toggleAuthor(name) ? t('سننبهك في الجرس حين يصدر له عمل جديد', 'We’ll tell you in the bell when a new work arrives') : t('ألغيت متابعة المؤلف', 'Unfollowed'));
+        paintFollow();
+      });
+      paintFollow();
+    }
     var rate = el('section', { class: 'lf-author-actions', 'aria-label': t('تقييمك', 'Your rating') }, [
       el('div', { class: 'lf-author-rate' }, [el('span', { class: 'lf-author-rate-label', text: t('تقييمك', 'Your rating') }), stars(name)]),
-      topButton
+      el('div', { class: 'lf-author-action-buttons' }, [topButton, followButton])
     ]);
 
     var statsRow = el('section', { class: 'lf-author-stats', 'aria-label': t('أرقام', 'At a glance') });
