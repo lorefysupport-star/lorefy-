@@ -5,12 +5,12 @@ status: generated
 <!-- project-memory:generated -->
 # Current Source Snapshot
 
-Observed: 2026-12-04T03:46:41.024Z
-Source commit: bb6db701e0063e0c1fdf68a6d75c6120f9162cc2
+Observed: 2026-12-04T04:09:30.288Z
+Source commit: acece21a9fb5e1d70dd8aaf3b1fb7e1ae2f96d3b
 Branch: ui/apple-foundation
 
 This is a source fingerprint, not proof of a successful test run, deployment or device certification.
-Indexed source files: 953. Freshness includes untracked source additions, edits and removals within the allowlist.
+Indexed source files: 954. Freshness includes untracked source additions, edits and removals within the allowlist.
 Bulk catalogs, media, secrets, vendor packages, frozen archives and generated native web copies are not indexed. Verify them separately.
 
 ## Current Capacitor Packages

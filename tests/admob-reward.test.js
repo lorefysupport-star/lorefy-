@@ -66,3 +66,12 @@ test('ad privacy choices appear only where Google requires them and re-check con
   window.Capacitor.isNativePlatform = () => false;
   assert.equal(await ads.privacyChoicesRequired(), false);
 });
+
+test('ads live only in the store Ink tab, behind a Watch tap, and never in the reading journey', () => {
+  const fs = require('node:fs');
+  const shop = fs.readFileSync('modules/lorefy-profile-shop.js', 'utf8');
+  assert.match(shop, /function InkPage[\s\S]*onClick:watch/);
+  assert.match(shop, /inkTabAvailable\(\)\?\[\['ink','الحبر','Ink'\]\]/, 'the Ink tab is its own store section');
+  assert.equal((shop.match(/ads\.watch\(\)/g) || []).length, 1, 'the only ad call is the Watch button handler');
+  assert.doesNotMatch(fs.readFileSync('modules/lorefy-reader-layout.js', 'utf8'), /LorefyAds/);
+});

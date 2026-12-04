@@ -151,23 +151,19 @@
   function InkCard(props) {
     const h=root.React.createElement,R=root.React,lang=props.language,en=lang==='en',backend=root.LorefyBackend;
     const [ink,setInk]=R.useState(null),[busy,setBusy]=R.useState(''),[note,setNote]=R.useState('');
-    const now=props.now||new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),yesterday=new Date(today.getFullYear(),today.getMonth(),today.getDate()-1);
-    const read=[logValue(props.readLog||{},today),logValue(props.readLog||{},yesterday)];
+    const now=props.now||new Date();
     const apply=state=>{
       if(!state||typeof state!=='object')return;
       setInk(state);
       try{root.localStorage.setItem(FREEZE_KEY,JSON.stringify(Array.isArray(state.freezes)?state.freezes:[]));}catch(_){}
       root.dispatchEvent(new root.CustomEvent('lorefy:streak-freezes'));
     };
+    // Ink comes from written work reviews (paid by the database when the review is saved), challenges and ads.
     R.useEffect(()=>{
       let live=true;
-      (async()=>{
-        if(read[0])await backend.claimInk('reading',iso(today),read[0]);
-        if(read[1])await backend.claimInk('reading',iso(yesterday),read[1]);
-        const state=await backend.getInk();if(live)apply(state);
-      })().catch(()=>{});
+      backend.getInk().then(state=>{if(live)apply(state);}).catch(()=>{});
       return ()=>{live=false;};
-    },[read[0],read[1]]);
+    },[]);
     if(!ink)return null;
     const n=value=>new Intl.NumberFormat(en?'en':'ar-u-nu-latn').format(value);
     const claimed=new Set(Array.isArray(ink.claimed)?ink.claimed:[]),week=weekChallenges(props.readLog,now,en?0:6);
@@ -178,8 +174,6 @@
       const refresh=()=>backend.getInk().then(apply);
       run().then(refresh).catch(error=>{const message=String(error&&error.message||'');return /already claimed/i.test(message)?refresh():setNote(failure(message));}).catch(()=>setNote(offline())).finally(()=>setBusy(''));
     };
-    // Hidden until the server reports the daily ad limit, so an older server never shows "come back tomorrow".
-    const ads=!!(root.LorefyAds&&root.LorefyAds.available())&&ink.ads_limit!=null,adsLeft=Math.max(0,(Number(ink.ads_limit)||0)-(Number(ink.ads_today)||0));
     const offline=()=>text(lang,'تعذّر الاتصال، حاول بعد قليل','Could not connect. Try again shortly.');
     const labels={days3:text(lang,'اقرأ في 3 أيام','Read on 3 days'),chapters15:text(lang,'اقرأ 15 فصلًا','Read 15 chapters'),review:text(lang,'اكتب مراجعة','Write a review')};
     const dateLabel=new Intl.DateTimeFormat(en?'en':'ar-u-nu-latn',{weekday:'long'}).format(new Date((offer||'2026-01-01')+'T00:00'));
@@ -200,18 +194,8 @@
         h('p',null,glyph('Snowflake',16),h('span',null,text(lang,'فاتتك القراءة يوم '+dateLabel+'. جمّده لتبقى سلسلتك.','You missed '+dateLabel+'. Freeze it to keep your streak.'))),
         h('button',{type:'button',disabled:!!busy||Number(ink.balance)<30,onClick:()=>act('freeze',()=>backend.spendInk('freeze',offer),message=>
           /enough/i.test(message)?text(lang,'تحتاج 30 حبرًا','You need 30 Ink'):offline())},text(lang,'جمّد · 30','Freeze · 30'))),
-      ads&&h('div',{className:'lf-pj-ink-ad'},
-        h('p',null,glyph('Play',16),h('span',null,adsLeft>0
-          ?text(lang,'شاهد إعلانًا قصيرًا واكسب حبرًا','Watch a short ad for Ink')
-          :text(lang,'شاهدت إعلانات اليوم كلها، عد غدًا','You watched all of today’s ads. Come back tomorrow.'))),
-        adsLeft>0&&h('button',{type:'button',disabled:!!busy,onClick:()=>act('ad',()=>root.LorefyAds.watch().then(()=>{
-          setNote(text(lang,'يصلك الحبر خلال لحظات','Your Ink arrives in a moment'));
-          // Google confirms the reward to the server a few seconds after the ad closes.
-          [4000,10000].forEach(ms=>root.setTimeout(()=>backend.getInk().then(apply).catch(()=>{}),ms));
-        }),()=>text(lang,'لا يوجد إعلان الآن، جرّب بعد قليل','No ad right now. Try again shortly.'))},
-          text(lang,'شاهد ','Watch '),h('bdi',{dir:'ltr'},'+5'))),
       note&&h('p',{className:'lf-pj-ink-note',role:'status'},note),
-      h('small',null,text(lang,'كل فصل تقرؤه يعطيك حبرًا، حتى 10 في اليوم.','Every chapter you read earns Ink, up to 10 a day.')));
+      h('small',null,text(lang,'كل مراجعة تكتبها لعمل تعطيك 5 حبر، حتى 3 في اليوم.','Every work review you write earns 5 Ink, up to 3 a day.')));
   }
   // Three rings, outer to inner: the yearly goal, this week's chapters against the goal's weekly pace
   // (or last week without a goal), and reading days this week. Shared with the year summary page.

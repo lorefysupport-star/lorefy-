@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-04T03:46:41.024Z
-Source commit: bb6db701e0063e0c1fdf68a6d75c6120f9162cc2
+Observed: 2026-12-04T04:09:30.288Z
+Source commit: acece21a9fb5e1d70dd8aaf3b1fb7e1ae2f96d3b
 
 # Tests Source Inventory
 
@@ -82,7 +82,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/account-page-refresh.test.js](../../tests/account-page-refresh.test.js) (5327 bytes)
 - [tests/account-surface-isolation.test.js](../../tests/account-surface-isolation.test.js) (3993 bytes)
 - [tests/account-sync-isolation.test.js](../../tests/account-sync-isolation.test.js) (4275 bytes)
-- [tests/admob-reward.test.js](../../tests/admob-reward.test.js) (4229 bytes)
+- [tests/admob-reward.test.js](../../tests/admob-reward.test.js) (4836 bytes)
 - [tests/anilist-metadata.test.js](../../tests/anilist-metadata.test.js) (1994 bytes)
 - [tests/api-catalog-expansion.test.js](../../tests/api-catalog-expansion.test.js) (4964 bytes)
 - [tests/appearance-feather.test.js](../../tests/appearance-feather.test.js) (2248 bytes)
@@ -284,7 +284,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/import-selection-retry.test.js](../../tests/import-selection-retry.test.js) (1897 bytes)
 - [tests/import-studio.test.js](../../tests/import-studio.test.js) (8319 bytes)
 - [tests/import-ui.test.js](../../tests/import-ui.test.js) (2504 bytes)
-- [tests/ink-ledger-sql-runtime.test.js](../../tests/ink-ledger-sql-runtime.test.js) (6304 bytes)
+- [tests/ink-ledger-sql-runtime.test.js](../../tests/ink-ledger-sql-runtime.test.js) (7062 bytes)
 - [tests/interface-continuity.test.js](../../tests/interface-continuity.test.js) (6624 bytes)
 - [tests/interface-personalization.test.js](../../tests/interface-personalization.test.js) (5233 bytes)
 - [tests/legal-studio.test.js](../../tests/legal-studio.test.js) (4973 bytes)
@@ -390,7 +390,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/reading-session-ui.test.js](../../tests/reading-session-ui.test.js) (2104 bytes)
 - [tests/reading-status-policy.test.js](../../tests/reading-status-policy.test.js) (2286 bytes)
 - [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6093 bytes)
-- [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (9357 bytes)
+- [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (9364 bytes)
 - [tests/recap-integrity.test.js](../../tests/recap-integrity.test.js) (1400 bytes)
 - [tests/release-legal.test.js](../../tests/release-legal.test.js) (2531 bytes)
 - [tests/release-output-integrity.test.js](../../tests/release-output-integrity.test.js) (4202 bytes)

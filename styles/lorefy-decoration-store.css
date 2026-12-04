@@ -7,8 +7,8 @@
 .lf-store-v2 .lf-shop-icon-button[aria-pressed='true'] svg { fill:currentColor; color:var(--ui-ink); }
 .lf-store-v2 .lf-shop-body { padding-bottom:28px; scrollbar-width:none; }
 
-/* Segmented control: Store / My collection / Saved */
-.lf-app .lf-store-v2 .lf-shop-tabs { position:sticky; top:4px; z-index:8; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px; margin:4px 16px 0; padding:3px; border:0; border-radius:999px; }
+/* Segmented control: Store / My collection / Saved / Ink (signed in, native app) */
+.lf-app .lf-store-v2 .lf-shop-tabs { position:sticky; top:4px; z-index:8; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(max-content,1fr); gap:2px; margin:4px 16px 0; padding:3px; border:0; border-radius:999px; }
 .lf-app .lf-store-v2 .lf-shop-tabs > button { min-height:38px; display:flex; align-items:center; justify-content:center; gap:6px; padding:6px 8px; border:0; border-radius:999px; background:transparent; color:var(--ui-muted); font-weight:600; white-space:nowrap !important; box-shadow:none; }
 .lf-app .lf-store-v2 .lf-shop-tabs > button[aria-pressed='true'] { background:var(--store-selected); color:var(--ui-ink); }
 .lf-store-v2 .lf-shop-tabs button span { min-width:18px; padding:0 5px; border-radius:999px; background:var(--ui-action); color:var(--ui-on-action); font-size:var(--type-caption); line-height:18px; text-align:center; }
@@ -28,6 +28,33 @@
 .lf-app .lf-store-v2 .lf-store-families button[aria-pressed='true'] { background:var(--ui-fill); color:var(--ui-ink); }
 
 /* New arrivals: one quiet card */
+/* Ink tab: balance, today's ad quest (plays only on a tap) and the ways to earn and spend Ink. */
+.lf-store-v2 .lf-store-ink { display:grid; gap:22px; margin:18px 16px 0; }
+.lf-store-v2 .lf-store-ink h2 { margin:0 4px 8px; font-size:var(--type-footnote); font-weight:600; color:var(--ui-muted); }
+.lf-store-v2 .lf-store-ink small { display:block; font-size:var(--type-caption); line-height:1.45; color:var(--ui-secondary); }
+.lf-store-v2 .lf-store-ink-wait { margin:24px 0; text-align:center; font-size:var(--type-footnote); color:var(--ui-secondary); }
+.lf-store-v2 .lf-store-ink-hero { display:grid; justify-items:center; gap:6px; padding:22px 16px; border:1px solid var(--ui-line); border-radius:var(--radius-l); background:var(--ui-surface); text-align:center; }
+.lf-store-v2 .lf-store-ink-drop { width:52px; height:52px; display:grid; place-items:center; border-radius:50%; background:var(--store-selected); color:var(--ui-ink); }
+.lf-store-v2 .lf-store-ink-hero strong { font-size:var(--type-title1); font-weight:700; line-height:1.2; color:var(--ui-ink); }
+.lf-store-v2 .lf-store-ink-hero strong span { font-size:var(--type-body); font-weight:600; color:var(--ui-secondary); }
+.lf-store-v2 .lf-store-ink-hero p { margin:0; max-width:34ch; font-size:var(--type-footnote); line-height:1.5; color:var(--ui-secondary); }
+.lf-store-v2 .lf-store-ink-card { display:grid; gap:12px; padding:16px; border:1px solid var(--ui-line); border-radius:var(--radius-l); background:var(--ui-surface); }
+.lf-store-v2 .lf-store-ink-card-head, .lf-store-v2 .lf-store-ink-list li { display:grid; grid-template-columns:40px minmax(0,1fr) auto; align-items:center; gap:12px; }
+.lf-store-v2 .lf-store-ink-card-head strong, .lf-store-v2 .lf-store-ink-list strong { display:block; font-size:var(--type-subhead); font-weight:600; line-height:1.4; color:var(--ui-ink); }
+.lf-store-v2 .lf-store-ink-icon { width:40px; height:40px; display:grid; place-items:center; border-radius:12px; background:var(--ui-fill); color:var(--ui-ink); }
+.lf-store-v2 .lf-store-ink-reward { padding:3px 10px; border-radius:999px; background:var(--store-selected); color:var(--ui-ink); font-size:var(--type-footnote); font-weight:700; white-space:nowrap; }
+.lf-store-v2 .lf-store-ink-progress { display:flex; align-items:center; gap:10px; }
+.lf-store-v2 .lf-store-ink-progress progress { flex:1; height:6px; border:0; border-radius:999px; overflow:hidden; appearance:none; background:var(--ui-fill); accent-color:var(--ui-action); }
+.lf-store-v2 .lf-store-ink-progress progress::-webkit-progress-bar { background:var(--ui-fill); border-radius:999px; }
+.lf-store-v2 .lf-store-ink-progress progress::-webkit-progress-value { background:var(--ui-action); border-radius:999px; }
+.lf-store-v2 .lf-store-ink-progress progress::-moz-progress-bar { background:var(--ui-action); border-radius:999px; }
+.lf-app .lf-store-v2 .lf-store-ink-card button { min-height:44px; display:flex; align-items:center; justify-content:center; gap:6px; padding:0 16px; border:0; border-radius:999px; background:var(--ui-action); color:var(--ui-on-action); font-size:var(--type-subhead); font-weight:600; box-shadow:none; }
+.lf-app .lf-store-v2 .lf-store-ink-card button:disabled { background:var(--ui-fill); color:var(--ui-secondary); }
+.lf-store-v2 .lf-store-ink-done, .lf-store-v2 .lf-store-ink-note { display:flex; align-items:center; justify-content:center; gap:6px; margin:0; font-size:var(--type-footnote); color:var(--ui-ink); text-align:center; }
+.lf-store-v2 .lf-store-ink-list { margin:0; padding:0; list-style:none; overflow:hidden; border:1px solid var(--ui-line); border-radius:var(--radius-l); background:var(--ui-surface); }
+.lf-store-v2 .lf-store-ink-list li { min-height:64px; padding:10px 14px; }
+.lf-store-v2 .lf-store-ink-list li + li { border-top:1px solid var(--ui-line); }
+
 /* Story of the week / season: one collection with its art beside a short line about it. */
 .lf-store-v2 .lf-store-story { margin:18px 16px 0; padding:16px; display:grid; grid-template-columns:104px minmax(0,1fr); gap:16px; align-items:center; border:1px solid var(--ui-line); border-radius:var(--radius-l); background:var(--ui-surface); }
 .lf-store-v2 .lf-store-story.is-season { border-color:color-mix(in srgb,var(--shop-accent,var(--ui-action)) 45%,var(--ui-line)); }

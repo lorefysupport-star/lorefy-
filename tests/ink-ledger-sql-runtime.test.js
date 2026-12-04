@@ -13,11 +13,12 @@ test.before(async () => {
     create table auth.users(id uuid primary key);
     create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
     grant usage on schema public, auth to authenticated;
-    create table public.reviews(id serial primary key, user_id uuid, created_at timestamptz default now());
+    create table public.reviews(id serial primary key, user_id uuid, work_id text, body text, created_at timestamptz default now(), unique(user_id, work_id));
     create table public.chapter_reviews(id serial primary key, user_id uuid, created_at timestamptz default now());
   `);
   await db.exec(fs.readFileSync(MIGRATION, 'utf8'));
   await db.exec(fs.readFileSync('supabase/migrations/20261204160000_ink_ad_rewards.sql', 'utf8'));
+  await db.exec(fs.readFileSync('supabase/migrations/20261204170000_ink_review_rewards.sql', 'utf8'));
   await db.exec(`insert into auth.users values ('${A}'), ('${B}')`);
 });
 test.after(async () => db?.close());
@@ -35,15 +36,25 @@ const claim = (user, kind, ref, chapters) => as(user, 'select public.claim_ink($
 const spend = (user, ref) => as(user, `select public.spend_ink('freeze', $1) v`, [ref]).then(r => r.v);
 const ink = user => as(user, 'select public.get_ink() v').then(r => r.v);
 
-test('reading earns one ink a chapter, at most 10 a day, and a later bigger count tops the day up once', async () => {
-  const today = await day(0);
-  assert.equal(await claim(A, 'reading', today, 4), 4);
-  assert.equal(await claim(A, 'reading', today, 3), 4);
-  assert.equal(await claim(A, 'reading', today, 25), 10);
-  assert.equal(await claim(A, 'reading', await day(-1), 2), 12);
-  assert.equal(await claim(A, 'reading', await day(-1), 0), 12);
-  await assert.rejects(claim(A, 'reading', await day(-5), 3), /Invalid date/);
-  await assert.rejects(claim(A, 'reading', '2026-1-5', 3), /Invalid date/);
+test('a written work review pays 5 ink once per work, at most 3 a day; chapters and short reviews pay nothing', async () => {
+  const review = (user, work, body) => db.query('insert into public.reviews(user_id, work_id, body) values ($1, $2, $3) on conflict (user_id, work_id) do update set body = excluded.body', [user, work, body]);
+  const long = 'A thoughtful review of this work.';
+  await review(A, 'w1', long);
+  assert.equal((await ink(A)).balance, 5);
+  await review(A, 'w1', long + ' Edited.');
+  await db.exec(`delete from public.reviews where work_id = 'w1'`);
+  await review(A, 'w1', long);
+  assert.equal((await ink(A)).balance, 5, 'editing or rewriting the same work pays once');
+  await review(A, 'w2', 'Too short');
+  assert.equal((await ink(A)).balance, 5, 'a rating or a few words pay nothing');
+  await review(A, 'w2', long);
+  await review(A, 'w3', long);
+  await review(A, 'w4', long);
+  const state = await ink(A);
+  assert.equal(state.balance, 15, 'the fourth paid review of the day pays nothing');
+  assert.equal(state.reviews_today, 3);
+  assert.equal(state.reviews_limit, 3);
+  await assert.rejects(claim(A, 'reading', await day(0), 5), /Unknown ink kind/);
   assert.equal((await ink(B)).balance, 0);
 });
 
@@ -81,11 +92,11 @@ test('a streak freeze costs 30 ink, is charged once per day and needs enough ink
 });
 
 test('readers see only their own ledger and cannot write it directly', async () => {
-  await claim(A, 'reading', await day(0), 5);
+  await claim(A, 'challenge', `days3:${await day(0)}`);
   assert.equal((await as(B, 'select count(*)::int n from public.ink_ledger')).n, 0);
   await assert.rejects(as(A, `insert into public.ink_ledger(user_id, reason, ref, amount) values ('${A}', 'grant', 'x', 999)`), /permission denied/);
   await assert.rejects(as(A, `update public.ink_ledger set amount = 999`), /permission denied/);
-  await assert.rejects(as(null, 'select public.claim_ink($1, $2, 3)', ['reading', await day(0)]), /Sign in required/);
+  await assert.rejects(as(null, 'select public.claim_ink($1, $2, 3)', ['challenge', `days3:${await day(0)}`]), /Sign in required/);
   await db.exec(`set role anon`);
   await assert.rejects(db.query('select public.get_ink()'), /permission denied/);
   await db.exec('reset role');
