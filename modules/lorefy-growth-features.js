@@ -43,6 +43,11 @@
     });
     return node;
   }
+  // Streak days frozen with ink (cached by the reading journey's ink card), as YYYY-MM-DD.
+  function frozenDay(d) {
+    var list = read("lorefy.user.streakFreezes.v1", []);
+    return Array.isArray(list) && list.indexOf(d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2)) !== -1;
+  }
   function read(key, fallback) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; } }
   function write(key, val) { try { var serialized=JSON.stringify(val); if(global.LorefyStorageBudget)return global.LorefyStorageBudget.write(localStorage,key,serialized);localStorage.setItem(key,serialized);return true; } catch (e) { return false; } }
   global.addEventListener('lorefy:image-error', function (event) {
@@ -2604,7 +2609,7 @@
     for (var i = 0; i < 366; i++) {
       var key = dt.getFullYear() + "-" + (dt.getMonth() + 1) + "-" + dt.getDate();
       if (Number(rl[key]) > 0) streak++;
-      else if (i > 0) break;
+      else if (i > 0 && !frozenDay(dt)) break;
       dt.setDate(dt.getDate() - 1);
     }
     var revs = (read("lorefy.user.privateReviews.v2", []) || []).filter(function (r) { return r && r.userId === "me"; });
@@ -2967,7 +2972,7 @@
     for (var i = 0; i < 366; i++) {
       var d0 = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
       if (wrDayValue(rl, d0) > 0) streak++;
-      else if (i > 0) break;
+      else if (i > 0 && !frozenDay(d0)) break;
     }
     var weekly = [];
     for (var wi = 11; wi >= 0; wi--) {

@@ -326,7 +326,7 @@
     <script defer src="backend/lorefy-secure-storage.js?v=20260824-keychain-v2"></script>
     <script defer src="backend/lorefy-native-crypto.js?v=20261001-auth-recovery-v1"></script>
     <script defer src="modules/lorefy-image-upload.js?v=20261201-image-budget-v1"></script>
-    <script defer src="backend/lorefy-backend.js?v=20261204-profile-frames-v1"></script>
+    <script defer src="backend/lorefy-backend.js?v=20261204-ink-v1"></script>
     <script defer src="backend/lorefy-custom-artwork.js?v=20261019-artwork-quota-v1"></script>
     <script defer src="modules/lorefy-subscriptions.js?v=20260722-billing-guard-v1"></script>
     <script defer src="backend/lorefy-ios-bridge.js?v=20261001-auth-recovery-v1"></script>
@@ -388,7 +388,7 @@
   <link rel="stylesheet" href="styles/lorefy-explore-studio.css?v=20261021-explore-refine-v2">
   <link rel="stylesheet" href="styles/lorefy-profile-layout.css?v=20261009-panoramic-identity-v3">
   <script defer src="modules/lorefy-profile-layout.js?v=20261202-profile-styles-v1"></script>
-  <script defer src="modules/lorefy-reader-layout.js?v=20261204-month-recap-v1"></script>
+  <script defer src="modules/lorefy-reader-layout.js?v=20261204-ink-v2"></script>
   <link rel="stylesheet" href="styles/lorefy-reader-layout.css?v=20261115-profile-display-v721">
   <link rel="stylesheet" href="styles/lorefy-book-showcase.css?v=20261115-profile-display-v721">
   <link rel="stylesheet" href="styles/lorefy-profile-header.css?v=20261111-profile-flow-v707">
@@ -459,11 +459,11 @@
   <script defer src="modules/lorefy-interface-continuity.js?v=20261201-ios-unity-v4"></script>
   <script defer src="uploads/files/lorefy-app.js?v=20261204-profile-frames-v1"></script>
   <script defer src="modules/lorefy-catalog-detail-cache.js?v=20260924-catalog-search-v1"></script>
-  <script defer src="modules/lorefy-growth-features.js?v=20261203-catalog-gcd-v1"></script>
+  <script defer src="modules/lorefy-growth-features.js?v=20261204-ink-v1"></script>
   <script defer src="modules/lorefy-community.js?v=20261202-community-share-v1"></script>
   <link rel="stylesheet" href="styles/lorefy-profile-sections.css?v=20261201-profile-folder-detail-v6">
   <link rel="stylesheet" href="styles/lorefy-profile-styles.css?v=20261202-reading-recap-v1">
-  <link rel="stylesheet" href="styles/lorefy-reading-recap.css?v=20261204-month-recap-v1">
+  <link rel="stylesheet" href="styles/lorefy-reading-recap.css?v=20261204-ink-v2">
   <link rel="stylesheet" href="styles/lorefy-library-views.css?v=20261202-library-views-v1">
   <link rel="stylesheet" href="styles/lorefy-discovery-cozy.css?v=20261203-explore-moods-v1">
   <link rel="stylesheet" href="styles/lorefy-explore-apple.css?v=20261203-explore-moods-v1">
@@ -708,7 +708,7 @@
           window.__lorefyGrowthRetryCount = (window.__lorefyGrowthRetryCount || 0) + 1;
           if (window.__lorefyGrowthRetryCount > 3) return;
           var script = document.createElement('script');
-      script.src = 'modules/lorefy-growth-features.js?v=20261203-catalog-gcd-v1-' + window.__lorefyGrowthRetryCount + '-' + Date.now();
+      script.src = 'modules/lorefy-growth-features.js?v=20261204-ink-v1-' + window.__lorefyGrowthRetryCount + '-' + Date.now();
           script.async = false;
           document.head.appendChild(script);
         }, 400);

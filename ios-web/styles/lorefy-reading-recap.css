@@ -76,6 +76,28 @@ html .lf-pj-month-facts { display: grid; grid-template-columns: repeat(3, minmax
 html .lf-pj-month-facts span { display: grid; gap: 2px; min-width: 0; }
 html .lf-pj-month-facts strong { color: var(--ui-ink); font-size: var(--type-title3); font-weight: 750; line-height: 1.2; }
 html .lf-pj-month-facts small, html .lf-pj-month p { margin: 0; color: var(--ui-secondary); font-size: var(--type-caption); font-weight: 600; }
+/* Ink: balance, three weekly challenges and the streak freeze. */
+html .lf-pj-ink { display: grid; gap: 10px; padding: 14px; border-radius: var(--radius-m); background: var(--ui-fill-soft); }
+html .lf-pj-ink > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+html .lf-pj-ink h3 { margin: 0 !important; color: var(--ui-ink); font-size: var(--type-subhead) !important; font-weight: 700 !important; }
+html .lf-pj-ink-balance { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: var(--ui-bg); color: var(--ui-ink); font-size: var(--type-footnote); font-weight: 700; }
+html .lf-pj-ink-balance .lf-reader-layout-glyph { color: var(--pj-goal); }
+html .lf-pj-ink ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+html .lf-pj-ink li { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+html .lf-pj-ink-task { display: grid; gap: 6px; flex: 1; min-width: 0; }
+html .lf-pj-ink-task strong { color: var(--ui-ink); font-size: var(--type-footnote); font-weight: 650; }
+html .lf-pj-ink li.is-done .lf-pj-ink-task strong { color: var(--ui-secondary); }
+html .lf-pj-ink progress { width: 100%; height: 4px; border: 0; border-radius: 4px; overflow: hidden; appearance: none; background: var(--ui-fill); }
+html .lf-pj-ink progress::-webkit-progress-bar { background: var(--ui-fill); }
+html .lf-pj-ink progress::-webkit-progress-value { background: var(--pj-goal); border-radius: 4px; }
+html .lf-pj-ink progress::-moz-progress-bar { background: var(--pj-goal); }
+html .lf-pj-ink button { flex: none; min-height: 44px; min-width: 72px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--pj-goal); color: var(--ui-bg); font: inherit; font-size: var(--type-footnote); font-weight: 700; cursor: pointer; }
+html .lf-pj-ink button:disabled { background: var(--ui-fill); color: var(--ui-secondary); cursor: default; }
+html .lf-pj-ink-done { display: inline-flex; align-items: center; gap: 4px; flex: none; color: var(--ui-secondary); font-size: var(--type-footnote); font-weight: 650; }
+html .lf-pj-ink-freeze { display: flex; align-items: center; gap: 12px; padding-top: 10px; border-top: 1px solid var(--ui-line); }
+html .lf-pj-ink-freeze p { display: flex; align-items: center; gap: 8px; flex: 1; margin: 0; color: var(--ui-ink); font-size: var(--type-footnote); font-weight: 600; }
+html .lf-pj-ink-freeze .lf-reader-layout-glyph { flex: none; color: var(--pj-goal); }
+html .lf-pj-ink small, html .lf-pj-ink-note { margin: 0; color: var(--ui-secondary); font-size: var(--type-caption); font-weight: 600; }
 html .lf-pj-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--ui-secondary); font-size: var(--type-caption); font-weight: 600; }
 html .lf-pj-scale { display: inline-flex; align-items: center; gap: 3px; flex: none; }
 html .lf-pj-scale i { width: 10px; border-radius: 3px; }

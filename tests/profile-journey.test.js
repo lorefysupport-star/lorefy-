@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const {journeyStats,journeyRings,monthStats}=require('../modules/lorefy-reader-layout.js');
+const {journeyStats,journeyRings,monthStats,weekChallenges,freezeOffer}=require('../modules/lorefy-reader-layout.js');
 
 test('reading journey counts streak, weeks, calendar, goal and busiest weekday from the read log',()=>{
  const log={'2026-12-2':4,'2026-12-01':2,'2026-11-30':{chapters:3},'2026-11-25':5,'2025-12-1':9,bad:7};
@@ -51,4 +51,24 @@ test('the month card recaps the finished month in its first week, then shows thi
  const january=monthStats({'2025-12-31':2},new Date(2026,0,3));
  assert.equal(january.year,2025);assert.equal(january.month,11);assert.equal(january.chapters,2);
  assert.equal(monthStats(null,new Date(2026,2,31)).chapters,0);
+});
+
+test('a day frozen with ink bridges the streak without adding to it',()=>{
+ const log={'2026-12-4':1,'2026-12-2':2,'2026-12-1':1};
+ const now=new Date(2026,11,4,9);
+ assert.equal(journeyStats(log,now,6,{},new Set()).streak,1);
+ assert.equal(journeyStats(log,now,6,{},new Set(['2026-12-03'])).streak,3);
+ assert.equal(freezeOffer(log,now,new Set()),'2026-12-03','offers the missed day right after a read day');
+ assert.equal(freezeOffer(log,now,new Set(['2026-12-03'])),null);
+ assert.equal(freezeOffer({'2026-12-1':1},now,new Set()),null,'a gap longer than one day is not offered');
+ assert.equal(freezeOffer({},now,new Set()),null);
+});
+
+test('weekly challenges count reading days and chapters since the week start',()=>{
+ const log={'2026-12-4':6,'2026-12-3':5,'2026-11-28':4,'2026-11-27':9};
+ const ar=weekChallenges(log,new Date(2026,11,4,9),6),en=weekChallenges(log,new Date(2026,11,4,9),0);
+ assert.equal(ar.week,'2026-11-28','Arabic weeks start on Saturday');
+ assert.deepEqual(ar.items.map(i=>[i.key,i.value]),[['days3',3],['chapters15',15],['review',null]]);
+ assert.equal(en.week,'2026-11-29');
+ assert.deepEqual(en.items.slice(0,2).map(i=>i.value),[2,11]);
 });

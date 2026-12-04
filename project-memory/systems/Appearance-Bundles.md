@@ -45,7 +45,11 @@ Phase 2, first piece (local): the shared `Av` avatar in lorefy-app.js takes `uid
 ring (pack accent/second) around the photo. The full frame art was tried and rejected: under 48px it
 either shrinks the photo to half or spills and gets clipped by its button. Other readers stay plain
 because the server returns decorations one profile at a time. Committed b4ef573.
-Batch lookup written, NOT applied to production: supabase/migrations/20261204120000_profile_frames_batch.sql
+Batch lookup APPLIED to production 2026-12-04 (owner approved) through the dashboard SQL editor, because the
+Supabase connector is signed in to another account and cannot see qsroxmltioxqozmykens. Not recorded in
+supabase_migrations.schema_migrations, like the other Nov-Dec migrations (remote history uses its own
+timestamps and stops at 20261029). Verified: security invoker, authenticated execute only (anon/public no),
+returns {} without a session. File: supabase/migrations/20261204120000_profile_frames_batch.sql
 defines get_profile_frames(uuid[]) (security invoker, authenticated only, max 50 ids) that calls
 get_public_profile_appearance per id, so sign-in, privacy, both-way blocks and ownership stay in one place.
 Backend getProfileFrames (live only, uuid-filtered, deduped); the shop batches unknown ids per tick, asks

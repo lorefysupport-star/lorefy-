@@ -104,3 +104,16 @@ test('profile frames ask once per valid id, at most 50, and never outside live m
   assert.equal(JSON.stringify(await h.api.getProfileFrames([target])), '{}');
   assert.equal(sent.length, 1);
 });
+
+test('ink calls pass the request through with clean arguments and never run outside live mode', async () => {
+  const h = harness(), sent = [];
+  h.api.client = { rpc: async (name, args) => { sent.push([name, args || null]); return { data: name === 'get_ink' ? { balance: 12 } : 12 }; } };
+  assert.equal((await h.api.getInk()).balance, 12);
+  assert.equal(await h.api.claimInk('reading', '2026-12-04', '4.7'), 12);
+  assert.equal(await h.api.spendInk('freeze', '2026-12-03'), 12);
+  assert.equal(JSON.stringify(sent), JSON.stringify([['get_ink', null], ['claim_ink', { kind: 'reading', ref: '2026-12-04', chapters: 4 }], ['spend_ink', { item: 'freeze', ref: '2026-12-03' }]]));
+  h.api.mode = 'demo';
+  assert.equal(await h.api.getInk(), null);
+  assert.equal(await h.api.claimInk('reading', '2026-12-04', 3), null);
+  assert.equal(sent.length, 3);
+});

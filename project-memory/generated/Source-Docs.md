@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-03T23:33:35.828Z
-Source commit: b4ef573d583557179b1d0fc34854ff3c87afd2fb
+Observed: 2026-12-04T00:10:35.899Z
+Source commit: d1803e8dd030e97e46e643ce8c7e2da0d966d5c2
 
 # Docs Source Inventory
 
@@ -121,7 +121,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [docs/SOURCE_CHECKPOINT_2026-10-29.md](../../docs/SOURCE_CHECKPOINT_2026-10-29.md) (2504 bytes)
 - [docs/SOURCE_CHECKPOINT_2026-11-04.md](../../docs/SOURCE_CHECKPOINT_2026-11-04.md) (2772 bytes)
 - [docs/STATE_RECOVERY_FIX_2026-10-03.md](../../docs/STATE_RECOVERY_FIX_2026-10-03.md) (2927 bytes)
-- [docs/STORE_AND_APP_IDEAS_2026-12-04.md](../../docs/STORE_AND_APP_IDEAS_2026-12-04.md) (12318 bytes)
+- [docs/STORE_AND_APP_IDEAS_2026-12-04.md](../../docs/STORE_AND_APP_IDEAS_2026-12-04.md) (12878 bytes)
 - [docs/SUPABASE_PRO_ADOPTION_2026-10-30.md](../../docs/SUPABASE_PRO_ADOPTION_2026-10-30.md) (18257 bytes)
 - [docs/SUPABASE_PRO_OPTIMIZATION_2026-10-29.md](../../docs/SUPABASE_PRO_OPTIMIZATION_2026-10-29.md) (7886 bytes)
 - [docs/TESTER_LAB_LANGUAGE_AUDIT_2026-10-09.md](../../docs/TESTER_LAB_LANGUAGE_AUDIT_2026-10-09.md) (4684 bytes)

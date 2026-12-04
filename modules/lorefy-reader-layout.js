@@ -96,11 +96,18 @@
     const y=d.getFullYear(),m=d.getMonth()+1,day=d.getDate(),v=log[y+'-'+m+'-'+day]!=null?log[y+'-'+m+'-'+day]:log[y+'-'+pad(m)+'-'+pad(day)];
     return Math.max(0,Number(v&&typeof v==='object'?v.chapters||v.chapter||v.count||v.value:v)||0);
   }
-  function journeyStats(log,now,weekStart,goals) {
+  const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  // Days bought with ink (streak freeze); the ink card refreshes this cache from the server.
+  const FREEZE_KEY='lorefy.user.streakFreezes.v1';
+  function frozenDays() {
+    try{const v=JSON.parse(root.localStorage.getItem(FREEZE_KEY)||'[]');return new Set(Array.isArray(v)?v.map(String):[]);}catch(_){return new Set();}
+  }
+  function journeyStats(log,now,weekStart,goals,frozen=frozenDays()) {
     log=log&&typeof log==='object'?log:{};
     const today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),day=n=>new Date(today.getFullYear(),today.getMonth(),today.getDate()-n);
     let streak=0,week=0,lastWeek=0,daysWeek=0;
-    for(let i=0;i<366;i++){if(logValue(log,day(i))>0)streak++;else if(i>0)break;}
+    // A frozen day keeps the streak going without adding to it.
+    for(let i=0;i<366;i++){if(logValue(log,day(i))>0)streak++;else if(i>0&&!frozen.has(iso(day(i))))break;}
     for(let i=0;i<7;i++){const v=logValue(log,day(i));week+=v;if(v)daysWeek++;lastWeek+=logValue(log,day(i+7));}
     const count=15*7+(today.getDay()-weekStart+7)%7+1,cells=[],weekdays=Array(7).fill(0);
     let max=0,total=0,active=0;
@@ -125,6 +132,75 @@
     for(let d=1;d<=Math.min(span,before);d++)previous+=logValue(log,new Date(year,month-1,d));
     return {recap,year,month,chapters,days,best,bestDate,previous};
   }
+  // This week's challenges, from the same week start as the journey. The server checks the review and caps every reward.
+  function weekChallenges(log,now,weekStart) {
+    log=log&&typeof log==='object'?log:{};
+    const today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),start=new Date(today.getFullYear(),today.getMonth(),today.getDate()-(today.getDay()-weekStart+7)%7);
+    let chapters=0,days=0;
+    for(const d=new Date(start);d<=today;d.setDate(d.getDate()+1)){const v=logValue(log,d);chapters+=v;if(v)days++;}
+    return {week:iso(start),items:[{key:'days3',value:days,goal:3,reward:15},{key:'chapters15',value:chapters,goal:15,reward:20},{key:'review',value:null,goal:1,reward:15}]};
+  }
+  // The missed day a freeze would bridge: the first unread day of the last week right after a read day, or null.
+  function freezeOffer(log,now,frozen) {
+    log=log&&typeof log==='object'?log:{};
+    const day=n=>new Date(now.getFullYear(),now.getMonth(),now.getDate()-n);
+    for(let i=1;i<=7;i++){if(logValue(log,day(i))>0||frozen.has(iso(day(i))))continue;return logValue(log,day(i+1))>0?iso(day(i)):null;}
+    return null;
+  }
+  // Ink: balance, this week's challenges and the streak freeze. Hidden until the server answers, so it never shows offline or in demo.
+  function InkCard(props) {
+    const h=root.React.createElement,R=root.React,lang=props.language,en=lang==='en',backend=root.LorefyBackend;
+    const [ink,setInk]=R.useState(null),[busy,setBusy]=R.useState(''),[note,setNote]=R.useState('');
+    const now=props.now||new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),yesterday=new Date(today.getFullYear(),today.getMonth(),today.getDate()-1);
+    const read=[logValue(props.readLog||{},today),logValue(props.readLog||{},yesterday)];
+    const apply=state=>{
+      if(!state||typeof state!=='object')return;
+      setInk(state);
+      try{root.localStorage.setItem(FREEZE_KEY,JSON.stringify(Array.isArray(state.freezes)?state.freezes:[]));}catch(_){}
+      root.dispatchEvent(new root.CustomEvent('lorefy:streak-freezes'));
+    };
+    R.useEffect(()=>{
+      let live=true;
+      (async()=>{
+        if(read[0])await backend.claimInk('reading',iso(today),read[0]);
+        if(read[1])await backend.claimInk('reading',iso(yesterday),read[1]);
+        const state=await backend.getInk();if(live)apply(state);
+      })().catch(()=>{});
+      return ()=>{live=false;};
+    },[read[0],read[1]]);
+    if(!ink)return null;
+    const n=value=>new Intl.NumberFormat(en?'en':'ar-u-nu-latn').format(value);
+    const claimed=new Set(Array.isArray(ink.claimed)?ink.claimed:[]),week=weekChallenges(props.readLog,now,en?0:6);
+    const offer=freezeOffer(props.readLog,now,new Set(Array.isArray(ink.freezes)?ink.freezes:[]));
+    const act=(key,run,failure)=>{
+      if(busy)return;setBusy(key);setNote('');
+      // "Already claimed" (a week start shifted by a language switch) is a success for the reader: just refresh.
+      const refresh=()=>backend.getInk().then(apply);
+      run().then(refresh).catch(error=>{const message=String(error&&error.message||'');return /already claimed/i.test(message)?refresh():setNote(failure(message));}).catch(()=>setNote(offline())).finally(()=>setBusy(''));
+    };
+    const offline=()=>text(lang,'تعذّر الاتصال، حاول بعد قليل','Could not connect. Try again shortly.');
+    const labels={days3:text(lang,'اقرأ في 3 أيام','Read on 3 days'),chapters15:text(lang,'اقرأ 15 فصلًا','Read 15 chapters'),review:text(lang,'اكتب مراجعة','Write a review')};
+    const dateLabel=new Intl.DateTimeFormat(en?'en':'ar-u-nu-latn',{weekday:'long'}).format(new Date((offer||'2026-01-01')+'T00:00'));
+    return h('section',{className:'lf-pj-ink','aria-label':text(lang,'تحديات الأسبوع','Weekly challenges')},
+      h('header',null,h('h3',null,text(lang,'تحديات الأسبوع','Weekly challenges')),
+        h('span',{className:'lf-pj-ink-balance'},glyph('Droplet',14),h('bdi',null,n(Number(ink.balance)||0)),h('span',null,text(lang,' حبر',' Ink')))),
+      h('ul',null,week.items.map(item=>{
+        const ref=item.key+':'+week.week,done=claimed.has('challenge:'+ref),ready=item.value==null||item.value>=item.goal;
+        return h('li',{key:item.key,className:done?'is-done':undefined},
+          h('span',{className:'lf-pj-ink-task'},h('strong',null,labels[item.key]),
+            item.value!=null&&h('progress',{value:Math.min(item.value,item.goal),max:item.goal,'aria-label':n(Math.min(item.value,item.goal))+' / '+n(item.goal)})),
+          done?h('span',{className:'lf-pj-ink-done'},glyph('Check',14),text(lang,'تم','Done'))
+            :h('button',{type:'button',disabled:!ready||!!busy,onClick:()=>act(item.key,()=>backend.claimInk('challenge',ref),message=>
+              /review/i.test(message)?text(lang,'اكتب مراجعة هذا الأسبوع ثم استلم','Write a review this week, then claim'):offline())},
+              ready&&text(lang,'استلم ','Claim '),h('bdi',{dir:'ltr'},'+'+n(item.reward))));
+      })),
+      offer&&h('div',{className:'lf-pj-ink-freeze'},
+        h('p',null,glyph('Snowflake',16),h('span',null,text(lang,'فاتتك القراءة يوم '+dateLabel+'. جمّده لتبقى سلسلتك.','You missed '+dateLabel+'. Freeze it to keep your streak.'))),
+        h('button',{type:'button',disabled:!!busy||Number(ink.balance)<30,onClick:()=>act('freeze',()=>backend.spendInk('freeze',offer),message=>
+          /enough/i.test(message)?text(lang,'تحتاج 30 حبرًا','You need 30 Ink'):offline())},text(lang,'جمّد · 30','Freeze · 30'))),
+      note&&h('p',{className:'lf-pj-ink-note',role:'status'},note),
+      h('small',null,text(lang,'كل فصل تقرؤه يعطيك حبرًا، حتى 10 في اليوم.','Every chapter you read earns Ink, up to 10 a day.')));
+  }
   // Three rings, outer to inner: the yearly goal, this week's chapters against the goal's weekly pace
   // (or last week without a goal), and reading days this week. Shared with the year summary page.
   function journeyRings(s) {
@@ -148,8 +224,10 @@
     const readGoals=()=>{try{return JSON.parse(localStorage.getItem('lorefy.user.readingGoal.v1')||'{}')||{};}catch(_){return {};}};
     const [goals,setGoals]=R.useState(readGoals);
     // The year summary edits the goal; refresh when it saves or another tab does.
-    R.useEffect(()=>{const sync=()=>setGoals(readGoals());root.addEventListener('lorefy:reading-goal',sync);root.addEventListener('storage',sync);
-      return ()=>{root.removeEventListener('lorefy:reading-goal',sync);root.removeEventListener('storage',sync);};},[]);
+    const [,redraw]=R.useState(0);
+    R.useEffect(()=>{const sync=()=>setGoals(readGoals()),again=()=>redraw(v=>v+1);root.addEventListener('lorefy:reading-goal',sync);root.addEventListener('storage',sync);root.addEventListener('lorefy:streak-freezes',again);
+      return ()=>{root.removeEventListener('lorefy:reading-goal',sync);root.removeEventListener('storage',sync);root.removeEventListener('lorefy:streak-freezes',again);};},[]);
+    const backend=root.LorefyBackend,inkOn=!!(backend&&backend.mode==='live'&&typeof backend.getInk==='function');
     const s=journeyStats(props.readLog,props.now||new Date(),en?0:6,goals),rings=journeyRings(s);
     const n=value=>new Intl.NumberFormat(en?'en':'ar-u-nu-latn').format(value);
     const dayName=d=>new Intl.DateTimeFormat(en?'en':'ar',{weekday:'long'}).format(new Date(2026,0,4+d));
@@ -187,6 +265,7 @@
           h('span',null,h('strong',null,n(month.days)),h('small',null,text(lang,'يوم قراءة','reading days'))),
           h('span',null,h('strong',null,n(month.best)),h('small',null,text(lang,'أعلى يوم','Best day')),h('small',null,label(month.bestDate)))),
         h('p',null,monthDelta)),
+      inkOn&&h(InkCard,{language:lang,readLog:props.readLog,now:props.now}),
       h('footer',{className:'lf-pj-foot'},
         h('span',null,s.bestDay>=0?text(lang,'يومك الأنشط: ','Most active on ')+dayName(s.bestDay):text(lang,'كل فصل تسجّله يملأ هذا التقويم','Every chapter you log fills this calendar')),
         h('span',{className:'lf-pj-scale','aria-hidden':true},text(lang,'أقل','Less'),[0,1,2,3,4].map(level=>h('i',{key:level,'data-level':level})),text(lang,'أكثر','More'))));
@@ -247,5 +326,5 @@
         h(Statistics,{key:'reading-statistics',metrics,lang:props.lang}),first,...shelves),
       ...nodes.filter(node=>node!==banner&&node!==surface));
   }
-  return {composeOwner,composePublic,ReadingLately,RecentActivity,OverviewLibrary,Toolbar,Statistics,ReadingJourney,ProfileChecklist,journeyStats,journeyRings,monthStats};
+  return {composeOwner,composePublic,ReadingLately,RecentActivity,OverviewLibrary,Toolbar,Statistics,ReadingJourney,ProfileChecklist,journeyStats,journeyRings,monthStats,weekChallenges,freezeOffer};
 });

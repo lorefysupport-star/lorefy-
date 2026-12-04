@@ -624,6 +624,31 @@
       if (result.error) throw result.error;
       return result.data && typeof result.data === "object" && !Array.isArray(result.data) ? result.data : {};
     },
+    // Ink: every amount is decided by the server functions; these only pass the reader's request through.
+    getInk: async function(){
+      if (this.mode !== "live") return null;
+      var request = mediaRequestScope(this);
+      var result = await this.client.rpc("get_ink");
+      assertMediaRequest(this, request);
+      if (result.error) throw result.error;
+      return result.data && typeof result.data === "object" ? result.data : null;
+    },
+    claimInk: async function(kind, ref, chapters){
+      if (this.mode !== "live") return null;
+      var request = mediaRequestScope(this);
+      var result = await this.client.rpc("claim_ink", { kind:String(kind || ""), ref:String(ref || ""), chapters:Math.max(0, Math.floor(Number(chapters) || 0)) });
+      assertMediaRequest(this, request);
+      if (result.error) throw result.error;
+      return result.data;
+    },
+    spendInk: async function(item, ref){
+      if (this.mode !== "live") return null;
+      var request = mediaRequestScope(this);
+      var result = await this.client.rpc("spend_ink", { item:String(item || ""), ref:String(ref || "") });
+      assertMediaRequest(this, request);
+      if (result.error) throw result.error;
+      return result.data;
+    },
     getPublicProfile: async function(profileId){
       profileId = String(profileId || "").trim();
       if (this.mode !== "live" || !isUuid(profileId)) return null;

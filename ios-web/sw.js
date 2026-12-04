@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v721-public-profile-display-apple-foundation-v17';
+const CACHE = 'lorefy-v721-public-profile-display-apple-foundation-v19';
 const freshAssetPaths = [
   '/launch/decorations/crafted/',
   '/launch/decorations/halloween/',
@@ -53,7 +53,7 @@ const CORE = [
  './styles/lorefy-custom-glass.css?v=20261203-explore-sheets-v1',
  './styles/lorefy-profile-apple.css?v=20261201-profile-folders-v1',
  './styles/lorefy-profile-styles.css?v=20261202-reading-recap-v1',
-  './styles/lorefy-reading-recap.css?v=20261204-month-recap-v1',
+  './styles/lorefy-reading-recap.css?v=20261204-ink-v2',
  './styles/lorefy-library-views.css?v=20261202-library-views-v1',
   './styles/lorefy-discovery-cozy.css?v=20261203-explore-moods-v1',
   './styles/lorefy-explore-apple.css?v=20261203-explore-moods-v1',
@@ -149,7 +149,7 @@ const CORE = [
   './config/lorefy-config.js?v=20260924-catalog-v1',
   './backend/lorefy-secure-storage.js?v=20260824-keychain-v2',
   './modules/lorefy-storage-budget.js?v=20261021-save-quota',
-  './backend/lorefy-backend.js?v=20261204-profile-frames-v1',
+  './backend/lorefy-backend.js?v=20261204-ink-v1',
   './backend/lorefy-custom-artwork.js?v=20261019-artwork-quota-v1',
   './backend/lorefy-native-crypto.js?v=20261001-auth-recovery-v1',
   './modules/lorefy-subscriptions.js?v=20260722-billing-guard-v1',
@@ -203,7 +203,7 @@ const CORE = [
   './styles/lorefy-explore-studio.css?v=20261021-explore-refine-v2',
   './styles/lorefy-profile-layout.css?v=20261009-panoramic-identity-v3',
   './modules/lorefy-profile-layout.js?v=20261202-profile-styles-v1',
-  './modules/lorefy-reader-layout.js?v=20261204-month-recap-v1',
+  './modules/lorefy-reader-layout.js?v=20261204-ink-v2',
   './styles/lorefy-reader-layout.css?v=20261115-profile-display-v721',
   './styles/lorefy-book-showcase.css?v=20261115-profile-display-v721',
   './styles/lorefy-profile-header.css?v=20261111-profile-flow-v707',
@@ -213,7 +213,7 @@ const CORE = [
   './modules/lorefy-open-catalog.js?v=20261025-open-catalog-search-audit-v2',
   './modules/lorefy-api-catalog.js?v=20261203-catalog-gcd-v1',
   './uploads/lorefy-data-part05.js?v=20261203-catalog-gcd-v1',
-  './modules/lorefy-growth-features.js?v=20261203-catalog-gcd-v1',
+  './modules/lorefy-growth-features.js?v=20261204-ink-v1',
   './modules/lorefy-share-studio.js?v=20261202-source-cleanup-v1',
   './uploads/files/lorefy-enrich.js?v=20261110-demand-v1',
   './launch/icons/icon-180.png',
