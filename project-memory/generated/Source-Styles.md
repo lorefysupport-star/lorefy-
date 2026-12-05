@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-05T13:14:31.682Z
-Source commit: 8e0a3104ce8020001dce5fedead970ef8e74c53b
+Observed: 2026-12-05T14:02:09.169Z
+Source commit: f350690a92b3fc76bfdf3b4dad30f1a88c868284
 
 # Styles Source Inventory
 
@@ -38,13 +38,13 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-import-studio.css](../../styles/lorefy-import-studio.css) (7224 bytes)
 - [styles/lorefy-interface-continuity.css](../../styles/lorefy-interface-continuity.css) (1147 bytes)
 - [styles/lorefy-interface-settings.css](../../styles/lorefy-interface-settings.css) (23033 bytes)
-- [styles/lorefy-ios-controls.css](../../styles/lorefy-ios-controls.css) (23044 bytes)
+- [styles/lorefy-ios-controls.css](../../styles/lorefy-ios-controls.css) (22918 bytes)
 - [styles/lorefy-legal.css](../../styles/lorefy-legal.css) (4419 bytes)
 - [styles/lorefy-library-cinema.css](../../styles/lorefy-library-cinema.css) (28209 bytes)
 - [styles/lorefy-library-refined.css](../../styles/lorefy-library-refined.css) (6964 bytes)
 - [styles/lorefy-library-views.css](../../styles/lorefy-library-views.css) (27856 bytes)
 - [styles/lorefy-native-layout-fix.css](../../styles/lorefy-native-layout-fix.css) (5705 bytes)
-- [styles/lorefy-notification-center.css](../../styles/lorefy-notification-center.css) (6955 bytes)
+- [styles/lorefy-notification-center.css](../../styles/lorefy-notification-center.css) (15248 bytes)
 - [styles/lorefy-notification-settings.css](../../styles/lorefy-notification-settings.css) (6629 bytes)
 - [styles/lorefy-page-refresh.css](../../styles/lorefy-page-refresh.css) (2136 bytes)
 - [styles/lorefy-product-tools.css](../../styles/lorefy-product-tools.css) (12179 bytes)

@@ -2172,7 +2172,22 @@
       var result=await query.limit(Math.min(Math.max(Number(limit) || 50, 1), 100));
       assertMediaRequest(this, request);
       if (result.error) throw result.error;
-      return Array.isArray(result.data) ? result.data.filter(function(row){ return row && row.actor_id !== session.userId; }) : [];
+      var rows = Array.isArray(result.data) ? result.data.filter(function(row){ return row && row.actor_id !== session.userId; }) : [];
+      // Actor photos are optional: a failed lookup leaves the initials.
+      var actorIds = Array.from(new Set(rows.map(function(row){ return row.actor_id; }).filter(isUuid)));
+      if (actorIds.length){
+        try{
+          var actors = await this.client.from("profiles").select("id,avatar").in("id", actorIds);
+          if (actors.error) throw actors.error;
+          var photos = {};
+          await Promise.all((actors.data || []).map(async function(profile){
+            try{ photos[profile.id] = await B._storageMediaUrl(PROFILE_MEDIA_BUCKET, profile.avatar, PROFILE_MEDIA_TTL); }catch(e){}
+          }));
+          rows = rows.map(function(row){ return photos[row.actor_id] ? Object.assign({}, row, { actor_avatar:photos[row.actor_id] }) : row; });
+        }catch(e){}
+        assertMediaRequest(this, request);
+      }
+      return rows;
     },
     markNotificationsRead: async function(notificationIds){
       if (this.mode !== "live") return 0;

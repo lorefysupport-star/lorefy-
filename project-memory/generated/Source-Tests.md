@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-05T13:14:31.682Z
-Source commit: 8e0a3104ce8020001dce5fedead970ef8e74c53b
+Observed: 2026-12-05T14:02:09.169Z
+Source commit: f350690a92b3fc76bfdf3b4dad30f1a88c868284
 
 # Tests Source Inventory
 
@@ -314,11 +314,11 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/native-photo-format.test.js](../../tests/native-photo-format.test.js) (1594 bytes)
 - [tests/native-titles.test.js](../../tests/native-titles.test.js) (2481 bytes)
 - [tests/new-feature-dialogs.test.js](../../tests/new-feature-dialogs.test.js) (4839 bytes)
-- [tests/notification-backend-session.test.js](../../tests/notification-backend-session.test.js) (12382 bytes)
+- [tests/notification-backend-session.test.js](../../tests/notification-backend-session.test.js) (13351 bytes)
 - [tests/notification-center-style.test.js](../../tests/notification-center-style.test.js) (517 bytes)
-- [tests/notification-center.test.js](../../tests/notification-center.test.js) (3657 bytes)
+- [tests/notification-center.test.js](../../tests/notification-center.test.js) (7296 bytes)
 - [tests/notification-copy.test.js](../../tests/notification-copy.test.js) (479 bytes)
-- [tests/notification-delivery-runtime.test.js](../../tests/notification-delivery-runtime.test.js) (30781 bytes)
+- [tests/notification-delivery-runtime.test.js](../../tests/notification-delivery-runtime.test.js) (31271 bytes)
 - [tests/notification-navigation.test.js](../../tests/notification-navigation.test.js) (1938 bytes)
 - [tests/notification-settings.test.js](../../tests/notification-settings.test.js) (1145 bytes)
 - [tests/notification-sql-runtime.test.js](../../tests/notification-sql-runtime.test.js) (11753 bytes)
@@ -396,8 +396,8 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/reading-metrics-stability.test.js](../../tests/reading-metrics-stability.test.js) (2664 bytes)
 - [tests/reading-session-ui.test.js](../../tests/reading-session-ui.test.js) (2104 bytes)
 - [tests/reading-status-policy.test.js](../../tests/reading-status-policy.test.js) (2286 bytes)
-- [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6081 bytes)
-- [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (9354 bytes)
+- [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6082 bytes)
+- [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (9355 bytes)
 - [tests/recap-integrity.test.js](../../tests/recap-integrity.test.js) (1400 bytes)
 - [tests/release-legal.test.js](../../tests/release-legal.test.js) (2531 bytes)
 - [tests/release-output-integrity.test.js](../../tests/release-output-integrity.test.js) (4202 bytes)
@@ -462,7 +462,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/ui-finish-pass.test.js](../../tests/ui-finish-pass.test.js) (2389 bytes)
 - [tests/ui-placement.test.js](../../tests/ui-placement.test.js) (24405 bytes)
 - [tests/ui-profile-discover-polish.test.js](../../tests/ui-profile-discover-polish.test.js) (3647 bytes)
-- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5681 bytes)
+- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5670 bytes)
 - [tests/updates.test.js](../../tests/updates.test.js) (7813 bytes)
 - [tests/user-discovery.test.js](../../tests/user-discovery.test.js) (5208 bytes)
 - [tests/user-reported-fixes.test.js](../../tests/user-reported-fixes.test.js) (4739 bytes)

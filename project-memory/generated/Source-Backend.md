@@ -3,21 +3,21 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-05T13:14:31.682Z
-Source commit: 8e0a3104ce8020001dce5fedead970ef8e74c53b
+Observed: 2026-12-05T14:02:09.169Z
+Source commit: f350690a92b3fc76bfdf3b4dad30f1a88c868284
 
 # Backend Source Inventory
 
 Paths and sizes only. Inclusion does not mean the file was semantically reviewed or the feature was tested.
 
 - [auth/lorefy-auth.js](../../auth/lorefy-auth.js) (40664 bytes)
-- [backend/lorefy-backend.js](../../backend/lorefy-backend.js) (120478 bytes)
+- [backend/lorefy-backend.js](../../backend/lorefy-backend.js) (123688 bytes)
 - [backend/lorefy-custom-artwork.js](../../backend/lorefy-custom-artwork.js) (7601 bytes)
 - [backend/lorefy-ios-bridge.js](../../backend/lorefy-ios-bridge.js) (5327 bytes)
 - [backend/lorefy-ios-oauth.js](../../backend/lorefy-ios-oauth.js) (8887 bytes)
 - [backend/lorefy-native-crypto.js](../../backend/lorefy-native-crypto.js) (990 bytes)
 - [backend/lorefy-native-photos.js](../../backend/lorefy-native-photos.js) (2129 bytes)
-- [backend/lorefy-native-runtime.js](../../backend/lorefy-native-runtime.js) (45296 bytes)
+- [backend/lorefy-native-runtime.js](../../backend/lorefy-native-runtime.js) (46164 bytes)
 - [backend/lorefy-secure-storage.js](../../backend/lorefy-secure-storage.js) (4510 bytes)
 - [monitoring/lorefy-sentry.js](../../monitoring/lorefy-sentry.js) (6027 bytes)
 

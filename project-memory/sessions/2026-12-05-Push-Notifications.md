@@ -24,7 +24,7 @@ Builds on [[systems/Community-Notifications]] and follows [[decisions/Apple-Foun
   - groups likes and follows on one item ("Sara and 3 others") with `apns-collapse-id` and `thread-id`
   - keeps dislikes in the inbox only
   - respects `notification_settings`; the badge is the unread count
-- [migration](../../supabase/migrations/20261205180000_notification_push_settings.sql): the owner-only `notification_settings` table (likes, comments, mentions, follows; on by default) and an unread index. Not applied to production yet.
+- [migration](../../supabase/migrations/20261205180000_notification_push_settings.sql): the owner-only `notification_settings` table (likes, comments, mentions, follows; on by default) and an unread index.
 - [settings sheet](../../modules/lorefy-notification-settings.js) and [its styles](../../styles/lorefy-notification-settings.css):
   - Settings → Notifications opens a sheet with the lock-screen switch and four category switches
   - if iOS refused, the sheet shows how to allow alerts and an Open Settings button
@@ -48,7 +48,7 @@ Builds on [[systems/Community-Notifications]] and follows [[decisions/Apple-Foun
 
 ## Not done
 
-- The migration and the function are not deployed. Both need the owner's go-ahead, and the Supabase connector must point at the Lorefy account.
+- Live in production since 2026-12-05, with the owner's go-ahead: the migration (RLS on, 3 policies, no anon access) and `dispatch-notifications` version 9 (it answers 401 without the webhook secret). Not yet watched on a real alert.
 - Client changes reach readers only with a new iOS build.
 - Not tested on a real iPhone or in WebKit. `app-settings:` is not verified.
 - New-chapter and author alerts are still device-local, with no server push.

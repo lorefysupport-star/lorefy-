@@ -398,3 +398,10 @@ test('allowing alerts in iPhone Settings after a refusal registers on return, wi
  h.appListeners.appStateChange({isActive:true});await settle();await settle();
  assert.equal(registered,1,'an unchanged permission does not register again');
 });
+
+test('inbox rows keep an https actor photo and drop any other address',async()=>{
+ const h=harness();h.setRows([{...notification('n1'),actor_avatar:'https://cdn.example/a.png'},{...notification('n2'),actor_avatar:'javascript:alert(1)'},notification('n3')]);
+ await h.api.connectCloudNotifications();
+ const photo=id=>h.api.getInboxRows().find(r=>r.id===id).actor_avatar;
+ assert.equal(photo('n1'),'https://cdn.example/a.png');assert.equal(photo('n2'),'');assert.equal(photo('n3'),'');
+});

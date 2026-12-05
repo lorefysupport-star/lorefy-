@@ -46,6 +46,7 @@
       id:row.id,user_id:owner,actor_id:String(row.actor_id||''),kind:String(row.kind||'').slice(0,40),
       title:String(row.title||'').slice(0,120),body:String(row.body||'').slice(0,500),
       target_path:String(row.target_path||'').slice(0,500),data:inboxData(row.data),
+      actor_avatar:/^https:\/\//.test(row.actor_avatar||'')?String(row.actor_avatar).slice(0,2000):'',
       read_at:row.read_at?String(row.read_at).slice(0,40):null,created_at:String(row.created_at||'').slice(0,40)
     };});
   }
@@ -425,7 +426,7 @@
       root.LorefyNotificationCenter.render({page:page,rows:allInboxRows(),language:root.document.documentElement.lang,
         loading:!!refreshJob,status:inboxState,loadingOlder:!!olderJob,hasOlder:hasOlderNotifications,olderError:olderError,time:formatNotificationTime,
         refresh:function(){return refreshCloudNotifications(false,true);},older:loadOlderNotifications,
-        open:function(item){markInboxRead([item.id]);var route=notificationRoute(item);if(route)openRoute(route);}});
+        open:function(item){markInboxRead(item.groupIds||[item.id]);var route=notificationRoute(item);if(route)openRoute(route);}});
       renderPushCard(page); // after the center builds its toolbar, so the card sits under it
       return;
     }

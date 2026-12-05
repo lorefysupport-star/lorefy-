@@ -128,3 +128,4 @@ Five owner palettes ship as preset themes with light and dark, plus a soft tonal
 Profile shelf views no longer leak into other tabs, and the profile shelf and Library page now keep separate view settings: [[sessions/2026-12-05-Profile-Library-Views]].
 The review composer was redesigned around a large score, draggable feathers, verdict pills and collapsible extras: [[sessions/2026-12-05-Review-Composer]].
 Push notifications were rebuilt: alerts in each device's language with the comment text and grouping, per-kind switches, an invite before the iOS prompt, and badge clearing: [[sessions/2026-12-05-Push-Notifications]].
+The notifications inbox was redesigned: day sections, grouped likes and follows, reader photos with kind badges, filter capsules, and English text for the app's own alerts: [[sessions/2026-12-05-Inbox-Redesign]].

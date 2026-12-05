@@ -109,7 +109,7 @@ html .lf-app.lf-app :is(.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.
   font-weight: 600 !important;
 }
 
-html .lf-app.lf-app :is(.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-design-search-modes,.lf-explore-sorts,.lf-sort-control,.lf-library-view-switch,.lf-profile-section-tabs,.lf-profile-activity-filters,.lf-customize-tabs,.lf-work-section-nav,.lf-work-reader-tabs,.lf-review-studio-tabs,.lf-library-tabs,.lf-inbox-filters)>button :is(span,svg) {
+html .lf-app.lf-app :is(.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-design-search-modes,.lf-explore-sorts,.lf-sort-control,.lf-library-view-switch,.lf-profile-section-tabs,.lf-profile-activity-filters,.lf-customize-tabs,.lf-work-section-nav,.lf-work-reader-tabs,.lf-review-studio-tabs,.lf-library-tabs)>button :is(span,svg) {
   color: inherit !important;
 }
 
@@ -162,7 +162,7 @@ html .lf-app.lf-app :is(.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.
 }
 
 /* Long taxonomies remain scrollable rather than shrinking their labels. */
-html .lf-app.lf-app :is(.lf-library-page .lf-library-tabs,.lf-inbox-toolbar .lf-inbox-filters,.lf-search-header .lf-type-filters) {
+html .lf-app.lf-app :is(.lf-library-page .lf-library-tabs,.lf-search-header .lf-type-filters) {
   gap: 4px !important;
   padding-block: 4px 8px !important;
   border: 0 !important;
@@ -172,7 +172,7 @@ html .lf-app.lf-app :is(.lf-library-page .lf-library-tabs,.lf-inbox-toolbar .lf-
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-html .lf-app.lf-app :is(.lf-library-page .lf-library-tabs,.lf-inbox-toolbar .lf-inbox-filters,.lf-search-header .lf-type-filters)>button {
+html .lf-app.lf-app :is(.lf-library-page .lf-library-tabs,.lf-search-header .lf-type-filters)>button {
   min-height: 44px !important;
   padding: 8px 12px !important;
   border: 0 !important;
@@ -182,7 +182,7 @@ html .lf-app.lf-app :is(.lf-library-page .lf-library-tabs,.lf-inbox-toolbar .lf-
   color: var(--ui-secondary) !important;
   white-space: nowrap !important;
 }
-html .lf-app.lf-app :is(.lf-library-page .lf-library-tabs,.lf-inbox-toolbar .lf-inbox-filters,.lf-search-header .lf-type-filters)>button:is([aria-selected=true],[aria-pressed=true]) {
+html .lf-app.lf-app :is(.lf-library-page .lf-library-tabs,.lf-search-header .lf-type-filters)>button:is([aria-selected=true],[aria-pressed=true]) {
   background: var(--ui-selected) !important;
   color: var(--ui-action) !important;
   font-weight: 600 !important;

@@ -25,30 +25,104 @@
 }
 }
 
-/* Activity inbox: quiet grouped chrome, stable rows and theme-owned glass. */
-.lf-app .lf-inbox-toolbar { padding:14px 18px 0; border-bottom:1px solid var(--ui-line); background:var(--ui-bg); }
-.lf-app .lf-inbox-summary { display:flex; align-items:baseline; gap:8px; padding-bottom:12px; color:var(--ui-ink); }
-.lf-app .lf-inbox-summary>strong { font-size:var(--type-title3); font-weight:600; font-variant-numeric:tabular-nums; line-height:1.2; }
-.lf-app .lf-inbox-summary>span { font-size:var(--type-footnote); color:var(--ui-secondary); }
-.lf-app .lf-inbox-refresh { margin-inline-start:auto; display:grid; place-items:center; width:44px; height:44px; border:0; border-radius:50%; background:var(--ui-fill); color:var(--ui-ink); cursor:pointer; }
-.lf-app .lf-inbox-refresh svg { width:18px; height:18px; }
-.lf-app .lf-inbox-filters { display:flex; gap:18px; overflow-x:auto; scrollbar-width:none; min-height:46px; }
-.lf-app .lf-inbox-filters>button { flex:none; min-height:46px; padding:8px 0 11px; border:0; border-bottom:2px solid transparent; color:var(--ui-secondary); background:transparent; font:inherit; font-size:var(--type-footnote); font-weight:500; line-height:1.5; cursor:pointer; white-space:nowrap; }
-.lf-app .lf-inbox-filters>button[aria-selected=true] { border-bottom-color:var(--ui-action); color:var(--ui-action); font-weight:600; }
-html .lf-app .lf-notifications-page .lf-cloud-notification { display:grid; grid-template-columns:42px minmax(0,1fr) 8px; align-items:start; padding:16px 18px; gap:12px; min-height:94px; text-align:start; color:var(--ui-ink); border:0; border-bottom:1px solid var(--ui-line); background:transparent; }
-html .lf-app .lf-notifications-page .lf-cloud-notification.is-unread { background:color-mix(in srgb,var(--ui-selected) 48%,transparent); box-shadow:inset -2px 0 var(--ui-action); }
-html[dir=ltr] .lf-app .lf-cloud-notification.is-unread { box-shadow:inset 2px 0 var(--ui-action); }
-.lf-app .lf-inbox-symbol { display:grid; place-items:center; width:42px; height:42px; border:0; border-radius:50%; background:var(--ui-fill); color:var(--ui-action); }
-.lf-app .lf-inbox-symbol svg { width:19px; height:19px; stroke-width:1.7; }
-html .lf-app .lf-cloud-notification-copy strong { color:var(--ui-secondary); font-size:var(--type-footnote); font-weight:500; line-height:1.4; margin-bottom:4px; }
-html .lf-app .lf-cloud-notification-copy span { color:var(--ui-ink); font-size:var(--type-subhead); line-height:1.65; }
-html .lf-app .lf-cloud-notification-copy time { color:var(--ui-muted); font-size:var(--type-footnote); margin-top:5px; line-height:1.4; }
-html .lf-app .lf-cloud-notification-dot { width:6px; height:6px; min-width:6px; margin-top:6px; }
-.lf-app .lf-inbox-filter-empty { padding:58px 20px; text-align:center; color:var(--ui-secondary); font-size:var(--type-subhead); line-height:1.7; }
-.lf-app .lf-inbox-filter-empty[hidden],.lf-app .lf-inbox-older[hidden] { display:none; }
-.lf-app .lf-inbox-older { display:block; min-height:44px; margin:16px auto 28px; padding:10px 18px; border:0; border-radius:999px; background:var(--ui-fill); color:var(--ui-ink); font:inherit; font-size:var(--type-footnote); cursor:pointer; }
-.lf-app .lf-inbox-filters button:focus-visible,.lf-app .lf-inbox-refresh:focus-visible,.lf-app .lf-inbox-older:focus-visible { outline:2px solid var(--ui-action); outline-offset:-3px; }
+/* Activity inbox in the iOS manner: filter capsules, day sections and inset grouped rows.
+   Scoped under the page so the shared taxonomy-tab rules in lorefy-ios-controls.css stay out of it. */
+html .lf-app .lf-notifications-page .lf-inbox-toolbar { display:flex; align-items:center; gap:8px; padding:10px 16px 6px; border:0; background:transparent; }
+html .lf-app.lf-app .lf-notifications-page .lf-inbox-toolbar .lf-inbox-filters { flex:1; min-width:0; display:flex; gap:8px !important; overflow-x:auto; scrollbar-width:none; padding:4px 2px !important; margin:0; }
+html .lf-app .lf-notifications-page .lf-inbox-filters::-webkit-scrollbar { display:none; }
+html .lf-app.lf-app .lf-notifications-page .lf-inbox-toolbar .lf-inbox-filters>button {
+  flex:none; display:inline-flex !important; align-items:center; gap:6px; min-height:36px !important; padding:0 14px !important; border:0 !important; border-radius:999px !important;
+  background:var(--ui-fill) !important; color:var(--ui-ink) !important; font:inherit; font-size:var(--type-subhead) !important; font-weight:500 !important; line-height:1; white-space:nowrap !important;
+  cursor:pointer; -webkit-tap-highlight-color:transparent; transition:background-color .2s ease, color .2s ease, transform .12s ease;
+}
+html .lf-app.lf-app .lf-notifications-page .lf-inbox-toolbar .lf-inbox-filters>button[aria-selected=true] { background:var(--ui-ink) !important; color:var(--ui-bg) !important; font-weight:600 !important; }
+html .lf-app .lf-notifications-page .lf-inbox-filters>button:active { transform:scale(.96); }
+html .lf-app .lf-notifications-page .lf-inbox-chip-count { display:inline-grid; place-items:center; min-width:20px; height:20px; padding:0 6px; box-sizing:border-box; border-radius:999px; background:var(--ui-action); color:var(--ui-on-action); font-size:var(--type-caption); font-weight:700; font-variant-numeric:tabular-nums; }
+html .lf-app .lf-notifications-page .lf-inbox-chip-count[hidden] { display:none; }
+html .lf-app .lf-notifications-page .lf-inbox-refresh { flex:none; display:grid; place-items:center; width:36px; height:36px; padding:0; border:0; border-radius:50%; background:var(--ui-fill); color:var(--ui-secondary); cursor:pointer; position:relative; }
+html .lf-app .lf-notifications-page .lf-inbox-refresh::before { content:''; position:absolute; inset:-4px; }
+html .lf-app .lf-notifications-page .lf-inbox-refresh svg { width:17px; height:17px; }
+html .lf-app .lf-notifications-page .lf-inbox-refresh[aria-busy=true] svg { animation:lf-inbox-spin .9s linear infinite; }
+@keyframes lf-inbox-spin { to { transform:rotate(360deg); } }
+
+html .lf-app .lf-notifications-page .lf-cloud-notifications { display:block; padding:0 16px; }
+html .lf-app .lf-notifications-page .lf-inbox-day { margin-top:18px; }
+html .lf-app .lf-notifications-page .lf-inbox-day-title { margin:0 4px 8px; font-size:var(--type-title3); font-weight:700; line-height:1.3; color:var(--ui-ink); }
+html .lf-app .lf-notifications-page .lf-inbox-group { border-radius:16px; background:var(--ui-surface); overflow:hidden; box-shadow:0 0 0 .5px var(--ui-separator,var(--ui-line)); }
+
+html .lf-app .lf-notifications-page .lf-cloud-notification {
+  position:relative; display:grid; grid-template-columns:44px minmax(0,1fr) auto; align-items:center; gap:12px; width:100%; min-height:68px; box-sizing:border-box;
+  margin:0; padding:12px 14px; border:0; border-radius:0; background:transparent; box-shadow:none; color:var(--ui-ink); font:inherit; text-align:start; cursor:pointer;
+  -webkit-tap-highlight-color:transparent; transition:background-color .18s ease;
+}
+/* Separators start under the text, as in iOS inset grouped lists. */
+html .lf-app .lf-notifications-page .lf-cloud-notification+.lf-cloud-notification::before { content:''; position:absolute; top:0; inset-inline:70px 0; border-top:.5px solid var(--ui-separator,var(--ui-line)); }
+html .lf-app .lf-notifications-page .lf-cloud-notification.is-unread { background:transparent; box-shadow:none; }
+html .lf-app .lf-notifications-page .lf-cloud-notification:active { background:var(--ui-fill); }
+html .lf-app .lf-notifications-page .lf-cloud-notification:focus-visible { outline:2px solid var(--ui-action); outline-offset:-2px; border-radius:16px; }
+
+html .lf-app .lf-notifications-page .lf-inbox-avatar { position:relative; display:grid; place-items:center; width:44px; height:44px; }
+html .lf-app .lf-notifications-page .lf-inbox-monogram {
+  display:grid; place-items:center; width:44px; height:44px; border-radius:50%; box-sizing:border-box; position:relative; overflow:hidden;
+  background:linear-gradient(180deg,#a9afbb,#868b96); color:#fff; font-size:18px; font-weight:600; line-height:1;
+}
+html .lf-app .lf-notifications-page .lf-inbox-monogram img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:50%; }
+html .lf-app .lf-notifications-page .lf-inbox-avatar.is-stacked .lf-inbox-monogram { position:absolute; width:32px; height:32px; font-size:14px; }
+/* Two readers: the newest in front at the top, the other behind it; the badge keeps the bottom corner. */
+html .lf-app .lf-notifications-page .lf-inbox-avatar.is-stacked .lf-inbox-monogram:first-child { top:-2px; inset-inline-end:-2px; z-index:1; box-shadow:0 0 0 2px var(--ui-surface); }
+html .lf-app .lf-notifications-page .lf-inbox-avatar.is-stacked .lf-inbox-monogram:nth-child(2) { bottom:-2px; inset-inline-start:-2px; background:linear-gradient(180deg,#c4c8d0,#9fa4ae); }
+html .lf-app .lf-notifications-page .lf-inbox-badge {
+  position:absolute; bottom:-3px; inset-inline-end:-3px; z-index:2; display:grid; place-items:center; width:20px; height:20px; border-radius:50%;
+  background:var(--ui-action); color:#fff; box-shadow:0 0 0 2px var(--ui-surface);
+}
+html .lf-app .lf-notifications-page .lf-inbox-badge svg { width:11px; height:11px; stroke-width:2.6; }
+html .lf-app .lf-notifications-page [data-kind=likes] .lf-inbox-badge { background:#ff375f; }
+html .lf-app .lf-notifications-page [data-kind=likes] .lf-inbox-badge svg { fill:currentColor; }
+html .lf-app .lf-notifications-page [data-kind=replies] .lf-inbox-badge { background:#0a84ff; }
+html .lf-app .lf-notifications-page [data-kind=mentions] .lf-inbox-badge { background:#ff9f0a; }
+html .lf-app .lf-notifications-page [data-kind=follows] .lf-inbox-badge { background:#30d158; }
+html .lf-app .lf-notifications-page [data-kind=dislikes] .lf-inbox-badge { background:#8e8e93; }
+html .lf-app .lf-notifications-page .lf-inbox-avatar.is-symbol { border-radius:12px; background:var(--ui-selected); color:var(--ui-action); }
+html .lf-app .lf-notifications-page .lf-inbox-avatar.is-symbol svg { width:22px; height:22px; stroke-width:1.8; }
+
+html .lf-app .lf-notifications-page .lf-cloud-notification-copy { display:grid; gap:2px; min-width:0; }
+html .lf-app .lf-notifications-page .lf-inbox-line { display:block; font-size:var(--type-subhead); line-height:1.45; color:var(--ui-ink); overflow-wrap:anywhere; }
+html .lf-app .lf-notifications-page .lf-inbox-line strong { font-weight:600; }
+html .lf-app .lf-notifications-page .lf-cloud-notification:not(.is-unread) .lf-inbox-line { color:var(--ui-secondary); }
+html .lf-app .lf-notifications-page .lf-cloud-notification:not(.is-unread) .lf-inbox-line strong { color:var(--ui-ink); }
+html .lf-app .lf-notifications-page .lf-inbox-detail { font-size:var(--type-footnote); line-height:1.45; color:var(--ui-secondary); overflow-wrap:anywhere; }
+html .lf-app .lf-notifications-page .lf-inbox-detail[hidden] { display:none; }
+html .lf-app .lf-notifications-page .lf-inbox-meta { display:flex; flex-direction:column; align-items:flex-end; align-self:start; gap:8px; padding-top:2px; }
+html .lf-app .lf-notifications-page .lf-inbox-meta time { margin:0; font-size:var(--type-footnote); line-height:1.3; color:var(--ui-muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+html .lf-app .lf-notifications-page .lf-cloud-notification-dot { position:static; width:9px; height:9px; min-width:9px; margin:0; border-radius:50%; background:var(--ui-action); }
+html .lf-app .lf-notifications-page .lf-cloud-notification-dot[hidden] { display:none; }
+
+html .lf-app .lf-notifications-page .lf-inbox-filter-empty { display:grid; justify-items:center; gap:6px; padding:64px 32px; text-align:center; }
+html .lf-app .lf-notifications-page .lf-inbox-empty-mark { display:grid; place-items:center; width:64px; height:64px; margin-bottom:10px; border-radius:50%; background:var(--ui-fill); color:var(--ui-secondary); }
+html .lf-app .lf-notifications-page .lf-inbox-empty-mark svg { width:28px; height:28px; stroke-width:1.7; }
+html .lf-app .lf-notifications-page .lf-inbox-filter-empty strong { font-size:var(--type-body); font-weight:600; line-height:1.4; color:var(--ui-ink); }
+html .lf-app .lf-notifications-page .lf-inbox-filter-empty span:not(.lf-inbox-empty-mark) { max-width:30ch; font-size:var(--type-subhead); line-height:1.5; color:var(--ui-secondary); }
+.lf-app .lf-inbox-filter-empty[hidden],.lf-app .lf-inbox-older[hidden],.lf-app .lf-inbox-filter-empty [hidden] { display:none !important; }
+html .lf-app .lf-notifications-page .lf-inbox-older { display:block; min-height:44px; margin:20px auto 28px; padding:10px 20px; border:0; border-radius:999px; background:var(--ui-fill); color:var(--ui-action); font:inherit; font-size:var(--type-subhead); font-weight:500; cursor:pointer; }
+html .lf-app .lf-notifications-page :is(.lf-inbox-filters>button,.lf-inbox-refresh,.lf-inbox-older):focus-visible { outline:2px solid var(--ui-action); outline-offset:2px; }
 .lf-app .lf-inbox-refresh:disabled,.lf-app .lf-inbox-older:disabled { opacity:.55; cursor:progress; }
+/* The lock-screen card sits in the list like a grouped row. */
+html .lf-app .lf-notifications-page .lf-push-card { width:calc(100% - 32px); margin:12px 16px 0; border-radius:16px; background:var(--ui-surface); box-shadow:0 0 0 .5px var(--ui-separator,var(--ui-line)); }
+@media (prefers-reduced-motion: reduce) {
+  html .lf-app .lf-notifications-page :is(.lf-inbox-filters>button,.lf-cloud-notification) { transition:none; }
+  html .lf-app .lf-notifications-page .lf-inbox-refresh[aria-busy=true] svg { animation:none; }
+}
+@media (max-width:359px) {
+  html .lf-app .lf-notifications-page :is(.lf-inbox-toolbar,.lf-cloud-notifications) { padding-inline:12px; }
+  html .lf-app .lf-notifications-page .lf-cloud-notification { gap:10px; padding-inline:12px; }
+}
 .lf-app .lf-local-notification[hidden] { display:none !important; }
+/* Alerts the app makes on its own (chapter alerts on, review published) share the grouped-row look; their inline styles come from lorefy-app.js. */
+html .lf-app .lf-notifications-page .lf-local-notification { align-items:center !important; margin:8px 16px 0 !important; padding:12px 14px !important; border:0 !important; border-radius:16px !important; background:var(--ui-surface) !important; box-shadow:0 0 0 .5px var(--ui-separator,var(--ui-line)); }
+html .lf-app .lf-notifications-page .lf-local-notification>div:nth-last-child(2) { width:44px !important; height:44px !important; border-radius:12px !important; background:var(--ui-selected) !important; }
+/* The unread dot leaves its absolute spot and closes the row, so it follows reading direction. */
+html .lf-app .lf-notifications-page .lf-local-notification[data-local-read=false]>div:first-child { position:static !important; transform:none !important; order:3; flex:none; align-self:flex-start; margin-top:6px; width:9px !important; height:9px !important; background:var(--ui-action) !important; }
+html .lf-app .lf-notifications-page .lf-local-notification p:first-child { font-size:var(--type-subhead) !important; line-height:1.45 !important; color:var(--ui-ink) !important; }
+html .lf-app .lf-notifications-page .lf-local-notification p:last-child { font-size:var(--type-footnote) !important; color:var(--ui-muted) !important; }
 .lf-app .lf-notification-target { outline:2px solid var(--ui-action); outline-offset:3px; border-radius:var(--radius-s); scroll-margin-block:32px; }
 .lf-app .lf-notification-linked-reply { margin-bottom:18px; padding-bottom:18px; border-bottom:1px solid var(--ui-line); }

@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-05T13:14:31.682Z
-Source commit: 8e0a3104ce8020001dce5fedead970ef8e74c53b
+Observed: 2026-12-05T14:02:09.169Z
+Source commit: f350690a92b3fc76bfdf3b4dad30f1a88c868284
 
 # Modules Source Inventory
 
@@ -65,7 +65,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-library-view.js](../../modules/lorefy-library-view.js) (19244 bytes)
 - [modules/lorefy-local-redesign.js](../../modules/lorefy-local-redesign.js) (1219 bytes)
 - [modules/lorefy-motion-atelier.js](../../modules/lorefy-motion-atelier.js) (9895 bytes)
-- [modules/lorefy-notification-center.js](../../modules/lorefy-notification-center.js) (10677 bytes)
+- [modules/lorefy-notification-center.js](../../modules/lorefy-notification-center.js) (16491 bytes)
 - [modules/lorefy-notification-settings.js](../../modules/lorefy-notification-settings.js) (12019 bytes)
 - [modules/lorefy-open-catalog.js](../../modules/lorefy-open-catalog.js) (9150 bytes)
 - [modules/lorefy-original-autumn.js](../../modules/lorefy-original-autumn.js) (6846 bytes)

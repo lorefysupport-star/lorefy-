@@ -170,3 +170,17 @@ test('subscription state callbacks stop on account change, replacement and unsub
   h.transition(); channel.state('SUBSCRIBED'); stop(); channel.state('SUBSCRIBED');
   assert.deepEqual(states, ['SUBSCRIBED']);
 });
+test('inbox rows carry the actor photo, and a failed photo lookup keeps the rows', async () => {
+  const reader = '22222222-2222-4222-8222-222222222222';
+  for (const broken of [false, true]) {
+    const h = harness(), base = h.api.client;
+    h.hooks.write = async () => ({ data: [{ id: 'n1', actor_id: reader }, { id: 'n2', actor_id: null }] });
+    h.api._storageMediaUrl = async (bucket, value) => 'https://signed/' + bucket + '/' + value;
+    h.api.client = Object.assign({}, base, { from: table => table !== 'profiles' ? base.from(table)
+      : { select() { return this; }, in: async (key, ids) => broken ? { error: Error('Denied') } : { data: ids.map(i => ({ id: i, avatar: 'a.png' })) } } });
+    const rows = await h.api.listNotifications(12);
+    assert.deepEqual(rows.map(r => r.id), ['n1', 'n2']);
+    assert.equal(rows[0].actor_avatar, broken ? undefined : 'https://signed/profile-media/a.png');
+    assert.equal(rows[1].actor_avatar, undefined);
+  }
+});
