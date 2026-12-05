@@ -1,6 +1,8 @@
-/* The focused review task uses semantic app tokens in every appearance. */
+/* Review composer (2026-12-05): one tall sheet in three beats. The work sits in its own light,
+   the score is five feathers you touch or drag with a word for it, and writing gets the room.
+   Optional parts are visible rows, not hidden tabs. Loaded after the work sheets so it owns its parts. */
 .lf-app .lf-review-editor-overlay { position: absolute; inset: 0; z-index: 100; }
-.lf-app .lf-rating-scrim { position: absolute; inset: 0; width: 100%; height: 100%; background: rgba(0,0,0,.46); border: 0; border-radius: 0; }
+.lf-app .lf-rating-scrim { position: absolute; inset: 0; width: 100%; height: 100%; background: rgb(0 0 0 / .46); border: 0; border-radius: 0; }
 .lf-app.lf-app.lf-app .nc-sheet.lf-rating-sheet {
   position: absolute; inset: auto 0 0; display: flex; flex-direction: column;
   width: min(100%,600px); max-height: calc(100% - 36px); margin-inline: auto;
@@ -9,53 +11,119 @@
   border: 1px solid var(--ui-line, #dce4e4); border-bottom: 0;
   border-radius: 22px 22px 0 0 !important; letter-spacing: 0;
 }
-.lf-rating-header { flex: 0 0 auto; min-height: 56px; padding: 4px 20px 8px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--ui-line); }
-.lf-rating-header h2 { margin: 0; font-size: var(--type-body); font-weight: 600; }
-.lf-rating-header button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; color: var(--ui-muted); background: transparent; }
-.lf-rating-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px; scrollbar-width: none; }
-.lf-rating-body::-webkit-scrollbar { display: none; }
-.lf-rating-work { display: flex; gap: 16px; align-items: center; padding-bottom: 20px; }
-.lf-rating-work img { width: 64px; height: 94px; flex: 0 0 64px; object-fit: cover; border-radius: var(--radius-s); background: var(--ui-fill); }
-.lf-rating-work > div { min-width: 0; }
-.lf-rating-work h3 { font-size: var(--type-title3); line-height: 1.35; font-weight: 600; margin: 5px 0 6px; overflow-wrap: anywhere; }
-.lf-rating-work span, .lf-rating-work p { font-size: var(--type-footnote); line-height: 1.5; margin: 0; color: var(--ui-muted); overflow-wrap: anywhere; }
-.lf-rating-primary { border-block: 1px solid var(--ui-line); padding: 16px 0 12px; }
-.lf-rating-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.lf-rating-number { font-size: var(--type-large); line-height: 1.1; font-weight: 600; color: var(--ui-rating, var(--ui-action)); font-variant-numeric: tabular-nums; text-align: end; }
-.lf-rating-number small { display: block; color: var(--ui-muted); font-size: var(--type-caption); line-height: 1.6; font-weight: 400; margin-top: 4px; }
-.lf-rating-recommendation p { font-size: var(--type-footnote); font-weight: 600; margin: 0 0 10px; }
-.lf-rating-recommendation > div { display: flex; gap: 8px; }
-.lf-rating-recommendation button { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px; font-size: var(--type-footnote); border: 1px solid var(--ui-line); border-radius: var(--radius-s); color: var(--ui-muted); background: transparent; }
-.lf-rating-recommendation button[aria-pressed="true"] { color: var(--ui-action); border-color: var(--ui-action); background: var(--ui-selected); }
-.lf-rating-recommendation .is-flipped { transform: rotate(180deg); }
-.lf-rating-writing > label { display: flex; justify-content: space-between; font-size: var(--type-subhead); font-weight: 600; margin: 0 0 10px; }
-.lf-rating-sheet small { color: var(--ui-muted); font-size: var(--type-caption); font-weight: 400; }
-.lf-app.lf-app.lf-app .lf-rating-sheet textarea { display: block; width: 100%; min-height: 104px; border-radius: var(--radius-s) !important; border: 1px solid var(--ui-line) !important; background: var(--ui-fill) !important; padding: 12px !important; font-size: var(--type-body) !important; line-height: 1.6; resize: vertical; outline: none; color: var(--ui-ink) !important; }
-.lf-app .lf-rating-sheet textarea:focus { border-color: var(--ui-action) !important; }
-.lf-rating-writing-meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin: 5px 0 10px; font-size: var(--type-caption); color: var(--ui-muted); }
-.lf-rating-spoiler { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; font-size: var(--type-footnote); cursor: pointer; }
-.lf-rating-spoiler input { width: 18px; height: 18px; accent-color: var(--ui-action); }
-.lf-rating-sheet summary { min-height: 52px; display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: var(--type-subhead); font-weight: 600; list-style: none; }
-.lf-rating-sheet summary::-webkit-details-marker { display: none; }
-.lf-rating-sheet summary::after { content: '+'; margin-inline-start: auto; color: var(--ui-muted); font-size: var(--type-title3); font-weight: 400; }
-.lf-rating-sheet details[open] > summary::after { content: '−'; }
-.lf-rating-metrics { padding-bottom: 10px; }
-.lf-rating-metric > div:first-child { display: flex; justify-content: space-between; font-size: var(--type-footnote); }
-.lf-rating-metric output { color: var(--ui-rating); font-variant-numeric: tabular-nums; }
-.lf-rating-extras > label { display: block; font-size: var(--type-footnote); margin: 4px 0 8px; }
-.lf-rating-images { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-.lf-rating-images > p { flex: 0 0 100%; margin: 0; font-size: var(--type-footnote); }
-.lf-rating-images > div { position: relative; width: 72px; height: 72px; }
-.lf-rating-images img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-s); }
-.lf-rating-images > div > button { position: absolute; top: 0; inset-inline-end: 0; width: 44px; height: 44px; display: grid; place-items: center; border: 0; color: white; background: rgba(0,0,0,.6); border-radius: var(--radius-s); }
-.lf-rating-images > button, .lf-rating-attach { position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; background: var(--ui-fill); color: var(--ui-muted); border: 1px solid var(--ui-line); border-radius: var(--radius-s); padding: 10px; font-size: var(--type-footnote); }
-.lf-rating-attach input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
-.lf-rating-ranking .lf-top4-section { margin-top: 12px; border: 0; background: transparent; padding-inline: 0; }
-.lf-rating-footer { flex: 0 0 auto; padding: 12px 20px max(16px, env(safe-area-inset-bottom)); border-top: 1px solid var(--ui-line); background: var(--ui-surface); }
-.lf-rating-footer > button { width: 100%; min-height: 48px; background: var(--ui-action); color: var(--ui-on-action); border: 0; border-radius: var(--radius-s); font-size: var(--type-subhead); font-weight: 600; cursor: pointer; }
-.lf-rating-footer > button:disabled { background: var(--ui-fill); color: var(--ui-muted); cursor: default; }
-.lf-rating-footer > p { color: var(--ui-danger, #d33d48); font-size: var(--type-footnote); line-height: 1.5; margin: 0 0 8px; }
+.lf-app.lf-app.lf-app .nc-sheet.lf-rating-sheet.lf-rv { height: calc(100% - max(28px, var(--nc-top, 0px) + 8px)); }
 .lf-rating-sheet button { cursor: pointer; touch-action: manipulation; }
-.lf-rating-sheet :is(button,input,summary):focus-visible { outline: 2px solid var(--ui-action); outline-offset: 2px; }
-@media (max-width: 360px) { .lf-rating-body { padding: 16px; } }
-@media (prefers-reduced-motion: reduce) { .lf-review-editor-overlay, .lf-rating-sheet { animation: none !important; transition: none !important; } }
+.lf-rating-sheet :is(button,input,summary,textarea):focus-visible { outline: 2px solid var(--ui-action); outline-offset: 2px; }
+
+/* Header: a grab bar, the close button at the start and a quiet title. */
+.lf-rv-header { position: relative; flex: 0 0 auto; display: grid; grid-template-columns: 44px minmax(0,1fr) 44px; align-items: center; min-height: 56px; padding: 10px 12px 2px; }
+.lf-rv-header::before { content: ''; position: absolute; top: 6px; left: 50%; width: 36px; height: 5px; border-radius: 3px; background: var(--ui-separator); transform: translateX(-50%); }
+.lf-rv-header h2 { grid-column: 2; margin: 0; text-align: center; font-size: var(--type-subhead); font-weight: 600; color: var(--ui-muted); }
+.lf-app .lf-rv .lf-rv-close { grid-column: 1; grid-row: 1; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--ui-fill); color: var(--ui-ink); }
+
+.lf-rv-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 20px 28px; scrollbar-width: none; }
+.lf-rv-body::-webkit-scrollbar { display: none; }
+
+/* The work, lit by its own cover. */
+.lf-rv .lf-rating-work { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 76px minmax(0,1fr); gap: 16px; align-items: end; margin: 0 -20px; padding: 14px 20px 20px; }
+.lf-rv-backdrop { position: absolute; inset: -48px -48px 0; z-index: -1; background: var(--rv-cover) center / cover no-repeat; filter: blur(36px) saturate(1.4); opacity: .5; -webkit-mask-image: linear-gradient(#000 30%, transparent); mask-image: linear-gradient(#000 30%, transparent); pointer-events: none; }
+.lf-rv .lf-review-mini-cover { display: block; width: 76px; height: 114px; border-radius: 10px; overflow: hidden; background: var(--ui-fill); box-shadow: 0 14px 30px rgb(0 0 0 / .28), 0 0 0 1px rgb(255 255 255 / .06); }
+.lf-rv .lf-review-mini-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lf-rv .lf-rating-work > div { min-width: 0; padding-bottom: 4px; }
+.lf-rv .lf-rating-work span { font-size: var(--type-footnote); color: var(--ui-muted); }
+.lf-rv .lf-rating-work h3 { margin: 4px 0 4px; font-size: var(--type-title3); line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lf-rv .lf-rating-work p { margin: 0; font-size: var(--type-footnote); color: var(--ui-muted); overflow-wrap: anywhere; }
+
+/* The score: a large number, its word, and the feathers. */
+.lf-rv-score { padding: 8px 0 22px; border-bottom: 1px solid var(--ui-line); text-align: center; }
+.lf-rv .lf-rating-number { display: grid; grid-template-columns: minmax(0,1fr); justify-items: center; gap: 2px; }
+.lf-rv .lf-rating-number strong { font-size: 3.25rem; line-height: 1.05; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ui-ink); }
+.lf-rv-word { min-height: 1.5em; font-size: var(--type-subhead); font-weight: 600; color: var(--ui-rating, var(--ui-action)); }
+.lf-rv:not([data-rated]) .lf-rv-word { color: var(--ui-muted); font-weight: 500; }
+.lf-rv:not([data-rated]) .lf-rating-number strong { color: var(--ui-separator); }
+.lf-rv-score-row { display: grid; grid-template-columns: 44px minmax(0,1fr) 44px; align-items: center; gap: 8px; margin-top: 12px; }
+.lf-app .lf-rv .lf-rv-step { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--ui-fill); color: var(--ui-ink); }
+.lf-app .lf-rv .lf-rv-step:disabled { opacity: .4; cursor: default; }
+
+.lf-rv-scale { position: relative; display: grid; align-items: center; min-height: 56px; touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; border-radius: 14px; }
+.lf-rv-scale > * { grid-area: 1 / 1; }
+.lf-rv-feathers { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); justify-items: center; color: var(--ui-separator); pointer-events: none; }
+.lf-rv-fill { pointer-events: none; color: var(--ui-rating, var(--ui-action)); clip-path: inset(0 calc(100% - var(--rv-fill, 0%)) 0 0); transition: clip-path 140ms cubic-bezier(.23,1,.32,1); }
+.lf-rv-scale[dir='rtl'] .lf-rv-fill { clip-path: inset(0 0 0 calc(100% - var(--rv-fill, 0%))); }
+.lf-rv-fill .lf-rv-feathers { color: inherit; }
+/* The range input is the keyboard and screen-reader control; pointers use the row. */
+.lf-rv-scale input[type='range'] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.lf-rv-scale:has(input:focus-visible) { outline: 2px solid var(--ui-action); outline-offset: 4px; }
+.lf-rv-scale.is-large svg { width: 40px; height: 40px; }
+.lf-rv-scale:not(.is-large) { min-height: 44px; }
+
+/* Verdict: two clear choices. "Not for me" records a dislike at zero. */
+.lf-rv-verdict { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-top: 16px; }
+.lf-app .lf-rv .lf-rv-verdict button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 8px 12px; border: 0; border-radius: 999px; background: var(--ui-fill); color: var(--ui-ink); font: inherit; font-size: var(--type-subhead); font-weight: 600; transition: transform 100ms ease-out, background-color 160ms ease; }
+.lf-app .lf-rv .lf-rv-verdict button[aria-pressed='true'] { background: color-mix(in srgb, var(--ui-action) 16%, var(--ui-surface)); color: var(--ui-action); box-shadow: inset 0 0 0 1.5px currentColor; }
+.lf-app .lf-rv .lf-rv-verdict [data-review-dislike][aria-pressed='true'] { background: color-mix(in srgb, var(--ui-danger) 12%, var(--ui-surface)); color: var(--ui-danger); }
+.lf-app .lf-rv .lf-rv-verdict button:active:not(:disabled) { transform: scale(.97); }
+
+/* Writing gets the room. */
+.lf-rv-write { padding: 22px 0 18px; }
+.lf-rv-write > label { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; font-size: var(--type-body); font-weight: 700; }
+.lf-rv small { font-size: var(--type-caption); font-weight: 500; color: var(--ui-muted); }
+.lf-app.lf-app.lf-app .lf-rv textarea { display: block; width: 100%; box-sizing: border-box; min-height: 148px; resize: none; overflow: hidden; margin: 0; padding: 14px 16px; border: 1px solid var(--ui-line); border-radius: 16px; background: var(--ui-fill-soft, var(--ui-fill)); color: var(--ui-ink); font: inherit; font-size: var(--type-body); line-height: 1.65; transition: border-color 160ms ease, box-shadow 160ms ease; }
+.lf-app.lf-app.lf-app .lf-rv textarea::placeholder { color: var(--ui-muted); }
+.lf-app.lf-app.lf-app .lf-rv textarea:focus { outline: none; border-color: var(--ui-action); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-action) 18%, transparent); }
+.lf-rv-write-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.lf-rv-spoiler { position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: var(--type-footnote); color: var(--ui-ink); cursor: pointer; }
+.lf-rv-spoiler input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.lf-rv-switch { position: relative; flex: none; width: 44px; height: 26px; border-radius: 13px; background: var(--ui-separator); transition: background-color 180ms ease; }
+.lf-rv-switch::after { content: ''; position: absolute; top: 2px; inset-inline-start: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .25); transition: transform 200ms cubic-bezier(.23,1,.32,1); }
+.lf-rv-spoiler input:checked + .lf-rv-switch { background: var(--ui-action); }
+.lf-rv-spoiler input:checked + .lf-rv-switch::after { transform: translateX(18px); }
+[dir='rtl'] .lf-rv-spoiler input:checked + .lf-rv-switch::after { transform: translateX(-18px); }
+.lf-rv-spoiler input:focus-visible + .lf-rv-switch { outline: 2px solid var(--ui-action); outline-offset: 2px; }
+.lf-rv-count { flex: none; font-size: var(--type-caption); color: var(--ui-muted); font-variant-numeric: tabular-nums; }
+.lf-rv-count.is-near { color: var(--ui-danger); font-weight: 600; }
+
+/* Optional parts as rows that open in place. */
+.lf-rv-more { border-top: 1px solid var(--ui-line); }
+.lf-rv-more > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; list-style: none; cursor: pointer; }
+.lf-rv-more > summary::-webkit-details-marker { display: none; }
+.lf-rv-more > summary > span { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.lf-rv-more > summary strong { font-size: var(--type-subhead); font-weight: 600; }
+.lf-rv-chevron { flex: none; color: var(--ui-muted); transition: transform 200ms cubic-bezier(.23,1,.32,1); }
+.lf-rv-more[open] .lf-rv-chevron { transform: rotate(90deg); }
+[dir='rtl'] .lf-rv-more[open] .lf-rv-chevron { transform: rotate(-90deg); }
+.lf-rv-more > :not(summary) { padding-bottom: 18px; }
+.lf-rv-metrics { display: grid; gap: 4px; }
+.lf-rv-metric { display: grid; grid-template-columns: minmax(0,1fr) minmax(150px, 180px); align-items: center; gap: 12px; }
+.lf-rv-metric > div:first-child { display: grid; gap: 1px; min-width: 0; font-size: var(--type-subhead); }
+.lf-rv-metric > div:first-child > span { overflow-wrap: anywhere; }
+.lf-rv-metric output { font-size: var(--type-caption); font-weight: 600; color: var(--ui-muted); font-variant-numeric: tabular-nums; text-align: start; }
+.lf-app.lf-app.lf-app .lf-rv .lf-rv-moment textarea { min-height: 96px; }
+.lf-rv-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.lf-rating-images { display: flex; flex-wrap: wrap; gap: 10px; }
+.lf-rating-images > div { position: relative; }
+.lf-rating-images img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+.lf-rating-images > div > button { position: absolute; top: 0; inset-inline-end: 0; width: 44px; height: 44px; display: grid; place-items: center; border: 0; color: #fff; background: rgb(0 0 0 / .6); border-radius: 12px; }
+.lf-app .lf-rv :is(.lf-rating-attach,.lf-rv-premium) { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px dashed var(--ui-separator); border-radius: 999px; background: transparent; color: var(--ui-ink); font: inherit; font-size: var(--type-footnote); font-weight: 600; }
+.lf-rating-attach input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.lf-rating-ranking:not(:empty) { border-top: 1px solid var(--ui-line); padding-top: 16px; }
+
+/* Publish stays in reach and says why it is waiting. */
+.lf-rating-footer { flex: 0 0 auto; padding: 12px 20px max(16px, env(safe-area-inset-bottom)); border-top: 1px solid var(--ui-line); background: var(--ui-surface); }
+.lf-rating-footer > p { margin: 0 0 8px; font-size: var(--type-footnote); line-height: 1.5; text-align: center; }
+.lf-rating-footer > p[role='alert'] { color: var(--ui-danger, #d33d48); }
+.lf-rating-footer > .lf-rv-hint { color: var(--ui-muted); }
+.lf-rating-footer > button { width: 100%; min-height: 52px; border: 0; border-radius: 999px; background: var(--ui-action); color: var(--ui-on-action); font: inherit; font-size: var(--type-body); font-weight: 700; transition: transform 100ms ease-out; }
+.lf-rating-footer > button:active:not(:disabled) { transform: scale(.98); }
+.lf-rating-footer > button:disabled { background: var(--ui-fill); color: var(--ui-muted); cursor: default; }
+
+@media (max-width: 360px) {
+  .lf-rv-body { padding-inline: 16px; }
+  .lf-rv .lf-rating-work { margin-inline: -16px; padding-inline: 16px; }
+  .lf-rv .lf-rating-number strong { font-size: 2.75rem; }
+  .lf-rv-scale.is-large svg { width: 34px; height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lf-review-editor-overlay, .lf-rating-sheet, .lf-rv * { animation: none !important; transition: none !important; }
+}
+@media (prefers-reduced-transparency: reduce) { .lf-rv-backdrop { display: none; } }

@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
   var words = {
-    ar: { title:'مراجعتك', rating:'تقييمك للعمل', empty:'لم تقيّم بعد', optional:'اختياري', details:'التقييمات التفصيلية', review:'رأيك', placeholder:'ما الذي بقي معك من هذا العمل؟', recommend:'هل تنصح به؟', yes:'أنصح به', no:'لا أنصح به', spoiler:'تحتوي المراجعة على حرق', extras:'إضافات المراجعة', moment:'لحظة مميزة', momentPlaceholder:'مشهد أو اقتباس لا تنساه...', images:'صور المراجعة', attach:'إرفاق صورة', premium:'إرفاق صور مع Premium', characters:'شخصياتك المفضلة', publishComplete:'نشر وإضافة للمكتملة', publish:'نشر المراجعة', publishing:'جارٍ النشر...', close:'إغلاق', remove:'إزالة الصورة', failure:'تعذّر النشر. مراجعتك محفوظة هنا؛ حاول مجددًا.', outOf:'من 5', limit:'حرف' },
+    ar: { title:'مراجعتك', rating:'تقييمك للعمل', empty:'لم تقيّم بعد', optional:'اختياري', details:'التقييمات التفصيلية', review:'رأيك', placeholder:'ما الذي بقي معك من هذا العمل؟', recommend:'هل تنصح به؟', yes:'أنصح به', no:'لم يعجبني', spoiler:'تحتوي المراجعة على حرق', extras:'إضافات المراجعة', moment:'لحظة مميزة', momentPlaceholder:'مشهد أو اقتباس لا تنساه...', images:'صور المراجعة', attach:'إرفاق صورة', premium:'إرفاق صور مع Premium', characters:'شخصياتك المفضلة', publishComplete:'نشر وإضافة للمكتملة', publish:'نشر المراجعة', publishing:'جارٍ النشر...', close:'إغلاق', remove:'إزالة الصورة', failure:'تعذّر النشر. مراجعتك محفوظة هنا؛ حاول مجددًا.', outOf:'من 5', limit:'حرف' },
     en: { title:'Your review', rating:'Your rating', empty:'Not rated yet', optional:'Optional', details:'Detailed ratings', review:'Your thoughts', placeholder:'What stayed with you after reading?', recommend:'Would you recommend it?', yes:'Recommend', no:'Not for me', spoiler:'This review contains spoilers', extras:'Review extras', moment:'A memorable moment', momentPlaceholder:'A scene or quote you will remember...', images:'Review images', attach:'Attach image', premium:'Attach images with Premium', characters:'Favorite characters', publishComplete:'Publish and mark completed', publish:'Publish review', publishing:'Publishing...', close:'Close', remove:'Remove image', failure:'Could not publish. Your review is still here; try again.', outOf:'out of 5', limit:'characters' }
   };
   function copy(lang) { return words[lang === 'en' ? 'en' : 'ar']; }
@@ -176,17 +176,34 @@
 
   };
 
+  // A word for the score, so a number becomes a feeling. Quarter steps share the word of their band.
+  function ratingWord(value, lang, disliked) {
+    var en = lang === 'en';
+    if (disliked) return en ? 'Not for me' : 'لم يعجبني';
+    if (!(value > 0)) return en ? 'Tap or drag the feathers' : 'المس الريش أو اسحبه لتقيّم';
+    var bands = en ? ['Disappointing','Fair','Good','Great','Amazing','Masterpiece'] : ['مخيّب','مقبول','جيد','رائع','مذهل','تحفة'];
+    return value >= 5 ? bands[5] : bands[Math.min(4, Math.ceil(value) - 1)];
+  }
+  // Pointer position to a quarter step; any touch inside the row counts as at least a quarter.
+  function pointerRating(x, left, width, rtl) {
+    var share = width > 0 ? (x - left) / width : 0;
+    if (rtl) share = 1 - share;
+    return Math.max(0.25, Math.min(5, Math.ceil(share * 20) / 4));
+  }
+  root.LorefyReviewWords = { ratingWord:ratingWord, pointerRating:pointerRating };
+  if (typeof module === 'object' && module.exports) Object.assign(module.exports, { ratingWord:ratingWord, pointerRating:pointerRating });
+
   root.LorefyReviewComposer = function ReviewComposer(p) {
     var R = root.React, h = R.createElement, w = copy(p.language), english = p.language === 'en';
     var textState = R.useState(p.textRef.current || ''), text = textState[0], setText = textState[1];
     var momentState = R.useState(p.momentRef.current || ''), moment = momentState[0], setMoment = momentState[1];
     var busyState = R.useState(false), busy = busyState[0], setBusy = busyState[1];
     var errorState = R.useState(''), error = errorState[0], setError = errorState[1];
-    var viewState=R.useState('write'),view=viewState[0],setView=viewState[1];
-    var host = R.useRef(null), closeButton = R.useRef(null), busyRef = R.useRef(false);
+    var host = R.useRef(null), closeButton = R.useRef(null), busyRef = R.useRef(false), dragging = R.useRef(null);
     var limit = p.premium ? 4000 : 750;
     var isCurrent = function () { return !p.isCurrent || p.isCurrent(); };
     var disliked=isDislike(p.rating,p.recommendation),valid=canPublish(p.rating,p.recommendation);
+    var t=function(ar,en){return english?en:ar;};
     function pickRating(value){if(!isCurrent())return;if(value>0&&p.recommendation==='no')p.onRecommend(null);p.onRating(value);}
     function pickRecommendation(value){
       if(!isCurrent()||busyRef.current)return;
@@ -223,11 +240,24 @@
         previous && previous.isConnected && previous.focus();
       };
     }, []);
-    function feathers(value, pick, name, large) {
-      return h('div', {className:'lf-rating-scale' + (large ? ' is-large' : '')},
-        h('input',{type:'range',min:0,max:5,step:0.25,value:value,'aria-label':name,'aria-valuetext':value?Number(value).toFixed(2)+' '+w.outOf:w.empty,style:{'--rating-progress':(value/5*100)+'%'},onChange:function(event){pick(Number(event.target.value));}}),
-        h('div',{className:'lf-rating-scale-labels','aria-hidden':true},[0,1,2,3,4,5].map(function(n){return h('span',{key:n},String(n));})));
+    // Five feathers you touch or drag. The range input stays for keyboard and screen readers;
+    // iOS does not move a range thumb on tap, so pointer input is read from the row itself.
+    function feathers(value, pick, name, size) {
+      function track(event) {
+        var row=event.currentTarget.getBoundingClientRect();
+        pick(pointerRating(event.clientX,row.left,row.width,!english));
+      }
+      var Feather=p.icons.Feather||root.NenIcons&&root.NenIcons.Feather,px=size==='large'?40:24;
+      var row=function(on){return h('span',{className:'lf-rv-feathers'+(on?' is-on':''),'aria-hidden':true},[0,1,2,3,4].map(function(n){return Feather?h(Feather,{key:n,size:px,strokeWidth:1.6,fill:on?'currentColor':'none'}):h('i',{key:n});}));};
+      return h('div', {className:'lf-rv-scale'+(size?' is-'+size:''),dir:english?'ltr':'rtl',style:{'--rv-fill':(value/5*100)+'%'},
+        // A mouse rates at once; a finger rates on a tap or a sideways drag, so scrolling the sheet over the row never rates.
+        onPointerDown:function(event){if(busyRef.current)return;var mouse=event.pointerType==='mouse';dragging.current={id:event.pointerId,x:event.clientX,y:event.clientY,live:mouse};try{event.currentTarget.setPointerCapture(event.pointerId);}catch(e){}if(mouse)track(event);},
+        onPointerMove:function(event){var d=dragging.current;if(!d||d.id!==event.pointerId)return;if(!d.live){var dx=Math.abs(event.clientX-d.x);if(dx<8||dx<Math.abs(event.clientY-d.y))return;d.live=true;}track(event);},
+        onPointerUp:function(event){var d=dragging.current;dragging.current=null;if(d&&d.id===event.pointerId)track(event);},onPointerCancel:function(){dragging.current=null;}},
+        row(false),h('span',{className:'lf-rv-fill'},row(true)),
+        h('input',{type:'range',min:0,max:5,step:0.25,value:value,disabled:busy,'aria-label':name,'aria-valuetext':value?Number(value).toFixed(2)+' '+w.outOf:w.empty,onChange:function(event){pick(Number(event.target.value));}}));
     }
+    function grow(node){if(node&&node.style){node.style.height='auto';node.style.height=node.scrollHeight+'px';}}
     async function publish() {
       if (!isCurrent() || busyRef.current || !canPublish(p.rating,p.recommendation)) return;
       busyRef.current = true; setBusy(true); setError('');
@@ -235,33 +265,54 @@
       catch (e) { if (isCurrent()) setError(w.failure); }
       finally { busyRef.current = false; if (isCurrent()) setBusy(false); }
     }
-    function optionalTitle(title) { return h('summary', null, h('span', null, title), h('small', null, w.optional)); }
+    function section(key, title, hint, body, open) {
+      return h('details', {className:'lf-rv-more', 'data-review-more':key, open:open||undefined},
+        h('summary', null, h('span', null, h('strong', null, title), h('small', null, hint)), icon(english?'ChevronRight':'ChevronLeft',{size:18,className:'lf-rv-chevron'})), body);
+    }
+    var rated=p.fields.filter(function(field){return p.ratings[field.k]>0;}).length;
+    // Sections open by themselves only when they already hold something; afterwards the reader decides.
+    var opened=R.useRef({details:rated>0,moment:!!moment,images:p.images.length>0}).current;
+    var word=ratingWord(p.rating,p.language,disliked),near=text.length>=limit*0.9;
     return h('div', {className:'nc-fade lf-review-editor-overlay', 'data-no-translate':'1', dir:english ? 'ltr' : 'rtl'},
       h('button', {className:'lf-rating-scrim', tabIndex:-1, 'aria-label':w.close, disabled:busy, onClick:p.onClose}),
-      h('section', {ref:host, className:'nc-sheet lf-rating-sheet lf-review-studio', 'data-review-mid':String(p.work.id), role:'dialog', 'aria-modal':true, 'aria-labelledby':'lf-rating-title'},
-        h('header', Object.assign({className:'lf-rating-header lf-sheet-drag-header'}, root.LorefyWorkPanels?.dragHandlers(host,function(){return isCurrent()&&!busyRef.current;},p.onClose)), h('h2', {id:'lf-rating-title'}, w.title), h('button', {ref:closeButton, type:'button', title:w.close, 'aria-label':w.close, disabled:busy, onClick:p.onClose}, icon('X'))),
-        h('div', {className:'lf-rating-body'},
-          h('div', {className:'lf-rating-work'}, h(root.LorefyCoverMedia,{className:'lf-review-mini-cover',src:p.cover,fallback:p.fallback,alt:p.work.title,workId:p.work.id,language:p.language}), h('div', null, h('span', null, formatLabel(p.work.type,p.language)), h('h3', null, p.work.title), h('p', null, [p.work.auth,p.work.yr].filter(Boolean).join(' · ')))),
-          h('section', {className:'lf-rating-primary', 'aria-label':w.rating},
-            h('div', {className:'lf-rating-heading'}, h('h3', null, w.rating), h('output', {className:'lf-rating-number', 'aria-live':'polite'}, root.NenIcons && root.NenIcons.Feather && h(root.NenIcons.Feather,{size:24,'aria-hidden':true}), valid ? Number(p.rating).toFixed(2) : '—', h('small', null, disliked?(english?'Dislike · 0 out of 5':'عدم إعجاب · صفر من 5'):valid?w.outOf:w.empty))),
-            h('div',{className:'lf-review-score-controls'},h('button',{type:'button','aria-label':english?'Decrease rating':'خفض التقييم',title:english?'Decrease rating':'خفض التقييم',disabled:busy||p.rating<=0,onClick:function(){pickRating(Math.max(0,p.rating-.25));}},icon('Minus')),feathers(p.rating, pickRating, w.rating, true),h('button',{type:'button','aria-label':english?'Increase rating':'زيادة التقييم',title:english?'Increase rating':'زيادة التقييم',disabled:busy||p.rating>=5,onClick:function(){pickRating(Math.min(5,p.rating+.25));}},icon('Plus')))),
-          h('nav',{className:'lf-review-studio-tabs',role:'tablist','aria-label':english?'Review sections':'أقسام المراجعة',onKeyDown:function(event){if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;var buttons=Array.from(event.currentTarget.querySelectorAll('[role=tab]')),i=buttons.indexOf(root.document.activeElement);if(i<0)return;event.preventDefault();var step=event.key===(english?'ArrowRight':'ArrowLeft')?1:-1,next=event.key==='Home'?0:event.key==='End'?2:(i+step+3)%3;buttons[next].click();buttons[next].focus();}},[['write',english?'Your thoughts':'رأيك'],['details',english?'Details':'التفاصيل'],['extras',english?'Extras':'إضافات']].map(function(entry){return h('button',{key:entry[0],type:'button',role:'tab','data-review-view':entry[0],'aria-selected':view===entry[0],tabIndex:view===entry[0]?0:-1,onClick:function(){if(isCurrent())setView(entry[0]);}},entry[1]);})),
-          h('div',{className:'lf-review-view',hidden:view!=='write',role:'tabpanel','aria-label':english?'Your thoughts':'رأيك'},
-          h('div', {className:'lf-rating-recommendation'}, h('p', null, w.recommend), h('div', null, [['yes',w.yes],['no',w.no]].map(function (item) {
-            return h('button', {key:item[0], type:'button', disabled:busy, 'data-review-dislike':item[0]==='no'?'':undefined, 'aria-pressed':p.recommendation===item[0], onClick:function () { pickRecommendation(item[0]); }}, icon(item[0]==='no'?'ThumbsDown':'ThumbsUp'), item[0]==='no'&&!(p.rating>0&&p.recommendation==='no')?(english?'Dislike · 0':'عدم إعجاب · صفر'):item[1]);
-          }))),
-          h('section', {className:'lf-rating-writing'},
+      h('section', {ref:host, className:'nc-sheet lf-rating-sheet lf-rv', 'data-review-mid':String(p.work.id), 'data-rated':valid?'':undefined, role:'dialog', 'aria-modal':true, 'aria-labelledby':'lf-rating-title'},
+        h('header', Object.assign({className:'lf-rv-header lf-sheet-drag-header'}, root.LorefyWorkPanels?.dragHandlers(host,function(){return isCurrent()&&!busyRef.current;},p.onClose)),
+          h('button', {ref:closeButton, type:'button', className:'lf-rv-close', title:w.close, 'aria-label':w.close, disabled:busy, onClick:p.onClose}, icon('X')),
+          h('h2', {id:'lf-rating-title'}, w.title)),
+        h('div', {className:'lf-rv-body'},
+          h('div', {className:'lf-rating-work'},
+            p.cover&&h('span',{className:'lf-rv-backdrop','aria-hidden':true,style:{'--rv-cover':'url("'+String(p.cover).replace(/["\\\n]/g,'')+'")'}}),
+            h(root.LorefyCoverMedia,{className:'lf-review-mini-cover',src:p.cover,fallback:p.fallback,alt:p.work.title,workId:p.work.id,language:p.language}),
+            h('div', null, h('span', null, [formatLabel(p.work.type,p.language),p.work.yr].filter(Boolean).join(' · ')), h('h3', {dir:'auto'}, p.work.title), p.work.auth&&h('p', {dir:'auto'}, p.work.auth))),
+          h('section', {className:'lf-rv-score', 'aria-label':w.rating},
+            h('output', {className:'lf-rating-number', 'aria-live':'polite'},
+              h('strong', {dir:'ltr'}, valid&&!disliked ? Number(p.rating).toFixed(2) : disliked ? '0' : '—'),
+              h('span', {className:'lf-rv-word'}, word)),
+            h('div',{className:'lf-rv-score-row'},
+              h('button',{type:'button',className:'lf-rv-step','aria-label':t('خفض التقييم','Decrease rating'),title:t('خفض التقييم','Decrease rating'),disabled:busy||p.rating<=0,onClick:function(){pickRating(Math.max(0,p.rating-.25));}},icon('Minus')),
+              feathers(p.rating, pickRating, w.rating, 'large'),
+              h('button',{type:'button',className:'lf-rv-step','aria-label':t('زيادة التقييم','Increase rating'),title:t('زيادة التقييم','Increase rating'),disabled:busy||p.rating>=5,onClick:function(){pickRating(Math.min(5,(p.rating||0)+.25));}},icon('Plus'))),
+            h('div', {className:'lf-rv-verdict', role:'group', 'aria-label':w.recommend}, [['yes',w.yes],['no',w.no]].map(function (item) {
+              return h('button', {key:item[0], type:'button', disabled:busy, 'data-review-dislike':item[0]==='no'?'':undefined, 'aria-pressed':p.recommendation===item[0], onClick:function () { pickRecommendation(item[0]); }}, icon(item[0]==='no'?'ThumbsDown':'ThumbsUp',{size:17}), item[1]);
+            }))),
+          h('section', {className:'lf-rv-write'},
             h('label', {htmlFor:'lf-rating-text'}, w.review, h('small', null, w.optional)),
-            h('textarea', {id:'lf-rating-text', dir:'auto', rows:3, value:text, placeholder:w.placeholder, maxLength:limit, onChange:function (event) { if (!isCurrent()) return; p.textRef.current = event.target.value; setText(event.target.value); }}),
-            h('div', {className:'lf-rating-writing-meta'}, h('label', {className:'lf-rating-spoiler'}, h('input', {type:'checkbox', checked:p.spoiler, onChange:function (event) { p.onSpoiler(event.target.checked); }}), w.spoiler), h('span', {dir:'ltr'}, text.length+' / '+limit)))),
-          h('div',{className:'lf-review-view',hidden:view!=='details',role:'tabpanel','aria-label':w.details},h('details', {className:'lf-rating-details',open:true}, optionalTitle(w.details), h('div', {className:'lf-rating-metrics'}, p.fields.map(function (field) {
-            return h('div', {key:field.k, className:'lf-rating-metric'}, h('div', null, h('span', null, label(field.l)), h('output', null, p.ratings[field.k] ? Number(p.ratings[field.k]).toFixed(2) : '—')), feathers(p.ratings[field.k] || 0, function (value) { p.onMetric(field.k,value); },label(field.l)));
-          })))),
-          h('div',{className:'lf-review-view',hidden:view!=='extras',role:'tabpanel','aria-label':w.extras},h('details', {className:'lf-rating-extras',open:true}, optionalTitle(w.extras),
-            h('label', {htmlFor:'lf-rating-moment'}, w.moment), h('textarea', {id:'lf-rating-moment', dir:'auto', rows:2, value:moment, maxLength:1000, placeholder:w.momentPlaceholder, onChange:function (event) { if (!isCurrent()) return; p.momentRef.current = event.target.value; setMoment(event.target.value); }}),
-            h('div', {className:'lf-rating-images'}, h('p', null, w.images), p.images.map(function (url,index) { var name=(english?'Review image ':'صورة المراجعة ')+(index+1);return h('div', {key:index+':'+url,className:'lf-rating-attachment'}, h(root.LorefyCoverMedia,{className:'lf-review-attachment-media',src:url,alt:name,kind:'image',workId:p.work.id+':attachment:'+index,language:p.language}), h('button', {type:'button',className:'lf-rating-remove',title:w.remove+' '+(index+1), 'aria-label':w.remove+' '+(index+1), onClick:function () { p.onRemoveImage(index); }}, icon('X'))); }),
-              p.premium && p.images.length < 10 ? h('label', {className:'lf-rating-attach'}, icon('Plus'), h('span', null, w.attach), h('input', {type:'file', accept:'image/*', onChange:p.onUpload})) : !p.premium && h('button', {type:'button', onClick:p.onPaywall}, icon('Lock'), w.premium)),
-            h('div', {className:'lf-rating-ranking', 'data-lf-review-ranking':'', 'aria-label':w.characters})))),
-        h('footer', {className:'lf-rating-footer'}, error && h('p', {role:'alert'}, error), h('button', {type:'button', disabled:busy || !valid, onClick:publish}, busy ? w.publishing : p.completeOnPublish ? w.publishComplete : w.publish))));
+            h('textarea', {id:'lf-rating-text', ref:grow, dir:'auto', rows:5, value:text, placeholder:w.placeholder, maxLength:limit, 'aria-describedby':'lf-rv-count', onChange:function (event) { if (!isCurrent()) return; p.textRef.current = event.target.value; setText(event.target.value); grow(event.target); }}),
+            h('div', {className:'lf-rv-write-meta'},
+              h('label', {className:'lf-rv-spoiler'}, h('input', {type:'checkbox', role:'switch', checked:p.spoiler, onChange:function (event) { p.onSpoiler(event.target.checked); }}), h('span',{className:'lf-rv-switch','aria-hidden':true}), w.spoiler),
+              h('span', {id:'lf-rv-count', className:'lf-rv-count'+(near?' is-near':''), dir:'ltr'}, text.length+' / '+limit))),
+          p.fields.length>0&&section('details', w.details, rated?t(rated+' من '+p.fields.length,rated+' of '+p.fields.length):w.optional,
+            h('div', {className:'lf-rv-metrics'}, p.fields.map(function (field) {
+              return h('div', {key:field.k, className:'lf-rv-metric'}, h('div', null, h('span', null, label(field.l)), h('output', {dir:'ltr'}, p.ratings[field.k] ? Number(p.ratings[field.k]).toFixed(2) : '—')), feathers(p.ratings[field.k] || 0, function (value) { p.onMetric(field.k,value); },label(field.l)));
+            })), opened.details),
+          section('moment', w.moment, moment?t('مكتوبة','Added'):w.optional,
+            h('div',{className:'lf-rv-moment'},h('label', {htmlFor:'lf-rating-moment',className:'lf-rv-hidden'}, w.moment), h('textarea', {id:'lf-rating-moment', dir:'auto', rows:3, value:moment, maxLength:1000, placeholder:w.momentPlaceholder, onChange:function (event) { if (!isCurrent()) return; p.momentRef.current = event.target.value; setMoment(event.target.value); }})), opened.moment),
+          section('images', w.images, p.images.length?String(p.images.length):(p.premium?w.optional:'Premium'),
+            h('div', {className:'lf-rating-images'}, p.images.map(function (url,index) { var name=(english?'Review image ':'صورة المراجعة ')+(index+1);return h('div', {key:index+':'+url,className:'lf-rating-attachment'}, h(root.LorefyCoverMedia,{className:'lf-review-attachment-media',src:url,alt:name,kind:'image',workId:p.work.id+':attachment:'+index,language:p.language}), h('button', {type:'button',className:'lf-rating-remove',title:w.remove+' '+(index+1), 'aria-label':w.remove+' '+(index+1), onClick:function () { p.onRemoveImage(index); }}, icon('X'))); }),
+              p.premium && p.images.length < 10 ? h('label', {className:'lf-rating-attach'}, icon('ImagePlus'), h('span', null, w.attach), h('input', {type:'file', accept:'image/*', onChange:p.onUpload})) : !p.premium && h('button', {type:'button', className:'lf-rv-premium', onClick:p.onPaywall}, icon('Lock'), w.premium)), opened.images),
+          h('div', {className:'lf-rating-ranking', 'data-lf-review-ranking':'', 'aria-label':w.characters})),
+        h('footer', {className:'lf-rating-footer'}, error && h('p', {role:'alert'}, error),
+          !valid&&!error&&h('p', {className:'lf-rv-hint', id:'lf-rv-hint'}, t('قيّم العمل بالريش أو اختر «لم يعجبني» لتنشر.','Rate with the feathers or choose “Not for me” to publish.')),
+          h('button', {type:'button', disabled:busy || !valid, 'aria-describedby':!valid?'lf-rv-hint':undefined, onClick:publish}, busy ? w.publishing : p.completeOnPublish ? w.publishComplete : w.publish))));
   };
 })(typeof window !== 'undefined' ? window : this);

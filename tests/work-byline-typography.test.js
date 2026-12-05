@@ -76,7 +76,7 @@ test('search byline is readable and bounded to two font-relative lines; rails ke
 test('byline fixes have matching runtime/offline asset versions',()=>{
  const entry=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
  for(const file of ['modules/lorefy-review-editor.js','modules/lorefy-explore-studio.js','styles/lorefy-work-cinema.css','styles/lorefy-explore-cinema.css']){
-  const version=file==='modules/lorefy-explore-studio.js'?'20261203-explore-moods-v1':file==='styles/lorefy-explore-cinema.css'?'20261110-explore-flow-v1':file==='styles/lorefy-work-cinema.css'?'20261204-work-votes-v1':'20261204-work-votes-v1';
+  const version=file==='modules/lorefy-explore-studio.js'?'20261203-explore-moods-v1':file==='styles/lorefy-explore-cinema.css'?'20261110-explore-flow-v1':file==='styles/lorefy-work-cinema.css'?'20261204-work-votes-v1':'20261205-review-composer-v1';
   assert.ok(entry.includes(file+'?v='+version));
   assert.ok(sw.includes(file+'?v='+version));
  }

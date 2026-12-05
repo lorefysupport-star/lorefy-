@@ -27,7 +27,8 @@ test('work and detailed rating sliders retain quarter precision in values and ac
   assert.equal(sliders[0].props['aria-valuetext'],'4.25 out of 5');
   sliders[0].props.onChange({target:{value:'4.75'}});assert.equal(picked,4.75);
   sliders[1].props.onChange({target:{value:'4.25'}});assert.deepEqual(metric,['story',4.25]);
-  assert.ok(nodes.some(n=>n.props.className==='lf-rating-number'&&n.children.includes('4.25')));
+  const number=nodes.find(n=>n.props.className==='lf-rating-number');
+  assert.ok(number.children.some(n=>n.type==='strong'&&n.children.includes('4.25')));
   assert.ok(nodes.some(n=>n.type==='output'&&n.children.includes('4.75')));
 });
 test('chapter storage accepts every quarter including zero for comment-only input, rejects other fractions', () => {

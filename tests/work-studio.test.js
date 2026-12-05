@@ -23,10 +23,10 @@ test('book progress uses pages and volume without inventing chapter fields',()=>
 test('reading studio has distinct responsive composition and destructive styling',()=>{
  const css=fs.readFileSync('styles/lorefy-work-studio.css','utf8');assert.match(css,/lf-status-choices/);assert.match(css,/lf-studio-work/);assert.match(css,/\.lf-studio-destructive\{[^}]*color:#ff969c/);assert.match(css,/max-height/);
 });
-test('review studio has three views, one writing field and guarded quarter-step controls',()=>{
+test('review composer keeps one page, one writing field and guarded quarter-step controls',()=>{
  const vm=require('node:vm');render();const sandbox={React:global.React,NenIcons:global.NenIcons};vm.runInNewContext(fs.readFileSync('modules/lorefy-review-editor.js','utf8'),sandbox);
  const events=[],tree=sandbox.LorefyReviewComposer({work:{id:'w',title:'Actual'},language:'en',rating:3.5,ratings:{},fields:[],textRef:{current:''},momentRef:{current:''},icons:{},images:[],onRating:n=>events.push(n),isCurrent:()=>true});
- const all=nodes(tree);assert.equal(all.filter(n=>n.props['data-review-view']).length,3);assert.equal(all.filter(n=>n.props.id==='lf-rating-text').length,1);
+ const all=nodes(tree);assert.equal(all.filter(n=>n.props['data-review-view']).length,0);assert.deepEqual(all.filter(n=>n.props['data-review-more']).map(n=>n.props['data-review-more']),['moment','images']);assert.equal(all.filter(n=>n.props.id==='lf-rating-text').length,1);
  all.find(n=>n.props['aria-label']==='Increase rating').props.onClick();all.find(n=>n.props['aria-label']==='Decrease rating').props.onClick();assert.deepEqual(events,[3.75,3.25]);
 });
 test('character studio uses an actual portrait gallery while retaining source search and rating controls',()=>{
