@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-05T18:42:59.610Z
-Source commit: fcd4706910d021d0e77205902048c3cc03f342a8
+Observed: 2026-12-05T19:05:48.212Z
+Source commit: f74828ff0eb14b6c17c0b312f3972832650494fb
 
 # Tests Source Inventory
 
@@ -440,6 +440,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/social-profile-ui.test.js](../../tests/social-profile-ui.test.js) (6202 bytes)
 - [tests/source-attribution-label.test.js](../../tests/source-attribution-label.test.js) (2002 bytes)
 - [tests/stable-picker-rendering.test.js](../../tests/stable-picker-rendering.test.js) (8300 bytes)
+- [tests/startup-network-order.test.js](../../tests/startup-network-order.test.js) (1011 bytes)
 - [tests/state-recovery-runtime.test.js](../../tests/state-recovery-runtime.test.js) (6083 bytes)
 - [tests/state-sync-deletions.test.js](../../tests/state-sync-deletions.test.js) (10597 bytes)
 - [tests/statistics-activity-dates.test.js](../../tests/statistics-activity-dates.test.js) (5176 bytes)

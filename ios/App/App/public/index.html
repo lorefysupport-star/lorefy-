@@ -869,10 +869,13 @@
           try { await window.LorefyPreviewReaders.prepare(BE, sess); }
           catch (error) { console.warn('[Lorefy] preview readers:', error); }
         }
-        await preparePremiumState(BE, sess);
+        // The entitlement check and the account pull are independent requests: run them together.
+        var premiumReady = preparePremiumState(BE, sess);
         if (sess && BE.mode === 'live' && BE.pull) { try{ await BE.pull(sess.userId); }catch(e){} }
+        await premiumReady;
         if (sess && BE.startSync) { try{ BE.startSync(sess.userId); }catch(e){} }
-        if (sess && window.LorefyArtwork) { try{ await window.LorefyArtwork.hydrate(sess.userId); }catch(e){ console.warn('[Lorefy] artwork restore:',e); } }
+        // Not awaited: hydrate announces lorefy:artwork-ready, so custom covers fill in after mount.
+        if (sess && window.LorefyArtwork) { window.LorefyArtwork.hydrate(sess.userId).catch(function(e){ console.warn('[Lorefy] artwork restore:',e); }); }
         var id = localIdentity();
         var preferences = localPreferences();
         var ready = !!(sess && id && id.name && id.un && preferences && preferences.onboardingVersion === 2);

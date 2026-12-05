@@ -78,3 +78,17 @@ Measured in Chromium at 390 px with a 4x CPU slowdown, demo mode, service worker
   - Real-user monitoring.
 - Realtime WAL polling is the top database statement: 3.1 million calls, 6 ms mean.
 - Cache keys moved to `20261205-local-fonts-v1` (share-composer and legal CSS) and `20261205-text-cache-v1` (catalog identity, loader and workers). Full suite: 3804 pass.
+
+## Startup follow-up: what actually delays the first screen
+
+The owner asked to (A) load catalog data after first paint and (B) load share, shop and character modules on demand. Both were measured first (4x CPU, demo, medians):
+
+- (A) Deferring catalog part01: no gain. The tab bar showed at about 2.4 s either way, with the same works count. Not applied.
+- (B) Share studio, share composer, profile shop and character system each cost about 1 ms of script evaluation at startup. Character system is called synchronously in many places, so deferring it would change behavior. Not applied.
+- Real costs found:
+  - Signed-in (live) startup waited on network requests one after another before mounting: entitlements, then the account pull, then custom-artwork links. Demo mode skips all three, so the timings above do not include them.
+  - Style recalculation: after each render about 1,300 elements recalculate (100 to 160 ms each at 4x). Removing all 241 `:has()` rules as an experiment saved about 465 ms (16%) of time to tab. Not done: a rewrite is large and risks visual changes.
+  - Catalog cleanup at load: about 170 ms in `lorefy-catalog-quality.js` and 120 ms in `lorefy-catalog-identity.js` at 4x.
+- Fix applied (owner chose this option): in the mount script in [index.html](../../index.html), `preparePremiumState` now starts before `BE.pull` and is awaited after it, so the two requests overlap. `LorefyArtwork.hydrate` is no longer awaited; it already sends `lorefy:stored-state` and `lorefy:artwork-ready` when links resolve, so custom covers fill in just after mount. `tests/startup-network-order.test.js` pins the order. Full suite: 3806 pass. `ios:prepare` and `cap copy ios` were run.
+- Not measured on a device or with a live account. Custom covers may appear a moment after the first screen.
+- Unverified observation: `BE.pull` clears every `lorefy.user.` key, including the cached `lorefy.user.premium.v2` flag, when it replaces local state. The in-memory `LOREFY_FEATURES.premium` stays correct.
