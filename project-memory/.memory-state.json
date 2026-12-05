@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "head": "c67f66708dfdd5d76bd83cd97f3f392c90885d02",
+  "head": "e3796f98e4d3d8068a4c315f7eb3b075068a472c",
   "branch": "ui/apple-foundation",
   "fingerprints": {
     "package.json": "d9ec01fa76c641f326f9f40484bf2a4a014dc8e948ddbc3027de3c68dfa00364",
@@ -5956,19 +5956,19 @@
     "apple:audit",
     "apple:audit:strict"
   ],
-  "verifiedAt": "2026-12-05T20:19:55.928Z",
+  "verifiedAt": "2026-12-05T20:26:44.504Z",
   "artifacts": {
-    "04-Current-State.md": "4230759bcd400e8f232fea3b34eabb7dc42879df96dac472eecadaf31d040738",
-    "07-Source-Atlas.md": "7115fe7e665e7e85fee6fc50353c98b10226b4b5091528de184faad64a6e8292",
-    "generated/Source-Modules.md": "3dfb0ffac5c6808bcebec11624bddc3b02af09a484ee733a77046759c328df8c",
-    "generated/Source-Styles.md": "6d1fab9ea0f4f64ae0f9294550134e9ef4fe1ff84918b95a6789bab390168139",
-    "generated/Source-Backend.md": "b948dae5e1fa7abee1cc1ed7c015eb47db8db619e595b5292452fe3149637988",
-    "generated/Source-Tooling.md": "8a4c4781cd9cbd9887ca45dbfd1589d2a3c4c33810133712fe4b6d48228449e1",
-    "generated/Source-Tests.md": "870ae0be3027a7dc6c5c061fcd612356d851bc1f62d9394bfb37dde53ea0f08c",
-    "generated/Source-Docs.md": "ea2c74f89cff21dcf8f464b531515cb38bc8396687f599fe75fb56cde5a0d31c",
-    "generated/Source-Database.md": "a0920bc562689fc986886d31f70483241b02d0b6e8f945b9fc0af35bc3221e70",
-    "generated/Source-Native.md": "232ced937a3cc69c0bfe654425db8f23548fe6e721b398c6e25d140ded31b924",
-    "generated/Source-Shell.md": "4a2c84939738964693b59ade57394269727bb70457d0f5dfdd5ec904f611a4b5",
+    "04-Current-State.md": "1ea62d3e57ca08af856c4d158123f42a65ff1980d0a10d40ecae82c91f7625d1",
+    "07-Source-Atlas.md": "d729842fb0aa433175ce8f21ed585ad9490734e77504383e875d549a26a3fe58",
+    "generated/Source-Modules.md": "4cbcaae9ca43ca3f668e416fc7a5af08763a052121acac00a4483b9c4d968684",
+    "generated/Source-Styles.md": "83ca4eea38fc08330cdfe02e4e4e21e837ef40e136421d725ad9931122bbfb53",
+    "generated/Source-Backend.md": "785f6ab7bf9d41bb5ce94e46fe1e33bb94fa327c301986390d0a8a57cc8d65cd",
+    "generated/Source-Tooling.md": "dde82e13bc1ec2b71d8f9755f3e0d7622cd73980ee286d340e009cad96622460",
+    "generated/Source-Tests.md": "dddc793ebcabb67117f39f2223933e103ce3aeb333a0bdefd62bb0b6cc562b6b",
+    "generated/Source-Docs.md": "230a8335f9f9d24eb2b603c3132713b3de0ce51ad18db80e4029b76a90782704",
+    "generated/Source-Database.md": "f178c521a2f54059c4917bb8a439c9759183806073b6f6e91207b4ac3f5fe555",
+    "generated/Source-Native.md": "9858bd79750060d2485d5a9bd55a13316e30ac1845269b42d051da50a4c597df",
+    "generated/Source-Shell.md": "8e58ddbf01935698592d2f57a0cff3194681162ee7394d59d924761d7d9aa0de",
     "generated/Project-Brain.canvas": "3955aeb46974f461d4321dc37f303afcaa8e59281d1038629295e32ef4cbc3f1",
     "brain-map.json": "514b1dba59d7fc49c8bbe6b34ea711e6e6fe349c99de71ac1169bbb7bb16721f"
   }

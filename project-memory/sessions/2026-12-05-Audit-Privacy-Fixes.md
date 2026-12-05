@@ -125,3 +125,15 @@ The cost is not additive per file, so the full gain needs every `:has()` rule re
 - Full suite before the bump: 3807 pass. The 107 build and release tests pass after it.
 - Git: the branch was pushed to GitHub. Git LFS prune found nothing to remove. Tracked `.log` files under `qa/` and `output/` are cited as evidence in project memory and were kept.
 - No EAS build or TestFlight upload was started.
+
+## Pre-upload check of push and sign-in (owner request, build 39)
+
+- Push, server side, read in production:
+  - The trigger `dispatch_notification_push` on `public.notifications` is enabled. It posts to `dispatch-notifications` with the vault secret `lorefy_push_webhook_secret`.
+  - 30 iOS device tokens are registered, all `production`, last seen 2026-12-04.
+  - A probe through `net.http_post` with the vault secret and an all-zero notification id returned 404 `notification_not_found`. So the secret is accepted, the APNs environment variables are set (otherwise 503), and the database lookup works. Nothing was sent to any device.
+  - No notification has been created since 2026-11-29, so version 9 has not yet sent a real alert. APNs acceptance of the key needs one real alert after install.
+- Push, app side: the `@capacitor/push-notifications` plugin is in `CapApp-SPM`. `AppDelegate` forwards the APNs token and failures. Release `APS_ENVIRONMENT` is production, which matches TestFlight.
+- Sign in with Apple and Google: `backend/lorefy-ios-oauth.js`, `lorefy-ios-bridge.js`, the entitlements, the URL schemes (`com.lorefy.app`, `lorefy`) and the Capacitor config are unchanged since before the last real sign-ins in `auth.identities`: Apple 2026-12-04 (303 identities), Google 2026-11-24 (180).
+- The 48 auth, sign-in, push, notification, startup and session test files pass: 601 tests.
+- EAS CLI 28.1.1 is signed in as the account owner of `lorefy`.
