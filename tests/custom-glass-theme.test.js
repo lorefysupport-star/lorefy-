@@ -5,7 +5,7 @@ const design=require('../modules/lorefy-design-system.js');
 const read=file=>fs.readFileSync(file,'utf8');
 
 test('custom glass is loaded before fixed cinematic important layers and cached',()=>{
- const asset='styles/lorefy-custom-glass.css?v=20261203-explore-sheets-v1';
+ const asset='styles/lorefy-custom-glass.css?v=20261205-soft-themes-v1';
  const html=read('index.html');assert.ok(html.includes(asset));assert.ok(read('sw.js').includes(asset));
  assert.ok(html.indexOf(asset)<html.indexOf('styles/lorefy-home-cinema.css'));
 });

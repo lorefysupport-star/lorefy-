@@ -102,7 +102,8 @@ test('quick light and dark changes retain the custom color',()=>{
   const design=require('../modules/lorefy-design-system.js');
   assert.equal(design.withBase('custom-dark-12abef','light'),'custom-light-12abef');
   assert.equal(design.withBase('custom-light-12abef','dark'),'custom-dark-12abef');
-  assert.equal(design.withBase('pink','dark'),'dark');
+  assert.equal(design.withBase('pink','dark'),'pink-dark');
+  assert.equal(design.withBase('teal-dark','light'),'teal-light');
 });
 test('native color picker input updates the draft immediately before confirmation',()=>{
   const h=settingsHarness(),nodes=h.render();

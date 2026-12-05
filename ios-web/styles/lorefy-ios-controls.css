@@ -12,7 +12,7 @@ html .lf-app.lf-app .lf-navigation-back:not(.lf-work-hero-control) { width: 44px
 html .lf-app.lf-app .lf-navigation-back:active { opacity: .7; }
 /* Every sheet: plain leading action, one prominent trailing action. */
 html .lf-app.lf-app :is(.lf-settings-head>button,.lf-customize-sheet>div:first-child>button) { width: auto !important; min-width: 64px; min-height: 44px !important; padding: 8px 16px !important; border: 0 !important; border-radius: 999px !important; font-size: var(--type-subhead) !important; font-weight: 600 !important; text-align: center !important; }
-html .lf-app.lf-app :is(.lf-settings-head>button,.lf-customize-sheet>div:first-child>button:last-child) { background: var(--ui-action) !important; color: var(--ui-on-action) !important; }
+html .lf-app.lf-app :is(.lf-settings-head>button,.lf-customize-sheet>div:first-child>button:last-child) { background: var(--ui-action-fill, var(--ui-action)) !important; color: var(--ui-on-action-fill, var(--ui-on-action)) !important; box-shadow: var(--ui-glow, none); }
 html .lf-app.lf-app .lf-customize-sheet>div:first-child>button:first-child { background: transparent !important; color: var(--ui-ink) !important; }
 /* Search fields are filled capsules; the caret and focus ring carry state. */
 html .lf-app.lf-app :is(.lf-search-box,.lf-design-inline-search,.lf-explore-format-search) { min-height: 44px !important; padding-block: 0 !important; border: 0 !important; border-radius: 999px !important; background: var(--ui-fill) !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
@@ -254,6 +254,10 @@ html .lf-app .lf-community-post-menu.opens-up>div {
 
 html .lf-app :is(.lf-settings-sheet,.lf-customize-sheet,.lf-interface-panel) {
   background: var(--ui-bg) !important;
+}
+/* The profile editor sits on the theme's soft corner blooms. */
+html .lf-app .lf-customize-sheet {
+  background: var(--ui-page-wash), var(--ui-bg) !important;
 }
 
 html :is(.lf-explore-cinema,.lf-library-cinema,.lf-work-panel,.lf-rating-sheet,.lf-settings-sheet,.lf-interface-panel,.lf-customize-sheet)

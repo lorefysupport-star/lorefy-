@@ -338,6 +338,11 @@
     theme = theme || (doc.documentElement && doc.documentElement.getAttribute('data-lorefy-theme'));
     if (theme === 'dark') return {background:'#0b0b0c',bottom:'#171719',ink:'#f5f5f7',muted:'#a8a8b0',fill:'#242426',accent:'#f0f0f3',onAccent:'#171719'};
     if (theme === 'pink') return {background:'#fff7fa',bottom:'#f8eaf0',ink:'#30232b',muted:'#806576',fill:'#f4dfe8',accent:'#a53662',onAccent:'#ffffff'};
+    var design = typeof global !== 'undefined' && global.LorefyDesignSystem;
+    if (design && design.isPreset(theme)) {
+      var p = design.palette(theme);
+      return {background:p.bg,bottom:p.fill2,ink:p.text,muted:p.sub,fill:p.fill,accent:p.accent,onAccent:p.onAccent};
+    }
     return {background:'#f7f9f9',bottom:'#eef3f3',ink:'#17282b',muted:'#566c70',fill:'#eef3f3',accent:'#006f6b',onAccent:'#ffffff'};
   }
 

@@ -9,11 +9,11 @@ test('three distinct palettes retain boolean compatibility and neutral dark acti
   assert.deepEqual(design.palette(true), design.palette('dark'));
   assert.deepEqual(design.palette(false), design.palette('light'));
   assert.equal(design.palette('dark').accentSoft, '#29292C');
-  assert.equal(design.palette('pink').accent, '#A53662');
+  assert.equal(design.palette('pink').accent, design.palette('pink-light').accent);
   assert.notEqual(design.palette('pink').bg, design.palette('light').bg);
 });
 test('appearance normalizes persisted values without treating pink as dark', () => {
-  assert.equal(design.normalizeMode('pink'), 'pink');
+  assert.equal(design.normalizeMode('pink'), 'pink-light');
   assert.equal(design.normalizeMode('invalid'), 'dark');
   assert.equal(design.normalizeMode(false), 'light');
 });

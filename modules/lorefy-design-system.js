@@ -5,12 +5,28 @@
 })(typeof window !== 'undefined' ? window : this, function () {
   'use strict';
 
+  // Ready-made themes: one tonal ramp each, strongest to lightest (owner palette, 2026-12-05).
+  var PRESETS = {
+    teal:['#0D6E5D','#14A085','#2EC7A4','#6DE7C1','#B5F5DB','#E8FFF5'],
+    violet:['#B79AFF','#C9AEFF','#D9C5FF','#E6D9FF','#F2ECFF','#FAF7FF'],
+    blue:['#78C6FF','#9DD7FF','#BCE7FF','#D6F0FF','#EAF7FF','#F5FBFF'],
+    orange:['#FFB347','#FFC76B','#FFD895','#FFE4B3','#FFF2D9','#FFF9ED'],
+    pink:['#FF5CA8','#FF7DB9','#FFA6D0','#FFC7E4','#FFE3F1','#FFF5FA']
+  };
+  var PRESET_MODE = /^(teal|violet|blue|orange|pink)-(light|dark)$/;
+
   // React and the imperative screens use the same semantic palette.
   function normalizeMode(value) {
     if (value === false || value === 'light') return 'light';
     if (typeof value === 'string' && /^custom-(light|dark)-[\da-f]{6}$/i.test(value)) return value.toLowerCase();
-    return value === 'pink' ? 'pink' : 'dark';
+    if (typeof value === 'string' && PRESET_MODE.test(value)) return value;
+    // The old single pink theme became the light rose preset.
+    return value === 'pink' ? 'pink-light' : 'dark';
   }
+  function isPreset(mode){return PRESET_MODE.test(normalizeMode(mode));}
+  function presetName(mode){mode=normalizeMode(mode);return isPreset(mode)?mode.split('-')[0]:null;}
+  function isTinted(mode){return isCustom(mode)||isPreset(mode);}
+  function themes(){return Object.keys(PRESETS).map(function(id){return {id:id,ramp:PRESETS[id].slice()};});}
 
   function customMode(color, base) {
     if (typeof color !== 'string' || !/^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(color) || !['light','dark'].includes(base)) return null;
@@ -19,7 +35,7 @@
     return 'custom-'+base+'-'+hex;
   }
   function isCustom(mode){return normalizeMode(mode).startsWith('custom-');}
-  function baseMode(mode){mode=normalizeMode(mode);return isCustom(mode)?mode.split('-')[1]:mode;}
+  function baseMode(mode){mode=normalizeMode(mode);return isCustom(mode)?mode.split('-')[1]:isPreset(mode)?mode.split('-')[1]:mode;}
   function isDark(mode){return baseMode(mode)==='dark';}
   function customSettings(mode){mode=normalizeMode(mode);return {color:isCustom(mode)?'#'+mode.split('-')[2]:'#3687bb',base:isDark(mode)?'dark':'light'};}
   function saveMode(mode,storage){
@@ -28,6 +44,7 @@
   }
   function readMode(storage){try{return normalizeMode(storage.getItem('lorefy.ui.theme.v1'));}catch(_){return 'dark';}}
   function rgb(hex){return hex.slice(1).match(/../g).map(function(c){return parseInt(c,16);});}
+  function rgbaOf(hex,alpha){return 'rgba('+rgb(hex).join(',')+','+alpha+')';}
   function mix(a,b,weight){var other=rgb(b);return '#'+rgb(a).map(function(c,i){return Math.round(c*(1-weight)+other[i]*weight).toString(16).padStart(2,'0');}).join('');}
   function luminance(hex){return rgb(hex).map(function(c){c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);}).reduce(function(sum,c,i){return sum+c*[.2126,.7152,.0722][i];},0);}
   function contrast(a,b){var x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
@@ -66,6 +83,32 @@
     return p;
   }
 
+  // Light: surfaces walk down the ramp, ink is the ramp hue near black. Dark: the most vivid step tints the blacks.
+  function presetPalette(name,dark){
+    var r=PRESETS[name],base=rawPalette(dark?'dark':'light'),rgba=function(hex,a){return 'rgba('+rgb(hex).join(',')+','+a+')';};
+    var vivid=r.slice().sort(function(a,b){var x=rgb(a),y=rgb(b);return (Math.max.apply(0,y)-Math.min.apply(0,y))-(Math.max.apply(0,x)-Math.min.apply(0,x));})[0];
+    var p=Object.assign({},base,{preset:name,ramp:r.slice()});
+    if(dark){
+      p.bg=mix('#000000',vivid,.09);p.card=p.card2=p.sheet=mix('#000000',vivid,.15);
+      p.card3=p.field=p.fill=p.elevated=mix('#000000',vivid,.23);p.fill2=mix('#000000',vivid,.12);
+      p.accent=p.accentText=p.rating=vivid;p.accentSoft=mix(p.bg,vivid,.24);
+      p.text=mix(r[5],'#ffffff',.4);p.text2=mix(r[4],'#ffffff',.25);p.sub=p.sub2=p.placeholder=mix(r[3],p.bg,.3);
+      p.border=mix(p.bg,vivid,.2);p.hairline=mix(p.bg,vivid,.32);
+      p.onAccent=mix('#000000',vivid,.16);p.shadow='0 14px 34px rgba(0,0,0,.36)';p.scrim='rgba(0,0,0,.66)';
+    }else{
+      p.bg=r[5];p.card=p.card2=p.sheet=p.elevated=mix('#ffffff',r[5],.35);
+      p.card3=p.field=p.fill=mix(r[5],r[4],.55);p.fill2=mix(r[5],r[4],.25);
+      p.accent=p.accentText=p.rating=r[0];p.accentSoft=mix(r[4],r[3],.35);
+      p.text=mix('#000000',r[0],.22);p.text2=mix('#000000',r[0],.36);p.sub=p.sub2=p.placeholder=mix('#000000',r[0],.5);
+      p.border=mix(r[5],r[3],.45);p.hairline=mix(r[4],r[3],.5);
+      p.shadow='0 14px 34px '+rgba(vivid,.2);p.scrim=rgba(mix('#000000',r[0],.3),.4);
+    }
+    p.trackOff=p.hairline;p.toggleBg=p.border;
+    p.blue=p.green=p.accent; // supplementary accents follow the theme, as the old pink theme did
+    p.navBg=rgba(p.card,.96);p.barBg=rgba(p.bg,.97);
+    return p;
+  }
+
   function tokens(mode){
     var p=palette(mode),map={bg:'bg',surface:'card',fill:'fill','fill-soft':'fill2',ink:'text',secondary:'text2',muted:'sub',line:'border',separator:'hairline',
       action:'accent','on-action':'onAccent',selected:'accentSoft',rating:'rating',danger:'red',success:'green',gold:'gold',nav:'navBg',bar:'barBg',shadow:'shadow'};
@@ -92,7 +135,17 @@
     result['--ui-glass-edge']=mix(p.border,p.text,.22);
     result['--ui-glass-shadow']='inset 0 1px 0 '+result['--ui-glass-highlight']+',inset 0 -1px 0 rgba(0,0,0,.08),0 6px 20px rgba(0,0,0,'+(dark?'.22':'.08')+')';
     var wash=dark?.10:normalizeMode(mode)==='light'?.025:.045;
-    result['--ui-page-wash']='linear-gradient(145deg,'+mix(p.bg,p.accent,wash)+' 0%,'+p.bg+' 48%,'+mix(p.bg,p.fill2,.7)+' 100%)';
+    // Soft blooms in the page corners, like light behind frosted glass (owner palette style).
+    var hue=p.ramp?(dark?p.accent:p.ramp[2]):p.accent,bloom=isTinted(mode)?(dark?.2:.42):(dark?.07:.035);
+    result['--ui-page-wash']='radial-gradient(90% 55% at 0% 18%,'+rgbaOf(hue,bloom)+',transparent 70%),radial-gradient(90% 55% at 100% 82%,'+rgbaOf(hue,bloom*.75)+',transparent 70%),'+
+      'linear-gradient(145deg,'+mix(p.bg,p.accent,wash)+' 0%,'+p.bg+' 48%,'+mix(p.bg,p.fill2,.7)+' 100%)';
+    // The vivid swatch as a filled control, with whichever ink reads on it.
+    var fill=p.ramp?(dark?p.accent:p.ramp[0]):p.accent,ink=p.ramp?mix('#000000',p.ramp[0],.2):p.onAccent;
+    var onFill=contrast(fill,'#ffffff')>=contrast(fill,ink)?'#ffffff':ink;
+    result['--ui-action-fill']=fill;result['--ui-on-action-fill']=contrast(onFill,fill)>=4.5?onFill:p.onAccent;
+    if(contrast(result['--ui-on-action-fill'],fill)<4.5){result['--ui-action-fill']=p.accent;result['--ui-on-action-fill']=p.onAccent;}
+    result['--ui-glow']='0 10px 26px '+rgbaOf(fill,dark?.3:.34)+',inset 0 1px 0 rgba(255,255,255,'+(dark?.18:.55)+')';
+    result['--ui-tint']=p.ramp?p.ramp[dark?2:3]:p.accentSoft;
     return result;
   }
 
@@ -110,16 +163,7 @@
   function rawPalette(mode) {
     mode = normalizeMode(mode);
     if(isCustom(mode))return customPalette(mode);
-    if (mode === 'pink') return Object.assign({}, palette('light'), {
-      card:'#FFFAFC',card2:'#FFFAFC',sheet:'#FFFAFC',elevated:'#FFFAFC',
-      blue:'#A53662',green:'#A53662',gold:'#A53662',
-      shadow:'0 12px 32px rgba(92,35,60,.10)',scrim:'rgba(48,22,35,.38)',
-      bg: '#FFF7FA', card3: '#F9EAF0', field: '#F9EAF0', fill: '#F9EAF0', fill2: '#FFF0F5',
-      accent: '#A53662', accentText: '#A53662', accentSoft: '#F7DFE9', rating: '#A53662',
-      text: '#30222A', text2: '#59434D', sub: '#79616C', sub2: '#79616C', placeholder: '#79616C',
-      border: '#EBD9E1', hairline: '#DDC3CF', trackOff: '#BCA0AD', toggleBg: '#EBD9E1',
-      navBg: 'rgba(255,250,252,.96)', barBg: 'rgba(255,247,250,.97)'
-    });
+    if(isPreset(mode))return presetPalette(presetName(mode),isDark(mode));
     return mode === 'dark' ? {
       bg: '#0B0B0C', card: '#171719', card2: '#171719', card3: '#242426',
       field: '#242426', elevated: '#242426', sheet: '#171719',
@@ -149,7 +193,11 @@
     return value.toLocaleLowerCase() === String(work && work.title || '').trim().toLocaleLowerCase() ? '' : value;
   }
 
-  function withBase(mode,base){return isCustom(mode)?customMode(customSettings(mode).color,base):normalizeMode(base);}
+  function withBase(mode,base){
+    if(isCustom(mode))return customMode(customSettings(mode).color,base);
+    return isPreset(mode)?presetName(mode)+'-'+(base==='light'?'light':'dark'):normalizeMode(base);
+  }
   return Object.freeze({palette:palette,subtitle:subtitle,normalizeMode:normalizeMode,customMode:customMode,customSettings:customSettings,withBase:withBase,
-    isCustom:isCustom,baseMode:baseMode,isDark:isDark,tokens:tokens,readMode:readMode,saveMode:saveMode});
+    isCustom:isCustom,isPreset:isPreset,isTinted:isTinted,presetName:presetName,themes:themes,
+    baseMode:baseMode,isDark:isDark,tokens:tokens,readMode:readMode,saveMode:saveMode});
 });

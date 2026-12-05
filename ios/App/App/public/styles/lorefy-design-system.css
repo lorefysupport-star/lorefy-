@@ -1,6 +1,6 @@
 /* Shared visual contract. Legacy screen variables resolve to these tokens. */
 /* Custom themes own legacy chrome too; media and semantic status colors stay intact. */
-:root[data-lorefy-theme^='custom-'], .lf-app.lf-app.lf-app.is-custom {
+:root[data-lorefy-theme^='custom-'], :root[data-lorefy-theme$='-light'], :root[data-lorefy-theme$='-dark'], .lf-app.lf-app.lf-app.is-custom {
   --apple-field:var(--ui-fill); --apple-sheet:var(--ui-surface);
   --apple-fill-2:var(--ui-fill-soft); --apple-elevated:var(--ui-surface);
   --apple-nav:var(--ui-nav); --apple-bar:var(--ui-bar);
@@ -747,14 +747,14 @@ html[dir='ltr'] :is(.lf-pref-board-cover-grid,.lf-cb-cover-grid) { direction:ltr
 .lf-community-compose-meter::-moz-progress-bar { background: var(--ui-action); }
 .lf-app.lf-app.lf-app .lf-community-compose-count { font-size: var(--type-caption); color: var(--ui-muted); font-variant-numeric: tabular-nums; }
 
-.lf-app.lf-app.lf-app.is-pink .lf-type-badge { color: var(--ui-action) !important; background: var(--ui-selected) !important; border-color: var(--ui-line) !important; }
-.lf-app.lf-app.lf-app.is-pink .lf-profile-banner button { color: var(--ui-action) !important; background: var(--ui-fill-soft) !important; border-color: var(--ui-line) !important; }
-.lf-app.lf-app.lf-app.is-pink .lf-profile-banner:has(> img[src^="data:image/svg+xml"]) { background: var(--ui-selected) !important; }
-.lf-app.lf-app.lf-app.is-pink .lf-profile-banner:has(> img[src^="data:image/svg+xml"])::before { background: none !important; }
+.lf-app.lf-app.lf-app:is(.is-pink,.is-custom) .lf-type-badge { color: var(--ui-action) !important; background: var(--ui-selected) !important; border-color: var(--ui-line) !important; }
+.lf-app.lf-app.lf-app:is(.is-pink,.is-custom) .lf-profile-banner button { color: var(--ui-action) !important; background: var(--ui-fill-soft) !important; border-color: var(--ui-line) !important; }
+.lf-app.lf-app.lf-app:is(.is-pink,.is-custom) .lf-profile-banner:has(> img[src^="data:image/svg+xml"]) { background: var(--ui-selected) !important; }
+.lf-app.lf-app.lf-app:is(.is-pink,.is-custom) .lf-profile-banner:has(> img[src^="data:image/svg+xml"])::before { background: none !important; }
 .lf-app.lf-app.lf-app.is-pink :is(.lf-social-avatar,.lf-community-post-avatar,.lf-reader-avatar,.lf-profile-banner > div:last-child,.lf-community-card > span) img[src^="data:image/svg+xml"] { filter: grayscale(1) sepia(1) saturate(3) hue-rotate(285deg) !important; }
-.lf-app.lf-app.lf-app.is-pink .lf-profile-banner button svg { stroke: var(--ui-action) !important; }
-.lf-app.lf-app.lf-app.is-pink .lf-profile-banner:has(> img[src^="data:image/svg+xml"]) > div:first-of-type { background: transparent !important; }
-.lf-app.lf-app.lf-app.is-pink :is(.lf-profile-rated-character,.lf-profile-preference-board,.lf-pref-board-icon,.lf-product-action-icon) { color: var(--ui-action) !important; }
+.lf-app.lf-app.lf-app:is(.is-pink,.is-custom) .lf-profile-banner button svg { stroke: var(--ui-action) !important; }
+.lf-app.lf-app.lf-app:is(.is-pink,.is-custom) .lf-profile-banner:has(> img[src^="data:image/svg+xml"]) > div:first-of-type { background: transparent !important; }
+.lf-app.lf-app.lf-app:is(.is-pink,.is-custom) :is(.lf-profile-rated-character,.lf-profile-preference-board,.lf-pref-board-icon,.lf-product-action-icon) { color: var(--ui-action) !important; }
 @media (max-width: 600px) {
   .lf-app.lf-app.lf-app .lf-community-compose-sheet { align-items: flex-end !important; padding: max(16px,var(--nc-top)) 0 0 !important; }
   .lf-app.lf-app.lf-app .lf-community-compose-sheet > section { border-radius: 18px 18px 0 0 !important; border-inline: 0 !important; border-bottom: 0 !important; }

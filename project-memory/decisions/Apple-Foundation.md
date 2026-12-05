@@ -121,3 +121,7 @@ Owner asked for Apple icons everywhere and chose option 1 of three: Apple-style 
 - `lucide.createIcons` is wrapped once to give `<i data-lucide>` icons the same weight (marked `data-symbol`).
 - Bottom tab bar: the selected tab draws a filled glyph (`filled:h` in `uploads/files/lorefy-app.js`; glyphs for Home/House, Compass, BookOpen and User drawn for Lorefy on a 24 grid in `FILLED`, holes via evenodd).
 - Guarded by tests/apple-symbols.test.js. Verified in the browser on all four tabs; not on a device.
+
+## Preset themes (2026-12-05)
+
+Five owner palettes ship as preset themes with light and dark, plus a soft tonal style (rounder radii, corner blooms, filled pill actions) and a redesigned profile editor: [[sessions/2026-12-05-Preset-Themes-Profile-Editor]].

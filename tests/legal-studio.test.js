@@ -46,7 +46,7 @@ test('legal return paths work below a subdirectory and the native app origin', (
 for (const mode of ['dark', 'light', 'pink', 'custom-dark-207b69', 'custom-light-a53662']) test(`legal page reads ${mode} without writing preferences`, () => {
   const style = {}, attrs = {}, storage = {getItem: () => mode, setItem: () => assert.fail('read-only')};
   const result = api.applyTheme({style:{setProperty:(key,value) => style[key] = value}, setAttribute:(key,value) => attrs[key] = value}, design, storage);
-  assert.equal(result, mode); assert.equal(attrs['data-legal-theme'], mode);
+  assert.equal(result, design.normalizeMode(mode)); assert.equal(attrs['data-legal-theme'], design.normalizeMode(mode));
   assert.equal(style['--ui-bg'], design.tokens(mode)['--ui-bg']);
   assert.equal(style['--ui-glass-fill'], design.tokens(mode)['--ui-glass-fill']);
 });

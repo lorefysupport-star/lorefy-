@@ -46,12 +46,18 @@
     var icon = function (name, size) { return root.NenIcons && h(root.NenIcons[name], {size:size || 18, 'aria-hidden':true}); };
     var options = views.options(p.language);
     var title = text('المظهر والتخصيص', 'Appearance & personalization');
-    var themeLabels = {light:text('فاتح','Light'),dark:text('داكن','Dark'),pink:text('وردي','Pink')};
+    var themeLabels = {light:text('فاتح','Light'),dark:text('داكن','Dark')};
+    var themeNames = {classic:text('كلاسيكي','Classic'),teal:text('نعناعي','Mint'),violet:text('لافندر','Lavender'),blue:text('سماوي','Sky'),orange:text('مشمشي','Apricot'),pink:text('وردي','Rose'),custom:text('مخصص','Custom')};
+    var activeTheme = design.isPreset(p.appearance) ? design.presetName(p.appearance) : design.isCustom(p.appearance) ? 'custom' : 'classic';
+    var activeBase = design.baseMode(p.appearance) === 'light' ? 'light' : 'dark';
+    var themeCards = [{id:'classic',ramp:['#242426','#56565A','#9A9AA0','#CACACD','#EBEBEE','#F8F8FA']}].concat(design.themes());
     var fail = function () { setError(text('تعذر حفظ الاختيار. حاول مجددًا.', 'Could not save your choice. Try again.')); };
     function chooseAppearance(mode){
       if(!design.saveMode(mode,root.localStorage))return fail();
       setError('');p.onAppearance(mode);
     }
+    function chooseTheme(id){ chooseAppearance(id==='classic' ? activeBase : id+'-'+activeBase); }
+    function chooseBase(value){ chooseAppearance(design.withBase(p.appearance,value)); }
     function applyColor(){
       if(!draftMode)return setError(text('أدخل لونًا صحيحًا مثل #12ABEF.','Enter a valid color such as #12ABEF.'));
       if(colorInput.current)colorInput.current.focus();
@@ -112,7 +118,7 @@
 
     var selected = options.find(function (option) { return option.mode === layout; });
     var entry = h('button', {className:'lf-interface-entry',type:'button',onClick:function () { if(p.onCustomize)p.onCustomize();else setOpen(true); },'aria-haspopup':'dialog'},
-      icon('SlidersHorizontal',20), h('span',null,h('strong',null,title),h('small',null,(themeLabels[p.appearance] || text('مخصص','Custom')) + ' · ' + selected.label)),icon(english ? 'ChevronRight' : 'ChevronLeft',18));
+      icon('SlidersHorizontal',20), h('span',null,h('strong',null,title),h('small',null,(themeNames[activeTheme] + ' · ' + themeLabels[activeBase]) + ' · ' + selected.label)),icon(english ? 'ChevronRight' : 'ChevronLeft',18));
     var entries = h(R.Fragment,null,entry,root.LorefyProfileShop && h(root.LorefyProfileShop.Entry,{language:p.language}));
     if (!open) return entries;
 
@@ -134,12 +140,23 @@
               return h('button',{key:option.mode,type:'button','data-layout':option.mode,'aria-pressed':layout===option.mode,onClick:function () { chooseLayout(option.mode); }},
                 icon({grid:'LayoutGrid',spines:'LibraryBig',showcase:'GalleryHorizontalEnd',shelf:'List'}[option.mode],20),option.label);
             }))),
-          h('section',{className:'lf-interface-section','aria-labelledby':'lf-interface-theme-title'},
-            h('h3',{id:'lf-interface-theme-title'},text('ألوان التطبيق','Appearance')),
-            h('div',{className:'lf-interface-themes lf-appearance-options',role:'group','aria-label':text('ألوان التطبيق','Appearance')},['light','dark','pink'].map(function (mode) {
-              return h('button',{key:mode,type:'button','aria-label':themeLabels[mode],'aria-pressed':p.appearance===mode,onClick:function () { chooseAppearance(mode); }},
-                h('span',{className:'lf-interface-swatch','data-theme':mode,'aria-hidden':true},p.appearance===mode && icon('Check',15)),h('span',null,themeLabels[mode]));
+          h('section',{className:'lf-interface-section lf-theme-studio','aria-labelledby':'lf-interface-theme-title'},
+            h('div',{className:'lf-theme-head'},
+              h('h3',{id:'lf-interface-theme-title'},text('ثيم التطبيق','App theme')),
+              h('div',{className:'lf-theme-mode',role:'group','aria-label':text('الوضع','Mode')},['light','dark'].map(function (value) {
+                return h('button',{key:value,type:'button','aria-label':themeLabels[value],'aria-pressed':activeBase===value,onClick:function () { chooseBase(value); }},
+                  icon(value==='dark'?'Moon':'Sun',16),h('span',null,themeLabels[value]));
+              }))),
+            // Each card is the theme's own tonal ramp as stacked capsules.
+            h('div',{className:'lf-theme-grid lf-appearance-options',role:'group','aria-label':text('ثيم التطبيق','App theme')},themeCards.map(function (theme) {
+              var on = activeTheme===theme.id;
+              return h('button',{key:theme.id,type:'button','data-theme':theme.id,'aria-pressed':on,'aria-label':themeNames[theme.id],onClick:function () { chooseTheme(theme.id); }},
+                h('span',{className:'lf-theme-ramp','aria-hidden':true},theme.ramp.map(function (color,index) { return h('i',{key:index,style:{background:color}}); })),
+                h('span',{className:'lf-theme-name'},themeNames[theme.id]),
+                on && h('span',{className:'lf-theme-check','aria-hidden':true},icon('Check',13)));
             })),
+            h('details',{className:'lf-theme-custom',open:activeTheme==='custom'},
+            h('summary',null,icon('Palette',17),h('span',null,text('لونك الخاص','Your own color'))),
             h('fieldset',{className:'lf-interface-custom'},
               h('legend',null,text('لونك الخاص','Custom color')),
               h('div',{className:'lf-interface-color-row'},
@@ -161,7 +178,7 @@
                 return h('button',{key:value,type:'button','aria-label':text(value==='dark'?'خلفية داكنة':'خلفية فاتحة',value==='dark'?'Dark background':'Light background'),
                   'aria-pressed':base===value,onClick:function(){setBase(value);}},icon(value==='dark'?'Moon':'Sun',17),themeLabels[value]);})),
               h('button',{type:'button',className:'lf-interface-color-apply','data-custom-apply':true,disabled:!draftMode || p.appearance===draftMode,
-                onClick:applyColor},icon('Check',18),text(p.appearance===draftMode?'مطبّق':'تطبيق اللون',p.appearance===draftMode?'Applied':'Apply color')))),
+                onClick:applyColor},icon('Check',18),text(p.appearance===draftMode?'مطبّق':'تطبيق اللون',p.appearance===draftMode?'Applied':'Apply color'))))),
 
           p.extra || null,h('section',{className:'lf-interface-section lf-interface-motion'},
             h('span',null,text('تقليل الحركة','Reduce motion')),

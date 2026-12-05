@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-05T03:48:37.844Z
-Source commit: 446b9fa84a1d08ee0cb235fd670cfede9de484da
+Observed: 2026-12-05T04:28:10.493Z
+Source commit: e18a63529d597ac311c4ccff02cb3a2bae84b57d
 
 # Styles Source Inventory
 
@@ -21,12 +21,12 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-comics-search.css](../../styles/lorefy-comics-search.css) (1688 bytes)
 - [styles/lorefy-community.css](../../styles/lorefy-community.css) (50577 bytes)
 - [styles/lorefy-cover-media.css](../../styles/lorefy-cover-media.css) (16574 bytes)
-- [styles/lorefy-custom-glass.css](../../styles/lorefy-custom-glass.css) (20184 bytes)
+- [styles/lorefy-custom-glass.css](../../styles/lorefy-custom-glass.css) (21128 bytes)
 - [styles/lorefy-customize.css](../../styles/lorefy-customize.css) (4886 bytes)
 - [styles/lorefy-data-studio.css](../../styles/lorefy-data-studio.css) (5923 bytes)
 - [styles/lorefy-decoration-store.css](../../styles/lorefy-decoration-store.css) (29570 bytes)
 - [styles/lorefy-decoration-studio.css](../../styles/lorefy-decoration-studio.css) (6676 bytes)
-- [styles/lorefy-design-system.css](../../styles/lorefy-design-system.css) (108173 bytes)
+- [styles/lorefy-design-system.css](../../styles/lorefy-design-system.css) (108356 bytes)
 - [styles/lorefy-discovery-cozy.css](../../styles/lorefy-discovery-cozy.css) (12610 bytes)
 - [styles/lorefy-explore-apple.css](../../styles/lorefy-explore-apple.css) (20717 bytes)
 - [styles/lorefy-explore-cinema.css](../../styles/lorefy-explore-cinema.css) (34414 bytes)
@@ -38,7 +38,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-import-studio.css](../../styles/lorefy-import-studio.css) (7224 bytes)
 - [styles/lorefy-interface-continuity.css](../../styles/lorefy-interface-continuity.css) (1147 bytes)
 - [styles/lorefy-interface-settings.css](../../styles/lorefy-interface-settings.css) (23787 bytes)
-- [styles/lorefy-ios-controls.css](../../styles/lorefy-ios-controls.css) (22799 bytes)
+- [styles/lorefy-ios-controls.css](../../styles/lorefy-ios-controls.css) (23044 bytes)
 - [styles/lorefy-legal.css](../../styles/lorefy-legal.css) (4419 bytes)
 - [styles/lorefy-library-cinema.css](../../styles/lorefy-library-cinema.css) (28209 bytes)
 - [styles/lorefy-library-refined.css](../../styles/lorefy-library-refined.css) (6964 bytes)
@@ -61,9 +61,10 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-redesign.css](../../styles/lorefy-redesign.css) (13172 bytes)
 - [styles/lorefy-review-editor.css](../../styles/lorefy-review-editor.css) (7356 bytes)
 - [styles/lorefy-review-social.css](../../styles/lorefy-review-social.css) (53267 bytes)
-- [styles/lorefy-settings-studio.css](../../styles/lorefy-settings-studio.css) (8502 bytes)
+- [styles/lorefy-settings-studio.css](../../styles/lorefy-settings-studio.css) (9148 bytes)
 - [styles/lorefy-share-composer.css](../../styles/lorefy-share-composer.css) (16841 bytes)
 - [styles/lorefy-share-studio.css](../../styles/lorefy-share-studio.css) (32804 bytes)
+- [styles/lorefy-soft-themes.css](../../styles/lorefy-soft-themes.css) (12967 bytes)
 - [styles/lorefy-system.css](../../styles/lorefy-system.css) (174058 bytes)
 - [styles/lorefy-trust-studio.css](../../styles/lorefy-trust-studio.css) (7054 bytes)
 - [styles/lorefy-ui.css](../../styles/lorefy-ui.css) (9147 bytes)

@@ -17,7 +17,7 @@ test('glass tokens are actually translucent and retain a visible three-stop them
   const t=design.tokens(mode);
   const match=t['--ui-glass-fill']?.match(/rgba\([\d,]+,([\d.]+)\)/);
   assert.ok(match,mode);assert.ok(Number(match[1])>=.6&&Number(match[1])<=.7,mode);
-  assert.match(t['--ui-page-wash'],/^linear-gradient\(145deg,#[\da-f]{6} 0%,#[\da-f]{6} 48%,#[\da-f]{6} 100%\)$/i);
+  assert.match(t['--ui-page-wash'],/^radial-gradient\(.*linear-gradient\(145deg,#[\da-f]{6} 0%,#[\da-f]{6} 48%,#[\da-f]{6} 100%\)$/i);
   assert.ok(new Set(t['--ui-page-wash'].match(/#[\da-f]{6}/ig)).size>=2,mode);
   assert.match(t['--ui-glass-backdrop'],/blur\(26px\).*brightness/);
  }

@@ -3,7 +3,7 @@
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark),
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) .lf-explore-cinema,
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-rating-sheet,.lf-work-cover-sheet,.lf-work-status-sheet),
-:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme='dark']) .lf-character-page {
+:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme$='-light'],[data-lorefy-theme$='-dark'],[data-lorefy-theme='dark']) .lf-character-page {
   --ui-bg: var(--custom-bg) !important;
   --ui-surface: var(--custom-surface) !important;
   --ui-card: var(--custom-surface) !important;
@@ -37,36 +37,36 @@
   background-color: var(--custom-bg) !important;
   color: var(--custom-ink) !important;
 }
-.lf-app:is(.is-custom,.is-light,.is-pink,.is-dark),:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme='dark']) .lf-character-page {
+.lf-app:is(.is-custom,.is-light,.is-pink,.is-dark),:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme$='-light'],[data-lorefy-theme$='-dark'],[data-lorefy-theme='dark']) .lf-character-page {
   --custom-glass: var(--custom-surface);
   --custom-edge: var(--custom-separator);
   --custom-sheen: linear-gradient(145deg,#ffffff20,#ffffff03 50%,#ffffff0c);
   --custom-blur: blur(24px) saturate(125%);
 }
 @supports (background:color-mix(in srgb,white,black)) {
-  .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark),:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme='dark']) .lf-character-page {
+  .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark),:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme$='-light'],[data-lorefy-theme$='-dark'],[data-lorefy-theme='dark']) .lf-character-page {
     --custom-glass: color-mix(in srgb,var(--custom-fill) 90%,transparent);
     --custom-edge: color-mix(in srgb,var(--custom-ink) 28%,var(--custom-line));
   }
 }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-home-cinema,.lf-library-cinema,.lf-explore-cinema,.lf-detail-page,.lf-cinema-resume.is-empty),
-:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme='dark']) .lf-character-page { background:var(--custom-bg) !important; color:var(--custom-ink) !important; }
+:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme$='-light'],[data-lorefy-theme$='-dark'],[data-lorefy-theme='dark']) .lf-character-page { background:var(--custom-bg) !important; color:var(--custom-ink) !important; }
 
 /* Media remains sharp. Only the fade blends into the selected page color. */
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) .lf-cinema-resume::before { background:linear-gradient(transparent 8%,color-mix(in srgb,var(--custom-bg) 68%,transparent) 50%,var(--custom-bg) 99%) !important; }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) .lf-detail-hero>div:nth-child(2) { background:linear-gradient(180deg,transparent,transparent 30%,var(--custom-bg)) !important; }
 
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-home-cinema,.lf-library-cinema,.lf-explore-cinema,.lf-detail-page,.lf-work-panel,.lf-community-compose-sheet) :is(h1,h2,h3,h4,strong),
-:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme='dark']) .lf-character-page :is(h1,h2,h3,strong) { color:var(--custom-ink) !important; }
+:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme$='-light'],[data-lorefy-theme$='-dark'],[data-lorefy-theme='dark']) .lf-character-page :is(h1,h2,h3,strong) { color:var(--custom-ink) !important; }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-home-cinema,.lf-library-cinema,.lf-explore-cinema,.lf-detail-page,.lf-work-panel,.lf-community-compose-sheet) p,
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-work-creator,.lf-work-author-button,.lf-work-story>.lf-story-copy,.lf-cover-title,.lf-library-card-title,.lf-cover-studio-choice),
-:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme='dark']) .lf-character-page { color:var(--custom-secondary) !important; }
+:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme$='-light'],[data-lorefy-theme$='-dark'],[data-lorefy-theme='dark']) .lf-character-page { color:var(--custom-secondary) !important; }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-home-cinema,.lf-library-cinema,.lf-explore-cinema,.lf-detail-page,.lf-work-panel,.lf-community-compose-sheet) small,
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-work-format,.lf-work-subtitle,.lf-work-rating-caption,.lf-work-facts,.lf-studio-field,.lf-studio-status,.lf-work-palette-title,.lf-community-composer-identity small,.lf-library-controls),
-:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme='dark']) :is(.lf-character-score-label,.lf-character-name-line em) { color:var(--custom-muted) !important; }
+:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme$='-light'],[data-lorefy-theme$='-dark'],[data-lorefy-theme='dark']) :is(.lf-character-score-label,.lf-character-name-line em) { color:var(--custom-muted) !important; }
 
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-bottom-nav,.lf-home-feed-tabs,.lf-icon-button,.lf-cinema-resume-action,.lf-library-view-switch,.lf-library-search input,.lf-library-tabs,.lf-library-controls select,.lf-explore-header>.lf-explore-icon,.lf-design-inline-search,.lf-explore-format-search,.lf-explore-tabs,.lf-explore-sorts,.lf-design-search-modes,.lf-work-section-nav,.lf-work-reader-tabs,.lf-chapter-more-menu,.lf-work-panel,.lf-rating-sheet,.lf-work-cover-sheet,.lf-work-status-sheet,.lf-post-composer,.lf-community-compose-sheet>section),
-:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme='dark']) :is(.lf-character-page-top,.lf-character-page-search input,.lf-character-page-filters) {
+:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme$='-light'],[data-lorefy-theme$='-dark'],[data-lorefy-theme='dark']) :is(.lf-character-page-top,.lf-character-page-search input,.lf-character-page-filters) {
   background:var(--custom-surface) !important;
   background:var(--custom-sheen),var(--custom-glass) !important;
   color:var(--custom-ink) !important;
@@ -77,9 +77,9 @@
 }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-home-feed-tabs,.lf-library-view-switch,.lf-library-tabs,.lf-library-controls,.lf-explore-tabs,.lf-explore-sorts,.lf-design-search-modes,.lf-work-section-nav,.lf-work-reader-tabs,.lf-chapter-more-menu,.lf-community-compose-sheet) button,
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-studio-close,.lf-cover-studio-upload,.lf-cover-studio-more,.lf-cover-studio-reset,.lf-status-choices>button,.lf-cinema-resume-heading button,.lf-library-search>button),
-:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme='dark']) .lf-character-page button { color:var(--custom-ink) !important; border-color:var(--custom-line) !important; }
+:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme$='-light'],[data-lorefy-theme$='-dark'],[data-lorefy-theme='dark']) .lf-character-page button { color:var(--custom-ink) !important; border-color:var(--custom-line) !important; }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-library-search input,.lf-design-inline-search input,.lf-explore-format-search input,.lf-studio-field input,.lf-work-panel textarea,.lf-community-compose-sheet textarea),
-:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme='dark']) .lf-character-page input { color:var(--custom-ink) !important; caret-color:var(--custom-action) !important; }
+:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme$='-light'],[data-lorefy-theme$='-dark'],[data-lorefy-theme='dark']) .lf-character-page input { color:var(--custom-ink) !important; caret-color:var(--custom-action) !important; }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(input,textarea)::placeholder { color:var(--custom-muted) !important; }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-library-tabs,.lf-library-view-switch,.lf-home-feed-tabs,.lf-explore-tabs,.lf-explore-sorts,.lf-design-search-modes,.lf-work-section-nav,.lf-work-reader-tabs) button:is([aria-selected='true'],[aria-pressed='true'],.is-active),
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) .lf-status-choices>button[aria-checked='true'] {
@@ -91,7 +91,7 @@
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) .lf-studio-primary:disabled { background:var(--custom-fill) !important; color:var(--custom-muted) !important; }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-status-choices>button,.lf-studio-field input,.lf-cover-studio-large,.lf-cover-studio-image,.lf-cover-studio-unavailable,.lf-chapter-more-menu>button,.lf-studio-footer,.lf-community-compose-glass footer) { background:var(--custom-fill-soft) !important; }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-studio-footer,.lf-studio-header,.lf-status-checkpoint,.lf-cover-studio-preview,.lf-review-card,.lf-work-facts,.lf-community-composer-author) { border-color:var(--custom-line) !important; }
-:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme='dark']) .lf-character-rating-row { background:var(--custom-surface) !important; border-color:var(--custom-line) !important; color:var(--custom-ink) !important; }
+:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme$='-light'],[data-lorefy-theme$='-dark'],[data-lorefy-theme='dark']) .lf-character-rating-row { background:var(--custom-surface) !important; border-color:var(--custom-line) !important; color:var(--custom-ink) !important; }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-studio-destructive,.lf-studio-error) { color:var(--ui-danger) !important; }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(button,a,input,textarea,select,summary):focus-visible { outline-color:var(--custom-action) !important; }
 
@@ -114,9 +114,9 @@
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) .lf-review-studio .lf-rating-footer>button:disabled { background:var(--custom-fill) !important; color:var(--custom-muted) !important; }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) .lf-review-studio :is(.lf-review-score-controls>button,.lf-rating-recommendation button) { background:var(--custom-fill-soft) !important; border-color:var(--custom-line) !important; }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) .lf-review-studio .lf-rating-recommendation button[aria-pressed='true'] { background:var(--custom-selected) !important; border-color:var(--custom-action) !important; color:var(--custom-action) !important; }
-:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme='dark']) :is(.lf-character-page-shell,.lf-character-toolbar) { background:var(--custom-bg) !important; }
-:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme='dark']) .lf-character-page :is(.lf-character-stat-grid b,.lf-character-score-value) { color:var(--custom-action) !important; }
-:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme='dark']) .lf-character-page :is(.lf-character-stat-grid span,.lf-character-score-label) { color:var(--custom-muted) !important; }
+:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme$='-light'],[data-lorefy-theme$='-dark'],[data-lorefy-theme='dark']) :is(.lf-character-page-shell,.lf-character-toolbar) { background:var(--custom-bg) !important; }
+:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme$='-light'],[data-lorefy-theme$='-dark'],[data-lorefy-theme='dark']) .lf-character-page :is(.lf-character-stat-grid b,.lf-character-score-value) { color:var(--custom-action) !important; }
+:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme$='-light'],[data-lorefy-theme$='-dark'],[data-lorefy-theme='dark']) .lf-character-page :is(.lf-character-stat-grid span,.lf-character-score-label) { color:var(--custom-muted) !important; }
 
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-interface-color-row,.lf-interface-color-base,.lf-interface-layouts,.lf-interface-themes) {
   border-color:var(--custom-edge) !important;
@@ -170,9 +170,9 @@
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) .lf-explore-cinema .lf-explore-preferences label:has(input:checked) { background:color-mix(in srgb,var(--custom-ink) 12%,transparent) !important; border-color:var(--custom-ink) !important; font-weight:600; }
 
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
-  .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark),:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme='dark']) .lf-character-page { --custom-glass:var(--custom-surface); }
+  .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark),:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme$='-light'],[data-lorefy-theme$='-dark'],[data-lorefy-theme='dark']) .lf-character-page { --custom-glass:var(--custom-surface); }
 }
 @media (prefers-reduced-transparency:reduce) {
-  .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark),:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme='dark']) .lf-character-page { --custom-glass:var(--custom-surface); --custom-blur:none; }
+  .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark),:root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme$='-light'],[data-lorefy-theme$='-dark'],[data-lorefy-theme='dark']) .lf-character-page { --custom-glass:var(--custom-surface); --custom-blur:none; }
 }
 }

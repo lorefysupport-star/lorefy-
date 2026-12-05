@@ -25,7 +25,8 @@ test('composer is a compact themed sheet with an accessible character meter', ()
 test('pink surface and supplementary accents are pink, not inherited teal and white', () => {
   const design = require('../modules/lorefy-design-system.js');
   const pink = design.palette('pink');
-  assert.equal(pink.card, '#FFFAFC');
+  assert.equal(pink.card, design.palette('pink-light').card);
+  assert.notEqual(pink.card.toLowerCase(), '#ffffff');
   assert.equal(pink.blue, pink.accent);
   assert.equal(pink.green, pink.accent);
   assert.notEqual(pink.shadow, design.palette('light').shadow);
@@ -33,8 +34,8 @@ test('pink surface and supplementary accents are pink, not inherited teal and wh
 
 test('pink default profile art and type badges use appearance tokens', () => {
   const css = read('styles/lorefy-design-system.css');
-  assert.match(css, /\.is-pink \.lf-type-badge/);
-  assert.match(css, /\.is-pink \.lf-profile-banner:has\(> img\[src\^="data:image\/svg\+xml"\]\)/);
+  assert.match(css, /is-pink,\.is-custom\) \.lf-type-badge/);
+  assert.match(css, /is-pink,\.is-custom\) \.lf-profile-banner:has\(> img\[src\^="data:image\/svg\+xml"\]\)/);
 });
 
 test('closing the composer keeps account-scoped drafts and releases viewport listeners', () => {

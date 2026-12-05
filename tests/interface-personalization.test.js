@@ -62,7 +62,9 @@ test('personalization is one settings entry, then a labelled dialog with theme a
   assert.equal(closed.nodes.some(n=>n.props.role==='dialog'),false);
   const {nodes,changed}=renderSettings('en',true);
   assert.ok(nodes.some(n=>n.props.role==='dialog'&&n.props['aria-modal']===true));
-  const theme=nodes.find(n=>n.props['aria-label']==='Dark');assert.ok(theme);theme.props.onClick();assert.deepEqual(changed,['dark']);
+  const theme=nodes.find(n=>n.props['aria-label']==='Dark');assert.ok(theme);theme.props.onClick();assert.deepEqual(changed,['pink-dark']);
+  assert.equal(nodes.filter(n=>n.props['data-theme']).length,6);
+  assert.equal(nodes.find(n=>n.props['data-theme']==='pink').props['aria-pressed'],true);
   assert.ok(nodes.some(n=>n.props['data-layout']==='spines'));
   assert.ok(nodes.some(n=>n.props['data-layout']==='showcase'&&n.children.includes('Showcase')));
   assert.ok(nodes.some(n=>n.props.role==='switch'&&n.props['aria-label']==='Reduce motion'));

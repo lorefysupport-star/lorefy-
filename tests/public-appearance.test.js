@@ -18,7 +18,7 @@ test('deferred browser appearance resolves the design system after scripts load'
   const window={};
   vm.runInNewContext(read('modules/lorefy-public-appearance.js'),{window});
   window.LorefyDesignSystem=require('../modules/lorefy-design-system.js');
-  assert.equal(window.LorefyPublicAppearance.normalize({theme:'pink'}).theme,'pink');
+  assert.equal(window.LorefyPublicAppearance.normalize({theme:'pink'}).theme,'pink-light');
 });
 test('favorite format counts distinct owner works with canonical language-independent values', () => {
   const api = require('../modules/lorefy-public-appearance.js');

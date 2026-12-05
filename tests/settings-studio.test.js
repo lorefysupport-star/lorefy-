@@ -31,14 +31,14 @@ for(const lang of ['ar','en'])test(`legacy customize dialog is named for its act
 });
 test('settings studio is scoped to settings/customization and keeps semantic glass, fields and action pairs',()=>{
  const css=fs.existsSync('styles/lorefy-settings-studio.css')?fs.readFileSync('styles/lorefy-settings-studio.css','utf8'):'';
- assert.match(css,/@layer lorefy-glass-materials/);assert.match(css,/var\(--glass-sheet\)/);assert.match(css,/var\(--glass-reflection\)/);assert.match(css,/color:var\(--ui-on-action\) !important/);
+ assert.match(css,/@layer lorefy-glass-materials/);assert.match(css,/var\(--glass-sheet\)/);assert.match(css,/var\(--glass-reflection\)/);assert.match(css,/color:var\(--ui-on-action-fill, var\(--ui-on-action\)\) !important/);
  assert.match(css,/font-size:var\(--type-body\) !important/);assert.match(css,/min-height:44px !important/);assert.match(css,/focus-visible/);
  assert.doesNotMatch(css,/\.lf-home|\.lf-library-page|\.lf-explore-cinema|\.lf-profile-banner/);
  assert.match(css,/\.lf-settings-sheet \.lf-settings-cells\s*\{[^}]*background:transparent !important/s);
  assert.match(css,/input\[aria-invalid='true'\][^}]*border-color:var\(--ui-danger\) !important/);
 });
 test('settings material asset is versioned and cached',()=>{
- const asset='styles/lorefy-settings-studio.css?v=20261028-settings-studio-v1';for(const path of ['index.html','sw.js'])assert.ok(fs.readFileSync(path,'utf8').includes(asset),path);
+ const asset='styles/lorefy-settings-studio.css?v=20261205-soft-themes-v1';for(const path of ['index.html','sw.js'])assert.ok(fs.readFileSync(path,'utf8').includes(asset),path);
 });
 
 function appearance(lang='en'){

@@ -24,11 +24,11 @@
 :is(.lf-settings-sheet,.lf-customize-sheet,.lf-interface-panel) button { min-height:44px !important; font-size:var(--type-subhead) !important; line-height:1.5 !important; }
 :is(.lf-settings-head,.lf-customize-sheet>div:first-child)>button { color:var(--ui-glass-action) !important; font-weight:600 !important; }
 .lf-customize-sheet>div:first-child>button:last-child {
-  background:var(--ui-action) !important;
-  color:var(--ui-on-action) !important;
-  border:1px solid var(--ui-action) !important;
-  border-radius:var(--radius-s) !important;
-  padding:8px 16px !important;
+  background:var(--ui-action-fill, var(--ui-action)) !important;
+  color:var(--ui-on-action-fill, var(--ui-on-action)) !important;
+  border:0 !important;
+  border-radius:999px !important;
+  padding:8px 20px !important;
 }
 .lf-settings-sheet>.lf-settings-head+div { width:100%; max-width:720px; margin-inline:auto; box-sizing:border-box; padding:18px 20px calc(24px + env(safe-area-inset-bottom)) !important; }
 .lf-settings-sheet .lf-settings-group { margin-bottom:24px !important; }
@@ -68,7 +68,10 @@
 :is(.lf-customize-sheet,.lf-interface-panel) .lf-interface-color-row input { width:100% !important; background:var(--ui-fill) !important; color:var(--ui-ink) !important; border-color:var(--ui-line) !important; border-radius:var(--radius-s) !important; }
 .lf-interface-color-field input[type='text'] { font-size:var(--type-body) !important; }
 .lf-interface-color-field input[aria-invalid='true'] { border-color:var(--ui-danger) !important; }
-.lf-customize-profile-panel :is(input:not([type='file']),textarea) { background:var(--ui-fill) !important; color:var(--ui-ink) !important; border:1px solid var(--ui-line) !important; border-radius:var(--radius-s) !important; font-size:var(--type-body) !important; line-height:1.5 !important; }
+/* Profile editor fields: soft filled capsules; inputs inside a composite row (handle, social) let the row draw the field. */
+.lf-customize-profile-panel :is(input:not([type='file']),textarea):not(.lf-pe-handle input,.lf-pe-social input) { background:var(--ui-fill) !important; color:var(--ui-ink) !important; border:1.5px solid transparent !important; border-radius:var(--radius-m) !important; font-size:var(--type-body) !important; line-height:1.5 !important; }
+.lf-customize-profile-panel :is(.lf-pe-handle,.lf-pe-social) input { background:transparent !important; color:var(--ui-ink) !important; border:0 !important; border-radius:0 !important; font-size:var(--type-body) !important; line-height:1.5 !important; }
+.lf-customize-profile-panel :is(input:not([type='file']),textarea):not(.lf-pe-handle input,.lf-pe-social input):focus { border-color:var(--ui-action) !important; background:var(--ui-surface) !important; }
 :is(.lf-customize-sheet,.lf-interface-panel) .lf-interface-error { background:var(--ui-fill-soft); color:var(--ui-ink) !important; border-inline-start:3px solid var(--ui-danger); margin:16px 20px; padding:10px 12px; font-size:var(--type-footnote) !important; line-height:1.6 !important; }
 :is(.lf-customize-sheet,.lf-interface-panel) .lf-interface-custom>.lf-interface-error { margin-inline:0; }
 :is(.lf-settings-sheet,.lf-customize-sheet,.lf-interface-panel) :is(button,input,textarea,summary,[role='radio']):focus-visible { outline:2px solid var(--ui-action) !important; outline-offset:3px !important; }
