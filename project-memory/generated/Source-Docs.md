@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-05T14:34:14.619Z
-Source commit: d082a7c6b3cb65bcec11691c76ac5d2b22142657
+Observed: 2026-12-05T18:29:58.883Z
+Source commit: 49347dcd554666ee52a1f990dd1db3a881e807f3
 
 # Docs Source Inventory
 
@@ -12,7 +12,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 
 - [docs/ANIMATED_PROFILE_FRAME_AUTHORING.md](../../docs/ANIMATED_PROFILE_FRAME_AUTHORING.md) (3880 bytes)
 - [docs/APP_PRIVACY_ANSWERS.md](../../docs/APP_PRIVACY_ANSWERS.md) (3414 bytes)
-- [docs/APP_REVIEW_NOTES.md](../../docs/APP_REVIEW_NOTES.md) (1949 bytes)
+- [docs/APP_REVIEW_NOTES.md](../../docs/APP_REVIEW_NOTES.md) (1999 bytes)
 - [docs/APP_UPDATE_2026-10-14.md](../../docs/APP_UPDATE_2026-10-14.md) (1295 bytes)
 - [docs/app-store-metadata.md](../../docs/app-store-metadata.md) (1155 bytes)
 - [docs/app-store-submission.md](../../docs/app-store-submission.md) (3528 bytes)

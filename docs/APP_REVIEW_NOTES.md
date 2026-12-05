@@ -27,7 +27,7 @@ Open Profile, then Settings, Privacy and Safety, Delete Account. The flow asks f
 - Every review/profile safety menu offers report, mute, and block actions.
 - Reports are stored server-side with rate limits and are reviewed by Lorefy support.
 - Published support contact: lorefysupport@gmail.com.
-- Community rules: https://lorefy-help.m-a-f-sh10.chatgpt.site/community-guidelines
+- Community rules: https://qsroxmltioxqozmykens.supabase.co/functions/v1/lorefy-public/community-guidelines
 
 ## Premium
 
@@ -35,7 +35,7 @@ The current beta unlocks premium preview features for testers. No checkout or ex
 
 ## Public links
 
-- Product/support home: https://lorefy-help.m-a-f-sh10.chatgpt.site
-- Privacy: https://lorefy-help.m-a-f-sh10.chatgpt.site/privacy
-- Terms: https://lorefy-help.m-a-f-sh10.chatgpt.site/terms
+- Support: https://qsroxmltioxqozmykens.supabase.co/functions/v1/lorefy-public/support
+- Privacy: https://qsroxmltioxqozmykens.supabase.co/functions/v1/lorefy-public/privacy
+- Terms: https://qsroxmltioxqozmykens.supabase.co/functions/v1/lorefy-public/terms
 

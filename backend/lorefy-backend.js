@@ -272,6 +272,16 @@
     return null;
   }
 
+  // Stored review cards keep the 24-hour signed avatar links they were saved with.
+  var STORED_MEDIA_KEYS = ["lorefy.user.privateReviews.v2", "lorefy.review.saved.v1", "lorefy.user.savedCommunityPosts.v1"];
+  var SIGNED_PROFILE_URL = /https:\/\/[^"\\\s]+\/storage\/v1\/object\/sign\/profile-media\/[^"\\\s]+/g;
+  function signedUrlExpired(url, nowSeconds){
+    try{
+      var part = new URL(url).searchParams.get("token").split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      return !(JSON.parse(global.atob(part)).exp > nowSeconds);
+    }catch(e){ return false; }
+  }
+
   var B = {
     mode: "demo",
     client: null,
@@ -999,7 +1009,27 @@
       if (options.current && !options.current()) throw invalidSessionError();
       try{ await this._hydrateProfile(userId, options); }
       catch(e){ if (options.strict) throw e; console.warn("[Lorefy] profile hydrate:", e); }
+      // Not awaited: sign-in should not wait on avatar links.
+      this._renewStoredMediaUrls(userId, options).catch(function(e){ console.warn("[Lorefy] media renew:", e); });
       return pulled;
+    },
+
+    // Re-sign expired avatar links in stored cards; a failed sign keeps the old link.
+    _renewStoredMediaUrls: async function(userId, options){
+      var backend = this, soon = Date.now() / 1000 + 3600;
+      for (var i = 0; i < STORED_MEDIA_KEYS.length; i++){
+        var key = STORED_MEDIA_KEYS[i], raw = readLS(key);
+        var stale = raw ? Array.from(new Set(raw.match(SIGNED_PROFILE_URL) || [])).filter(function(url){ return signedUrlExpired(url, soon); }) : [];
+        if (!stale.length) continue;
+        var fresh = {};
+        await Promise.all(stale.map(async function(url){
+          try{ fresh[url] = await backend._profileMediaUrl(url) || url; }catch(e){ fresh[url] = url; }
+        }));
+        if ((options && options.current && !options.current()) || readLS(ACTIVE_USER_KEY) !== userId) return;
+        if (readLS(key) !== raw) continue;
+        writeLS(key, raw.replace(SIGNED_PROFILE_URL, function(url){ return fresh[url] || url; }));
+        if (global.dispatchEvent && global.CustomEvent) global.dispatchEvent(new global.CustomEvent("lorefy:stored-state", {detail:{key:key}}));
+      }
     },
 
     _profileMediaPath: function(userId, kind, value, fallback){

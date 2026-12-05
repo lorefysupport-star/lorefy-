@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-05T14:34:14.619Z
-Source commit: d082a7c6b3cb65bcec11691c76ac5d2b22142657
+Observed: 2026-12-05T18:29:58.883Z
+Source commit: 49347dcd554666ee52a1f990dd1db3a881e807f3
 
 # Tests Source Inventory
 
@@ -447,6 +447,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/storage-budget.test.js](../../tests/storage-budget.test.js) (3035 bytes)
 - [tests/storage-operation-owner.test.js](../../tests/storage-operation-owner.test.js) (4875 bytes)
 - [tests/storage-signing-cache.test.js](../../tests/storage-signing-cache.test.js) (7661 bytes)
+- [tests/stored-media-renew.test.js](../../tests/stored-media-renew.test.js) (2359 bytes)
 - [tests/studio-decorations-sql.test.js](../../tests/studio-decorations-sql.test.js) (6811 bytes)
 - [tests/studio-decorations.test.js](../../tests/studio-decorations.test.js) (3559 bytes)
 - [tests/subscriptions.test.js](../../tests/subscriptions.test.js) (6074 bytes)
@@ -462,7 +463,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/ui-finish-pass.test.js](../../tests/ui-finish-pass.test.js) (2389 bytes)
 - [tests/ui-placement.test.js](../../tests/ui-placement.test.js) (24405 bytes)
 - [tests/ui-profile-discover-polish.test.js](../../tests/ui-profile-discover-polish.test.js) (3647 bytes)
-- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5668 bytes)
+- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5674 bytes)
 - [tests/updates.test.js](../../tests/updates.test.js) (7813 bytes)
 - [tests/user-discovery.test.js](../../tests/user-discovery.test.js) (5208 bytes)
 - [tests/user-reported-fixes.test.js](../../tests/user-reported-fixes.test.js) (4739 bytes)

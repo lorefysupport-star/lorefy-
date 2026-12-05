@@ -34,6 +34,26 @@ Follows [[decisions/Apple-Foundation]]. Server cleanup from the same audit waits
 - 4 `profile-media` files from 2 deleted accounts were deleted in the dashboard. SQL deletes from storage are blocked. No storage object without a live owner remains.
 - Edge Function `lorefy-html-test` was deleted in the dashboard.
 
-## Not done
+- App Store Connect App Privacy, published with the owner's approval:
+  - The privacy policy URL now points to `lorefy-public/privacy`. The old `lorefy-help…chatgpt.site/privacy/` page still shows the 13 August text. Apple ships the URL change with the next app version.
+  - Purchase History was added: app functionality, linked.
+  - Advertising Data and Performance Data are now linked.
+  - Performance, Crash and Other Diagnostic Data also list third-party advertising, per Google's AdMob disclosure page.
+  - Tracking stays "No" for every type.
 
-- The App Store Connect privacy label must be updated by the owner to match.
+## Pre-submission check (later the same day)
+
+- App Store Connect, read only, nothing saved:
+  - Version 1.0 is still empty: no screenshots, description, keywords, support URL, copyright, build, review sign-in or contact.
+  - App Information has no subtitle, categories, content rights or age rating.
+  - Pricing and availability are not set.
+  - 12 decoration in-app purchases are drafts.
+  - App Compliance lists only the China mainland items. They apply only if China is chosen in availability.
+  - The Business (agreements) page did not load.
+- `config/lorefy-release.json` and `config/lorefy-build-public.json` now point privacy and support to `lorefy-public`, which serves the current text. `docs/APP_REVIEW_NOTES.md` links moved too. The app itself opens its bundled legal pages; `appUrl` is not read at runtime. `ios:prepare` and `cap copy ios` were run.
+- The public terms page is still dated 13 August and does not mention ads or purchases.
+- Profile-media sign 400s: every failing request carries a signed token that expired days ago. The source is `user_state`: 407 rows store signed avatar URLs, mostly in `lorefy.user.privateReviews.v2` (the `av` field, other readers' avatars too) and `lorefy.identity.v1`. The backend signs fresh URLs, but cached reviews keep the old ones until that work's reviews reload.
+  - Fix: after each `pull`, `_renewStoredMediaUrls` in [backend](../../backend/lorefy-backend.js) re-signs expired profile-media links in stored reviews, saved reviews and saved posts. It writes the key back and sends `lorefy:stored-state`. It is not awaited, so sign-in does not wait. A failed sign keeps the old link, and an owner change writes nothing. Your own avatar in `lorefy.identity.v1` is already renewed by `_hydrateProfile`.
+  - `tests/stored-media-renew.test.js` covers it. The backend cache key moved to `20261205-media-renew-v1`. Full suite: 3804 pass.
+  - Not checked on a signed-in device. Whether the 400s stop shows in the Storage logs after users update.
+- Lucide was not trimmed. Icons are looked up by name strings across many files, so a cut list could drop icons silently. The file loads from the device bundle, so the saving is parse time only.
