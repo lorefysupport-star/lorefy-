@@ -107,6 +107,9 @@
 .lf-app .lf-rv :is(.lf-rating-attach,.lf-rv-premium) { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px dashed var(--ui-separator); border-radius: 999px; background: transparent; color: var(--ui-ink); font: inherit; font-size: var(--type-footnote); font-weight: 600; }
 .lf-rating-attach input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .lf-rating-ranking:not(:empty) { border-top: 1px solid var(--ui-line); padding-top: 16px; }
+/* Four slots share a narrow row, so names wrap to two lines instead of becoming "Charac…". */
+.lf-rv .lf-top4-slot { padding-inline: 0; }
+.lf-rv .lf-top4-slot-name { white-space: normal; overflow-wrap: anywhere; text-align: center; line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
 /* Publish stays in reach and says why it is waiting. */
 .lf-rating-footer { flex: 0 0 auto; padding: 12px 20px max(16px, env(safe-area-inset-bottom)); border-top: 1px solid var(--ui-line); background: var(--ui-surface); }

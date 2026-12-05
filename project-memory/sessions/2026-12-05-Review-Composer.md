@@ -43,5 +43,11 @@ the app. Follows [[decisions/Apple-Foundation]] and replaces the tabbed composer
 - Headless Chromium at 390 and 320, Arabic and English, in violet-light, dark, teal-dark and pink-light. Dragging set
   4.25–4.50 and enabled Publish, with no page errors.
 - Pins `20261205-review-composer-v1`, SW cache `...-share-art-v52`. Mirrored to `ios-web` and `ios/App/App/public`.
-- Not tested on a device: touch drag, the RTL clip in WebKit, and safe areas. There are no haptics in the web layer.
-- The Top-4 characters section keeps its old styling; at 320 px its labels are cut off ("Charac…").
+- Touch follow-up: emulated phone (Chromium, `hasTouch`, real CDP touch events) at 320 px in Arabic and English.
+  - A tap rated 3.00.
+  - A sideways drag rated 5.00.
+  - A 145 px vertical scroll that started on a detailed-rating row left every rating empty.
+  - The RTL fill computes `inset(0 0 0 X%)`.
+- Top-4 character names in the composer now wrap at spaces into up to two lines; the slot has no side padding. They
+  are no longer cut off ("Charac…") at 320 px.
+- Not tested on a device or in WebKit/Safari, and safe areas were not checked. There are no haptics in the web layer.
