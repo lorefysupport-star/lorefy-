@@ -795,6 +795,41 @@
           return JSON.parse(localStorage.getItem('lorefy.user.preferences.v2')||localStorage.getItem('lorefy.user.preferences.v1')||'null');
         }catch(e){ return null; }
       }
+      function accountReady(sess){
+        var id = localIdentity(), preferences = localPreferences();
+        return !!(sess && id && id.name && id.un && preferences && preferences.onboardingVersion === 2);
+      }
+      function startAccountSync(BE, sess){
+        // Sync starts only after a pull: push diffs local state against the pulled server copy.
+        if (sess && BE.startSync) { try{ BE.startSync(sess.userId); }catch(e){} }
+        // Not awaited: hydrate announces lorefy:artwork-ready, so custom covers fill in after mount.
+        if (sess && window.LorefyArtwork) { window.LorefyArtwork.hydrate(sess.userId).catch(function(e){ console.warn('[Lorefy] artwork restore:',e); }); }
+      }
+      function savedLorefyState(){
+        var values = {};
+        for (var i = 0; i < localStorage.length; i++) {
+          var key = localStorage.key(i);
+          if (key && key.indexOf('lorefy.') === 0) values[key] = localStorage.getItem(key);
+        }
+        return values;
+      }
+      async function refreshSavedAccount(BE, sess, premiumReady){
+        var before = savedLorefyState();
+        try{ await BE.pull(sess.userId); }catch(e){ console.warn('[Lorefy] background pull:', e); }
+        try{ await premiumReady; }catch(e){}
+        var current = null;
+        try{ current = await BE.getSession(); }catch(e){}
+        // Signed out or switched account while the pull ran: leave that session alone.
+        if (!current || current.userId !== sess.userId || localStorage.getItem('lorefy.activeUser.v1') !== sess.userId) return;
+        startAccountSync(BE, sess);
+        var after = savedLorefyState();
+        var changed = Object.keys(Object.assign({}, before, after)).filter(function(key){ return before[key] !== after[key]; });
+        // Premium also re-renders when only LOREFY_FEATURES.premium changed.
+        if (changed.indexOf('lorefy.user.premium.v2') === -1) changed.push('lorefy.user.premium.v2');
+        changed.forEach(function(key){
+          window.dispatchEvent(new CustomEvent('lorefy:stored-state', { detail: { key: key } }));
+        });
+      }
       function mountGate(startStep){
         applyThemeShell(readSavedDarkTheme());
         renderSurface(React.createElement(window.LorefyAuthGate, { startStep: startStep, onComplete: mountApp }));
@@ -871,14 +906,18 @@
         }
         // The entitlement check and the account pull are independent requests: run them together.
         var premiumReady = preparePremiumState(BE, sess);
-        if (sess && BE.mode === 'live' && BE.pull) { try{ await BE.pull(sess.userId); }catch(e){} }
+        var live = !!(sess && BE.mode === 'live' && BE.pull);
+        // A returning account opens from its saved copy; the pull then refreshes it in place.
+        if (live && !BE.passwordRecovery && localStorage.getItem('lorefy.activeUser.v1') === sess.userId && accountReady(sess)) {
+          mountApp();
+          refreshSavedAccount(BE, sess, premiumReady);
+          return;
+        }
+        if (live) { try{ await BE.pull(sess.userId); }catch(e){} }
         await premiumReady;
-        if (sess && BE.startSync) { try{ BE.startSync(sess.userId); }catch(e){} }
-        // Not awaited: hydrate announces lorefy:artwork-ready, so custom covers fill in after mount.
-        if (sess && window.LorefyArtwork) { window.LorefyArtwork.hydrate(sess.userId).catch(function(e){ console.warn('[Lorefy] artwork restore:',e); }); }
+        startAccountSync(BE, sess);
         var id = localIdentity();
-        var preferences = localPreferences();
-        var ready = !!(sess && id && id.name && id.un && preferences && preferences.onboardingVersion === 2);
+        var ready = accountReady(sess);
         if (BE && BE.passwordRecovery) mountGate('recovery');
         else if (ready) mountApp();
         else if (sess && id && id.name && id.un) mountGate('preferences');

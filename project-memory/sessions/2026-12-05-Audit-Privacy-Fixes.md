@@ -92,3 +92,27 @@ The owner asked to (A) load catalog data after first paint and (B) load share, s
 - Fix applied (owner chose this option): in the mount script in [index.html](../../index.html), `preparePremiumState` now starts before `BE.pull` and is awaited after it, so the two requests overlap. `LorefyArtwork.hydrate` is no longer awaited; it already sends `lorefy:stored-state` and `lorefy:artwork-ready` when links resolve, so custom covers fill in just after mount. `tests/startup-network-order.test.js` pins the order. Full suite: 3806 pass. `ios:prepare` and `cap copy ios` were run.
 - Not measured on a device or with a live account. Custom covers may appear a moment after the first screen.
 - Unverified observation: `BE.pull` clears every `lorefy.user.` key, including the cached `lorefy.user.premium.v2` flag, when it replaces local state. The in-memory `LOREFY_FEATURES.premium` stays correct.
+
+## Open from the saved copy, then sync (owner-approved)
+
+- A returning signed-in account now opens from its saved local copy. The mount script in [index.html](../../index.html) checks the conditions: live mode, `lorefy.activeUser.v1` equals the session user, a saved identity with name and username, preferences with `onboardingVersion` 2, and no password recovery. If all hold, `mountApp()` runs first, then `refreshSavedAccount` does the work in the background:
+  - Pulls the account, waits for the entitlement check, then confirms the session is still the same user.
+  - Starts sync. Sync must start after a pull, because `push` diffs local state against the pulled server copy (`_stateBase`).
+  - Sends `lorefy:stored-state` for each `lorefy.*` key that changed, and always for `lorefy.user.premium.v2`. This is the same pattern `refreshAccount` already used.
+- New devices, accounts that changed, and unfinished onboarding still wait for the pull before choosing a screen.
+- `tests/startup-network-order.test.js` runs the real mount script in a VM with a scripted backend. It covers three cases: a returning account renders before the pull ends, a new device waits, and signing out during the pull leaves sync off. Full suite: 3807 pass.
+- Known limits:
+  - Edits made between the end of the pull and the start of sync are not staged as pending. Sync's first push still sends them, because it diffs against the pulled copy.
+  - Screens that read localStorage directly, without `lorefy:stored-state`, show the saved copy until their next render.
+  - Not measured with a live account or on a device.
+
+## `:has()` cost split (measured, not changed)
+
+Total style-recalc time to the tab bar, at 4x CPU, median of 3 runs. The baseline is about 600 to 640 ms.
+
+- Removing all 241 `:has()` rules: about 345 ms (minus about 270 ms).
+- Removing only the rules anchored on `.lf-app`, `html` or `body` (about 106): minus about 100 ms.
+- Removing only descendant-argument rules: minus about 170 ms.
+- Removing any single file: little or no change (home-cinema about minus 80 ms).
+
+The cost is not additive per file, so the full gain needs every `:has()` rule replaced by state attributes set from the app. That is a cross-screen refactor with visual risk; it was not started.
