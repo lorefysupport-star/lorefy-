@@ -31,11 +31,14 @@ and dark across the app in the same soft style. Follows [[decisions/Apple-Founda
   set the save button and fields were changed at their source (ios-controls, settings-studio).
 - [share studio](../../modules/lorefy-share-studio.js) uses the preset palette for share art.
 
-## Server (local migration only, not applied to production)
+## Server
 
 [migration](../../supabase/migrations/20261205180000_preset_themes.sql) widens the theme check in
-`get_public_profile_appearance` with the same guarded replace as the library-views migration. Until the owner
-approves applying it, visitors see a preset user's profile in dark.
+`get_public_profile_appearance` with the same guarded replace as the library-views migration. Applied to
+production (owner-approved, 2026-12-05) from the Supabase SQL editor on qsroxmltioxqozmykens in one transaction,
+with its `schema_migrations` row. Before: the old theme check and all five access/privacy/block guards were present
+and the new one was not. After: the new check is in, the guards are unchanged, still security definer, execute
+only for postgres, authenticated and service_role (not anon), history has 89 rows. Visitors now see preset themes.
 
 ## Evidence and limits
 
