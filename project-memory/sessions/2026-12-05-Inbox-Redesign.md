@@ -26,8 +26,13 @@ The lock-screen alerts it shows come from [[sessions/2026-12-05-Push-Notificatio
 - Cache keys for these files and `lorefy-backend.js` / `lorefy-app.js` moved to `20261205-inbox-v1`.
 - Tests: `tests/notification-center.test.js` (day buckets, grouping, sentences in both languages, merged ids on open, photo over the initial, English session alerts), `tests/notification-backend-session.test.js` (photo lookup and its failure), `tests/notification-delivery-runtime.test.js` (only https photos survive cleaning).
 
+## Privacy check (production, 2026-12-05)
+
+- `profiles` rows are readable only by their owner, or when the profile is public and neither side has blocked the other. A private or blocking actor returns no row, so the inbox shows their initial and never asks for the photo.
+- `profile-media` objects are readable by their owner, or when a public profile uses them as avatar or banner.
+- Every stored avatar is a storage path (no raw URLs), which `_storageMediaUrl` signs.
+
 ## Not done
 
-- Whether Supabase row rules let a reader see a private actor's photo was not checked; the lookup follows the review pattern.
 - Checked in Chromium at 390 and 320 px across four themes and both languages, with photos and a real chapter alert. No WebKit, device or VoiceOver pass.
 - The client needs a new iOS build to ship.
