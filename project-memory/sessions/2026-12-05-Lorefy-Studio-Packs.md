@@ -105,5 +105,19 @@ checking the authorization lines are still there. Applying it to production need
   back at 26px from the page edge. Headless 320 and 390: same button rects as the other layouts, crest between them.
 - Checked from the owner's list: no count-only or unnamed buttons on profile, activity, home, explore, library, community,
   notifications or settings, and review actions name themselves (`label, count`); the October note is stale. The MangaDex
-  feed gateway was already deployed on 2026-12-04. Migration history drift was not checked: the Supabase dashboard asked for
-  a sign-in. Pins `profile-styles`/`frame-motion.css 20261205-studio-v5`, cache `...-v49`.
+  feed gateway was already deployed on 2026-12-04. Pins `profile-styles`/`frame-motion.css 20261205-studio-v5`, cache `...-v49`.
+
+## Migration history drift (read-only check, 2026-12-05)
+
+- After the owner signed in, the SQL editor on qsroxmltioxqozmykens showed 46 rows in `supabase_migrations.schema_migrations`,
+  the newest `20261029194223`. 42 of the 62 local files have no row with their version. About half were applied under another
+  timestamp with the same name (dashboard or MCP applies stamp their own time). The other half have no row at all. A probe of
+  each one's key object (tables, functions, patched function text such as `crafted-witch`, `'mosaic'`, `"cinema"`) found all
+  21 newest present: 0912 social graph through 1205 studio. So production matches the source; only the history is behind.
+- Risk: `supabase db push` would try to replay those 42 files (some use plain `create table`/`create function` and would fail).
+  The fix is to record them as applied (`supabase migration repair --status applied <versions>` or the matching inserts),
+  which writes to production and waits for the owner's go-ahead.
+- Repaired (owner-approved, 2026-12-05): one SQL editor run inserted the 42 `(version,name)` rows, guarded by a check that
+  `profiles`, `user_state`, `entitlements`, `community_posts`, `ink_ledger` and `work_votes` exist, `on conflict (version) do
+  nothing`. No migration was re-run. Table now has 88 rows and all 62 local versions are recorded. The older remote-only rows
+  (other timestamps, same names) were left as they are.
