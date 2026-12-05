@@ -5,8 +5,8 @@ status: generated
 <!-- project-memory:generated -->
 # Current Source Snapshot
 
-Observed: 2026-12-05T02:55:22.734Z
-Source commit: 0f865ff01e139cb6f208da74faeb28a7e9e0551f
+Observed: 2026-12-05T03:37:59.573Z
+Source commit: 5fa1488c93798b0e5a7979b29e3504dfc2a7d82a
 Branch: ui/apple-foundation
 
 This is a source fingerprint, not proof of a successful test run, deployment or device certification.

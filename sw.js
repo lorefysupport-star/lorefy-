@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v721-public-profile-display-share-art-v48';
+const CACHE = 'lorefy-v721-public-profile-display-share-art-v49';
 const freshAssetPaths = [
   '/launch/decorations/crafted/',
   '/launch/decorations/halloween/',
@@ -54,7 +54,7 @@ const CORE = [
  './styles/lorefy-import-studio.css?v=20261030-import-reviews-v1',
  './styles/lorefy-custom-glass.css?v=20261203-explore-sheets-v1',
  './styles/lorefy-profile-apple.css?v=20261201-profile-folders-v1',
- './styles/lorefy-profile-styles.css?v=20261204-authors-v1',
+ './styles/lorefy-profile-styles.css?v=20261205-studio-v5',
  './styles/lorefy-author-page.css?v=20261204-author-votes-v1',
  './styles/lorefy-updates.css?v=20261204-updates-v1',
   './styles/lorefy-reading-recap.css?v=20261204-ink-wallet-v1',
@@ -194,7 +194,7 @@ const CORE = [
   './modules/lorefy-avatar-rig.js?v=20261025-pfp-actions-v1',
   './modules/lorefy-motion-atelier.js?v=20261025-frame-unity-v2',
   './modules/lorefy-elven-motion.js?v=20261025-frame-unity-v2',
-  './styles/lorefy-frame-motion.css?v=20261205-studio-v4',
+  './styles/lorefy-frame-motion.css?v=20261205-studio-v5',
   './styles/lorefy-interface-settings.css?v=20261204-apple-motion-v2',
   './modules/lorefy-scroll-memory.js?v=20261201-runtime-budget-v6',
   './modules/lorefy-cover-media.js?v=20261101-image-delivery-v1',

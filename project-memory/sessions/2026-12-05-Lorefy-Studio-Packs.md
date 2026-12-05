@@ -96,3 +96,14 @@ checking the authorization lines are still there. Applying it to production need
   `max(env(safe-area-inset-top,0px),var(--nc-top,0px))`, so toolbar, crest, frame and banner all start below the status bar.
   The undecorated profile already did. Checked in the built-in browser (status bar ends at 165, buttons start at 184).
   Pin `frame-motion.css 20261205-studio-v4`, cache `...-v48`.
+
+## Card layout controls and the follow-up list
+
+- Card insets its banner by 12px and nudged its top buttons inward. On a decorated page that put them off the frame grid (and the
+  basket and bell touched at 320px). The nudge in [profile styles](../../styles/lorefy-profile-styles.css) now skips
+  `.has-page-decoration` (it is in a cascade layer, so an unlayered override cannot win), and the frame CSS puts the card controls
+  back at 26px from the page edge. Headless 320 and 390: same button rects as the other layouts, crest between them.
+- Checked from the owner's list: no count-only or unnamed buttons on profile, activity, home, explore, library, community,
+  notifications or settings, and review actions name themselves (`label, count`); the October note is stale. The MangaDex
+  feed gateway was already deployed on 2026-12-04. Migration history drift was not checked: the Supabase dashboard asked for
+  a sign-in. Pins `profile-styles`/`frame-motion.css 20261205-studio-v5`, cache `...-v49`.

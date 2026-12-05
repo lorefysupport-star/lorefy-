@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-05T02:55:22.734Z
-Source commit: 0f865ff01e139cb6f208da74faeb28a7e9e0551f
+Observed: 2026-12-05T03:37:59.573Z
+Source commit: 5fa1488c93798b0e5a7979b29e3504dfc2a7d82a
 
 # Shell Source Inventory
 
@@ -16,14 +16,14 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [config/lorefy-config.js](../../config/lorefy-config.js) (7153 bytes)
 - [config/lorefy-runtime.js](../../config/lorefy-runtime.js) (5188 bytes)
 - [eas.json](../../eas.json) (542 bytes)
-- [index.html](../../index.html) (55386 bytes)
+- [index.html](../../index.html) (55385 bytes)
 - [ios/App/App.xcodeproj/project.pbxproj](../../ios/App/App.xcodeproj/project.pbxproj) (16715 bytes)
 - [package-lock.json](../../package-lock.json) (55820 bytes)
 - [package.json](../../package.json) (2126 bytes)
 - [phone-preview.html](../../phone-preview.html) (1731 bytes)
 - [README.md](../../README.md) (4124 bytes)
 - [Start-Lorefy.ps1](../../Start-Lorefy.ps1) (1268 bytes)
-- [sw.js](../../sw.js) (18270 bytes)
+- [sw.js](../../sw.js) (18269 bytes)
 - [uploads/files/lorefy-app.js](../../uploads/files/lorefy-app.js) (363874 bytes)
 - [uploads/files/lorefy-enrich.js](../../uploads/files/lorefy-enrich.js) (7458 bytes)
 

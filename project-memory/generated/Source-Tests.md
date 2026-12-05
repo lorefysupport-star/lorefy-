@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-05T02:55:22.734Z
-Source commit: 0f865ff01e139cb6f208da74faeb28a7e9e0551f
+Observed: 2026-12-05T03:37:59.573Z
+Source commit: 5fa1488c93798b0e5a7979b29e3504dfc2a7d82a
 
 # Tests Source Inventory
 
@@ -351,7 +351,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/profile-header-shelf-polish.test.js](../../tests/profile-header-shelf-polish.test.js) (2474 bytes)
 - [tests/profile-image-editor.test.js](../../tests/profile-image-editor.test.js) (19050 bytes)
 - [tests/profile-journey.test.js](../../tests/profile-journey.test.js) (4431 bytes)
-- [tests/profile-layout.test.js](../../tests/profile-layout.test.js) (8793 bytes)
+- [tests/profile-layout.test.js](../../tests/profile-layout.test.js) (8791 bytes)
 - [tests/profile-list-keyboard.test.js](../../tests/profile-list-keyboard.test.js) (8283 bytes)
 - [tests/profile-list-layout.test.js](../../tests/profile-list-layout.test.js) (1074 bytes)
 - [tests/profile-list-media.test.js](../../tests/profile-list-media.test.js) (4580 bytes)

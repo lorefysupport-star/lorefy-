@@ -62,9 +62,9 @@
   border-radius: 26px !important; -webkit-mask-image: none !important; mask-image: none !important;
   box-shadow: 0 10px 30px rgba(0,0,0,.25) !important;
 }
-/* The top buttons sit inside the card's corner instead of straddling its edge. translate leaves their inline layout alone. */
-.lf-profile-page[data-profile-style='card'] .lf-profile-banner > div:not(:empty) { padding-inline: 10px !important; translate: 0 10px; }
-.lf-profile-page[data-profile-style='card'] .lf-profile-banner > button:not(.lf-profile-avatar) { translate: -10px 10px; }
+/* Undecorated only (a frame places its own controls). The top buttons sit inside the card's corner instead of straddling its edge. translate leaves their inline layout alone. */
+.lf-profile-page[data-profile-style='card']:not(.has-page-decoration) .lf-profile-banner > div:not(:empty) { padding-inline: 10px !important; translate: 0 10px; }
+.lf-profile-page[data-profile-style='card']:not(.has-page-decoration) .lf-profile-banner > button:not(.lf-profile-avatar) { translate: -10px 10px; }
 .lf-profile-page[data-profile-style='card'] .lf-profile-avatar:not(.has-decoration) {
   left: auto !important; right: auto !important; inset-inline-start: 16px !important; transform: none !important; margin: 0 !important;
   width: 88px !important; height: 88px !important; bottom: -44px !important;

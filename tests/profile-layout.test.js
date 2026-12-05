@@ -120,6 +120,6 @@ test('each profile style carries its idea below the tabs, without touching the s
   assert.match(body, /html\[dir='rtl'\] \.lf-profile-page\[data-profile-style\] \.lf-profile-reading-statuses \{ --pf-end: left; \}/);
   assert.doesNotMatch(body, /letter-spacing|#[\da-f]{3,8}\b/i);
   const index = read('index.html');
-  assert.ok(index.includes('styles/lorefy-profile-styles.css?v=20261204-authors-v1'));
-  assert.ok(read('sw.js').includes('styles/lorefy-profile-styles.css?v=20261204-authors-v1'));
+  assert.ok(index.includes('styles/lorefy-profile-styles.css?v=20261205-studio-v5'));
+  assert.ok(read('sw.js').includes('styles/lorefy-profile-styles.css?v=20261205-studio-v5'));
 });

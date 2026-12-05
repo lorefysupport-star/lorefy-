@@ -110,6 +110,13 @@ html:root:root:root:root:root:root:root:root .has-page-decoration .lf-profile-ba
   left:26px !important; gap:8px !important; z-index:11 !important;
   width:calc(100% - 52px); display:flex; direction:ltr; pointer-events:none;
 }
+/* Card insets its banner by 12px: put the controls back on the page grid the frame and crest use (26px from the page edge). */
+html:root:root:root:root:root:root:root:root .has-page-decoration[data-profile-style='card'] .lf-profile-banner > div:has(> button) {
+  left:14px !important; width:calc(100% - 28px) !important;
+}
+html:root:root:root:root:root:root:root:root .has-page-decoration[data-profile-style='card'] .lf-profile-banner > button:not(.lf-profile-avatar) {
+  right:14px !important;
+}
 html:root:root:root:root:root:root:root:root .has-page-decoration .lf-profile-banner > div > button {
   pointer-events:auto;
 }
