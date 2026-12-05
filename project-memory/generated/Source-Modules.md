@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-05T04:32:05.645Z
-Source commit: 3a5419d37b98ba9d184d96ece2e717d0e8fdc881
+Observed: 2026-12-05T04:58:21.254Z
+Source commit: 9527336c57cd3abdc33aa308373a884236ef1b57
 
 # Modules Source Inventory
 
@@ -58,11 +58,11 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-i18n.js](../../modules/lorefy-i18n.js) (44650 bytes)
 - [modules/lorefy-image-upload.js](../../modules/lorefy-image-upload.js) (4966 bytes)
 - [modules/lorefy-interface-continuity.js](../../modules/lorefy-interface-continuity.js) (23260 bytes)
-- [modules/lorefy-interface-settings.js](../../modules/lorefy-interface-settings.js) (16767 bytes)
+- [modules/lorefy-interface-settings.js](../../modules/lorefy-interface-settings.js) (16689 bytes)
 - [modules/lorefy-legal.js](../../modules/lorefy-legal.js) (5019 bytes)
 - [modules/lorefy-library-cinema.js](../../modules/lorefy-library-cinema.js) (23937 bytes)
 - [modules/lorefy-library-media.js](../../modules/lorefy-library-media.js) (4321 bytes)
-- [modules/lorefy-library-view.js](../../modules/lorefy-library-view.js) (17217 bytes)
+- [modules/lorefy-library-view.js](../../modules/lorefy-library-view.js) (19244 bytes)
 - [modules/lorefy-local-redesign.js](../../modules/lorefy-local-redesign.js) (1219 bytes)
 - [modules/lorefy-motion-atelier.js](../../modules/lorefy-motion-atelier.js) (9895 bytes)
 - [modules/lorefy-notification-center.js](../../modules/lorefy-notification-center.js) (10677 bytes)

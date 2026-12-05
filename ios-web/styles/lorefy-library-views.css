@@ -21,7 +21,7 @@
 .lf-library-grid:is(.is-flow-view, .is-stack-view, .is-mosaic-view) :is(.lf-library-cover > .lf-cover-surface, .lf-library-cover > img, .lf-library-copy > strong, .lf-library-copy > span) { grid-row: auto !important; grid-column: auto !important; }
 
 /* Showcase: the caption keeps rank and title; the decorative rule under it read as a stray dash. */
-.lf-library-grid.is-showcase-view .lf-showcase-caption::after { content: none !important; }
+:is(.lf-library-grid, .lf-profile-page > .lf-profile-favorites).is-showcase-view .lf-showcase-caption::after { content: none !important; }
 
 /* List: compact rows like Apple Books, with a progress capsule under the title while you read. */
 .lf-library-grid.is-shelf-view > .lf-library-card {
@@ -193,6 +193,12 @@ html:not([dir='rtl']) .lf-library-grid.is-stack-view .lf-library-done { right: 1
   color: #fff; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr;
 }
 .lf-library-grid.is-mosaic-view .lf-library-done { top: 8px !important; inset-inline-end: 8px !important; transform: none !important; }
+
+/* Favorites belong to the overview tab. The view rules below set display with !important in this layer,
+   which beats the unlayered tab rule in lorefy-profile-sections.css, so the hide rule lives here too.
+   Empty "+" slots are filler, not books: the profile shelf shows only real favorites. */
+.lf-profile-page[data-profile-section]:not([data-profile-section='overview']) > .lf-profile-favorites:not(.lf-profile-top-characters-grid),
+.lf-profile-page > .lf-profile-favorites.is-spine-view > .is-empty-spine { display: none !important; }
 
 /* Profile shelves: your favorites, and a visitor's favorites rail and library, follow the same three views.
    Every tile is a [data-work-title] card with a [data-lorefy-book-cover]; decorateTiles() sets --cover and the flow tilt. */

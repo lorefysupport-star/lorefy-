@@ -23,6 +23,7 @@
     "lorefy.user.profileDecoration.v1",
     "lorefy.ui.theme.v1",
     "lorefy.library.view.v1",
+    "lorefy.library.page.view.v1",
     "lorefy.user.favoriteType.v1",
     "lorefy.user.library.v2",
     "lorefy.user.progress.v2",

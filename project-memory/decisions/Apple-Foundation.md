@@ -125,3 +125,4 @@ Owner asked for Apple icons everywhere and chose option 1 of three: Apple-style 
 ## Preset themes (2026-12-05)
 
 Five owner palettes ship as preset themes with light and dark, plus a soft tonal style (rounder radii, corner blooms, filled pill actions) and a redesigned profile editor: [[sessions/2026-12-05-Preset-Themes-Profile-Editor]].
+Profile shelf views no longer leak into other tabs, and the profile shelf and Library page now keep separate view settings: [[sessions/2026-12-05-Profile-Library-Views]].

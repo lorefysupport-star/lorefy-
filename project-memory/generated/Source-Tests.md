@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-05T04:32:05.645Z
-Source commit: 3a5419d37b98ba9d184d96ece2e717d0e8fdc881
+Observed: 2026-12-05T04:58:21.254Z
+Source commit: 9527336c57cd3abdc33aa308373a884236ef1b57
 
 # Tests Source Inventory
 
@@ -112,7 +112,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/beta-persistence.test.js](../../tests/beta-persistence.test.js) (9321 bytes)
 - [tests/beta-remediation.test.js](../../tests/beta-remediation.test.js) (7816 bytes)
 - [tests/book-series.test.js](../../tests/book-series.test.js) (10351 bytes)
-- [tests/book-showcase.test.js](../../tests/book-showcase.test.js) (7041 bytes)
+- [tests/book-showcase.test.js](../../tests/book-showcase.test.js) (7134 bytes)
 - [tests/book-spine-design.test.js](../../tests/book-spine-design.test.js) (2241 bytes)
 - [tests/booktok-library.test.js](../../tests/booktok-library.test.js) (2234 bytes)
 - [tests/bootstrap-auth-safety.test.js](../../tests/bootstrap-auth-safety.test.js) (4742 bytes)
@@ -297,7 +297,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/library-refinement.test.js](../../tests/library-refinement.test.js) (1630 bytes)
 - [tests/library-shelf-acceptance.test.js](../../tests/library-shelf-acceptance.test.js) (1415 bytes)
 - [tests/library-view.test.js](../../tests/library-view.test.js) (3078 bytes)
-- [tests/library-views.test.js](../../tests/library-views.test.js) (5469 bytes)
+- [tests/library-views.test.js](../../tests/library-views.test.js) (5470 bytes)
 - [tests/list-portrait-media.test.js](../../tests/list-portrait-media.test.js) (3693 bytes)
 - [tests/literary-character-images.test.js](../../tests/literary-character-images.test.js) (32820 bytes)
 - [tests/local-redesign-gate.test.js](../../tests/local-redesign-gate.test.js) (1921 bytes)
@@ -346,13 +346,14 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/profile-design-v2.test.js](../../tests/profile-design-v2.test.js) (2270 bytes)
 - [tests/profile-empty-layout.test.js](../../tests/profile-empty-layout.test.js) (1528 bytes)
 - [tests/profile-fade-cover-polish.test.js](../../tests/profile-fade-cover-polish.test.js) (6819 bytes)
-- [tests/profile-favorites-spines.test.js](../../tests/profile-favorites-spines.test.js) (9303 bytes)
+- [tests/profile-favorites-spines.test.js](../../tests/profile-favorites-spines.test.js) (8843 bytes)
 - [tests/profile-frames-sql-runtime.test.js](../../tests/profile-frames-sql-runtime.test.js) (2424 bytes)
 - [tests/profile-header-extent.test.js](../../tests/profile-header-extent.test.js) (5079 bytes)
 - [tests/profile-header-shelf-polish.test.js](../../tests/profile-header-shelf-polish.test.js) (2474 bytes)
 - [tests/profile-image-editor.test.js](../../tests/profile-image-editor.test.js) (19050 bytes)
 - [tests/profile-journey.test.js](../../tests/profile-journey.test.js) (4431 bytes)
 - [tests/profile-layout.test.js](../../tests/profile-layout.test.js) (8791 bytes)
+- [tests/profile-library-view-split.test.js](../../tests/profile-library-view-split.test.js) (4612 bytes)
 - [tests/profile-list-keyboard.test.js](../../tests/profile-list-keyboard.test.js) (8283 bytes)
 - [tests/profile-list-layout.test.js](../../tests/profile-list-layout.test.js) (1074 bytes)
 - [tests/profile-list-media.test.js](../../tests/profile-list-media.test.js) (4580 bytes)
@@ -459,7 +460,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/ui-finish-pass.test.js](../../tests/ui-finish-pass.test.js) (2389 bytes)
 - [tests/ui-placement.test.js](../../tests/ui-placement.test.js) (24405 bytes)
 - [tests/ui-profile-discover-polish.test.js](../../tests/ui-profile-discover-polish.test.js) (3647 bytes)
-- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5687 bytes)
+- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5695 bytes)
 - [tests/updates.test.js](../../tests/updates.test.js) (7813 bytes)
 - [tests/user-discovery.test.js](../../tests/user-discovery.test.js) (5208 bytes)
 - [tests/user-reported-fixes.test.js](../../tests/user-reported-fixes.test.js) (4739 bytes)

@@ -123,8 +123,8 @@
     if (!open) return entries;
 
     var books = (p.books || []).slice(0,layout === 'shelf' || layout === 'showcase' ? 3 : layout === 'spines' ? 7 : 8);
-    var scene = h('section',{className:'lf-interface-preview','aria-label':text('معاينة المكتبة','Library preview')},
-      h('div',{className:'lf-interface-preview-head'},h('strong',null,text('مكتبتك','Your library')),h('span',null,text('معاينة','Preview'))),
+    var scene = h('section',{className:'lf-interface-preview','aria-label':text('معاينة عرض البروفايل','Profile shelf preview')},
+      h('div',{className:'lf-interface-preview-head'},h('strong',null,text('مفضلتك في البروفايل','Your profile favorites')),h('span',null,text('معاينة','Preview'))),
       h('div',{className:'lf-interface-preview-books'+(layout==='showcase'?' is-showcase-view':''),'data-mode':layout},books.map(function (book,index) {
         return h('div',{key:book.id,className:'lf-interface-preview-book'+(layout==='showcase'?' lf-showcase-book':''),title:book.title,
           'data-showcase-position':layout==='showcase'?views.showcasePlacement(index).position:undefined,
@@ -135,10 +135,10 @@
           }}),layout==='showcase'?h('span',{className:'lf-showcase-caption','data-no-translate':'1'},h('span',{className:'lf-showcase-rank','aria-hidden':true},index+1),h('span',{className:'lf-showcase-title',dir:'auto'},book.title)):h('span',{dir:'auto'},book.title));
       })));
     var content = h('div',{className:'lf-interface-body'},scene,h('section',{className:'lf-interface-section','aria-labelledby':'lf-interface-layout-title'},
-            h('h3',{id:'lf-interface-layout-title'},text('عرض المكتبة','Library layout')),
-            h('div',{className:'lf-interface-layouts',role:'group','aria-label':text('عرض المكتبة','Library layout')},options.map(function (option) {
+            h('h3',{id:'lf-interface-layout-title'},text('عرض البروفايل','Profile shelf')),
+            h('div',{className:'lf-interface-layouts',role:'group','aria-label':text('عرض البروفايل','Profile shelf')},options.map(function (option) {
               return h('button',{key:option.mode,type:'button','data-layout':option.mode,'aria-pressed':layout===option.mode,onClick:function () { chooseLayout(option.mode); }},
-                icon({grid:'LayoutGrid',spines:'LibraryBig',showcase:'GalleryHorizontalEnd',shelf:'List'}[option.mode],20),option.label);
+                icon({grid:'LayoutGrid',spines:'LibraryBig',showcase:'GalleryHorizontalEnd',shelf:'List',flow:'GalleryHorizontal',stack:'Layers',mosaic:'LayoutDashboard'}[option.mode],20),option.label);
             }))),
           h('section',{className:'lf-interface-section lf-theme-studio','aria-labelledby':'lf-interface-theme-title'},
             h('div',{className:'lf-theme-head'},

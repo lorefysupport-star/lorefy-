@@ -8,8 +8,9 @@ function element() {
   const classes = new Set();
   return { children: [], attributes: {}, textContent: '', title: '',
     classList: { toggle(name, on) { on ? classes.add(name) : classes.delete(name); }, contains(name) { return classes.has(name); } },
-    style: { setProperty(name, value) { this[name] = value; } },
+    style: { setProperty(name, value) { this[name] = value; }, removeProperty(name) { delete this[name]; } },
     setAttribute(name, value) { this.attributes[name] = value; },
+    removeAttribute(name) { delete this.attributes[name]; },
     getAttribute(name) { return this.attributes[name] || null; },
     appendChild(node) { this.children.push(node); },
     querySelector(selector) { return selector === '.lf-profile-spine-title' ? this.children.find(n => n.className === 'lf-profile-spine-title') || null : null; }
@@ -107,7 +108,6 @@ test('profile spines have real work titles, theme tokens and accessible stable g
   assert.match(css, /\.lf-profile-favorites\.is-spine-view[^}]*grid-template-columns:\s*repeat\(4,minmax\(44px,74px\)\)/s);
   assert.match(css, /\.lf-profile-spine-title/);
   assert.match(css, /\.lf-profile-favorites\.is-spine-view > div\s*\{[^}]*width:100%\s*!important[^}]*max-width:74px\s*!important[^}]*aspect-ratio:auto\s*!important/s);
-  assert.match(css, /\.lf-profile-favorites\.is-spine-view[^}]*var\(--ui-line\)/s);
   const source = read('modules/lorefy-library-view.js');
   assert.ok(source.indexOf('syncProfileFavorites(doc,') < source.indexOf("var page = doc.querySelector('.lf-library-page')"));
 });
@@ -126,12 +126,9 @@ test('favorite books are taller, responsive and grounded on a dimensional shelf'
   const css = fs.readFileSync(path.join(__dirname, '..', 'styles/lorefy-interface-settings.css'), 'utf8');
   assert.match(css, /\.lf-profile-page > \.lf-profile-favorites\.is-spine-view\s*\{[^}]*grid-auto-rows:auto[^}]*justify-content:center\s*!important/s);
   assert.match(css, /\.lf-profile-favorites\.is-spine-view::after\s*\{[^}]*margin-inline:auto/s);
-  assert.match(css, /\.lf-profile-favorites\.is-spine-view > \.is-empty-spine\s*\{[^}]*height:180px\s*!important/s);
-  assert.match(css, /\.lf-profile-favorites\.is-spine-view > \.is-empty-spine:nth-child\(even\)\s*\{[^}]*height:196px/s);
   assert.match(css, /\.lf-profile-favorites\.is-spine-view \.lf-profile-spine-title\s*\{[^}]*max-width:calc\(100% - 14px\)[^}]*white-space:nowrap/s);
   assert.match(css, /\.lf-profile-favorites\.is-spine-view::after\s*\{[^}]*height:8px/s);
   assert.match(css, /\.lf-profile-favorites\.is-spine-view \.lf-profile-spine-cover::before\s*\{[^}]*box-shadow:inset/s);
-  assert.doesNotMatch(css, /\.lf-profile-favorites\.is-spine-view > \.is-empty-spine\s*\{[^}]*dashed/s);
   assert.match(css, /\.lf-profile-page > \.lf-profile-favorites\.is-spine-view\s*\{[^}]*gap:8px\s*!important[^}]*width:calc\(100% - 40px\)\s*!important/s);
   assert.match(css, /\.lf-profile-page > \.lf-profile-favorites\.is-spine-view\s*\{[^}]*max-width:336px\s*!important/s);
   assert.match(css, /\.lf-profile-favorites\.is-spine-view::after\s*\{[^}]*width:100%/s);

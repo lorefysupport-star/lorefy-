@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v721-public-profile-display-share-art-v50';
+const CACHE = 'lorefy-v721-public-profile-display-share-art-v51';
 const freshAssetPaths = [
   '/launch/decorations/crafted/',
   '/launch/decorations/halloween/',
@@ -58,7 +58,7 @@ const CORE = [
  './styles/lorefy-author-page.css?v=20261204-author-votes-v1',
  './styles/lorefy-updates.css?v=20261204-updates-v1',
   './styles/lorefy-reading-recap.css?v=20261204-ink-wallet-v1',
- './styles/lorefy-library-views.css?v=20261204-apple-motion-v1',
+ './styles/lorefy-library-views.css?v=20261205-profile-views-v1',
   './styles/lorefy-discovery-cozy.css?v=20261203-explore-moods-v1',
   './styles/lorefy-explore-apple.css?v=20261204-apple-motion-v1',
   './styles/lorefy-soft-themes.css?v=20261205-soft-themes-v1',
@@ -157,7 +157,7 @@ const CORE = [
   './config/lorefy-config.js?v=20260924-catalog-v1',
   './backend/lorefy-secure-storage.js?v=20260824-keychain-v2',
   './modules/lorefy-storage-budget.js?v=20261021-save-quota',
-  './backend/lorefy-backend.js?v=20261205-studio-v3',
+  './backend/lorefy-backend.js?v=20261205-profile-views-v1',
   './backend/lorefy-custom-artwork.js?v=20261019-artwork-quota-v1',
   './backend/lorefy-native-crypto.js?v=20261001-auth-recovery-v1',
   './modules/lorefy-subscriptions.js?v=20260722-billing-guard-v1',
@@ -175,8 +175,8 @@ const CORE = [
   './modules/lorefy-public-profile.js?v=20261204-updates-v1',
   './modules/lorefy-community.js?v=20261202-community-share-v1',
   './modules/lorefy-page-refresh.js?v=20261027-ui-refinement-v1',
-  './modules/lorefy-library-view.js?v=20261202-library-views-v1',
-  './modules/lorefy-interface-settings.js?v=20261205-soft-themes-v1',
+  './modules/lorefy-library-view.js?v=20261205-profile-views-v1',
+  './modules/lorefy-interface-settings.js?v=20261205-profile-views-v1',
   './modules/lorefy-profile-shop.js?v=20261205-studio-v4',
   './styles/lorefy-decoration-store.css?v=20261204-ink-wallet-v1',
   './styles/lorefy-profile-shop.css?v=20261013-all-profile-frames-v6',
@@ -196,7 +196,7 @@ const CORE = [
   './modules/lorefy-motion-atelier.js?v=20261025-frame-unity-v2',
   './modules/lorefy-elven-motion.js?v=20261025-frame-unity-v2',
   './styles/lorefy-frame-motion.css?v=20261205-studio-v5',
-  './styles/lorefy-interface-settings.css?v=20261204-apple-motion-v2',
+  './styles/lorefy-interface-settings.css?v=20261205-profile-views-v1',
   './modules/lorefy-scroll-memory.js?v=20261201-runtime-budget-v6',
   './modules/lorefy-cover-media.js?v=20261101-image-delivery-v1',
   './modules/lorefy-library-media.js?v=20261111-profile-favorites-v708',

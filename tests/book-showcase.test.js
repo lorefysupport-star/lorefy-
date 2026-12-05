@@ -13,9 +13,9 @@ function element() {
   const classes=new Set(),attributes={};
   return {children:[],textContent:'',className:'',title:'',attributes,
     classList:{toggle(name,on){on?classes.add(name):classes.delete(name);},contains:name=>classes.has(name)},
-    style:{setProperty(name,value){this[name]=value;}},
-    setAttribute(name,value){attributes[name]=String(value);},getAttribute:name=>attributes[name]||null,
-    appendChild(node){this.children.push(node);},
+    style:{setProperty(name,value){this[name]=value;},removeProperty(name){delete this[name];}},
+    setAttribute(name,value){attributes[name]=String(value);},getAttribute:name=>attributes[name]||null,removeAttribute(name){delete attributes[name];},
+    appendChild(node){node.parentNode=this;this.children.push(node);},removeChild(node){this.children.splice(this.children.indexOf(node),1);node.parentNode=null;},
     querySelector(selector){return this.children.find(n=>'.'+n.className===selector)||null;}};
 }
 function fixture(titles) {
