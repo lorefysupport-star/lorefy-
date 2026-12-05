@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-05T18:29:58.883Z
-Source commit: 49347dcd554666ee52a1f990dd1db3a881e807f3
+Observed: 2026-12-05T18:42:59.610Z
+Source commit: fcd4706910d021d0e77205902048c3cc03f342a8
 
 # Tests Source Inventory
 
@@ -129,7 +129,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/catalog-demand-loading.test.js](../../tests/catalog-demand-loading.test.js) (13046 bytes)
 - [tests/catalog-discovery-language.test.js](../../tests/catalog-discovery-language.test.js) (1344 bytes)
 - [tests/catalog-hotpath-reuse.test.js](../../tests/catalog-hotpath-reuse.test.js) (3619 bytes)
-- [tests/catalog-identity.test.js](../../tests/catalog-identity.test.js) (15013 bytes)
+- [tests/catalog-identity.test.js](../../tests/catalog-identity.test.js) (14715 bytes)
 - [tests/catalog-input-privacy.test.js](../../tests/catalog-input-privacy.test.js) (6415 bytes)
 - [tests/catalog-integrity.test.js](../../tests/catalog-integrity.test.js) (3078 bytes)
 - [tests/catalog-local-search-efficiency.test.js](../../tests/catalog-local-search-efficiency.test.js) (8665 bytes)
@@ -290,7 +290,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/ink-wallet.test.js](../../tests/ink-wallet.test.js) (1969 bytes)
 - [tests/interface-continuity.test.js](../../tests/interface-continuity.test.js) (13814 bytes)
 - [tests/interface-personalization.test.js](../../tests/interface-personalization.test.js) (5393 bytes)
-- [tests/legal-studio.test.js](../../tests/legal-studio.test.js) (4950 bytes)
+- [tests/legal-studio.test.js](../../tests/legal-studio.test.js) (4948 bytes)
 - [tests/library-cinema.test.js](../../tests/library-cinema.test.js) (9896 bytes)
 - [tests/library-collection.test.js](../../tests/library-collection.test.js) (15283 bytes)
 - [tests/library-cover-media.test.js](../../tests/library-cover-media.test.js) (9138 bytes)
@@ -463,7 +463,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/ui-finish-pass.test.js](../../tests/ui-finish-pass.test.js) (2389 bytes)
 - [tests/ui-placement.test.js](../../tests/ui-placement.test.js) (24405 bytes)
 - [tests/ui-profile-discover-polish.test.js](../../tests/ui-profile-discover-polish.test.js) (3647 bytes)
-- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5674 bytes)
+- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5673 bytes)
 - [tests/updates.test.js](../../tests/updates.test.js) (7813 bytes)
 - [tests/user-discovery.test.js](../../tests/user-discovery.test.js) (5208 bytes)
 - [tests/user-reported-fixes.test.js](../../tests/user-reported-fixes.test.js) (4739 bytes)

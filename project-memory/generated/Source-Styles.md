@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-05T18:29:58.883Z
-Source commit: 49347dcd554666ee52a1f990dd1db3a881e807f3
+Observed: 2026-12-05T18:42:59.610Z
+Source commit: fcd4706910d021d0e77205902048c3cc03f342a8
 
 # Styles Source Inventory
 
@@ -39,7 +39,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-interface-continuity.css](../../styles/lorefy-interface-continuity.css) (1147 bytes)
 - [styles/lorefy-interface-settings.css](../../styles/lorefy-interface-settings.css) (23033 bytes)
 - [styles/lorefy-ios-controls.css](../../styles/lorefy-ios-controls.css) (22918 bytes)
-- [styles/lorefy-legal.css](../../styles/lorefy-legal.css) (4419 bytes)
+- [styles/lorefy-legal.css](../../styles/lorefy-legal.css) (4301 bytes)
 - [styles/lorefy-library-cinema.css](../../styles/lorefy-library-cinema.css) (28209 bytes)
 - [styles/lorefy-library-refined.css](../../styles/lorefy-library-refined.css) (6964 bytes)
 - [styles/lorefy-library-views.css](../../styles/lorefy-library-views.css) (27856 bytes)
@@ -63,7 +63,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-review-editor.css](../../styles/lorefy-review-editor.css) (13684 bytes)
 - [styles/lorefy-review-social.css](../../styles/lorefy-review-social.css) (53267 bytes)
 - [styles/lorefy-settings-studio.css](../../styles/lorefy-settings-studio.css) (9148 bytes)
-- [styles/lorefy-share-composer.css](../../styles/lorefy-share-composer.css) (16841 bytes)
+- [styles/lorefy-share-composer.css](../../styles/lorefy-share-composer.css) (17077 bytes)
 - [styles/lorefy-share-studio.css](../../styles/lorefy-share-studio.css) (32804 bytes)
 - [styles/lorefy-soft-themes.css](../../styles/lorefy-soft-themes.css) (12967 bytes)
 - [styles/lorefy-system.css](../../styles/lorefy-system.css) (174058 bytes)

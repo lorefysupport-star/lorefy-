@@ -29,7 +29,7 @@ body {
   background: var(--ui-bg);
   background-image: var(--ui-page-wash);
   color: var(--ui-ink);
-  font-family: "Readex Pro", "Cairo", -apple-system, system-ui, sans-serif;
+  font-family: -apple-system, system-ui, sans-serif;
   font-size: 16px;
   letter-spacing: 0;
 }

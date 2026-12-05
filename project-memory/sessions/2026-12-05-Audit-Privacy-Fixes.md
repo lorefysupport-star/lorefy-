@@ -57,3 +57,24 @@ Follows [[decisions/Apple-Foundation]]. Server cleanup from the same audit waits
   - `tests/stored-media-renew.test.js` covers it. The backend cache key moved to `20261205-media-renew-v1`. Full suite: 3804 pass.
   - Not checked on a signed-in device. Whether the 400s stop shows in the Storage logs after users update.
 - Lucide was not trimmed. Icons are looked up by name strings across many files, so a cut list could drop icons silently. The file loads from the device bundle, so the saving is parse time only.
+
+## Launch speed pass (owner sent a "31 speed fixes" video)
+
+Measured in Chromium at 390 px with a 4x CPU slowdown, demo mode, service worker off.
+
+- Google Fonts was render-blocking: its stylesheet took about 3 s and first paint waited for it (3220 ms).
+  - Removed the Google Fonts links from `index.html` and the four legal pages.
+  - Canvas share art still names "Cairo". `styles/lorefy-share-composer.css` now maps "Cairo" to the bundled `assets/share-fonts/cairo*.woff2` (400 to 700, like "Lorefy Cairo"). Heavier canvas weights (800 to 950) now render at 700.
+  - `styles/lorefy-legal.css` uses the system font, per [[decisions/Apple-Foundation]].
+  - Result: first paint 3220 ms to about 490 ms, and load 4857 ms to about 2000 ms. No font requests leave the app.
+- `normalizeText` in `modules/lorefy-catalog-identity.js` ran 52,703 times on 3,612 distinct texts at startup. Its 512-entry memo thrashed.
+  - The limit is now 8192, still capped at 256 characters per input.
+  - Result: catalog-identity self time 391 ms to 214 ms. `normalizeText` alone went from 155 ms to 37 ms.
+- Checked and already fine: lazy images on all four tabs, search debounce (one request round per query; the repeated AniList and MangaDex calls are per-language queries), timeouts on outside APIs, and database indexes (the advisor shows no missing ones).
+- Not applicable to a Capacitor app on Supabase: CDN, compression, Redis, load balancing, server rendering, AI streaming, connection pools, and servers close to the database.
+- Not done:
+  - Splitting startup JavaScript (122 files, about 5.9 MB, mostly the 1.46 MB catalog part). Script parse is the largest remaining cost: about 1.9 s of "program" time at 4x.
+  - List virtualization.
+  - Real-user monitoring.
+- Realtime WAL polling is the top database statement: 3.1 million calls, 6 ms mean.
+- Cache keys moved to `20261205-local-fonts-v1` (share-composer and legal CSS) and `20261205-text-cache-v1` (catalog identity, loader and workers). Full suite: 3804 pass.

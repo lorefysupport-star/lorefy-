@@ -1,3 +1,6 @@
+/* Canvas share art names "Cairo"; serve it from the bundle so launch never waits on a font server. */
+@font-face{font-family:"Cairo";src:url("../assets/share-fonts/cairo.woff2") format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Cairo";src:url("../assets/share-fonts/cairo-ar.woff2") format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:"Lorefy Cairo";src:url("../assets/share-fonts/cairo.woff2") format("woff2");font-weight:400 700;font-display:swap}
 @font-face{font-family:"Lorefy Cairo";src:url("../assets/share-fonts/cairo-ar.woff2") format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:"Lorefy Rubik";src:url("../assets/share-fonts/rubik.woff2") format("woff2");font-weight:400 700;font-display:swap}

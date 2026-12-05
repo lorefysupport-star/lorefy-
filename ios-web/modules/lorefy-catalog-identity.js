@@ -33,6 +33,7 @@
   var SAFE_COVER_ORDER = [/\/\/s\d\.anilist\.co\//i, /\/\/uploads\.mangadex\.org\//i, /\/\/covers\.openlibrary\.org\//i];
   var ALIAS_CACHE = new WeakMap();
   var TEXT_CACHE = new Map();
+  var TEXT_CACHE_LIMIT = 8192;
 
   function normalizeText(value) {
     var text = String(value || "");
@@ -52,8 +53,8 @@
       .replace(/\s+/g, " ")
       .trim();
     if (cacheable && result.length <= 256) {
-      // Bound both entry count and input size while reusing common catalog text.
-      if (TEXT_CACHE.size >= 512) TEXT_CACHE.delete(TEXT_CACHE.keys().next().value);
+      // Bound both entry count and input size. Startup sees ~3.6k distinct titles; 512 entries thrashed.
+      if (TEXT_CACHE.size >= TEXT_CACHE_LIMIT) TEXT_CACHE.delete(TEXT_CACHE.keys().next().value);
       TEXT_CACHE.set(input, result);
     }
     return result;

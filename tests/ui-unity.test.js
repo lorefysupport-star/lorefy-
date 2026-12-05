@@ -60,7 +60,7 @@ test('updated UI assets use fresh cache keys', () => {
       'styles/lorefy-library-cinema.css':'20261114-library-format-v719',
       'modules/lorefy-library-view.js':'20261205-profile-views-v1',
       'styles/lorefy-library-views.css':'20261205-profile-views-v1',
-      'modules/lorefy-catalog-loader.js':'20261203-catalog-gcd-v1',
+      'modules/lorefy-catalog-loader.js':'20261205-text-cache-v1',
       'modules/lorefy-catalog-map-loader.js':'20261113-comics-coverage-v717',
       'uploads/lorefy-catalog-summary.js':'20261113-comics-coverage-v717',
       'modules/lorefy-explore-studio.js':'20261203-explore-moods-v1',

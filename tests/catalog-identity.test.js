@@ -28,7 +28,7 @@ test('identity reuses exact short text without repeating Unicode normalization',
 
 test('identity text memo is bounded and does not retain oversized strings',()=>{
   const {context,normalize}=normalizationHarness();
-  normalize('oldest');for(let i=0;i<512;i++)normalize('unique '+i);
+  normalize('oldest');for(let i=0;i<8192;i++)normalize('unique '+i);
   const count=context.calls;normalize('oldest');assert.equal(context.calls,count+1);
   const long='x'.repeat(257);normalize(long);normalize(long);assert.equal(context.calls,count+3);
   const expanded='\uFDFA'.repeat(20);normalize(expanded);normalize(expanded);assert.equal(context.calls,count+5);
