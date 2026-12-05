@@ -137,3 +137,11 @@ The cost is not additive per file, so the full gain needs every `:has()` rule re
 - Sign in with Apple and Google: `backend/lorefy-ios-oauth.js`, `lorefy-ios-bridge.js`, the entitlements, the URL schemes (`com.lorefy.app`, `lorefy`) and the Capacitor config are unchanged since before the last real sign-ins in `auth.identities`: Apple 2026-12-04 (303 identities), Google 2026-11-24 (180).
 - The 48 auth, sign-in, push, notification, startup and session test files pass: 601 tests.
 - EAS CLI 28.1.1 is signed in as the account owner of `lorefy`.
+
+## Build 39 uploaded (owner-approved)
+
+- A first EAS build with `--auto-submit` (6ead7caa) was canceled before it finished, because the owner said not to send the beta to anyone.
+- EAS build 5c145eed-4f21-4725-8e90-19d1d390306e finished as 1.0 (39), using frozen remote credentials.
+- Submitted with `--no-auto-testflight-setup` and no groups: submission d870a7b9-4a1f-4a08-9770-e8f01ef953a0 uploaded to App Store Connect. No testers, groups or "What to Test" were set.
+- Owner direction: they will add specific testers themselves.
+- Not checked: whether the existing internal group still has automatic distribution. Build 39 declares no non-exempt encryption, so such a group would get it after Apple processing.
