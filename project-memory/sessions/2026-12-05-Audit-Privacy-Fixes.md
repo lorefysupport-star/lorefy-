@@ -116,3 +116,12 @@ Total style-recalc time to the tab bar, at 4x CPU, median of 3 runs. The baselin
 - Removing any single file: little or no change (home-cinema about minus 80 ms).
 
 The cost is not additive per file, so the full gain needs every `:has()` rule replaced by state attributes set from the app. That is a cross-screen refactor with visual risk; it was not started.
+
+## TestFlight beta preparation (owner request, same day)
+
+- Build number moved 38 → 39 in `app.json` and both `CURRENT_PROJECT_VERSION` entries in `ios/App/App.xcodeproj/project.pbxproj`. Build 38 was built on EAS on 2026-12-04 but never submitted, and later commits changed the app, so a new build needs a new number. `ios:prepare` and `cap copy ios` regenerated `lorefy-runtime.js` with `"buildNumber":"39"`.
+- Checked: Release `APS_ENVIRONMENT` is production; Sign in with Apple entitlement present; `ITSAppUsesNonExemptEncryption` false; AdMob app id set; `eas.json` submit profile has the App Store Connect app id and team.
+- `npm run apple:audit:strict` still lists two owner items from `config/lorefy-release.json`: `privacyNutritionLabelVerified` and `contentRightsVerified`. Neither blocks a TestFlight upload; both matter before App Store review. They were left for the owner to confirm.
+- Full suite before the bump: 3807 pass. The 107 build and release tests pass after it.
+- Git: the branch was pushed to GitHub. Git LFS prune found nothing to remove. Tracked `.log` files under `qa/` and `output/` are cited as evidence in project memory and were kept.
+- No EAS build or TestFlight upload was started.
