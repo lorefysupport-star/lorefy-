@@ -53,7 +53,7 @@ test('all animated families share a toolbar-safe crest and exact side-join geome
       const a=points[1],b=points[0];assert.ok(Math.abs((a.x-b.x)/(a.y-b.y))<.1);
       for(const p of points){
         assert.ok(Number.isFinite(p.x+p.y+p.half));
-        if(w>=380&&(p.x-p.half<114||p.x+p.half>w-114))assert.ok(p.y-p.half>=61);
+        if((p.x-p.half<114||p.x+p.half>w-114))assert.ok(p.y-p.half>=61);
       }
     }
   }

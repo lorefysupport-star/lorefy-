@@ -65,7 +65,8 @@ html:root:root:root:root:root:root:root:root [data-profile-layout='immersive']:h
 
 /* Profile controls have their own clear header region above the artwork. */
 html:root:root:root:root:root:root:root:root .has-page-decoration {
-  --profile-frame-safe-top:env(safe-area-inset-top,0px);
+  /* Same status-bar space as every other page (--nc-top), so the preview clock and icons never sit on the toolbar. */
+  --profile-frame-safe-top:max(env(safe-area-inset-top,0px),var(--nc-top,0px));
   --profile-frame-banner-top:calc(var(--profile-frame-safe-top) + 66px);
   --profile-frame-controls-top:calc(var(--profile-frame-safe-top) + 16px);
   --profile-cover-height:calc(var(--profile-frame-safe-top) + clamp(120px,calc(100svh - 804px),180px) + 32px + max(0px, var(--profile-frame-top,64px) - 64px));

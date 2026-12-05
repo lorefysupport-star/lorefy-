@@ -42,7 +42,7 @@ test('the storefront has exactly twelve SAR13 paid pairs and the last five free 
 });
 test('paid previews have two frames and never synthesize a third paid effect',()=>{
  const {shop}=shopRoot(),id=catalog.paid[0].id;
- assert.deepEqual(JSON.parse(JSON.stringify(shop.previewParts(id,'all'))),{frame:id,page:id,effect:null});
+ assert.deepEqual(JSON.parse(JSON.stringify(shop.previewParts(id,'all'))),{frame:id,page:id,effect:null,nameplate:null,theme:null});
 });
 test('a paid collection cannot be applied in demo, offline or without verified ownership',async()=>{
  const {shop,values,window}=shopRoot('demo',false);

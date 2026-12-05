@@ -114,7 +114,7 @@ test('every atelier header rises between the controls with substantial material 
       assert.ok([p.x,p.y,p.half].every(Number.isFinite));
       assert.ok(p.half>=6&&p.half<=12,'Keep the illustrated material visible without oversized rails');
       assert.ok(p.x>=2&&p.x<=width-2);
-      if(width>=380&&(p.x-p.half<114||p.x+p.half>width-114))assert.ok(p.y-p.half>=61,'Do not cover controls');
+      if((p.x-p.half<114||p.x+p.half>width-114))assert.ok(p.y-p.half>=61,'Do not cover controls');
       assert.ok(p.y+p.half<=line+29,'Do not spread into the profile content');
     }
     const last=api.headerRibbon(theme.id,12,width,line);

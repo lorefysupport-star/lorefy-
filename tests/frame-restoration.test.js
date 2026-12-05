@@ -62,7 +62,7 @@ test('real page art retains one intact header with connected responsive edge def
       const cap=api.headerBox(w,.43);
       assert.ok(cap.width<=184&&cap.height<=64,'Keep the intact crest compact');
       assert.ok(cap.y>=0&&cap.y+cap.height<=cap.line,'Crest belongs above the banner, not over its image');
-      if(w>=380)assert.ok(cap.x>=122&&cap.x+cap.width<=w-122,'Do not cover the toolbar buttons');
+      assert.ok(cap.x>=122&&cap.x+cap.width<=w-122,'Do not cover the toolbar buttons');
       for(let i=0;i<a.length;i++){
         assert.ok(a[i][0]>=0&&a[i][0]<=1&&a[i][1]*h>=64&&a[i][1]<=1);
         assert.ok(Math.hypot(a[i][0]-end[i][0],a[i][1]-end[i][1])<1e-7);
@@ -82,7 +82,7 @@ test('substantial top connectors leave the toolbar clear and join both ends of t
     for(const [i,points]of paths.entries()){
       assert.ok(i?points[0].x>w-24:points[0].x<24);assert.ok(points.every(q=>q.half>=6));
       assert.ok(Math.abs(points.at(-1).x-(i?cap.x+cap.width*.94:cap.x+cap.width*.06))<1e-6);
-      if(w>=380)for(const q of points){
+      for(const q of points){
         const hitsControls=(q.x-q.half<114||q.x+q.half>w-114)&&q.y-q.half<61;
         assert.equal(hitsControls,false,'The thicker ribbon must not run through the controls');
       }
@@ -110,7 +110,7 @@ test('the upper ornament has a readable middle size without becoming a full-widt
   const cap=api.headerBox(440,.3);
   assert.ok(cap.width>=176&&cap.width<=192);
   assert.ok(cap.y+cap.height<=64);
-  for(const w of [320,360]){const compact=api.headerBox(w,.3);assert.ok(compact.y>=64&&compact.y+compact.height<=compact.line);}
+  for(const w of [320,360]){const compact=api.headerBox(w,.3);assert.equal(compact.line,64,'No extra crest row on small phones');assert.ok(compact.y>=0&&compact.x>=122&&compact.x+compact.width<=w-122);}
 });
 test('temporarily collapsed page previews do not dereference missing side anchors',()=>{
   const api=require('../modules/lorefy-frame-restoration.js'),p=JSON.parse(read('launch/decorations/refined/manifest.json'))[0];
@@ -187,4 +187,19 @@ test('offscreen restored storefront cards do not eagerly allocate bitmap rigs',a
   assert.equal(loads,0);notify([{isIntersecting:false}]);assert.equal(loads,0);
   notify([{isIntersecting:true}]);await Promise.resolve();assert.equal(loads,1);
   notify([{isIntersecting:true}]);assert.equal(loads,1);dispose();
+});
+test('top connectors are as thick as the side art they grow from, not a fixed wide band',()=>{
+  const api=require('../modules/lorefy-frame-restoration.js'),p=JSON.parse(read('launch/decorations/refined/manifest.json')).find(p=>p.id==='original-maple-scout');
+  // 1024px source: a 10px vine on the left, a 120px ribbon on the right, rows .25-.875.
+  const w=1024,data=new Uint8ClampedArray(w*w*4);
+  for(let y=0;y<w;y++){for(let x=40;x<50;x++)data[(y*w+x)*4+3]=255;for(let x=860;x<980;x++)data[(y*w+x)*4+3]=255;}
+  assert.equal(api.railWidth(data,w,false),10/w);assert.equal(api.railWidth(data,w,true),120/w);
+  const side=(body,cx)=>({cx,left:cx-.02,right:cx+.02,y:.27,body});
+  for(const width of [320,390,440]){
+    const cap=api.headerBox(width,.3),joins=api.pageJoins(p,{sideJoins:[side(10/w,.05),side(120/w,.93)]},0,width,900),[thin,wide]=api.connectors(p,0,width,cap,joins);
+    assert.ok(thin.at(-1).half<1.6,'A thin vine keeps a thin connector');
+    assert.equal(wide.at(-1).half,6.5,'A wide ribbon keeps its full width');
+    const plain=api.connectors(p,0,width,cap,api.pageJoins(p,{sideJoins:[side(undefined,.05),side(undefined,.93)]},0,width,900));
+    assert.ok(plain.every(points=>points.at(-1).half===6.5),'Measured art is required to thin a connector');
+  }
 });

@@ -117,6 +117,11 @@
     }
     return best;
   }
+  // Median strand width down the side: thin vines keep thin connectors, wide ribbons stay wide.
+  function railWidth(source,w,right=false){
+    const widths=[];for(let i=0;i<64;i++){const s=strand(source,w,Math.round(w*(.25+.625*i/63)),right);if(s)widths.push(s.right-s.left+1);}
+    return widths.length?widths.sort((a,b)=>a-b)[widths.length>>1]/w:undefined;
+  }
   function materialPixels(source,w,h,right=false){
     const width=1024,height=64,data=new Uint8ClampedArray(width*height*4),rows=[];
     for(let i=0;i<512;i++){
@@ -174,7 +179,9 @@
     return rig.sideJoins.map(g=>{
       const [a,l,r,next]=pagePositions(p,{vertices:[[g.cx,g.y],[g.left,g.y],[g.right,g.y],[g.cx,g.y+.001]]},t,w,h);
       const dx=(a[0]-next[0])*w,dy=(a[1]-next[1])*h,length=Math.hypot(dx,dy);
-      return {x:a[0]*w,y:a[1]*h,half:clamp((r[0]-l[0])*w/1.76,3,9),dx:dx/length,dy:dy/length,texture:clamp((g.y-.25)/.625*511,0,511)};
+      // Same 1.14x rule as the join: the side art is 24px wide for its outer 22%.
+      const body=Number.isFinite(g.body)?clamp(g.body*24/.22/1.76,1.5,6.5):6.5;
+      return {x:a[0]*w,y:a[1]*h,half:clamp((r[0]-l[0])*w/1.76,Math.min(3,body),9),body,dx:dx/length,dy:dy/length,texture:clamp((g.y-.25)/.625*511,0,511)};
     });
   }
   function connectors(p,t,w,cap,joins=pageJoins(p,null,t,w,950)){
@@ -204,7 +211,7 @@
       let rightStrip=strip;
       if(page){
         const rgba=pageSource.art.getContext('2d').getImageData(0,0,1024,1024).data,row=Math.round(1024*.27);rightStrip=canvas(1024,64);
-        pageRig.sideJoins=[false,true].map(right=>{const s=strand(rgba,1024,row,right)||{left:right?900:80,right:right?940:120};return {cx:(s.left+s.right+1)/2048,left:s.left/1024,right:(s.right+1)/1024,y:row/1024};});
+        pageRig.sideJoins=[false,true].map(right=>{const s=strand(rgba,1024,row,right)||{left:right?900:80,right:right?940:120};return {cx:(s.left+s.right+1)/2048,left:s.left/1024,right:(s.right+1)/1024,y:row/1024,body:railWidth(rgba,1024,right)};});
         for(const [surface,right]of [[strip,false],[rightStrip,true]]){const c=surface.getContext('2d'),pixels=materialPixels(rgba,1024,1024,right),image=c.createImageData(pixels.width,pixels.height);image.data.set(pixels.data);c.putImageData(image,0,0);}
       }
       const crest=canvas(1024,246),g=crest.getContext('2d');
@@ -245,5 +252,5 @@
     c.save();c.beginPath();c.rect(cap.x-3,Math.max(0,cap.y-3),cap.width+6,cap.height+6);c.clip();
     c.translate(cap.x,cap.y);bitmap.paint(c,e.capRig,crestPositions(p,e.capRig,t),cap.width,cap.height);c.restore();
   }
-  return Object.freeze({ids,valid,pose,positions,perimeter,pagePositions,pageJoins,crestPositions,headerBox,materialPixels,connectors,load,layout,paint});
+  return Object.freeze({ids,valid,pose,positions,perimeter,pagePositions,pageJoins,crestPositions,headerBox,materialPixels,railWidth,connectors,load,layout,paint});
 });

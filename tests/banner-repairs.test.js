@@ -33,13 +33,13 @@ test('editor preview maps final banner geometry without changing its focal posit
   assert.match(app,/bannerPreviewHeight/);
 });
 
-test('narrow crests stay readable below the controls; wide headers keep their compact geometry',()=>{
+test('narrow crests sit between the controls with no extra row; wide headers keep their compact geometry',()=>{
+  // Owner decision 2026-12-05: no empty band under the toolbar on small phones, even though the crest gets smaller there.
   for(const width of [320,350,375])for(const crest of [.52,.9])for(const join of [.35,.72,.92]){
     const b={w:940,h:1400,crest,join},l=motion.pageLayout(b,width,800);
     const cw=b.w*crest*l.top/l.sourceTop;
-    assert.ok(cw>=96,'crest must not collapse to the old 68px central gap');
-    assert.ok(cw<=144.01);
-    assert.ok(l.topY>=64,'ornament row must clear 44px controls starting at16px');
+    assert.ok(cw<=width-252+.01,'crest stays between both button groups');
+    assert.ok(Math.abs(l.line-64)<.01,'the frame starts right under the toolbar');
     assert.ok(Math.abs(l.topY+l.top*join-l.line)<.01,'image and ornament ribbon stay joined');
   }
   assert.equal(motion.pageLayout({w:940,h:1400,join:.72},440,956).line,64);

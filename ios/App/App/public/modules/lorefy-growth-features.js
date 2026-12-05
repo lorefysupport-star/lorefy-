@@ -2694,6 +2694,7 @@
     }
     var share = el("button", { type: "button", class: "lf-wr-share", text: "مشاركة ملخّصي كصورة" });
     share.addEventListener("click", function () { wrSharePoster(share, s); });
+    ov.body.appendChild(wrStylePicker(share));
     ov.body.appendChild(share);
   }
 
@@ -2713,12 +2714,45 @@
     while (value.length > 1 && ctx.measureText(value + "…").width > max) value = value.slice(0, -1);
     return value + "…";
   }
-  function wrRecapPoster(s, images) {
+  // Recap designs. Classic is drawn in code; the others sit on a painting from launch/share/<id>.webp.
+  // frame: how the top three covers are held (paper print when unset, a gilded arch, or glass).
+  var WR_STYLES = {
+    classic: { ar: "كلاسيكي", en: "Classic" },
+    moon: { ar: "مكتبة القمر", en: "Moon library", cream: "#FBF3FF", amber: "#E0B45C", violet: "#B79CFF", tone: "251,243,255", veil: "23,12,48", glow: "rgba(224,180,92,.42)", frame: "arch", badgeInk: "#1C1030" },
+    ink: { ar: "حبر", en: "Ink wash", cream: "#1C1030", amber: "#5B2A9E", violet: "#8E6AD6", tone: "28,16,48", veil: "247,241,230", glow: "rgba(91,42,158,.22)", paper: "#FFFDF8", tape: "rgba(91,42,158,.32)", badgeInk: "#FFFDF8" },
+    nebula: { ar: "سديم", en: "Nebula", cream: "#F6F0FF", amber: "#FF8BD8", violet: "#9B5CFF", tone: "246,240,255", veil: "14,7,24", glow: "rgba(255,139,216,.5)", frame: "glass", paper: "rgba(255,255,255,.09)", badgeInk: "#1C1030" }
+  };
+  function wrPaintArt(ctx, img, W, H, veil) {
+    var scale = Math.max(W / img.width, H / img.height), dw = img.width * scale, dh = img.height * scale;
+    ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    var wash = ctx.createLinearGradient(0, 0, 0, H);
+    wash.addColorStop(0, "rgba(" + veil + ",.2)"); wash.addColorStop(.5, "rgba(" + veil + ",.5)"); wash.addColorStop(1, "rgba(" + veil + ",.62)");
+    ctx.fillStyle = wash; ctx.fillRect(0, 0, W, H);
+  }
+  function wrArch(ctx, x, y, w, h) { var r = w / 2; ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x, y + r); ctx.arc(x + r, y + r, r, Math.PI, 0); ctx.lineTo(x + w, y + h); ctx.closePath(); }
+  // The share button reads the chosen design from its data attribute when pressed.
+  function wrStylePicker(button) {
+    var group = el("div", { class: "lf-wr-styles", role: "group", "aria-label": uiText("تصميم الصورة", "Image design") });
+    button.dataset.recapStyle = "classic";
+    Object.keys(WR_STYLES).forEach(function (id) {
+      var swatch = el("i", { "aria-hidden": "true" }), choice = el("button", { type: "button", "aria-pressed": String(id === "classic") }, [swatch, el("span", { text: uiText(WR_STYLES[id].ar, WR_STYLES[id].en) })]);
+      swatch.style.backgroundImage = id === "classic" ? "linear-gradient(160deg,#150a2c,#2a1257 55%,#3b1631)" : "url(launch/share/" + id + ".webp)";
+      choice.addEventListener("click", function () {
+        button.dataset.recapStyle = id;
+        group.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b === choice)); });
+      });
+      group.appendChild(choice);
+    });
+    return group;
+  }
+  function wrRecapPoster(s, images, art) {
     var W = 1080, H = 1920, en = doc.documentElement.lang === "en", rtl = !en, now = new Date();
     var cv = doc.createElement("canvas"); cv.width = W; cv.height = H;
     var ctx = cv.getContext("2d");
     var FONT = '-apple-system, BlinkMacSystemFont, "SF Arabic", "Segoe UI", "Noto Sans Arabic", Tahoma, Arial, sans-serif';
-    var CREAM = "#FFF4E2", AMBER = "#FBBF24", VIOLET = "#A78BFA", MUTED = "rgba(255,244,226,.66)", INK = "#2B1A12";
+    var look = art && WR_STYLES[art.style] || {}, TONE = look.tone || "255,244,226";
+    function soft(a) { return "rgba(" + TONE + "," + a + ")"; }
+    var CREAM = look.cream || "#FFF4E2", AMBER = look.amber || "#FBBF24", VIOLET = look.violet || "#A78BFA", MUTED = soft(.66), INK = "#2B1A12";
     var START = rtl ? W - 84 : 84, END = rtl ? 84 : W - 84, AL_START = rtl ? "right" : "left", AL_END = rtl ? "left" : "right";
     function font(weight, size) { ctx.font = weight + " " + size + "px " + FONT; }
     function put(value, x, y, align, dir) { ctx.textAlign = align || "center"; ctx.direction = dir || (rtl ? "rtl" : "ltr"); ctx.fillText(value, x, y); }
@@ -2728,6 +2762,8 @@
     }
 
     // A night sky warmed by a reading lamp: violet depth, an amber glow, soft bokeh and grain.
+    if (art && art.image) wrPaintArt(ctx, art.image, W, H, look.veil);
+    else {
     var bg = ctx.createLinearGradient(0, 0, 0, H);
     bg.addColorStop(0, "#150a2c"); bg.addColorStop(.48, "#2a1257"); bg.addColorStop(1, "#3b1631");
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
@@ -2742,21 +2778,22 @@
       ctx.fillStyle = "rgba(255,236,200," + (.02 + rnd() * .05).toFixed(3) + ")"; ctx.fill();
     }
     for (var g = 0; g < 6000; g++) { ctx.fillStyle = rnd() > .5 ? "rgba(255,255,255,.035)" : "rgba(0,0,0,.05)"; ctx.fillRect(rnd() * W, rnd() * H, 2, 2); }
+    }
 
     // Header: the brand on the reading side, the recap year opposite, the reader under it.
     font("800", 34); ctx.fillStyle = CREAM; put("✦ LOREFY", START, 140, AL_START, "ltr");
     font("700", 32); ctx.fillStyle = MUTED; put(uiText("ملخّص ", "Recap ") + s.year, END, 140, AL_END);
-    font("600", 28); ctx.fillStyle = "rgba(255,244,226,.5)"; put(wrPosterFit(ctx, cbUserName(), 520), START, 188, AL_START);
+    font("600", 28); ctx.fillStyle = soft(.5); put(wrPosterFit(ctx, cbUserName(), 520), START, 188, AL_START);
 
     // The year's number, lit by the lamp.
     font("700", 36); ctx.fillStyle = AMBER; put(uiText("سنتي في القراءة", "My year in reading"), W / 2, 318);
-    font("900", 228); ctx.fillStyle = CREAM; ctx.shadowColor = "rgba(251,191,36,.38)"; ctx.shadowBlur = 70;
+    font("900", 228); ctx.fillStyle = CREAM; ctx.shadowColor = look.glow || "rgba(251,191,36,.38)"; ctx.shadowBlur = 70;
     put(wrNumber(s.chapters), W / 2, 540, "center", "ltr");
     ctx.shadowBlur = 0; ctx.shadowColor = "transparent";
     font("700", 42); ctx.fillStyle = CREAM; put(uiText("فصلًا قرأتها في ", "chapters read in ") + s.year, W / 2, 618);
     if (s.goal) {
       var pct = Math.min(100, Math.round(s.chapters / s.goal * 100)), bw = 560, bx = (W - bw) / 2, fw = Math.max(16, bw * pct / 100);
-      wrPosterRect(ctx, bx, 664, bw, 16, 8); ctx.fillStyle = "rgba(255,244,226,.14)"; ctx.fill();
+      wrPosterRect(ctx, bx, 664, bw, 16, 8); ctx.fillStyle = soft(.14); ctx.fill();
       var fill = ctx.createLinearGradient(rtl ? bx + bw : bx, 0, rtl ? bx : bx + bw, 0);
       fill.addColorStop(0, VIOLET); fill.addColorStop(1, AMBER);
       wrPosterRect(ctx, rtl ? bx + bw - fw : bx, 664, fw, 16, 8); ctx.fillStyle = fill; ctx.fill();
@@ -2764,15 +2801,15 @@
     }
 
     // Three quiet facts on a frosted strip.
-    wrPosterRect(ctx, 70, 782, W - 140, 156, 38); ctx.fillStyle = "rgba(255,244,226,.07)"; ctx.fill();
-    ctx.strokeStyle = "rgba(255,244,226,.13)"; ctx.lineWidth = 2; ctx.stroke();
+    wrPosterRect(ctx, 70, 782, W - 140, 156, 38); ctx.fillStyle = soft(.07); ctx.fill();
+    ctx.strokeStyle = soft(.13); ctx.lineWidth = 2; ctx.stroke();
     var facts = [["≈ " + wrNumber(s.hours), uiText("ساعة قراءة", "hours reading")], [wrNumber(s.daysActive), uiText("يوم قراءة", "reading days")], [wrNumber(s.streak), uiText("أيام متواصلة", "day streak")]];
     var colW = (W - 140) / 3;
     facts.forEach(function (fact, i) {
       var cx = rtl ? W - 70 - colW * (i + .5) : 70 + colW * (i + .5);
       font("800", 56); ctx.fillStyle = CREAM; put(fact[0], cx, 866, "center", "ltr");
       font("600", 27); ctx.fillStyle = MUTED; put(fact[1], cx, 910);
-      if (i) { ctx.fillStyle = "rgba(255,244,226,.13)"; ctx.fillRect(rtl ? W - 70 - colW * i : 70 + colW * i, 812, 2, 96); }
+      if (i) { ctx.fillStyle = soft(.13); ctx.fillRect(rtl ? W - 70 - colW * i : 70 + colW * i, 812, 2, 96); }
     });
 
     // The top three as pinned prints: first in the middle, second on the reading side.
@@ -2782,29 +2819,33 @@
       var side = rtl ? 1 : -1, spots = [[W / 2, 1036, 262, 0], [W / 2 + side * 328, 1078, 222, side * -.07], [W / 2 - side * 328, 1078, 222, side * .07]];
       works.forEach(function (work, rank) {
         var spot = spots[rank], cx = spot[0], top = spot[1], w = spot[2], h = Math.round(w * 1.5), pad = 16, fw = w + pad * 2, fh = h + pad + 74, img = images && images[rank];
-        ctx.save(); ctx.translate(cx, top + fh / 2); ctx.rotate(spot[3]);
+        ctx.save(); ctx.translate(cx, top + fh / 2); ctx.rotate(look.frame ? 0 : spot[3]);
         ctx.shadowColor = "rgba(8,3,20,.55)"; ctx.shadowBlur = 44; ctx.shadowOffsetY = 22;
-        wrPosterRect(ctx, -fw / 2, -fh / 2, fw, fh, 12); ctx.fillStyle = "#FFF8EC"; ctx.fill();
-        ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
         var ix = -w / 2, iy = -fh / 2 + pad;
-        ctx.save(); wrPosterRect(ctx, ix, iy, w, h, 6); ctx.clip();
+        if (look.frame === "arch") { wrArch(ctx, ix, iy, w, h); ctx.fillStyle = "rgba(23,12,48,.6)"; }
+        else { wrPosterRect(ctx, -fw / 2, -fh / 2, fw, fh, look.frame ? 28 : 12); ctx.fillStyle = look.paper || "#FFF8EC"; }
+        ctx.fill(); ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+        if (look.frame === "glass") { ctx.strokeStyle = "rgba(155,92,255,.75)"; ctx.lineWidth = 2; ctx.stroke(); }
+        ctx.save(); if (look.frame === "arch") wrArch(ctx, ix, iy, w, h); else wrPosterRect(ctx, ix, iy, w, h, look.frame ? 18 : 6); ctx.clip();
         if (img && img.width && img.height) {
           var scale = Math.max(w / img.width, h / img.height), dw = img.width * scale, dh = img.height * scale;
           ctx.drawImage(img, ix + (w - dw) / 2, iy + (h - dh) / 2, dw, dh);
         } else {
           var tint = ctx.createLinearGradient(0, iy, 0, iy + h); tint.addColorStop(0, "#5b21b6"); tint.addColorStop(1, "#2a1257");
           ctx.fillStyle = tint; ctx.fillRect(ix, iy, w, h);
-          font("800", Math.round(w * .42)); ctx.fillStyle = "rgba(255,244,226,.85)"; ctx.textBaseline = "middle";
+          font("800", Math.round(w * .42)); ctx.fillStyle = soft(.85); ctx.textBaseline = "middle";
           put(mlTitleOf(work).slice(0, 1), 0, iy + h / 2, "center", "ltr"); ctx.textBaseline = "alphabetic";
         }
         ctx.restore();
-        font("600", rank ? 24 : 26); ctx.fillStyle = INK;
+        if (look.frame === "arch") { wrArch(ctx, ix, iy, w, h); ctx.strokeStyle = AMBER; ctx.lineWidth = 4; ctx.stroke(); }
+        font("600", rank ? 24 : 26); ctx.fillStyle = look.frame ? CREAM : INK;
         put(wrPosterFit(ctx, mlTitleOf(work), w - 8), 0, iy + h + 46, "center", "ltr");
         ctx.save(); ctx.translate(0, -fh / 2 + 2); ctx.rotate(-spot[3] * 1.6 - .04);
-        ctx.fillStyle = "rgba(251,191,36,.62)"; ctx.fillRect(-58, -18, 116, 36); ctx.restore();
+        if (!look.frame) { ctx.fillStyle = look.tape || "rgba(251,191,36,.62)"; ctx.fillRect(-58, -18, 116, 36); }
+        ctx.restore();
         ctx.beginPath(); ctx.arc(ix + 30, iy + 30, 26, 0, Math.PI * 2); ctx.fillStyle = rank ? "#2a1257" : AMBER; ctx.fill();
         ctx.strokeStyle = "#FFF8EC"; ctx.lineWidth = 4; ctx.stroke();
-        font("800", 26); ctx.fillStyle = rank ? CREAM : INK; ctx.textBaseline = "middle"; put(String(rank + 1), ix + 30, iy + 31, "center", "ltr"); ctx.textBaseline = "alphabetic";
+        font("800", 26); ctx.fillStyle = rank ? "#FFF4E2" : look.badgeInk || INK; ctx.textBaseline = "middle"; put(String(rank + 1), ix + 30, iy + 31, "center", "ltr"); ctx.textBaseline = "alphabetic";
         ctx.restore();
       });
     } else {
@@ -2825,9 +2866,9 @@
     for (var m = 0; m < 12; m++) {
       var tx = rtl ? W - 84 - (m + 1) * tw - m * gap : 84 + m * (tw + gap), future = thisYear && m > now.getMonth(), value = monthly[m] || 0;
       wrPosterRect(ctx, tx, ty, tw, th, 16);
-      if (future) { ctx.setLineDash([6, 6]); ctx.strokeStyle = "rgba(255,244,226,.22)"; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]); }
+      if (future) { ctx.setLineDash([6, 6]); ctx.strokeStyle = soft(.22); ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]); }
       else {
-        ctx.fillStyle = "rgba(255,244,226,.08)"; ctx.fill();
+        ctx.fillStyle = soft(.08); ctx.fill();
         var lh = max ? Math.max(value ? 10 : 0, Math.round(th * value / max)) : 0;
         if (lh) {
           ctx.save(); wrPosterRect(ctx, tx, ty, tw, th, 16); ctx.clip();
@@ -2844,22 +2885,26 @@
     var taste = s.topGenre && s.topGenre !== "—" ? s.topGenre : "";
     var type = s.topType && s.topType !== "—" ? (en && global.LorefyI18n && global.LorefyI18n.translate ? global.LorefyI18n.translate(s.topType, "en") : s.topType) : "";
     if (taste || type) { font("700", 30); ctx.fillStyle = CREAM; put(uiText("ذوقي: ", "My taste: ") + [taste, type].filter(Boolean).join(" · "), W / 2, 1838); }
-    font("600", 24); ctx.fillStyle = "rgba(255,244,226,.45)"; put(uiText("سنة من الحكايات · Lorefy", "A year of stories · Lorefy"), W / 2, 1886);
+    font("600", 24); ctx.fillStyle = soft(.45); put(uiText("سنة من الحكايات · Lorefy", "A year of stories · Lorefy"), W / 2, 1886);
     return cv;
   }
 
   async function wrSharePoster(button, summary) {
     if (button && button.disabled) return;
     var original = button ? button.textContent : "", studio = global.LorefyShareStudio, name = "lorefy-recap-" + summary.year + ".png";
+    var style = button && WR_STYLES[button.dataset.recapStyle] ? button.dataset.recapStyle : "classic";
     if (button) { button.disabled = true; button.setAttribute("aria-busy", "true"); button.textContent = uiText("جاري تجهيز الصورة…", "Preparing image…"); }
     try {
       var images = await Promise.all((summary.topWorks || []).slice(0, 3).map(function (work) {
         var src = mlCoverOf(work);
         return src && studio && studio.loadImage ? studio.loadImage(src) : null;
       }));
-      var cv = wrRecapPoster(summary, images);
+      // Without its painting a design falls back to classic, so text never sits on the wrong background.
+      var painting = style !== "classic" && studio && studio.loadImage ? await studio.loadImage("launch/share/" + style + ".webp") : null;
+      var art = painting ? { style: style, image: painting } : null;
+      var cv = wrRecapPoster(summary, images, art);
       // A cover served without CORS taints the canvas; redraw with lettered prints instead.
-      try { cv.getContext("2d").getImageData(0, 0, 1, 1); } catch (e) { cv = wrRecapPoster(summary, []); }
+      try { cv.getContext("2d").getImageData(0, 0, 1, 1); } catch (e) { cv = wrRecapPoster(summary, [], art); }
       if (!studio || !studio.nativeFileShare) { posterDownload(cv, name); return; }
       var blob = await new Promise(function (resolve) { cv.toBlob(resolve, "image/png"); });
       if (!blob) throw new Error("recap-image-unavailable");
@@ -3180,6 +3225,7 @@
     ]));
     var share = el("button", { type: "button", class: "lf-wr-share lf-rc-share", text: uiText("مشاركة الملخص كصورة", "Share recap image") });
     share.addEventListener("click", function () { wrSharePoster(share, s); });
+    dashboard.appendChild(wrStylePicker(share));
     dashboard.appendChild(share);
     ov.body.appendChild(dashboard);
   };

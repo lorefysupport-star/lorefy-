@@ -4573,6 +4573,13 @@ body.lf-pref-hub-open .lf-pref-board-hub {
 }
 .lf-app.is-dark .lf-wr-share { color: #1c1024; }
 .lf-wr-share:active { transform: scale(0.98); }
+/* Recap image design picker: four portrait swatches above the share button. */
+.lf-wr-styles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 16px var(--apple-inline, 16px) 0; }
+.lf-wr-styles button { display: grid; justify-items: center; gap: 6px; min-height: 44px; padding: 4px 0; border: 0; background: none; color: var(--ui-secondary, var(--lf-ink-secondary)); font: inherit; font-size: var(--type-footnote, 13px); font-weight: 700; cursor: pointer; }
+.lf-wr-styles i { display: block; width: 54px; height: 96px; border-radius: 8px; background-size: cover; background-position: center; box-shadow: inset 0 0 0 1px var(--lf-line); }
+.lf-wr-styles [aria-pressed="true"] { color: var(--ui-ink, var(--lf-ink)); }
+.lf-wr-styles [aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--ui-bg, #fff), 0 0 0 4px var(--ui-action, var(--lf-purple)); }
+.lf-wr-styles button:focus-visible { outline: 2px solid var(--ui-action, var(--lf-purple)); outline-offset: 2px; border-radius: 8px; }
 
 
 /* ════════════════════════════════════════════════════════════════════

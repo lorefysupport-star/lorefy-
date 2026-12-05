@@ -38,10 +38,11 @@
   }
   let offerIds=null;
   const offeredBundles=()=>offerIds ? offerIds.map(findBundle).filter(Boolean) : bundles;
-  const hasPaidOffers=()=>offeredBundles().some(pack=>!pack.free);
-  const collectionKey=pack=>pack.renderer==='crafted'?pack.family:pack.renderer==='halloween'?'halloween':pack.renderer==='elven'?'elven':pack.renderer==='atelier'?'atelier':'classic';
+  // Only App Store packs need the purchase machinery; Studio packs are bought with Ink.
+  const hasPaidOffers=()=>offeredBundles().some(pack=>!pack.free&&pack.productId);
+  const collectionKey=pack=>pack.renderer==='studio'?'studio':pack.renderer==='crafted'?pack.family:pack.renderer==='halloween'?'halloween':pack.renderer==='elven'?'elven':pack.renderer==='atelier'?'atelier':'classic';
   // The latest released batch is one renderer (crafted spans three families).
-  const newestKey=items=>items.some(p=>p.renderer==='crafted')?'crafted':'elven';
+  const newestKey=items=>items.some(p=>p.renderer==='studio')?'studio':items.some(p=>p.renderer==='crafted')?'crafted':'elven';
   function badge(pack,newest){
     const key=collectionKey(pack);
     return pack.motionRenderer==='restored'?['مُحدّث','Updated']:pack.renderer===newest?['جديد','New']:key==='halloween'?['موسمي','Seasonal']:key==='classic'?['كلاسيكي','Classic']:null;
@@ -50,6 +51,7 @@
   // Seasons name only collections that already ship, so nothing is announced before it exists.
   const SEASONS=[{key:'halloween',month:9}];
   const STORIES={
+    studio:['تنين وعنقاء وأسطرلاب وبلّور: زينة بطبقات، تأثير للبروفايل، لوحة اسم وثيم كامل.','A dragon, a phoenix, an astrolabe and crystal: layered frames, a profile effect, a nameplate and a full theme.'],
     crochet:['حدائق مطرّزة ورقع محبوكة بالخيط حول صورتك.','Stitched gardens and patchwork thread around your photo.'],
     'expressive-elves':['رحّالة الفجر وحارس الشفق، إلفٌ يتحرك مع صورتك.','A dawn wayfarer and an aurora sentinel that move with your photo.'],
     objects:['قبعة ساحرة وبوابة قمر ومخطوطة حيّة ومسرح مخملي.',"A witch's hat, a lunar gate, a living manuscript and a velvet stage."],
@@ -70,9 +72,9 @@
   const searchKey=value=>String(value||'').normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f]/g,'').replace(/[أإآ]/g,'ا').toLowerCase().trim();
   function filterCatalog(options={}){
     const {items=offeredBundles(),collection='all',query='',view='collections',wishlist=[],owned=[],collected=[],freeOnly=false,sort='newest',lang='ar'}=options;
-    const terms=searchKey(query).split(/\s+/).filter(Boolean),rank={crochet:-4,'expressive-elves':-3,objects:-2,halloween:-1,elven:0,atelier:1,classic:2};
+    const terms=searchKey(query).split(/\s+/).filter(Boolean),rank={studio:-5,crochet:-4,'expressive-elves':-3,objects:-2,halloween:-1,elven:0,atelier:1,classic:2};
     return items.filter(p=>(collection==='all'||collectionKey(p)===collection)&&(!freeOnly||p.free)&&
-      (view!=='saved'||wishlist.includes(p.id))&&(view!=='owned'||owned.includes(p.productId)||(p.free&&collected.includes(p.id)))&&
+      (view!=='saved'||wishlist.includes(p.id))&&(view!=='owned'||owned.includes(p.productId)||owned.includes(p.id)||(p.free&&collected.includes(p.id)))&&
       terms.every(term=>searchKey([p.names.ar,p.names.en,p.collection.ar,p.collection.en].join(' ')).includes(term)))
       .sort((a,b)=>sort==='name'?a.names[lang].localeCompare(b.names[lang],lang):rank[collectionKey(a)]-rank[collectionKey(b)]);
   }
@@ -132,6 +134,11 @@
     bundles=Object.freeze([...bundles.filter(p=>p.renderer!=='crafted'),...extra]);
     offerIds=Object.freeze([...extra.map(p=>p.id),...(offerIds||[]).filter(id=>!ids.has(id))]);return true;
   }
+  function installStudioCollections(studio){
+    if(!studio||!Array.isArray(studio.packs)||!studio.packs.length)return false;
+    bundles=Object.freeze([...bundles.filter(p=>p.renderer!=='studio'),...studio.packs]);
+    offerIds=Object.freeze([...studio.packs.map(p=>p.id),...(offerIds||[]).filter(id=>!id.startsWith('studio-'))]);return true;
+  }
   function installRestoration(items){
     if(!Array.isArray(items)||items.length!==39||new Set(items.map(p=>p&&p.id)).size!==39)return false;
     if(items.some(p=>!p||(!findBundle(p.id)&&!(root.LorefyFrameRestoration&&root.LorefyFrameRestoration.valid(p)))||!(['observatory','blossom','manuscript'].includes(p.id)||/^(pfpvibes|original)-[a-z-]+$/.test(p.id))||
@@ -142,7 +149,7 @@
     bundles=Object.freeze(bundles.map(pack=>{const p=byId.get(pack.id);return p?Object.freeze({...pack,motionRenderer:'restored',motionOverlay:p.avatar,
       geometry:Object.freeze({...p.geometry}),portraitClip:Object.freeze(p.portraitClip.map(q=>Object.freeze([...q])))}):pack;}));return true;
   }
-  function articulated(pack){return !!pack&&(pack.renderer==='crafted'||pack.renderer==='halloween'||pack.renderer==='atelier'||pack.renderer==='elven'||pack.motionRenderer==='restored');}
+  function articulated(pack){return !!pack&&(pack.renderer==='studio'||pack.renderer==='crafted'||pack.renderer==='halloween'||pack.renderer==='atelier'||pack.renderer==='elven'||pack.motionRenderer==='restored');}
   function motionOriginal(pack){const renderer=pack.motionRenderer||pack.renderer;return renderer?{original:{id:pack.motionRenderer?pack.id:pack.artId,renderer}}:{};}
   function installShopCatalog(catalog) {
     if(!catalog || catalog.version!==1 || !Array.isArray(catalog.freeIds) || catalog.freeIds.length!==5 || !Array.isArray(catalog.paid) || catalog.paid.length!==12)return false;
@@ -164,10 +171,11 @@
   const findBundle = id => bundles.find(pack => pack.id === id) || null;
   const isAvailable = backend => !!backend && ['demo','live'].includes(backend.mode);
   const DECORATION_KEY = isLocalLab() ? 'lorefy.user.localDecorationLab.v1' : 'lorefy.user.profileDecoration.v1';
-  const normalizeDecoration = value => Object.fromEntries(['frame','page','effect'].map(key => [key,findBundle(value && value[key]) ? value[key] : null]));
+  const PARTS = ['frame','page','effect','nameplate','theme'];
+  const normalizeDecoration = value => Object.fromEntries(PARTS.map(key => [key,findBundle(value && value[key]) ? value[key] : null]));
   function previewParts(id, part) {
     const pack = findBundle(id);
-    return Object.fromEntries(['frame','page','effect'].map(key => [key, pack && pack.parts.includes(key) && (part === 'all' || part === key) ? id : null]));
+    return Object.fromEntries(PARTS.map(key => [key, pack && pack.parts.includes(key) && (part === 'all' || part === key) ? id : null]));
   }
   function readDecoration(storage, owner) {
     try {const record = JSON.parse(storage.getItem(DECORATION_KEY) || 'null'); return normalizeDecoration(owner && record && record.ownerId === owner ? record : null);}
@@ -175,10 +183,11 @@
   }
   async function applyDecoration(id, part, owner) {
     if (!owner || owner !== ownerId() || !isAvailable(root.LorefyBackend)) throw new Error('LOREFY_DECORATION_ACCOUNT_CHANGED');
-    if (id !== null && !findBundle(id) || !['all','frame','page','effect'].includes(part)) throw new Error('LOREFY_DECORATION_INVALID');
+    if (id !== null && !findBundle(id) || !['all',...PARTS].includes(part)) throw new Error('LOREFY_DECORATION_INVALID');
     if(id && ((offerIds&&!offerIds.includes(id)) || (part!=='all'&&!findBundle(id).parts.includes(part))))throw new Error('LOREFY_DECORATION_INVALID');
     if(id && findBundle(id).releaseAllowed===false && !isLocalLab() && !(betaCollectionsEnabled() && findBundle(id).betaCollection))throw new Error('LOREFY_DECORATION_LOCAL_ONLY');
-    if(id && !findBundle(id).free && (!root.LorefyDecorationBilling || !await root.LorefyDecorationBilling.has(findBundle(id),owner)))throw new Error('LOREFY_DECORATION_PURCHASE_REQUIRED');
+    if(id && findBundle(id).inkPrice && !await inkOwns(id))throw new Error('LOREFY_DECORATION_PURCHASE_REQUIRED');
+    if(id && !findBundle(id).free && !findBundle(id).inkPrice && (!root.LorefyDecorationBilling || !await root.LorefyDecorationBilling.has(findBundle(id),owner)))throw new Error('LOREFY_DECORATION_PURCHASE_REQUIRED');
     if(owner!==ownerId())throw new Error('LOREFY_DECORATION_ACCOUNT_CHANGED');
     const next = id === null ? normalizeDecoration(null) : part === 'all' ? previewParts(id,'all') : {...readDecoration(root.localStorage,owner),[part]:id};
     root.localStorage.setItem(DECORATION_KEY,JSON.stringify({ownerId:owner,...next}));
@@ -187,6 +196,13 @@
     if (!synced) {try {synced = await root.LorefyBackend.push() === true;} catch (_) {synced = false;}}
     return {local:true,synced,current:owner === ownerId(),decoration:next};
   }
+  // Studio packs: the reader's own Ink ledger says what they bought. The local demo has no ledger, so everything is open there.
+  async function inkDecorations(){
+    const backend=root.LorefyBackend;
+    if(!backend||backend.mode!=='live'||typeof backend.getInkDecorations!=='function')return [];
+    return backend.getInkDecorations();
+  }
+  async function inkOwns(id){return (root.LorefyBackend&&root.LorefyBackend.mode==='demo')||(await inkDecorations()).includes(id);}
   function frameGeometry(id) {
     if(findBundle(id) && findBundle(id).geometry)return findBundle(id).geometry;
     if(findBundle(id) && findBundle(id).overlay)return {cx:.5,cy:.5,size:.78};
@@ -227,8 +243,8 @@
     return {'--shop-accent':pack.accent,'--shop-second':pack.second,'--shop-row':pack.row,'--shop-frame-x':pack.row,
       '--shop-portrait-x':geometry.cx * 100 + '%','--shop-portrait-y':geometry.cy * 100 + '%','--shop-portrait-size':geometry.size * 100 + '%',
       '--shop-ring-scale':100 / geometry.size + '%','--shop-portrait-clip':pack.portraitClip?'polygon('+pack.portraitClip.map(q=>q.map(v=>(v*100).toFixed(3)+'%').join(' ')).join(',')+')':'circle(50%)',
-      '--shop-portrait-radius':pack.portraitClip?'0':'50%','--shop-page-art':['halloween','crafted'].includes(pack.renderer)||pack.overlay ? 'none' : 'url("../launch/shop/lorefy-page-' + pack.id + '.png")',
-      '--shop-frame-image':['halloween','crafted'].includes(pack.renderer)?'none':pack.motionOverlay||pack.overlay ? 'url("../' + (pack.motionOverlay||pack.overlay) + '")' : 'url("../launch/shop/lorefy-avatar-frames.png")',
+      '--shop-portrait-radius':pack.portraitClip?'0':'50%','--shop-page-art':['halloween','crafted','studio'].includes(pack.renderer)||pack.overlay ? 'none' : 'url("../launch/shop/lorefy-page-' + pack.id + '.png")',
+      '--shop-frame-image':['halloween','crafted','studio'].includes(pack.renderer)?'none':pack.motionOverlay||pack.overlay ? 'url("../' + (pack.motionOverlay||pack.overlay) + '")' : 'url("../launch/shop/lorefy-avatar-frames.png")',
       '--shop-frame-size':pack.motionOverlay||pack.overlay ? '100% 100%' : '300% 100%'};
   };
   let lastProfile = {}, pendingRequest = null, controllerReady = false;
@@ -295,12 +311,43 @@
   }
   function FrameArt({pack,kind,className,animated=true}) {
     const ref=root.React.useRef(null);
-    root.React.useEffect(()=>(animated||['halloween','crafted'].includes(pack.renderer))&&root.LorefyFrameMotion ? root.LorefyFrameMotion.mount(ref.current,{...(kind==='avatar'?avatarMotion(pack):pack.motion),...motionOriginal(pack),still:!animated},kind) : undefined,[pack.id,kind,animated]);
+    root.React.useEffect(()=>(animated||['halloween','crafted','studio'].includes(pack.renderer))&&root.LorefyFrameMotion ? root.LorefyFrameMotion.mount(ref.current,{...(kind==='avatar'?avatarMotion(pack):pack.motion),...motionOriginal(pack),still:!animated},kind) : undefined,[pack.id,kind,animated]);
     return h(kind==='avatar'?'span':'div',{ref,className,style:{...packStyle(pack),...(kind==='avatar'&&pack.overlay?{backgroundImage:'none'}:{})},
-      'data-motion-page':kind==='page'&&(['halloween','crafted'].includes(pack.renderer)||pack.overlay||pack.motionRenderer)?'true':undefined,'aria-hidden':true},
+      'data-motion-page':kind==='page'&&(['halloween','crafted','studio'].includes(pack.renderer)||pack.overlay||pack.motionRenderer)?'true':undefined,'aria-hidden':true},
       kind==='avatar'&&(pack.motionOverlay||pack.overlay)&&h('img',{className:'lf-frame-overlay',src:pack.motionOverlay||pack.overlay,alt:'',loading:'lazy',decoding:'async'}));
   }
+  // A plate behind the name text, sized to the text itself so it hugs short and long names alike.
+  function nameplate(heading,pack){
+    let plate=heading.querySelector(':scope > .lf-studio-nameplate');
+    if(!pack){if(plate)plate.remove();heading.classList.remove('has-studio-nameplate');heading.removeAttribute('data-studio-nameplate');
+      const text=heading.querySelector(':scope > [data-plate-base]');if(text){text.style.setProperty('font-size',text.dataset.plateInline);delete text.dataset.plateBase;delete text.dataset.plateInline;}
+      return;}
+    if(!plate){plate=root.document.createElement('span');plate.className='lf-studio-nameplate';plate.setAttribute('aria-hidden','true');heading.prepend(plate);}
+    heading.classList.add('has-studio-nameplate');if(heading.getAttribute('data-studio-nameplate')!==pack.artId)heading.setAttribute('data-studio-nameplate',pack.artId);
+    // One line inside the plate: a name wider than its column shrinks (down to 14px) instead of wrapping into a tall oval.
+    const text=heading.querySelector(':scope > :not(.lf-studio-nameplate)');
+    if(text){
+      if(text.dataset.plateBase==null){text.dataset.plateBase=root.getComputedStyle(text).fontSize;text.dataset.plateInline=text.style.fontSize;}
+      text.style.setProperty('font-size',text.dataset.plateBase,'important');
+      const over=text.clientWidth?text.scrollWidth/text.clientWidth:1;
+      if(over>1)text.style.setProperty('font-size',Math.max(14,Math.floor(parseFloat(text.dataset.plateBase)/over))+'px','important');
+    }
+    let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+    for(const node of heading.childNodes){
+      if(node===plate)continue;const range=root.document.createRange();range.selectNode(node);
+      // An element's own box is clipped to the column; a range would include its overflowing (ellipsised) text.
+      for(const r of node.nodeType===1?[node.getBoundingClientRect()]:range.getClientRects()){if(!r.width)continue;left=Math.min(left,r.left);top=Math.min(top,r.top);right=Math.max(right,r.right);bottom=Math.max(bottom,r.bottom);}
+    }
+    if(!Number.isFinite(left))return;
+    // Rects are screen pixels; a scaled ancestor (the phone preview) needs them back in CSS pixels.
+    const box=heading.getBoundingClientRect(),k=heading.offsetWidth?box.width/heading.offsetWidth:1;
+    const style={left:Math.round((left-box.left)/k-16)+'px',top:Math.round((top-box.top)/k-2)+'px',width:Math.round((right-left)/k+32)+'px',height:Math.round((bottom-top)/k+4)+'px'};
+    Object.entries(style).forEach(([key,value])=>{if(plate.style[key]!==value)plate.style[key]=value;});
+  }
   function Effect({pack, replay}) {
+    const ref=root.React.useRef(null),studio=pack.renderer==='studio';
+    root.React.useEffect(()=>studio&&root.LorefyFrameMotion?root.LorefyFrameMotion.mount(ref.current,{...pack.motion,...motionOriginal(pack)},'effect'):undefined,[pack.id,replay]);
+    if(studio)return h('div',{ref,className:'lf-shop-effect lf-studio-effect','data-effect':pack.id,'aria-hidden':true});
     return h('div', {className:'lf-shop-effect', key:replay, 'data-effect':pack.id, 'aria-hidden':true},
       [0,1,2,3,4,5].map(index => h('span', {key:index, style:{'--i':index}}, icon(index % 2 ? pack.icon : 'Sparkles', index % 2 ? 22 : 14))));
   }
@@ -314,7 +361,9 @@
       update();if(renderer?.load)renderer.load(id).then(()=>{ready=true;update();}).catch(()=>{ready=true;failed=true;update();});
       const observer=root.ResizeObserver?new root.ResizeObserver(update):null;observer?.observe(node);return ()=>{alive=false;observer?.disconnect();};
     },[pack.id]);
-    return h('section', {ref,className:'lf-shop-profile lf-store-profile' + (compact ? ' is-compact' : ''), style:packStyle(pack), 'data-preview-part':part,
+    const plateRef=root.React.useRef(null),plate=parts.nameplate&&pack;
+    root.React.useEffect(()=>{if(plateRef.current)nameplate(plateRef.current,plate||null);},[pack.id,!!plate]);
+    return h('section', {ref,className:'lf-shop-profile lf-store-profile' + (compact ? ' is-compact' : ''), style:packStyle(pack), 'data-preview-part':part,'data-studio-theme':parts.theme?pack.artId:undefined,
       'aria-label':text(root.document && root.document.documentElement.lang, 'معاينة البروفايل', 'Profile preview')},
       h('div',{className:'lf-store-preview-loading',role:'status'},icon('LoaderCircle',22),text(root.document?.documentElement.lang,'جاري تحميل المعاينة','Loading preview')),
       h('div',{className:'lf-store-preview-error',role:'status'},h('span',null,text(root.document?.documentElement.lang,'تعذّر تحميل الحركة','Animation unavailable')),h('button',{type:'button',onClick:onRetry,disabled:!onRetry},text(root.document?.documentElement.lang,'إعادة المحاولة','Retry'))),
@@ -323,7 +372,7 @@
       parts.page && h(FrameArt,{pack,kind:'page',className:'lf-decoration-page-border is-preview'}),
       parts.effect && h(Effect, {pack, replay}),
       h('div', {className:'lf-shop-profile-identity'}, h(Avatar, {profile, pack, decorated:!!parts.frame}),
-        h('h2', {dir:'auto'}, profile.name || 'Lorefy'), h('p', {dir:'ltr'}, profile.handle || '@lorefy'),
+        h('h2', {dir:'auto',ref:plateRef}, profile.name || 'Lorefy'), h('p', {dir:'ltr'}, profile.handle || '@lorefy'),
         !compact && profile.bio && h('p', {className:'lf-shop-profile-bio', dir:'auto'}, profile.bio)));
   }
   // Ink (حبر) is the reader's currency. Its mark: a drop of ink with a highlight and the brand's four-point
@@ -338,7 +387,7 @@
   const inkTabAvailable = () => !!(root.LorefyBackend && root.LorefyBackend.mode === 'live' && typeof root.LorefyBackend.getInk === 'function' && ownerId());
   const adsReady = () => !!(root.LorefyAds && root.LorefyAds.available());
   const INK_EVENTS = {reading:['BookOpen','قراءة فصل','Read a chapter'], review:['PenLine','مراجعة عمل','Work review'], challenge:['Trophy','تحدي الأسبوع','Weekly challenge'],
-    ad:['Play','إعلان شاهدته','Watched an ad'], freeze:['Snowflake','تجميد يوم','Froze a day'], grant:['Gift','هدية من Lorefy','Gift from Lorefy']};
+    ad:['Play','إعلان شاهدته','Watched an ad'], freeze:['Snowflake','تجميد يوم','Froze a day'], decoration:['Sparkles','زينة من الاستوديو','Studio decoration'], grant:['Gift','هدية من Lorefy','Gift from Lorefy']};
   // The balance counts up when it first shows or changes (skipped with reduced motion).
   function InkCount({value, lang}) {
     const R = root.React, [shown, setShown] = R.useState(0), from = R.useRef(0);
@@ -408,7 +457,8 @@
           row('Trophy', text(lang,'تحديات الأسبوع','Weekly challenges'), text(lang,'ثلاثة كل أسبوع، في رحلة القراءة بملفك','Three each week, in the reading journey on your profile'), '+50'))),
       h('section', {'aria-labelledby':'lf-store-ink-spend'}, h('h2', {id:'lf-store-ink-spend'}, text(lang,'استخدم حبرك','Spend your Ink')),
         h('ul', {className:'lf-store-ink-list'},
-          row('Snowflake', text(lang,'جمّد يومًا فاتك','Freeze a missed day'), text(lang,'لتبقى سلسلة قراءتك','To keep your reading streak'), '30', true))),
+          row('Snowflake', text(lang,'جمّد يومًا فاتك','Freeze a missed day'), text(lang,'لتبقى سلسلة قراءتك','To keep your reading streak'), '30', true),
+          root.LorefyDecorationStudio&&row('Sparkles', text(lang,'حزمة من الاستوديو','A Studio collection'), text(lang,'إطار وتأثير ولوحة اسم وثيم، تبقى لك','Frame, effect, nameplate and theme, yours to keep'), inkNumber(lang,root.LorefyDecorationStudio.INK_PRICE), true))),
       history && h('section', {'aria-labelledby':'lf-store-ink-history'}, h('h2', {id:'lf-store-ink-history'}, text(lang,'آخر الحركات','Recent activity')),
         history.length ? h('ul', {className:'lf-store-ink-list lf-ink-history'}, history.slice(0, 8).map((entry, index) => {
           const [glyph, ar, english] = INK_EVENTS[entry.reason], value = Number(entry.amount);
@@ -421,8 +471,8 @@
     const filters=catalogState||local,set=patch=>(onCatalogState||setLocal)({...filters,...patch});
     const currentView=onlyWishlist?'saved':view,offers=offeredBundles();
     const shown=filterCatalog({...filters,view:currentView,wishlist,owned,collected,lang}),newest=newestKey(offers);
-    const families=[['all','الكل','All'],['crochet','الكروشيه','Crochet'],['expressive-elves','إلف حيّ','Expressive Elves'],['objects','حكايات متحركة','Objects'],['halloween','الهالوين','Halloween'],['elven','الإلف','Elven'],['atelier','المشغل','Atelier'],['classic','الكلاسيكيات','Classics']].filter(([key])=>key==='all'||offers.some(p=>collectionKey(p)===key));
-    const latest=offers.filter(p=>p.renderer==='crafted'),newPacks=(latest.length?latest:offers.filter(p=>p.renderer==='elven')).slice(0,6),equippedIds=[...new Set(Object.values(equipped).filter(Boolean))];
+    const families=[['all','الكل','All'],['studio','الاستوديو','Studio'],['crochet','الكروشيه','Crochet'],['expressive-elves','إلف حيّ','Expressive Elves'],['objects','حكايات متحركة','Objects'],['halloween','الهالوين','Halloween'],['elven','الإلف','Elven'],['atelier','المشغل','Atelier'],['classic','الكلاسيكيات','Classics']].filter(([key])=>key==='all'||offers.some(p=>collectionKey(p)===key));
+    const latest=offers.filter(p=>p.renderer==='studio').length?offers.filter(p=>p.renderer==='studio'):offers.filter(p=>p.renderer==='crafted'),newPacks=(latest.length?latest:offers.filter(p=>p.renderer==='elven')).slice(0,6),equippedIds=[...new Set(Object.values(equipped).filter(Boolean))];
     const story=featuredStory(offers,new Date(),newPacks.length?collectionKey(newPacks[0]):null),storyPack=story&&offers.find(p=>collectionKey(p)===story.key);
     const canReset=!!(filters.query||filters.collection!=='all'||filters.freeOnly)&&!(currentView==='saved'&&!offers.some(p=>wishlist.includes(p.id)));
     const isOn=id=>Object.values(equipped).includes(id),title=text(lang,currentView==='saved'?'المحفوظات':currentView==='owned'?'مجموعتي':'كل الحزم',currentView==='saved'?'Saved':currentView==='owned'?'My collection':'All collections');
@@ -454,7 +504,7 @@
         h('p',null,text(lang,currentView==='saved'?'احفظ الحزم التي تعجبك لتجدها هنا.':currentView==='owned'?'ما تطبّقه أو تشتريه يظهر هنا.':'جرّب كلمة أخرى أو مجموعة مختلفة.',currentView==='saved'?'Save collections you like to find them here.':currentView==='owned'?'What you apply or buy appears here.':'Try another word or collection.')),
         h('button',{type:'button',onClick:()=>canReset?set({collection:'all',query:'',freeOnly:false}):onBrowse?.()},text(lang,canReset?'إعادة ضبط الفلاتر':'استكشاف الحزم',canReset?'Reset filters':'Explore collections'))));
   }
-  function priceLabel(pack,lang,prices={}){return pack.free?text(lang,'مجانية','Free'):prices[pack.productId]||text(lang,'مدفوعة','Paid');}
+  function priceLabel(pack,lang,prices={}){return pack.free?text(lang,'مجانية','Free'):pack.inkPrice?inkNumber(lang,pack.inkPrice)+text(lang,' حبر',' Ink'):prices[pack.productId]||text(lang,'مدفوعة','Paid');}
   function Entry({language}) {
     if (!isAvailable(root.LorefyBackend)) return null;
     return h('button', {className:'lf-interface-entry lf-shop-settings-entry', type:'button', onClick:open, 'aria-haspopup':'dialog'},
@@ -478,6 +528,7 @@
     const [catalogState,setCatalogState]=R.useState({collection:'all',query:'',sort:'newest',freeOnly:false});
     const [collected, setCollected] = R.useState([]);
     const [ink, setInk] = R.useState(null);
+    const [inkOwned, setInkOwned] = R.useState([]), [confirmInk, setConfirmInk] = R.useState(false);
     const lastProduct=R.useRef(null);
     const browseScroll=R.useRef(0);
     const host = R.useRef(null), closeButton = R.useRef(null), previous = R.useRef(null), body = R.useRef(null);
@@ -492,7 +543,8 @@
         setWishlist(readWishlist(root.localStorage, event.detail.owner));
         setCollected(readCollected(root.localStorage, event.detail.owner));
         setEquipped(readDecoration(root.localStorage,event.detail.owner));setSaving(false);setStatus('');
-        setOwned([]);setStorePrices({});
+        setOwned([]);setStorePrices({});setInkOwned([]);setConfirmInk(false);
+        inkDecorations().then(rows=>{if(active&&ownerId()===event.detail.owner)setInkOwned(rows);}).catch(()=>{});
         if(hasPaidOffers() && root.LorefyDecorationBilling && root.LorefyBackend.mode==='live'){
           root.LorefyDecorationBilling.owned(event.detail.owner).then(rows=>{if(active&&ownerId()===event.detail.owner)setOwned(rows);}).catch(()=>{});
           root.LorefyDecorationBilling.availability(event.detail.owner).then(rows=>{if(active&&ownerId()===event.detail.owner)setStorePrices(Object.fromEntries(rows.map(r=>[r.id,r.displayPrice])));}).catch(()=>{});
@@ -554,9 +606,25 @@
     R.useEffect(() => {setInk(null); if (request) loadInk();}, [request]);
     if (!request) return null;
     const inkOn = inkTabAvailable(), balance = ink && !ink.failed ? Math.max(0, Number(ink.balance) || 0) : null;
-    const pack = findBundle(selection), selected = id => {browseScroll.current=body.current?.scrollTop||0;lastProduct.current=id;setSelection(id); setPart('all'); setReplay(value => value + 1); setError('');setStatus('');};
-    const purchased=pack && (pack.free || owned.includes(pack.productId));
+    const pack = findBundle(selection), selected = id => {browseScroll.current=body.current?.scrollTop||0;lastProduct.current=id;setSelection(id); setPart('all');setConfirmInk(false); setReplay(value => value + 1); setError('');setStatus('');};
+    const purchased=pack && (pack.free || owned.includes(pack.productId) || !!pack.inkPrice && (root.LorefyBackend.mode==='demo' || inkOwned.includes(pack.id)));
+    const inkShort=pack&&pack.inkPrice&&balance!=null?Math.max(0,pack.inkPrice-balance):0;
+    // Ink spends need a second tap: the first shows the price on the button, the second confirms.
+    async function buyWithInk(){
+      if(saving)return;
+      if(!inkTabAvailable())return setError(text(lang,'سجّل الدخول لتشتري بالحبر.','Sign in to buy with Ink.'));
+      if(inkShort>0)return setError(text(lang,'تحتاج '+inkNumber(lang,inkShort)+' حبر إضافي. اكسبه من القراءة والتحديات.','You need '+inkNumber(lang,inkShort)+' more Ink. Earn it by reading and challenges.'));
+      if(!confirmInk){setConfirmInk(true);setError('');setStatus('');return;}
+      setSaving(true);setError('');setStatus('');
+      try{
+        await root.LorefyBackend.spendInk('decoration',pack.id);
+        const rows=await inkDecorations();if(ownerId()!==request.owner){setRequest(null);return;}
+        setInkOwned(rows);loadInk();setStatus(text(lang,'صارت الحزمة لك. طبّقها على بروفايلك.','The collection is yours. Apply it to your profile.'));
+      }catch(e){const short=/not enough ink/i.test(String(e&&e.message));setError(text(lang,short?'رصيدك من الحبر لا يكفي.':'تعذّر إتمام الشراء، حاول مجددًا.',short?'Not enough Ink.':'Could not complete the purchase. Try again.'));}
+      finally{setSaving(false);setConfirmInk(false);}
+    }
     async function purchase(restore=false){
+      if(!restore&&pack&&pack.inkPrice)return buyWithInk();
       if(saving)return;setSaving(true);setError('');setStatus('');
       try{
         if(!root.LorefyDecorationBilling || root.LorefyBackend.mode!=='live')throw Object.assign(new Error('demo'),{code:'LOREFY_PURCHASE_IOS_REQUIRED'});
@@ -588,7 +656,7 @@
       setWishlist(next); setError('');
     }
     const detailTag = pack && badge(pack,newestKey(offeredBundles()));
-    const applyLabel = pack && (saving ? text(lang,'جارٍ التأكيد','Confirming') : !purchased ? text(lang,'شراء · ','Buy · ')+priceLabel(pack,lang,storePrices) : isEquipped ? text(lang,'مطبّقة','Applied') : text(lang,part === 'all' ? 'تطبيق الحزمة' : 'تطبيق هذا الجزء',part === 'all' ? 'Apply collection' : 'Apply this part'));
+    const applyLabel = pack && (saving ? text(lang,'جارٍ التأكيد','Confirming') : !purchased ? (confirmInk ? text(lang,'تأكيد الشراء · ','Confirm · ') : text(lang,'شراء · ','Buy · '))+priceLabel(pack,lang,storePrices) : isEquipped ? text(lang,'مطبّقة','Applied') : text(lang,part === 'all' ? 'تطبيق الحزمة' : 'تطبيق هذا الجزء',part === 'all' ? 'Apply collection' : 'Apply this part'));
     const content = h('div', {className:'lf-shop-overlay', 'data-no-translate':'1', dir:lang === 'en' ? 'ltr' : 'rtl'},
       h('section', {className:'lf-shop-dialog lf-store-v2', role:'dialog', 'aria-modal':true, 'aria-labelledby':'lf-shop-title', ref:host,'data-store-screen':pack?'detail':'catalog'},
         h('header', {className:'lf-shop-header'},
@@ -607,23 +675,26 @@
             h('div', {className:'lf-shop-detail-title'}, h('h2',null,pack.names[lang]),
               detailTag&&h('span',{className:'lf-store-product-badge'},text(lang,...detailTag))),
             h('div', {className:'lf-shop-parts',role:'group','aria-label':text(lang,'أجزاء الحزمة','Bundle components')},
-              [['all','الحزمة','Bundle'],['frame','إطار الصورة','Avatar frame'],['page','إطار الصفحة','Profile frame'],['effect','التأثير','Effect']].filter(([value])=>value==='all'||pack.parts.includes(value)).map(([value,ar,en]) =>
-                h('button',{key:value,type:'button','aria-pressed':part === value,onClick:() => {setPart(value); setReplay(count => count + 1);setStatus('');setError('');}},h('span',null,text(lang,ar,en))))),
+              [['all','الحزمة','Bundle'],['frame','إطار الصورة','Avatar frame'],['page','إطار الصفحة','Profile frame'],['effect','التأثير','Effect'],['nameplate','لوحة الاسم','Nameplate'],['theme','الثيم','Theme']].filter(([value])=>value==='all'||pack.parts.includes(value)).map(([value,ar,en]) =>
+                h('button',{key:value,type:'button','aria-pressed':part === value,onClick:() => {setPart(value); setReplay(count => count + 1);setStatus('');setError('');setConfirmInk(false);}},h('span',null,text(lang,ar,en))))),
             h('ul', {className:'lf-shop-includes'},
               h('li',null,icon('CircleUserRound',17),text(lang,'إطار متحرك لصورتك الشخصية','Animated avatar frame')),
               pack.parts.includes('page')&&h('li',null,icon('PanelTop',17),text(lang,'إطار يحيط بصفحة بروفايلك','A frame around your profile page')),
+              pack.parts.includes('effect')&&pack.renderer==='studio'&&h('li',null,icon('Sparkles',17),text(lang,'تأثير يملأ البروفايل عند فتحه','An effect that fills your profile as it opens')),
+              pack.parts.includes('nameplate')&&h('li',null,icon('Type',17),text(lang,'لوحة متحركة خلف اسمك','An animated plate behind your name')),
+              pack.parts.includes('theme')&&h('li',null,icon('Palette',17),text(lang,'ثيم يلوّن صفحتك بألوان الحزمة','A theme that tints your page in its colours')),
               h('li',null,icon('Eye',17),text(lang,'يراه زوار بروفايلك','Visible to profile visitors'))),
             pack.parts.includes('effect')&&h('button',{className:'lf-shop-replay',type:'button',onClick:() => setReplay(value => value + 1)},icon('RotateCcw',16),text(lang,'إعادة المعاينة','Replay preview')))) :
           h(R.Fragment,null,
             h('div', {className:'lf-shop-tabs',role:'group','aria-label':text(lang,'عرض المتجر','Shop view')},
               [['collections','المتجر','Store'],['owned','مجموعتي','My collection'],['saved','المحفوظات','Saved'],...(inkTabAvailable()?[['ink','الحبر','Ink']]:[])].map(([value,ar,en]) => h('button',{key:value,type:'button','aria-pressed':tab === value,onClick:() => {browseScroll.current=0;setTab(value);}},value==='ink'&&inkMark(15),text(lang,ar,en),value === 'saved' && wishlist.length>0 && h('span',null,wishlist.length)))),
-            tab==='ink'&&inkTabAvailable()?h(InkPage,{lang,ink,reload:loadInk}):h(Catalog, {lang, profile:request.profile, wishlist, onSelect:selected, onWishlist:toggleWishlist,view:tab==='ink'?'collections':tab,owned,collected:[...new Set([...collected,...Object.values(equipped).filter(Boolean)])],prices:storePrices,equipped,catalogState,onCatalogState:setCatalogState,onBrowse:()=>{browseScroll.current=0;setCatalogState({collection:'all',query:'',sort:'newest',freeOnly:false});setTab('collections');}})),
+            tab==='ink'&&inkTabAvailable()?h(InkPage,{lang,ink,reload:loadInk}):h(Catalog, {lang, profile:request.profile, wishlist, onSelect:selected, onWishlist:toggleWishlist,view:tab==='ink'?'collections':tab,owned:[...owned,...inkOwned],collected:[...new Set([...collected,...Object.values(equipped).filter(Boolean)])],prices:storePrices,equipped,catalogState,onCatalogState:setCatalogState,onBrowse:()=>{browseScroll.current=0;setCatalogState({collection:'all',query:'',sort:'newest',freeOnly:false});setTab('collections');}})),
           !pack && tab!=='ink' && hasPaidOffers() && h('button',{type:'button',className:'lf-shop-replay lf-store-restore',disabled:saving,onClick:()=>purchase(true)},icon('RotateCcw',16),text(lang,'استعادة المشتريات','Restore purchases')),
           error && h('p',{className:'lf-shop-error',role:'alert'},error),status && h('p',{className:'lf-shop-status',role:'status'},status)),
         pack && h('footer', {className:'lf-shop-footer'},
           h('div',{className:'lf-shop-order-summary'},
             h('div',null,h('strong',null,priceLabel(pack,lang,storePrices)),
-              h('small',null,text(lang,part==='all'?'الحزمة الكاملة':'القطعة المختارة',part==='all'?'Complete collection':'Selected part'),' · ',pack.free?text(lang,'مجانية حاليًا','Free for now'):text(lang,'شراء مرة واحدة','One-time purchase'))),
+              h('small',null,text(lang,part==='all'?'الحزمة الكاملة':'القطعة المختارة',part==='all'?'Complete collection':'Selected part'),' · ',pack.free?text(lang,'مجانية حاليًا','Free for now'):pack.inkPrice?text(lang,'بالحبر · مرة واحدة','With Ink · once'):text(lang,'شراء مرة واحدة','One-time purchase'))),
             h('button',{type:'button',className:'lf-shop-apply',disabled:saving || (purchased&&isEquipped),onClick:() => purchased?apply(pack.id,part):purchase()},
               icon(isEquipped&&purchased ? 'Check' : purchased?'Sparkles':'ShoppingBag',17),applyLabel)),
           Object.values(equipped).some(Boolean) && h('button',{type:'button',className:'lf-shop-remove',disabled:saving,onClick:() => apply(null,'all')},text(lang,'إزالة الزينة من بروفايلي','Remove decorations from my profile')))));
@@ -648,6 +719,7 @@
       if(root.fetch){try{const r=await root.fetch('launch/decorations/refined/manifest.json');if(r.ok)installRestoration(await r.json());}catch(_){ /* Original rendering remains available if calibration cannot load. */ }}
       if(root.fetch){try{const r=await root.fetch('launch/decorations/halloween/collections.json');if(r.ok)installHalloweenCollections(await r.json());}catch(_){ /* Existing collections remain available offline. */ }}
       if(root.fetch){try{const r=await root.fetch('launch/decorations/crafted/collections.json');if(r.ok)installCraftedCollections(await r.json());}catch(_){ /* Keep the existing catalog if the new manifest is unavailable. */ }}
+      installStudioCollections(root.LorefyDecorationStudio);
       root.dispatchEvent(new root.CustomEvent('lorefy:profile-shop-catalog-ready'));
       let scheduled = false;
       function styleNode(node,pack) {Object.entries(packStyle(pack)).forEach(([key,value]) => node.style.setProperty(key,value));}
@@ -707,16 +779,28 @@
           }
           styleNode(pin.firstElementChild,pagePack);
           pin.firstElementChild.style.setProperty('--decoration-height',page.clientHeight + 'px');
-          if(['halloween','crafted'].includes(pagePack.renderer)||pagePack.overlay||pagePack.motionRenderer)pin.firstElementChild.setAttribute('data-motion-page','true');else pin.firstElementChild.removeAttribute('data-motion-page');
+          if(['halloween','crafted','studio'].includes(pagePack.renderer)||pagePack.overlay||pagePack.motionRenderer)pin.firstElementChild.setAttribute('data-motion-page','true');else pin.firstElementChild.removeAttribute('data-motion-page');
           if(root.LorefyFrameMotion)root.LorefyFrameMotion.mount(pin.firstElementChild,{...pagePack.motion,...motionOriginal(pagePack)},'page');
         } else if (pin) pin.remove();
+        const effectPack = findBundle(choice.effect), studioEffect = effectPack && effectPack.renderer === 'studio' ? effectPack : null;
+        let pageEffect = page.querySelector(':scope > .lf-studio-page-effect');
+        if (studioEffect) {
+          if (pageEffect && pageEffect.getAttribute('data-effect') !== studioEffect.id) {pageEffect.remove();pageEffect = null;}
+          if (!pageEffect) {pageEffect = root.document.createElement('div');pageEffect.className = 'lf-studio-page-effect';pageEffect.setAttribute('aria-hidden','true');pageEffect.setAttribute('data-effect',studioEffect.id);page.appendChild(pageEffect);}
+          if (root.LorefyFrameMotion) root.LorefyFrameMotion.mount(pageEffect,{...studioEffect.motion,...motionOriginal(studioEffect)},'effect');
+        } else if (pageEffect) pageEffect.remove();
+        const heading = page.querySelector('.lf-profile-name,.lf-reader-identity > h1');
+        if (heading) {const platePack = findBundle(choice.nameplate);nameplate(heading,platePack && platePack.renderer === 'studio' ? platePack : null);}
+        const themePack = findBundle(choice.theme);
+        if (themePack && themePack.renderer === 'studio') {if (page.getAttribute('data-studio-theme') !== themePack.artId) page.setAttribute('data-studio-theme',themePack.artId);}
+        else page.removeAttribute('data-studio-theme');
         const banner = page.querySelector('.lf-profile-banner,.lf-reader-banner');
         if (banner) {
           const old = banner.querySelector('.lf-decoration-effect');
-          if (!choice.effect) {if (old) old.remove();}
+          if (!choice.effect || studioEffect) {if (old) old.remove();}
           else if (!old || old.getAttribute('data-effect') !== choice.effect) {
             if (old) old.remove();
-            const effect = root.document.createElement('span'),effectPack = findBundle(choice.effect);
+            const effect = root.document.createElement('span');
             effect.className = 'lf-decoration-effect lf-shop-effect';effect.setAttribute('aria-hidden','true');effect.setAttribute('data-effect',choice.effect);styleNode(effect,effectPack);
             for (let i = 0;i < 6;i++) {
               const particle = root.document.createElement('span'),glyph = root.document.createElement('i');particle.style.setProperty('--i',i);
@@ -731,7 +815,7 @@
       function tryOn(page,value) {
         const banner = page.querySelector('.lf-reader-banner');
         if (!banner) return;
-        const choice = normalizeDecoration(value), id = [choice.frame,choice.page,choice.effect].find(x => x && offeredBundles().some(p => p.id === x));
+        const choice = normalizeDecoration(value), id = [choice.frame,choice.page,choice.effect,choice.nameplate,choice.theme].find(x => x && offeredBundles().some(p => p.id === x));
         let button = banner.querySelector(':scope > .lf-store-try');
         if (!id || !isAvailable(root.LorefyBackend) || !ownerId()) {if (button) button.remove();return;}
         if (!button) {
@@ -781,5 +865,5 @@
     };
     if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded',boot,{once:true}); else boot();
   }
-  return Object.freeze({get bundles(){return bundles;},get offered(){return offeredBundles();},collectionKey,filterCatalog,featuredStory,avatarFrame,installShopCatalog,installRestoration,installCraftedCollections,installHalloweenCollections,installAtelierCollections,installElvenCollections,installLocalCollections,installBetaCollections,isLocalLab,findBundle,isAvailable,DECORATION_KEY,normalizeDecoration,readDecoration,applyDecoration,frameGeometry,avatarSize,connectionInset,previewParts,readWishlist,writeWishlist,readCollected,writeCollected,priceLabel,Catalog,ProfilePreview,Entry,Shop,open,start});
+  return Object.freeze({get bundles(){return bundles;},get offered(){return offeredBundles();},collectionKey,filterCatalog,featuredStory,avatarFrame,installShopCatalog,installRestoration,installCraftedCollections,installStudioCollections,nameplate,installHalloweenCollections,installAtelierCollections,installElvenCollections,installLocalCollections,installBetaCollections,isLocalLab,findBundle,isAvailable,DECORATION_KEY,normalizeDecoration,readDecoration,applyDecoration,frameGeometry,avatarSize,connectionInset,previewParts,readWishlist,writeWishlist,readCollected,writeCollected,priceLabel,Catalog,ProfilePreview,Entry,Shop,open,start});
 });

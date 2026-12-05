@@ -40,7 +40,7 @@ test('new review templates render a deliberate zero and honor all content contro
   a.draw(ctx,model,s,{plan:a.plan(model,s,0),images:[{naturalWidth:400,naturalHeight:600}]},a.palette(s),'en');
   return all;
  }
- for(const id of ['cinema','ticket','polaroid','pixel','orbit','shelf']){
+ for(const id of ['cinema','ticket','polaroid','pixel','orbit','shelf','moon','ink','nebula']){
   assert.ok(strings(id,true).includes('0 / 5'));
   assert.ok(strings(id,true).includes('Reader notes sample'));
   assert.ok(strings(id,true).includes('Reader identity'));
@@ -108,8 +108,8 @@ test('selected design becomes the default once without resetting colors or later
  assert.equal(old.template,'spotlight');assert.equal(old.accent,'#cc3355');assert.equal(old.format,'square');assert.equal(old.followTheme,false);
  assert.equal(scope.preferences({...old,template:'gallery'}).template,'gallery');
 });
-test('nine export designs paginate every item and keep every image and text box in frame',()=>{
- const a=api();assert.deepEqual(Array.from(a.templates,t=>t.id),['spotlight','gallery','journal','cinema','ticket','polaroid','pixel','orbit','shelf']);
+test('twelve export designs paginate every item and keep every image and text box in frame',()=>{
+ const a=api();assert.deepEqual(Array.from(a.templates,t=>t.id),['spotlight','moon','ink','nebula','gallery','journal','cinema','ticket','polaroid','pixel','orbit','shelf']);
  for(const kind of ['work','review','ranking','top','list'])for(const template of a.templates)for(const format of ['story','portrait','square'])for(const n of [1,3,10,27]){
   const model=a.normalize({kind,items:Array.from({length:n},(_,i)=>({name:'A long title '+i,rank:i+1,image:'assets/'+i+'.jpg'}))}),s=a.settings({template:template.id,format});
   const seen=[];for(let page=0;page<a.pageCount(model,s);page++){
@@ -140,4 +140,18 @@ test('work lists, character top lists and review shares enter the same editable 
  vm.runInContext(extract('openCommunityReviewShareSheet'),scope);scope.openCommunityReviewShareSheet({});assert.equal(saved.kind,'review');assert.equal(saved.rating,0);assert.equal(saved.text,'A full review');
  const app=fs.readFileSync('uploads/files/lorefy-app.js','utf8');assert.ok(app.includes('const exportBoard=board=>window.LorefyShareComposer.open'));assert.ok(app.includes('kind:"work",title:m.title'));
  const community=fs.readFileSync('modules/lorefy-community.js','utf8');assert.ok(community.includes('global.LorefyShareComposer.open({kind:post.kind'));
+});
+test('painted templates load their painting, keep their own palette and still draw without it',async()=>{
+ const a=api(),model=a.normalize({kind:'top',items:Array.from({length:5},(_,i)=>({name:'Character '+i,image:'c'+i+'.jpg'}))});
+ for(const id of ['moon','ink','nebula']){
+  const fs2=require('node:fs');assert.ok(fs2.statSync('launch/share/'+id+'.webp').size>20000,id+' painting ships');
+  const calls=[],loaded=await a.loadPage(model,a.settings({template:id}),0,async src=>{calls.push(src);return {naturalWidth:100,naturalHeight:150};});
+  assert.ok(calls.includes('launch/share/'+id+'.webp'));assert.ok(loaded.art);
+  const fills=[],ctx=new Proxy({measureText:t=>({width:t.length*6}),createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}}),set fillStyle(v){fills.push(v);}},{get:(o,k)=>k in o?o[k]:(()=>{}),set:(o,k,v)=>{if(k==='fillStyle')fills.push(v);return true;}});
+  const custom=a.settings({template:id,theme:'custom',background:'#ff0000',accent:'#00ff00'});
+  a.draw(ctx,model,custom,{...loaded,art:null},a.palette(custom),'ar');
+  assert.ok(!fills.includes('#ff0000')&&!fills.includes('#00ff00'),id+' ignores the custom palette so text matches its painting');
+ }
+ const none=await a.loadPage(model,a.settings({template:'moon'}),0,async src=>src.startsWith('launch/')?null:{naturalWidth:1,naturalHeight:1});
+ assert.equal(none.art,null,'a missing painting does not fail the export');
 });

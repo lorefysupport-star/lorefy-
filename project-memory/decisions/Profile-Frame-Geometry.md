@@ -28,9 +28,13 @@ iterations selected connected frames, compact headers and normal navigation.
 Source commit: `716da60`. Historical acceptance includes all 39 supported
 collections and search-to-profile navigation. Revalidate after changes.
 Supersedes the detached toolbar, raised-navigation and pack-specific-header experiments.
+Connector thickness follows the measured rail since [[sessions/2026-12-05-Profile-Frame-Seams]].
+Studio packs (code-drawn layered avatar, page frame, effect, nameplate and theme, sold for Ink) are in [[sessions/2026-12-05-Lorefy-Studio-Packs]].
 
 Sources: [geometry documentation](../../docs/FRAME_GEOMETRY_20261012.md),
 [frame renderer](../../modules/lorefy-frame-motion.js),
 [shared CSS](../../styles/lorefy-frame-motion.css).
 
 [[00-Home]] | [[playbooks/Profile-Frames]] | [[05-Verification]]
+- Owner decision 2026-12-05: no separate crest row on small phones. The crest sits between the two toolbar button groups at
+  every width (line 64, crest width at most width-248), so no empty band is left under the toolbar. The crest is smaller below 380px.

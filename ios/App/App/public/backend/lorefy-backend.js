@@ -650,6 +650,15 @@
       if (result.error) throw result.error;
       return Array.isArray(result.data) ? result.data : [];
     },
+    // Studio collections this reader bought with Ink; row security returns only their own ledger rows.
+    getInkDecorations: async function(){
+      if (this.mode !== "live") return [];
+      var request = mediaRequestScope(this);
+      var result = await this.client.from("ink_ledger").select("ref").eq("reason", "decoration");
+      assertMediaRequest(this, request);
+      if (result.error) throw result.error;
+      return (result.data || []).map(function(row){ return row.ref; });
+    },
     spendInk: async function(item, ref){
       if (this.mode !== "live") return null;
       var request = mediaRequestScope(this);

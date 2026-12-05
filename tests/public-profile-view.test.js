@@ -113,8 +113,8 @@ test('visitor header follows the owner layout with a safe normal fallback', () =
 test('visitor decoration uses only the owner projection and preserves profile artwork', () => {
   const tree = render({ id:'owner-a', avatar:'https://example.com/avatar.jpg', banner:'https://example.com/banner.jpg',
     profile_decoration:{frame:'observatory',page:'blossom',effect:'invalid',banner:'https://evil.test'} });
-  assert.deepEqual(JSON.parse(tree.props['data-profile-decoration']),{frame:'observatory',page:'blossom',effect:null});
-  assert.equal(render({id:'owner-b'}).props['data-profile-decoration'],'{"frame":null,"page":null,"effect":null}');
+  assert.deepEqual(JSON.parse(tree.props['data-profile-decoration']),{frame:'observatory',page:'blossom',effect:null,nameplate:null,theme:null});
+  assert.equal(render({id:'owner-b'}).props['data-profile-decoration'],'{"frame":null,"page":null,"effect":null,"nameplate":null,"theme":null}');
   const all=nodes(tree);
   assert.ok(all.some(node=>node.type==='img' && node.props.src==='https://example.com/avatar.jpg'));
   assert.ok(all.some(node=>node.type==='img' && node.props.src==='https://example.com/banner.jpg'));

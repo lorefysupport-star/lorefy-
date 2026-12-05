@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-04T21:02:36.152Z
-Source commit: 937f84543f22fa9e4670143d6d0b75a34eb7cd7c
+Observed: 2026-12-05T02:55:22.734Z
+Source commit: 0f865ff01e139cb6f208da74faeb28a7e9e0551f
 
 # Styles Source Inventory
 
@@ -25,12 +25,13 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-customize.css](../../styles/lorefy-customize.css) (4886 bytes)
 - [styles/lorefy-data-studio.css](../../styles/lorefy-data-studio.css) (5923 bytes)
 - [styles/lorefy-decoration-store.css](../../styles/lorefy-decoration-store.css) (29570 bytes)
+- [styles/lorefy-decoration-studio.css](../../styles/lorefy-decoration-studio.css) (6676 bytes)
 - [styles/lorefy-design-system.css](../../styles/lorefy-design-system.css) (108173 bytes)
 - [styles/lorefy-discovery-cozy.css](../../styles/lorefy-discovery-cozy.css) (12610 bytes)
 - [styles/lorefy-explore-apple.css](../../styles/lorefy-explore-apple.css) (20717 bytes)
 - [styles/lorefy-explore-cinema.css](../../styles/lorefy-explore-cinema.css) (34414 bytes)
 - [styles/lorefy-explore-studio.css](../../styles/lorefy-explore-studio.css) (25112 bytes)
-- [styles/lorefy-frame-motion.css](../../styles/lorefy-frame-motion.css) (10135 bytes)
+- [styles/lorefy-frame-motion.css](../../styles/lorefy-frame-motion.css) (10278 bytes)
 - [styles/lorefy-glass-materials.css](../../styles/lorefy-glass-materials.css) (13662 bytes)
 - [styles/lorefy-home-cinema.css](../../styles/lorefy-home-cinema.css) (33701 bytes)
 - [styles/lorefy-home-immersive.css](../../styles/lorefy-home-immersive.css) (17688 bytes)
@@ -63,7 +64,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-settings-studio.css](../../styles/lorefy-settings-studio.css) (8502 bytes)
 - [styles/lorefy-share-composer.css](../../styles/lorefy-share-composer.css) (16841 bytes)
 - [styles/lorefy-share-studio.css](../../styles/lorefy-share-studio.css) (32804 bytes)
-- [styles/lorefy-system.css](../../styles/lorefy-system.css) (173036 bytes)
+- [styles/lorefy-system.css](../../styles/lorefy-system.css) (174058 bytes)
 - [styles/lorefy-trust-studio.css](../../styles/lorefy-trust-studio.css) (7054 bytes)
 - [styles/lorefy-ui.css](../../styles/lorefy-ui.css) (9147 bytes)
 - [styles/lorefy-updates.css](../../styles/lorefy-updates.css) (3324 bytes)

@@ -15,7 +15,7 @@ test('original page art removes transparent margins and keeps side rails outside
     assert.equal(bands[0][0],bounds.x);assert.equal(bands[0][1],bounds.y);
     assert.ok(Math.abs(top[4]+top[6]/2-w/2)<1e-8);
     assert.ok(bottom[5]+bottom[7]<=h-2);
-    assert.ok(top[7]<=(w>=280&&w<380?72:64) && bottom[7]<=24);
+    assert.ok(top[7]<=64 && bottom[7]<=24);
     for(const i of [0,2,4,7,8])assert.ok(Math.abs(bands[i][6]/bands[i][2]-bands[i][7]/bands[i][3])<1e-8,'Faces and corner ornaments must not be flattened');
     for(const start of [0]){
       assert.equal(bands[start][4],2);assert.equal(bands[start+4][4]+bands[start+4][6],w-2);
@@ -87,13 +87,13 @@ test('all artwork joins share banner and button geometry and never copy raster f
   }
 });
 
-test('central crest fits between two controls on either side on small phones',()=>{
+test('central crest fits between the two button groups at every width, with no extra row',()=>{
   for(const width of [320,375,390,440])for(const crest of [.52,.9]){
     const bounds={w:940,h:1400,crest,join:.92};
     const layout=motion.pageLayout(bounds,width,956);
     const centreWidth=bounds.w*crest*layout.top/layout.sourceTop;
-    if(width<380)assert.ok(layout.topY>=64&&centreWidth<=144.01,'Use a separate ornament row below both button groups');
-    else assert.ok(centreWidth<=width-252+.01,'Leave a 4px gap between the crest and both button groups');
+    assert.ok(centreWidth<=width-252+.01,'Leave a 4px gap between the crest and both button groups');
+    assert.ok(Math.abs(layout.line-64)<1e-8,'The frame starts right under the toolbar on small phones too');
   }
 });
 
@@ -237,4 +237,25 @@ test('calibrated portrait apertures exclude moving decorations',()=>{
   assert.ok(calls.some(c=>c[0]==='clip'&&c[1]==='evenodd'));
   assert.ok(calls.some(c=>c[0]==='arc'&&c[1]===80&&c[2]===160*.586&&c[3]===160*.718/2));
   assert.equal(motion.normalize({portrait:{cx:10,cy:-1,size:200}}).portrait,undefined);
+});
+
+test('top band keeps leaves and roses at one scale and stretches only the thinnest rope column',()=>{
+  // 200x300 art: a corner leaf block covers x<70 and a 4px rope runs across at y=20.
+  const W=200,H=300,data=new Uint8ClampedArray(W*H*4);
+  const fill=(x0,y0,x1,y1)=>{for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)data[(y*W+x)*4+3]=255;};
+  fill(0,0,70,60);fill(130,0,W,60);fill(0,20,W,24);fill(0,0,6,H);fill(W-6,0,W,H);
+  const saved=globalThis.document;
+  globalThis.document={createElement:()=>({getContext:()=>({drawImage(){},getImageData:()=>({data})})})};
+  let bounds;try{bounds=motion.measurePageArt({width:W,height:H});}finally{globalThis.document=saved;}
+  assert.ok(bounds.seamLeft>=70&&bounds.seamRight<=130,'Seams sit on the bare rope, not inside the leaves');
+  for(const width of [320,390,440]){
+    const calls=[];
+    motion.paintPageArt({drawImage:(...a)=>calls.push(a.slice(1)),fillRect(){},save(){},restore(){},beginPath(){},rect(){},clip(){},translate(){},rotate(){}},{},bounds,0,width,844);
+    const band=calls.slice(0,5);
+    for(const i of [0,2,4])assert.ok(Math.abs(band[i][6]/band[i][2]-band[i][7]/band[i][3])<1e-8,'Art keeps its proportions');
+    assert.equal(band[1][2],1);assert.equal(band[3][2],1);
+    for(let i=0;i<4;i++)assert.ok(Math.abs(band[i][4]+band[i][6]-band[i+1][4])<1e-8);
+    const scale=band[0][6]/band[0][2];
+    assert.ok(Math.abs(band[2][4]+(bounds.w/2-bounds.seamLeft)*scale-width/2)<1e-8,'The art centre stays centred');
+  }
 });

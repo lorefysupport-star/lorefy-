@@ -45,10 +45,10 @@ test('free original bundles contain avatar and page frames plus an effect, witho
 test('part previews are reversible and never mutate the profile or grant ownership', () => {
   const shop = api(), original = {name:'Reader', banner:'https://example.com/banner.jpg'};
   const before = JSON.stringify(original);
-  assert.deepEqual(shop.previewParts('observatory', 'all'), {frame:'observatory', page:'observatory', effect:'observatory'});
-  assert.deepEqual(shop.previewParts('observatory', 'frame'), {frame:'observatory', page:null, effect:null});
-  assert.deepEqual(shop.previewParts('observatory', 'unknown'), {frame:null, page:null, effect:null});
-  assert.deepEqual(shop.previewParts('invalid', 'all'), {frame:null, page:null, effect:null});
+  assert.deepEqual(shop.previewParts('observatory', 'all'), {frame:'observatory', page:'observatory', effect:'observatory', nameplate:null, theme:null});
+  assert.deepEqual(shop.previewParts('observatory', 'frame'), {frame:'observatory', page:null, effect:null, nameplate:null, theme:null});
+  assert.deepEqual(shop.previewParts('observatory', 'unknown'), {frame:null, page:null, effect:null, nameplate:null, theme:null});
+  assert.deepEqual(shop.previewParts('invalid', 'all'), {frame:null, page:null, effect:null, nameplate:null, theme:null});
   assert.equal(JSON.stringify(original), before);
 });
 

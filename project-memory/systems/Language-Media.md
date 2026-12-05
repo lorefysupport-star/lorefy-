@@ -26,6 +26,9 @@ instead of disabling the active photo framer during delayed initialization.
 failure isolation and focus recovery after Save. Actual PNG encoding in three
 ratios and templates passes locally; native share targets remain unverified.
 
+[[sessions/2026-12-05-Share-Art-Templates]] adds three painted share templates (moon, ink, nebula) to the
+composer and the recap image, with backgrounds painted by the owner's GPT image model.
+
 [[sessions/2026-11-01-Slow-Media-Recovery]] fixes managed cover/portrait late
 success after the 5.5s UI deadline. Same request recovers, stale retries cannot
 paint current state.3142 tests/14 delayed-byte browser checks; provider transfer

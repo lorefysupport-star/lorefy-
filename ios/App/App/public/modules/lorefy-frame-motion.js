@@ -8,23 +8,23 @@
   const clamp=(value,low,high,fallback)=>Number.isFinite(Number(value))?Math.max(low,Math.min(high,Number(value))):fallback;
   function profileHeader(width,ratio=.43) {
     ratio=clamp(ratio,.08,1,.43);
-    const stacked=width<380,line=stacked?116:64,maxHeight=stacked?52:64;
-    const w=Math.min(184,stacked?width-48:Math.max(36,width-248),maxHeight/ratio),h=w*ratio;
-    return {x:(width-w)/2,y:stacked?64+(52-h)/2:(64-h)/2,width:w,height:h,line};
+    // The crest sits between the two toolbar button groups at every width, so no extra row is spent on it.
+    const w=Math.min(184,Math.max(36,width-248),64/ratio),h=w*ratio;
+    return {x:(width-w)/2,y:(64-h)/2,width:w,height:h,line:64};
   }
   function headerConnectors(width,cap,joins,waveAt=()=>0) {
     return [false,true].map((right,index)=>{
-      const j=joins[index],sign=right?-1:1,radius=16,base=cap.line+8;
+      const j=joins[index],sign=right?-1:1,radius=16,base=cap.line+8,body=j.body||6.5;
       const anchor=cap.anchors?.[index],end=anchor?anchor.x:right?cap.x+cap.width*.94:cap.x+cap.width*.06,endY=anchor?anchor.y:cap.y+cap.height*.88,start=j.x+sign*radius,points=[];
       const reach=Math.max(10,(j.y-base)*.7),c1={x:j.x+j.dx*reach,y:j.y+j.dy*reach},c2={x:start-sign*radius*.5523,y:base};
       for(let i=0;i<=32;i++){
         const u=i/32,v=1-u,s=u*u*(3-2*u);
-        points.push({edge:'top',x:v*v*v*j.x+3*v*v*u*c1.x+3*v*u*u*c2.x+u*u*u*start,y:v*v*v*j.y+3*v*v*u*c1.y+3*v*u*u*c2.y+u*u*u*base,half:j.half+(6.5-j.half)*s});
+        points.push({edge:'top',x:v*v*v*j.x+3*v*v*u*c1.x+3*v*u*u*c2.x+u*u*u*start,y:v*v*v*j.y+3*v*v*u*c1.y+3*v*u*u*c2.y+u*u*u*base,half:j.half+(body-j.half)*s});
       }
       for(let i=1;i<=48;i++){
         const u=i/48,x=start+(end-start)*u;
-        const lift=width<380?u:clamp((right?width-124-x:x-124)/Math.max(1,right?width-124-end:end-124),0,1,0),s=lift*lift*(3-2*lift);
-        points.push({edge:'top',x,y:base+(endY-base)*s+1.8*Math.sin(u*Math.PI)**2*waveAt(u,index),half:6.5});
+        const lift=clamp((right?width-124-x:x-124)/Math.max(1,right?width-124-end:end-124),0,1,0),s=lift*lift*(3-2*lift);
+        points.push({edge:'top',x,y:base+(endY-base)*s+1.8*Math.sin(u*Math.PI)**2*waveAt(u,index),half:body});
       }
       points.texture=j.texture;return points;
     });
@@ -53,18 +53,23 @@
       for(let x=Math.round(left+w*.76);x<left+w*.81;x++)score+=pixels[(y*image.width+x)*4+3];
       if(score>best){best=score;ropeY=y;}
     }
-    return {x:left,y:top,w,h,crest:wideCrest?.90:.52,join:(ropeY-top)/(h*.24),
+    // The thinnest rope column beside the crest is the only part of the top band that may stretch.
+    const crest=wideCrest?.90:.52,bandBottom=top+h*.24;
+    // Search from each corner inwards; a crest's columns are always thicker than its rope.
+    const seam=(from,to)=>{const step=from<to?1:-1;let best=Math.round(from),least=Infinity;
+      for(let x=Math.round(from);step*(to-x)>=0;x+=step){let n=0;for(let y=top;y<bandBottom;y++)if(pixels[(y*image.width+x)*4+3]>24)n++;if(n>=3&&n<least){least=n;best=x;}}
+      return best-left;};
+    return {x:left,y:top,w,h,crest,join:(ropeY-top)/(h*.24),
+      seamLeft:seam(left+w*.08,left+w*.45),seamRight:seam(right-w*.08,right-w*.45)+1,
       left:Math.min(w*.28,Math.max(1,leftEnd-left+5)),right:Math.min(w*.28,Math.max(1,right-rightStart+5))};
   }
   function pageLayout(bounds,width,height) {
     const sourceTop=bounds.h*.24,sourceBottom=bounds.h*.18;
-    const crest=clamp(bounds.crest,.52,.9,.52),stacked=width>=280&&width<380;
-    const centreRoom=stacked?Math.min(144,width-48):Math.max(36,width-252);
-    const topScale=Math.min((width-4)/bounds.w,(stacked?72:64)/sourceTop,height*.22/sourceTop,centreRoom/(bounds.w*crest));
+    const crest=clamp(bounds.crest,.52,.9,.52),centreRoom=Math.max(36,width-252);
+    const topScale=Math.min((width-4)/bounds.w,64/sourceTop,height*.22/sourceTop,centreRoom/(bounds.w*crest));
     const bottomScale=Math.min((width-4)/bounds.w,24/sourceBottom,height*.10/sourceBottom);
-    // Small phones give the crest its own row below the fixed-size controls.
     const top=sourceTop*topScale,join=clamp(bounds.join,.35,.92,.72);
-    const topY=stacked?64:64-top*join,line=topY+top*join;
+    const topY=64-top*join,line=topY+top*join;
     return {top:sourceTop*topScale,bottom:sourceBottom*bottomScale,
       topWidth:width-4,bottomWidth:width-4,
       rail:Math.min(18,Math.max(8,width*.035)),sourceTop,sourceBottom,
@@ -75,10 +80,21 @@
     const {x,y,w,h}=bounds,sourceLeft=bounds.left||w*.24,sourceRight=bounds.right||w*.24;
     const {top,bottom,rail,sourceTop,sourceBottom,topY}=pageLayout(bounds,width,height);
     const middle=height-4-topY-top-bottom;
-    // Preserve the crest and corners; stretch only their ribbon connectors.
+    // Preserve the crest and corners; stretch only the rope between them.
     function band(sourceY,sourceHeight,destY,destHeight){
       const scale=destHeight/sourceHeight;
       const crest=clamp(bounds.crest,.52,.9,.52),centreLeft=w*(1-crest)/2,centreWidth=w*crest;
+      if(crest<=.8){
+        // Draw the art at one scale and widen it only by repeating one thin rope column per side.
+        const sL=Number.isFinite(bounds.seamLeft)?bounds.seamLeft:centreLeft,sR=Number.isFinite(bounds.seamRight)?bounds.seamRight:centreLeft+centreWidth;
+        const gap=(width-4-w*scale)/2,leftEnd=2+sL*scale,rightStart=leftEnd+gap+(sR-sL)*scale;
+        ctx.drawImage(image,x,sourceY,sL,sourceHeight,2,destY,sL*scale,destHeight);
+        ctx.drawImage(image,x+sL,sourceY,1,sourceHeight,leftEnd,destY,gap,destHeight);
+        ctx.drawImage(image,x+sL,sourceY,sR-sL,sourceHeight,leftEnd+gap,destY,(sR-sL)*scale,destHeight);
+        ctx.drawImage(image,x+sR-1,sourceY,1,sourceHeight,rightStart,destY,gap,destHeight);
+        ctx.drawImage(image,x+sR,sourceY,w-sR,sourceHeight,rightStart+gap,destY,(w-sR)*scale,destHeight);
+        return;
+      }
       const edgeLimit=centreLeft*.8;
       const edgeLeft=Math.min(edgeLimit,Math.min(w*.16,Math.max(w*.08,sourceLeft))),edgeRight=Math.min(edgeLimit,Math.min(w*.16,Math.max(w*.08,sourceRight)));
       const destLeft=edgeLeft*scale,destRight=edgeRight*scale,destCentre=centreWidth*scale;
@@ -193,7 +209,7 @@
   let scheduler;const mounted=new Map();
   function mount(element,value,kind='avatar') {
     if(!element || !root.document)return ()=>{};
-    const descriptor=normalize(value),original=value.original && /^[a-z-]+$/.test(value.original.id) && ['illustrated','autumn','original','atelier'].concat('elven','restored','halloween','crafted').includes(value.original.renderer)?value.original:null;
+    const descriptor=normalize(value),original=value.original && /^[a-z-]+$/.test(value.original.id) && ['illustrated','autumn','original','atelier'].concat('elven','restored','halloween','crafted','studio').includes(value.original.renderer)?value.original:null;
     const still=value.still===true,signature=JSON.stringify([descriptor,kind,original,still]);
     const old=mounted.get(element);if(old && old.signature===signature)return old.dispose;
     if(old)old.dispose();
