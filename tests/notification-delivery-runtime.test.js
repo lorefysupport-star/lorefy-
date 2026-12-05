@@ -362,3 +362,39 @@ for(const transition of ['account','logout','backend'])test('queued read receipt
  else {h.setUser(transition==='logout'?null:B);await h.api.connectCloudNotifications();}
  await settle();assert.equal(calls,0);
 });
+
+test('signing in never shows the one-time iOS prompt cold; it waits for the invite',async()=>{
+ const h=harness(true);let asked=0,registered=0;
+ h.window.Capacitor.Plugins.PushNotifications={checkPermissions:async()=>({receive:'prompt'}),requestPermissions:async()=>{asked++;return{receive:'granted'};},register:async()=>registered++,unregister:async()=>{}};
+ await h.api.connectCloudNotifications();
+ assert.equal(asked,0);assert.equal(registered,0);assert.equal(await h.api.pushStatus(),'prompt');
+});
+
+test('a phone that already allowed alerts registers silently on sign-in',async()=>{
+ const h=harness(true);let asked=0,registered=0;
+ h.window.Capacitor.Plugins.PushNotifications={checkPermissions:async()=>({receive:'granted'}),requestPermissions:async()=>{asked++;},register:async()=>registered++,unregister:async()=>{}};
+ await h.api.connectCloudNotifications();
+ assert.equal(asked,0);assert.equal(registered,1);
+});
+
+test('the app icon badge clears once the last unread notification is read, not before the inbox loads',async()=>{
+ const h=harness(true);let cleared=0;
+ h.window.Capacitor.Plugins.PushNotifications={checkPermissions:async()=>({receive:'denied'}),register:async()=>{},unregister:async()=>{},removeAllDeliveredNotifications:async()=>{cleared++;}};
+ h.setRows([notification('n1')]);await h.api.connectCloudNotifications();
+ assert.equal(cleared,0,'one unread notification keeps the badge');
+ h.receive({...notification('n1'),read_at:'2026-12-05T00:00:00Z'},{event:'UPDATE'});
+ assert.equal(cleared,1);
+ h.receive({...notification('n1'),read_at:'2026-12-05T00:00:00Z'},{event:'UPDATE'});
+ assert.equal(cleared,1,'already clear');
+});
+
+test('allowing alerts in iPhone Settings after a refusal registers on return, without another prompt',async()=>{
+ const h=harness(true);let state='denied',asked=0,registered=0;
+ h.window.Capacitor.Plugins.PushNotifications={checkPermissions:async()=>({receive:state}),requestPermissions:async()=>{asked++;return{receive:state};},register:async()=>registered++,unregister:async()=>{},addListener(){}};
+ h.api.start();h.listeners.DOMContentLoaded();await h.api.connectCloudNotifications();
+ assert.equal(await h.api.setPushEnabled(true),false);assert.equal(registered,0);
+ state='granted';h.appListeners.appStateChange({isActive:true});await settle();await settle();
+ assert.equal(registered,1);assert.equal(asked,0);
+ h.appListeners.appStateChange({isActive:true});await settle();await settle();
+ assert.equal(registered,1,'an unchanged permission does not register again');
+});

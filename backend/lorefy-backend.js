@@ -2124,6 +2124,34 @@
       if (result.error) throw result.error;
       return result.data === true;
     },
+    // What reaches the lock screen; the inbox keeps everything. Missing rows mean everything is on.
+    getNotificationSettings: async function(){
+      if (this.mode !== "live") return null;
+      var request = mediaRequestScope(this);
+      var session = await this.getSession();
+      assertMediaRequest(this, request);
+      if (!session) return null;
+      if (session.userId !== request.owner) throw invalidSessionError();
+      var result = await this.client.from("notification_settings").select("likes,comments,mentions,follows").eq("user_id", session.userId).maybeSingle();
+      assertMediaRequest(this, request);
+      if (result.error) throw result.error;
+      return Object.assign({ likes:true, comments:true, mentions:true, follows:true }, result.data || {});
+    },
+    setNotificationSettings: async function(patch){
+      if (this.mode !== "live") return null;
+      var clean = {};
+      ["likes","comments","mentions","follows"].forEach(function(key){ if (patch && typeof patch[key] === "boolean") clean[key] = patch[key]; });
+      var request = mediaRequestScope(this);
+      var session = await this.getSession();
+      assertMediaRequest(this, request);
+      if (!session || session.userId !== request.owner) throw invalidSessionError();
+      var result = await this.client.from("notification_settings")
+        .upsert(Object.assign({ user_id:session.userId, updated_at:new Date().toISOString() }, clean), { onConflict:"user_id" })
+        .select("likes,comments,mentions,follows").single();
+      assertMediaRequest(this, request);
+      if (result.error) throw result.error;
+      return result.data;
+    },
     listNotifications: async function(limit, before){
       if (this.mode !== "live") return [];
       var request = mediaRequestScope(this);

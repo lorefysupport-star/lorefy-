@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-05T12:21:43.134Z
-Source commit: ee039270203627f17d25ba09d5172b565c5d19f1
+Observed: 2026-12-05T13:14:31.682Z
+Source commit: 8e0a3104ce8020001dce5fedead970ef8e74c53b
 
 # Styles Source Inventory
 
@@ -45,6 +45,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-library-views.css](../../styles/lorefy-library-views.css) (27856 bytes)
 - [styles/lorefy-native-layout-fix.css](../../styles/lorefy-native-layout-fix.css) (5705 bytes)
 - [styles/lorefy-notification-center.css](../../styles/lorefy-notification-center.css) (6955 bytes)
+- [styles/lorefy-notification-settings.css](../../styles/lorefy-notification-settings.css) (6629 bytes)
 - [styles/lorefy-page-refresh.css](../../styles/lorefy-page-refresh.css) (2136 bytes)
 - [styles/lorefy-product-tools.css](../../styles/lorefy-product-tools.css) (12179 bytes)
 - [styles/lorefy-profile-apple.css](../../styles/lorefy-profile-apple.css) (10588 bytes)

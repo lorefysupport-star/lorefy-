@@ -1,0 +1,69 @@
+/* Notification settings sheet and the invite shown before the iOS permission prompt. */
+.lf-ns-overlay { position: fixed; inset: 0; z-index: 2147482000; display: flex; align-items: flex-end; justify-content: center; font-family: inherit; letter-spacing: 0; }
+.lf-ns-scrim { position: absolute; inset: 0; border: 0; background: rgb(0 0 0 / .42); animation: lf-ns-fade .22s ease-out; }
+.lf-ns-sheet { position: relative; box-sizing: border-box; width: min(100%, 560px); max-height: calc(100% - max(28px, env(safe-area-inset-top, 0px) + 8px)); overflow-y: auto; overscroll-behavior: contain;
+  padding: 8px 16px max(20px, env(safe-area-inset-bottom, 0px)); border-radius: 24px 24px 0 0; background: var(--ui-surface, #fff); color: var(--ui-ink, #111);
+  box-shadow: 0 -8px 40px rgb(0 0 0 / .18); animation: lf-ns-rise .32s cubic-bezier(.32, .72, 0, 1); }
+.lf-ns-sheet:focus { outline: none; }
+.lf-ns-overlay.is-closing .lf-ns-sheet { animation: lf-ns-sink .18s ease-in forwards; }
+.lf-ns-overlay.is-closing .lf-ns-scrim { opacity: 0; transition: opacity .18s ease-out; }
+.lf-ns-sheet button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.lf-ns-sheet :is(button):focus-visible { outline: 2px solid var(--ui-action, #087c83); outline-offset: 2px; }
+
+.lf-ns-head { position: sticky; top: -8px; z-index: 1; display: flex; align-items: center; justify-content: space-between; min-height: 56px; margin: 0 -16px; padding: 0 16px; background: var(--ui-surface, #fff); }
+.lf-ns-head h2 { margin: 0; font-size: var(--type-title3, 1.25rem); font-weight: 700; }
+.lf-ns-done { min-width: 44px; min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--ui-action, #087c83) !important; font-weight: 600 !important; cursor: pointer; }
+.lf-ns-body { display: grid; gap: 8px; padding-bottom: 8px; }
+
+.lf-ns-group { border-radius: 16px; background: var(--ui-fill-soft, rgb(120 120 128 / .08)); overflow: hidden; }
+.lf-ns-caption { margin: 16px 4px 0; font-size: var(--type-footnote, .8125rem); font-weight: 600; color: var(--ui-muted, #6b7280); }
+.lf-ns-row { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 14px; }
+.lf-ns-row + .lf-ns-row { border-top: 1px solid var(--ui-separator, rgb(120 120 128 / .18)); }
+.lf-ns-icon { display: grid; place-items: center; flex: 0 0 32px; width: 32px; height: 32px; border-radius: 9px; background: var(--ui-action, #087c83); color: var(--ui-on-action, #fff); }
+.lf-ns-icon svg { width: 18px; height: 18px; }
+.lf-ns-icon.is-likes { background: #ff375f; color: #fff; }
+.lf-ns-icon.is-comments { background: #0a84ff; color: #fff; }
+.lf-ns-icon.is-mentions { background: #ff9f0a; color: #fff; }
+.lf-ns-icon.is-follows { background: #30d158; color: #fff; }
+.lf-ns-copy { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.lf-ns-copy strong { font-size: var(--type-body, 1.0625rem); font-weight: 500; line-height: 1.3; }
+.lf-ns-copy small { font-size: var(--type-footnote, .8125rem); color: var(--ui-muted, #6b7280); line-height: 1.35; }
+.lf-ns-note { padding: 0 14px 14px; }
+.lf-ns-note[hidden] { display: none; }
+.lf-ns-note p { margin: 0 0 8px; font-size: var(--type-footnote, .8125rem); line-height: 1.5; color: var(--ui-muted, #6b7280); }
+.lf-ns-link { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--ui-action, #087c83); color: var(--ui-on-action, #fff) !important; font-weight: 600 !important; cursor: pointer; }
+.lf-ns-error { margin: 4px; font-size: var(--type-footnote, .8125rem); color: var(--ui-danger, #d70015); }
+.lf-ns-error[hidden] { display: none; }
+.lf-ns-foot { margin: 4px 4px 0; font-size: var(--type-footnote, .8125rem); line-height: 1.5; color: var(--ui-muted, #6b7280); }
+
+/* iOS-style switch; the thumb follows reading direction. */
+.lf-ns-switch { position: relative; flex: 0 0 51px; width: 51px; height: 31px; padding: 0; border: 0; border-radius: 999px; background: var(--ui-fill, rgb(120 120 128 / .24)); cursor: pointer; transition: background-color .2s ease; }
+.lf-ns-switch::after { content: ''; position: absolute; top: 2px; inset-inline-start: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / .2); transition: transform .25s cubic-bezier(.32, .72, 0, 1); }
+.lf-ns-switch[aria-checked='true'] { background: #34c759; }
+.lf-ns-switch[aria-checked='true']::after { transform: translateX(20px); }
+.lf-ns-overlay[dir='rtl'] .lf-ns-switch[aria-checked='true']::after { transform: translateX(-20px); }
+.lf-ns-switch:disabled { opacity: .45; cursor: default; }
+.lf-ns-switch[hidden] { display: none; }
+
+/* Invite */
+.lf-ns-sheet.is-invite { padding-top: 32px; text-align: center; }
+.lf-ns-hero { display: inline-grid; place-items: center; width: 72px; height: 72px; border-radius: 22px; background: var(--ui-action, #087c83); color: var(--ui-on-action, #fff); }
+.lf-ns-hero svg { width: 36px; height: 36px; }
+.lf-ns-sheet.is-invite h2 { margin: 18px 0 6px; font-size: var(--type-title2, 1.375rem); font-weight: 700; }
+.lf-ns-lead { margin: 0 auto 18px; max-width: 34ch; font-size: var(--type-body, 1.0625rem); line-height: 1.5; color: var(--ui-muted, #6b7280); }
+.lf-ns-points { display: grid; gap: 4px; margin: 0 0 20px; padding: 6px 0; list-style: none; border-radius: 16px; background: var(--ui-fill-soft, rgb(120 120 128 / .08)); text-align: start; }
+.lf-ns-points li { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; font-size: var(--type-subhead, .9375rem); }
+.lf-ns-points svg { flex: 0 0 20px; width: 20px; height: 20px; color: var(--ui-action, #087c83); }
+.lf-ns-primary, .lf-ns-secondary { display: block; width: 100%; min-height: 52px; border: 0; border-radius: 999px; font-size: var(--type-body, 1.0625rem) !important; font-weight: 600 !important; cursor: pointer; }
+.lf-ns-primary { background: var(--ui-action, #087c83); color: var(--ui-on-action, #fff) !important; }
+.lf-ns-secondary { margin-top: 6px; background: transparent; color: var(--ui-action, #087c83) !important; }
+
+@keyframes lf-ns-fade { from { opacity: 0; } }
+@keyframes lf-ns-rise { from { transform: translateY(100%); } }
+@keyframes lf-ns-sink { to { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .lf-ns-sheet, .lf-ns-overlay.is-closing .lf-ns-sheet { animation: lf-ns-fade .2s ease-out; }
+  .lf-ns-overlay.is-closing .lf-ns-sheet { animation-direction: reverse; }
+  .lf-ns-switch, .lf-ns-switch::after { transition: none; }
+}
+@media (prefers-contrast: more) { .lf-ns-group, .lf-ns-points { outline: 1px solid var(--ui-separator, #999); } }

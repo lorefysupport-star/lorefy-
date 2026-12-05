@@ -105,8 +105,10 @@ test("native runtime is loaded in the app and cached for release", () => {
 
   assert.ok(backendAt >= 0 && runtimeAt > backendAt && appAt > runtimeAt);
   assert.match(worker, /backend\/lorefy-native-runtime\.js\?v=/);
-  assert.match(app, /LorefyNativeRuntime\.setPushEnabled/);
-  assert.match(app, /lorefy\.native\.push\.enabled\.v1/);
+  // Settings opens the notification sheet, whose master switch turns push on or off.
+  assert.match(app, /LorefyNotificationSettings\.open\(\)/);
+  assert.match(read("modules/lorefy-notification-settings.js"), /runtime\.setPushEnabled\(on\)/);
+  assert.ok(html.indexOf("modules/lorefy-notification-settings.js") > 0 && html.indexOf("modules/lorefy-notification-settings.js") < runtimeAt);
 });
 
 test("push dispatch is server-only and sends APNs alert payloads", () => {

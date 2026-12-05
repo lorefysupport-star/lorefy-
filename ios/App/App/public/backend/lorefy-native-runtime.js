@@ -22,6 +22,8 @@
   var pushRegistration = null;
   var pushPreferenceEpoch = 0;
   var pendingToken = '';
+  var PUSH_INVITE_KEY = 'lorefy.native.push.invite.v1', INVITE_DELAY = 25000;
+  var pushState = 'unsupported', inviteTimer = null, inboxSynced = false, lastAppUnread = -1;
   var connectionEpoch = 0, refreshEpoch = 0, activeAccount = '';
   var refreshJob = null;
   var shownNotifications = new Set(), bannerTimer = null;
@@ -199,10 +201,8 @@
     if (epoch !== pushPreferenceEpoch) return false;
     if (!permission || permission.receive === "prompt") permission = await push.requestPermissions();
     if (epoch !== pushPreferenceEpoch) return false;
-    if (!permission || permission.receive !== "granted") {
-      try { root.localStorage.setItem(PUSH_ENABLED_KEY, "false"); } catch (error) {}
-      return false;
-    }
+    // A refusal is iOS state, not the reader's choice here, so allowing alerts later in Settings is enough.
+    if (!permission || permission.receive !== "granted") return false;
     try { root.localStorage.setItem(PUSH_ENABLED_KEY, 'true'); } catch (error) {}
     try { await push.register(); }
     catch(error) { if (epoch === pushPreferenceEpoch) root.localStorage.setItem(PUSH_ENABLED_KEY,'false'); throw error; }
@@ -226,6 +226,59 @@
       if (epoch === pushPreferenceEpoch && isNative() && push && push.unregister) await push.unregister();
     }
     return false;
+  }
+
+  // 'granted' | 'denied' | 'prompt' | 'unsupported'; 'prompt' means iOS has never asked.
+  async function pushStatus() {
+    var push = pushPlugin();
+    if (!isNative() || !push || !push.checkPermissions) return 'unsupported';
+    try { var permission = await push.checkPermissions(); pushState = permission && permission.receive || 'prompt'; }
+    catch (error) { pushState = 'unsupported'; }
+    return pushState;
+  }
+  function pushEnabled() { try { return root.localStorage.getItem(PUSH_ENABLED_KEY) !== 'false'; } catch (error) { return true; } }
+
+  // iOS shows its permission prompt once, so it is never shown cold: an explanation comes first,
+  // after the reader has used the app for a while, and "Not now" waits three days (three times at most).
+  function inviteDue() {
+    var state = {};
+    try { state = JSON.parse(root.localStorage.getItem(PUSH_INVITE_KEY) || '{}') || {}; } catch (error) {}
+    return (state.count || 0) < 3 && Date.now() - (state.at || 0) > 3 * 86400000;
+  }
+  function noteInvite() {
+    var state = {};
+    try { state = JSON.parse(root.localStorage.getItem(PUSH_INVITE_KEY) || '{}') || {}; } catch (error) {}
+    try { root.localStorage.setItem(PUSH_INVITE_KEY, JSON.stringify({ count:(state.count || 0) + 1, at:Date.now() })); } catch (error) {}
+  }
+  function scheduleInvite(epoch) {
+    if (inviteTimer || !inviteDue()) return;
+    inviteTimer = root.setTimeout(async function () {
+      inviteTimer = null;
+      var settings = root.LorefyNotificationSettings;
+      if (epoch !== connectionEpoch || !settings || !inviteDue() || await pushStatus() !== 'prompt') return;
+      if (root.document.hidden || root.document.querySelector('[role=dialog]')) { scheduleInvite(epoch); return; }
+      var answer = await settings.invite();
+      if (answer === 'busy') { scheduleInvite(epoch); return; }
+      noteInvite();
+      if (answer === 'accept') { try { await requestPermissionAndRegister(); } catch (error) {} }
+      await pushStatus(); renderCloudNotifications();
+    }, INVITE_DELAY);
+  }
+  async function registerIfAllowed(epoch) {
+    var status = await pushStatus();
+    if (epoch !== connectionEpoch) return false;
+    if (status === 'granted') return requestPermissionAndRegister();
+    if (status === 'prompt' && pushEnabled()) scheduleInvite(epoch);
+    return false;
+  }
+
+  // iOS keeps the badge a push set until the app clears it, so it is cleared once everything is read.
+  function syncAppBadge(unread) {
+    if (!inboxSynced || unread === lastAppUnread) return;
+    var was = lastAppUnread; lastAppUnread = unread;
+    if (unread !== 0 || was === 0 || !isNative()) return;
+    var push = pushPlugin();
+    if (push && push.removeAllDeliveredNotifications) push.removeAllDeliveredNotifications().catch(function () {});
   }
 
   function validId(value) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(value || '')); }
@@ -272,7 +325,15 @@
     var Push = plugins && plugins.PushNotifications;
     if (App) {
       App.addListener("appStateChange", function (event) {
-        if (event && event.isActive) refreshCloudNotifications(true, true);
+        if (event && event.isActive) {
+          refreshCloudNotifications(true, true);
+          // Back from iPhone Settings with alerts newly allowed: register without asking again.
+          var before = pushState;
+          pushStatus().then(function (status) {
+            if (status === 'granted' && before !== 'granted' && activeAccount && pushEnabled()) requestPermissionAndRegister().catch(function () {});
+            renderCloudNotifications();
+          });
+        }
       });
       App.addListener("appUrlOpen", function (event) {
         var route = parseAppLink(event && event.url);
@@ -324,12 +385,14 @@
     style.textContent = ".lf-cloud-notifications{direction:rtl}.lf-cloud-notification{position:relative;display:flex;box-sizing:border-box;width:100%;min-height:76px;gap:12px;padding:16px 18px;border:0;border-bottom:1px solid var(--ui-line,rgba(128,128,128,.16));background:transparent;color:var(--ui-ink,inherit);text-align:start;font-family:inherit;cursor:pointer}.lf-cloud-notifications[dir=ltr]{direction:ltr}.lf-cloud-notifications[dir=ltr] .lf-cloud-notification{text-align:left}.lf-cloud-notification.is-unread{background:var(--ui-selected,rgba(8,124,131,.09))}.lf-cloud-notification-dot{width:9px;height:9px;margin-top:8px;border-radius:50%;background:var(--ui-action,#087c83);flex:0 0 9px}.lf-cloud-notification-copy{min-width:0;flex:1}.lf-cloud-notification-copy strong,.lf-cloud-notification-copy span{display:block;overflow-wrap:anywhere}.lf-cloud-notification-copy strong{font-size:15px;font-weight:600;line-height:1.5}.lf-cloud-notification-copy span{font-size:14px;line-height:1.65;color:var(--ui-secondary,inherit);opacity:1}.lf-cloud-notification-copy time{display:block;margin-top:6px;font-size:12px;color:var(--ui-muted,inherit);opacity:1}.lf-cloud-unread-badge{position:absolute!important;top:-3px!important;right:-3px!important;display:grid!important;place-items:center;width:17px!important;height:17px!important;border-radius:50%!important;background:#ef4056!important;color:#fff!important;font:800 9px/1 system-ui!important}.lf-notifications-page>p[data-lf-core-empty=hidden]{display:none!important}";
     style.textContent += '.lf-notification-banner{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;right:12px;max-width:460px;margin:auto;z-index:2147483000;display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--ui-line,#dbe5e7);border-radius:16px;background:var(--ui-surface,#fff);color:var(--ui-ink,#172d30);box-shadow:0 6px 24px rgba(0,0,0,.16)}.lf-notification-banner button{font:inherit;color:inherit;border:0;background:transparent;cursor:pointer}.lf-notification-banner-open{flex:1;min-width:0;min-height:48px;padding:6px 10px;text-align:start}.lf-notification-banner-open strong,.lf-notification-banner-open span{display:block;overflow-wrap:anywhere}.lf-notification-banner-open strong{font-size:14px}.lf-notification-banner-open span{font-size:13px;line-height:1.5;margin-top:3px}.lf-notification-banner-close{width:44px;min-height:44px;font-size:24px!important}';
     root.document.head.appendChild(style);
+    style.textContent += '.lf-push-card{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:calc(100% - 32px);margin:8px 16px;padding:14px 16px;border:0;border-radius:16px;background:var(--ui-selected,rgba(8,124,131,.09));color:var(--ui-ink,inherit);font:inherit;text-align:start;cursor:pointer}.lf-push-card>span:first-child{flex:1;min-width:0;display:grid;gap:2px}.lf-push-card strong{font-size:15px;font-weight:600}.lf-push-card small{font-size:13px;line-height:1.45;color:var(--ui-muted,inherit)}.lf-push-card-action{flex:0 0 auto;padding:8px 14px;border-radius:999px;background:var(--ui-action,#087c83);color:var(--ui-on-action,#fff);font-size:14px;font-weight:600}.lf-push-card:focus-visible{outline:2px solid var(--ui-action,#087c83);outline-offset:2px}';
     style.textContent += '.lf-inbox-status{padding:14px 18px;color:var(--ui-secondary,#697582);font:inherit;text-align:start}.lf-inbox-status p{margin:0 0 8px;font-size:14px;line-height:1.65}.lf-inbox-status button{min-height:44px;padding:8px 16px;border:1px solid var(--ui-line,#cbd5dc);border-radius:22px;background:var(--ui-surface,#fff);color:var(--ui-action,#087c83);font:inherit;cursor:pointer}.lf-inbox-status button[hidden]{display:none}.lf-cloud-notification:focus-visible,.lf-inbox-status button:focus-visible{outline:2px solid var(--ui-action,#087c83);outline-offset:-3px}';
   }
 
   function updateBellBadges() {
     if (!root.document) return;
     var unread = allInboxRows().filter(function (item) { return !item.read_at; }).length;
+    syncAppBadge(unread);
     Array.prototype.forEach.call(root.document.querySelectorAll('button[aria-label="الإشعارات"],button[aria-label="Notifications"]'), function (button) {
       var badge = button.querySelector(".lf-cloud-unread-badge");
       if (!unread) { if (badge) badge.remove(); return; }
@@ -363,8 +426,10 @@
         loading:!!refreshJob,status:inboxState,loadingOlder:!!olderJob,hasOlder:hasOlderNotifications,olderError:olderError,time:formatNotificationTime,
         refresh:function(){return refreshCloudNotifications(false,true);},older:loadOlderNotifications,
         open:function(item){markInboxRead([item.id]);var route=notificationRoute(item);if(route)openRoute(route);}});
+      renderPushCard(page); // after the center builds its toolbar, so the card sits under it
       return;
     }
+    renderPushCard(page);
     var previous = page.querySelector(".lf-cloud-notifications");
     var signature=JSON.stringify([root.document.documentElement.lang,cloudNotifications]);
     Array.prototype.forEach.call(page.children, function (child) {
@@ -407,6 +472,24 @@
     });
     var header = page.querySelector(".lf-inbox-status") || page.querySelector("header");
     if (header && header.insertAdjacentElement) header.insertAdjacentElement("afterend", section); else page.prepend(section);
+  }
+
+  // While lock-screen alerts are off on the phone, the inbox says so and offers the way back.
+  function renderPushCard(page) {
+    var card=page.querySelector('.lf-push-card'),en=root.document.documentElement.lang==='en';
+    var off=isNative()&&(pushState==='prompt'||pushState==='denied'||(pushState==='granted'&&!pushEnabled()));
+    if(!off||!root.LorefyNotificationSettings){if(card)card.remove();return;}
+    if(!card){
+      card=root.document.createElement('button');card.type='button';card.className='lf-push-card';
+      card.addEventListener('click',function(){root.LorefyNotificationSettings.open().then(function(){return pushStatus();}).then(renderCloudNotifications);});
+      var header=page.querySelector('.lf-inbox-toolbar')||page.querySelector('header');if(header)header.insertAdjacentElement('afterend',card);else page.prepend(card);
+    }
+    var copy=en?['Lock screen alerts are off','Turn them on to know the moment someone responds.','Turn on']:['الإشعارات خارج التطبيق متوقفة','فعّلها لتعرف فور ما يتفاعل أحد معك.','تفعيل'];
+    var signature=copy.join('|');if(card._lfCopy===signature)return;card._lfCopy=signature;
+    card.textContent='';
+    var text=root.document.createElement('span'),title=root.document.createElement('strong'),body=root.document.createElement('small'),action=root.document.createElement('span');
+    title.textContent=copy[0];body.textContent=copy[1];action.className='lf-push-card-action';action.textContent=copy[2];
+    text.appendChild(title);text.appendChild(body);card.appendChild(text);card.appendChild(action);
   }
 
   function renderInboxStatus(page) {
@@ -484,7 +567,7 @@
       var fresh=cloudNotifications.filter(function(item){return !initialIds.has(item.id) && !rows.some(function(row){return row.id===item.id;});});
       cloudNotifications=fresh.concat(rows).slice(0,60);
       if(!olderNotifications.length)hasOlderNotifications=rows.length===60;
-      inboxState='ready';saveInbox();
+      inboxState='ready';inboxSynced=true;saveInbox();
       renderCloudNotifications();
       if(job.announce) rows.filter(function(item){return !existing.has(item.id);}).reverse().forEach(announceNotification);
     } catch(error) {
@@ -557,7 +640,7 @@
       try {
         if(root.localStorage.getItem(PUSH_ENABLED_KEY)!=='false') {
           if(pendingToken)await registerToken(pendingToken);
-          if(epoch===connectionEpoch)await requestPermissionAndRegister();
+          if(epoch===connectionEpoch)await registerIfAllowed(epoch);
         }
       }catch(error){if(root.dispatchEvent && root.CustomEvent)root.dispatchEvent(new root.CustomEvent('lorefy:native-notification-error',{detail:{code:'registration_failed'}}));}
     }
@@ -601,6 +684,10 @@
 
   function installDocumentHooks() {
     injectStyles();
+    if (root.MutationObserver) new root.MutationObserver(function () {
+      if (pendingToken && activeAccount && pushEnabled()) registerToken(pendingToken).catch(function () {});
+      renderCloudNotifications();
+    }).observe(root.document.documentElement, { attributes:true, attributeFilter:['lang'] });
     openPendingScreen();
     root.document.addEventListener('visibilitychange',function(){if(!root.document.hidden)refreshCloudNotifications(true);});
     if(root.addEventListener)root.addEventListener('online',function(){refreshCloudNotifications(true,true);});
@@ -650,6 +737,8 @@
     openRoute:openRoute,
     requestPermissionAndRegister:requestPermissionAndRegister,
     setPushEnabled:setPushEnabled,
+    pushStatus:pushStatus,
+    pushEnabled:pushEnabled,
     refreshCloudNotifications:refreshCloudNotifications,
     connectCloudNotifications:connectCloudNotifications,
     notificationRoute:notificationRoute,

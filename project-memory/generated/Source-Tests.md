@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-05T12:21:43.134Z
-Source commit: ee039270203627f17d25ba09d5172b565c5d19f1
+Observed: 2026-12-05T13:14:31.682Z
+Source commit: 8e0a3104ce8020001dce5fedead970ef8e74c53b
 
 # Tests Source Inventory
 
@@ -121,7 +121,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/build19-regressions.test.js](../../tests/build19-regressions.test.js) (24663 bytes)
 - [tests/build20-regressions.test.js](../../tests/build20-regressions.test.js) (3083 bytes)
 - [tests/build21-regressions.test.js](../../tests/build21-regressions.test.js) (3281 bytes)
-- [tests/build33-recovery.test.js](../../tests/build33-recovery.test.js) (4401 bytes)
+- [tests/build33-recovery.test.js](../../tests/build33-recovery.test.js) (4430 bytes)
 - [tests/catalog-api-integrity-performance.test.js](../../tests/catalog-api-integrity-performance.test.js) (11305 bytes)
 - [tests/catalog-bulk-import.test.js](../../tests/catalog-bulk-import.test.js) (4812 bytes)
 - [tests/catalog-cleanup.test.js](../../tests/catalog-cleanup.test.js) (4864 bytes)
@@ -310,7 +310,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/monitoring.test.js](../../tests/monitoring.test.js) (1200 bytes)
 - [tests/motion-atelier.test.js](../../tests/motion-atelier.test.js) (9694 bytes)
 - [tests/native-auth-flow.test.js](../../tests/native-auth-flow.test.js) (20008 bytes)
-- [tests/native-notifications-links.test.js](../../tests/native-notifications-links.test.js) (6672 bytes)
+- [tests/native-notifications-links.test.js](../../tests/native-notifications-links.test.js) (6946 bytes)
 - [tests/native-photo-format.test.js](../../tests/native-photo-format.test.js) (1594 bytes)
 - [tests/native-titles.test.js](../../tests/native-titles.test.js) (2481 bytes)
 - [tests/new-feature-dialogs.test.js](../../tests/new-feature-dialogs.test.js) (4839 bytes)
@@ -318,8 +318,9 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/notification-center-style.test.js](../../tests/notification-center-style.test.js) (517 bytes)
 - [tests/notification-center.test.js](../../tests/notification-center.test.js) (3657 bytes)
 - [tests/notification-copy.test.js](../../tests/notification-copy.test.js) (479 bytes)
-- [tests/notification-delivery-runtime.test.js](../../tests/notification-delivery-runtime.test.js) (28609 bytes)
+- [tests/notification-delivery-runtime.test.js](../../tests/notification-delivery-runtime.test.js) (30781 bytes)
 - [tests/notification-navigation.test.js](../../tests/notification-navigation.test.js) (1938 bytes)
+- [tests/notification-settings.test.js](../../tests/notification-settings.test.js) (1145 bytes)
 - [tests/notification-sql-runtime.test.js](../../tests/notification-sql-runtime.test.js) (11753 bytes)
 - [tests/onboarding-apple-redesign.test.js](../../tests/onboarding-apple-redesign.test.js) (2216 bytes)
 - [tests/onboarding-work-titles.test.js](../../tests/onboarding-work-titles.test.js) (2083 bytes)
@@ -375,7 +376,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/public-profile-view.test.js](../../tests/public-profile-view.test.js) (15723 bytes)
 - [tests/publisher-index-completeness.test.js](../../tests/publisher-index-completeness.test.js) (3772 bytes)
 - [tests/publisher-synopsis-followup.test.js](../../tests/publisher-synopsis-followup.test.js) (2377 bytes)
-- [tests/push-dispatch-transport.test.js](../../tests/push-dispatch-transport.test.js) (5390 bytes)
+- [tests/push-dispatch-transport.test.js](../../tests/push-dispatch-transport.test.js) (9598 bytes)
 - [tests/quarter-ratings.test.js](../../tests/quarter-ratings.test.js) (6199 bytes)
 - [tests/ranobedb-import.test.js](../../tests/ranobedb-import.test.js) (2125 bytes)
 - [tests/ranobedb-metadata-refresh.test.js](../../tests/ranobedb-metadata-refresh.test.js) (1945 bytes)
@@ -395,8 +396,8 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/reading-metrics-stability.test.js](../../tests/reading-metrics-stability.test.js) (2664 bytes)
 - [tests/reading-session-ui.test.js](../../tests/reading-session-ui.test.js) (2104 bytes)
 - [tests/reading-status-policy.test.js](../../tests/reading-status-policy.test.js) (2286 bytes)
-- [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6088 bytes)
-- [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (9361 bytes)
+- [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6081 bytes)
+- [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (9354 bytes)
 - [tests/recap-integrity.test.js](../../tests/recap-integrity.test.js) (1400 bytes)
 - [tests/release-legal.test.js](../../tests/release-legal.test.js) (2531 bytes)
 - [tests/release-output-integrity.test.js](../../tests/release-output-integrity.test.js) (4202 bytes)
@@ -461,7 +462,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/ui-finish-pass.test.js](../../tests/ui-finish-pass.test.js) (2389 bytes)
 - [tests/ui-placement.test.js](../../tests/ui-placement.test.js) (24405 bytes)
 - [tests/ui-profile-discover-polish.test.js](../../tests/ui-profile-discover-polish.test.js) (3647 bytes)
-- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5700 bytes)
+- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5681 bytes)
 - [tests/updates.test.js](../../tests/updates.test.js) (7813 bytes)
 - [tests/user-discovery.test.js](../../tests/user-discovery.test.js) (5208 bytes)
 - [tests/user-reported-fixes.test.js](../../tests/user-reported-fixes.test.js) (4739 bytes)

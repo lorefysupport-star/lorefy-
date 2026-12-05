@@ -67,7 +67,8 @@ test('permission registration is single-flight and denied notifications remain d
   permission='denied';
   assert.equal(await root.LorefyNativeRuntime.setPushEnabled(true),false);
   assert.equal(registrations,1);
-  assert.equal(state.get('lorefy.native.push.enabled.v1'),'false');
+  // A refusal is iOS state: the reader's own choice is kept, so allowing alerts in Settings later is enough.
+  assert.equal(state.get('lorefy.native.push.enabled.v1'),'true');
 });
 
 test('custom character photos are account scoped and dark surfaces are neutral', () => {

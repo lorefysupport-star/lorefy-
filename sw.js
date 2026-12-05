@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v721-public-profile-display-share-art-v52';
+const CACHE = 'lorefy-v721-public-profile-display-share-art-v53';
 const freshAssetPaths = [
   '/launch/decorations/crafted/',
   '/launch/decorations/halloween/',
@@ -40,6 +40,8 @@ const CORE = [
  './assets/share-fonts/tajawal-bold.woff2',
  './styles/lorefy-notification-center.css?v=20261113-glass-unity-v715',
  './modules/lorefy-notification-center.js?v=20261204-updates-v1',
+ './modules/lorefy-notification-settings.js?v=20261205-push-v1',
+ './styles/lorefy-notification-settings.css?v=20261205-push-v1',
  './styles/lorefy-profile-refined.css?v=20261202-reading-recap-v1',
  './styles/lorefy-library-refined.css?v=20261114-prebuild-v720',
  './assets/home/berserk-home-v1.webp',
@@ -157,13 +159,13 @@ const CORE = [
   './config/lorefy-config.js?v=20260924-catalog-v1',
   './backend/lorefy-secure-storage.js?v=20260824-keychain-v2',
   './modules/lorefy-storage-budget.js?v=20261021-save-quota',
-  './backend/lorefy-backend.js?v=20261205-profile-views-v1',
+  './backend/lorefy-backend.js?v=20261205-push-v1',
   './backend/lorefy-custom-artwork.js?v=20261019-artwork-quota-v1',
   './backend/lorefy-native-crypto.js?v=20261001-auth-recovery-v1',
   './modules/lorefy-subscriptions.js?v=20260722-billing-guard-v1',
   './backend/lorefy-ios-bridge.js?v=20261001-auth-recovery-v1',
   './backend/lorefy-ios-oauth.js?v=20261003-beta-final-v1',
-  './backend/lorefy-native-runtime.js?v=20261204-updates-v1',
+  './backend/lorefy-native-runtime.js?v=20261205-push-v1',
   './backend/lorefy-native-photos.js?v=20261001-build33',
 './auth/lorefy-auth.js?v=20261204-onboarding-recovery-v2',
   './modules/lorefy-catalog-updater.js?v=20261202-source-cleanup-v1',
@@ -218,7 +220,7 @@ const CORE = [
   './styles/lorefy-book-showcase.css?v=20261115-profile-display-v721',
   './styles/lorefy-profile-header.css?v=20261111-profile-flow-v707',
   './modules/lorefy-profile-header.js?v=20261201-runtime-budget-v6',
-  './uploads/files/lorefy-app.js?v=20261205-soft-themes-v1',
+  './uploads/files/lorefy-app.js?v=20261205-push-v1',
   './modules/lorefy-catalog-detail-cache.js?v=20260924-catalog-search-v1',
   './modules/lorefy-open-catalog.js?v=20261025-open-catalog-search-audit-v2',
   './modules/lorefy-api-catalog.js?v=20261203-catalog-gcd-v1',

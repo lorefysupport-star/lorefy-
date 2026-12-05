@@ -285,3 +285,5 @@ card with the cover, text posts as a card with the words (spoiler posts hide the
 takes optional `label` and `heading` for these. Quote posts were not checked in the browser.
 
 2026-12-04: [[sessions/2026-12-04-Updates-Taste-Banners]] adds author follows and new-chapter alerts in the bell (Updates filter), a "New chapter" capsule on library cards, and native-only AdMob banner slots that stay off until a banner unit is configured. The MangaDex feed gateway route is live in production (2026-12-04).
+
+2026-12-05: [[sessions/2026-12-05-Push-Notifications]] rebuilds lock-screen alerts. The server writes them in each device's language, quotes the comment, groups likes and follows, and skips muted kinds and dislikes. Readers get per-kind switches and an invite before the iOS prompt. The migration and the function are not deployed yet.
