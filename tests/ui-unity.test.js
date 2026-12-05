@@ -37,8 +37,8 @@ test('updated UI assets use fresh cache keys', () => {
     'backend/lorefy-native-runtime.js','modules/lorefy-reading-metrics.js','styles/lorefy-notification-center.css',
     'backend/lorefy-backend.js','modules/lorefy-home-cinema.js']) {
     const versions = {
-      'modules/lorefy-growth-features.js':'20261205-share-art-v1',
-      'modules/lorefy-community.js':'20261202-community-share-v1',
+      'modules/lorefy-growth-features.js':'20261205-reader-name-v1',
+      'modules/lorefy-community.js':'20261205-reader-name-v1',
       'modules/lorefy-chapter-detail.js':'20261204-work-votes-v1',
       'styles/lorefy-work-studio.css':'20261204-work-votes-v1',
       'modules/lorefy-work-panels.js':'20261204-apple-motion-v1',

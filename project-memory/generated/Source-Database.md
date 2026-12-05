@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-05T14:03:51.245Z
-Source commit: 55de1e0349971d3e9aaaac30ac7633e093bcc072
+Observed: 2026-12-05T14:34:14.619Z
+Source commit: d082a7c6b3cb65bcec11691c76ac5d2b22142657
 
 # Database Source Inventory
 
@@ -18,7 +18,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [supabase/functions/decoration-purchases/policy.mjs](../../supabase/functions/decoration-purchases/policy.mjs) (1319 bytes)
 - [supabase/functions/delete-account/index.ts](../../supabase/functions/delete-account/index.ts) (6667 bytes)
 - [supabase/functions/dispatch-notifications/index.ts](../../supabase/functions/dispatch-notifications/index.ts) (14324 bytes)
-- [supabase/functions/lorefy-public/index.ts](../../supabase/functions/lorefy-public/index.ts) (18028 bytes)
+- [supabase/functions/lorefy-public/index.ts](../../supabase/functions/lorefy-public/index.ts) (19597 bytes)
 - [supabase/migrations/20260722000000_account_foundation.sql](../../supabase/migrations/20260722000000_account_foundation.sql) (5151 bytes)
 - [supabase/migrations/20260722000100_entitlements.sql](../../supabase/migrations/20260722000100_entitlements.sql) (1337 bytes)
 - [supabase/migrations/20260813000911_public_reader_discovery.sql](../../supabase/migrations/20260813000911_public_reader_discovery.sql) (3018 bytes)
@@ -81,6 +81,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [supabase/migrations/20261204200000_author_votes.sql](../../supabase/migrations/20261204200000_author_votes.sql) (2485 bytes)
 - [supabase/migrations/20261204210000_work_votes.sql](../../supabase/migrations/20261204210000_work_votes.sql) (2419 bytes)
 - [supabase/migrations/20261205120000_studio_decorations.sql](../../supabase/migrations/20261205120000_studio_decorations.sql) (6698 bytes)
+- [supabase/migrations/20261205143148_drop_deleted_accounts_backup_20260618.sql](../../supabase/migrations/20261205143148_drop_deleted_accounts_backup_20260618.sql) (153 bytes)
 - [supabase/migrations/20261205180000_notification_push_settings.sql](../../supabase/migrations/20261205180000_notification_push_settings.sql) (1791 bytes)
 - [supabase/migrations/20261205180000_preset_themes.sql](../../supabase/migrations/20261205180000_preset_themes.sql) (1289 bytes)
 - [supabase/tests/profile_username_changes.sql](../../supabase/tests/profile_username_changes.sql) (3114 bytes)

@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-05T14:03:51.245Z
-Source commit: 55de1e0349971d3e9aaaac30ac7633e093bcc072
+Observed: 2026-12-05T14:34:14.619Z
+Source commit: d082a7c6b3cb65bcec11691c76ac5d2b22142657
 
 # Source Atlas
 
@@ -16,7 +16,7 @@ A source inventory, not automatic understanding or a deployment audit. Every ent
 - [[generated/Source-Tooling|Tooling]]: 118 files
 - [[generated/Source-Tests|Tests]]: 468 files
 - [[generated/Source-Docs|Docs]]: 123 files
-- [[generated/Source-Database|Database]]: 77 files
+- [[generated/Source-Database|Database]]: 78 files
 - [[generated/Source-Native|Native]]: 10 files
 - [[generated/Source-Shell|Shell]]: 16 files
 

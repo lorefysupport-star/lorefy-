@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-05T14:03:51.245Z
-Source commit: 55de1e0349971d3e9aaaac30ac7633e093bcc072
+Observed: 2026-12-05T14:34:14.619Z
+Source commit: d082a7c6b3cb65bcec11691c76ac5d2b22142657
 
 # Modules Source Inventory
 
@@ -35,7 +35,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-character-system.js](../../modules/lorefy-character-system.js) (104121 bytes)
 - [modules/lorefy-comics-search.js](../../modules/lorefy-comics-search.js) (4569 bytes)
 - [modules/lorefy-comics-taxonomy.js](../../modules/lorefy-comics-taxonomy.js) (13554 bytes)
-- [modules/lorefy-community.js](../../modules/lorefy-community.js) (126653 bytes)
+- [modules/lorefy-community.js](../../modules/lorefy-community.js) (124693 bytes)
 - [modules/lorefy-cover-api.js](../../modules/lorefy-cover-api.js) (35801 bytes)
 - [modules/lorefy-cover-media.js](../../modules/lorefy-cover-media.js) (9122 bytes)
 - [modules/lorefy-crafted-crochet.js](../../modules/lorefy-crafted-crochet.js) (3153 bytes)
@@ -51,7 +51,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-frame-motion.js](../../modules/lorefy-frame-motion.js) (19294 bytes)
 - [modules/lorefy-frame-restoration.js](../../modules/lorefy-frame-restoration.js) (20840 bytes)
 - [modules/lorefy-friend-activity.js](../../modules/lorefy-friend-activity.js) (13551 bytes)
-- [modules/lorefy-growth-features.js](../../modules/lorefy-growth-features.js) (429838 bytes)
+- [modules/lorefy-growth-features.js](../../modules/lorefy-growth-features.js) (429963 bytes)
 - [modules/lorefy-halloween-art.js](../../modules/lorefy-halloween-art.js) (5369 bytes)
 - [modules/lorefy-halloween-motion.js](../../modules/lorefy-halloween-motion.js) (7748 bytes)
 - [modules/lorefy-home-cinema.js](../../modules/lorefy-home-cinema.js) (9659 bytes)

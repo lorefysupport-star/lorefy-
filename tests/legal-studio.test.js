@@ -9,7 +9,7 @@ const read = name => fs.readFileSync(path.join(root, name), 'utf8');
 const source = 'modules/lorefy-legal.js';
 const api = fs.existsSync(path.join(root, source)) ? require('../modules/lorefy-legal') : {};
 const hashes = {
-  'privacy-policy': '98e6955b5c02bbc4aac905442aee5f716604fcea5e852cf2d9cebd7e9ee96150',
+  'privacy-policy': '0d006c89c8eae6a0a1a17d5ce72eeaa3bcd46e54d4aa103a1d35407549fac55a',
   terms: 'd4a0e6fdd94560564c210dbdc2e2edd937a777d1c6c376ddae285fc6dce273ba',
   support: 'b8ae5684717fcfd7360f0ab56c29544a7956c6245ef18646aa2962d3f81e2e1e',
   'community-guidelines': '67fb13cceb5036c5074b2650bcc8c84a1665f5316f450ead726ea58f3f6192dc'

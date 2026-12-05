@@ -10,6 +10,7 @@ const app = source('uploads/files/lorefy-app.js');
 function functionsBetween(text, from, to, scope) {
   const start = text.indexOf(from), end = text.indexOf(to, start);
   assert.ok(start >= 0 && end > start, `Missing function range: ${from}`);
+  scope.uiText ??= ar => ar; // the module's own helper sits outside the slice; Arabic is its default
   vm.runInNewContext(text.slice(start, end), scope);
   return scope;
 }

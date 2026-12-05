@@ -3879,7 +3879,7 @@
     if (avatar) portrait.appendChild(el("img", { src: avatar, alt: "", loading: "lazy" }));
     row.appendChild(portrait);
     row.appendChild(el("span", { class: "lf-public-profile-connection-copy" }, [
-      el("strong", { text: reader.name || reader.username || "قارئ Lorefy" }),
+      el("strong", { text: reader.name || reader.username || uiText("قارئ Lorefy", "Lorefy reader") }),
       el("small", { text: "@" + String(reader.username || "") })
     ]));
     row.addEventListener("click", function () {
@@ -5402,7 +5402,7 @@
       kind: "outgoing",
       body: body,
       reviewId: String(input.reviewId || ""),
-      author: String(input.author || "قارئ Lorefy"),
+      author: String(input.author || uiText("قارئ Lorefy", "Lorefy reader")),
       work: String(input.work || "مراجعة على Lorefy"),
       createdAt: Date.now()
     });
@@ -5477,7 +5477,7 @@
             id: "cloud-" + String(comment.id || comment.created_at || Math.random()),
             kind: "incoming",
             body: String(comment.body).slice(0, 2000),
-            author: String((comment.profile && (comment.profile.name || comment.profile.username)) || "قارئ Lorefy"),
+            author: String((comment.profile && (comment.profile.name || comment.profile.username)) || uiText("قارئ Lorefy", "Lorefy reader")),
             work: profileWorkTitle(review.work_id),
             createdAt: comment.created_at || Date.now()
           });
@@ -6910,7 +6910,7 @@
       return node !== handleNode && node !== ratingNode && !/^يوصي بها$/.test(text) && !/^[★☆]+$/.test(text);
     })[0];
     var handle = handleNode ? handleNode.textContent.trim() : "@lorefy_reader";
-    var authorName = authorNode ? authorNode.textContent.trim() : "قارئ Lorefy";
+    var authorName = authorNode ? authorNode.textContent.trim() : uiText("قارئ Lorefy", "Lorefy reader");
     var copy = root.querySelector("[data-share-copy]") || root.querySelector(".lf-review-detail-copy, .lf-community-review-copy");
     var workCards = root.querySelectorAll("[data-share-work]");
     if (!workCards.length) workCards = root.querySelectorAll(".lf-review-detail-work-card, .lf-community-work-card");
@@ -6982,7 +6982,7 @@
       else avatar.textContent = String(item.author || "L").slice(0, 1);
       var remove = el("button", { type: "button", class: "lf-saved-review-remove", "aria-label": "إزالة المراجعة", text: "إزالة" });
       var card = el("article", { class: "lf-saved-review-card" }, [
-        el("header", null, [avatar, el("span", null, [el("strong", { text: item.author || "قارئ Lorefy" }), el("small", { text: item.handle || "@lorefy_reader" })]), item.rating ? el("b", null, [extraIcon("feather"), el("span", { text: item.rating })]) : null]),
+        el("header", null, [avatar, el("span", null, [el("strong", { text: item.author || uiText("قارئ Lorefy", "Lorefy reader") }), el("small", { text: item.handle || "@lorefy_reader" })]), item.rating ? el("b", null, [extraIcon("feather"), el("span", { text: item.rating })]) : null]),
         el("p", { text: item.text || "مراجعة محفوظة" }),
         el("footer", null, [el("span", { text: item.work || "عمل على Lorefy" }), remove])
       ]);

@@ -491,8 +491,8 @@
   <script defer src="modules/lorefy-interface-continuity.js?v=20261204-apple-motion-v3"></script>
   <script defer src="uploads/files/lorefy-app.js?v=20261205-inbox-v1"></script>
   <script defer src="modules/lorefy-catalog-detail-cache.js?v=20260924-catalog-search-v1"></script>
-  <script defer src="modules/lorefy-growth-features.js?v=20261205-share-art-v1"></script>
-  <script defer src="modules/lorefy-community.js?v=20261202-community-share-v1"></script>
+  <script defer src="modules/lorefy-growth-features.js?v=20261205-reader-name-v1"></script>
+  <script defer src="modules/lorefy-community.js?v=20261205-reader-name-v1"></script>
   <link rel="stylesheet" href="styles/lorefy-profile-sections.css?v=20261204-glass-folders-v1">
   <link rel="stylesheet" href="styles/lorefy-profile-styles.css?v=20261205-studio-v5">
   <link rel="stylesheet" href="styles/lorefy-author-page.css?v=20261204-author-votes-v1">
@@ -746,7 +746,7 @@
           window.__lorefyGrowthRetryCount = (window.__lorefyGrowthRetryCount || 0) + 1;
           if (window.__lorefyGrowthRetryCount > 3) return;
           var script = document.createElement('script');
-      script.src = 'modules/lorefy-growth-features.js?v=20261205-share-art-v1-' + window.__lorefyGrowthRetryCount + '-' + Date.now();
+      script.src = 'modules/lorefy-growth-features.js?v=20261205-reader-name-v1-' + window.__lorefyGrowthRetryCount + '-' + Date.now();
           script.async = false;
           document.head.appendChild(script);
         }, 400);

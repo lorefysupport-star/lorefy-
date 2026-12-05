@@ -8,6 +8,7 @@ const share = fs.readFileSync('modules/lorefy-share-studio.js', 'utf8');
 function extract(text, from, to, scope) {
   const start = text.indexOf(from), end = text.indexOf(to, start);
   assert.ok(start >= 0 && end > start);
+  scope.uiText ??= ar => ar; // the module's own helper sits outside the slice; Arabic is its default
   vm.runInNewContext(text.slice(start, end), scope);
   return scope;
 }

@@ -108,7 +108,7 @@
     var session = read("lorefy.session.v1", {}) || {};
     return {
       id:session.userId || raw.id || "00000000-0000-4000-8000-000000000099",
-      name:raw.name || raw.displayName || "قارئ Lorefy",
+      name:raw.name || raw.displayName || uiText("قارئ Lorefy", "Lorefy reader"),
       username:String(raw.un || raw.username || "lorefy_reader").replace(/^@/, ""),
       avatar:raw.avatar || raw.av || ""
     };
@@ -374,7 +374,7 @@
       parent_id:row.parent_id || null,
       is_deleted:!!row.is_deleted,
       created_at:row.created_at || new Date().toISOString(),
-      profile:row.profile || { id:row.user_id || row.userId, name:row.user || "قارئ Lorefy", username:row.un || "lorefy_reader", avatar:row.av || "" },
+      profile:row.profile || { id:row.user_id || row.userId, name:row.user || uiText("قارئ Lorefy", "Lorefy reader"), username:row.un || "lorefy_reader", avatar:row.av || "" },
       reactions:{
         like:Number(sourceReactions.like != null ? sourceReactions.like : row.likes || 0),
         dislike:Number(sourceReactions.dislike != null ? sourceReactions.dislike : row.dislikes || 0),

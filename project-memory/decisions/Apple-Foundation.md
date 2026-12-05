@@ -129,3 +129,4 @@ Profile shelf views no longer leak into other tabs, and the profile shelf and Li
 The review composer was redesigned around a large score, draggable feathers, verdict pills and collapsible extras: [[sessions/2026-12-05-Review-Composer]].
 Push notifications were rebuilt: alerts in each device's language with the comment text and grouping, per-kind switches, an invite before the iOS prompt, and badge clearing: [[sessions/2026-12-05-Push-Notifications]].
 The notifications inbox was redesigned: day sections, grouped likes and follows, reader photos with kind badges, filter capsules, and English text for the app's own alerts: [[sessions/2026-12-05-Inbox-Redesign]].
+An app audit led to a privacy policy that covers AdMob ads, push and purchases, a matching iOS privacy manifest, the export-encryption key, and an English fallback reader name: [[sessions/2026-12-05-Audit-Privacy-Fixes]].

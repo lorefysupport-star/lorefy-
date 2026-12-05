@@ -42,3 +42,13 @@ test('English retry and pagination retain disabled loading state and their actio
   const loading = render('en','all',{hasMore:true,loading:true}).nodes.find(n => n.attrs.text === 'Loading...');
   assert.equal(loading.disabled,true);
 });
+
+test('the unnamed-reader fallback is translated in community and profile modules', () => {
+  const growth = fs.readFileSync(path.join(__dirname,'../modules/lorefy-growth-features.js'),'utf8');
+  for (const text of [source, growth]) {
+    // Every Arabic fallback name sits inside uiText, so English readers see "Lorefy reader".
+    const bare = text.split('"قارئ Lorefy"').length - 1, wrapped = text.split('uiText("قارئ Lorefy"').length - 1;
+    assert.equal(bare, wrapped);
+    assert.ok(wrapped > 0);
+  }
+});
