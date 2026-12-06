@@ -79,6 +79,7 @@ if (!lorefyCloudConfigured && !lorefyLocalDemo && lorefyLocalHost) {
       location.search = params.toString();
     });
     auth.appendChild(entry);
+    auth.setAttribute("data-local-demo", "");
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ mountLorefyLocalDemoEntry(0); }, { once:true });
   else mountLorefyLocalDemoEntry(0);

@@ -18,7 +18,8 @@ function runtime(works) {
     STATUS_READING: 'reading', STATUS_DONE: 'done', STATUS_WISHLIST: 'wish', STATUS_PAUSED: 'paused', STATUS_DROPPED: 'dropped',
     normalizeProgress: x => x || {}, arGenreOf: x => x, sourceRating: w => w.r || 0,
     workWeight: () => 0, workYear: w => w.yr || 0, currentUILang: () => 'ar',
-    ratingConfidenceScore: w => w.r || 0
+    ratingConfidenceScore: w => w.r || 0,
+    rawSourceCoverOf: w => w.sourceCoverUrl || ''
   };
   vm.createContext(context);
   vm.runInContext(source.slice(start, end), context);
@@ -134,9 +135,9 @@ test('book discovery uses recommendation eligibility and language before its bou
 });
 
 test('rated and popular shelves do not promote missing scores or invented activity',()=>{
-  const app=runtime([{id:'unrated',title:'Unrated',type:'كتاب',r:0,pop:0},
-    {id:'rated',title:'Rated',type:'كتاب',r:4,rSrc:'Open Library',pop:12},
-    {id:'unsourced',title:'Unsourced',type:'كتاب',r:5,pop:0}]);
+  const app=runtime([{id:'unrated',title:'Unrated',type:'كتاب',r:0,pop:0,sourceCoverUrl:'https://covers.example/u.jpg'},
+    {id:'rated',title:'Rated',type:'كتاب',r:4,rSrc:'Open Library',pop:12,sourceCoverUrl:'https://covers.example/r.jpg'},{id:'coverless',title:'Coverless',type:'كتاب',r:5,rSrc:'Open Library',pop:90},
+    {id:'unsourced',title:'Unsourced',type:'كتاب',r:5,pop:0,sourceCoverUrl:'https://covers.example/s.jpg'}]);
   assert.deepEqual(Array.from(app.homeRows('الكل','ar').topRated,w=>w.id),['rated']);
   assert.deepEqual(Array.from(app.homeRows('الكل','ar').friendPopular,w=>w.id),['rated']);
 });
@@ -252,4 +253,14 @@ test('background search indexes retain punctuation, Arabic aliases and changed a
   rows[0].auth='Another Writer';
   assert.equal(data.matchesCatalogQuery(rows[0],'George Martin'),false);
   assert.equal(data.matchesCatalogQuery(rows[0],'Another Writer'),true);
+});
+
+test('a work without a cover the app can show stays searchable but out of discovery shelves',()=>{
+  const {compactRecord,featuresRuntime}=require('../tools/build-runtime-catalog');
+  const work={id:'no-cover',title:'A Story',type:'رواية',r:4,rSrc:'source',contentRating:'safe',genres:['Fantasy']};
+  const bare=compactRecord(work,featuresRuntime());
+  assert.equal(bare._discoveryEligible,false);assert.equal(bare._recommendationEligible,false);assert.equal(bare.title,'A Story');
+  assert.equal(compactRecord({...work,sourceCoverUrl:'https://www.royalroadcdn.com/a.jpg'},featuresRuntime())._discoveryEligible,false,'a host the app does not load counts as no cover');
+  const shown=compactRecord({...work,sourceCoverUrl:'https://covers.openlibrary.org/b/id/1-L.jpg'},featuresRuntime());
+  assert.equal(shown._discoveryEligible,true);assert.equal(shown._recommendationEligible,true);
 });

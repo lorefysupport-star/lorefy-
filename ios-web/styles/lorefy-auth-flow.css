@@ -170,7 +170,7 @@ html .lf-auth[data-lf-auth-stage="welcome"] {
 }
 
 .lf-auth[data-lf-auth-stage="welcome"] .lf-error { order: 3; color: #ffaaa7 !important; }
-.lf-auth:has(#lorefy-local-demo-entry) .lf-page > div:nth-child(3) { padding-bottom: 120px; }
+.lf-auth:is([data-local-demo],#lorefy-local-demo-entry) .lf-page > div:nth-child(3) { padding-bottom: 120px; }
 .lf-auth[data-lf-auth-stage="welcome"] .lf-btn svg { flex: 0 0 20px; }
 html .lf-auth :is(button,input):focus-visible { outline: 2px solid var(--auth-action) !important; outline-offset: 3px; }
 

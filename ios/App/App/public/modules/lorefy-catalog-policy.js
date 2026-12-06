@@ -18,7 +18,8 @@
       .trim();
     // Cache only pure, short text; work eligibility still checks live fields.
     if (input.length <= 256) {
-      if (normalizedCache.size >= 1024) normalizedCache.delete(normalizedCache.keys().next().value);
+      // Startup checks ~3.6k distinct titles plus genres and tags: 1024 entries thrashed (as in catalog identity).
+      if (normalizedCache.size >= 8192) normalizedCache.delete(normalizedCache.keys().next().value);
       normalizedCache.set(input, result);
     }
     return result;
@@ -35,10 +36,22 @@
     return false;
   }
 
+  // The whole catalog is re-checked after every part loads, and it outgrows the shared
+  // text cache. Remember each work's title verdict until either title actually changes.
+  var titleVerdicts = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function excludedTitles(work) {
+    var memo = titleVerdicts && titleVerdicts.get(work);
+    if (memo && memo.title === work.title && memo.ar === work.ar) return memo.excluded;
+    var excluded = isExcludedTitle(work.title) || isExcludedTitle(work.ar);
+    if (titleVerdicts) titleVerdicts.set(work, { title: work.title, ar: work.ar, excluded: excluded });
+    return excluded;
+  }
+
   function isExcludedWork(work) {
-    var retailerAccessory = work && /^jarir-/i.test(String(work.id || '')) &&
+    if (!work || typeof work !== 'object') return false;
+    var retailerAccessory = /^jarir-/i.test(String(work.id || '')) &&
       [].concat(work.genres || []).some(function (genre) { return normalized(genre) === 'فواصل الكتب'; });
-    return Boolean(work && (retailerAccessory || isExcludedTitle(work.title) || isExcludedTitle(work.ar)));
+    return Boolean(retailerAccessory || excludedTitles(work));
   }
 
   function isExplicitWork(work) {

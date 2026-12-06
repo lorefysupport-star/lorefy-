@@ -4,10 +4,11 @@ self.window = self;
 importScripts(
   "lorefy-catalog-data.js?v=20261017-search-alias-v1-fast-search-v1-search-audit-v2",
   "lorefy-catalog-identity.js?v=20261205-text-cache-v1",
-  "lorefy-catalog-policy.js?v=20261203-catalog-gcd-v1",
+  "lorefy-catalog-policy.js?v=20261206-speed-v1",
+  "lorefy-cover-api.js?v=20261203-catalog-gcd-v1",
   "lorefy-comics-taxonomy.js?v=20261008-arabic-library-v2",
-  "lorefy-bibliographic-overrides.js?v=20261008-arabic-breadth-v4",
-  "../uploads/lorefy-editorial-picks.js?v=20261203-catalog-gcd-v1",
+  "lorefy-bibliographic-overrides.js?v=20261206-speed-v1",
+  "../uploads/lorefy-editorial-picks.js?v=20261206-catalog-v2",
   "../uploads/lorefy-catalog-quality.js?v=20261203-catalog-gcd-v1"
 );
 

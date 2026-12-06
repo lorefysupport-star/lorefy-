@@ -68,7 +68,7 @@ test('Home uses explicit tweet layout anchors without replacing React-owned reac
 test('Home artwork is sharp and its composer uses a scoped glass sheet with viewport bounds',()=>{
  const css=fs.readFileSync('styles/lorefy-home-cinema.css','utf8');
  assert.doesNotMatch(css,/\.lf-cinema-backdrop\.is-cover\{[^}]*blur\(/);
- assert.match(css,/\.lf-app:has\(\.lf-home-cinema\) \.lf-community-compose-sheet>section\{[^}]*backdrop-filter:blur\(/);
+ assert.match(css,/\.lf-app\[data-screen=main\] \.lf-community-compose-sheet>section\{[^}]*backdrop-filter:blur\(/);
  assert.match(css,/max-height:calc\(var\(--composer-viewport-height/);
  assert.match(css,/\.lf-community-compose-submit:disabled/);
 });

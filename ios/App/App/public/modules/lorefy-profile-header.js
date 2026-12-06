@@ -95,18 +95,28 @@
           old?.resize?.disconnect();old?.attributes.disconnect();
           const resize=env.ResizeObserver?new env.ResizeObserver(schedule):null;
           nodes.forEach(node=>resize?.observe(node));
-          const attributes=new env.MutationObserver(schedule);
-          attributes.observe(page,{attributes:true,attributeFilter:['style','class','data-profile-layout']});
-          if(p.banner)attributes.observe(p.banner,{attributes:true,attributeFilter:['style']});
-          if(p.image)attributes.observe(p.image,{attributes:true,attributeFilter:['style','src']});
-          mounted.set(page,{nodes,resize,attributes});
+          // Re-renders rewrite the page class with the same value; only a real change moves the header.
+          const attributes=new env.MutationObserver(records=>{if(records.some(record=>record.oldValue!==record.target.getAttribute(record.attributeName)))schedule();});
+          const watched={attributes:true,attributeOldValue:true};
+          attributes.observe(page,{...watched,attributeFilter:['style','class','data-profile-layout']});
+          if(p.banner)attributes.observe(p.banner,{...watched,attributeFilter:['style']});
+          if(p.image)attributes.observe(p.image,{...watched,attributeFilter:['style','src']});
+          mounted.set(page,{nodes,resize,attributes,header:p.banner&&p.image&&p.name&&p.handle?nodes.filter(node=>node!==p.favorites):null});
         }
         update(page,p,doc);
       });
     }
-    // Measure only on layout/content changes, never on animation or scroll ticks.
+    // Measure only on header changes or a page mounting. Covers and shelves filling in below
+    // used to force a full-page layout each time; the ResizeObserver covers real size changes.
+    const touchesHeader=target=>{
+      if(target.closest?.('.lf-customize-banner'))return true;
+      const page=target.closest?.('.lf-profile-page[data-profile-layout]');
+      if(!page)return false;
+      const header=mounted.get(page)?.header;
+      return !header||target===page||header.some(node=>node.contains(target)||target.contains(node));
+    };
     const changes=new env.MutationObserver(records=>{
-      if(records.some(record=>record.target.closest?.(selector)||
+      if(records.some(record=>touchesHeader(record.target)||
         [...record.addedNodes,...record.removedNodes].some(node=>node.nodeType===1&&(node.matches?.(selector)||node.querySelector?.(selector)))))schedule();
     });
     changes.observe(doc.getElementById('root')||doc.body,{childList:true,subtree:true});

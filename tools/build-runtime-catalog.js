@@ -29,6 +29,9 @@ const COMIC_PUBLISHERS = [
   ['casterman', 'Casterman', /^casterman/i], ['delcourt', 'Delcourt', /^delcourt/i], ['glenat', 'Glénat', /^gl[ée]nat/i],
   ['bonelli', 'Sergio Bonelli', /^sergio bonelli/i], ['norma', 'Norma Editorial', /^norma editorial/i]
 ];
+// Shelves and rails show artwork: a work whose cover the app cannot show stays searchable but is not promoted.
+require('../modules/lorefy-cover-api.js');
+const covered = record => Boolean(globalThis.LorefyCoverAPI.primary(record));
 function compactRecord(record, features) {
   const fields = ['id','title','ar','auth','type','yr','ch','vol','pages','r','rSrc','pop',
     'weeklyReads','listAdds','baseRatings','baseReviews','sourceCoverUrl','coverImage',
@@ -41,8 +44,8 @@ function compactRecord(record, features) {
   card._tasteGenreKeys = features.workGenreKeys(record).filter(key=>key.length<=40).slice(0,32);
   card._tasteType = features.normTasteKey(record.type);
   card._tasteAuthor = features.normTasteKey(record.auth);
-  card._recommendationEligible = policy.isRecommendationEligible(record);
-  card._discoveryEligible = policy.isDiscoveryEligible(record);
+  card._recommendationEligible = covered(record) && policy.isRecommendationEligible(record);
+  card._discoveryEligible = covered(record) && policy.isDiscoveryEligible(record);
   for (const key of ['synopsis','synopsisAr','synopsisEn','description','sourceSynopsis','originalSynopsis']) {
     if (typeof record[key] === 'string' && record[key]) card[key] = record[key].slice(0,400);
   }
@@ -123,7 +126,7 @@ function main() {
     const cards = rows.map(row => {
       const card = compactRecord(row, features), from = retyped.get(String(row.id));
       // A comic retyped as manga keeps the subject-heading check it passed as a comic; library manga is not admitted by headings.
-      if (from === 'كوميكس') Object.assign(card, {_recommendationEligible: policy.isRecommendationEligible({...row, type: from}), _discoveryEligible: policy.isDiscoveryEligible({...row, type: from})});
+      if (from === 'كوميكس') Object.assign(card, {_recommendationEligible: covered(row) && policy.isRecommendationEligible({...row, type: from}), _discoveryEligible: covered(row) && policy.isDiscoveryEligible({...row, type: from})});
       return card;
     });
     for (const card of cards) if ((card.seriesFirst || card.awards || card.gutenberg || card.comicSeriesFirst) && card._discoveryEligible && card.sourceCoverUrl) shelfCards.push(card);

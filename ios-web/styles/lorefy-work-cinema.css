@@ -236,7 +236,7 @@
   border-block-end: 1px solid var(--ui-line) !important; border-radius: 0 !important;
 }
 .lf-detail-page .lf-product-detail-tools .lf-product-segment>button.is-active { color: var(--ui-ink) !important; font-weight: 700; }
-.lf-app:has(.lf-detail-page) :is(.lf-work-status-sheet,.lf-work-cover-sheet,.lf-rating-sheet) {
+.lf-app[data-screen=detail] :is(.lf-work-status-sheet,.lf-work-cover-sheet,.lf-rating-sheet) {
   --work-material: color-mix(in srgb, var(--ui-surface) 94%, transparent);
   background: var(--work-material) !important; color: var(--ui-ink) !important;
   border: 1px solid var(--ui-line) !important; border-bottom: 0 !important;
@@ -244,41 +244,41 @@
   box-shadow: 0 -10px 38px rgb(0 0 0 / .21) !important;
   backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
 }
-.lf-app:has(.lf-detail-page) :is(.lf-work-status-sheet,.lf-work-cover-sheet) > div:nth-child(2) button,
-.lf-app:has(.lf-detail-page) .lf-rating-header button {
+.lf-app[data-screen=detail] :is(.lf-work-status-sheet,.lf-work-cover-sheet) > div:nth-child(2) button,
+.lf-app[data-screen=detail] .lf-rating-header button {
   min-width: 44px !important; min-height: 44px !important; border-radius: 50% !important;
   border: 0 !important; background: var(--ui-fill) !important; color: var(--ui-ink) !important;
 }
-.lf-app:has(.lf-detail-page) .lf-work-status-sheet [data-lf-reading-choice] { min-height: 54px !important; }
-.lf-app:has(.lf-detail-page) :is(.lf-work-status-sheet>button,.lf-rating-footer>button:not(:disabled)) {
+.lf-app[data-screen=detail] .lf-work-status-sheet [data-lf-reading-choice] { min-height: 54px !important; }
+.lf-app[data-screen=detail] :is(.lf-work-status-sheet>button,.lf-rating-footer>button:not(:disabled)) {
   min-height: 48px !important; border-radius: 999px !important;
   background: var(--ui-action) !important; color: var(--ui-on-action) !important;
 }
-.lf-app:has(.lf-detail-page) .lf-rating-sheet .lf-rating-recommendation button {
+.lf-app[data-screen=detail] .lf-rating-sheet .lf-rating-recommendation button {
   min-height: 44px; border: 0 !important; border-radius: 999px !important;
   background: var(--ui-fill) !important; color: var(--ui-ink) !important;
 }
-.lf-app:has(.lf-detail-page) .lf-rating-sheet .lf-rating-recommendation button[aria-pressed=true] {
+.lf-app[data-screen=detail] .lf-rating-sheet .lf-rating-recommendation button[aria-pressed=true] {
   box-shadow: inset 0 0 0 1px currentColor;
   color: var(--ui-action) !important; background: var(--ui-selected) !important;
 }
-.lf-app:has(.lf-detail-page) .lf-rating-sheet [data-review-dislike][aria-pressed=true] {
+.lf-app[data-screen=detail] .lf-rating-sheet [data-review-dislike][aria-pressed=true] {
   color: var(--ui-danger) !important; border-color: var(--ui-danger) !important;
   background: color-mix(in srgb, var(--ui-danger) 10%, var(--ui-surface)) !important;
 }
-.lf-app:has(.lf-detail-page) :is(.lf-work-cover-sheet,.lf-rating-sheet) .lf-cover-choice[aria-pressed=true]>div { outline: 2px solid var(--ui-action); }
+.lf-app[data-screen=detail] :is(.lf-work-cover-sheet,.lf-rating-sheet) .lf-cover-choice[aria-pressed=true]>div { outline: 2px solid var(--ui-action); }
 html:has(.lf-detail-page) .lf-character-rating-row { border-block-end: 1px solid var(--ui-line); }
 .lf-detail-page :is(button,input,select,summary):focus-visible,
-.lf-app:has(.lf-detail-page) :is(.lf-work-status-sheet,.lf-work-cover-sheet,.lf-rating-sheet) :is(button,input,textarea,summary):focus-visible {
+.lf-app[data-screen=detail] :is(.lf-work-status-sheet,.lf-work-cover-sheet,.lf-rating-sheet) :is(button,input,textarea,summary):focus-visible {
   outline: 2px solid var(--ui-action) !important; outline-offset: 2px !important;
 }
 .lf-detail-page .lf-work-hero-control:focus-visible { outline-color: white !important; }
-.lf-detail-page :is(button,summary),.lf-app:has(.lf-detail-page) :is(.lf-work-status-sheet,.lf-work-cover-sheet,.lf-rating-sheet) button { touch-action: manipulation; }
+.lf-detail-page :is(button,summary),.lf-app[data-screen=detail] :is(.lf-work-status-sheet,.lf-work-cover-sheet,.lf-rating-sheet) button { touch-action: manipulation; }
 .lf-detail-page :is(.lf-work-hero-control,.lf-chapter-quick-actions>button,.lf-work-section-nav>button,.lf-work-reader-tabs>button):not(:disabled):active {
   opacity: .76; transform: scale(.98); transition: none;
 }
-.lf-app:has(.lf-detail-page):has(:is(.lf-work-status-sheet,.lf-work-cover-sheet,.lf-rating-sheet)) .lf-bottom-nav,
-html:has(.lf-character-page) .lf-app:has(.lf-detail-page) .lf-bottom-nav { visibility: hidden !important; pointer-events: none !important; }
+.lf-app[data-screen=detail]:has(:is(.lf-work-status-sheet,.lf-work-cover-sheet,.lf-rating-sheet)) .lf-bottom-nav,
+html:has(.lf-character-page) .lf-app[data-screen=detail] .lf-bottom-nav { visibility: hidden !important; pointer-events: none !important; }
 @media (max-width: 359px) {
   .lf-app .lf-detail-page { --work-gutter: 16px; --work-cover-width: 112px; }
   .lf-detail-page .lf-work-title-line h1 { font-size: var(--type-title2) !important; }
@@ -309,14 +309,14 @@ html:has(.lf-character-page) .lf-app:has(.lf-detail-page) .lf-bottom-nav { visib
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .lf-detail-page .lf-work-hero-control { background: #191d20 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-  .lf-app:has(.lf-detail-page) :is(.lf-work-status-sheet,.lf-work-cover-sheet,.lf-rating-sheet) {
+  .lf-app[data-screen=detail] :is(.lf-work-status-sheet,.lf-work-cover-sheet,.lf-rating-sheet) {
     background: var(--ui-surface) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
   }
 }
 }
 
 @layer lorefy-work-studio {
-.lf-app:has(.lf-detail-page) .lf-review-studio .lf-rating-footer>button { border-radius: 999px !important; }
+.lf-app[data-screen=detail] .lf-review-studio .lf-rating-footer>button { border-radius: 999px !important; }
 }
 
 @layer lorefy-custom-glass {

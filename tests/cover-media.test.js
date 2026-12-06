@@ -10,7 +10,7 @@ function harness(props={}){
  vm.runInNewContext(fs.readFileSync(file,'utf8'),{window:root});
  const walk=n=>n&&typeof n==='object'?[n,...n.children.flatMap(walk)]:[];
  function render(){cursor=0;outer=root.LorefyCoverMedia({src:'https://example.invalid/cover.jpg',alt:'Original work',language:'en',...props});tree=typeof outer.type==='function'?outer.type(outer.props):outer;
-  for(const node of walk(tree))if(node.type==='img'){
+  for(const node of walk(tree))if(node.type==='img'&&node.props.ref){
    const key=node.props.key??'image';let img=images.get(key);if(!img){const listeners={};img={complete:false,naturalWidth:0,isConnected:true,listeners,addEventListener(k,f){listeners[k]=f;},removeEventListener(k,f){if(listeners[k]===f)delete listeners[k];}};images.set(key,img);}node.props.ref.current=img;
   }
   while(pending.length)pending.shift()();return tree;
@@ -72,10 +72,15 @@ test('lazy images wait for intersection before the bounded timeout starts',()=>{
  const h=harness({loading:'lazy'});assert.equal(h.timers.size,0);assert.equal(h.intersections[0].nodes.size,1);
  h.intersections[0].fn([{isIntersecting:true}]);assert.equal(h.timers.size,1);h.expire();assert.equal(h.state(),'error');
 });
-test('missing and explicit generated fallback sources show a neutral unavailable surface without a request',()=>{
- for(const props of [{src:''},{src:'data:image/svg+xml,generated',fallback:'data:image/svg+xml,generated'}]){
-  const h=harness(props);assert.equal(h.state(),'missing');assert.equal(h.nodes().filter(n=>n.type==='img').length,0);assert.equal(h.timers.size,0);assert.ok(!h.nodes().some(n=>n.props.className==='lf-cover-retry'));
+test('missing sources show a neutral surface, or the generated title cover when one is given, without a request',()=>{
+ const empty=harness({src:''});assert.equal(empty.state(),'missing');assert.equal(empty.nodes().filter(n=>n.type==='img').length,0);assert.equal(empty.timers.size,0);
+ for(const props of [{src:'',fallback:'data:image/svg+xml,generated'},{src:'data:image/svg+xml,generated',fallback:'data:image/svg+xml,generated'}]){
+  const h=harness(props),imgs=h.nodes().filter(n=>n.type==='img');assert.equal(h.state(),'missing');assert.equal(h.timers.size,0);
+  assert.deepEqual(imgs.map(n=>[n.props.src,n.props.className]),[['data:image/svg+xml,generated','lf-cover-image lf-cover-generated']]);
+  assert.ok(!h.nodes().some(n=>n.props.className==='lf-cover-retry'||n.props.className==='lf-cover-message'));
  }
+ // Review pictures never borrow a title cover.
+ assert.equal(harness({kind:'image',src:'',fallback:'data:image/svg+xml,generated'}).nodes().filter(n=>n.type==='img').length,0);
 });
 test('custom local images remain eligible rather than being treated as generated fallback artwork',()=>{
  const h=harness({src:'data:image/png;base64,user-cover',fallback:'data:image/svg+xml,generated'});assert.equal(h.state(),'loading');h.load();assert.equal(h.state(),'ready');
@@ -111,10 +116,21 @@ test('cover material reserves space, uses theme tokens and does not animate layo
 test('cover media is present before consumers with matching offline keys',()=>{
  const entry=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
  for(const file of ['modules/lorefy-cover-media.js','styles/lorefy-cover-media.css','modules/lorefy-review-editor.js','modules/lorefy-explore-studio.js','modules/lorefy-profile-sections.js']){
-  const version=file==='styles/lorefy-cover-media.css'?'20261105-profile-polish-v1':file==='modules/lorefy-profile-sections.js'?'20261204-authors-v1':file==='modules/lorefy-explore-studio.js'?'20261203-explore-moods-v1':file==='modules/lorefy-review-editor.js'?'20261205-review-composer-v1':'20261101-image-delivery-v1';
+  const version=file==='styles/lorefy-cover-media.css'?'20261206-covers-v1':file==='modules/lorefy-profile-sections.js'?'20261204-authors-v1':file==='modules/lorefy-explore-studio.js'?'20261206-catalog-v2':file==='modules/lorefy-review-editor.js'?'20261205-review-composer-v1':'20261206-covers-v1';
   assert.ok(entry.includes(file+'?v='+version));
   assert.ok(sw.includes(file+'?v='+version));
  }
  assert.ok(entry.indexOf('modules/lorefy-cover-media.js')<entry.indexOf('modules/lorefy-review-editor.js'));
  assert.match(sw,/lorefy-v721-public-profile-display/);
+});
+test('generated title covers wrap whole words in the system font with zero letter spacing',()=>{
+ const s=fs.readFileSync('uploads/files/lorefy-app.js','utf8'),grab=(name,stop)=>{const i=s.indexOf(name+'=');return s.slice(i,s.indexOf(stop,i));};
+ const ctx={};vm.createContext(ctx);
+ vm.runInContext('var _esc=e=>String(e||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");var '+grab('svgCover',',svgAvatar=')+';',ctx);
+ const svg=t=>decodeURIComponent(ctx.svgCover(t,'Guiltythree',200,'').split(',').slice(1).join(','));
+ const lines=t=>[...svg(t).matchAll(/font-weight="800" letter-spacing="0">([^<]*)</g)].map(m=>m[1]);
+ assert.deepEqual(lines('Shadow Slave'),['Shadow Slave']);
+ assert.deepEqual(lines('العادات الذرية'),['العادات الذرية']);
+ assert.deepEqual(lines('Daily Intelligence: Starting Out, I Won a Thirty Million Lottery Grand Prize'),['Daily','Intelligence:','Starting Out, I…']);
+ assert.doesNotMatch(svg('A'),/Arial|letter-spacing="(?!0")/);
 });

@@ -145,3 +145,178 @@ The cost is not additive per file, so the full gain needs every `:has()` rule re
 - Submitted with `--no-auto-testflight-setup` and no groups: submission d870a7b9-4a1f-4a08-9770-e8f01ef953a0 uploaded to App Store Connect. No testers, groups or "What to Test" were set.
 - Owner direction: they will add specific testers themselves.
 - Not checked: whether the existing internal group still has automatic distribution. Build 39 declares no non-exempt encryption, so such a group would get it after Apple processing.
+
+## Author page "Like null" fix (found while making marketing shots)
+- Before votes load, or for a signed-out reader, the author page vote buttons read "Like null" / "Dislike null": `replaceChildren` prints a `null` child as the text "null".
+- Fix: `modules/lorefy-author-page.js` paintVotes passes `''` instead of `null`; a regression assert sits in `tests/author-page.test.js`. Ran `npm run ios:prepare` and `npx cap copy ios`. Not in build 39; it ships with the next build. Not committed yet.
+
+## Profile loading and light lag (2026-12-06)
+
+Owner report: "light lag" in the app and slow profile pages. Measured in Chromium with 4x CPU throttling (a phone proxy, not a device measurement).
+
+- **Visitor profile load** (`backend/lorefy-backend.js` `getPublicProfile`): about 11 network round trips ran one after another (social, artwork, appearance, lists, top authors, post count, then each image signature). They are independent, so they now go in two waves: all projections together, then all image signatures together. The error order, null-row result, optional fallbacks and account-change rejection are unchanged. Test: `tests/profile-read-session.test.js` "one wave" fails on the old code.
+- **Profile header re-measuring** (`modules/lorefy-profile-header.js`): every change inside the page (covers, shelves) and no-op rewrites of the page `class` forced a full-page layout. It now reacts only to header changes, page mounts and real attribute changes. Measurements during profile open went from 175 to 70.
+- **Catalog title policy** (`modules/lorefy-catalog-policy.js`): the 1024-entry text cache thrashed on an 8k+ catalog, so every pass re-normalized every title. Verdicts are now kept per work in a WeakMap until a title changes. Test in `tests/catalog-content-policy.test.js` fails on the old code.
+- **Catalog part notify** (`modules/lorefy-catalog-loader.js`): quality, identity and refresh now run as separate idle steps instead of one 400–600ms task. Library-switch max frame went from 417–483ms to 217–333ms (4x). Test: `tests/catalog-notify-yield.test.js`.
+- Cache pins bumped to `20261206-perf-v1` for the four files. `ios:prepare` and `cap copy ios` done. Full suite 3810/3810.
+
+Still open (measured, not fixed): profile tab first paint is ~0.85–1.2s at 4x. Its biggest parts are style recalculation (241 `:has()` rules; removing the 151 app-level ones cut recalc by 30% in a probe) and the React render. The whole-catalog quality/organize passes still run on each part load, only split. Not verified on a physical iPhone. Not committed.
+
+### Follow-up: screen attribute and watcher test (2026-12-06)
+
+- **Screen-wide `:has()` rules** (99 rules in `styles/lorefy-home-cinema.css`, `lorefy-work-cinema.css`, `lorefy-explore-cinema.css`, `lorefy-explore-studio.css` and `lorefy-library-cinema.css`): `.lf-app:has(.lf-home-cinema)` and the detail, library and explore variants are now `.lf-app[data-screen=main|detail|library|discover]`. The root sets `"data-screen":x` in `uploads/files/lorefy-app.js`. Specificity is unchanged: one class inside `:has()` weighs the same as one attribute. A browser check on home, explore, library, profile and a work page found the old `:has()` test and the new attribute agree on every screen. Style recalc when opening the profile tab dropped from 836ms to 646–785ms (4x, two clean runs, noisy). Guard test: `tests/screen-attribute.test.js`; `tests/home-cinema.test.js` updated.
+- Left on purpose: `html:has(.lf-detail-page)`, `html:has(.lf-character-page)`, `.lf-app:has(.lf-public-profile-page)`, `.lf-app:has(.lf-studio-overlay)` and the component-level `:has()` rules (few, or tied to overlays outside the screen switch).
+- **Header watcher test**: `tests/profile-header-extent.test.js` now checks that a shelf or cover change and a same-value class rewrite do not re-measure, while a header change and a real class change do.
+- **Not changed, by choice**: a visit to a blocked or missing profile now sends the other projection requests in parallel and they are thrown away. Checking first would add a round trip to every normal visit.
+- Pins `20261206-perf-v1` for `lorefy-app.js` and the five CSS files, plus the tests that pin them. `ios:prepare` and `cap copy ios` done. Full suite 3812/3812. Not committed; not verified on a physical iPhone.
+
+## Wider catalog and covers for works without one (2026-12-06)
+
+Owner request: a wider library, mainly novels, books and comics; many web novels have no cover.
+
+- **Unlicensed covers removed at the source**: `tools/strip-unlicensed-covers.cjs` blanks FreeWebNovel and Jarir URLs in `sourceCoverUrl`, `cover` and `coverImage` of the raw parts (4,379 rows). Before, lists drawn before `uploads/lorefy-catalog-quality.js` ran still requested them. `qa/tester-data.json` and `.js` (browser preview demo only, not shipped) had 10 such links, including a test reader's avatar, now blank. Browser check: 0 requests to those hosts on the detail page, search and Explore, AR dark and EN light.
+- **Generated title cover**: `modules/lorefy-cover-media.js` shows the work's generated SVG (`legalCoverOf`, a local data URL, no request) when it has no cover, instead of an empty "No cover" box. `kind:'image'` (review pictures) never gets one. `svgCover` in `uploads/files/lorefy-app.js` now wraps whole words (it split titles into single letters), uses the system font and zero letter spacing, and adds an ellipsis after three lines. Tests in `tests/cover-media.test.js`.
+- **Open Library breadth pass** (`tools/import-openlibrary-popular.cjs`): new subject queries for novels (14 genres), non-fiction books (16), standalone graphic novels (4) and Arabic. The first query that finds a work decides its type; `FITS` keeps fiction out of books, and manga and numbered volumes out of comics. New works need readers (reading log >= 10 or ratings >= 5). The Arabic genre needs an Arabic-script title. Comics need a comic subject, not "superheroes" alone. Added 6,312 works in parts 211-232: 3,750 novels, 2,471 books, 91 comics. 290 Project Gutenberg links. Covers from covers.openlibrary.org (allowed host).
+- Bug caught in the first run: snapshot pages carry only the query text, so every work came in as a novel. `plan()` now takes the type from `snapshot.queries`, and new fetches store it per page. The test uses the real snapshot shape.
+- Rebuilt the runtime catalog (140,892 works), the search index and the Arabic enrichment. Pins `20261206-covers-v1` for `lorefy-app.js` and `lorefy-cover-media.js`/`.css`. The catalog map and summary keep their pins, as in earlier catalog refreshes. `ios:prepare` and `cap copy ios` done. Full suite green.
+- **Why web novels still lack real covers**: no allowed host has them. The official Webnovel CDN and MangaUpdates covers would need a change to the production gateway `IMAGE_HOSTS` plus a rights decision; not done, owner to decide.
+- Known noise: about 2 summary or workbook knock-offs in the new books. Older parts already have some ("Summary of ..."). The Arabic query found only 1 Arabic-script title with readers. Not committed; not checked on a physical iPhone.
+
+### Follow-up: famous works, synopses, author photos, rails (2026-12-06)
+
+Owner request: many famous novels missing, most Western author photos missing, far more works, broken synopses (mostly novels), and no cover-less work on the home or Explore rails.
+
+- **Rails**: `tools/build-runtime-catalog.js` sets `_discoveryEligible` and `_recommendationEligible` to false when `LorefyCoverAPI.primary(record)` finds no cover the app can show (no URL, or a host outside `IMAGE_HOSTS`). `uploads/lorefy-editorial-picks.js` does the same for curated picks in the page and in the catalog worker, which now loads `lorefy-cover-api.js`. Content policy is unchanged. Such works stay in search. `homeRows` already filtered by `rawSourceCoverOf`. Browser check: 0 generated covers on Explore rails (AR and EN). The one on Home is a reader's review card in the feed, by design. Hidden by host: 18 Hindawi works and 12 Royal Road picks. Allowing those hosts is a licensing decision for the owner. Test: `tests/catalog-ranking-performance.test.js`.
+- **Author photos**: `displayName` in `modules/lorefy-author-page.js` turns library names ("King, Stephen, 1947-", "Moench, Doug.") into "Stephen King". The author picker loads portraits for visible rows (IntersectionObserver). Browser check: Stephen King, Frank Herbert and Gillian Flynn load photos in AR and EN.
+- **Synopses from Wikipedia**: `tools/enrich-wikipedia-synopses.cjs` (`--fetch <dir>`, resumable, most popular first; `--input <snapshot>`). It fills only missing or filler synopses for novels, books and comics. It takes the English lead, plus the Arabic lead when Wikidata links one. The article must name the author's surname and the kind of work. Each filled work gets `synopsisAttribution {source:'Wikipedia',license:'CC BY-SA 4.0',en,ar}`. The work page shows a "Wikipedia · CC BY-SA" link to the article (`.lf-story-source`). So far 5,025 works looked up and 1,156 filled (298 with Arabic). When several titles redirect to one article (a series page, or the first book), only the work named after it keeps it (`sharedArticles`; 64 removed, e.g. "Ruin and Rising" had the Shadow and Bone text). One-book series pages ("Dinosaurs Before Dark" -> Magic Tree House) can still slip through. Wikipedia rate-limits this IP (429), so the run is slow (~44 works/min). About 93k works still lack a synopsis. Re-run `--fetch` on the same dir, then `--input`, then rebuild. `catalog-sources/wikipedia-synopses.json` `applied` counts only the last run.
+- **More works**: Open Library pass 2 (fiction by reading log, NYT bestsellers, biography and memoir, 11 translated-literature subjects) added 2,833 works (1,581 novels, 1,252 books) in parts 233-242. The "nonfiction" subject no longer matches /fiction/. A curated famous-title lookup added 9 more in part 243 (Yacoubian Building, Girls of Riyadh, Celestial Bodies, Brothers Karamazov, Perfume, Yellowface, The Map of Love, Kim Jiyoung, The Old Man and the Sea). 3 wrong editions were removed by hand. Catalog: 143,734 works. 158 Jarir titles lost their ", كتاب إلكتروني" suffix.
+- **Still missing**: Kafka on the Shore, Man's Search for Meaning, Palace Walk, Season of Migration to the North, Children of the Alley, Cities of Salt, Men in the Sun, Azazeel, Granada. Open Library has no usable record for them (no cover or no readers).
+- **No gateway cover source added**: MangaUpdates matched ~4% of web novels. Webnovel's site is behind bot protection, which is not bypassed.
+- Pins `20261206-catalog-v2`: `lorefy-app.js`, `lorefy-explore-studio.js`, `lorefy-author-page.js`, `lorefy-work-experience.css`, `lorefy-editorial-picks.js`, `lorefy-catalog-loader.js`, and both catalog workers (`workerVersion`). `ios:prepare` and `cap copy ios` done. Full suite 3820/3820. Not committed; not checked on a physical iPhone.
+
+### Wikipedia synopsis fetch: contact and backoff (2026-12-06)
+
+- The owner approved the Lorefy support contact for the tool identity. `tools/enrich-wikipedia-synopses.cjs` now names it in its User-Agent, as Wikimedia asks of automated clients.
+- getJson backs off up to 20 times (15s doubling, capped at 10 minutes, or Retry-After) and logs each retry. The snapshot is saved after every batch, so a stop loses nothing.
+- Alternatives checked: the public DBpedia endpoint no longer serves abstracts. Project Gutenberg has summaries for public-domain books, but they are machine-generated, its site forbids crawling, and the catalog feed (rdf-files.tar.bz2, 127 MB) needs the owner to approve the download. Gutendex answers in about 100 seconds a page, too slow.
+- Root cause of the repeated stops: not only rate limits. A batch of 50 long (percent-encoded Arabic) titles overflowed the URL limit, and Wikipedia answered 414. API queries now go by POST, and any other 4xx except 429 stops the run at once instead of retrying.
+
+## Wikipedia synopses applied (2026-12-06)
+- Fetch stopped by hand at 62,025 / 88,123 works: the last 2,000 gave only 12 synopses (least popular works have no article). The snapshot saves after every batch, so `--fetch` can resume later.
+- Applied: 5,945 works filled, 23 removed (articles shared by several works), 641 skipped. 7,076 works now carry Wikipedia credit.
+- Catalog, search index and Arabic enrichment rebuilt; ios:prepare and cap copy run; tests 3821/3821 pass.
+
+## Author photos: coverage and Wikidata fallback (2026-12-06)
+- Measured in the browser with `LorefyAuthorPage.info` on the 150 most popular non-Arabic and 60 most popular Arabic-script catalog authors (publishers, "Chinese Novel"-style placeholders and "لا ينطبق" left out). Before: 99/150 and 0/60 had a photo. Running six lookups at once throttles AniList, so measure with two at a time.
+- `modules/lorefy-author-page.js`: when no English article matches, `wikidataPerson` searches Wikidata by the name as written (Arabic for Arabic script, through the existing `catalog-wikidata` gateway route, so no edge function change). It keeps a match only when exactly one human with that exact name is a writer (`soleWriter`, tested). It gives a Commons photo (P18), the Arabic label and description, life years and country, with no bio and no Wikipedia link. `personResult` is shared with the English path.
+- `displayName` takes the romanized name in brackets ("鳥山 明 [Akira Toriyama]" -> "Akira Toriyama"). A lead image that is a signature, autograph or SVG is no longer used as the portrait.
+- After: 101/150 and 4/60 photos (Ahmed Khaled Tawfik, Taha Hussein, Agatha Christie, Scott Cawthon). 9 of the 60 Arabic names are now identified, and 5 of those have no photo on Wikidata. The other 51 are mostly little-known Jarir self-help authors with no Wikidata entry. Western misses are mostly authors with no free photo (Sarah J. Maas, Tite Kubo on Wikipedia, Koyoharu Gotoge) or house pseudonyms (Erin Hunter, Daisy Meadows).
+- Found: 11 works have author names stored as UTF-8 bytes read as Windows-1256 (e.g. "ه¹¸و‌‘èھ" = 幸村誠, "è€³و ¹" = 耳根); 2 more lost bytes and cannot be restored. Not fixed yet.
+- Pin `lorefy-author-page.js?v=20261206-authors-v3`. ios:prepare and cap copy done; suite 3824/3824. Browser check: Taha Hussein's page shows his photo and Arabic description. Not committed; not checked on an iPhone.
+
+## Garbled names repaired; Open Library author photos (2026-12-06)
+- `tools/repair-garbled-text.cjs` (dry run by default, `--write` to apply) restores catalog strings stored as UTF-8 read as Windows-1256, including a no-break space turned into a space or trimmed off the end. It only accepts a result in CJK, kana, Hangul or Latin combining marks, so "Two Cats × Winter Man" and real Arabic stay as written. Applied: 13 strings in parts 03, 04, 05 and 08 (authors 幸村誠, 小池一夫, 支倉凍砂, きただりょうま, 新海誠, 耳根, two Russian names, and the KonoSuba 2 title). One "n وa" is lost bytes and stays. Test: `tests/repair-garbled-text.test.js`. Catalog, search index and Arabic enrichment rebuilt.
+- `modules/lorefy-author-page.js`: after Wikipedia, Wikidata and AniList, `openLibraryPortrait` finds the author key through the existing `catalog-openlibrary` gateway route (search.json, same-name authors only) and loads `covers.openlibrary.org/a/olid/<key>-L.jpg?default=false`; only a photo that loads is used. covers.openlibrary.org is already an allowed image host. No edge function change.
+- Coverage on the same 150 + 60 authors, two lookups at a time: 124/150 (wiki 90, AniList 17, Open Library 15, Wikidata 2) and 4/60 Arabic. Open Library has no photos for the Arabic names tried. A page can take 3-6 s to show an Open Library photo; the rest of the page shows at once.
+- Pin `lorefy-author-page.js?v=20261206-authors-v4`. ios:prepare and cap copy done; suite 3826/3826. Browser check: Sarah J. Maas's page shows her Open Library photo. Not committed; not checked on an iPhone.
+
+## Author photos load faster (2026-12-06)
+
+- Cause of the 3-6 s wait: photo sources ran one after another, all through the `lorefy-public` gateway. Measured for Sarah J. Maas: Wikipedia 0.6 s, Wikidata ~0.8 s, AniList ~0.8 s, Open Library search 0.8 s, Open Library photo 1.6 s. The photo time is the covers.openlibrary.org redirect to archive.org (~1.5 s), not the size: M and L measured the same, so L stays.
+- `info()` in `modules/lorefy-author-page.js` now starts AniList and Open Library (`otherPortrait()`) as soon as the English title lookup has no photo, alongside the Wikidata lookup. AniList still wins over Open Library. Authors whose article has a photo send no extra requests.
+- Found photos are saved on the device under `lorefy.authorImages.v1` (not `lorefy.user.*`, so not synced; at most 300, oldest dropped, pure helper `keepImage`). The author page hero, Top authors row and picker show the saved photo at once; a newer photo from `info()` replaces it (`setPortrait` now swaps `src`). `lorefy-storage-budget.js` may reclaim the key when a user save runs out of space.
+- Pins: `lorefy-author-page.js?v=20261206-authors-v5`, `lorefy-storage-budget.js?v=20261206-author-photos`.
+- Evidence: full suite 3828/3828; iOS bundle synced; browser: Sarah J. Maas first lookup 3.9 s (one sample), reopened after reload shows the photo within 50 ms.
+- Limits: one network sample from one machine; the Open Library path is still bound by its own redirect (~2.4 s from the title lookup). Not checked on a device.
+
+## Other readers' profiles load faster (2026-12-06)
+
+- Cause (Supabase edge logs, last 24 h, read only): the six profile projections in `getPublicProfile` (`backend/lorefy-backend.js`) answer in ~0.2 s, but the page waited for every image to be signed first, one `POST /storage/v1/object/sign/<path>` per image (avatar, banner, each custom cover): p50 0.6 s, p90 1.6 s, max 7.3 s, about 7,000 a day. Signed URLs were reused for only 60 s, so image downloads (`GET /object/sign`, p50 0.77 s) mostly missed the CDN. The project region is ap-southeast-1 while readers are in Saudi Arabia, and most requests pay a CORS preflight.
+- Fixes (client only, no server change):
+  - `_signStorageObject` / `_flushSignQueue`: images asked for in the same tick share one `POST /storage/v1/object/sign/<bucket>` with `{expiresIn, paths}` (the format `createSignedUrls` uses in `vendor/supabase.js`); a lone image keeps the single-object request; a denied object rejects alone.
+  - `_storageMediaUrl` reuses a signed URL for up to an hour (was one minute), still ending 5 s before the token expires and still never persisted.
+  - `getPublicProfile(id, {onMedia})` returns the profile without waiting for images and hands over the signed avatar, banner and custom artwork later; `modules/lorefy-public-profile.js` keeps the avatar/banner the visitor already saw until then. Other callers and the refresh path still wait (unchanged behaviour).
+- Pins: `lorefy-backend.js` and `lorefy-public-profile.js` `?v=20261206-sign-batch-v1` (index.html, sw.js, tests/ui-unity, tests/reading-terminology).
+- Evidence: full suite 3830/3830 (new tests in `storage-signing-cache.test.js` and `public-profile-loading.test.js`); iOS bundle synced; local preview loads the new files with no console errors.
+- Limits: the batch endpoint was not exercised against the live project (the preview has no signed-in session); verify on TestFlight that profile images appear. Region move not done (production change).
+
+## Smoother screen changes: :has() rewrites and same-frame patches (2026-12-07)
+
+- Startup work from earlier in this pass: auth verification cache, catalog policy cache raised to 8192, bibliographic overrides and lazy `prepWork`.
+- Root cause of slow tab switches (Chromium, 4x CPU throttle): CSS `:has()` rules whose target is a bare common tag (`svg`, `div`, `img`, `button`), `:nth-child` inside `:has`, or attributes that change often (`aria-label`, `.is-active`, `aria-pressed`). Each DOM change restyled the whole document: one aria-label change 22 ms, an `.is-active` toggle 19.7 ms, a node inserted into a card 47 ms.
+- Rewrites, keeping the same specificity (`:not(svg)` stands in for the removed type selector; `:is([attr],#id)` keeps id weight):
+  - Segmented controls: the 7 `:has(>button:nth-child(N))` rules in `styles/lorefy-ios-controls.css` are gone. `segments()` in `modules/lorefy-interface-continuity.js` sets `--ios-segments`, `--ios-segment-index` and `data-ios-thumb` from a MutationObserver (separate from `mount()`, which must stay idle). Test: `segmentState` in `tests/interface-continuity.test.js`.
+  - Cover picker: class names `lf-cover-upload-row`, `lf-cover-choice-scroll` and `lf-cover-choice-grid` in `uploads/files/lorefy-app.js` replace `div:has(...)` in `styles/lorefy-work-experience.css`.
+  - Share templates: `.has-image` set by `drawThumbs` (guarded when detached) replaces `:has(img)`.
+  - Profile rules in `lorefy-design-system.css` and `lorefy-system.css`; local demo entry uses `data-local-demo` set in `config/lorefy-config.js`.
+- `modules/lorefy-api-catalog.js`: the route warm-up for a catalog type runs at most every 10 minutes. Before, every screen change re-ran it, because the batch stays "incomplete" above `MAX_CACHE_CHARS`, and wrote about 499 KB to localStorage each time. Test in `tests/catalog-open-routing.test.js`.
+- `modules/lorefy-growth-features.js`: the observer patches added nodes in the same microtask (`enhanceAddedNow`: community cards and touch targets), so the save button shows in the first frame. Before, an idle tick later restyled about 1,285 elements (375 ms at 4x).
+- After the fixes: one aria-label change 0.1 ms, an insert 8.5 ms (3.4 ms with no `:has` at all).
+- Warm tab switch at 4x, blocked main-thread time before → after:
+
+  | Tab | Before | After |
+  |---|---|---|
+  | Library | 0.3–0.5 s | 0.1–0.2 s |
+  | Home | ~1.9 s | ~0.9–1.0 s |
+  | Profile | ~1.75 s | ~1.15–1.2 s |
+  | Explore | ~1.3 s | ~0.63–0.7 s |
+
+- Pins: `20261206-smooth-v1` on every touched file, in index.html, sw.js and the pin tests.
+- Evidence: suite 3833/3833. iOS bundle synced. Save buttons show on 10/10 cards in the first frame. No page errors.
+- Limits: measured in Chromium, not in WKWebView on an iPhone. Still costly: about 5,573 CSS rules across 72 sheets, and the many app-wide MutationObservers. Not committed; testers need a new build.
+
+## CSS size check (2026-12-07)
+
+- Size:
+  - index.html links 67 sheets: 1.37 MB raw, 249 KB gzip.
+  - About 7,730 rules and 13,000 `!important`.
+  - Biggest files: `lorefy-system.css` 170 KB, `lorefy-design-system.css` 106 KB.
+  - `lorefy-legal.css` is not linked from index.html.
+- Parsing all sheets at startup takes only 67 ms at 4x CPU, so file size alone is not the cost. The cost is matching every element against every rule.
+- First full style pass at 4x: about 450–690 ms for about 1,550 elements. With app CSS off, a full restyle is about 7 ms instead of 59 ms (unthrottled, Home).
+- Main screens use only about 1,290 of the 7,800 rules. Sheets that matched nothing on Home, Explore, Library or Profile:
+  - character-studio, decoration-store, work-studio, chapter-detail and reading-diary;
+  - auth-flow, public-profile, review-editor, notification-center and reader-layout;
+  - profile-shop and character-atlas: 2 each.
+- Dead rules (a class found in no JS or HTML): at most 233 rules, about 36 KB. The static check gives false positives for classes built at runtime (`is-`+theme, `is-`+kind), so this list was not deleted.
+- Fixed: the `[W]` effect in `uploads/files/lorefy-app.js` rewrote `<html lang/dir>` with the values index.html already ships. That invalidated the whole document: one restyle of about 1,514 elements, about 360 ms at 4x. Both attributes are now written only when they change. Traced in 3 runs: no HTML attribute invalidations left.
+- Startup style time at 4x: now 1.7–2.0 s total. The other big pass left is content-visibility unlocking review cards (about 280 ms).
+- Next idea, not done: keep the screen-only sheets in place with `media="not all"` and switch them on when their screen first opens. That keeps the cascade order and removes about 1,500 rules from the main screens.
+- Suite 3833/3833; iOS bundle synced.
+
+## Screen-only sheets switch on when needed (2026-12-07)
+
+- 9 sheets in index.html now load with `media="not all" data-lf-when="<selectors>"`:
+  - character-studio, decoration-store, chapter-detail, reading-diary, auth-flow;
+  - public-profile, review-editor, notification-center, work-cinema.
+- `screenSheets()` in `modules/lorefy-interface-continuity.js` (called by the bootstrap after `segments`) sets `media="all"` on a sheet once an element matching its `data-lf-when` is in the page. It checks added nodes and class changes in a MutationObserver, which runs before paint, and disconnects when every sheet is on. The links keep their place, so the cascade order is unchanged.
+- Not deferred, because their rules also style the main screens or the sheet registers something:
+  - reading-recap, share-studio, author-page, character-atlas and profile-shop;
+  - reader-layout, whose `[data-profile-layout=reader]` rules have no class of their own;
+  - work-studio (`@property --lf-veil`).
+- Guard: `tests/screen-sheets.test.js`.
+  - Every selector part in a deferred sheet must need a trigger token. Tokens count outside functional pseudos or inside a single-argument `:has`, or every alternative of one `:is/:where/:has` group must need one.
+  - No `@property` or `@font-face` in a deferred sheet.
+  - No deferred sheet may be the first to declare a shared `@layer`.
+  - Checked by adding a violating rule: the test fails.
+- Browser evidence:
+  - Main tabs: computed styles of 2,882 elements with the sheets off vs forced on show 0 differences.
+  - Work detail turns on chapter-detail and work-cinema in the first frame, then reading-diary; rating turns on review-editor; the bell turns on notification-center; the shop shortcut turns on decoration-store; signed out turns on auth-flow (screenshot fine). 0 differences on each.
+  - Public profile and character studio did not open in the demo preview, so they were not checked.
+- Gain (fresh browser, 4x CPU, normal cache): startup style time 0.59–0.70 s vs 0.70–0.86 s with all sheets on (3 runs each). Warm tab switches showed no measurable change: rules whose class is absent are already cheap in Blink.
+- Correction to the CSS size note above: its 1.7–2.0 s startup figure was taken with the browser cache disabled; with normal cache, startup style time is about 0.6–0.85 s.
+- Suite 3845/3845; iOS bundle synced, and the 9 `data-lf-when` links are in ios/App/App/public/index.html.
+- Review follow-up (same day):
+  - `screenSheets()` checks only the changed element on a class change (`selfOnly`). Before, a class toggle on a big container such as `.lf-app` ran `querySelector` over its whole subtree once per pending sheet.
+  - Runtime test added to `tests/screen-sheets.test.js`. It uses a fake observer to check that a class change does not walk the subtree, that an added element turns the sheet on, and that the observer disconnects at the end.
+  - Same-page A/B at 4x, ms blocked per warm tab switch, sheets deferred vs all on:
+
+    | Tab | Deferred | All on |
+    |---|---|---|
+    | Library | 51–54 | 53–70 |
+    | Profile | 518–520 | 520–522 |
+    | Home | 340–342 | 349–359 |
+    | Explore | 285–301 | 304–326 |
+
+  - Work detail still turns on its two sheets in the first frame.
+  - Suite 3846/3846; iOS bundle synced.

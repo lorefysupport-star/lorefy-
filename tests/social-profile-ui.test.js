@@ -82,7 +82,7 @@ test('social press cues and functional materials reuse the reduced-motion and tr
 });
 
 test('social-profile styles are loaded through refreshed matching cache references', () => {
-  const asset = 'styles/lorefy-design-system.css?v=20261205-soft-themes-v1';
+  const asset = 'styles/lorefy-design-system.css?v=20261206-smooth-v1';
   assert.ok(read('index.html').includes(asset));
   assert.ok(read('sw.js').includes(asset));
 });

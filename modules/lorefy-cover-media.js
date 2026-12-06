@@ -3,6 +3,8 @@
   function CoverRequest(p) {
     var R=root.React, h=R.createElement, source=typeof p.src==='string'?p.src.trim():'';
     var missing=!source || !!p.fallback && source===p.fallback;
+    // A work with no cover shows its generated title cover (a local SVG, no request) rather than an empty box.
+    var generated=missing&&p.kind!=='image'&&typeof p.fallback==='string'&&/^data:image\/svg\+xml/i.test(p.fallback)?p.fallback:'';
     var statusState=R.useState(missing?'missing':'loading'), status=statusState[0], setStatus=statusState[1];
     var attemptState=R.useState(0), attempt=attemptState[0], setAttempt=attemptState[1];
     var image=R.useRef(null), statusRef=R.useRef(status), generation=R.useRef(0);
@@ -43,7 +45,8 @@
     var retryName=picture?(en?'Retry image':'إعادة تحميل الصورة'):(en?'Retry cover':'إعادة تحميل الغلاف'),Placeholder=picture?Icon.Image:Icon.BookOpen;
     var surface=h('span',{className:'lf-cover-surface',style:{'--lf-cover-fit':p.fit||'cover'},'data-cover-state':status,'aria-busy':status==='loading',role:status==='ready'?undefined:'img','aria-label':status==='ready'?undefined:message},
       !missing&&h('img',{key:attempt,ref:image,className:'lf-cover-image',src:source,alt:p.alt||'',loading:p.loading||'eager',fetchPriority:p.fetchPriority,decoding:'async',referrerPolicy:'no-referrer','aria-hidden':status==='ready'?undefined:true,'data-lorefy-cover-managed':'1'}),
-      status!=='ready'&&h('span',{className:'lf-cover-message','aria-hidden':true,'data-no-translate':'1'},Placeholder&&h(Placeholder,{size:22,'aria-hidden':true}),h('span',null,message)));
+      generated&&h('img',{className:'lf-cover-image lf-cover-generated',src:generated,alt:'',decoding:'async','aria-hidden':true,'data-lorefy-cover-managed':'1'}),
+      status!=='ready'&&!generated&&h('span',{className:'lf-cover-message','aria-hidden':true,'data-no-translate':'1'},Placeholder&&h(Placeholder,{size:22,'aria-hidden':true}),h('span',null,message)));
     var action=status==='error'&&h('button',{type:'button',className:'lf-cover-retry',onClick:retry,'data-no-translate':'1','aria-label':retryName,title:retryName},Icon.RotateCw?h(Icon.RotateCw,{size:18,'aria-hidden':true}):h('span',null,en?'Retry':'إعادة'));
     return p.render?p.render(surface,action):h('span',{className:'lf-cover-wrap '+(p.className||'')},surface,action);
   }

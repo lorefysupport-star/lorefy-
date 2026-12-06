@@ -118,13 +118,16 @@
       setSnapshot(initial); setReviews(props.reviews || []); setConnections(null); setLibraryOpen(false); setLibraryQuery(''); setLibraryLimit(LIBRARY_BATCH); setError(''); setFollowError('');
       if (!remote) return;
       setRequest({ id:initial.id, attempt, status:'loading' });
-      backend.getPublicProfile(initial.id).then(value => {
+      // The page shows as soon as the profile arrives; its images follow when they are signed.
+      const onMedia = media => { if (current()) setSnapshot(value => value.id === initial.id ? { ...value, ...media } : value); };
+      backend.getPublicProfile(initial.id, { onMedia }).then(value => {
         if (!current()) return;
         if (!value || value.id !== initial.id) {
           setSnapshot({ id:initial.id }); setError('هذا الحساب غير متاح.');
           setRequest({ id:initial.id, attempt, status:'failed' }); return;
         }
-        setSnapshot(value);
+        // Until then the avatar and banner the visitor already saw stay in place.
+        setSnapshot({ avatar:initial.avatar || initial.av || '', banner:initial.banner || '', ...value });
         setRequest({ id:initial.id, attempt, status:'ready' });
       }).catch(() => {
         if (!current()) return;

@@ -85,3 +85,26 @@ test('observers release disconnected profiles and stop cleanly',()=>{
   assert.ok(observers[1].closed&&observers[2].closed);
   stop();assert.ok(observers.every(o=>o.closed));
 });
+
+test('the watcher re-measures for header changes only, not shelves filling in or same-value class rewrites',()=>{
+  const api=require('../modules/lorefy-profile-header.js'),f=fixture(),observers=[],queue=[];
+  class Observer {constructor(callback){this.callback=callback;observers.push(this);}observe(){}disconnect(){}}
+  const env={MutationObserver:Observer,ResizeObserver:Observer,addEventListener(){},removeEventListener(){},requestAnimationFrame:cb=>{queue.push(cb);return queue.length;},cancelAnimationFrame(){}};
+  const identity=f.page.querySelector('.lf-profile-identity');
+  const inPage=s=>s.includes('customize')?null:f.page;
+  for(const n of [f.banner,f.image,identity,f.name,f.handle,f.frame]) {n.closest=inPage;n.contains=t=>t===n||(n===identity&&(t===f.name||t===f.handle));}
+  const shelf={closest:inPage,contains:()=>false};
+  const stop=api.watch({getElementById:()=>({}),querySelectorAll:()=>[f.page]},env);
+  const [changes,,attributes]=observers;
+  changes.callback([{target:shelf,addedNodes:[{nodeType:1}],removedNodes:[]}]);
+  assert.equal(queue.length,0,'a cover or shelf filling in below the header does not re-measure');
+  changes.callback([{target:f.name,addedNodes:[],removedNodes:[]}]);
+  assert.equal(queue.length,1,'a header edit re-measures');
+  queue.shift()();
+  f.page.setAttribute('class','lf-profile-page');
+  attributes.callback([{target:f.page,attributeName:'class',oldValue:'lf-profile-page'}]);
+  assert.equal(queue.length,0,'a re-render that rewrites the same class does not re-measure');
+  attributes.callback([{target:f.page,attributeName:'class',oldValue:'lf-profile-page old'}]);
+  assert.equal(queue.length,1,'a real class change re-measures');
+  stop();
+});

@@ -55,8 +55,8 @@
 }
 
 /* Local Discover redesign: common cover geometry and sharp product surfaces. */
-.lf-app.lf-app.lf-app:has(.lf-explore-studio) .lf-bottom-nav,
-.lf-app.lf-app.lf-app:has(.lf-explore-studio) .lf-bottom-nav :is(button,.lf-nav-icon) { border-radius:0 !important; }
+.lf-app.lf-app.lf-app[data-screen=discover] .lf-bottom-nav,
+.lf-app.lf-app.lf-app[data-screen=discover] .lf-bottom-nav :is(button,.lf-nav-icon) { border-radius:0 !important; }
 .lf-app .lf-explore-studio {
   --lf-explore-card:76px;
   padding-top:calc(var(--nc-top,0px) + 12px);
@@ -118,9 +118,9 @@
 /* Approved local Discover/Home design, canonical source. */
 /* Browse cover enlargement does not affect Home or format results. */
 .lf-app.lf-app.lf-app .lf-explore-studio:not(.is-format) { --lf-explore-card:98.8px; }
-.lf-app.lf-app.lf-app.lf-app:has(.lf-explore-studio) .lf-bottom-nav { border-radius:var(--radius-xl) !important; }
-.lf-app.lf-app.lf-app.lf-app:has(.lf-explore-studio) .lf-bottom-nav .lf-nav-item { border-radius:var(--radius-l) !important; }
-.lf-app.lf-app.lf-app.lf-app:has(.lf-explore-studio) .lf-bottom-nav .lf-nav-icon { border-radius:var(--radius-m) !important; }
+.lf-app.lf-app.lf-app.lf-app[data-screen=discover] .lf-bottom-nav { border-radius:var(--radius-xl) !important; }
+.lf-app.lf-app.lf-app.lf-app[data-screen=discover] .lf-bottom-nav .lf-nav-item { border-radius:var(--radius-l) !important; }
+.lf-app.lf-app.lf-app.lf-app[data-screen=discover] .lf-bottom-nav .lf-nav-icon { border-radius:var(--radius-m) !important; }
 .lf-app.lf-app.lf-app .lf-explore-studio .lf-explore-icon { border-radius:50% !important; }
 .lf-app.lf-app.lf-app .lf-explore-studio :is(.lf-explore-search,.lf-explore-format-search) { border-radius:var(--radius-m) !important; }
 .lf-app.lf-app.lf-app .lf-explore-studio .lf-explore-format-search input { border-radius:0 !important; }

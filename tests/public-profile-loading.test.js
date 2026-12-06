@@ -26,7 +26,7 @@ function harness(options = {}) {
   };
   const window = { React, NenIcons: {}, LorefyPageRefresh:{register:(key,fn)=>{handlers.set(key,fn);return()=>{if(handlers.get(key)===fn)handlers.delete(key);};}}, LorefyBackend: {
     mode: 'live',
-    getPublicProfile(id) { return new Promise((resolve, reject) => requests.push({ id, resolve, reject })); },
+    getPublicProfile(id, opts) { return new Promise((resolve, reject) => requests.push({ id, resolve, reject, opts })); },
     listReviewCollection: async () => options.rows || [],
     user:{id:'viewer'},
     toggleProfileFollow: options.follow || (async (...args) => {follows.push(args);return args[1];}),
@@ -309,4 +309,19 @@ test('pull refresh reloads the visited reader without changing the viewer and ig
   app.requests[1].resolve({id:'reader-a',follower_count:7});assert.equal(await job,true);assert.equal(count(app.render()),7);
   const cancelled=app.handlers.get('profile-visitor')({active:()=>false});
   assert.equal(await cancelled,false);assert.equal(app.requests.length,2);
+});
+
+test('the profile shows before its images are signed, keeping the avatar already seen until they arrive', async () => {
+  const app = harness({ profile: { av: 'https://feed.test/avatar.jpg' } });
+  app.render();
+  const call = app.requests[0];
+  assert.equal(typeof call.opts.onMedia, 'function');
+  call.resolve({ id: 'reader-a', follower_count: 1 });
+  await settle();
+  const srcs = tree => nodes(tree).map(node => node.props.src).filter(Boolean);
+  assert.ok(srcs(app.render()).includes('https://feed.test/avatar.jpg'));
+  call.opts.onMedia({ avatar: 'https://storage.test/signed-avatar', banner: '' });
+  const tree = app.render();
+  assert.ok(srcs(tree).includes('https://storage.test/signed-avatar'));
+  assert.ok(!srcs(tree).includes('https://feed.test/avatar.jpg'));
 });

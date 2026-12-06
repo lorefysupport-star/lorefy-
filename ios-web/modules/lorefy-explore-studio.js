@@ -294,6 +294,7 @@
   // Grid, list or a wall of covers for result pages, kept across visits. Module state, not a hook: tests address Explore's hooks by position.
   var VIEW_KEY = 'lorefy.explore.view.v1', VIEWS = ['grid','list','covers'], heroSwipe = {x:null, moved:false};
   function readView() { try { var value = root.localStorage && root.localStorage.getItem(VIEW_KEY); return VIEWS.indexOf(value) > 0 ? value : 'grid'; } catch (_) { return 'grid'; } }
+  // Shelves and featured picks show only works with a real cover; search still lists the rest.
   function buildCategories(catalog, types, coverOf) {
     var groups = new Map(types.map(function(type){return [type,{type:type,count:0,rep:null,hasCover:false}];}));
     (catalog||[]).forEach(function(work){

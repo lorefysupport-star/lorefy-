@@ -123,3 +123,19 @@ test('search loads the full expanded novel and book shards by default', () => {
   assert.match(config, /expandedTargets:\s*\{[^}]*900[^}]*800/s);
   assert.match(catalog, /cfg\.expandedTargets/);
 });
+
+test('title verdicts are remembered per work and re-checked when a title changes', () => {
+  const policy = require('../modules/lorefy-catalog-policy.js');
+  const work = { id: 'w1', title: 'One Piece', ar: '' };
+  assert.equal(policy.isExcludedWork(work), false);
+  work.title = 'The Holy Quran';
+  assert.equal(policy.isExcludedWork(work), true, 'a renamed work must be re-checked');
+  work.title = 'One Piece'; work.ar = 'القرآن';
+  assert.equal(policy.isExcludedWork(work), true, 'the Arabic title is part of the verdict');
+  // A whole-catalog pass stays fast once verdicts are known (it used to thrash a 1024-entry cache).
+  const works = Array.from({ length: 6000 }, (_, i) => ({ id: 'w' + i, title: 'Title number ' + i, ar: 'عنوان رقم ' + i }));
+  works.forEach(policy.isExcludedWork);
+  const started = process.hrtime.bigint();
+  for (let pass = 0; pass < 5; pass++) works.forEach(policy.isExcludedWork);
+  assert.ok(Number(process.hrtime.bigint() - started) / 1e6 < 60, 'five repeat passes over 6000 works');
+});

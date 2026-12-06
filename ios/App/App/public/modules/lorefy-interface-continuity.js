@@ -1,7 +1,7 @@
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
-  else { root.LorefyContinuity = api; api.runtime = api.mount(root); }
+  else { root.LorefyContinuity = api; api.runtime = api.mount(root); api.segments(root); api.screenSheets(root); }
 })(typeof window !== 'undefined' ? window : globalThis, function () {
   'use strict';
   var EASE = 'cubic-bezier(.22,1,.36,1)', CURVES = {};
@@ -51,6 +51,60 @@
       } catch(error) { finish(); }
     }
     return {play:play,cancel:cancel,clear:function(){Array.from(active.values()).forEach(function(r){r.finish(true);});},size:function(){return active.size;}};
+  }
+  // Segmented controls: the sliding thumb's size and slot. CSS :has(>button:nth-child(n)) did this before,
+  // but made every DOM change on the page restyle the whole document.
+  var SEGMENTS='.lf-home-feed-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-design-search-modes,.lf-explore-sorts,.lf-sort-control,.lf-library-view-switch,.lf-profile-section-tabs,.lf-profile-activity-filters,.lf-customize-tabs,.lf-work-section-nav,.lf-work-reader-tabs,.lf-review-studio-tabs';
+  function segmentState(children) {
+    var count=children.length,index=-1;
+    for(var i=0;i<count;i++){var b=children[i];if(index<0&&b.tagName==='BUTTON'&&(b.getAttribute('aria-selected')==='true'||b.getAttribute('aria-pressed')==='true'||b.classList.contains('is-active')))index=i;}
+    var six=count>5&&children[5].tagName==='BUTTON';
+    return {segments:Math.min(5,Math.max(2,count)),index:Math.max(0,Math.min(4,index)),thumb:index>=0&&!six};
+  }
+  function paintSegment(group) {
+    var s=segmentState(group.children),style=group.style;
+    if(style.getPropertyValue('--ios-segments')!==String(s.segments))style.setProperty('--ios-segments',String(s.segments));
+    if(style.getPropertyValue('--ios-segment-index')!==String(s.index))style.setProperty('--ios-segment-index',String(s.index));
+    if(group.hasAttribute('data-ios-thumb')!==s.thumb)group.toggleAttribute('data-ios-thumb',s.thumb);
+  }
+  // Separate from mount(): the motion engine stays idle between taps, the thumb has to follow every render.
+  function segments(env) {
+    var doc=env.document;if(!doc||!doc.body||!env.MutationObserver)return;
+    doc.querySelectorAll(SEGMENTS).forEach(paintSegment);
+    new env.MutationObserver(function(records){
+      var groups=new Set();
+      records.forEach(function(r){
+        var t=r.target;
+        if(t.matches(SEGMENTS))groups.add(t);
+        else if(r.type==='attributes'&&t.parentElement&&t.parentElement.matches(SEGMENTS))groups.add(t.parentElement);
+        if(r.type==='childList')r.addedNodes.forEach(function(n){if(n.nodeType!==1)return;if(n.matches(SEGMENTS))groups.add(n);n.querySelectorAll(SEGMENTS).forEach(function(g){groups.add(g);});});
+      });
+      groups.forEach(paintSegment);
+    }).observe(doc.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected','aria-pressed','class']});
+  }
+  // Screen-only sheets ship with media="not all", so the main screens never match their rules.
+  // A sheet switches on when an element matching its data-lf-when appears; observer callbacks run before paint.
+  function screenSheets(env) {
+    var doc=env.document;if(!doc||!doc.querySelectorAll)return;
+    var links=[].slice.call(doc.querySelectorAll('link[data-lf-when]')).filter(function(l){return l.media==='not all';});
+    function check(node,self,selfOnly){
+      links=links.filter(function(l){
+        var when=l.getAttribute('data-lf-when');
+        try{if(!(self&&node.matches(when))&&(selfOnly||!(node.querySelector&&node.querySelector(when))))return true;}catch(e){}
+        l.media='all';return false;
+      });
+    }
+    if(!env.MutationObserver||!doc.body){check({matches:function(){return true;}},true);return;}
+    check(doc,false);if(!links.length)return;
+    var observer=new env.MutationObserver(function(records){
+      for(var i=0;i<records.length&&links.length;i++){
+        var r=records[i];
+        if(r.type==='attributes')check(r.target,true,true); // a class change adds no descendants
+        else for(var j=0;j<r.addedNodes.length;j++)if(r.addedNodes[j].nodeType===1)check(r.addedNodes[j],true);
+      }
+      if(!links.length)observer.disconnect();
+    });
+    observer.observe(doc.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
   }
   function mount(env) {
     var doc=env.document;
@@ -308,5 +362,5 @@
     env.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change',clear);
     return {clear:clear,active:motion.size,watching:function(){return !!pending;}};
   }
-  return {flip:flip,spring:spring,animator:animator,mount:mount};
+  return {flip:flip,spring:spring,animator:animator,mount:mount,segments:segments,segmentState:segmentState,screenSheets:screenSheets};
 });

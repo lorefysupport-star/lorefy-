@@ -38,9 +38,9 @@ test('twenty simultaneous avatar consumers share one signing request and reuse i
   assert.equal(h.values.size, 1, 'signed URLs must not enter localStorage');
 });
 
-test('cache lifetime is at most one minute and ends before a short signed URL expires', async () => {
+test('cache lifetime is at most one hour and ends before a short signed URL expires', async () => {
   const h = harness();
-  await h.sign(); h.advance(59999); await h.sign(); assert.equal(h.requests.length, 1);
+  await h.sign(); h.advance(3599999); await h.sign(); assert.equal(h.requests.length, 1);
   h.advance(1); await h.sign(); assert.equal(h.requests.length, 2);
   await h.sign('profile-media', 'a/short.png', 10);
   h.advance(5000); await h.sign('profile-media', 'a/short.png', 10);
@@ -146,4 +146,27 @@ test('expired authentication cannot be bypassed by a previously cached signature
   h.api.client.auth.getSession = async () => ({ data: { session: null } });
   await assert.rejects(h.sign(), stale);
   assert.equal(h.requests.length, 1);
+});
+
+test('images signed in the same moment share one request per bucket, and a denied one fails alone', async () => {
+  const h = harness();
+  h.context.fetch = async (url, options) => {
+    h.requests.push({ url, options });
+    const body = JSON.parse(options.body);
+    return { ok: true, json: async () => body.paths
+      ? body.paths.map(p => p === 'b/denied.png' ? { path: p, error: 'not found', signedURL: null } : { path: p, error: null, signedURL: '/object/sign/qa/' + p + '?token=t' })
+      : { signedURL: '/object/sign/single?token=t' } };
+  };
+  const results = await Promise.allSettled([h.sign('profile-media', 'a/avatar.png'), h.sign('profile-media', 'a/banner.png'),
+    h.sign('profile-media', 'b/denied.png'), h.sign('custom-covers', 'a/cover.png')]);
+  assert.equal(h.requests.length, 2, 'one batch for profile-media, one single request for custom-covers');
+  const batch = h.requests.find(r => JSON.parse(r.options.body).paths);
+  assert.match(batch.url, /\/storage\/v1\/object\/sign\/profile-media$/);
+  assert.deepEqual(JSON.parse(batch.options.body).paths, ['a/avatar.png', 'a/banner.png', 'b/denied.png']);
+  assert.match(results[0].value, /a\/avatar\.png\?token=t$/);
+  assert.match(results[1].value, /a\/banner\.png\?token=t$/);
+  assert.equal(results[2].status, 'rejected');
+  assert.match(results[3].value, /single\?token=t$/);
+  assert.equal(await h.sign('profile-media', 'a/avatar.png'), results[0].value, 'batched results are cached like single ones');
+  assert.equal(h.requests.length, 2);
 });

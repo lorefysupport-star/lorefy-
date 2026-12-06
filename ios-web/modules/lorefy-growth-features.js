@@ -957,10 +957,12 @@
     try {
       var host = doc.getElementById("root") || doc.body;
       var mo = new MutationObserver(function (mutations) {
-        if (!mutations.some(function (mutation) {
-          return Array.prototype.some.call(mutation.addedNodes, function (node) { return node.nodeType === 1; }) ||
-            Array.prototype.some.call(mutation.removedNodes, function (node) { return node.nodeType === 1; });
+        var added = [];
+        mutations.forEach(function (mutation) { Array.prototype.forEach.call(mutation.addedNodes, function (node) { if (node.nodeType === 1) added.push(node); }); });
+        if (!added.length && !mutations.some(function (mutation) {
+          return Array.prototype.some.call(mutation.removedNodes, function (node) { return node.nodeType === 1; });
         })) return;
+        if (added.length) enhanceAddedNow(added);
         scheduleScanSafe();
         scheduleGrowthMaintenance();
       });
@@ -968,6 +970,13 @@
       doc.__lorefyGrowthObserver = mo;
     } catch (e) {}
     scheduleScanSafe();
+  }
+  // New feed cards and buttons are patched in the same frame React adds them, before the browser styles them.
+  // Left to the idle pass they restyled the whole page a second time and the save button popped in late.
+  function enhanceAddedNow(nodes) {
+    var cards = nodes.some(function (node) { return node.isConnected && (node.classList.contains("lf-review-card") || !!node.querySelector(".lf-review-card")); });
+    if (cards) { try { enhanceCommunityPage(); } catch (e) {} }
+    nodes.forEach(function (node) { if (node.isConnected) { try { enhanceInteractionAccessibility(node); } catch (e) {} } });
   }
   function scheduleScanSafe() {
     if (scanScheduled) return; scanScheduled = true;

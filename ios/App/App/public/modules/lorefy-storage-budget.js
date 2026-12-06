@@ -1,7 +1,7 @@
 /* Reclaim only reproducible downloads when a user save runs out of space. */
 (function (root) {
   'use strict';
-  var caches = ['lorefy.api.catalog.cache.v3', 'lorefy.characterCastCache.v20', 'lorefy.workRelations.v1'];
+  var caches = ['lorefy.api.catalog.cache.v3', 'lorefy.characterCastCache.v20', 'lorefy.workRelations.v1', 'lorefy.authorImages.v1'];
   function quota(error) {
     return error && (error.name === 'QuotaExceededError' || error.name === 'NS_ERROR_DOM_QUOTA_REACHED' || error.code === 22 || error.code === 1014);
   }

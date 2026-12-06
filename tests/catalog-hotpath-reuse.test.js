@@ -28,9 +28,9 @@ test('content checks reuse normalized strings across distinct catalog records', 
 test('normalization reuse is bounded and does not retain oversized input', () => {
   const {api, scope, maps} = policyContext();
   api.isExcludedTitle('First title');
-  for(let i=0;i<1200;i++) api.isExcludedTitle('Title '+i);
+  for(let i=0;i<8300;i++) api.isExcludedTitle('Title '+i);
   assert.ok(maps.length > 0, 'normalization has an inspectable bounded Map');
-  assert.ok(maps.every(m=>m.size<=1024));
+  assert.ok(maps.every(m=>m.size<=8192));
   const before = scope.normalizations;
   assert.equal(api.isExcludedTitle('First title'), false);
   assert.equal(scope.normalizations, before+1, 'evicted values recompute');

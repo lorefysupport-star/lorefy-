@@ -66,3 +66,18 @@ test('a verified auth identity inconsistent with the opening owner cannot replac
   const h = harness(); h.api.client.auth.getUser = async () => ({ data: { user: { id: 'b' } } });
   await assert.rejects(h.api.getSession(), stale); assert.equal(h.api.user.id, 'a'); assert.deepEqual(h.calls.flush, []);
 });
+
+test('the same access token is verified with /user once per five minutes, and never across accounts', async () => {
+  const h = harness(); h.api.client.auth.getSession = async () => ({ data: { session: { access_token: 'token-1', user: { id: h.api.user.id } } } });
+  {
+    await h.api.getSession(); await h.api.getSession(); assert.equal(h.calls.users, 1);
+    assert.ok(h.api._verifiedUser.expires - Date.now() <= 5 * 60 * 1000);
+    h.api._verifiedUser.expires = 0; await h.api.getSession(); assert.equal(h.calls.users, 2, 'an old verification expires');
+    h.api.client.auth.getSession = async () => ({ data: { session: { access_token: 'token-2', user: { id: 'a' } } } });
+    await h.api.getSession(); assert.equal(h.calls.users, 3, 'a refreshed token is verified again');
+    h.switchAccount(); h.api.client.auth.getSession = async () => ({ data: { session: { access_token: 'token-2', user: { id: 'b' } } } });
+    await h.api.getSession(); assert.equal(h.calls.users, 4, 'another account never reuses the verification');
+    h.api._verifiedUser = null; h.api.client.auth.getSession = async () => ({ data: { session: null } });
+    assert.equal(await h.api.getSession(), null); assert.equal(h.calls.users, 4, 'no session never asks /user');
+  }
+});

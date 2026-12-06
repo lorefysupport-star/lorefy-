@@ -79,6 +79,7 @@
   var PROFILE_MEDIA_BUCKET = "profile-media";
   var REVIEW_MEDIA_BUCKET = "review-media";
   var PROFILE_MEDIA_TTL = 60 * 60 * 24;
+  var VERIFIED_USER_TTL = 5 * 60 * 1000;
   var REVIEW_MEDIA_TTL = 60 * 60;
   var ACCOUNT_STORAGE_PREFIXES = [
     "lorefy.user.", "lorefy.characterRatings.", "lorefy.characterReview.",
@@ -359,13 +360,19 @@
       if (this.mode === "live"){
         var request = sessionReadScope(this);
         // Signed-out screens must not call /user and /logout on every render.
+        var token = "";
         if (typeof this.client.auth.getSession === "function") {
           var saved = await this.client.auth.getSession();
           assertSessionRead(this, request);
           if (saved.error) throw saved.error;
           if (!saved.data || !saved.data.session) { this.user = null; return null; }
+          token = String(saved.data.session.access_token || "");
         }
-        var r = await this.client.auth.getUser();
+        // The server checks this token on every request: asking /user again for the same token, a few
+        // minutes later, only adds a round trip before each profile, follow or save.
+        var verified = this._verifiedUser;
+        var reused = !!(token && verified && verified.token === token && verified.expires > Date.now() && sessionReadCurrent(this, verified.scope));
+        var r = reused ? { data:{ user:verified.user } } : await this.client.auth.getUser();
         assertSessionRead(this, request);
         var user = r && r.data && r.data.user;
         if (r.error && !["session_not_found", "refresh_token_not_found", "refresh_token_already_used", "bad_jwt", "user_not_found"].includes(r.error.code) && r.error.name !== "AuthSessionMissingError") {
@@ -379,6 +386,7 @@
         var expectedOwner = request.user || request.active;
         if (expectedOwner && user.id !== expectedOwner) throw invalidSessionError();
         this.user = user;
+        if (token && !reused) this._verifiedUser = { token:token, user:user, expires:Date.now() + VERIFIED_USER_TTL, scope:sessionReadScope(this) };
         this._sessionCleared = false;
         this.flushAppleAuthorization(user.id).catch(function(){
           console.warn("[Lorefy] Apple authorization retry deferred.");
@@ -397,6 +405,7 @@
       assertSessionRead(this, request);
       this._communityEpoch += 1;
       this._mediaUrlCache = null;
+      this._verifiedUser = null;
       request.epoch = this._communityEpoch;
       await this._stopCommunitySubscription();
       assertSessionRead(this, request);
@@ -716,7 +725,9 @@
       if (result.error) throw result.error;
       return result.data && typeof result.data === "object" ? result.data : null;
     },
-    getPublicProfile: async function(profileId){
+    // options.onMedia: return the profile without waiting for its images, then hand over the signed
+    // avatar, banner and custom artwork once they are ready (never called if the session changed).
+    getPublicProfile: async function(profileId, options){
       profileId = String(profileId || "").trim();
       if (this.mode !== "live" || !isUuid(profileId)) return null;
       var request = mediaRequestScope(this);
@@ -724,57 +735,57 @@
       assertMediaRequest(this, request);
       if (session && session.userId !== request.owner) throw invalidSessionError();
       if (!session) return null;
-      var result = await this.client.rpc("get_public_profile_social", { profile_ref:profileId });
+      var client = this.client, optional = function(promise){ return Promise.resolve(promise).catch(function(error){ return { error:error }; }); };
+      // Every projection is independent: send them together so a visit costs two round trips, not ten.
+      var replies = await Promise.all([
+        client.rpc("get_public_profile_social", { profile_ref:profileId }),
+        client.rpc("get_public_profile_artwork", { profile_ref:profileId }),
+        client.rpc("get_public_profile_appearance", { profile_ref:profileId }),
+        // Lists are a narrow public projection, never a read of another user's state.
+        optional(client.rpc("get_public_profile_lists", { profile_ref:profileId })),
+        // Top authors are optional: a failure (or a server without the function yet) only hides the shelf.
+        optional(client.rpc("get_public_profile_top_authors", { profile_ref:profileId })),
+        // A query builder only sends on then(); call it now so the whole wave leaves together.
+        optional(new Promise(function(resolve, reject){
+          client.from("community_posts").select("id", { count:"exact", head:true }).eq("user_id", profileId).is("parent_id", null).eq("is_deleted", false).then(resolve, reject);
+        }))
+      ]);
       assertMediaRequest(this, request);
+      var result = replies[0], artwork = replies[1], appearance = replies[2], lists = replies[3], topAuthors = replies[4], posts = replies[5];
       if (result.error) throw result.error;
       var row = Array.isArray(result.data) ? result.data[0] : result.data;
       if (!row) return null;
       var copy = Object.assign({}, row);
-      var artwork = await this.client.rpc("get_public_profile_artwork", { profile_ref:profileId });
-      assertMediaRequest(this, request);
       if (artwork.error) throw artwork.error;
       Object.assign(copy, artwork.data || {});
-      var appearance = await this.client.rpc("get_public_profile_appearance", { profile_ref:profileId });
-      assertMediaRequest(this, request);
       if (appearance.error) throw appearance.error;
       Object.assign(copy, appearance.data || {});
-      // Lists are a narrow public projection, never a read of another user's state.
-      try {
-        var lists = await this.client.rpc("get_public_profile_lists", { profile_ref:profileId });
-        if (lists.error) throw lists.error;
-        copy.profile_lists = Array.isArray(lists.data) ? lists.data : [];
-      } catch (error) {
-        copy.profile_lists = [];
-        copy.profile_lists_error = true;
-      }
-      assertMediaRequest(this, request);
-      // Top authors are optional: a failure (or a server without the function yet) only hides the shelf.
-      try {
-        var topAuthors = await this.client.rpc("get_public_profile_top_authors", { profile_ref:profileId });
-        copy.profile_top_authors = !topAuthors.error && Array.isArray(topAuthors.data) ? topAuthors.data : [];
-      } catch (error) { copy.profile_top_authors = []; }
-      assertMediaRequest(this, request);
-      // Resolve only this owner's projected artwork, never the viewer's choices.
-      for (var artworkKey of ["custom_work_covers", "custom_character_images"]){
-        var images = copy[artworkKey] || {};
-        await Promise.all(Object.keys(images).map(async function(key){
+      copy.profile_lists = !lists.error && Array.isArray(lists.data) ? lists.data : [];
+      if (lists.error) copy.profile_lists_error = true;
+      copy.profile_top_authors = !topAuthors.error && Array.isArray(topAuthors.data) ? topAuthors.data : [];
+      copy.post_count = !posts.error ? Number(posts.count) || 0 : Number(copy.post_count) || 0;
+      // Resolve only this owner's projected artwork, never the viewer's choices; all signatures in one wave.
+      var signing = [], media = {}, plain = {}, self = this;
+      ["custom_work_covers", "custom_character_images"].forEach(function(artworkKey){
+        var images = media[artworkKey] = Object.assign({}, copy[artworkKey] || {});
+        plain[artworkKey] = {};
+        Object.keys(images).forEach(function(key){
           var value = String(images[key] || "");
-          if (value.indexOf("lorefy-artwork:") !== 0) return;
-          try{ images[key] = await B._storageMediaUrl("custom-covers", value.slice(15), PROFILE_MEDIA_TTL); }
-          catch(e){ delete images[key]; }
-        }));
-        assertMediaRequest(this, request);
+          if (value.indexOf("lorefy-artwork:") !== 0) { plain[artworkKey][key] = images[key]; return; }
+          signing.push(B._storageMediaUrl("custom-covers", value.slice(15), PROFILE_MEDIA_TTL)
+            .then(function(url){ images[key] = url; }, function(){ delete images[key]; }));
+        });
+      });
+      signing.push(B._storageMediaUrl(PROFILE_MEDIA_BUCKET, copy.avatar, PROFILE_MEDIA_TTL).then(function(url){ media.avatar = url; }, function(){ media.avatar = ""; }));
+      signing.push(B._storageMediaUrl(PROFILE_MEDIA_BUCKET, copy.banner, PROFILE_MEDIA_TTL).then(function(url){ media.banner = url; }, function(){ media.banner = ""; }));
+      var signed = Promise.all(signing).then(function(){ assertMediaRequest(self, request); return media; });
+      if (options && typeof options.onMedia === "function") {
+        signed.then(options.onMedia, function(){});
+        delete copy.avatar; delete copy.banner;  // unsigned storage paths are never shown
+        return Object.assign(copy, plain);
       }
-      try{
-        var posts = await this.client.from("community_posts").select("id", { count:"exact", head:true }).eq("user_id", profileId).is("parent_id", null).eq("is_deleted", false);
-        if (!posts.error) copy.post_count = Number(posts.count) || 0;
-      }catch(e){ copy.post_count = Number(copy.post_count) || 0; }
-      assertMediaRequest(this, request);
-      try{ copy.avatar = await B._storageMediaUrl(PROFILE_MEDIA_BUCKET, copy.avatar, PROFILE_MEDIA_TTL); }catch(e){ copy.avatar = ""; }
-      assertMediaRequest(this, request);
-      try{ copy.banner = await B._storageMediaUrl(PROFILE_MEDIA_BUCKET, copy.banner, PROFILE_MEDIA_TTL); }catch(e){ copy.banner = ""; }
-      assertMediaRequest(this, request);
-      return copy;
+      await signed;
+      return Object.assign(copy, media);
     },
     _listProfileConnections: async function(profileId, kind, limit, offset){
       profileId = String(profileId || "").trim();
@@ -869,6 +880,7 @@
       assertSessionRead(this, request);
       this._communityEpoch += 1;
       this._mediaUrlCache = null;
+      this._verifiedUser = null;
       request.epoch = this._communityEpoch;
       await this._stopCommunitySubscription();
       assertSessionRead(this, request);
@@ -1120,19 +1132,14 @@
       if (!entry || !entry.pending && entry.expires <= now){
         cache.entries.delete(key);
         while (cache.entries.size >= 256) cache.entries.delete(cache.entries.keys().next().value);
-        // Reuse exact tokens for Smart CDN, without persisting them or extending their lifetime.
-        entry = {pending:true, expires:now + Math.max(0, Math.min(60000, lifetime * 1000 - 5000))};
+        // Reuse exact tokens for Smart CDN, without persisting them or extending their lifetime:
+        // an hour of a day-long token, so a revisit hits the CDN copy instead of the origin.
+        entry = {pending:true, expires:now + Math.max(0, Math.min(3600000, lifetime * 1000 - 5000))};
         cache.entries.set(key, entry);
         entry.promise = (async function(){
           try {
-            var response = await fetch(self._storageObjectUrl("sign", value, bucket), {
-              method:"POST", headers:headers, body:JSON.stringify({ expiresIn:lifetime })
-            });
+            var data = await self._signStorageObject(bucket, value, lifetime, headers);
             assertMediaRequest(self, request);
-            var data = null;
-            try{ data = await response.json(); }catch(e){}
-            assertMediaRequest(self, request);
-            if (!response.ok) throw new Error(data && (data.message || data.error) || "تعذّر تحميل الصورة.");
             var url = data && data.signedURL ? base + "/storage/v1" + data.signedURL : "";
             if (!url && cache.entries.get(key) === entry) cache.entries.delete(key);
             return url;
@@ -1145,6 +1152,40 @@
       var result = await entry.promise;
       assertMediaRequest(this, request);
       return result;
+    },
+    // Images asked for in the same moment (a profile's avatar, banner and custom covers) share one
+    // signing request per bucket instead of one each; a lone image keeps the single-object request.
+    _signStorageObject: function(bucket, path, lifetime, headers){
+      var self = this, queues = this._signQueues || (this._signQueues = new Map());
+      var key = JSON.stringify([global.LOREFY_SUPABASE.url, bucket, lifetime, headers && (headers.Authorization || headers.authorization) || ""]);
+      var queue = queues.get(key);
+      if (!queue) {
+        queue = []; queues.set(key, queue);
+        setTimeout(function(){ queues.delete(key); self._flushSignQueue(bucket, lifetime, headers, queue); }, 0);
+      }
+      return new Promise(function(resolve, reject){ queue.push({path:path, resolve:resolve, reject:reject}); });
+    },
+    _flushSignQueue: async function(bucket, lifetime, headers, items){
+      var failed = "تعذّر تحميل الصورة.";
+      try {
+        var single = items.length === 1;
+        var response = await fetch(single ? this._storageObjectUrl("sign", items[0].path, bucket)
+          : global.LOREFY_SUPABASE.url + "/storage/v1/object/sign/" + encodeURIComponent(bucket), {
+          method:"POST", headers:headers,
+          body:JSON.stringify(single ? { expiresIn:lifetime } : { expiresIn:lifetime, paths:items.map(function(item){ return item.path; }) })
+        });
+        var data = null;
+        try{ data = await response.json(); }catch(e){}
+        if (!response.ok) throw new Error(data && (data.message || data.error) || failed);
+        if (single) return items[0].resolve(data);
+        if (!Array.isArray(data)) throw new Error(failed);
+        items.forEach(function(item, index){
+          var row = data.filter(function(r){ return r && r.path === item.path; })[0] || data[index];
+          // A denied or missing object fails alone; the rest of the batch still shows.
+          if (row && row.error) item.reject(new Error(String(row.error)));
+          else item.resolve(row || null);
+        });
+      } catch(e) { items.forEach(function(item){ item.reject(e); }); }
     },
     _profileMediaUrl: async function(value){
       return this._storageMediaUrl(PROFILE_MEDIA_BUCKET, value, PROFILE_MEDIA_TTL);

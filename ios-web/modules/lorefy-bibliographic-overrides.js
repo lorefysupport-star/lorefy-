@@ -70,7 +70,18 @@
       publisherUrl:'https://www.safahat.org/books/' + row[1] + '/',
       coverUrl:'https://downloads.hindawi.org/covers/svg/270x360/' + row[1] + '.svg?v=5'};
   });
+  var normalizedCache = new Map();
   function normalize(value) {
+    var input = String(value || ''), hit = normalizedCache.get(input);
+    if (hit !== undefined) return hit;
+    var result = normalizeText(input);
+    if (input.length <= 256) {
+      if (normalizedCache.size >= 8192) normalizedCache.delete(normalizedCache.keys().next().value);
+      normalizedCache.set(input, result);
+    }
+    return result;
+  }
+  function normalizeText(value) {
     return String(value || '').normalize('NFKD').replace(/[\u064b-\u065f\u0670\u0640]/g,'')
       .replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[^\p{L}\p{N}]+/gu,' ').trim().toLowerCase();
   }
@@ -86,10 +97,13 @@
   var byTitle = new Map(entries.concat(libraryVerified,publisherVerifiedOther).map(function (entry) { return [normalize(entry.title),entry]; }));
   function find(work) {
     if (!work || !/^(?:رواية|كتاب|Novel|Book)$/.test(String(work.type || ''))) return null;
-    var author = normalize(work.auth || work.author).split(' ').sort().join(' ');
     var title = String(work.title || '').replace(/[،,]\s*كتاب\s+إلكتروني\s*$/,'');
+    // Every listed title is Arabic: other works skip both normalizations.
+    if (!/[\u0600-\u06ff]/.test(title)) return null;
     var entry = byTitle.get(normalize(title));
-    if (!entry || author !== normalize(entry.auth).split(' ').sort().join(' ')) return null;
+    if (!entry) return null;
+    var author = normalize(work.auth || work.author).split(' ').sort().join(' ');
+    if (author !== normalize(entry.auth).split(' ').sort().join(' ')) return null;
     return entry;
   }
   function apply(work) {

@@ -2,83 +2,65 @@
   "source": "Open Library",
   "license": "CC0",
   "licenseUrl": "https://openlibrary.org/developers/licensing",
-  "freeReads": 239,
-  "retrievedAt": "2026-12-03T14:57:38.548Z",
+  "freeReads": 5,
+  "retrievedAt": "2026-12-06T04:25:42.518Z",
   "queries": [
     {
-      "genre": "Fantasy",
-      "q": "subject:fantasy",
-      "sort": "editions",
-      "pages": 3
+      "q": "famous:رواية",
+      "type": "رواية",
+      "genre": "Popular"
     },
     {
-      "genre": "Fantasy",
-      "q": "subject:fantasy first_publish_year:[2015 TO 2026]",
-      "sort": "readinglog",
-      "pages": 3
+      "q": "famous:كتاب",
+      "type": "كتاب",
+      "genre": "Popular"
     },
     {
-      "genre": "Science Fiction",
-      "q": "subject:science_fiction",
-      "sort": "editions",
-      "pages": 3
-    },
-    {
-      "genre": "Science Fiction",
-      "q": "subject:science_fiction first_publish_year:[2015 TO 2026]",
-      "sort": "readinglog",
-      "pages": 3
-    },
-    {
-      "genre": "Horror",
-      "q": "subject:horror",
-      "sort": "editions",
-      "pages": 3
-    },
-    {
-      "genre": "Horror",
-      "q": "subject:horror first_publish_year:[2015 TO 2026]",
-      "sort": "readinglog",
-      "pages": 3
-    },
-    {
-      "genre": "Romance",
-      "q": "subject:romance",
-      "sort": "editions",
-      "pages": 3
-    },
-    {
-      "genre": "Romance",
-      "q": "subject:romance first_publish_year:[2015 TO 2026]",
-      "sort": "readinglog",
-      "pages": 3
-    },
-    {
-      "genre": "Mystery",
-      "q": "subject:mystery",
-      "sort": "editions",
-      "pages": 3
-    },
-    {
-      "genre": "Mystery",
-      "q": "subject:mystery first_publish_year:[2015 TO 2026]",
-      "sort": "readinglog",
-      "pages": 3
-    },
-    {
-      "genre": "",
-      "q": "id_project_gutenberg:*",
-      "sort": "editions",
-      "pages": 20
+      "q": "famous:كوميكس",
+      "type": "كوميكس",
+      "genre": "Popular"
     }
   ],
-  "inputHash": "61a803332e827673c1eb9c1112a128a95f9067eb84fd45926db520076549f670",
-  "added": 1430,
+  "inputHash": "5fa786cfc222d66998215e2baa4f5e73b0c85c5806b9680710450ff2ab748337",
+  "added": 10584,
   "parts": [
     181,
     182,
     183,
     184,
-    185
+    185,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    217,
+    218,
+    219,
+    220,
+    221,
+    222,
+    223,
+    224,
+    225,
+    226,
+    227,
+    228,
+    229,
+    230,
+    231,
+    232,
+    233,
+    234,
+    235,
+    236,
+    237,
+    238,
+    239,
+    240,
+    241,
+    242,
+    243
   ]
 }

@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-05T20:46:05.359Z
-Source commit: 6bc55ec1921ce8b648cd72f155cd9f6d12609bef
+Observed: 2026-12-06T21:55:13.168Z
+Source commit: e4f8fbce5544caad462e14b26f207e246bb7a61c
 
 # Tooling Source Inventory
 
@@ -32,7 +32,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/build-chapter-runtime.js](../../tools/build-chapter-runtime.js) (4115 bytes)
 - [tools/build-ios-simulator-local.sh](../../tools/build-ios-simulator-local.sh) (1281 bytes)
 - [tools/build-lucide-runtime.js](../../tools/build-lucide-runtime.js) (1307 bytes)
-- [tools/build-runtime-catalog.js](../../tools/build-runtime-catalog.js) (11343 bytes)
+- [tools/build-runtime-catalog.js](../../tools/build-runtime-catalog.js) (11646 bytes)
 - [tools/build-tester-lab.mjs](../../tools/build-tester-lab.mjs) (6130 bytes)
 - [tools/bump-preview-readers-assets.mjs](../../tools/bump-preview-readers-assets.mjs) (951 bytes)
 - [tools/bump-public-appearance-assets.mjs](../../tools/bump-public-appearance-assets.mjs) (1432 bytes)
@@ -48,6 +48,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/enrich-anilist-metadata.cjs](../../tools/enrich-anilist-metadata.cjs) (5947 bytes)
 - [tools/enrich-gcd-series.cjs](../../tools/enrich-gcd-series.cjs) (8764 bytes)
 - [tools/enrich-mangadex-links.js](../../tools/enrich-mangadex-links.js) (1521 bytes)
+- [tools/enrich-wikipedia-synopses.cjs](../../tools/enrich-wikipedia-synopses.cjs) (12088 bytes)
 - [tools/extract-atelier-headers.ps1](../../tools/extract-atelier-headers.ps1) (1639 bytes)
 - [tools/extract-elven-art.ps1](../../tools/extract-elven-art.ps1) (7788 bytes)
 - [tools/extract-motion-atelier.ps1](../../tools/extract-motion-atelier.ps1) (6906 bytes)
@@ -57,7 +58,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/import-mangadex-metadata.js](../../tools/import-mangadex-metadata.js) (5698 bytes)
 - [tools/import-openlibrary-comic-volumes.cjs](../../tools/import-openlibrary-comic-volumes.cjs) (11330 bytes)
 - [tools/import-openlibrary-dump.js](../../tools/import-openlibrary-dump.js) (7124 bytes)
-- [tools/import-openlibrary-popular.cjs](../../tools/import-openlibrary-popular.cjs) (9063 bytes)
+- [tools/import-openlibrary-popular.cjs](../../tools/import-openlibrary-popular.cjs) (13191 bytes)
 - [tools/import-ranobedb-dump.js](../../tools/import-ranobedb-dump.js) (7297 bytes)
 - [tools/import-wikidata-comics.cjs](../../tools/import-wikidata-comics.cjs) (14819 bytes)
 - [tools/import-wikidata-series.cjs](../../tools/import-wikidata-series.cjs) (13537 bytes)
@@ -127,6 +128,8 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/refresh-search-edition-assets.mjs](../../tools/refresh-search-edition-assets.mjs) (1797 bytes)
 - [tools/refresh-shelf-acceptance-assets.mjs](../../tools/refresh-shelf-acceptance-assets.mjs) (1544 bytes)
 - [tools/refresh-work-editor-media-assets.mjs](../../tools/refresh-work-editor-media-assets.mjs) (774 bytes)
+- [tools/repair-garbled-text.cjs](../../tools/repair-garbled-text.cjs) (2394 bytes)
 - [tools/replace-mal-covers.cjs](../../tools/replace-mal-covers.cjs) (4667 bytes)
+- [tools/strip-unlicensed-covers.cjs](../../tools/strip-unlicensed-covers.cjs) (1139 bytes)
 
 [[07-Source-Atlas]] | [[00-Home]]

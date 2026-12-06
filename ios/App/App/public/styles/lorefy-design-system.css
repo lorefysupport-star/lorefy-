@@ -394,7 +394,7 @@ html[dir='ltr'] :is(.lf-pref-board-cover-grid,.lf-cb-cover-grid) { direction:ltr
 }
 .lf-app.lf-app.lf-app .lf-profile-identity > div:first-child > p { font-size: var(--type-title2) !important; font-weight: 600 !important; }
 .lf-app.lf-app.lf-app .lf-profile-identity > p { margin-bottom: 12px !important; color: var(--ui-muted) !important; font-size: var(--type-footnote) !important; }
-.lf-app.lf-app.lf-app .lf-profile-identity > div:has(> button[aria-label="الحسابات التي أتابعها"]) { margin-bottom: 14px !important; gap: 18px !important; }
+.lf-app.lf-app.lf-app .lf-profile-identity > div.lf-profile-connections:not(svg) { margin-bottom: 14px !important; gap: 18px !important; }
 .lf-app.lf-app.lf-app .lf-profile-identity > div > button[aria-label] { min-height: 44px; min-width: 44px; color: var(--ui-ink); }
 .lf-app.lf-app.lf-app .lf-profile-identity > p:first-of-type { color: var(--ui-ink) !important; }
 .lf-app.lf-app.lf-app .lf-profile-identity button:is([aria-label="الحسابات التي أتابعها"], [aria-label="الحسابات التي تتابعني"]) { border: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--ui-ink) !important; }
@@ -753,7 +753,7 @@ html[dir='ltr'] :is(.lf-pref-board-cover-grid,.lf-cb-cover-grid) { direction:ltr
 .lf-app.lf-app.lf-app:is(.is-pink,.is-custom) .lf-profile-banner:has(> img[src^="data:image/svg+xml"])::before { background: none !important; }
 .lf-app.lf-app.lf-app.is-pink :is(.lf-social-avatar,.lf-community-post-avatar,.lf-reader-avatar,.lf-profile-banner > div:last-child,.lf-community-card > span) img[src^="data:image/svg+xml"] { filter: grayscale(1) sepia(1) saturate(3) hue-rotate(285deg) !important; }
 .lf-app.lf-app.lf-app:is(.is-pink,.is-custom) .lf-profile-banner button svg { stroke: var(--ui-action) !important; }
-.lf-app.lf-app.lf-app:is(.is-pink,.is-custom) .lf-profile-banner:has(> img[src^="data:image/svg+xml"]) > div:first-of-type { background: transparent !important; }
+.lf-app.lf-app.lf-app:is(.is-pink,.is-custom) .lf-profile-banner > img[src^="data:image/svg+xml"] ~ div:first-of-type { background: transparent !important; }
 .lf-app.lf-app.lf-app:is(.is-pink,.is-custom) :is(.lf-profile-rated-character,.lf-profile-preference-board,.lf-pref-board-icon,.lf-product-action-icon) { color: var(--ui-action) !important; }
 @media (max-width: 600px) {
   .lf-app.lf-app.lf-app .lf-community-compose-sheet { align-items: flex-end !important; padding: max(16px,var(--nc-top)) 0 0 !important; }
@@ -1005,7 +1005,7 @@ html .lf-app.lf-app.lf-app .lf-profile-review-entry .lf-review-card > div > div:
   min-height: 100px; padding: 10px !important; margin-block: 12px 4px !important;
   border: 1px solid var(--ui-line) !important; border-radius: var(--radius-s) !important; background: var(--ui-fill-soft) !important;
 }
-html .lf-app.lf-app.lf-app .lf-profile-review-entry .lf-review-card > div > div:has(> img) > img {
+html .lf-app.lf-app.lf-app .lf-profile-review-entry .lf-review-card > div > div:not(svg) > img {
   width: 56px !important; height: 80px !important; object-fit: cover; border-radius: var(--radius-s);
 }
 html .lf-app.lf-app.lf-app :is(.lf-community-post-actions,.lf-community-action-row,.lf-profile-review-entry .lf-review-card > div > div:last-child) {

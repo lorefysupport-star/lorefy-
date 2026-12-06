@@ -3399,6 +3399,7 @@ body.lf-pref-hub-open .lf-pref-board-hub {
   height: 12px !important;
 }
 .lf-profile-favorites > div:not(:has(img)) {
+  --lf-slot-icon-opacity: 0.85;
   border: 1px solid color-mix(in srgb, var(--lf-purple) 14%, var(--lf-line)) !important;
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--lf-purple) 6%, var(--lf-surface)), var(--lf-surface-subtle)) !important;
@@ -3407,7 +3408,8 @@ body.lf-pref-hub-open .lf-pref-board-hub {
     0 6px 14px -10px rgba(46, 26, 84, 0.32) !important;
   color: color-mix(in srgb, var(--lf-purple) 62%, var(--lf-ink-muted)) !important;
 }
-.lf-profile-favorites > div:not(:has(img)) svg { opacity: 0.85; }
+/* Through a variable: a bare svg after :has() made every DOM change re-check all icons. */
+.lf-profile-favorites > div svg:not(img) { opacity: var(--lf-slot-icon-opacity, 1); }
 
 /* ---- Detail (work) page: Apple-grade pass ---- */
 /* score tiles (بناء العالم / الشخصيات / الرسومات / القصة): boxy bordered → soft chips */

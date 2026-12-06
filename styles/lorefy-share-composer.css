@@ -129,7 +129,8 @@
 }
 .lf-export-template-art>*{grid-area:1/1;min-height:0}
 .lf-export-template-art img{display:block!important;max-width:100%!important;width:auto!important;height:100%!important;object-fit:contain!important;border-radius:2px!important;pointer-events:none!important}
-.lf-export-template-art:not(:has(img[src])) img,.lf-export-template-art:has(img[src]) svg{visibility:hidden!important}
+/* Class set by the composer once a preview is drawn: :has(img[src]) here made every image change re-check the page. */
+.lf-export-template-art:not(.has-image) img,.lf-export-template-art.has-image svg{visibility:hidden!important}
 /* Size sits under the preview as a segmented control: it changes the image the most. */
 .lf-export-formats{
   display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:2px!important;margin:8px auto 0!important;

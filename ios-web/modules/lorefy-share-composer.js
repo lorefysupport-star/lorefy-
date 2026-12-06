@@ -824,10 +824,10 @@
      small.avatar=result.loaded.avatar;small.backdrop=result.loaded.backdrop;
      var cv=root.document.createElement('canvas');cv.width=216;cv.height=Math.round(small.plan.height*.2);
      var context=cv.getContext('2d');context.scale(.2,.2);draw(context,model,ts,small,result.colors,en?'en':'ar');
-     t.image.src=cv.toDataURL();t.button.removeAttribute('title');
+     t.image.src=cv.toDataURL();t.image.parentNode&&t.image.parentNode.classList.add('has-image');t.button.removeAttribute('title');
     }catch(_){
      if(!valid())return;
-     t.image.removeAttribute('src');
+     t.image.removeAttribute('src');t.image.parentNode&&t.image.parentNode.classList.remove('has-image');
      t.button.setAttribute('title',en?'Preview unavailable. Select to retry.':'المعاينة غير متاحة. اختر القالب للمحاولة.');
     }
    }

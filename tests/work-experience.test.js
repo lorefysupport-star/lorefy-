@@ -92,5 +92,5 @@ test('cover picker localizes system labels without changing the work title and a
   assert.equal(i18n.translate('Hunter x Hunter · اختر غلاف المجلد','en'),'Hunter x Hunter · Choose volume cover');
   assert.equal(i18n.translate('Hunter x Hunter','en'),'Hunter x Hunter');
   assert.equal(i18n.translate('غلاف 4','ar'),'غلاف 4');
-  assert.match(read('styles/lorefy-work-experience.css'),/\.lf-work-cover-sheet div:has\(>\.lf-cover-choice\)/);
+  assert.match(read('styles/lorefy-work-experience.css'),/\.lf-work-cover-sheet div\.lf-cover-choice-grid\{/);
 });

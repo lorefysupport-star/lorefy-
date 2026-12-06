@@ -67,3 +67,12 @@ test('returning to media clears stale busy state and resumes only a current medi
  input.closest=()=>({});callback();assert.equal(events,1,'a subsequent People mode blocks the queued media lookup');
  assert.equal(sandbox.searchRetry.current,1);assert.ok(cancelled);assert.equal(query,'Dune','mode changes commit the current field, not stale debounced text');
 });
+test('screen changes warm a catalog type once, not on every route',async()=>{
+ const source=fs.readFileSync('modules/lorefy-api-catalog.js','utf8');
+ const code=source.slice(source.indexOf('  var routeTimer = null'),source.indexOf('  function applyCached('));
+ let loads=0;const timers=[];const global={document:{querySelector:()=>null},setTimeout(fn){timers.push(fn);return timers.length;},clearTimeout(){}};
+ const ctx={global,Date,normalizeSpaces:s=>s,cancelInputSearch(){},config:()=>({autoWarmCurrentType:true}),readRouteSearch:()=>'',readRouteType:()=>'Manga',search(){},loadType(){loads++;return Promise.resolve();}};
+ vm.runInNewContext(code+';this.go=scheduleRouteLoad;',ctx);
+ ctx.go();timers.shift()();ctx.go();timers.shift()();
+ assert.equal(loads,1);
+});

@@ -37,7 +37,12 @@ test('the Top authors picker searches the whole catalog, not the first 600 works
 
 test('catalog "Last, First" names display as "First Last" only when unambiguous', () => {
   assert.equal(api.displayName('Miura, Kentarou'), 'Kentarou Miura');
-  assert.equal(api.displayName('Smith, J., 1950'), 'Smith, J., 1950');
+  // Library life dates, qualifiers and a closing period are dropped so Wikipedia finds the person.
+  assert.equal(api.displayName('Smith, J., 1950'), 'J. Smith');
+  assert.equal(api.displayName('King, Stephen, 1947-'), 'Stephen King');
+  assert.equal(api.displayName('Fitzgerald, F. Scott (Francis Scott), 1896-1940'), 'F. Scott Fitzgerald');
+  assert.equal(api.displayName('Moench, Doug.'), 'Doug Moench');
+  assert.equal(api.displayName('Smith, A, B, C'), 'Smith, A, B, C');
   assert.equal(api.displayName('Jun Miura'), 'Jun Miura');
 });
 
@@ -70,7 +75,7 @@ test('search, work detail and the page are wired in and cache-pinned', () => {
   assert.match(read('modules/lorefy-product-tools.js'), /global\.LorefyAuthorPage && global\.LorefyAuthorPage\.open\(author\)\) return;/);
   for (const file of ['index.html', 'sw.js']) {
     const text = read(file);
-    assert.ok(text.includes('modules/lorefy-author-page.js?v=20261204-author-votes-v1'), file);
+    assert.ok(text.includes('modules/lorefy-author-page.js?v=20261206-authors-v5'), file);
     assert.ok(text.includes('styles/lorefy-author-page.css?v=20261204-author-votes-v1'), file);
   }
   const css = read('styles/lorefy-author-page.css');
@@ -104,7 +109,7 @@ test('portraits fall back to Wikidata P18, then to the matching AniList creator'
   const source = read('modules/lorefy-author-page.js');
   assert.match(source, /gateway\('anilist', 'https:\/\/graphql\.anilist\.co'\)/);
   // AniList only fills a missing portrait; it never replaces the Wikipedia image.
-  assert.match(source, /if \(result && result\.image\) return result;\s*return aniListPortrait\(name\)/);
+  assert.match(source, /if \(result && result\.image\) return result;\s*return otherPortrait\(\)/);
 });
 
 test('visitors see the owner Top authors through a narrow, guarded projection', () => {
@@ -130,6 +135,8 @@ test('author votes: one vote per reader that moves or clears, and a divisive mar
   assert.equal(api.verdictOf(3, 2).divisive, false, 'too few votes');
   assert.equal(api.verdictOf(9, 3).divisive, false, '75% is not a split');
   assert.equal(api.verdictOf(0, 0).share, 0);
+  // replaceChildren prints a null child as the word "null" (seen as "Like null" before votes load).
+  assert.doesNotMatch(read('modules/lorefy-author-page.js'), /replaceChildren\([^;]*: null\)/);
 });
 
 test('author votes live behind two guarded functions with the reaction rate limit', () => {
@@ -141,4 +148,47 @@ test('author votes live behind two guarded functions with the reaction rate limi
   assert.doesNotMatch(sql, /to anon/);
   const backend = read('backend/lorefy-backend.js');
   assert.match(backend, /rpc\("set_author_vote", \{ author_ref:authorKey, vote_value:vote > 0 \? 1 : vote < 0 \? -1 : 0 \}\)/);
+});
+
+test('a romanized name in brackets is the one looked up', () => {
+  assert.equal(api.displayName('鳥山 明 [Akira Toriyama]'), 'Akira Toriyama');
+  assert.equal(api.displayName('井上雄彦 (Takehiko Inoue)'), 'Takehiko Inoue');
+  assert.equal(api.displayName('Moore, Alan (Writer)'), 'Alan Moore', 'an English qualifier is still dropped');
+});
+
+test('a Wikidata match lends its photo only when exactly one writer has the name', () => {
+  const person = (id, ...jobs) => ({id, claims: {P106: jobs.map(job => ({mainsnak: {datavalue: {value: {id: job}}}}))}});
+  const jobs = {Q36180: 'writer', Q1028181: 'painter', Q82955: 'politician', Q6625963: 'novelist'};
+  const label = id => jobs[id] || '';
+  assert.equal(api.soleWriter([person('Q1', 'Q36180'), person('Q2', 'Q82955')], label).id, 'Q1');
+  assert.equal(api.soleWriter([person('Q1', 'Q36180'), person('Q2', 'Q6625963')], label), null, 'two writers share the name');
+  assert.equal(api.soleWriter([person('Q2', 'Q82955')], label), null, 'not a writer');
+});
+
+test('a signature or logo leading the article is not used as the portrait', () => {
+  assert.match(read('modules/lorefy-author-page.js'), /if \(\/signature\|autograph\|\\.svg\/i\.test\(image\)\) image = '';/);
+});
+
+test('Open Library is the last photo source, and only a photo that loads is used', () => {
+  const source = read('modules/lorefy-author-page.js');
+  assert.match(source, /anilist\.then\(function \(image\) \{ return image \|\| openLibrary; \}\)/, 'AniList is preferred, Open Library is next');
+  assert.match(source, /covers\.openlibrary\.org\/a\/olid\/' \+ encodeURIComponent\(id\) \+ '-L\.jpg\?default=false/);
+  assert.match(source, /authorKey\(a\) === key/, 'only the author with the same name');
+});
+
+test('saved author photos keep the newest entries and replace an old photo of the same author', () => {
+  let saved = {};
+  for (const k of ['a', 'b', 'c']) saved = api.keepImage(saved, k, 'https://x/' + k + '.jpg', 2);
+  assert.deepEqual(saved, { b: 'https://x/b.jpg', c: 'https://x/c.jpg' });
+  saved = api.keepImage(saved, 'b', 'https://x/b2.jpg', 2);
+  assert.deepEqual(Object.keys(saved), ['c', 'b']);
+  assert.equal(saved.b, 'https://x/b2.jpg');
+  assert.deepEqual(api.keepImage(null, 'a', 'u', 2), { a: 'u' });
+});
+
+test('other photo sources start once the article has no photo, not after Wikidata', () => {
+  const source = read('modules/lorefy-author-page.js');
+  assert.match(source, /if \(!page \|\| !page\.thumbnail\) otherPortrait\(\);/);
+  assert.match(source, /return otherPortrait\(\)\.then/);
+  assert.ok(read('modules/lorefy-storage-budget.js').includes("'lorefy.authorImages.v1'"), 'a full storage can reclaim the photo cache');
 });

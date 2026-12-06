@@ -96,6 +96,8 @@ function enrich(work){
 }
 picks.forEach(enrich);
 var byId=new Map(picks.map(function(w){return [String(w.id),w];}));
+// Rails show artwork: a pick whose cover the app cannot show stays searchable but is not promoted.
+function discoverable(w){var policy=root.LorefyCatalogPolicy,covers=root.LorefyCoverAPI;return (policy?policy.isDiscoveryEligible(w):true)&&(!covers||Boolean(covers.primary(w)));}
 function apply(records,bootstrap){
  records=Array.isArray(records)?records:[];var seen=new Set();
  records.forEach(function(w){if(!w)return;enrich(w);seen.add(String(w.id));var p=byId.get(String(w.id));if(!p||w.title!==p.title)return;
@@ -106,10 +108,10 @@ function apply(records,bootstrap){
  w._indexed=false;delete w._tasteGenreKeys;delete w._tasteAuthor;delete w._tasteType;
  if(w.contentRating==null||w.contentRating==='')w.contentRating='suggestive';
  if(p.isAdult===false)w.isAdult=false;
- w._discoveryEligible=policy?policy.isDiscoveryEligible(w):true;
+ w._discoveryEligible=discoverable(w);
  w.provenance=Object.assign({},w.provenance,{publisherUrl:p.editorialSource});
  });
- if(bootstrap)picks.forEach(function(p){if(!seen.has(String(p.id))){var w=JSON.parse(JSON.stringify(p));if(!w.contentRating)w.contentRating='suggestive';w._discoveryEligible=root.LorefyCatalogPolicy?root.LorefyCatalogPolicy.isDiscoveryEligible(w):true;records.push(w);}});
+ if(bootstrap)picks.forEach(function(p){if(!seen.has(String(p.id))){var w=JSON.parse(JSON.stringify(p));if(!w.contentRating)w.contentRating='suggestive';w._discoveryEligible=discoverable(w);records.push(w);}});
  return records;
 }
 var api={picks:picks,apply:apply};root.LorefyEditorialCatalog=api;

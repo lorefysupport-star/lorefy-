@@ -130,7 +130,7 @@ test('the sheet drag projects a flick, rubber-bands at the top and hands its spe
 test('entry and offline cache ship the shared engine and suppress duplicate route motion', () => {
   for(const name of ['index.html','sw.js']){
     const src=fs.readFileSync(path.join(__dirname,'..',name),'utf8');
-    assert.ok(src.includes('modules/lorefy-interface-continuity.js?v=20261204-apple-motion-v3'));
+    assert.ok(src.includes('modules/lorefy-interface-continuity.js?v=20261206-smooth-v1'));
     assert.ok(src.includes('styles/lorefy-interface-continuity.css?v=20261204-apple-motion-v1'));
   }
   const css=fs.readFileSync(path.join(__dirname,'../styles/lorefy-interface-continuity.css'),'utf8');
@@ -203,4 +203,15 @@ test('tabs and filters reveal the content they swap in, like the list folders', 
   // Same blur-and-rise as the folders; Reduce Motion keeps an opacity fade only.
   assert.match(src,/\{opacity:0,filter:'blur\(6px\)',translate:'0 8px'\}.*null,fadeIn\)/s);
   assert.match(src,/attributeFilter:\[[^\]]*'hidden','data-profile-section'\]/);
+});
+
+test('segmented thumb follows the selected button without CSS :has()', () => {
+  const { segmentState } = require(file);
+  const b = (on, tag = 'BUTTON') => ({ tagName: tag, getAttribute: k => (k === 'aria-selected' && on ? 'true' : null), classList: { contains: () => false } });
+  assert.deepEqual(segmentState([b(false), b(true), b(false)]), { segments: 3, index: 1, thumb: true });
+  assert.deepEqual(segmentState([b(false), b(false)]), { segments: 2, index: 0, thumb: false }, 'no selection, no thumb');
+  assert.equal(segmentState([b(true), b(), b(), b(), b(), b()]).thumb, false, 'six buttons fall back to plain buttons');
+  assert.deepEqual(segmentState([b(true)]), { segments: 2, index: 0, thumb: true }, 'one button keeps the old two-slot width');
+  const css = fs.readFileSync(path.join(__dirname, '../styles/lorefy-ios-controls.css'), 'utf8');
+  assert.doesNotMatch(css, /:has\(>button/);
 });

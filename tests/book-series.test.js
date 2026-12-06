@@ -117,6 +117,22 @@ test('Open Library popular import adds vetted genre novels and links Gutenberg t
   assert.equal(series.gutenbergFor(null, { id: 'x', gutenberg: 11 }, {}), 11);
 });
 
+test('Open Library breadth pass types nonfiction as books and standalone graphic novels as comics', () => {
+  const popular = require('../tools/import-openlibrary-popular.cjs');
+  const doc = (key, title, subject, extra) => Object.assign({ key: '/works/' + key, title, author_name: ['B. Author'], first_publish_year: 2001, cover_i: 9, edition_count: 6, readinglog_count: 40, subject }, extra);
+  // Older snapshots carry only the query text on each page; the query list holds the type.
+  const queries = [{ type: 'كتاب', q: 'subject:"psychology"' }, { type: 'كوميكس', q: 'subject:"graphic_novels"' }, { type: 'رواية', q: 'subject:"thriller"' }];
+  const result = popular.plan({ queries, results: [
+    { q: queries[0].q, genre: 'Psychology', docs: [doc('OL11W', 'Thinking Clearly', ['Psychology', 'Decision making']), doc('OL12W', 'A Mind Novel', ['Psychological fiction']),
+      doc('OL13W', 'Course Reader', ['Psychology'], { readinglog_count: 0 })] },
+    { q: queries[1].q, genre: 'Graphic Novel', docs: [doc('OL21W', 'Maus', ['Graphic novels', 'Holocaust']), doc('OL22W', 'Saga, Vol. 2', ['Graphic novels']),
+      doc('OL23W', 'Pluto', ['Graphic novels', 'Manga']), doc('OL24W', 'Old Comic', ['Comic books, strips, etc']), doc('OL25W', 'The Law of Heroes', ['Superheroes', 'Law'])] },
+    { q: queries[2].q, genre: 'Thriller', docs: [doc('OL11W', 'Thinking Clearly', ['Psychology'])] }
+  ] }, [{ id: 'ol-comics-works-ol24w', title: 'Old Comic', auth: 'B. Author', type: 'كوميكس' }]);
+  assert.deepEqual(result.newRows.map(w => [w.id, w.type, w.genres[0]]), [['ol-OL11W', 'كتاب', 'Psychology'], ['ol-OL21W', 'كوميكس', 'Graphic Novel']],
+    'fiction is not a book, an unread course book is left out, a book about superheroes is not a comic, numbered volumes and manga are not loose comics, an existing comic id is not imported twice, the first query decides the type');
+});
+
 test('comic volumes are numbered from their titles, grouped under the Wikidata series and shown on the series page', () => {
   const volumes = require('../tools/import-openlibrary-comic-volumes.cjs');
   assert.equal(volumes.volumeOf('Saga', 'Saga, Volume Five'), 5);
@@ -135,4 +151,18 @@ test('comic volumes are numbered from their titles, grouped under the Wikidata s
   const own = series.lookup(data, { id: 'wd-Q1', wikidataId: 'Q1', title: 'Saga', auth: 'Brian K. Vaughan', type: 'كوميكس' }, {});
   assert.equal(own.id, 'Q1');
   assert.equal(own.current, null);
+});
+
+test('Open Library bestsellers: nonfiction stays a book and the bestseller query types each work from its subjects', () => {
+  const popular = require('../tools/import-openlibrary-popular.cjs');
+  const doc = (key, title, subject) => ({ key: '/works/' + key, title, author_name: ['C. Writer'], first_publish_year: 2018, cover_i: 9, edition_count: 40, readinglog_count: 500, subject });
+  const queries = [{ type: 'كتاب', q: 'subject:"biography"' }, { type: 'auto', q: 'subject:"new york times bestseller"' }, { type: 'رواية', q: 'language:ara subject:fiction' }];
+  const result = popular.plan({ queries, results: [
+    { q: queries[0].q, genre: 'Biography', docs: [doc('OL31W', 'Educated', ['Biography', 'nyt:combined-print-and-e-book-nonfiction=2018-03-11'])] },
+    { q: queries[1].q, genre: 'Bestseller', docs: [doc('OL32W', 'Lessons', ['Fiction, general', 'New York Times bestseller']), doc('OL33W', 'Habits', ['Self-help techniques', 'New York Times bestseller'])] },
+    { q: queries[2].q, genre: 'Arabic', docs: [doc('OL34W', 'The Old Man and the Sea', ['Sea stories', 'Fiction'])] }
+  ] }, []);
+  assert.deepEqual(result.newRows.map(w => [w.id, w.type]), [['ol-OL31W', 'كتاب'], ['ol-OL32W', 'رواية'], ['ol-OL33W', 'كتاب'], ['ol-OL34W', 'رواية']],
+    'a nonfiction tag is not fiction; a Latin title from the Arabic query is kept without the Arabic genre');
+  assert.ok(!result.newRows.find(w => w.id === 'ol-OL34W').genres.includes('Arabic'));
 });

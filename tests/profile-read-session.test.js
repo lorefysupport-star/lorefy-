@@ -118,3 +118,17 @@ test('ink calls pass the request through with clean arguments and never run outs
   assert.equal(await h.api.claimInk('reading', '2026-12-04', 3), null);
   assert.equal(sent.length, 3);
 });
+
+test('a profile visit sends its projections in one wave, then signs every image in a second wave', async () => {
+  const h=harness(), gate=deferred(), entered=deferred();
+  h.hooks.get_public_profile_social=async value=>{ entered.resolve(); await gate.promise; return value; };
+  const pending=actions.profile(h); await entered.promise;
+  // While the first reply is still pending, every other projection has already been sent.
+  for (const name of ['get_public_profile_artwork','get_public_profile_appearance','get_public_profile_lists','get_public_profile_top_authors','community_posts'])
+    assert.ok(h.calls.includes(name), name + ' waits for another reply');
+  const media=deferred(), signing=deferred();
+  h.hooks.cover=async value=>{ signing.resolve(); await media.promise; return value; };
+  gate.resolve(); await signing.promise;
+  for (const name of ['portrait','avatar','banner']) assert.ok(h.calls.includes(name), name + ' waits for the cover');
+  media.resolve(); assert.equal((await pending).custom_work_covers.work,'signed:target/cover');
+});

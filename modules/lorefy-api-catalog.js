@@ -1226,7 +1226,7 @@
     global.history.__lorefyApiHooked = true;
   }
 
-  var routeTimer = null;
+  var routeTimer = null, warmedAt = {}, WARM_INTERVAL_MS = 10 * 60 * 1000;
   function scheduleRouteLoad() {
     var active=global.document&&global.document.querySelector&&global.document.querySelector('.lf-search-box input,[data-lorefy-catalog-search] input,input[data-lorefy-catalog-search]');
     if(active&&normalizeSpaces(active.value||'').length>=3&&active.closest&&!active.closest('[data-lorefy-search-local]'))return;
@@ -1237,7 +1237,11 @@
     routeTimer = global.setTimeout(function () {
       var q = readRouteSearch();
       var type = readRouteType();
-      loadType(type, { expandedOnly: true }).then(function () {
+      // One warm-up per type every ten minutes: a batch too big for the cache stays "incomplete",
+      // so warming on every screen change re-fetched it and rewrote ~500 KB of storage each time.
+      var warmKey = String(type || ''), now = Date.now();
+      var warm = now - (warmedAt[warmKey] || 0) < WARM_INTERVAL_MS ? Promise.resolve() : (warmedAt[warmKey] = now, loadType(type, { expandedOnly: true }).catch(function (error) { delete warmedAt[warmKey]; throw error; }));
+      warm.then(function () {
         if (q) return search(q, type);
         return null;
       }).catch(function () {});

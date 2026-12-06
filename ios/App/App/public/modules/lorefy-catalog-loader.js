@@ -10,7 +10,7 @@
   var loading = new Map();
   var activeQueue = Promise.resolve();
   var version = "20261203-catalog-gcd-v1";
-  var workerVersion = "20261205-text-cache-v1";
+  var workerVersion = "20261206-speed-v1";
   var searchIndexVersion = "20261203-catalog-gcd-v1";
   var refreshTimer = 0;
   var pendingProgressPart = 0;
@@ -79,28 +79,33 @@
     };
   }
 
+  // Each step walks the whole catalog; yielding between them keeps taps answered while parts arrive.
   function notify(part) {
-    try {
+    var steps = [function () {
       if (!workerCatalogReady && global.LorefyCatalogQuality && typeof global.LorefyCatalogQuality.apply === "function") {
         global.LorefyCatalogQuality.apply(global.LorefyMangaData);
       }
-    } catch (error) {}
-    try {
+    }, function () {
       if (!workerCatalogReady && global.LorefyCatalogIdentity && typeof global.LorefyCatalogIdentity.organizeCatalog === "function") {
         global.LorefyCatalogIdentity.organizeCatalog(global.LorefyMangaData, {
           aliases: global.LorefyCatalogAliases || (global.LorefyCatalogAliases = {})
         });
       }
-    } catch (error) {}
-    try { if (typeof global.__lorefyIngest === "function") global.__lorefyIngest(); } catch (error) {}
-    try {
-      if (!global.__lorefyIngestAsync && typeof global.__lorefyRefresh === "function") global.__lorefyRefresh();
-    } catch (error) {}
-    try {
-      global.dispatchEvent(new CustomEvent("lorefy:catalog-progress", {
-        detail: { part: part, loaded: Array.from(loaded), total: Number(manifest.partCount || 17) }
-      }));
-    } catch (error) {}
+    }, function () {
+      try { if (typeof global.__lorefyIngest === "function") global.__lorefyIngest(); } catch (error) {}
+      try {
+        if (!global.__lorefyIngestAsync && typeof global.__lorefyRefresh === "function") global.__lorefyRefresh();
+      } catch (error) {}
+      try {
+        global.dispatchEvent(new CustomEvent("lorefy:catalog-progress", {
+          detail: { part: part, loaded: Array.from(loaded), total: Number(manifest.partCount || 17) }
+        }));
+      } catch (error) {}
+    }];
+    (function run(index) {
+      try { steps[index](); } catch (error) {}
+      if (index + 1 < steps.length) idle(function () { run(index + 1); });
+    })(0);
   }
 
   function scheduleNotify(part, urgent) {
