@@ -5,7 +5,7 @@ window.LOREFY_RELEASE = window.LOREFY_RELEASE || {};
 // The web preview is static, so its /api/catalog and /api/media routes do not
 // exist. This public, anonymous gateway is also declared in lorefy-build-public.json.
 window.LOREFY_RELEASE.catalogProxyUrl = window.LOREFY_RELEASE.catalogProxyUrl ||
-  "https://qsroxmltioxqozmykens.supabase.co/functions/v1/lorefy-public";
+  "https://tutbvvpklyqtykqoacbz.supabase.co/functions/v1/lorefy-public";
 
 /* Optional restricted-media mode. Catalog artwork remains enabled unless a
    release explicitly opts into this guard. URL validation and proxy allowlists

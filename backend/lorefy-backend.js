@@ -253,12 +253,15 @@
         !/^(?:image\/jpeg|image\/png|image\/webp)$/.test(result.type)) throw new Error("Image compression failed.");
     return {type:result.type, size:result.size, body:result};
   }
+  // Links saved before the 2026-12 move to Mumbai name the Singapore project; its files were copied over.
+  var LEGACY_SUPABASE_ORIGIN = "https://qsroxmltioxqozmykens.supabase.co";
   function storagePathFromUrl(value, bucket){
     value = String(value || "");
     if (!/^https?:\/\//i.test(value)) return null;
     try{
       var parsed = new URL(value);
-      if (!global.LOREFY_SUPABASE || parsed.origin !== new URL(global.LOREFY_SUPABASE.url).origin) return null;
+      if (!global.LOREFY_SUPABASE || parsed.origin !== new URL(global.LOREFY_SUPABASE.url).origin &&
+          parsed.origin !== LEGACY_SUPABASE_ORIGIN) return null;
       var path = parsed.pathname;
       var markers = [
         "/storage/v1/object/sign/" + bucket + "/",
@@ -1031,7 +1034,9 @@
       var backend = this, soon = Date.now() / 1000 + 3600;
       for (var i = 0; i < STORED_MEDIA_KEYS.length; i++){
         var key = STORED_MEDIA_KEYS[i], raw = readLS(key);
-        var stale = raw ? Array.from(new Set(raw.match(SIGNED_PROFILE_URL) || [])).filter(function(url){ return signedUrlExpired(url, soon); }) : [];
+        var stale = raw ? Array.from(new Set(raw.match(SIGNED_PROFILE_URL) || [])).filter(function(url){
+          return signedUrlExpired(url, soon) || url.indexOf(LEGACY_SUPABASE_ORIGIN + "/") === 0;
+        }) : [];
         if (!stale.length) continue;
         var fresh = {};
         await Promise.all(stale.map(async function(url){

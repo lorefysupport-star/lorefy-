@@ -167,7 +167,7 @@ test("prepares a native runtime config without exposing server secrets", async (
     }
   });
   assert.match(runtime, /LOREFY_SUPABASE/);
-  assert.match(runtime, /https:\/\/qsroxmltioxqozmykens\.supabase\.co/);
+  assert.match(runtime, /https:\/\/tutbvvpklyqtykqoacbz\.supabase\.co/);
   assert.match(runtime, /sb_publishable_/);
   assert.match(runtime, /"betaGuestMode":false/);
   assert.match(runtime, /"betaPremiumUnlocked":true/);

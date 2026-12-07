@@ -1,5 +1,6 @@
 const SUPPORT_EMAIL = "lorefysupport@gmail.com";
-const baseUrl = "https://qsroxmltioxqozmykens.supabase.co/functions/v1/lorefy-public";
+// Links point at whichever project serves this page (Singapore or Mumbai during the region move).
+const baseUrl = (Deno.env.get("SUPABASE_URL") || "https://qsroxmltioxqozmykens.supabase.co") + "/functions/v1/lorefy-public";
 const IMAGE_HOSTS = new Set([
   "s3.anilist.co", "s4.anilist.co", "cdn.myanimelist.net", "myanimelist.net", "media.kitsu.app",
   "covers.openlibrary.org", "images.ranobedb.org", "uploads.mangadex.org", "books.google.com",

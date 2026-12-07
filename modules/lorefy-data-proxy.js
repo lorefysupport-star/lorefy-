@@ -65,7 +65,11 @@
     var parsed;
     try { parsed = new URL(targetUrl, global.location && global.location.href); } catch (_) { return targetUrl; }
     if (!/^https:$/i.test(parsed.protocol)) return targetUrl;
-    if (/\/functions\/v1\/lorefy-public\/media$/i.test(parsed.pathname)) return parsed.toString();
+    if (/\/functions\/v1\/lorefy-public\/media$/i.test(parsed.pathname)) {
+      // Saved links can name an older server; serve them from the current gateway.
+      var current = publicBase();
+      return current && parsed.searchParams.get("url") ? current + "/media" + parsed.search : parsed.toString();
+    }
     var localGateway = sameOriginBase();
     var location = global.location || {};
     if (localGateway && /^(?:http:|https:)$/.test(location.protocol || '') &&

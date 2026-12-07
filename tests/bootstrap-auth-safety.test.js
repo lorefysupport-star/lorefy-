@@ -18,7 +18,7 @@ test("first paint has a Lorefy bootstrap surface while deferred bundles load", (
 });
 
 test("OAuth fails closed until a real Supabase project is configured", () => {
-  assert.doesNotMatch(config, /qsroxmltioxqozmykens\.supabase\.co/);
+  assert.doesNotMatch(config, /(?:qsroxmltioxqozmykens|tutbvvpklyqtykqoacbz)\.supabase\.co/);
   assert.match(config, /window\.LOREFY_SUPABASE\s*=\s*window\.LOREFY_SUPABASE\s*\|\|\s*null/);
   assert.match(config, /google:\s*\{ enabled: !lorefyBetaGuest && \(lorefyCloudConfigured \|\| lorefyLocalHost\) \}/);
 });

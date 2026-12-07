@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const {stripTypeScriptTypes}=require('node:module');
 const source=stripTypeScriptTypes(fs.readFileSync('supabase/functions/lorefy-public/index.ts','utf8'));
-function harness(fetch){let handler;vm.runInNewContext(source,{Deno:{serve:fn=>handler=fn},fetch,URL,URLSearchParams,Response,Request,TextEncoder,TextDecoder,AbortSignal,Uint8Array,console});return path=>handler(new Request('https://example.test/functions/v1/lorefy-public/'+path));}
+function harness(fetch){let handler;vm.runInNewContext(source,{Deno:{serve:fn=>handler=fn,env:{get:()=>undefined}},fetch,URL,URLSearchParams,Response,Request,TextEncoder,TextDecoder,AbortSignal,Uint8Array,console});return path=>handler(new Request('https://example.test/functions/v1/lorefy-public/'+path));}
 test('rate limits remain retryable and browser consumers can read backoff headers',async()=>{
  const handle=harness(async()=>new Response('{"error":"rate limit"}',{status:429,headers:{'Retry-After':'37','X-RateLimit-Remaining':'0','X-RateLimit-Reset':'1234'}}));
  const response=await handle('catalog-mangadex?title=Fixture');assert.equal(response.status,429);
