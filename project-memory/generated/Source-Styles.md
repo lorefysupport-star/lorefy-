@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-06T21:55:13.168Z
-Source commit: e4f8fbce5544caad462e14b26f207e246bb7a61c
+Observed: 2026-12-07T15:11:04.270Z
+Source commit: e7c765e07191cdc2df0b42c2b461018231db3ad5
 
 # Styles Source Inventory
 
@@ -35,6 +35,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-glass-materials.css](../../styles/lorefy-glass-materials.css) (13662 bytes)
 - [styles/lorefy-home-cinema.css](../../styles/lorefy-home-cinema.css) (33314 bytes)
 - [styles/lorefy-home-immersive.css](../../styles/lorefy-home-immersive.css) (17688 bytes)
+- [styles/lorefy-home-rails.css](../../styles/lorefy-home-rails.css) (17035 bytes)
 - [styles/lorefy-import-studio.css](../../styles/lorefy-import-studio.css) (7224 bytes)
 - [styles/lorefy-interface-continuity.css](../../styles/lorefy-interface-continuity.css) (1147 bytes)
 - [styles/lorefy-interface-settings.css](../../styles/lorefy-interface-settings.css) (23033 bytes)

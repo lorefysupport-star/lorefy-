@@ -55,7 +55,7 @@ test('bulk comics retain verified subtitles without duplicating an already compl
 test('declared AI and erotic classifications are rejected in remote catalog paths',()=>{
   const fs=require('node:fs');
   const source=fs.readFileSync(require.resolve('../modules/lorefy-api-catalog'),'utf8');
-  assert.equal((source.match(/isAiGeneratedWork\(work\)/g)||[]).length,3);
+  assert.equal((source.match(/isAiGeneratedWork\(work\)/g)||[]).length,4); // includes the home rails (homeRail)
   assert.equal(policy.isExplicitWork({genres:['Erotic fiction']}),true);
   assert.equal(policy.isExplicitWork({genres:['Sex education']}),false);
 });

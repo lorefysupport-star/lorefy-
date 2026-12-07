@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-06T21:55:13.168Z
-Source commit: e4f8fbce5544caad462e14b26f207e246bb7a61c
+Observed: 2026-12-07T15:11:04.270Z
+Source commit: e7c765e07191cdc2df0b42c2b461018231db3ad5
 
 # Database Source Inventory
 
@@ -18,7 +18,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [supabase/functions/decoration-purchases/policy.mjs](../../supabase/functions/decoration-purchases/policy.mjs) (1319 bytes)
 - [supabase/functions/delete-account/index.ts](../../supabase/functions/delete-account/index.ts) (6667 bytes)
 - [supabase/functions/dispatch-notifications/index.ts](../../supabase/functions/dispatch-notifications/index.ts) (14324 bytes)
-- [supabase/functions/lorefy-public/index.ts](../../supabase/functions/lorefy-public/index.ts) (19597 bytes)
+- [supabase/functions/lorefy-public/index.ts](../../supabase/functions/lorefy-public/index.ts) (19735 bytes)
 - [supabase/migrations/20260722000000_account_foundation.sql](../../supabase/migrations/20260722000000_account_foundation.sql) (5151 bytes)
 - [supabase/migrations/20260722000100_entitlements.sql](../../supabase/migrations/20260722000100_entitlements.sql) (1337 bytes)
 - [supabase/migrations/20260813000911_public_reader_discovery.sql](../../supabase/migrations/20260813000911_public_reader_discovery.sql) (3018 bytes)
@@ -84,6 +84,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [supabase/migrations/20261205143148_drop_deleted_accounts_backup_20260618.sql](../../supabase/migrations/20261205143148_drop_deleted_accounts_backup_20260618.sql) (153 bytes)
 - [supabase/migrations/20261205180000_notification_push_settings.sql](../../supabase/migrations/20261205180000_notification_push_settings.sql) (1791 bytes)
 - [supabase/migrations/20261205180000_preset_themes.sql](../../supabase/migrations/20261205180000_preset_themes.sql) (1289 bytes)
+- [supabase/migrations/20261207120000_reviews_rls_single_check.sql](../../supabase/migrations/20261207120000_reviews_rls_single_check.sql) (2200 bytes)
 - [supabase/tests/profile_username_changes.sql](../../supabase/tests/profile_username_changes.sql) (3114 bytes)
 - [supabase/tests/quarter_ratings.sql](../../supabase/tests/quarter_ratings.sql) (2033 bytes)
 - [supabase/tests/review_account_privacy.sql](../../supabase/tests/review_account_privacy.sql) (2879 bytes)

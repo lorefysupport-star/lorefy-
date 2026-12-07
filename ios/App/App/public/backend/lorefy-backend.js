@@ -253,12 +253,15 @@
         !/^(?:image\/jpeg|image\/png|image\/webp)$/.test(result.type)) throw new Error("Image compression failed.");
     return {type:result.type, size:result.size, body:result};
   }
+  // Links saved before the 2026-12 move to Mumbai name the Singapore project; its files were copied over.
+  var LEGACY_SUPABASE_ORIGIN = "https://qsroxmltioxqozmykens.supabase.co";
   function storagePathFromUrl(value, bucket){
     value = String(value || "");
     if (!/^https?:\/\//i.test(value)) return null;
     try{
       var parsed = new URL(value);
-      if (!global.LOREFY_SUPABASE || parsed.origin !== new URL(global.LOREFY_SUPABASE.url).origin) return null;
+      if (!global.LOREFY_SUPABASE || parsed.origin !== new URL(global.LOREFY_SUPABASE.url).origin &&
+          parsed.origin !== LEGACY_SUPABASE_ORIGIN) return null;
       var path = parsed.pathname;
       var markers = [
         "/storage/v1/object/sign/" + bucket + "/",
@@ -1031,7 +1034,9 @@
       var backend = this, soon = Date.now() / 1000 + 3600;
       for (var i = 0; i < STORED_MEDIA_KEYS.length; i++){
         var key = STORED_MEDIA_KEYS[i], raw = readLS(key);
-        var stale = raw ? Array.from(new Set(raw.match(SIGNED_PROFILE_URL) || [])).filter(function(url){ return signedUrlExpired(url, soon); }) : [];
+        var stale = raw ? Array.from(new Set(raw.match(SIGNED_PROFILE_URL) || [])).filter(function(url){
+          return signedUrlExpired(url, soon) || url.indexOf(LEGACY_SUPABASE_ORIGIN + "/") === 0;
+        }) : [];
         if (!stale.length) continue;
         var fresh = {};
         await Promise.all(stale.map(async function(url){
@@ -1374,12 +1379,16 @@
             return true;
           }
           var batchPatch = {}, batchRemoved = [];
-          var sync = async function(expectedVersion){
-            return B.client.rpc("sync_user_state", {
+          // A save that matched the expected version leaves the server at base + patch, which this device
+          // already has: ask only for the new version instead of the whole state (up to ~800 KB) back.
+          // After a conflict the retry asks for the full state, so remote edits can be adopted below.
+          var sync = async function(expectedVersion, full){
+            var call = B.client.rpc("sync_user_state", {
               state_patch: batchPatch,
               removed_keys: batchRemoved,
               expected_version: expectedVersion
             });
+            return full || !call || typeof call.select !== "function" ? call : call.select("state_version");
           };
           var changes = Object.keys(patch).concat(removed);
           // The deployed RPC accepts at most 20 keys per patch. A new account
@@ -1411,7 +1420,7 @@
               throw conflict;
             }
             this._stateVersion = Number(latest.data && latest.data.version) || 0;
-            r = await sync(this._stateVersion);
+            r = await sync(this._stateVersion, true);
             if (!current()) return false;
           }
           if (r.error) throw r.error;

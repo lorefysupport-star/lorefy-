@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-06T21:55:13.168Z
-Source commit: e4f8fbce5544caad462e14b26f207e246bb7a61c
+Observed: 2026-12-07T15:11:04.270Z
+Source commit: e7c765e07191cdc2df0b42c2b461018231db3ad5
 
 # Tests Source Inventory
 
@@ -115,7 +115,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/book-showcase.test.js](../../tests/book-showcase.test.js) (7134 bytes)
 - [tests/book-spine-design.test.js](../../tests/book-spine-design.test.js) (2241 bytes)
 - [tests/booktok-library.test.js](../../tests/booktok-library.test.js) (2234 bytes)
-- [tests/bootstrap-auth-safety.test.js](../../tests/bootstrap-auth-safety.test.js) (4741 bytes)
+- [tests/bootstrap-auth-safety.test.js](../../tests/bootstrap-auth-safety.test.js) (4766 bytes)
 - [tests/brand-assets.test.js](../../tests/brand-assets.test.js) (1564 bytes)
 - [tests/build-hygiene.test.js](../../tests/build-hygiene.test.js) (1312 bytes)
 - [tests/build19-regressions.test.js](../../tests/build19-regressions.test.js) (24663 bytes)
@@ -123,7 +123,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/build21-regressions.test.js](../../tests/build21-regressions.test.js) (3281 bytes)
 - [tests/build33-recovery.test.js](../../tests/build33-recovery.test.js) (4430 bytes)
 - [tests/catalog-api-integrity-performance.test.js](../../tests/catalog-api-integrity-performance.test.js) (11305 bytes)
-- [tests/catalog-bulk-import.test.js](../../tests/catalog-bulk-import.test.js) (4812 bytes)
+- [tests/catalog-bulk-import.test.js](../../tests/catalog-bulk-import.test.js) (4774 bytes)
 - [tests/catalog-cleanup.test.js](../../tests/catalog-cleanup.test.js) (4864 bytes)
 - [tests/catalog-content-policy.test.js](../../tests/catalog-content-policy.test.js) (8678 bytes)
 - [tests/catalog-demand-loading.test.js](../../tests/catalog-demand-loading.test.js) (13046 bytes)
@@ -250,6 +250,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/feather-launch.test.js](../../tests/feather-launch.test.js) (1904 bytes)
 - [tests/feed-read-session.test.js](../../tests/feed-read-session.test.js) (9797 bytes)
 - [tests/followers-localization.test.js](../../tests/followers-localization.test.js) (3559 bytes)
+- [tests/foreground-refresh.test.js](../../tests/foreground-refresh.test.js) (1294 bytes)
 - [tests/frame-motion.test.js](../../tests/frame-motion.test.js) (15423 bytes)
 - [tests/frame-restoration.test.js](../../tests/frame-restoration.test.js) (14439 bytes)
 - [tests/frame-unity.test.js](../../tests/frame-unity.test.js) (4766 bytes)
@@ -269,6 +270,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/home-feed-refinement.test.js](../../tests/home-feed-refinement.test.js) (3048 bytes)
 - [tests/home-immersive.test.js](../../tests/home-immersive.test.js) (2440 bytes)
 - [tests/home-like-stability.test.js](../../tests/home-like-stability.test.js) (7187 bytes)
+- [tests/home-rails.test.js](../../tests/home-rails.test.js) (2088 bytes)
 - [tests/home-resume-hierarchy.test.js](../../tests/home-resume-hierarchy.test.js) (4103 bytes)
 - [tests/home-social-discovery.test.js](../../tests/home-social-discovery.test.js) (4702 bytes)
 - [tests/icon-hydration-stability.test.js](../../tests/icon-hydration-stability.test.js) (1147 bytes)
@@ -400,6 +402,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6083 bytes)
 - [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (9356 bytes)
 - [tests/recap-integrity.test.js](../../tests/recap-integrity.test.js) (1400 bytes)
+- [tests/region-move-media-links.test.js](../../tests/region-move-media-links.test.js) (961 bytes)
 - [tests/release-legal.test.js](../../tests/release-legal.test.js) (2531 bytes)
 - [tests/release-output-integrity.test.js](../../tests/release-output-integrity.test.js) (4202 bytes)
 - [tests/release-v11-regressions.test.js](../../tests/release-v11-regressions.test.js) (5410 bytes)
@@ -430,7 +433,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/scroll-restoration-batching.test.js](../../tests/scroll-restoration-batching.test.js) (5492 bytes)
 - [tests/search-editions.test.js](../../tests/search-editions.test.js) (6869 bytes)
 - [tests/search-field-accessibility.test.js](../../tests/search-field-accessibility.test.js) (2692 bytes)
-- [tests/search-gateway-resilience.test.js](../../tests/search-gateway-resilience.test.js) (3021 bytes)
+- [tests/search-gateway-resilience.test.js](../../tests/search-gateway-resilience.test.js) (3015 bytes)
 - [tests/search-suggestion-interface.test.js](../../tests/search-suggestion-interface.test.js) (4472 bytes)
 - [tests/search-ui-work-budget.test.js](../../tests/search-ui-work-budget.test.js) (30727 bytes)
 - [tests/secure-storage.test.js](../../tests/secure-storage.test.js) (5423 bytes)
@@ -446,13 +449,13 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/stable-picker-rendering.test.js](../../tests/stable-picker-rendering.test.js) (8300 bytes)
 - [tests/startup-network-order.test.js](../../tests/startup-network-order.test.js) (4254 bytes)
 - [tests/state-recovery-runtime.test.js](../../tests/state-recovery-runtime.test.js) (6083 bytes)
-- [tests/state-sync-deletions.test.js](../../tests/state-sync-deletions.test.js) (10597 bytes)
+- [tests/state-sync-deletions.test.js](../../tests/state-sync-deletions.test.js) (12093 bytes)
 - [tests/statistics-activity-dates.test.js](../../tests/statistics-activity-dates.test.js) (5176 bytes)
 - [tests/statistics-locale.test.js](../../tests/statistics-locale.test.js) (4252 bytes)
 - [tests/storage-budget.test.js](../../tests/storage-budget.test.js) (3035 bytes)
 - [tests/storage-operation-owner.test.js](../../tests/storage-operation-owner.test.js) (4875 bytes)
 - [tests/storage-signing-cache.test.js](../../tests/storage-signing-cache.test.js) (9208 bytes)
-- [tests/stored-media-renew.test.js](../../tests/stored-media-renew.test.js) (2359 bytes)
+- [tests/stored-media-renew.test.js](../../tests/stored-media-renew.test.js) (3024 bytes)
 - [tests/studio-decorations-sql.test.js](../../tests/studio-decorations-sql.test.js) (6811 bytes)
 - [tests/studio-decorations.test.js](../../tests/studio-decorations.test.js) (3559 bytes)
 - [tests/subscriptions.test.js](../../tests/subscriptions.test.js) (6074 bytes)

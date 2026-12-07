@@ -97,7 +97,9 @@
         if (protectedUrl !== raw) return protectedUrl;
       }
     } catch (_) {}
-    if (/\/functions\/v1\/lorefy-public\/media\?url=/i.test(raw)) return raw;
+    if (/\/functions\/v1\/lorefy-public\/media\?url=/i.test(raw)) {
+      return root && root.LorefyDataProxy && typeof root.LorefyDataProxy.mediaUrl === "function" ? root.LorefyDataProxy.mediaUrl(raw) : raw;
+    }
     var url = normalizeUrl(raw);
     if (!url || /^data:image\//i.test(url)) return url;
     // This publisher's static cover SVGs are displayed in img elements; the

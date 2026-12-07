@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-06T21:55:13.168Z
-Source commit: e4f8fbce5544caad462e14b26f207e246bb7a61c
+Observed: 2026-12-07T15:11:04.270Z
+Source commit: e7c765e07191cdc2df0b42c2b461018231db3ad5
 
 # Docs Source Inventory
 
@@ -110,6 +110,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [docs/PROFILE_SHOP_PREVIEW_2026-10-08.md](../../docs/PROFILE_SHOP_PREVIEW_2026-10-08.md) (6358 bytes)
 - [docs/public-appearance-audit.md](../../docs/public-appearance-audit.md) (3003 bytes)
 - [docs/QUARTER_RATINGS_VERIFICATION_2026-10-07.md](../../docs/QUARTER_RATINGS_VERIFICATION_2026-10-07.md) (3744 bytes)
+- [docs/region-move-mumbai.md](../../docs/region-move-mumbai.md) (6548 bytes)
 - [docs/RELEASE_BLOCKERS.md](../../docs/RELEASE_BLOCKERS.md) (6407 bytes)
 - [docs/RELEASE_OWNER_ACTIONS.md](../../docs/RELEASE_OWNER_ACTIONS.md) (6190 bytes)
 - [docs/REMAINING_BETA_PROGRESS_2026-10-04.md](../../docs/REMAINING_BETA_PROGRESS_2026-10-04.md) (2873 bytes)

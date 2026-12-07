@@ -1,0 +1,235 @@
+/* Home tab: Home / Community switch and discovery rails (modules/lorefy-home-rails.js). */
+.lf-home-screen { --lf-hr-ease: cubic-bezier(0.23, 1, 0.32, 1); --lf-hr-move: cubic-bezier(0.77, 0, 0.175, 1); }
+.lf-home-screen [data-tier="top"] { --tier: var(--ui-success); }
+.lf-home-screen [data-tier="high"] { --tier: var(--ui-action); }
+.lf-home-screen [data-tier="mid"] { --tier: var(--ui-gold); }
+.lf-home-screen [data-tier="low"] { --tier: var(--ui-danger); }
+
+/* The switch takes the title's place; the title stays for screen readers. */
+.lf-home-screen .lf-cinema-heading:has(.lf-home-switch) > h1 {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.lf-home-switch {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr; width: 100%; max-width: 220px; padding: 3px;
+  border-radius: 999px; background: var(--ui-fill); isolation: isolate;
+}
+.lf-home-switch::before {
+  content: ""; position: absolute; top: 3px; bottom: 3px; inset-inline-start: 3px; width: calc(50% - 3px);
+  border-radius: 999px; background: var(--ui-ink); z-index: -1; transition: transform 250ms var(--lf-hr-move);
+}
+.lf-home-switch[data-active="community"]::before { transform: translateX(-100%); }
+html[dir="ltr"] .lf-home-switch[data-active="community"]::before { transform: translateX(100%); }
+.lf-app .lf-home-switch > button {
+  min-height: 36px; padding: 0 10px; border: 0; border-radius: 999px; background: none; color: var(--ui-secondary);
+  font: inherit; font-size: 15px; font-weight: 700; letter-spacing: 0; cursor: pointer; transition: color 250ms ease;
+}
+.lf-app .lf-home-switch > button[aria-selected="true"] { color: var(--ui-bg); }
+/* "Community" is wider than "المجتمع"; keep it whole in the same pill. */
+html[lang="en"] .lf-app .lf-home-switch > button { padding: 0 4px; font-size: 14px; white-space: nowrap; }
+.lf-home-switch > button:focus-visible { outline: 2px solid var(--ui-action); outline-offset: 2px; }
+
+/* Each view hides the other's parts. Inside the home-cinema layer because its layered
+   `display: block !important` on review cards beats any unlayered rule. */
+@layer lorefy-home-cinema {
+  html .lf-app .lf-home-screen[data-home-view="home"] > .lf-home-community-heading,
+  html .lf-app .lf-home-screen[data-home-view="home"] > .lf-community-page > :not(.lf-friend-activity),
+  html .lf-app .lf-home-screen[data-home-view="community"] > :is(.lf-hr-rails, .lf-hr-tail),
+  html .lf-app .lf-home-screen[data-home-view="community"] > .lf-community-page > .lf-friend-activity { display: none !important; }
+}
+
+/* Shared rail parts */
+.lf-hr-section { margin: 20px 0 4px; }
+.lf-hr-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 0 16px 12px; }
+.lf-app .lf-hr-head h2 { margin: 0; color: var(--ui-ink); font-size: 22px; font-weight: 800; line-height: 1.2; letter-spacing: 0; }
+.lf-hr-head small { display: block; margin-top: 3px; color: var(--ui-secondary); font-size: 13px; }
+.lf-app .lf-hr-more {
+  flex: none; min-height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--ui-fill);
+  color: var(--ui-ink); font: inherit; font-size: 13px; font-weight: 700; letter-spacing: 0; cursor: pointer;
+}
+.lf-hr-track {
+  display: flex; gap: 12px; padding: 2px 16px 16px; overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none;
+}
+.lf-hr-track::-webkit-scrollbar { display: none; }
+.lf-hr-track > * { flex: none; scroll-snap-align: start; }
+.lf-hr-track > button { transition: transform 160ms var(--lf-hr-ease); -webkit-tap-highlight-color: transparent; }
+.lf-hr-track > button:active { transform: scale(0.97); }
+.lf-hr-track > button:focus-visible { outline: 2px solid var(--ui-action); outline-offset: 3px; }
+.lf-hr-type {
+  display: inline-flex; align-self: flex-start; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  background: color-mix(in srgb, var(--ui-action) 16%, transparent); color: var(--ui-action);
+}
+.lf-hr-type:empty { display: none; }
+
+/* New releases: spotlight over the cover's own blurred colours (always dark, like a poster). */
+.lf-app .lf-hr-spot {
+  position: relative; display: flex; align-items: flex-end; gap: 14px; width: min(84vw, 340px); height: 210px; padding: 16px;
+  overflow: hidden; isolation: isolate; border: 0; border-radius: 26px; background: #141416; color: #fff;
+  font: inherit; text-align: start; letter-spacing: 0; cursor: pointer;
+}
+.lf-hr-spot-wash {
+  position: absolute; inset: -32px; width: calc(100% + 64px); height: calc(100% + 64px); z-index: -2;
+  object-fit: cover; filter: blur(26px) saturate(1.5) brightness(0.6); transform: translateZ(0);
+}
+.lf-hr-spot::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent 70%); }
+.lf-hr-spot-index {
+  position: absolute; top: 4px; inset-inline-end: 14px; color: rgba(255, 255, 255, 0.16);
+  font-size: 66px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums;
+}
+.lf-hr-spot-cover {
+  flex: none; width: 112px; height: 168px; border-radius: 14px; object-fit: cover; background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+}
+.lf-hr-spot-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding-bottom: 4px; }
+.lf-hr-spot-text strong {
+  display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  font-size: 18px; font-weight: 800; line-height: 1.25;
+}
+.lf-hr-spot .lf-hr-type { background: rgba(255, 255, 255, 0.18); color: #fff; }
+.lf-hr-genres, .lf-hr-meta { color: rgba(255, 255, 255, 0.8); font-size: 12.5px; }
+
+/* Trending: a numbered chart, three rows per swipeable column. */
+.lf-hr-chart-column { display: flex; flex-direction: column; gap: 4px; width: min(84vw, 340px); }
+.lf-app .lf-hr-chart-row {
+  display: flex; align-items: center; gap: 12px; min-height: 84px; padding: 6px 8px 6px 6px; border: 0; border-radius: 18px;
+  background: none; color: var(--ui-ink); font: inherit; text-align: start; letter-spacing: 0; cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms var(--lf-hr-ease); -webkit-tap-highlight-color: transparent;
+}
+.lf-app .lf-hr-chart-row:active { background: var(--ui-fill); transform: scale(0.98); }
+.lf-hr-chart-row:focus-visible { outline: 2px solid var(--ui-action); outline-offset: 2px; }
+.lf-hr-chart-rank {
+  flex: none; width: 34px; color: var(--ui-ink); font-size: 30px; font-weight: 900; line-height: 1; text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.lf-hr-chart-column:first-child .lf-hr-chart-row:first-child .lf-hr-chart-rank { color: var(--ui-gold); }
+.lf-hr-chart-place { display: flex; flex: none; flex-direction: column; align-items: center; gap: 4px; width: 34px; }
+.lf-hr-chart-place .lf-hr-chart-rank { width: auto; }
+.lf-hr-chart-move { font-size: 10.5px; font-weight: 800; line-height: 1; white-space: nowrap; }
+.lf-hr-chart-move[data-move="up"] { color: var(--ui-success); }
+.lf-hr-chart-move[data-move="down"] { color: var(--ui-danger); }
+.lf-hr-chart-move[data-move="new"] { padding: 2px 5px; border-radius: 6px; background: var(--ui-gold); color: var(--ui-bg); }
+.lf-hr-chart-cover {
+  flex: none; width: 50px; height: 72px; border-radius: 10px; object-fit: cover; background: var(--ui-fill);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+}
+.lf-hr-chart-text { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; padding-bottom: 10px; border-bottom: 1px solid var(--ui-line); }
+.lf-hr-chart-row:last-child .lf-hr-chart-text { border-bottom: 0; }
+.lf-hr-chart-text strong {
+  display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 15px; font-weight: 700; line-height: 1.3;
+}
+.lf-hr-chart-text small { overflow: hidden; color: var(--ui-secondary); font-size: 12.5px; white-space: nowrap; text-overflow: ellipsis; }
+
+/* Friends' ratings (React): instant photos with the friend's face and a coloured score.
+   Same layer as home-cinema, whose layered !important rules would otherwise win. */
+@layer lorefy-home-cinema {
+html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="home"] > .lf-community-page { min-height: 0 !important; }
+html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-activity { padding: 0 !important; margin: 20px 0 4px !important; }
+html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-section > header { padding: 0 16px 12px !important; }
+html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-section > header h2 {
+  color: var(--ui-ink) !important; font-size: 22px !important; font-weight: 800 !important; letter-spacing: 0 !important;
+}
+html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-rail:not(.is-expanded) {
+  display: flex !important; gap: 14px !important; padding: 6px 16px 18px !important; overflow-x: auto !important; scroll-snap-type: x mandatory;
+}
+html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-item {
+  position: relative; display: flex !important; flex-direction: column !important; align-items: stretch !important;
+  flex: none !important; width: 128px !important; min-width: 0 !important; padding: 7px 7px 10px !important;
+  border-radius: 18px !important; background: var(--ui-surface) !important; scroll-snap-align: start;
+  box-shadow: 0 1px 0 var(--ui-line), 0 10px 24px rgba(0, 0, 0, 0.18); transform: rotate(-1.2deg);
+}
+html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-item:nth-child(even) { transform: rotate(1.2deg); }
+html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-cover,
+html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-cover img { border-radius: 12px !important; }
+html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-reader {
+  display: flex !important; align-items: center !important; gap: 6px !important; height: auto !important; min-height: 0 !important;
+  margin-top: -16px !important; padding: 0 4px !important; position: relative !important; z-index: 1 !important; /* face sits over the cover */ color: var(--ui-ink) !important; font-size: 12.5px !important; font-weight: 700 !important;
+}
+html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-reader > img {
+  flex: none; width: 30px !important; height: 30px !important; border-radius: 50% !important; border: 2.5px solid var(--ui-surface) !important;
+}
+html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-score {
+  display: inline-flex !important; align-self: flex-start !important; width: auto !important; min-height: 0 !important; justify-content: center !important; align-items: center; gap: 3px !important; margin: 6px 4px 0 !important; padding: 3px 8px !important;
+  border-radius: 999px !important; background: color-mix(in srgb, var(--tier, var(--ui-action)) 18%, transparent) !important;
+  color: var(--tier, var(--ui-action)) !important;
+}
+html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-score-value { color: inherit !important; font-weight: 800 !important; }
+}
+
+/* Latest reviews: quote cards. */
+.lf-app .lf-hr-quote {
+  position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; width: 264px; min-height: 172px;
+  padding: 20px 16px 14px; overflow: hidden; border: 1px solid var(--ui-line); border-radius: 22px; background: var(--ui-surface);
+  color: var(--ui-ink); font: inherit; text-align: start; letter-spacing: 0; cursor: pointer;
+}
+.lf-hr-quote-mark {
+  position: absolute; top: -22px; inset-inline-end: 12px; color: var(--tier, var(--ui-action)); opacity: 0.25;
+  font-size: 112px; font-weight: 900; line-height: 1; pointer-events: none;
+}
+.lf-hr-quote p {
+  position: relative; display: -webkit-box; margin: 0; overflow: hidden; -webkit-line-clamp: 4; -webkit-box-orient: vertical;
+  font-size: 15px; line-height: 1.55;
+}
+.lf-hr-quote-foot { display: flex; align-items: center; gap: 10px; }
+.lf-hr-quote-cover { flex: none; width: 34px; height: 50px; border-radius: 7px; object-fit: cover; background: var(--ui-fill); }
+.lf-hr-quote-who { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.lf-hr-quote-who b { font-size: 13px; }
+.lf-hr-quote-who small { overflow: hidden; color: var(--ui-secondary); font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
+.lf-hr-score {
+  flex: none; padding: 5px 9px; border-radius: 10px; font-size: 14px; font-weight: 800;
+  background: color-mix(in srgb, var(--tier, var(--ui-action)) 18%, transparent); color: var(--tier, var(--ui-action));
+}
+
+/* Loading placeholders sized like the rail they stand for, so nothing jumps when it arrives. */
+.lf-hr-skeleton { height: 290px; margin: 20px 16px 4px; border-radius: 26px; background: var(--ui-fill); animation: lf-hr-pulse 1.4s ease-in-out infinite; }
+.lf-hr-skeleton[data-rail="trending"] { height: 345px; border-radius: 20px; }
+@keyframes lf-hr-pulse { 50% { opacity: 0.55; } }
+
+/* Entrances: each block rises into place when it first shows (screen open, view switch, a rail
+   arriving). Short and small because Home opens many times a day; never blocks taps. */
+@keyframes lf-hr-rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes lf-hr-fade { from { opacity: 0; } }
+.lf-hr-section, .lf-home-screen[data-home-view] .lf-friend-activity,
+.lf-home-screen[data-home-view="community"] > .lf-community-page > article.lf-community-review-post {
+  animation: lf-hr-rise 280ms var(--lf-hr-ease) both;
+}
+.lf-hr-rails > :nth-child(2), .lf-home-screen[data-home-view="community"] > .lf-community-page > article:nth-of-type(2) { animation-delay: 50ms; }
+.lf-home-screen[data-home-view="home"] .lf-friend-activity, .lf-home-screen[data-home-view="community"] > .lf-community-page > article:nth-of-type(3) { animation-delay: 90ms; }
+.lf-hr-tail > .lf-hr-section, .lf-home-screen[data-home-view="community"] > .lf-community-page > article:nth-of-type(4) { animation-delay: 120ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lf-home-switch::before, .lf-hr-track > button, .lf-hr-chart-row { transition: none; }
+  .lf-hr-skeleton { animation: none; }
+  .lf-hr-section, .lf-home-screen[data-home-view] .lf-friend-activity,
+  .lf-home-screen[data-home-view="community"] > .lf-community-page > article.lf-community-review-post { animation-name: lf-hr-fade; }
+}
+
+/* Community view: each review becomes a card led by the reader's verdict.
+   Score pill and quote bar take the rating's colour; the work sits in a tinted strip. */
+@layer lorefy-home-cinema {
+  html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="community"] article.lf-community-review-post {
+    margin: 0 12px 12px !important; padding: 16px 14px 6px !important; width: auto !important;
+    border: 1px solid var(--ui-line) !important; border-radius: 24px !important; background: var(--ui-surface) !important;
+  }
+  html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-review-post .lf-cinema-review-score {
+    display: inline-flex !important; align-items: center; gap: 6px; width: fit-content; margin: 4px 0 2px !important; padding: 4px 10px !important;
+    border-radius: 999px !important; background: color-mix(in srgb, var(--tier, var(--ui-action)) 16%, transparent) !important;
+  }
+  html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-review-post .lf-cinema-review-score :is(b, span, svg) {
+    color: var(--tier, var(--ui-action)) !important; font-weight: 800 !important;
+  }
+  html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-review-post .lf-community-review-copy {
+    margin: 8px 0 12px !important; padding-inline-start: 12px !important; border-inline-start: 3px solid var(--tier, var(--ui-action)) !important;
+    color: var(--ui-ink) !important; font-size: 16.5px !important; line-height: 1.6 !important;
+  }
+  html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-review-post .lf-community-work-card {
+    padding: 10px !important; border: 0 !important; border-radius: 16px !important;
+    background: color-mix(in srgb, var(--tier, var(--ui-action)) 7%, var(--ui-fill-soft, var(--ui-fill))) !important;
+  }
+  html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-review-post .lf-review-work-art {
+    flex: none; width: 52px !important; height: 78px !important; border-radius: 10px !important; overflow: hidden;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  }
+  html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-review-post .lf-community-action-row {
+    margin-top: 4px !important; border-top: 0 !important;
+  }
+}

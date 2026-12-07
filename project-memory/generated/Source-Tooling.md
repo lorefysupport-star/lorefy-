@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-06T21:55:13.168Z
-Source commit: e4f8fbce5544caad462e14b26f207e246bb7a61c
+Observed: 2026-12-07T15:11:04.270Z
+Source commit: e7c765e07191cdc2df0b42c2b461018231db3ad5
 
 # Tooling Source Inventory
 
@@ -128,6 +128,12 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/refresh-search-edition-assets.mjs](../../tools/refresh-search-edition-assets.mjs) (1797 bytes)
 - [tools/refresh-shelf-acceptance-assets.mjs](../../tools/refresh-shelf-acceptance-assets.mjs) (1544 bytes)
 - [tools/refresh-work-editor-media-assets.mjs](../../tools/refresh-work-editor-media-assets.mjs) (774 bytes)
+- [tools/region-move/acl-from-old.sql](../../tools/region-move/acl-from-old.sql) (1489 bytes)
+- [tools/region-move/ask-passwords.ps1](../../tools/region-move/ask-passwords.ps1) (2388 bytes)
+- [tools/region-move/ask-storage-keys.ps1](../../tools/region-move/ask-storage-keys.ps1) (2613 bytes)
+- [tools/region-move/copy-storage.mjs](../../tools/region-move/copy-storage.mjs) (3168 bytes)
+- [tools/region-move/extras.sql](../../tools/region-move/extras.sql) (4822 bytes)
+- [tools/region-move/move-database.sh](../../tools/region-move/move-database.sh) (5135 bytes)
 - [tools/repair-garbled-text.cjs](../../tools/repair-garbled-text.cjs) (2394 bytes)
 - [tools/replace-mal-covers.cjs](../../tools/replace-mal-covers.cjs) (4667 bytes)
 - [tools/strip-unlicensed-covers.cjs](../../tools/strip-unlicensed-covers.cjs) (1139 bytes)

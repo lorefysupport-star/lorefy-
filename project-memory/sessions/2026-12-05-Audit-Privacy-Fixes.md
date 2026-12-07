@@ -320,3 +320,88 @@ Owner request: many famous novels missing, most Western author photos missing, f
 
   - Work detail still turns on its two sheets in the first frame.
   - Suite 3846/3846; iOS bundle synced.
+
+## Server and data speed audit (2026-12-07)
+
+Read-only audit of Supabase `qsroxmltioxqozmykens` (Singapore, Postgres 17); no production change was made.
+
+- Origin floor is about 180 ms p50 per request from Saudi Arabia (`/auth/v1/user` p50 181 ms): distance, not database work.
+- Reviews RLS uses `private.can_interact_with_review(id)` (SECURITY DEFINER, not inlined, re-reads the review per row). Feed limit 30 measured 23.5 ms as authenticated; pg_stat mean 78.6 ms. Rewrite proposed, awaiting approval.
+- Edge logs (24 h, one tester): the review feed set (reviews, profiles `in.(...)`, reactions) repeated 150-210 times in about 3 hours; the post feed (`community_posts` limit 60) 120 times.
+- Root cause: both feeds reloaded fully on every `visibilitychange` back to visible (`uploads/files/lorefy-app.js` community effect; `modules/lorefy-community.js` install).
+
+Client fixes (source + ios-web/public synced, not committed, no build):
+- `backend/lorefy-backend.js` push asks `sync_user_state` for `select=state_version` only; a conflict retry still asks for the full row. Deployed function returns `TABLE(state_data, state_version)` (checked read-only).
+- Returning to the app reuses a feed loaded under 60 s ago (realtime keeps it current); a failed load or `state.error` lets the next return retry. Test: `tests/foreground-refresh.test.js` (source-shape check, not a runtime test).
+- Full suite 3849/3849 before the review follow-up; focused community/sync/foreground tests 211/211 after it.
+
+Limit: events missed while the app was backgrounded for under 60 s appear only after the next realtime event, pull-to-refresh, or a later return.
+Server proposals pending explicit approval: RLS rewrite for reviews/comments/reactions; region move nearer Saudi users; Auth connection strategy to percentage.
+
+## Reviews RLS single check applied to production (2026-12-07)
+
+Owner approved ("نعم") the RLS rewrite. Applied migration `reviews_rls_single_check` (file `supabase/migrations/20261207120000_reviews_rls_single_check.sql`).
+- New `private.can_view_author_review(author, review_is_public)` (SECURITY DEFINER, `search_path=''`, execute to authenticated only); the reviews SELECT policy uses it on the row instead of re-reading the review by id.
+- `private.can_interact_with_review` keeps its signature; its block checks are inlined instead of two nested calls. Reactions, comments and RPCs benefit unchanged.
+- Before: logic equivalence over 220,990 viewer/review pairs, 0 differences. After: real-policy counts for all 490 viewers matched expected for reviews and reactions (0 mismatches); anon still sees 0 reviews.
+- Speed as the most active author: feed of 100 reviews 24.4 ms -> 3.7 ms; reactions for them 78.6 ms -> 15.0 ms (EXPLAIN ANALYZE execution time, third run).
+- Not changed: comments policy (still calls the two block functions per row), INSERT paths, region (about 180 ms network floor remains).
+
+## Region move to Mumbai: database copied (2026-12-07)
+
+Owner approved the move ("ايه نعم اعملها", +10 USD/month). New project `tutbvvpklyqtykqoacbz` (ap-south-1). Plan and scripts: `docs/region-move-mumbai.md`, `tools/region-move/`.
+- Database copied with `move-database.sh` from WSL (passwords typed by the owner in `ask-passwords.ps1`). Counts match: users 496, profiles 496, reviews 451, user_state 469; 13 storage policies, 7 realtime tables, `on_auth_user_created`, 92 migrations.
+- Vault `lorefy_push_webhook_secret` made inside the new database; `private.dispatch_notification_push` points at the new ref.
+- Found: the new project's default privileges had granted anon/authenticated ALL on every restored table and function (anon could call `record_decoration_purchase`, `begin_account_deletion`). Fixed with `acl-from-old.sql` (exact old grants); table (265) and function (77) ACL hashes now equal the old project. The script now runs this step after every restore.
+- The old project is untouched and still serves the app.
+Still to do: 14 edge function secrets and Apple/Google providers (owner), storage copy (676 files), app config switch, cut-over re-copy (script fails on an already-filled database), build only on request.
+Dumps with user data sit in WSL `~/lorefy-move` (mode 700): delete after cut-over.
+- Edge function secrets done in the new project (2026-12-07): the old project has only 7, all set; the 6 shared ones have the same SHA256 digest as the old project, and `PUSH_WEBHOOK_SECRET` matches the new Vault secret's digest. Owner pasted the APNs key; Claude set only the non-secret ids.
+- Auth in the new project now matches the old (2026-12-07): Apple on (client id `com.lorefy.app`, no OAuth secret, same as old: native ID-token sign-in), Google on (same web client id; owner pasted the client secret), email provider off, signup switches equal, Site URL and redirect `com.lorefy.app://auth/callback` (old dev entry `http://127.0.0.1:8002/` not copied). Google Cloud project "Lorefy Auth" (second Google account in the owner's browser) client "Lorefy Web" now lists both Supabase callbacks; the old one stays until the old project is retired.
+- Storage copied (2026-12-07) with `ask-storage-keys.ps1` (owner pasted both service_role keys) + `copy-storage.mjs`: 676 copied, 0 failed; buckets keep private, size and type limits. Byte totals equal for custom-covers and review-media; the old profile-media had 2 more files by the check (live uploads), so the cut-over must copy again (re-runnable, upsert). `copy-storage.mjs` now sends `sb_secret_` keys in `apikey` only.
+
+## Region move: cut-over prepared in source (2026-12-07)
+
+- Config now points at `tutbvvpklyqtykqoacbz` (Mumbai) with its publishable key: `config/lorefy-build-public.json`,
+  `config/lorefy-release.json`, `config/lorefy-runtime.js`; synced with `npm run ios:prepare` and `npx cap copy ios`.
+  No native build, commit or push. App Store Connect privacy/support URLs still name the old `lorefy-public`.
+- Old-host links saved in `user_state` (about 36k signed storage links, 269 cover proxy links on 2026-12-07):
+  `LEGACY_SUPABASE_ORIGIN` in `backend/lorefy-backend.js` (storagePathFromUrl accepts it; `_renewStoredMediaUrls`
+  re-signs such links even before expiry); `modules/lorefy-data-proxy.js` mediaUrl rebuilds any `lorefy-public/media`
+  link on the current gateway, and `modules/lorefy-cover-api.js` displayUrl routes through it. Server tables hold
+  storage paths only (checked: no old-host text in profiles, posts, reviews, user_custom_covers).
+- `tools/region-move/move-database.sh --cutover` (and `ask-passwords.ps1 -Cutover`) for the final data copy;
+  copied to WSL `~/lorefy-move`, `bash -n` clean, not run.
+- Tests: `tests/stored-media-renew.test.js` (legacy case), new `tests/region-move-media-links.test.js`,
+  `tests/search-gateway-resilience.test.js` fake Deno now has `env`. Full suite 3850/3850 before the new test file.
+- Limits: not verified on a device; the cut-over run, storage re-copy and TestFlight build need the owner.
+
+## Home tab redesign: Home / Community switch and discovery rails (2026-12-07)
+
+Owner: the community page was "very ugly"; asked for competitor research (Letterboxd, Fable, AniList, StoryGraph) and
+approved a mockup plus a gaming-app reference (upcoming, new releases, friends, latest reviews) "in a very different style".
+- `modules/lorefy-home-rails.js` (new): a "الرئيسية | المجتمع" switch replaces the home title (h1 kept for screen
+  readers; choice in `lorefy.home.view.v1`). Home view: new releases (spotlight cards over a blurred cover), trending now
+  (numbered chart, three rows per swipeable column; replaced "coming soon" tickets on owner request), friends' ratings (React `lf-friend-activity` restyled as tilted photo cards), latest reviews (quote cards
+  read from the rendered feed; spoiler reviews never qualify because SpoilerGate does not render their copy). Community
+  view: the existing feed as rounded cards; score pill, quote bar and work strip take a rating tier colour
+  (`tier()`: >=4.25 top, >=3.5 high, >=2.5 mid; colours `--ui-success`, `--ui-action`, `--ui-gold`, `--ui-danger`).
+- `LorefyApiCatalog.homeRail(kind)` in `modules/lorefy-api-catalog.js`: AniList via the catalog gateway, 6 h cache in
+  `lorefy.home.rails.v1`, catalog policy filter, works added to the catalog so they open normally. AniList rejects an
+  explicit null date filter (400) and sometimes returns old series for `startDate_greater`; both handled.
+- `styles/lorefy-home-rails.css`: view hiding, friend and community-card rules sit inside `@layer lorefy-home-cinema`,
+  because that layer's `!important` rules beat any unlayered rule.
+- index.html and sw.js list the new files (api-catalog version bumped, cache name v54). Tests: new
+  `tests/home-rails.test.js`; `tests/catalog-bulk-import.test.js` now counts 4 policy checks. Full suite 3854/3854.
+  Synced with `npm run ios:prepare` and `npx cap copy ios`. Checked in the browser preview (demo, 375x812, dark and light).
+- Not done: spoiler blur in place of the gate button, special layouts for list/ranking/quote posts, English pass on a
+  device, physical-device check. No build, commit or push.
+- Follow-up (2026-12-07, owner: more development, fitting motion, fix errors):
+  - Trending badges: `rankMoves()` in `modules/lorefy-home-rails.js` keeps the last two trending lists in
+    `lorefy.home.trend-ranks.v1` and marks each row "▲n", "▼n" or "جديد" against the list before the last change
+    (nothing on a first visit). Test in `tests/home-rails.test.js`.
+  - Each rail has its own slot, so a late rail no longer redraws the one above; skeletons match rail heights (290/345 px).
+  - Motion (animate skill): sections, friends and community cards rise 8 px over 280 ms with 50/90/120 ms stagger on
+    first show or view switch; switch thumb 250 ms ease-in-out; reduced motion keeps a fade only.
+  - Fixes: English "Community" label was clipped (14 px, 4 px padding in English); thumb direction now follows
+    `html[dir="ltr"]` instead of `lang`. Asset versions `home-rails-v4`, sw cache v57; friend avatar now above the cover (cover is position:relative); friend score pill no longer stretched (explore-studio forced width 100%). Full suite 3855/3855.

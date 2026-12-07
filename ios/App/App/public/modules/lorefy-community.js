@@ -1982,7 +1982,8 @@
     observer.observe(doc.documentElement, { childList:true, subtree:true });
     global.addEventListener("lorefy:routechange", scheduleEnhance);
     global.addEventListener('online',scheduleRefresh);
-    doc.addEventListener('visibilitychange',function () { if (!doc.hidden) scheduleRefresh(); });
+    // Coming back within a minute keeps the loaded feed; realtime already kept it current.
+    doc.addEventListener('visibilitychange',function () { if (!doc.hidden && (state.error || !state.loadedAt || Date.now() - state.loadedAt >= 60000)) scheduleRefresh(); });
     var backend = global.LorefyBackend;
     if (!isDemo() && backend && backend.subscribeCommunity) backend.subscribeCommunity(scheduleRefresh).then(function (unsubscribe) { state.unsubscribe = unsubscribe; }).catch(function () {});
     global.addEventListener("lorefy:open-reader-posts", function (event) { openReaderPosts(event.detail || identity()); });

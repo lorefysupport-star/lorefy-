@@ -1310,7 +1310,62 @@
     }
   }
 
+  // Home rails: AniList titles trending now ("trending") or started in the last nine months ("fresh").
+  // The works join the catalog so they open like any other; each list is kept for six hours.
+  var HOME_RAIL_KEY = "lorefy.home.rails.v1", HOME_RAIL_TTL = 6 * 3600000, homeRailJobs = {};
+  function homeRail(kind) {
+    if (kind !== "trending" && kind !== "fresh") return Promise.reject(new Error("Unknown rail"));
+    if (!enabledProvider("anilist")) return Promise.resolve([]);
+    var cached = read(HOME_RAIL_KEY, {}) || {}, entry = cached[kind];
+    function ready(rows) {
+      var policy = global.LorefyCatalogPolicy;
+      var works = rows.map(function (row) { return row.work; }).filter(function (work) {
+        return work && !(policy && (policy.isExcludedWork(work) || policy.isExplicitWork(work) || policy.isAiGeneratedWork(work)));
+      });
+      applyWorks(works, { source: "home-rail" });
+      return rows.filter(function (row) { return works.indexOf(row.work) !== -1; }).map(function (row) {
+        var existing = findDuplicateWork(row.work);
+        return { work: existing || row.work, start: row.start, genres: row.work.genres || [] };
+      });
+    }
+    if (entry && Date.now() - entry.at < HOME_RAIL_TTL && Array.isArray(entry.rows)) return Promise.resolve(ready(entry.rows));
+    if (homeRailJobs[kind]) return homeRailJobs[kind];
+    var since = new Date(Date.now() - 270 * 86400000);
+    // Unused filters are left out: AniList rejects an explicit null date filter.
+    var variables = kind === "trending"
+      ? { sort: ["TRENDING_DESC"] }
+      : { status: "RELEASING", since: since.getFullYear() * 10000 + (since.getMonth() + 1) * 100 + since.getDate(), sort: ["POPULARITY_DESC"] };
+    var queryText = "query LorefyHomeRail($status:MediaStatus,$since:FuzzyDateInt,$sort:[MediaSort]){Page(page:1,perPage:18){media(type:MANGA,status:$status," +
+      "startDate_greater:$since,sort:$sort,isAdult:false){id idMal isAdult title{romaji english native} synonyms coverImage{large medium} " +
+      "averageScore popularity favourites chapters volumes status format countryOfOrigin genres description(asHtml:false) startDate{year month day} " +
+      "staff(sort:RELEVANCE,perPage:2){nodes{name{full}}}}}}";
+    var job = homeRailJobs[kind] = fetchJson(providerPostUrl("anilist", "https://graphql.anilist.co"), {
+      method: "POST",
+      headers: Object.assign(headers(), { "Content-Type": "application/json" }),
+      body: JSON.stringify({ query: queryText, variables: variables })
+    }).then(function (json) {
+      var media = json && json.data && json.data.Page && json.data.Page.media;
+      if (!Array.isArray(media)) throw new Error("AniList: invalid rail response");
+      var rows = media.map(function (item) {
+        var work = mapAniList(item), start = item.startDate || {};
+        // AniList sometimes returns an old series despite startDate_greater.
+        if (variables.since && (start.year || 0) * 10000 + (start.month || 0) * 100 + (start.day || 0) < variables.since) return null;
+        return work && { work: work, start: start };
+      }).filter(Boolean);
+      var store = read(HOME_RAIL_KEY, {}) || {};
+      store[kind] = { at: Date.now(), rows: rows };
+      write(HOME_RAIL_KEY, store);
+      return ready(rows);
+    }).catch(function (error) {
+      // An old list beats an empty rail when AniList is unreachable.
+      if (entry && Array.isArray(entry.rows)) return ready(entry.rows);
+      throw error;
+    }).finally(function () { delete homeRailJobs[kind]; });
+    return job;
+  }
+
   global.LorefyApiCatalog = {
+    homeRail: homeRail,
     CACHE_KEY: CACHE_KEY,
     STATE_KEY: STATE_KEY,
     TYPES: TYPES,

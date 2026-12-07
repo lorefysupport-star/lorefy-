@@ -1,10 +1,10 @@
 {
   "appUrl": "https://lorefy-help.m-a-f-sh10.chatgpt.site",
-  "privacyPolicyUrl": "https://qsroxmltioxqozmykens.supabase.co/functions/v1/lorefy-public/privacy",
-  "supportUrl": "https://qsroxmltioxqozmykens.supabase.co/functions/v1/lorefy-public/support",
-  "supabaseUrl": "https://qsroxmltioxqozmykens.supabase.co",
-  "catalogProxyUrl": "https://qsroxmltioxqozmykens.supabase.co/functions/v1/lorefy-public",
-  "supabasePublishableKey": "sb_publishable_pzkU4L-rF1fI22arSJAtOw_RhfHb7zd",
+  "privacyPolicyUrl": "https://tutbvvpklyqtykqoacbz.supabase.co/functions/v1/lorefy-public/privacy",
+  "supportUrl": "https://tutbvvpklyqtykqoacbz.supabase.co/functions/v1/lorefy-public/support",
+  "supabaseUrl": "https://tutbvvpklyqtykqoacbz.supabase.co",
+  "catalogProxyUrl": "https://tutbvvpklyqtykqoacbz.supabase.co/functions/v1/lorefy-public",
+  "supabasePublishableKey": "sb_publishable_8kTp66rTA9azyiZjzh1_vA_7u2tAbUd",
   "appleBundleId": "com.lorefy.app",
   "appleServiceId": "com.lorefy.app"
 }
