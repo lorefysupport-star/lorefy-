@@ -1374,12 +1374,16 @@
             return true;
           }
           var batchPatch = {}, batchRemoved = [];
-          var sync = async function(expectedVersion){
-            return B.client.rpc("sync_user_state", {
+          // A save that matched the expected version leaves the server at base + patch, which this device
+          // already has: ask only for the new version instead of the whole state (up to ~800 KB) back.
+          // After a conflict the retry asks for the full state, so remote edits can be adopted below.
+          var sync = async function(expectedVersion, full){
+            var call = B.client.rpc("sync_user_state", {
               state_patch: batchPatch,
               removed_keys: batchRemoved,
               expected_version: expectedVersion
             });
+            return full || !call || typeof call.select !== "function" ? call : call.select("state_version");
           };
           var changes = Object.keys(patch).concat(removed);
           // The deployed RPC accepts at most 20 keys per patch. A new account
@@ -1411,7 +1415,7 @@
               throw conflict;
             }
             this._stateVersion = Number(latest.data && latest.data.version) || 0;
-            r = await sync(this._stateVersion);
+            r = await sync(this._stateVersion, true);
             if (!current()) return false;
           }
           if (r.error) throw r.error;

@@ -214,3 +214,29 @@ test('dynamic removals are deduplicated and retain the twenty-key batch limit', 
   assert.deepEqual(h.calls.map(call => call.removed_keys.length), [20, 5]);
   assert.equal(new Set(h.calls.flatMap(call => call.removed_keys)).size, 25);
 });
+
+test('a save asks only for the new version; a conflict retry still adopts the other device edit', async () => {
+  const h = harness({local: {[library]: 'old-library', [lists]: 'old-lists'}, remote: {[library]: 'old-library', [lists]: 'old-lists'}});
+  assert.equal(await h.api.pull(owner), true);
+  const rpc = h.api.client.rpc, asked = [];
+  h.api.client.rpc = (name, args) => {
+    const run = () => rpc.call(h.api.client, name, args);
+    return {
+      select: columns => { asked.push(columns); return run().then(r => r.error ? r : {data: r.data.map(row => ({state_version: row.state_version}))}); },
+      then: (ok, fail) => { asked.push('full'); return run().then(ok, fail); }
+    };
+  };
+  h.storage.setItem(library, 'edit-1');
+  assert.equal(await h.api.push(), true);
+  assert.deepEqual(asked, ['state_version'], 'a matching save downloads no state');
+  assert.equal(h.cloud()[library], 'edit-1');
+  h.serverEdit(lists, 'other-device-lists');
+  h.storage.setItem(library, 'edit-2');
+  assert.equal(await h.api.push(), true);
+  assert.deepEqual(asked, ['state_version', 'state_version', 'full'], 'conflict retry asks for the full state');
+  assert.equal(h.storage.getItem(lists), 'other-device-lists', 'the other device edit is adopted');
+  h.storage.setItem(library, 'edit-3');
+  assert.equal(await h.api.push(), true);
+  assert.deepEqual(h.cloud(), {[library]: 'edit-3', [lists]: 'other-device-lists'});
+  assert.equal(asked.length, 4, 'the next save matches the version again');
+});
