@@ -3,6 +3,15 @@
 Written for the next agent (Codex) taking over while the previous agent is paused.
 Read this file, then `AGENTS.md`, `PROJECT_MAP.md` and `project-memory/13-Project-Story.md`.
 
+## Branch (decided by the owner, 2026-12-08)
+
+Same repository, separate branch. Before any change, create `android/start` from
+`ui/apple-foundation` (`git switch -c android/start origin/ui/apple-foundation`) and do all Android
+work there. Push only to `android/start`, after the owner says yes. Never push to
+`ui/apple-foundation` or `main`: the iOS work continues there and the two branches are merged later.
+Keep shared source changes (`modules/`, `styles/`, `index.html`, ...) small and only where Android
+needs them, so the later merge stays easy.
+
 ## Who you work for
 
 - The owner is non-technical. **Reply in Arabic**, in very simple words, one step at a time.
