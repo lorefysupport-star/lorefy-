@@ -3,14 +3,14 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-07T15:11:04.270Z
-Source commit: e7c765e07191cdc2df0b42c2b461018231db3ad5
+Observed: 2026-12-08T02:28:34.900Z
+Source commit: 06949090373cb946f60f8b02b73ba8a55e9379c5
 
 # Shell Source Inventory
 
 Paths and sizes only. Inclusion does not mean the file was semantically reviewed or the feature was tested.
 
-- [AGENTS.md](../../AGENTS.md) (6522 bytes)
+- [AGENTS.md](../../AGENTS.md) (6614 bytes)
 - [app.json](../../app.json) (957 bytes)
 - [capacitor.config.json](../../capacitor.config.json) (399 bytes)
 - [config/lorefy-config.js](../../config/lorefy-config.js) (7200 bytes)

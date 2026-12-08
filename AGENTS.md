@@ -1,5 +1,7 @@
 # Lorefy Build 34 source
 
+**Android work (2026-12-08):** read `ANDROID-HANDOFF.md` first. It lists the owner rules, the backend status and the Android task list.
+
 The application root is this repository root. Read README.md, docs/BUILD34_READINESS.md, and docs/BUILD34_KNOWN_GAPS.md before changing it.
 
 This is the current HTML/CSS/JavaScript application with vendored React/ReactDOM and a Capacitor/Swift iOS shell. EAS is build/submission infrastructure; do not convert it to the older Expo React Native prototype. The previous prototype remains in Git history.

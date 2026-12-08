@@ -405,3 +405,8 @@ approved a mockup plus a gaming-app reference (upcoming, new releases, friends, 
     first show or view switch; switch thumb 250 ms ease-in-out; reduced motion keeps a fade only.
   - Fixes: English "Community" label was clipped (14 px, 4 px padding in English); thumb direction now follows
     `html[dir="ltr"]` instead of `lang`. Asset versions `home-rails-v4`, sw cache v57; friend avatar now above the cover (cover is position:relative); friend score pill no longer stretched (explore-studio forced width 100%). Full suite 3855/3855.
+
+## Android handoff (2026-12-08)
+
+- Added `ANDROID-HANDOFF.md` at the repo root and a pointer at the top of `AGENTS.md`, so another agent (Codex) can start the Android version. No `android/` folder exists yet; the file lists the iOS-only native parts (LorefyPurchases, Apple sign-in, APNs push, AdMob ids) and their Android equivalents, the owner rules, and the pending Mumbai cut-over.
+- Documentation only; no source, config or backend change.
