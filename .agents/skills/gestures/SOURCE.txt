@@ -1,0 +1,2 @@
+Source: https://github.com/emilkowalski/skills/tree/f2a50de0df80919bea4a498af1c7d2b38bce5ebf/skills/gestures
+Installed 2026-12-04 after reading; instructions only, no scripts.

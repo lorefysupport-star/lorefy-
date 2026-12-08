@@ -410,3 +410,4 @@ approved a mockup plus a gaming-app reference (upcoming, new releases, friends, 
 
 - Added `ANDROID-HANDOFF.md` at the repo root and a pointer at the top of `AGENTS.md`, so another agent (Codex) can start the Android version. No `android/` folder exists yet; the file lists the iOS-only native parts (LorefyPurchases, Apple sign-in, APNs push, AdMob ids) and their Android equivalents, the owner rules, and the pending Mumbai cut-over.
 - Documentation only; no source, config or backend change.
+- Skills for the next agent: copied the MIT-licensed instruction skills we use (ponytail x4, Emil Kowalski's animate/animation-performance/choreograph/gestures/review-animations/apple-design, apple-hig) into `.agents/skills/` so Codex loads them from the repo; `ANDROID-HANDOFF.md` now says to install ui-ux-pro-max (`uipro init --ai codex`) and superpowers (Codex plugin marketplace) and when to use each. Full suite 3855/3855.

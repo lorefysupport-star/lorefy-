@@ -15,6 +15,44 @@ Read this file, then `AGENTS.md`, `PROJECT_MAP.md` and `project-memory/13-Projec
   release signing without an explicit request. Local debug builds and `npx cap add android` are fine.
 - Paying invoices, accepting terms and creating accounts are the owner's job.
 
+## Skills: install them first, then use them on every task
+
+The previous agent worked with these skills. Use the same ones.
+
+**Already in this repo (nothing to install):** `.agents/skills/` holds ponytail, ponytail-review,
+ponytail-audit, ponytail-debt, animate, animation-performance, choreograph, gestures,
+review-animations, apple-design and apple-hig. Codex loads them automatically when it runs in
+this repository (see `.agents/skills/README.md`). If a skill does not show up, restart Codex.
+
+**Install these yourself once:**
+
+1. **ui-ux-pro-max** (with its sub-skills ui-styling, design-system, brand, design, banner-design,
+   slides). From the repo root: `npm install -g ui-ux-pro-max-cli`, then `uipro init --ai codex`.
+   It needs Python 3 for its search scripts. Source:
+   https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
+2. **superpowers** (systematic-debugging, test-driven-development, verification-before-completion,
+   writing-plans, brainstorming and more). In Codex: Plugins, then install "Superpowers" from the
+   official marketplace. Source: https://github.com/obra/superpowers
+
+Installing these is the agent's own setup and needs no owner approval. If an install fails, tell
+the owner in one simple Arabic sentence and continue with the skills you have.
+
+**When to use them (the owner's standing rule, without being asked):**
+
+- Any coding task: `ponytail` (smallest complete change). After a non-trivial change and before
+  reporting done: `ponytail-review` on that change. Whole-repo audits: `ponytail-audit`.
+- Any bug or failing test: superpowers `systematic-debugging` first. Before saying something
+  works: `verification-before-completion`.
+- Any UI work (screens, components, layout, color, accessibility): `ui-ux-pro-max` first; add
+  `ui-styling` and `design-system` for tokens and styling.
+- Motion, springs, gestures, sheets: `animate`, `gestures`, `choreograph`, `animation-performance`,
+  `review-animations` and `apple-design`. Keep the app's look on Android: same tokens, same motion,
+  with Android behaviour where it matters (back button, system bars).
+- `apple-hig` is for Apple-style design reviews; on Android, use it only to keep the shared look.
+
+Not needed for Android: graphify (no `graphify-out/` here), using-xtool (iOS), Expo/EAS skills
+(this is not an Expo app) and the marketing skills.
+
 ## What the app is
 
 Lorefy is an Arabic-first (Arabic and English) reading tracker for manga, manhwa, comics and
