@@ -12,6 +12,12 @@ Never commit credentials, .env files, or signing keys. The user explicitly reque
 
 Build 34 is a frozen beta artifact, not a production-safety claim. Review the known dependency, physical-device, privacy, and rights gaps before preparing a new release. Use focused tests, the full suite for release preparation, and browser evidence for UI changes. Native compiling requires macOS/Xcode or EAS.
 
+## Android development tools
+
+- Use the installed Ponytail skill for scoped changes and UI UX Pro Max for interface checks against the current Lorefy design.
+- Query the local `graphify-out/graph.json` for Android source relationships. Refresh it with `graphify extract . --code-only --max-workers 4`. The graph is generated locally and ignored by Git.
+- Use RTK for supported read-only Git commands and focused tests when it preserves the output needed to verify the result.
+
 ## Project Memory
 
 Current owner direction (2026-10-15): develop and repair the application source only. Do not create a new native build, run EAS build/submit, upload to Apple/TestFlight, or prepare an xtool binary without a new explicit request. Source tests and selective synchronization of repaired web assets are not a new native build.

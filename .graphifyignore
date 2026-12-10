@@ -1,0 +1,18 @@
+# Index authored runtime and tooling code, without generated bundles and data.
+/archives/
+/build34/
+/handoff/
+/qa/
+/tests/
+/vendor/
+/ios/
+/ios-web/
+/android/app/src/main/assets/
+/uploads/lorefy-data-part*.js
+/uploads/lorefy-catalog-*.js
+/uploads/lorefy-ar-enrichment*.js
+/config/
+/project-memory/
+/supabase/migrations/
+/supabase/tests/
+/tools/region-move/
