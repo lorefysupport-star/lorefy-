@@ -28,7 +28,11 @@ var lorefyCatalogProxyBase = /^https:\/\//i.test(String(lorefyReleaseApiUrl || "
 window.LOREFY_FEATURES = window.LOREFY_FEATURES || {
   oauthProviders: {
     google: { enabled: !lorefyBetaGuest && (lorefyCloudConfigured || lorefyLocalHost) },
-    apple: { enabled: !lorefyBetaGuest && !!(window.LOREFY_RELEASE && window.LOREFY_RELEASE.nativeAppleSignInEnabled) && (lorefyCloudConfigured || lorefyLocalHost) }
+    apple: {
+      enabled: window.Capacitor?.getPlatform?.() !== "android" && !lorefyBetaGuest &&
+        !!(window.LOREFY_RELEASE && window.LOREFY_RELEASE.nativeAppleSignInEnabled) &&
+        (lorefyCloudConfigured || lorefyLocalHost)
+    }
   },
   emailAuth: { enabled: false },
   /* Demo accounts are allowed only on localhost with ?preview=demo. */

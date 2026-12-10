@@ -35,6 +35,12 @@ test('work detail uses sharp media, theme contrast, glass above art and retained
  for(const name of ['lf-chapter-quick-add','lf-work-section-nav','lf-chapter-reading','lf-work-reader-tabs','lf-cover-choice','lf-character-rating-row','lf-rating-sheet'])assert.ok(css.includes(name),name);
  assert.match(css,/prefers-reduced-transparency/);assert.match(css,/focus-visible/);
 });
+test('work detail hero controls reserve a larger Android touch target',()=>{
+ const css=read('styles/lorefy-work-cinema.css');
+ assert.match(css,/\[data-lorefy-native-platform="android"\][^{]*\.lf-detail-page\s*\{[^}]*--work-hero-target:\s*48px/);
+ assert.match(css,/\.lf-detail-page \.lf-work-hero-control\s*\{[^}]*min-width:\s*var\(--work-hero-target,\s*44px\)[^}]*min-height:\s*var\(--work-hero-target,\s*44px\)/);
+ assert.match(read('index.html'),/setAttribute\('data-lorefy-native-platform',\s*nativeApp \? window\.Capacitor\.getPlatform\?\.\(\) \|\| '' : ''\)/);
+});
 test('Escape in a work sheet invokes its React-owned close control, not a swallowed overlay click',()=>{
  const vm=require('node:vm'),src=read('modules/lorefy-growth-features.js');
  const start=src.indexOf('var release = bindDialogKeys(sheet,');

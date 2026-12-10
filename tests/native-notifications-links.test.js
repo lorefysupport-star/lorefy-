@@ -2,6 +2,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
+const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "..");
 
@@ -40,6 +41,122 @@ test("native links accept Lorefy routes and reject foreign origins", () => {
   assert.equal(runtime.parseAppLink("javascript:alert(1)"), null);
   assert.equal(runtime.parseAppLink("com.lorefy.app://auth/callback?code=secret"), null);
   assert.equal(runtime.parseAppLink("https://lorefy.app/work/../../profile"), null);
+});
+
+test("Android launch links are handled once across route reloads and still accept new links", async () => {
+  const source = read("backend/lorefy-native-runtime.js");
+  const assignments = [];
+  const storage = new Map();
+  async function openDocument(href) {
+    let receiveLink;
+    vm.runInNewContext(source, {
+      URL,
+      URLSearchParams,
+      MutationObserver: class { observe() {} },
+      document: { getElementById: () => ({}), addEventListener() {} },
+      location: { href, search: new URL(href).search, assign: (url) => assignments.push(url) },
+      sessionStorage: { getItem: (key) => storage.get(key), setItem: (key, value) => storage.set(key, value) },
+      addEventListener() {},
+      setInterval() {},
+      Capacitor: {
+        isNativePlatform: () => true,
+        getPlatform: () => "android",
+        Plugins: { App: {
+          addListener(name, callback) { if (name === "appUrlOpen") receiveLink = callback; },
+          getLaunchUrl: async () => ({ url: "com.lorefy.app://library" })
+        } }
+      }
+    });
+    await Promise.resolve();
+    return receiveLink;
+  }
+
+  await openDocument("https://localhost/index.html");
+  const openWarmLink = await openDocument("https://localhost/index.html?route=library");
+  assert.deepEqual(assignments, ["/index.html?route=library"]);
+  openWarmLink({ url: "lorefy://profile" });
+  await openDocument("https://localhost/index.html?route=profile");
+  assert.deepEqual(assignments, ["/index.html?route=library", "/index.html?route=profile"]);
+});
+
+test("Android Back dismisses overlays, reuses app navigation, and backgrounds the root screen", () => {
+  const calls = [];
+  const button = (name, attrs = {}) => ({
+    closest: () => null,
+    getClientRects: () => [{}],
+    getAttribute: (key) => attrs[key] || null,
+    click: () => calls.push(name)
+  });
+  const back = button("detail back");
+  const home = button("Home");
+  const activeHome = button("active Home", { "aria-current": "page" });
+  const dismiss = button("close dialog");
+  const dialog = { ...button("dialog"), querySelectorAll: () => [dismiss] };
+  let regions = {};
+  let onBack;
+  const sandbox = {
+    document: {
+      getElementById: () => ({}),
+      addEventListener() {},
+      querySelectorAll(selector) {
+        if (selector.includes("aria-modal")) return regions.dialogs || [];
+        if (selector.includes("lf-navigation-back")) return regions.back || [];
+        if (selector.includes("lf-home-switch")) return regions.homeSwitch || [];
+        if (selector.includes("data-lorefy-tab")) return regions.home || [];
+        return [];
+      }
+    },
+    MutationObserver: class { observe() {} },
+    Capacitor: { isNativePlatform: () => true, getPlatform: () => "android", Plugins: { App: {
+      addListener(name, handler) { if (name === "backButton") onBack = handler; },
+      minimizeApp: async () => { calls.push("background"); }
+    } } },
+    history: { back: () => calls.push("browser back") },
+    addEventListener() {}, setInterval() {}
+  };
+  vm.runInNewContext(read("backend/lorefy-native-runtime.js"), sandbox);
+  assert.equal(typeof onBack, "function");
+
+  regions = { dialogs: [dialog], back: [back], home: [home] };
+  onBack({ canGoBack: true });
+  regions = { back: [back], home: [home] };
+  onBack({ canGoBack: true });
+  regions = { home: [home] };
+  onBack({ canGoBack: true });
+  onBack({ canGoBack: false });
+  regions = { home: [activeHome], homeSwitch: [button("Home from Community")] };
+  onBack({ canGoBack: false });
+  regions = { home: [activeHome] };
+  onBack({ canGoBack: false });
+  assert.deepEqual(calls, ["close dialog", "detail back", "browser back", "Home", "Home from Community", "background"]);
+
+  onBack = undefined;
+  sandbox.Capacitor.getPlatform = () => "ios";
+  vm.runInNewContext(read("backend/lorefy-native-runtime.js"), sandbox);
+  assert.equal(onBack, undefined);
+});
+
+test("Android system bars follow the app's saved and changing theme", () => {
+  const styles = [];
+  let themeChanged;
+  vm.runInNewContext(read("backend/lorefy-native-runtime.js"), {
+    document: { documentElement: { style: { colorScheme: "dark" } }, getElementById: () => ({}), addEventListener() {} },
+    MutationObserver: class { observe() {} },
+    Capacitor: {
+      isNativePlatform: () => true,
+      getPlatform: () => "android",
+      Plugins: {
+        App: { addListener() {} },
+        SystemBars: { setStyle: async ({ style }) => { styles.push(style); } }
+      }
+    },
+    addEventListener(name, handler) { if (name === "lorefy:theme") themeChanged = handler; },
+    setInterval() {}
+  });
+  assert.equal(typeof themeChanged, "function");
+  themeChanged({ detail: { dark: false } });
+  themeChanged({ detail: { dark: true } });
+  assert.deepEqual(styles, ["DARK", "LIGHT", "DARK"]);
 });
 
 test("iOS push registration and custom-scheme links are wired into the native shell", () => {

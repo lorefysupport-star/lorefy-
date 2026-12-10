@@ -7,6 +7,17 @@
     "iosScheme": "capacitor",
     "androidScheme": "https"
   },
+  "android": {
+    "backgroundColor": "#101214",
+    "includePlugins": [
+      "@aparajita/capacitor-secure-storage",
+      "@capacitor/app",
+      "@capacitor/browser",
+      "@capacitor/camera",
+      "@capacitor/filesystem",
+      "@capacitor/share"
+    ]
+  },
   "plugins": {
     "SignInWithApple": {
       "clientId": "com.lorefy.app"

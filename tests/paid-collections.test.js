@@ -9,6 +9,18 @@ function shopRoot(mode='demo',freeForNow=catalog.freeForNow){
  assert.equal(window.LorefyProfileShop.installShopCatalog({...catalog,freeForNow}),true);return {window,values,shop:window.LorefyProfileShop};
 }
 
+test('Android hides unowned App Store offers and keeps free, Ink and owned decorations',()=>{
+ const {shop,window}=shopRoot('live',false);
+ window.Capacitor={getPlatform:()=> 'android'};
+ const [ownedPack,unownedPack]=shop.offered.filter(pack=>!pack.free);
+ const freePack=shop.offered.find(pack=>pack.free);
+ const inkPack={...unownedPack,id:'studio-fixture',renderer:'studio',productId:undefined,inkPrice:600};
+ const items=[ownedPack,unownedPack,freePack,inkPack];
+ assert.deepEqual(Array.from(shop.filterCatalog({items,owned:[ownedPack.productId]}),pack=>pack.id).sort(),[ownedPack.id,freePack.id,inkPack.id].sort());
+ window.Capacitor={getPlatform:()=> 'ios'};
+ assert.equal(shop.filterCatalog({items}).length,items.length);
+});
+
 test('all seventeen current bundles are free for now and apply without billing',async()=>{
  assert.equal(catalog.freeForNow,true);
  for(const mode of ['demo','live']){

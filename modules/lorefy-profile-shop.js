@@ -38,6 +38,8 @@
   }
   let offerIds=null;
   const offeredBundles=()=>offerIds ? offerIds.map(findBundle).filter(Boolean) : bundles;
+  const storePurchasesEnabled=()=>root.Capacitor?.getPlatform?.()!=='android';
+  const visibleOffer=(pack,owned)=>storePurchasesEnabled()||pack.free||pack.inkPrice||!pack.productId||owned.includes(pack.productId);
   // Only App Store packs need the purchase machinery; Studio packs are bought with Ink.
   const hasPaidOffers=()=>offeredBundles().some(pack=>!pack.free&&pack.productId);
   const collectionKey=pack=>pack.renderer==='studio'?'studio':pack.renderer==='crafted'?pack.family:pack.renderer==='halloween'?'halloween':pack.renderer==='elven'?'elven':pack.renderer==='atelier'?'atelier':'classic';
@@ -73,7 +75,7 @@
   function filterCatalog(options={}){
     const {items=offeredBundles(),collection='all',query='',view='collections',wishlist=[],owned=[],collected=[],freeOnly=false,sort='newest',lang='ar'}=options;
     const terms=searchKey(query).split(/\s+/).filter(Boolean),rank={studio:-5,crochet:-4,'expressive-elves':-3,objects:-2,halloween:-1,elven:0,atelier:1,classic:2};
-    return items.filter(p=>(collection==='all'||collectionKey(p)===collection)&&(!freeOnly||p.free)&&
+    return items.filter(p=>visibleOffer(p,owned)&&(collection==='all'||collectionKey(p)===collection)&&(!freeOnly||p.free)&&
       (view!=='saved'||wishlist.includes(p.id))&&(view!=='owned'||owned.includes(p.productId)||owned.includes(p.id)||(p.free&&collected.includes(p.id)))&&
       terms.every(term=>searchKey([p.names.ar,p.names.en,p.collection.ar,p.collection.en].join(' ')).includes(term)))
       .sort((a,b)=>sort==='name'?a.names[lang].localeCompare(b.names[lang],lang):rank[collectionKey(a)]-rank[collectionKey(b)]);
@@ -469,7 +471,7 @@
   function Catalog({lang, profile, wishlist, onSelect, onWishlist, onlyWishlist=false,view='collections',owned=[],collected=[],prices={},equipped={},catalogState,onCatalogState,onBrowse}) {
     const [local,setLocal]=root.React.useState({collection:'all',query:'',sort:'newest',freeOnly:false});
     const filters=catalogState||local,set=patch=>(onCatalogState||setLocal)({...filters,...patch});
-    const currentView=onlyWishlist?'saved':view,offers=offeredBundles();
+    const currentView=onlyWishlist?'saved':view,offers=offeredBundles().filter(pack=>visibleOffer(pack,owned));
     const shown=filterCatalog({...filters,view:currentView,wishlist,owned,collected,lang}),newest=newestKey(offers);
     const families=[['all','الكل','All'],['studio','الاستوديو','Studio'],['crochet','الكروشيه','Crochet'],['expressive-elves','إلف حيّ','Expressive Elves'],['objects','حكايات متحركة','Objects'],['halloween','الهالوين','Halloween'],['elven','الإلف','Elven'],['atelier','المشغل','Atelier'],['classic','الكلاسيكيات','Classics']].filter(([key])=>key==='all'||offers.some(p=>collectionKey(p)===key));
     const latest=offers.filter(p=>p.renderer==='studio').length?offers.filter(p=>p.renderer==='studio'):offers.filter(p=>p.renderer==='crafted'),newPacks=(latest.length?latest:offers.filter(p=>p.renderer==='elven')).slice(0,6),equippedIds=[...new Set(Object.values(equipped).filter(Boolean))];
@@ -481,7 +483,7 @@
         filters.query&&h('button',{type:'button',onClick:()=>set({query:''}),'aria-label':text(lang,'مسح البحث','Clear search'),title:text(lang,'مسح البحث','Clear search')},icon('X',16))),
       h('div',{className:'lf-store-families',role:'group','aria-label':text(lang,'مجموعات الزينة','Decoration collections')},families.map(([key,ar,en])=>h('button',{key,type:'button','aria-pressed':filters.collection===key,onClick:()=>set({collection:key})},text(lang,ar,en))),
         // Every pack is free for now; the filter only earns its place once prices return.
-        hasPaidOffers()&&h('button',{type:'button',className:'lf-store-free-filter','aria-pressed':filters.freeOnly,onClick:()=>set({freeOnly:!filters.freeOnly})},text(lang,'المجانية فقط','Free only'))),
+        storePurchasesEnabled()&&hasPaidOffers()&&h('button',{type:'button',className:'lf-store-free-filter','aria-pressed':filters.freeOnly,onClick:()=>set({freeOnly:!filters.freeOnly})},text(lang,'المجانية فقط','Free only'))),
       currentView==='owned'&&equippedIds.length>0&&h('section',{className:'lf-store-equipped'},h('h2',null,text(lang,'مظهرك الحالي','Currently equipped')),h('div',null,equippedIds.map(id=>{const p=findBundle(id);return p&&h('button',{key:id,type:'button',onClick:()=>onSelect(id)},h(Avatar,{profile,pack:p,animated:false}),h('span',null,h('strong',null,p.names[lang]),h('small',null,p.collection[lang])),icon('Check',18));}))),
       currentView==='collections'&&!filters.query&&filters.collection==='all'&&storyPack&&h('section',{className:'lf-store-story'+(story.season?' is-season':''),style:packStyle(storyPack)},
         h('button',{type:'button',className:'lf-store-story-art',onClick:()=>onSelect(storyPack.id),'aria-label':text(lang,'معاينة ','Preview ')+storyPack.names[lang]},h(Avatar,{profile,pack:storyPack,animated:false})),
@@ -504,7 +506,12 @@
         h('p',null,text(lang,currentView==='saved'?'احفظ الحزم التي تعجبك لتجدها هنا.':currentView==='owned'?'ما تطبّقه أو تشتريه يظهر هنا.':'جرّب كلمة أخرى أو مجموعة مختلفة.',currentView==='saved'?'Save collections you like to find them here.':currentView==='owned'?'What you apply or buy appears here.':'Try another word or collection.')),
         h('button',{type:'button',onClick:()=>canReset?set({collection:'all',query:'',freeOnly:false}):onBrowse?.()},text(lang,canReset?'إعادة ضبط الفلاتر':'استكشاف الحزم',canReset?'Reset filters':'Explore collections'))));
   }
-  function priceLabel(pack,lang,prices={}){return pack.free?text(lang,'مجانية','Free'):pack.inkPrice?inkNumber(lang,pack.inkPrice)+text(lang,' حبر',' Ink'):prices[pack.productId]||text(lang,'مدفوعة','Paid');}
+  function priceLabel(pack,lang,prices={}){
+    if(pack.free)return text(lang,'مجانية','Free');
+    if(pack.inkPrice)return inkNumber(lang,pack.inkPrice)+text(lang,' حبر',' Ink');
+    if(!storePurchasesEnabled())return text(lang,'تملكها','Owned');
+    return prices[pack.productId]||text(lang,'مدفوعة','Paid');
+  }
   function Entry({language}) {
     if (!isAvailable(root.LorefyBackend)) return null;
     return h('button', {className:'lf-interface-entry lf-shop-settings-entry', type:'button', onClick:open, 'aria-haspopup':'dialog'},
@@ -547,7 +554,7 @@
         inkDecorations().then(rows=>{if(active&&ownerId()===event.detail.owner)setInkOwned(rows);}).catch(()=>{});
         if(hasPaidOffers() && root.LorefyDecorationBilling && root.LorefyBackend.mode==='live'){
           root.LorefyDecorationBilling.owned(event.detail.owner).then(rows=>{if(active&&ownerId()===event.detail.owner)setOwned(rows);}).catch(()=>{});
-          root.LorefyDecorationBilling.availability(event.detail.owner).then(rows=>{if(active&&ownerId()===event.detail.owner)setStorePrices(Object.fromEntries(rows.map(r=>[r.id,r.displayPrice])));}).catch(()=>{});
+          if(storePurchasesEnabled())root.LorefyDecorationBilling.availability(event.detail.owner).then(rows=>{if(active&&ownerId()===event.detail.owner)setStorePrices(Object.fromEntries(rows.map(r=>[r.id,r.displayPrice])));}).catch(()=>{});
         }
       };
       root.addEventListener('lorefy:profile-shop-open', show);
@@ -606,7 +613,9 @@
     R.useEffect(() => {setInk(null); if (request) loadInk();}, [request]);
     if (!request) return null;
     const inkOn = inkTabAvailable(), balance = ink && !ink.failed ? Math.max(0, Number(ink.balance) || 0) : null;
-    const pack = findBundle(selection), selected = id => {browseScroll.current=body.current?.scrollTop||0;lastProduct.current=id;setSelection(id); setPart('all');setConfirmInk(false); setReplay(value => value + 1); setError('');setStatus('');};
+    const selectedPack = findBundle(selection);
+    const pack = selectedPack && visibleOffer(selectedPack,owned) ? selectedPack : null;
+    const selected = id => {browseScroll.current=body.current?.scrollTop||0;lastProduct.current=id;setSelection(id); setPart('all');setConfirmInk(false); setReplay(value => value + 1); setError('');setStatus('');};
     const purchased=pack && (pack.free || owned.includes(pack.productId) || !!pack.inkPrice && (root.LorefyBackend.mode==='demo' || inkOwned.includes(pack.id)));
     const inkShort=pack&&pack.inkPrice&&balance!=null?Math.max(0,pack.inkPrice-balance):0;
     // Ink spends need a second tap: the first shows the price on the button, the second confirms.
@@ -625,6 +634,7 @@
     }
     async function purchase(restore=false){
       if(!restore&&pack&&pack.inkPrice)return buyWithInk();
+      if(!storePurchasesEnabled())return;
       if(saving)return;setSaving(true);setError('');setStatus('');
       try{
         if(!root.LorefyDecorationBilling || root.LorefyBackend.mode!=='live')throw Object.assign(new Error('demo'),{code:'LOREFY_PURCHASE_IOS_REQUIRED'});
@@ -689,12 +699,12 @@
             h('div', {className:'lf-shop-tabs',role:'group','aria-label':text(lang,'عرض المتجر','Shop view')},
               [['collections','المتجر','Store'],['owned','مجموعتي','My collection'],['saved','المحفوظات','Saved'],...(inkTabAvailable()?[['ink','الحبر','Ink']]:[])].map(([value,ar,en]) => h('button',{key:value,type:'button','aria-pressed':tab === value,onClick:() => {browseScroll.current=0;setTab(value);}},value==='ink'&&inkMark(15),text(lang,ar,en),value === 'saved' && wishlist.length>0 && h('span',null,wishlist.length)))),
             tab==='ink'&&inkTabAvailable()?h(InkPage,{lang,ink,reload:loadInk}):h(Catalog, {lang, profile:request.profile, wishlist, onSelect:selected, onWishlist:toggleWishlist,view:tab==='ink'?'collections':tab,owned:[...owned,...inkOwned],collected:[...new Set([...collected,...Object.values(equipped).filter(Boolean)])],prices:storePrices,equipped,catalogState,onCatalogState:setCatalogState,onBrowse:()=>{browseScroll.current=0;setCatalogState({collection:'all',query:'',sort:'newest',freeOnly:false});setTab('collections');}})),
-          !pack && tab!=='ink' && hasPaidOffers() && h('button',{type:'button',className:'lf-shop-replay lf-store-restore',disabled:saving,onClick:()=>purchase(true)},icon('RotateCcw',16),text(lang,'استعادة المشتريات','Restore purchases')),
+          !pack && tab!=='ink' && storePurchasesEnabled() && hasPaidOffers() && h('button',{type:'button',className:'lf-shop-replay lf-store-restore',disabled:saving,onClick:()=>purchase(true)},icon('RotateCcw',16),text(lang,'استعادة المشتريات','Restore purchases')),
           error && h('p',{className:'lf-shop-error',role:'alert'},error),status && h('p',{className:'lf-shop-status',role:'status'},status)),
         pack && h('footer', {className:'lf-shop-footer'},
           h('div',{className:'lf-shop-order-summary'},
             h('div',null,h('strong',null,priceLabel(pack,lang,storePrices)),
-              h('small',null,text(lang,part==='all'?'الحزمة الكاملة':'القطعة المختارة',part==='all'?'Complete collection':'Selected part'),' · ',pack.free?text(lang,'مجانية حاليًا','Free for now'):pack.inkPrice?text(lang,'بالحبر · مرة واحدة','With Ink · once'):text(lang,'شراء مرة واحدة','One-time purchase'))),
+              h('small',null,text(lang,part==='all'?'الحزمة الكاملة':'القطعة المختارة',part==='all'?'Complete collection':'Selected part'),' · ',pack.free?text(lang,'مجانية حاليًا','Free for now'):pack.inkPrice?text(lang,'بالحبر · مرة واحدة','With Ink · once'):storePurchasesEnabled()?text(lang,'شراء مرة واحدة','One-time purchase'):text(lang,'من مجموعتك','In your collection'))),
             h('button',{type:'button',className:'lf-shop-apply',disabled:saving || (purchased&&isEquipped),onClick:() => purchased?apply(pack.id,part):purchase()},
               icon(isEquipped&&purchased ? 'Check' : purchased?'Sparkles':'ShoppingBag',17),applyLabel)),
           Object.values(equipped).some(Boolean) && h('button',{type:'button',className:'lf-shop-remove',disabled:saving,onClick:() => apply(null,'all')},text(lang,'إزالة الزينة من بروفايلي','Remove decorations from my profile')))));

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Lorefy</string>
+    <string name="title_activity_main">Lorefy</string>
+    <string name="package_name">com.lorefy.app</string>
+    <string name="custom_url_scheme">com.lorefy.app</string>
+</resources>

@@ -4,7 +4,7 @@
   'use strict';
   const UNIT='ca-app-pub-4140244527815835/8325438803',TESTING=false;
   let ready=null;
-  function plugin(){const c=root.Capacitor;return c&&c.isNativePlatform&&c.isNativePlatform()&&c.Plugins&&c.Plugins.AdMob||null;}
+  function plugin(){const c=root.Capacitor;return c?.getPlatform?.()!=='android'&&c?.isNativePlatform?.()&&c.Plugins?.AdMob||null;}
   function account(){const b=root.LorefyBackend;return b&&b.mode==='live'&&b.user&&b.user.id||'';}
   // Consent first (Google's message for EEA/UK readers, set up in AdMob), then the SDK, once per app run.
   function prepare(ad){

@@ -120,7 +120,9 @@
         await renderPush();
       });
       pushRow.appendChild(pushIcon); pushRow.appendChild(pushCopy); pushRow.appendChild(pushSwitch);
-      push.appendChild(pushRow); push.appendChild(pushNote); body.appendChild(push);
+      push.appendChild(pushRow); push.appendChild(pushNote);
+      var showPush = root.Capacitor?.getPlatform?.() !== 'android';
+      if (showPush) body.appendChild(push);
 
       async function renderPush() {
         var status = runtime && runtime.pushStatus ? await runtime.pushStatus() : 'unsupported';
@@ -162,7 +164,7 @@
       body.appendChild(error);
       body.appendChild(node('p', 'lf-ns-foot', t('كل التنبيهات تبقى في صندوق الإشعارات داخل التطبيق، حتى ما تطفئه هنا.', 'Everything still appears in your in-app inbox, even what you turn off here.')));
 
-      renderPush();
+      if (showPush) renderPush();
       load().then(function (value) {
         KEYS.forEach(function (key) { switches[key].setAttribute('aria-checked', String(value[key])); switches[key].disabled = false; });
       }).catch(function () {

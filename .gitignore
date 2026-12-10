@@ -7,9 +7,14 @@ output/
 artifacts/
 .playwright-cli/
 tools/.cache/
+graphify-out/
 *.log
 *.p8
 *.p12
+*.jks
+*.keystore
+keystore.properties
+key.properties
 *.mobileprovision
 .env
 .env.*

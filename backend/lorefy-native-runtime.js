@@ -319,11 +319,54 @@
   }
 
 
+  function setupAndroidSystemBars(SystemBars) {
+    if (!SystemBars?.setStyle) return;
+    function applyStyle(dark) {
+      SystemBars.setStyle({ style:dark ? "DARK" : "LIGHT" }).catch(function () {});
+    }
+    root.addEventListener("lorefy:theme", function (event) { applyStyle(event.detail.dark); });
+    var scheme = root.document.documentElement.style.colorScheme;
+    if (scheme) applyStyle(scheme === "dark");
+  }
+
+  function setupAndroidBack(App) {
+    var doc = root.document;
+    function visible(element) {
+      return element.getClientRects().length && !element.closest('[hidden],[inert],[aria-hidden="true"],.is-closing');
+    }
+    function find(container, selector) {
+      return Array.from(container.querySelectorAll(selector)).find(visible);
+    }
+    App.addListener("backButton", function (event) {
+      var dialogs = Array.from(doc.querySelectorAll('[aria-modal="true"],dialog[open],.lf-settings-sheet,[role="menu"]'));
+      var dialog = dialogs.reverse().find(visible);
+      if (dialog) {
+        var close = find(dialog, 'button:not(:disabled):is(.lf-ns-done,.lf-settings-head > button,[aria-label="Close"],[aria-label="إغلاق"],[aria-label="Cancel"],[aria-label="إلغاء"],[aria-label="Back"],[aria-label="رجوع"])');
+        if (close) close.click();
+        else {
+          var target = dialog.contains(doc.activeElement) ? doc.activeElement : dialog;
+          target.dispatchEvent(new root.KeyboardEvent("keydown", { key:"Escape", bubbles:true, cancelable:true }));
+        }
+        return;
+      }
+      var back = find(doc, 'button.lf-navigation-back,button.lf-reader-back,button.lf-explore-search-cancel,.lf-explore-icon:is([aria-label="Back to types"],[aria-label="العودة إلى الأنواع"])');
+      if (back) return back.click();
+      if (event && event.canGoBack) return root.history.back();
+      var mainTab = find(doc, '.lf-home-switch[data-active="community"] > button[aria-selected="false"]');
+      if (mainTab) return mainTab.click();
+      var home = find(doc, '.lf-bottom-nav button[data-lorefy-tab="home"]');
+      if (home && home.getAttribute("aria-current") !== "page") return home.click();
+      App.minimizeApp().catch(function () {});
+    });
+  }
+
   function setupNativeListeners() {
     if (!isNative()) return;
     var plugins = root.Capacitor && root.Capacitor.Plugins;
     var App = plugins && plugins.App;
     var Push = plugins && plugins.PushNotifications;
+    var android = root.Capacitor.getPlatform?.() === "android";
+    if (android) setupAndroidSystemBars(plugins?.SystemBars);
     if (App) {
       App.addListener("appStateChange", function (event) {
         if (event && event.isActive) {
@@ -336,13 +379,25 @@
           });
         }
       });
-      App.addListener("appUrlOpen", function (event) {
+      if (android) setupAndroidBack(App);
+      var androidLaunchKey = android ? "lorefy.android.launch-link.v1" : "";
+      function handleAppUrl(event, fromLaunch) {
         var route = parseAppLink(event && event.url);
-        if (route) openRoute(route);
+        if (!route) return;
+        if (androidLaunchKey) {
+          // Android keeps the original intent when the WebView navigates to a new page.
+          try {
+            if (fromLaunch && root.sessionStorage.getItem(androidLaunchKey)) return;
+            root.sessionStorage.setItem(androidLaunchKey, "1");
+          } catch (_) {}
+        }
+        openRoute(route);
+      }
+      App.addListener("appUrlOpen", function (event) {
+        handleAppUrl(event, false);
       });
       if (App.getLaunchUrl) App.getLaunchUrl().then(function (event) {
-        var route = parseAppLink(event && event.url);
-        if (route) openRoute(route);
+        handleAppUrl(event, true);
       }).catch(function () {});
     }
     if (!Push) return;

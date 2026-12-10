@@ -70,7 +70,8 @@
       var current = publicBase();
       return current && parsed.searchParams.get("url") ? current + "/media" + parsed.search : parsed.toString();
     }
-    var localGateway = sameOriginBase();
+    // The native HTTPS WebView has bundled files but no local API server.
+    var localGateway = global.Capacitor?.isNativePlatform?.() ? "" : sameOriginBase();
     var location = global.location || {};
     if (localGateway && /^(?:http:|https:)$/.test(location.protocol || '') &&
         /^(?:127\.0\.0\.1|localhost|\[::1\])$/i.test(location.hostname || '')) {

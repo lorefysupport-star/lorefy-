@@ -31,3 +31,20 @@ test('startup renderer remains immediate and never waits for the brand animation
   assert.match(render,/root.render\(/);
   assert.doesNotMatch(render,/setTimeout|animationend|await|Promise/);
 });
+test('Android starts with the same feather and background as the web bootstrap',()=>{
+  const res='android/app/src/main/res/';
+  const styles=fs.readFileSync(res+'values/styles.xml','utf8');
+  const launch=styles.slice(styles.indexOf('name="AppTheme.NoActionBarLaunch"'));
+  assert.match(launch,/name="windowSplashScreenAnimatedIcon">@drawable\/lorefy_launch_feather</);
+  assert.match(launch,/name="windowSplashScreenBackground">@color\/lorefy_launch_background</);
+  assert.match(launch,/name="postSplashScreenTheme">@style\/AppTheme\.NoActionBar</);
+  const colors=fs.readFileSync(res+'values/colors.xml','utf8');
+  const background=colors.match(/name="lorefy_launch_background">(#[0-9a-f]{6})</i)?.[1];
+  assert.ok(background && html.match(/\.lf-bootstrap-splash\s*\{[^}]+/)[0].includes(`background:${background}`));
+  assert.equal(JSON.parse(fs.readFileSync('capacitor.config.json','utf8')).android.backgroundColor,background);
+  const feather=fs.readFileSync(res+'drawable/lorefy_launch_feather.xml','utf8');
+  const webFeather=html.match(/<svg class="lf-bootstrap-logo lf-launch-feather"[^>]*>(.*?)<\/svg>/)[1];
+  for(const [, path] of webFeather.matchAll(/\bd="([^"]+)"/g)) assert.ok(feather.includes(`android:pathData="${path}"`));
+  const activity=fs.readFileSync('android/app/src/main/java/com/lorefy/app/MainActivity.java','utf8');
+  assert.match(activity,/SplashScreen\.installSplashScreen\(this\);\s+super\.onCreate\(savedInstanceState\);/);
+});

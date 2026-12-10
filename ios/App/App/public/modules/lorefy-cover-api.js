@@ -106,12 +106,6 @@
     // raster media gateway cannot transcode them. Arbitrary SVGs stay rejected.
     if (isPublisherCover(new URL(url))) return url;
     var location = root && root.location;
-    if (location && /^(?:127\.0\.0\.1|localhost)$/i.test(asText(location.hostname)) &&
-        /(?:^|[?&])preview=demo(?:&|$)/.test(asText(location.search))) {
-      // MangaDex returns a successful white hotlink notice when sent a referrer.
-      return new URL(url).hostname === "uploads.mangadex.org"
-        ? "/api/media?url=" + encodeURIComponent(url) : url;
-    }
     var capacitor = root && root.Capacitor;
     var nativeRuntime = false;
     try {
@@ -120,10 +114,15 @@
         (typeof capacitor.getPlatform === "function" && capacitor.getPlatform() !== "web")
       ));
     } catch (_) {}
+    var localOrigin = !nativeRuntime && location && /^(?:127\.0\.0\.1|localhost)$/i.test(asText(location.hostname));
+    if (localOrigin && /(?:^|[?&])preview=demo(?:&|$)/.test(asText(location.search))) {
+      // MangaDex returns a successful white hotlink notice when sent a referrer.
+      return new URL(url).hostname === "uploads.mangadex.org"
+        ? "/api/media?url=" + encodeURIComponent(url) : url;
+    }
     try {
       if (root && root.LorefyDataProxy && typeof root.LorefyDataProxy.mediaUrl === "function") return root.LorefyDataProxy.mediaUrl(url);
     } catch (_) {}
-    var localOrigin = !nativeRuntime && location && /^(?:127\.0\.0\.1|localhost)$/i.test(asText(location.hostname));
     return localOrigin ? "/api/media?url=" + encodeURIComponent(url) : url;
   }
 

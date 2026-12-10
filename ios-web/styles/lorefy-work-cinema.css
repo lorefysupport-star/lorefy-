@@ -10,6 +10,9 @@
   padding-block-end: calc(var(--nc-bottom,0px) + 90px) !important;
   scroll-padding-block-end: calc(var(--nc-bottom,0px) + 92px);
 }
+html[data-lorefy-native-platform="android"] .lf-detail-page {
+  --work-hero-target: 48px;
+}
 .lf-detail-page .lf-detail-hero {
   height: calc(var(--nc-top,0px) + 200px) !important;
   min-height: 240px !important;
@@ -48,8 +51,8 @@
 .lf-detail-page .lf-work-hero-control {
   display: grid !important;
   place-items: center;
-  min-width: 44px !important;
-  min-height: 44px !important;
+  min-width: var(--work-hero-target, 44px) !important;
+  min-height: var(--work-hero-target, 44px) !important;
   border: 1px solid rgb(255 255 255 / .42) !important;
   border-radius: 50% !important;
   background: rgb(17 21 24 / .78) !important;

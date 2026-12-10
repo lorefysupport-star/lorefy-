@@ -18,7 +18,8 @@
     "ios:sync": "node tools/patch-apple-sign-in.mjs && npm run ios:prepare && npx cap sync ios && node tools/align-native-capacitor.mjs && node tools/fix-capacitor-spm-paths.mjs",
     "eas-build-post-install": "npm run ios:sync",
     "apple:audit": "node tools/apple-release-audit.mjs",
-    "apple:audit:strict": "node tools/apple-release-audit.mjs --strict"
+    "apple:audit:strict": "node tools/apple-release-audit.mjs --strict",
+    "android:sync": "npm run ios:prepare && npx cap sync android"
   },
   "dependencies": {
     "@aparajita/capacitor-secure-storage": "8.0.0",
@@ -33,6 +34,7 @@
     "@capacitor/share": "8.0.1"
   },
   "devDependencies": {
+    "@capacitor/android": "8.4.3",
     "@capacitor/cli": "8.4.3",
     "@capacitor/ios": "8.4.3",
     "@electric-sql/pglite": "0.5.4",

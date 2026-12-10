@@ -17,8 +17,8 @@ test('local media accepts the same exact RanobeDB and Kitsu providers as covers'
  }
 });
 
-function proxy(href,config=true){
- const window={URL,URLSearchParams,location:new URL(href),LOREFY_RELEASE:{catalogProxyUrl:'https://project.supabase.co/functions/v1/lorefy-public'},LOREFY_REMOTE_CATALOG:config?{proxyBaseUrl:'/api/catalog'}:{}};
+function proxy(href,config=true,extra={}){
+ const window={URL,URLSearchParams,location:new URL(href),LOREFY_RELEASE:{catalogProxyUrl:'https://project.supabase.co/functions/v1/lorefy-public'},LOREFY_REMOTE_CATALOG:config?{proxyBaseUrl:'/api/catalog'}:{},...extra};
  vm.runInNewContext(fs.readFileSync('modules/lorefy-data-proxy.js','utf8'),{window,URL,URLSearchParams});return window.LorefyDataProxy;
 }
 test('chapter and portrait media use an available loopback gateway before the cloud',()=>{
@@ -26,6 +26,16 @@ test('chapter and portrait media use an available loopback gateway before the cl
  for(const host of ['127.0.0.1','localhost'])assert.equal(proxy('http://'+host+':8796/').mediaUrl(image),'/api/media?url='+encodeURIComponent(image));
  for(const href of ['https://lorefy.example/','capacitor://localhost/'])assert.equal(proxy(href).mediaUrl(image),'https://project.supabase.co/functions/v1/lorefy-public/media?url='+encodeURIComponent(image));
  assert.equal(proxy('http://localhost:8796/',false).mediaUrl(image),'https://project.supabase.co/functions/v1/lorefy-public/media?url='+encodeURIComponent(image));
+});
+
+test('Android HTTPS localhost uses the public cover gateway while the web preview uses its local server',()=>{
+ const cover='https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/example.jpg';
+ const origin='https://localhost/';
+ const android={Capacitor:{isNativePlatform:()=>true,getPlatform:()=> 'android'}};
+ const encoded=encodeURIComponent(cover);
+ assert.equal(proxy(origin).mediaUrl(cover),'/api/media?url='+encoded);
+ assert.equal(proxy(origin,true,android).mediaUrl(cover),'https://project.supabase.co/functions/v1/lorefy-public/media?url='+encoded);
+ assert.equal(proxy(origin,true,{...android,LOREFY_RELEASE:{}}).mediaUrl(cover),cover);
 });
 
 test('chapter thumbnails take the displayed poster, not a removed hero child or backdrop',()=>{

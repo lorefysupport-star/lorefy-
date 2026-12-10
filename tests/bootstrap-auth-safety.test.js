@@ -2,6 +2,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
+const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "..");
 const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
@@ -23,6 +24,32 @@ test("OAuth fails closed until a real Supabase project is configured", () => {
   assert.match(config, /google:\s*\{ enabled: !lorefyBetaGuest && \(lorefyCloudConfigured \|\| lorefyLocalHost\) \}/);
 });
 
+test("Android offers Google sign-in and does not start the Apple bridge", () => {
+  function loadProviders(platform) {
+    const window = {
+      Capacitor: { getPlatform: () => platform, isNativePlatform: () => platform !== "web" },
+      LOREFY_RELEASE: { nativeAppleSignInEnabled: true }
+    };
+    vm.runInNewContext(config, {
+      window,
+      URLSearchParams,
+      location: { hostname: "localhost", search: "?preview=demo" },
+      document: { getElementById: () => null, createElement: () => ({}), head: { appendChild() {} } }
+    });
+    return window;
+  }
+
+  const android = loadProviders("android");
+  assert.equal(android.LOREFY_FEATURES.oauthProviders.google.enabled, true);
+  assert.equal(android.LOREFY_FEATURES.oauthProviders.apple.enabled, false);
+  assert.equal(loadProviders("ios").LOREFY_FEATURES.oauthProviders.apple.enabled, true);
+  assert.equal(loadProviders("web").LOREFY_FEATURES.oauthProviders.apple.enabled, true);
+  vm.runInNewContext(appleBridge, {
+    window: android,
+    setTimeout() { assert.fail("Apple bridge should not wait for an iOS plugin on Android"); }
+  });
+});
+
 test("local unconfigured auth offers an explicit demo route instead of a dead provider", () => {
   assert.match(config, /id = "lorefy-local-demo-entry"/);
   assert.match(config, /params\.set\("preview", "demo"\)/);
@@ -30,7 +57,7 @@ test("local unconfigured auth offers an explicit demo route instead of a dead pr
 });
 
 test("the local auth fallback uses a fresh config asset version", () => {
-  const versionedAsset = "config/lorefy-config.js?v=20261206-smooth-v1";
+  const versionedAsset = "config/lorefy-config.js?v=20261208-android-providers-v1";
   assert.ok(index.includes(versionedAsset));
   assert.ok(serviceWorker.includes(`./${versionedAsset}`));
   const backendAsset = index.match(/backend\/lorefy-backend\.js\?v=[^"']+/)?.[0];
@@ -40,7 +67,7 @@ test("the local auth fallback uses a fresh config asset version", () => {
   const secureStorageAsset = "backend/lorefy-secure-storage.js?v=20260824-keychain-v2";
   assert.ok(index.includes(secureStorageAsset));
   assert.ok(serviceWorker.includes(`./${secureStorageAsset}`));
-  const appleBridgeAsset = "backend/lorefy-ios-bridge.js?v=20261001-auth-recovery-v1";
+  const appleBridgeAsset = "backend/lorefy-ios-bridge.js?v=20261208-android-providers-v1";
   const googleBridgeAsset = "backend/lorefy-ios-oauth.js?v=20261003-beta-final-v1";
   assert.ok(index.includes(appleBridgeAsset));
   assert.ok(serviceWorker.includes(`./${appleBridgeAsset}`));

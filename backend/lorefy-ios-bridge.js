@@ -10,7 +10,7 @@
 (function (global) {
   "use strict";
   function isNative(){ return !!(global.Capacitor && global.Capacitor.isNativePlatform && global.Capacitor.isNativePlatform()); }
-  if (!isNative()) return;   // ← في المتصفّح: لا تغيير
+  if (!isNative() || global.Capacitor.getPlatform?.() === "android") return;
 
   function ready(cb){
     if (global.LorefyBackend && global.Capacitor && global.Capacitor.Plugins && global.Capacitor.Plugins.SignInWithApple) cb();

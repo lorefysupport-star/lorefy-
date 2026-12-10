@@ -86,6 +86,17 @@ test('local demo routes MangaDex volumes through the referrer-free media gateway
   }
 });
 
+test('the Android demo cover uses the configured gateway instead of the developer server', () => {
+  const cover = 'https://uploads.mangadex.org/covers/work/cover.jpg.512.jpg';
+  const gateway = 'https://project.supabase.co/functions/v1/lorefy-public/media?url=' + encodeURIComponent(cover);
+  const api = loadCoverApi([], null, {
+    location: new URL('https://localhost/?preview=demo&demo=ready'),
+    Capacitor: { isNativePlatform: () => true, getPlatform: () => 'android' },
+    LorefyDataProxy: { mediaUrl: () => gateway }
+  });
+  assert.equal(api.displayUrl(cover), gateway);
+});
+
 test('the local data gateway uses the implemented media route', () => {
   const sandbox = { URL, location: {href:'http://127.0.0.1:8794/'}, LOREFY_REMOTE_CATALOG:{proxyBaseUrl:'/api/catalog'} };
   sandbox.window = sandbox;
