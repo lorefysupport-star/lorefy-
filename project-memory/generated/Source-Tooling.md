@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-08T02:36:21.537Z
-Source commit: 13048184e8f6132d4a081f0cd6ce44008a603b93
+Observed: 2026-12-10T21:20:53.654Z
+Source commit: a3424b9ea142a460dbd38679bc1df76a577260fc
 
 # Tooling Source Inventory
 
@@ -12,7 +12,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 
 - [scripts/upload-asc-build.mjs](../../scripts/upload-asc-build.mjs) (9284 bytes)
 - [tools/align-native-capacitor.mjs](../../tools/align-native-capacitor.mjs) (1275 bytes)
-- [tools/anilist.cjs](../../tools/anilist.cjs) (788 bytes)
+- [tools/anilist.cjs](../../tools/anilist.cjs) (801 bytes)
 - [tools/apple-release-audit.mjs](../../tools/apple-release-audit.mjs) (5830 bytes)
 - [tools/arabic-open-catalog-core.js](../../tools/arabic-open-catalog-core.js) (9468 bytes)
 - [tools/audit-arabic-library.js](../../tools/audit-arabic-library.js) (3786 bytes)
@@ -32,8 +32,8 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/build-chapter-runtime.js](../../tools/build-chapter-runtime.js) (4115 bytes)
 - [tools/build-ios-simulator-local.sh](../../tools/build-ios-simulator-local.sh) (1281 bytes)
 - [tools/build-lucide-runtime.js](../../tools/build-lucide-runtime.js) (1307 bytes)
-- [tools/build-runtime-catalog.js](../../tools/build-runtime-catalog.js) (11646 bytes)
-- [tools/build-tester-lab.mjs](../../tools/build-tester-lab.mjs) (6130 bytes)
+- [tools/build-runtime-catalog.js](../../tools/build-runtime-catalog.js) (11808 bytes)
+- [tools/build-tester-lab.mjs](../../tools/build-tester-lab.mjs) (6181 bytes)
 - [tools/bump-preview-readers-assets.mjs](../../tools/bump-preview-readers-assets.mjs) (951 bytes)
 - [tools/bump-public-appearance-assets.mjs](../../tools/bump-public-appearance-assets.mjs) (1432 bytes)
 - [tools/bundle-beta-decorations.mjs](../../tools/bundle-beta-decorations.mjs) (1051 bytes)
@@ -42,29 +42,29 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/catalog-import-lock.js](../../tools/catalog-import-lock.js) (676 bytes)
 - [tools/catalog-metadata-audit.js](../../tools/catalog-metadata-audit.js) (2532 bytes)
 - [tools/catalog-provider-gateway.js](../../tools/catalog-provider-gateway.js) (5376 bytes)
-- [tools/catalog-refresh.cjs](../../tools/catalog-refresh.cjs) (3340 bytes)
+- [tools/catalog-refresh.cjs](../../tools/catalog-refresh.cjs) (3388 bytes)
 - [tools/catalog-summary.cjs](../../tools/catalog-summary.cjs) (527 bytes)
 - [tools/check-frame-art.ps1](../../tools/check-frame-art.ps1) (927 bytes)
-- [tools/enrich-anilist-metadata.cjs](../../tools/enrich-anilist-metadata.cjs) (5947 bytes)
-- [tools/enrich-gcd-series.cjs](../../tools/enrich-gcd-series.cjs) (8764 bytes)
+- [tools/enrich-anilist-metadata.cjs](../../tools/enrich-anilist-metadata.cjs) (6038 bytes)
+- [tools/enrich-gcd-series.cjs](../../tools/enrich-gcd-series.cjs) (8896 bytes)
 - [tools/enrich-mangadex-links.js](../../tools/enrich-mangadex-links.js) (1521 bytes)
-- [tools/enrich-wikipedia-synopses.cjs](../../tools/enrich-wikipedia-synopses.cjs) (12088 bytes)
+- [tools/enrich-wikipedia-synopses.cjs](../../tools/enrich-wikipedia-synopses.cjs) (12248 bytes)
 - [tools/extract-atelier-headers.ps1](../../tools/extract-atelier-headers.ps1) (1639 bytes)
 - [tools/extract-elven-art.ps1](../../tools/extract-elven-art.ps1) (7788 bytes)
 - [tools/extract-motion-atelier.ps1](../../tools/extract-motion-atelier.ps1) (6906 bytes)
 - [tools/fix-capacitor-spm-paths.mjs](../../tools/fix-capacitor-spm-paths.mjs) (611 bytes)
-- [tools/fix-comic-types.cjs](../../tools/fix-comic-types.cjs) (10170 bytes)
+- [tools/fix-comic-types.cjs](../../tools/fix-comic-types.cjs) (10315 bytes)
 - [tools/import-arabic-open-catalog.js](../../tools/import-arabic-open-catalog.js) (7942 bytes)
 - [tools/import-mangadex-metadata.js](../../tools/import-mangadex-metadata.js) (5698 bytes)
 - [tools/import-openlibrary-comic-volumes.cjs](../../tools/import-openlibrary-comic-volumes.cjs) (11330 bytes)
 - [tools/import-openlibrary-dump.js](../../tools/import-openlibrary-dump.js) (7124 bytes)
-- [tools/import-openlibrary-popular.cjs](../../tools/import-openlibrary-popular.cjs) (13191 bytes)
+- [tools/import-openlibrary-popular.cjs](../../tools/import-openlibrary-popular.cjs) (13354 bytes)
 - [tools/import-ranobedb-dump.js](../../tools/import-ranobedb-dump.js) (7297 bytes)
 - [tools/import-wikidata-comics.cjs](../../tools/import-wikidata-comics.cjs) (14819 bytes)
-- [tools/import-wikidata-series.cjs](../../tools/import-wikidata-series.cjs) (13537 bytes)
+- [tools/import-wikidata-series.cjs](../../tools/import-wikidata-series.cjs) (13731 bytes)
 - [tools/inspect-ranobedb-dump.js](../../tools/inspect-ranobedb-dump.js) (652 bytes)
-- [tools/link-native-titles.cjs](../../tools/link-native-titles.cjs) (6085 bytes)
-- [tools/lorefy-api-server.js](../../tools/lorefy-api-server.js) (16927 bytes)
+- [tools/link-native-titles.cjs](../../tools/link-native-titles.cjs) (6177 bytes)
+- [tools/lorefy-api-server.js](../../tools/lorefy-api-server.js) (17355 bytes)
 - [tools/lorefy-ios-usb-session.sh](../../tools/lorefy-ios-usb-session.sh) (772 bytes)
 - [tools/lorefy-performance-local.js](../../tools/lorefy-performance-local.js) (1991 bytes)
 - [tools/patch-account-boundaries.js](../../tools/patch-account-boundaries.js) (4738 bytes)
@@ -128,14 +128,14 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/refresh-search-edition-assets.mjs](../../tools/refresh-search-edition-assets.mjs) (1797 bytes)
 - [tools/refresh-shelf-acceptance-assets.mjs](../../tools/refresh-shelf-acceptance-assets.mjs) (1544 bytes)
 - [tools/refresh-work-editor-media-assets.mjs](../../tools/refresh-work-editor-media-assets.mjs) (774 bytes)
-- [tools/region-move/acl-from-old.sql](../../tools/region-move/acl-from-old.sql) (1489 bytes)
-- [tools/region-move/ask-passwords.ps1](../../tools/region-move/ask-passwords.ps1) (2388 bytes)
-- [tools/region-move/ask-storage-keys.ps1](../../tools/region-move/ask-storage-keys.ps1) (2613 bytes)
-- [tools/region-move/copy-storage.mjs](../../tools/region-move/copy-storage.mjs) (3168 bytes)
-- [tools/region-move/extras.sql](../../tools/region-move/extras.sql) (4822 bytes)
-- [tools/region-move/move-database.sh](../../tools/region-move/move-database.sh) (5135 bytes)
-- [tools/repair-garbled-text.cjs](../../tools/repair-garbled-text.cjs) (2394 bytes)
-- [tools/replace-mal-covers.cjs](../../tools/replace-mal-covers.cjs) (4667 bytes)
-- [tools/strip-unlicensed-covers.cjs](../../tools/strip-unlicensed-covers.cjs) (1139 bytes)
+- [tools/region-move/acl-from-old.sql](../../tools/region-move/acl-from-old.sql) (1510 bytes)
+- [tools/region-move/ask-passwords.ps1](../../tools/region-move/ask-passwords.ps1) (2409 bytes)
+- [tools/region-move/ask-storage-keys.ps1](../../tools/region-move/ask-storage-keys.ps1) (2638 bytes)
+- [tools/region-move/copy-storage.mjs](../../tools/region-move/copy-storage.mjs) (3219 bytes)
+- [tools/region-move/extras.sql](../../tools/region-move/extras.sql) (4845 bytes)
+- [tools/region-move/move-database.sh](../../tools/region-move/move-database.sh) (5209 bytes)
+- [tools/repair-garbled-text.cjs](../../tools/repair-garbled-text.cjs) (2445 bytes)
+- [tools/replace-mal-covers.cjs](../../tools/replace-mal-covers.cjs) (4740 bytes)
+- [tools/strip-unlicensed-covers.cjs](../../tools/strip-unlicensed-covers.cjs) (1161 bytes)
 
 [[07-Source-Atlas]] | [[00-Home]]

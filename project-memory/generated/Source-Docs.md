@@ -3,16 +3,18 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-08T02:36:21.537Z
-Source commit: 13048184e8f6132d4a081f0cd6ce44008a603b93
+Observed: 2026-12-10T21:20:53.654Z
+Source commit: a3424b9ea142a460dbd38679bc1df76a577260fc
 
 # Docs Source Inventory
 
 Paths and sizes only. Inclusion does not mean the file was semantically reviewed or the feature was tested.
 
+- [docs/ANDROID-CODEX-HANDOFF.md](../../docs/ANDROID-CODEX-HANDOFF.md) (7104 bytes)
+- [docs/ANDROID-PLAY-CLOSED-TEST.md](../../docs/ANDROID-PLAY-CLOSED-TEST.md) (10372 bytes)
 - [docs/ANIMATED_PROFILE_FRAME_AUTHORING.md](../../docs/ANIMATED_PROFILE_FRAME_AUTHORING.md) (3880 bytes)
 - [docs/APP_PRIVACY_ANSWERS.md](../../docs/APP_PRIVACY_ANSWERS.md) (3414 bytes)
-- [docs/APP_REVIEW_NOTES.md](../../docs/APP_REVIEW_NOTES.md) (1999 bytes)
+- [docs/APP_REVIEW_NOTES.md](../../docs/APP_REVIEW_NOTES.md) (2040 bytes)
 - [docs/APP_UPDATE_2026-10-14.md](../../docs/APP_UPDATE_2026-10-14.md) (1295 bytes)
 - [docs/app-store-metadata.md](../../docs/app-store-metadata.md) (1155 bytes)
 - [docs/app-store-submission.md](../../docs/app-store-submission.md) (3528 bytes)
@@ -31,7 +33,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [docs/BUILD33_RECOVERY.md](../../docs/BUILD33_RECOVERY.md) (2945 bytes)
 - [docs/BUILD34_KNOWN_GAPS.md](../../docs/BUILD34_KNOWN_GAPS.md) (5536 bytes)
 - [docs/BUILD34_READINESS.md](../../docs/BUILD34_READINESS.md) (3377 bytes)
-- [docs/CATALOG_EXPANSION_PLAN_2026-12-03.md](../../docs/CATALOG_EXPANSION_PLAN_2026-12-03.md) (10966 bytes)
+- [docs/CATALOG_EXPANSION_PLAN_2026-12-03.md](../../docs/CATALOG_EXPANSION_PLAN_2026-12-03.md) (11088 bytes)
 - [docs/CATALOG_HOTPATH_V716.md](../../docs/CATALOG_HOTPATH_V716.md) (4152 bytes)
 - [docs/CATALOG_LOADING.md](../../docs/CATALOG_LOADING.md) (2382 bytes)
 - [docs/CHAPTER_CATALOG_FIX_2026-10-01.md](../../docs/CHAPTER_CATALOG_FIX_2026-10-01.md) (3327 bytes)
@@ -122,7 +124,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [docs/SOURCE_CHECKPOINT_2026-10-29.md](../../docs/SOURCE_CHECKPOINT_2026-10-29.md) (2504 bytes)
 - [docs/SOURCE_CHECKPOINT_2026-11-04.md](../../docs/SOURCE_CHECKPOINT_2026-11-04.md) (2772 bytes)
 - [docs/STATE_RECOVERY_FIX_2026-10-03.md](../../docs/STATE_RECOVERY_FIX_2026-10-03.md) (2927 bytes)
-- [docs/STORE_AND_APP_IDEAS_2026-12-04.md](../../docs/STORE_AND_APP_IDEAS_2026-12-04.md) (12878 bytes)
+- [docs/STORE_AND_APP_IDEAS_2026-12-04.md](../../docs/STORE_AND_APP_IDEAS_2026-12-04.md) (13013 bytes)
 - [docs/SUPABASE_PRO_ADOPTION_2026-10-30.md](../../docs/SUPABASE_PRO_ADOPTION_2026-10-30.md) (18257 bytes)
 - [docs/SUPABASE_PRO_OPTIMIZATION_2026-10-29.md](../../docs/SUPABASE_PRO_OPTIMIZATION_2026-10-29.md) (7886 bytes)
 - [docs/TESTER_LAB_LANGUAGE_AUDIT_2026-10-09.md](../../docs/TESTER_LAB_LANGUAGE_AUDIT_2026-10-09.md) (4684 bytes)

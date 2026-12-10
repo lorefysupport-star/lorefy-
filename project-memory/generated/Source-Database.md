@@ -3,22 +3,22 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-08T02:36:21.537Z
-Source commit: 13048184e8f6132d4a081f0cd6ce44008a603b93
+Observed: 2026-12-10T21:20:53.654Z
+Source commit: a3424b9ea142a460dbd38679bc1df76a577260fc
 
 # Database Source Inventory
 
 Paths and sizes only. Inclusion does not mean the file was semantically reviewed or the feature was tested.
 
 - [supabase/functions/_shared/apple.ts](../../supabase/functions/_shared/apple.ts) (1594 bytes)
-- [supabase/functions/admob-reward/index.ts](../../supabase/functions/admob-reward/index.ts) (2301 bytes)
-- [supabase/functions/admob-reward/policy.mjs](../../supabase/functions/admob-reward/policy.mjs) (1820 bytes)
+- [supabase/functions/admob-reward/index.ts](../../supabase/functions/admob-reward/index.ts) (2337 bytes)
+- [supabase/functions/admob-reward/policy.mjs](../../supabase/functions/admob-reward/policy.mjs) (1849 bytes)
 - [supabase/functions/apple-authorization/index.ts](../../supabase/functions/apple-authorization/index.ts) (3966 bytes)
 - [supabase/functions/decoration-purchases/index.ts](../../supabase/functions/decoration-purchases/index.ts) (4820 bytes)
 - [supabase/functions/decoration-purchases/policy.mjs](../../supabase/functions/decoration-purchases/policy.mjs) (1319 bytes)
 - [supabase/functions/delete-account/index.ts](../../supabase/functions/delete-account/index.ts) (6667 bytes)
-- [supabase/functions/dispatch-notifications/index.ts](../../supabase/functions/dispatch-notifications/index.ts) (14324 bytes)
-- [supabase/functions/lorefy-public/index.ts](../../supabase/functions/lorefy-public/index.ts) (19735 bytes)
+- [supabase/functions/dispatch-notifications/index.ts](../../supabase/functions/dispatch-notifications/index.ts) (14617 bytes)
+- [supabase/functions/lorefy-public/index.ts](../../supabase/functions/lorefy-public/index.ts) (19975 bytes)
 - [supabase/migrations/20260722000000_account_foundation.sql](../../supabase/migrations/20260722000000_account_foundation.sql) (5151 bytes)
 - [supabase/migrations/20260722000100_entitlements.sql](../../supabase/migrations/20260722000100_entitlements.sql) (1337 bytes)
 - [supabase/migrations/20260813000911_public_reader_discovery.sql](../../supabase/migrations/20260813000911_public_reader_discovery.sql) (3018 bytes)
@@ -70,21 +70,21 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [supabase/migrations/20261104184233_crafted_profile_artwork.sql](../../supabase/migrations/20261104184233_crafted_profile_artwork.sql) (1181 bytes)
 - [supabase/migrations/20261113055739_notification_mentions_inbox.sql](../../supabase/migrations/20261113055739_notification_mentions_inbox.sql) (5179 bytes)
 - [supabase/migrations/20261114221907_public_profile_showcase.sql](../../supabase/migrations/20261114221907_public_profile_showcase.sql) (1019 bytes)
-- [supabase/migrations/20261202120000_profile_style_layouts.sql](../../supabase/migrations/20261202120000_profile_style_layouts.sql) (969 bytes)
-- [supabase/migrations/20261202180000_public_library_views.sql](../../supabase/migrations/20261202180000_public_library_views.sql) (1167 bytes)
-- [supabase/migrations/20261204120000_profile_frames_batch.sql](../../supabase/migrations/20261204120000_profile_frames_batch.sql) (957 bytes)
-- [supabase/migrations/20261204150000_ink_ledger.sql](../../supabase/migrations/20261204150000_ink_ledger.sql) (6832 bytes)
-- [supabase/migrations/20261204160000_ink_ad_rewards.sql](../../supabase/migrations/20261204160000_ink_ad_rewards.sql) (2088 bytes)
-- [supabase/migrations/20261204170000_ink_review_rewards.sql](../../supabase/migrations/20261204170000_ink_review_rewards.sql) (4889 bytes)
-- [supabase/migrations/20261204180000_profile_author_lists.sql](../../supabase/migrations/20261204180000_profile_author_lists.sql) (2312 bytes)
-- [supabase/migrations/20261204190000_profile_top_authors.sql](../../supabase/migrations/20261204190000_profile_top_authors.sql) (1853 bytes)
-- [supabase/migrations/20261204200000_author_votes.sql](../../supabase/migrations/20261204200000_author_votes.sql) (2485 bytes)
-- [supabase/migrations/20261204210000_work_votes.sql](../../supabase/migrations/20261204210000_work_votes.sql) (2419 bytes)
+- [supabase/migrations/20261202120000_profile_style_layouts.sql](../../supabase/migrations/20261202120000_profile_style_layouts.sql) (985 bytes)
+- [supabase/migrations/20261202180000_public_library_views.sql](../../supabase/migrations/20261202180000_public_library_views.sql) (1190 bytes)
+- [supabase/migrations/20261204120000_profile_frames_batch.sql](../../supabase/migrations/20261204120000_profile_frames_batch.sql) (972 bytes)
+- [supabase/migrations/20261204150000_ink_ledger.sql](../../supabase/migrations/20261204150000_ink_ledger.sql) (6940 bytes)
+- [supabase/migrations/20261204160000_ink_ad_rewards.sql](../../supabase/migrations/20261204160000_ink_ad_rewards.sql) (2119 bytes)
+- [supabase/migrations/20261204170000_ink_review_rewards.sql](../../supabase/migrations/20261204170000_ink_review_rewards.sql) (4964 bytes)
+- [supabase/migrations/20261204180000_profile_author_lists.sql](../../supabase/migrations/20261204180000_profile_author_lists.sql) (2351 bytes)
+- [supabase/migrations/20261204190000_profile_top_authors.sql](../../supabase/migrations/20261204190000_profile_top_authors.sql) (1882 bytes)
+- [supabase/migrations/20261204200000_author_votes.sql](../../supabase/migrations/20261204200000_author_votes.sql) (2534 bytes)
+- [supabase/migrations/20261204210000_work_votes.sql](../../supabase/migrations/20261204210000_work_votes.sql) (2468 bytes)
 - [supabase/migrations/20261205120000_studio_decorations.sql](../../supabase/migrations/20261205120000_studio_decorations.sql) (6698 bytes)
-- [supabase/migrations/20261205143148_drop_deleted_accounts_backup_20260618.sql](../../supabase/migrations/20261205143148_drop_deleted_accounts_backup_20260618.sql) (153 bytes)
-- [supabase/migrations/20261205180000_notification_push_settings.sql](../../supabase/migrations/20261205180000_notification_push_settings.sql) (1791 bytes)
-- [supabase/migrations/20261205180000_preset_themes.sql](../../supabase/migrations/20261205180000_preset_themes.sql) (1289 bytes)
-- [supabase/migrations/20261207120000_reviews_rls_single_check.sql](../../supabase/migrations/20261207120000_reviews_rls_single_check.sql) (2200 bytes)
+- [supabase/migrations/20261205143148_drop_deleted_accounts_backup_20260618.sql](../../supabase/migrations/20261205143148_drop_deleted_accounts_backup_20260618.sql) (155 bytes)
+- [supabase/migrations/20261205180000_notification_push_settings.sql](../../supabase/migrations/20261205180000_notification_push_settings.sql) (1826 bytes)
+- [supabase/migrations/20261205180000_preset_themes.sql](../../supabase/migrations/20261205180000_preset_themes.sql) (1312 bytes)
+- [supabase/migrations/20261207120000_reviews_rls_single_check.sql](../../supabase/migrations/20261207120000_reviews_rls_single_check.sql) (2253 bytes)
 - [supabase/tests/profile_username_changes.sql](../../supabase/tests/profile_username_changes.sql) (3114 bytes)
 - [supabase/tests/quarter_ratings.sql](../../supabase/tests/quarter_ratings.sql) (2033 bytes)
 - [supabase/tests/review_account_privacy.sql](../../supabase/tests/review_account_privacy.sql) (2879 bytes)

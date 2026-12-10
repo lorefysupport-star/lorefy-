@@ -5,12 +5,12 @@ status: generated
 <!-- project-memory:generated -->
 # Current Source Snapshot
 
-Observed: 2026-12-08T02:36:21.537Z
-Source commit: 13048184e8f6132d4a081f0cd6ce44008a603b93
-Branch: ui/apple-foundation
+Observed: 2026-12-10T21:20:53.654Z
+Source commit: a3424b9ea142a460dbd38679bc1df76a577260fc
+Branch: android/start
 
 This is a source fingerprint, not proof of a successful test run, deployment or device certification.
-Indexed source files: 1006. Freshness includes untracked source additions, edits and removals within the allowlist.
+Indexed source files: 1008. Freshness includes untracked source additions, edits and removals within the allowlist.
 Bulk catalogs, media, secrets, vendor packages, frozen archives and generated native web copies are not indexed. Verify them separately.
 
 ## Current Capacitor Packages
@@ -21,6 +21,7 @@ Bulk catalogs, media, secrets, vendor packages, frozen archives and generated na
 - @capacitor/filesystem: 8.1.3
 - @capacitor/push-notifications: 8.1.2
 - @capacitor/share: 8.0.1
+- @capacitor/android: 8.4.3
 - @capacitor/cli: 8.4.3
 - @capacitor/ios: 8.4.3
 
@@ -40,6 +41,7 @@ Bulk catalogs, media, secrets, vendor packages, frozen archives and generated na
 - npm run eas-build-post-install
 - npm run apple:audit
 - npm run apple:audit:strict
+- npm run android:sync
 
 ## Sources
 - [package.json](../package.json)

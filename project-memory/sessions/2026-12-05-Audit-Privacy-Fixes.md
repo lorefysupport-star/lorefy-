@@ -411,3 +411,65 @@ approved a mockup plus a gaming-app reference (upcoming, new releases, friends, 
 - Added `ANDROID-HANDOFF.md` at the repo root and a pointer at the top of `AGENTS.md`, so another agent (Codex) can start the Android version. No `android/` folder exists yet; the file lists the iOS-only native parts (LorefyPurchases, Apple sign-in, APNs push, AdMob ids) and their Android equivalents, the owner rules, and the pending Mumbai cut-over.
 - Documentation only; no source, config or backend change.
 - Skills for the next agent: copied the MIT-licensed instruction skills we use (ponytail x4, Emil Kowalski's animate/animation-performance/choreograph/gestures/review-animations/apple-design, apple-hig) into `.agents/skills/` so Codex loads them from the repo; `ANDROID-HANDOFF.md` now says to install ui-ux-pro-max (`uipro init --ai codex`) and superpowers (Codex plugin marketplace) and when to use each. Full suite 3855/3855.
+
+## Android scaffold (2026-12-08)
+
+- Created `android/start` from `origin/ui/apple-foundation` at `b0cd840`. Added the Capacitor Android 8.4.3 project with app ID `com.lorefy.app`. The new `npm run android:sync` prepares the shared bundle and runs Capacitor's Android sync. Installed UI/UX Pro Max and Superpowers locally.
+- The Android-only plugin list leaves AdMob out until step 7 because its SDK requires an Android app ID at startup. The existing iOS plugin list still uses Capacitor's default discovery. No service settings were changed.
+- Clean npm install and Android sync passed. Chrome rendered the copied sign-in screen and local demo Home in Arabic and English, both light and dark, with outbound traffic blocked. The full JavaScript suite passed 3853/3855: the base Xcode bundle lacks `launch/share/ink.webp`, and a vote migration assertion expects LF while this Windows checkout uses CRLF. The focused native auth, notification links and Home suite passed 26/26.
+- The owner accepted the Android SDK license in Android Studio. The local `:app:assembleDebug` build passed using JDK 21 because the installed Android Studio includes Java 25, which Gradle 8.14.3 cannot run on. The build installed the SDK platform for API 36 from the accepted license and produced `app-debug.apk`.
+- Installed and cold-launched `com.lorefy.app` on the Android API 37 emulator. Its native WebView rendered the sign-in screen and local demo Home in Arabic (RTL) and English (LTR), light and dark, for eight passing checks. The emulator was offline and the demo used local fixtures. Cleaned up the fixture and reopened the signed-out Arabic screen. No live account or integration verification, commit, push or release upload.
+
+## Android WebView origin and links (2026-12-08)
+
+- Android keeps its secure WebView origin `https://localhost`. The manifest now accepts the existing `com.lorefy.app://` and `lorefy://` schemes. The shared runtime validates content routes and consumes an Android launch link once per WebView session so it cannot replay after a page navigation. The OAuth callback stays with the existing auth handler. Regenerated the web bundle and mirrored only the three changed web assets into the checked-in Xcode copy.
+- Read the Mumbai Auth URL Configuration dashboard. `com.lorefy.app://auth/callback` is already both the Site URL and a permitted redirect. Read-only preflights from `https://localhost` passed against Auth and the public, delete-account and decoration-purchases Edge Functions. No backend changes. `lorefy.app` and `www.lorefy.app` did not resolve during the Android App Links association-file check.
+- The new regression failed before the fix and passed after it. Focused tests passed 41/41, and the local debug APK rebuilt. On the offline API 37 emulator, an OS launch link reached Library once, a warm link reached Community without reverting to Library, and the bare auth callback reached Capacitor without becoming a content route. A real provider sign-in still belongs to the following auth steps.
+- Full suite: 3854/3856, with the same two base failures recorded under the scaffold above.
+
+## Android authentication hashing (2026-12-08)
+
+- On the installed debug APK, Android's secure `https://localhost` WebView matched a known SHA-256 test vector through `LorefyNativeSHA256` with the iOS-only plugin absent. The bundled Supabase SDK prepared Google OAuth with S256 and the existing exact app callback. No authentication code changes were needed. The focused auth and link suite passed 23/23.
+- The owner completed Chrome setup and Google sign-in in the emulator. Lorefy returned to the foreground and reported an active live session. No credentials or session values were collected. Backend settings were unchanged.
+
+## Android sign-in providers (2026-12-08)
+
+- Android offers Google sign-in and hides Apple, whose plugin has no Android authorization implementation. Android no longer includes the Apple plugin or starts its iOS bridge. The existing Apple behavior on iOS and the web was preserved. Updated the affected cache keys and verified matching bytes in the three native web bundles.
+- The provider regression failed before the fix and passed after it. The focused suite passed 53/53. Local browser checks confirmed Google visible and Apple hidden with the Android platform selected in Arabic and English, light and dark. The regular web preview still showed both providers. Rebuilt and installed the updated debug APK without clearing emulator app data. The native WebView confirmed the provider flags, removal of the Apple plugin and persistence of the owner's live Google session. No release or backend configuration change.
+
+## Android cover delivery (2026-12-08)
+
+- Android's `https://localhost` was being mistaken for the developer web server. The app requested `/api/media` from Capacitor, which returned HTML instead of an image. A representative AniList cover returned HTML from that route and `image/jpeg` from the existing public image gateway on the same emulator.
+- Native media now uses the configured public gateway, with the original HTTPS image as fallback when the gateway is absent. The browser-only cover preview paths still use the developer server where appropriate. Two new regressions failed before the fix, then 44 focused checks passed. The updated local APK installed over the existing session. On the signed-in Home screen, 29 gateway images decoded and the network trace recorded zero requests to the local development media route. Source and native mirrors match. No server configuration or release change.
+
+## Android closed-test preparation (2026-12-08)
+
+- Built the unsigned Android release bundle for `com.lorefy.app` with version code `1` and version name `1.0`, matching the iOS TestFlight version. The upload keystore and signed bundle are pending owner input. Git ignores release keystores and local signing properties.
+- Android omits the push plugin, hides system push controls and skips AdMob. The shop limits offers to free and Ink options and preserves already owned Apple packs. The launcher uses `launch/icons/icon-512.png`. Android sync, 78 focused tests and the local Gradle release and debug builds passed.
+- Drafted Arabic and English listing copy, Data safety answers, privacy URL, and Play App Signing and closed-test steps in `docs/ANDROID-PLAY-CLOSED-TEST.md`. Verify the public privacy and deletion pages before submission. The owner is setting up a new developer account. No upload or backend change. Tester invitations are pending confirmation that the Mumbai migration is finished.
+
+### Signed bundle
+
+- The owner created the upload keystore outside the repository and entered the passwords in Android Studio. Built and verified the signed release with `jarsigner` and `bundletool validate`. The signed manifest confirms `com.lorefy.app`, version code `1`, version name `1.0` and target API `36`. The owner chose to defer the Play Console registration fee. Play App Signing setup and any upload are pending.
+
+## Android platform polish (2026-12-08)
+
+- On Android 17 / API 37, Back left the notifications sheet open. Capacitor's App plugin had no listener, and Lorefy's React tabs replace the current URL, leaving no browser history for that navigation. `backend/lorefy-native-runtime.js` now uses the visible dialog's own dismiss action, then the app's existing navigation and WebView history. Top-level Back returns to Home. Back on Home backgrounds the app and reopening resumes the same WebView.
+- Android's status and gesture bar styles now follow the existing `lorefy:theme` event. Previously, the status icons stayed dark on the dark app surface. The Android 17 emulator now reports the expected icon contrast for light, dark, violet-light and teal-dark. Tested Arabic and English navigation through notification settings, work detail, Library and Community, plus the soft-keyboard Back sequence and the native edge swipe. The debug APK rebuilt and installed without clearing app data.
+- Updated the entry and precache keys, verified matching source and native assets, and ignored Android Studio's local metadata. No new signed release or store upload. Physical Android device checks remain open.
+- Final verification: 104 focused tests passed. The full suite passed 3,860 of 3,862 with the two existing Windows-run failures (missing `launch/share/ink.webp` in the Xcode copy and the work-vote migration line-ending assertion). On the emulator, the beta shop still showed the Ink price control, and in-app notification settings remained available. No purchase was made.
+
+## Development tools and Android work controls
+
+- Applied Ponytail, Graphify, RTK and UI UX Pro Max to the Android checkout. `AGENTS.md` links the workflow and `.graphifyignore` excludes generated runtimes, catalogs, archives, and database migration material. The ignored local code graph contains 4,178 nodes and 9,895 relationships and locates both the Android runtime and the shared React entry. Queried it locally and ran source checks through RTK.
+- The Android emulator reported 44 × 44 touch targets for Back, Share work and Chapter notifications in the work detail header. `styles/lorefy-work-cinema.css` now uses a 48 × 48 minimum when the shell identifies Android, with the existing default for other platforms. Updated the entry and cache versions together. The debug APK built successfully, 32 focused tests passed, and all three targets measured 48 × 48 and were reachable in Arabic dark and English light at normal, compact and landscape viewport sizes. Verified exact source and native asset parity. No signed build, store upload or backend change.
+
+## Android cold launch (2026-12-08)
+
+- The Android system splash used a light background and the launcher icon before Lorefy's dark loading screen. The Android launch theme now uses the existing mint feather and the `#101214` background shared by the native window, WebView and HTML. `MainActivity` installs the AndroidX splash before initializing the bridge, without adding a timer.
+- The new regression failed before the change. All 28 focused tests passed afterward, and the debug APK built and installed over the existing session. In an Android 17 cold-start recording taken after installation settled, the new feather was visible and the frame check found zero bright startup frames, down from 27 in the earlier recording. Lorefy reached the signed-in Arabic Home screen.
+
+## Android emulator and Claude handoff (2026-12-11)
+
+- On 9 December, an input timeout on the Notifications screen showed a wait in native WebView rendering on the emulator's software renderer. Switched the emulator to the host GPU and set a proportional resolution and density override. In five repeat notification/filter cycles late frames dropped from 93.33% to 9.84%, with zero new timeouts on the repeat and navigation follow-up. No app code change was needed for this emulator setup.
+- The 11 December debug build check passed and the full suite repeated 3,862 of 3,864 passing tests. The Xcode asset parity and Windows SQL line-ending assertions remain open. The owner authorized publishing the Android branch source and asked Claude to continue. See [the current handoff](../../docs/ANDROID-CODEX-HANDOFF.md) for the feature and verification status, store gates, and physical-device checks.

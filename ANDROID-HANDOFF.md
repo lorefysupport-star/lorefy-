@@ -1,13 +1,11 @@
 # Handoff: Android version of Lorefy (2026-12-08)
 
-Written for the next agent (Codex) taking over while the previous agent is paused.
-Read this file, then `AGENTS.md`, `PROJECT_MAP.md` and `project-memory/13-Project-Story.md`.
+**Current handoff (2026-12-11):** See [Codex → Claude](docs/ANDROID-CODEX-HANDOFF.md) for the implemented Android build, test results, and next steps. The sections below preserve the original Android brief and owner rules. Read `AGENTS.md`, `PROJECT_MAP.md` and `project-memory/13-Project-Story.md` before changing the project.
 
 ## Branch (decided by the owner, 2026-12-08)
 
-Same repository, separate branch. Before any change, create `android/start` from
-`ui/apple-foundation` (`git switch -c android/start origin/ui/apple-foundation`) and do all Android
-work there. Push only to `android/start`, after the owner says yes. Never push to
+Same repository, separate branch. Continue from the existing `android/start` branch. It was
+created from `ui/apple-foundation` at `b0cd840`. Push only to `android/start`, after the owner says yes. Never push to
 `ui/apple-foundation` or `main`: the iOS work continues there and the two branches are merged later.
 Keep shared source changes (`modules/`, `styles/`, `index.html`, ...) small and only where Android
 needs them, so the later merge stays easy.
@@ -59,7 +57,8 @@ the owner in one simple Arabic sentence and continue with the skills you have.
   with Android behaviour where it matters (back button, system bars).
 - `apple-hig` is for Apple-style design reviews; on Android, use it only to keep the shared look.
 
-Not needed for Android: graphify (no `graphify-out/` here), using-xtool (iOS), Expo/EAS skills
+Graphify now indexes local Android development sources. The team workflow is in `AGENTS.md`.
+Not needed for Android: using-xtool (iOS), Expo/EAS skills
 (this is not an Expo app) and the marketing skills.
 
 ## What the app is
@@ -88,10 +87,10 @@ plus vanilla modules in `modules/` that decorate the React DOM. Capacitor 8 wrap
   without the owner's go-ahead for that exact change. Read-only SQL and logs are fine.
 - Never replay migrations or seed demo users into production. Do not enable the email provider.
 
-## Android: current state
+## Android: starting state on 2026-12-08
 
-Nothing Android exists yet: no `android/` folder. `@capacitor/android` 8.4.3 is in the npm
-overrides only. All native work so far is iOS-specific.
+At handoff there was no `android/` folder and `@capacitor/android` 8.4.3 was in the npm
+overrides only. The Android project now exists on `android/start`.
 
 ## Android: work list, in order
 
