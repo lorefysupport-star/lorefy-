@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-10T22:48:51.112Z
-Source commit: 50b3e091120e12ad760a7ea88e0e319d4d4023ca
+Observed: 2026-12-10T23:10:32.809Z
+Source commit: ea4c3982158a87d2ee73db24d1c23f136b7f2feb
 
 # Database Source Inventory
 
@@ -18,7 +18,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [supabase/functions/decoration-purchases/policy.mjs](../../supabase/functions/decoration-purchases/policy.mjs) (1319 bytes)
 - [supabase/functions/delete-account/index.ts](../../supabase/functions/delete-account/index.ts) (6667 bytes)
 - [supabase/functions/dispatch-notifications/index.ts](../../supabase/functions/dispatch-notifications/index.ts) (14617 bytes)
-- [supabase/functions/lorefy-public/index.ts](../../supabase/functions/lorefy-public/index.ts) (19975 bytes)
+- [supabase/functions/lorefy-public/index.ts](../../supabase/functions/lorefy-public/index.ts) (19852 bytes)
 - [supabase/migrations/20260722000000_account_foundation.sql](../../supabase/migrations/20260722000000_account_foundation.sql) (5151 bytes)
 - [supabase/migrations/20260722000100_entitlements.sql](../../supabase/migrations/20260722000100_entitlements.sql) (1337 bytes)
 - [supabase/migrations/20260813000911_public_reader_discovery.sql](../../supabase/migrations/20260813000911_public_reader_discovery.sql) (3018 bytes)

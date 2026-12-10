@@ -498,3 +498,9 @@ approved a mockup plus a gaming-app reference (upcoming, new releases, friends, 
 - Comic publisher pages page through Open Library `publisher:"X"` (Marvel ~2,800 works) with Load more.
 - Data fix: 484 Open Library print novels were labelled ويب نوفل in `uploads/lorefy-data-part17.js`, and `output/api-catalog/web-novel.json` held 500 more; relabelled رواية / emptied, generator no longer searches Open Library for web novels, old phone caches drop `ol-` web novels.
 - Open: Royal Road covers need `www.royalroadcdn.com` in the gateway IMAGE_HOSTS (production deploy, owner approval). Tests: `tests/explore-live.test.js`.
+
+## 2026-12-11 — Royal Road covers through the public gateway (deployed)
+- Owner approved the server change for the next beta. `supabase/functions/lorefy-public/index.ts` adds `royalroadcdn.com` to IMAGE_HOSTS and serves Royal Road's `image/jpg` covers as `image/jpeg` (they were refused with 415). The app's `modules/lorefy-cover-api.js` allows the same host.
+- Deployed the repo file to Mumbai `tutbvvpklyqtykqoacbz` (version 14) and production `qsroxmltioxqozmykens` (version 25). Before deploying, both live copies were compared with the repo; production only differed by a hard-coded baseUrl, now read from SUPABASE_URL (same address).
+- Live checks on both: Royal Road cover 200 image/jpeg, Open Library cover 200, unknown host 400, AniList and Open Library catalog 200, all five public pages identical between the two projects.
+- Emulator: the 11 Royal Road web novels in the editorial picks show real covers through the Mumbai gateway. The iPhone gets the app-side change only with a new TestFlight build.

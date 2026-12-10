@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-10T22:48:51.112Z
-Source commit: 50b3e091120e12ad760a7ea88e0e319d4d4023ca
+Observed: 2026-12-10T23:10:32.809Z
+Source commit: ea4c3982158a87d2ee73db24d1c23f136b7f2feb
 
 # Tests Source Inventory
 
@@ -142,7 +142,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/catalog-organization.test.js](../../tests/catalog-organization.test.js) (8914 bytes)
 - [tests/catalog-plan.test.js](../../tests/catalog-plan.test.js) (8986 bytes)
 - [tests/catalog-provider-gateway.test.js](../../tests/catalog-provider-gateway.test.js) (2202 bytes)
-- [tests/catalog-ranking-performance.test.js](../../tests/catalog-ranking-performance.test.js) (14856 bytes)
+- [tests/catalog-ranking-performance.test.js](../../tests/catalog-ranking-performance.test.js) (14854 bytes)
 - [tests/catalog-rating-integrity.test.js](../../tests/catalog-rating-integrity.test.js) (1962 bytes)
 - [tests/catalog-requests.test.js](../../tests/catalog-requests.test.js) (1734 bytes)
 - [tests/catalog-search-alias-refresh.test.js](../../tests/catalog-search-alias-refresh.test.js) (3132 bytes)
@@ -242,7 +242,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/explore-category-budget.test.js](../../tests/explore-category-budget.test.js) (1776 bytes)
 - [tests/explore-cinema.test.js](../../tests/explore-cinema.test.js) (3901 bytes)
 - [tests/explore-hero-title.test.js](../../tests/explore-hero-title.test.js) (706 bytes)
-- [tests/explore-live.test.js](../../tests/explore-live.test.js) (1899 bytes)
+- [tests/explore-live.test.js](../../tests/explore-live.test.js) (2701 bytes)
 - [tests/explore-local-redesign.test.js](../../tests/explore-local-redesign.test.js) (2963 bytes)
 - [tests/explore-performance-regressions.test.js](../../tests/explore-performance-regressions.test.js) (1366 bytes)
 - [tests/explore-search-experience.test.js](../../tests/explore-search-experience.test.js) (3645 bytes)

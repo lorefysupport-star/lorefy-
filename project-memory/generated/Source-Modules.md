@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-10T22:48:51.112Z
-Source commit: 50b3e091120e12ad760a7ea88e0e319d4d4023ca
+Observed: 2026-12-10T23:10:32.809Z
+Source commit: ea4c3982158a87d2ee73db24d1c23f136b7f2feb
 
 # Modules Source Inventory
 
@@ -36,7 +36,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-comics-search.js](../../modules/lorefy-comics-search.js) (4569 bytes)
 - [modules/lorefy-comics-taxonomy.js](../../modules/lorefy-comics-taxonomy.js) (13554 bytes)
 - [modules/lorefy-community.js](../../modules/lorefy-community.js) (126872 bytes)
-- [modules/lorefy-cover-api.js](../../modules/lorefy-cover-api.js) (36776 bytes)
+- [modules/lorefy-cover-api.js](../../modules/lorefy-cover-api.js) (35890 bytes)
 - [modules/lorefy-cover-media.js](../../modules/lorefy-cover-media.js) (9545 bytes)
 - [modules/lorefy-crafted-crochet.js](../../modules/lorefy-crafted-crochet.js) (3153 bytes)
 - [modules/lorefy-crafted-elves.js](../../modules/lorefy-crafted-elves.js) (3311 bytes)
