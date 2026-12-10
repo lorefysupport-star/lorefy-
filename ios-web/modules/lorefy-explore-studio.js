@@ -182,6 +182,22 @@
     if(filters.status==='ongoing'&&!/^(مستمر|مستمرة|ongoing|publishing)$/.test(status))return false;
     return !filters.rating || !!work.rSrc && Number(work.r)>=Number(filters.rating);
   }
+  // A generated placeholder is not a cover: browsing lists show only works with a real image.
+  function realCover(work) {
+    var api = root.LorefyCoverAPI, url = api && api.primary ? api.primary(work) : work && (work.cover || work.sourceCoverUrl);
+    return typeof url === 'string' && /^https?:\/\//i.test(url);
+  }
+  // Live list first (ranked by the source's own numbers), then the bundled works it did not include.
+  function browseResults(live, rows, sort, ratingScore) {
+    var seen = new Set(), out = [];
+    (live || []).concat(rows).forEach(function (work) {
+      if (!work || seen.has(String(work.id)) || !realCover(work)) return;
+      // Top rated lists only works that have a real rating.
+      if (sort === 'rating' && !(ratingScore ? ratingScore(work) > 0 : work.rSrc && count(work.r) > 0)) return;
+      seen.add(String(work.id)); out.push(work);
+    });
+    return out;
+  }
   function catalogResults(catalog, type, query, sort, ratingScore) {
     var policy = root.LorefyCatalogPolicy, data = root.LorefyCatalogData;
     var seen = new Set(), aliases = root.LorefyCatalogAliases || {}, requestedFormat=formatKey(type), allFormats=!type||/^(all|الكل)$/i.test(type), normalizedQuery=normalized(query);
@@ -198,9 +214,8 @@
     function score(work) {
       if (sort === 'rating') return ratingScore ? ratingScore(work) : work.rSrc ? count(work.r) : 0;
       if (sort === 'newest') return count(work.yr);
-      // Catalog has no time-window trend metrics yet; use sourced popularity as a fallback.
-      if (sort === 'trending') return count(work.pop);
-      return count(work.pop);
+      // Book records carry no reader counts; their edition count is the real signal there.
+      return count(work.pop) * 1000 + count(work.editionCount);
     }
     var scores=sort==='rating'?new Map(rows.map(function(work){return [work,score(work)];})):null;
     rows.sort(function (a, b) { return (scores?scores.get(b)-scores.get(a):score(b)-score(a)) || String(a.id).localeCompare(String(b.id)); });
@@ -363,6 +378,8 @@
     var pauseState = React.useState(true), paused = pauseState[0], setPaused = pauseState[1];
     var reducedMotion = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
     var errorState = React.useState(false), loadError = errorState[0], setLoadError = errorState[1];
+    // Last hook, so the hook order other code and tests rely on stays the same.
+    var liveState=React.useState(null),liveList=liveState[0],setLiveList=liveState[1];
     var opener = React.useRef(null), panel = React.useRef(null), screen = React.useRef(null), sentinel = React.useRef(null), hero = React.useRef(null), busy = React.useRef(null), dialogInstance = React.useRef(0);
     var scrollPosition = React.useRef(saved.scroll || 0);
     React.useEffect(function(){
@@ -474,13 +491,39 @@
     var features = React.useMemo(function(){return needsShelves?featuredWorks(ranked):[];},[needsShelves,ranked]), selected = features[slide % (features.length || 1)];
     var catalog = props.getCatalog ? props.getCatalog() : ranked;
     var categories = !format&&!searchActive&&mode==='browse' ? (props.getCategories?props.getCategories():props.categories||[]) : [];
+    // Browsing a format (no search text) starts with the source's live ranking for the chosen sort.
+    var liveKey = format && !String(query||'').trim() ? format + '|' + sort : '', liveReady = !!(root.LorefyApiCatalog && root.LorefyApiCatalog.exploreList);
+    var liveCurrent = liveList && liveList.key === liveKey ? liveList : null, liveLoading = !!(liveCurrent && liveCurrent.loading);
+    React.useEffect(function () {
+      if (!liveKey || !liveReady) return;
+      var cancelled = false, key = liveKey;
+      setLiveList({key:key, works:[], page:1, more:false, loading:true});
+      root.LorefyApiCatalog.exploreList(format, sort, 1).then(function (result) {
+        if (!cancelled) setLiveList({key:key, works:result.works, page:1, more:result.more, loading:false});
+      }, function () { if (!cancelled) setLiveList({key:key, works:[], page:1, more:false, loading:false}); });
+      return function () { cancelled = true; };
+    }, [liveKey, liveReady]);
     var results = React.useMemo(function () {
-      return format ? catalogResults(catalog, format, query, sort, props.ratingScore).filter(function(work){return matchesFilters(work,filters);}) : [];
-    }, [format, query, sort, dataRevision.current, catalog, filters, props.ratingScore]);
+      if (!format || liveLoading) return [];
+      var rows = catalogResults(catalog, format, query, sort, props.ratingScore);
+      if (liveKey) rows = browseResults(liveCurrent ? liveCurrent.works : [], rows, sort, props.ratingScore);
+      return rows.filter(function(work){return matchesFilters(work,filters);});
+    }, [format, query, sort, dataRevision.current, catalog, filters, props.ratingScore, liveKey, liveCurrent, liveLoading]);
+    function moreLive() {
+      if (!liveCurrent || !liveCurrent.more || liveCurrent.paging || liveCurrent.loading || limit + 60 < liveCurrent.works.length) return;
+      var key = liveCurrent.key, next = liveCurrent.page + 1;
+      setLiveList(Object.assign({}, liveCurrent, {paging:true}));
+      root.LorefyApiCatalog.exploreList(format, sort, next).then(function (result) {
+        setLiveList(function (current) { return current && current.key === key ? {key:key, works:current.works.concat(result.works), page:next, more:result.more, loading:false} : current; });
+      }, function () {
+        setLiveList(function (current) { return current && current.key === key ? Object.assign({}, current, {more:false, paging:false}) : current; });
+      });
+    }
     function more() {
       var scope=busy.current;
       var currentState = root.LorefyCatalogLoader && root.LorefyCatalogLoader.state();
       if (!scope || !scope.active || scope.request || scope.loader!==root.LorefyCatalogLoader || scope.owner!==owner || scope.format!==format || scope.query!==query || scope.sort!==sort || scope.filters!==filters || scope.searchActive!==searchActive || scope.searchQuery!==searchQuery || scope.searchMode!==searchMode || scope.searchFilters!==searchFilters || currentState && currentState.searchError) return;
+      if (liveKey) moreLive();
       var globalSearch=!format&&searchActive&&searchMode==='media',shown=globalSearch?searchLimit:limit,total=globalSearch?editionEntries.length:resultCount;
       if (shown < total) { if(globalSearch)setSearchLimit(function(n){return n+36;});else setLimit(function(n){return n+60;});return; }
       if(currentState&&currentState.searching)return;
@@ -708,21 +751,37 @@
       open({kind:'shelf',title:title,items:[],shelf:shelf,loading:true});
       fillCollection(shelf,title,60,request);
     }
-    // A publisher's works load by id: they are spread over many catalog parts.
+    // Open Library publisher names for the bundled publisher keys.
+    var PUBLISHER_NAMES={marvel:'Marvel Comics',dc:'DC Comics',image:'Image Comics','dark-horse':'Dark Horse',boom:'BOOM! Studios',archie:'Archie Comics'};
+    function publisherItems(entry,live){return browseResults(live,entry[3].map(props.getWork).filter(Boolean),'popular');}
+    // The publisher's comics on Open Library, most read first, one page at a time.
+    function publisherPage(entry,live,page){
+      var api=root.LorefyApiCatalog;
+      if(!api||!api.exploreList)return Promise.resolve({live:live,more:false,ok:false});
+      return api.exploreList({publisher:PUBLISHER_NAMES[entry[0]]||entry[1]},'popular',page).then(function(result){return {live:live.concat(result.works),more:result.more,ok:true};},function(){return {live:live,more:false,ok:false};});
+    }
+    // A publisher's bundled works load by id: they are spread over many catalog parts.
     function openPublisher(entry,retry) {
       var request=++collectionRequest.current,loader=root.LorefyCatalogLoader;
       function active(){return collectionRequest.current===request;}
-      function items(){return entry[3].map(props.getWork).filter(Boolean);}
-      (retry?setDialog:open)({kind:'shelf',title:entry[1],items:items(),publisher:entry,loading:true});
+      (retry?setDialog:open)({kind:'shelf',title:entry[1],items:publisherItems(entry,[]),publisher:entry,loading:true});
       if(!retry)setCollectionLimit(60);
-      Promise.resolve(loader&&loader.loadWorks&&loader.loadWorks(entry[3])).then(function(){
-        if(active())setDialog({kind:'shelf',title:entry[1],items:items(),publisher:entry,loading:false});
-      },function(){if(active())setDialog({kind:'shelf',title:entry[1],items:items(),publisher:entry,loading:false,error:true});});
+      Promise.all([Promise.resolve(loader&&loader.loadWorks&&loader.loadWorks(entry[3])).then(function(){return true;},function(){return false;}),publisherPage(entry,[],1)]).then(function(result){
+        var live=result[1];
+        if(active())setDialog({kind:'shelf',title:entry[1],items:publisherItems(entry,live.live),publisher:entry,live:live.live,livePage:1,liveMore:live.more,loading:false,error:!result[0]&&!live.ok});
+      });
     }
     function moreCollection(){
       if(dialog.loading)return;
       if(dialog.error&&dialog.publisher)return openPublisher(dialog.publisher,true);
       var target=collectionLimit+60;setCollectionLimit(target);
+      if(dialog.publisher&&dialog.liveMore&&target>=dialog.items.length){
+        var current=dialog,request=collectionRequest.current;
+        setDialog(Object.assign({},current,{loading:true}));
+        publisherPage(current.publisher,current.live,current.livePage+1).then(function(page){
+          if(collectionRequest.current===request)setDialog(Object.assign({},current,{items:publisherItems(current.publisher,page.live),live:page.live,livePage:current.livePage+1,liveMore:page.more,loading:false}));
+        });
+      }
       if(dialog.shelf)fillCollection(dialog.shelf,dialog.title,target,collectionRequest.current,dialog.pager);
     }
     function appliedFilters(searching) {
@@ -848,11 +907,11 @@
         !searchActive&&h('div',{className:'lf-explore-tabs',role:'tablist','aria-label':t('أقسام استكشف','Explore views')},[['you',t('تصفّح','Browse')],['browse',t('الأنواع','Types')]].map(function(tab){return h('button',{key:tab[0],role:'tab',id:'explore-tab-'+tab[0],'aria-controls':'explore-panel','aria-selected':mode===tab[0],onClick:function(){setMode(tab[0]);top();}},tab[1]);})),
       (format||searchActive&&searchMode==='media')&&appliedFilters(!format),
       format ? h(React.Fragment,null,
-        h('p',{className:'lf-explore-catalog-status',role:'status'},loadError||remoteFailed||catalogState&&catalogState.searchError?t('تعذر تحميل النتائج، حاول مجدداً.','Could not load results. Try again.'):remoteBusy||catalogState&&catalogState.searching?t('جارٍ البحث…','Searching…'):!catalogReady?t('جارٍ تحميل الأعمال…','Loading works…'):''),
+        h('p',{className:'lf-explore-catalog-status',role:'status'},loadError||remoteFailed||catalogState&&catalogState.searchError?t('تعذر تحميل النتائج، حاول مجدداً.','Could not load results. Try again.'):remoteBusy||catalogState&&catalogState.searching?t('جارٍ البحث…','Searching…'):!catalogReady||liveLoading?t('جارٍ تحميل الأعمال…','Loading works…'):''),
         suggestionsFor(query,format),
         h('div',{className:gridClass('lf-explore-format-grid')},groupingActive?editionEntries.slice(0,limit).map(searchEntry):results.slice(0,limit).map(function(work){return item(work,false);})),
-        !results.length&&catalogReady&&!loadError&&!remoteBusy&&!remoteFailed&&!(catalogState&&(catalogState.searching||catalogState.searchError))&&h('p',{className:'lf-explore-empty'},t('لا توجد نتائج لهذا البحث','No results for this search')),
-        h('div',{ref:sentinel,className:'lf-explore-more'},loadError||remoteFailed||catalogState&&catalogState.searchError?h('button',{type:'button',onClick:retryMediaSearch},t('إعادة المحاولة','Try again')):(limit<resultCount||catalogState&&catalogState.hasMore)&&h('button',{onClick:more},t('تحميل المزيد','Load more')))) :
+        !results.length&&catalogReady&&!liveLoading&&!loadError&&!remoteBusy&&!remoteFailed&&!(catalogState&&(catalogState.searching||catalogState.searchError))&&h('p',{className:'lf-explore-empty'},t('لا توجد نتائج لهذا البحث','No results for this search')),
+        h('div',{ref:sentinel,className:'lf-explore-more'},loadError||remoteFailed||catalogState&&catalogState.searchError?h('button',{type:'button',onClick:retryMediaSearch},t('إعادة المحاولة','Try again')):(limit<resultCount||liveCurrent&&liveCurrent.more||catalogState&&catalogState.hasMore)&&h('button',{onClick:more},t('تحميل المزيد','Load more')))) :
         searchActive?searchBody():h('div',{role:'tabpanel',id:'explore-panel','aria-labelledby':'explore-tab-'+mode},mode==='you'?h(React.Fragment,null,carousel(),
           !catalogReady&&h('p',{className:'lf-explore-catalog-status',role:'status'},t('جارٍ تحديث المكتبة…','Updating the library…')),
           shelves.length?shelves.slice(0,1).map(section):h('div',{className:'lf-explore-empty'},h('h2',null,t('لا توجد اقتراحات بعد','No suggestions yet'))),
@@ -872,7 +931,7 @@
       dialog&&h('div',{className:'lf-explore-overlay'+(dialog.kind==='shelf'?' is-fullscreen':''),onClick:function(event){if(event.target===event.currentTarget)close();},onKeyDown:trap},h('section',{className:'lf-explore-dialog'+(dialog.kind==='editions'?' lf-search-editions-dialog':''),ref:panel,role:'dialog','aria-modal':true,'aria-label':dialog.title},
         h('header',null,h('h2',{dir:'auto'},dialog.title),dialog.kind==='shelf'&&viewToggle(),h('button',{className:'lf-explore-icon','aria-label':t('إغلاق','Close'),onClick:close},Icon('X'))),
         dialog.kind==='editions'?h('div',{className:'lf-explore-dialog-grid lf-search-edition-grid'},dialog.items.map(function(work){return item(work,false,true);})):dialog.kind==='preferences'?preferencesBody():dialog.kind==='filters'||dialog.kind==='searchFilters'?filtersBody():dialog.kind==='feedback'?h('div',{className:'lf-explore-feedback'},[['more_like_this',t('المزيد مثل هذا','More like this'),'Sparkles'],['not_interested',t('غير مهتم','Not interested'),'EyeOff']].map(function(action){return h('button',{key:action[0],onClick:function(){props.onFeedback(dialog.work.id,action[0]);setRevision(function(n){return n+1;});close();}},Icon(action[2]),action[1]);})):
-          h('div',{className:gridClass('lf-explore-dialog-grid')},dialog.items.slice(0,collectionLimit).map(function(work){return item(work,false);}),dialog.loading&&h('p',{className:'lf-explore-collection-status',role:'status'},t('جارٍ تحميل الأعمال…','Loading works…')),(collectionLimit<dialog.items.length||dialog.pager&&dialog.pager.hasMore()||dialog.error)&&h('button',{className:'lf-explore-collection-more',disabled:dialog.loading,onClick:moreCollection},dialog.error?t('إعادة المحاولة','Try again'):t('تحميل المزيد','Load more'))))));
+          h('div',{className:gridClass('lf-explore-dialog-grid')},dialog.items.slice(0,collectionLimit).map(function(work){return item(work,false);}),dialog.loading&&h('p',{className:'lf-explore-collection-status',role:'status'},t('جارٍ تحميل الأعمال…','Loading works…')),(collectionLimit<dialog.items.length||dialog.liveMore||dialog.pager&&dialog.pager.hasMore()||dialog.error)&&h('button',{className:'lf-explore-collection-more',disabled:dialog.loading,onClick:moreCollection},dialog.error?t('إعادة المحاولة','Try again'):t('تحميل المزيد','Load more'))))));
   }
   return {buildCategories:buildCategories,editionCountLabel:editionCountLabel,groupSearchEditions:groupSearchEditions,rankSearchResults:rankSearchResults,searchPhase:searchPhase,readSearchHistory:readSearchHistory,saveSearchHistory:saveSearchHistory,clearSearchHistory:clearSearchHistory,featureArtwork:featureArtwork,sectionWorks:sectionWorks,sectionType:sectionType,matchesFilters:matchesFilters,catalogResults:catalogResults, featuredWorks:featuredWorks, genreLabel: genreLabel, formatKey: formatKey, collections: COLLECTIONS, SearchSuggestions: SearchSuggestions, readingSnapshot: readingSnapshot, readingItems: readingItems, buildShelves: buildShelves, Explore: Explore};
 });
