@@ -260,7 +260,7 @@ test('a work without a cover the app can show stays searchable but out of discov
   const work={id:'no-cover',title:'A Story',type:'رواية',r:4,rSrc:'source',contentRating:'safe',genres:['Fantasy']};
   const bare=compactRecord(work,featuresRuntime());
   assert.equal(bare._discoveryEligible,false);assert.equal(bare._recommendationEligible,false);assert.equal(bare.title,'A Story');
-  assert.equal(compactRecord({...work,sourceCoverUrl:'https://www.royalroadcdn.com/a.jpg'},featuresRuntime())._discoveryEligible,false,'a host the app does not load counts as no cover');
+  assert.equal(compactRecord({...work,sourceCoverUrl:'https://images.example.com/a.jpg'},featuresRuntime())._discoveryEligible,false,'a host the app does not load counts as no cover');
   const shown=compactRecord({...work,sourceCoverUrl:'https://covers.openlibrary.org/b/id/1-L.jpg'},featuresRuntime());
   assert.equal(shown._discoveryEligible,true);assert.equal(shown._recommendationEligible,true);
 });

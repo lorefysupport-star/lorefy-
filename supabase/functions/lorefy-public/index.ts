@@ -6,7 +6,7 @@ const IMAGE_HOSTS = new Set([
   "covers.openlibrary.org", "images.ranobedb.org", "uploads.mangadex.org", "books.google.com",
   "books.googleusercontent.com", "lh3.googleusercontent.com", "m.media-amazon.com",
   "images-na.ssl-images-amazon.com", "commons.wikimedia.org", "upload.wikimedia.org",
-  "images.weserv.nl", "wsrv.nl", "archive.org"
+  "images.weserv.nl", "wsrv.nl", "archive.org", "royalroadcdn.com"
 ]);
 const MAX_MEDIA_BYTES = 8 * 1024 * 1024;
 const MAX_CATALOG_BYTES = 4 * 1024 * 1024;
@@ -186,7 +186,8 @@ async function mediaProxy(request: Request, rawUrl: string) {
     return new Response("Image source unavailable", { status: 502 });
   }
   if (!upstream.ok || !approvedImageUrl(upstream.url)) return new Response("Image source unavailable", { status: 502 });
-  const contentType = String(upstream.headers.get("content-type") || "").toLowerCase().split(";")[0];
+  // Royal Road labels its JPEG covers "image/jpg".
+  const contentType = String(upstream.headers.get("content-type") || "").toLowerCase().split(";")[0].trim().replace(/^image\/jpg$/, "image/jpeg");
   const length = Number(upstream.headers.get("content-length") || 0);
   if (!/^image\/(?:avif|jpeg|png|webp|gif)$/.test(contentType) || (length && length > MAX_MEDIA_BYTES)) {
     return new Response("Unsupported image", { status: 415 });

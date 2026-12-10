@@ -30,6 +30,7 @@
     "upload.wikimedia.org",
     "images.weserv.nl",
     "wsrv.nl",
+    "royalroadcdn.com",
     "picsum.photos"
   ]);
 

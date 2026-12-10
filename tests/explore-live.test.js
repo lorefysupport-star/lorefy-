@@ -32,3 +32,16 @@ test('no Open Library print novel is labelled a web novel in the bundled catalog
  }
  assert.equal(bad,0);
 });
+
+test('Royal Road covers load through the app and the public gateway',()=>{
+ const gateway=fs.readFileSync('supabase/functions/lorefy-public/index.ts','utf8');
+ assert.match(gateway,/const IMAGE_HOSTS = new Set\(\[[^\]]*"royalroadcdn\.com"/);
+ const vm=require('node:vm'),root={URL,location:{hostname:'app.test',search:''}};root.window=root;
+ vm.runInNewContext(fs.readFileSync('modules/lorefy-cover-api.js','utf8'),root);
+ assert.match(root.LorefyCoverAPI.primary({sourceCoverUrl:'https://www.royalroadcdn.com/public/covers-full/21220-mother-of-learning.jpg'}),/royalroadcdn/);
+});
+
+test('the gateway serves image/jpg covers as JPEG',()=>{
+ const gateway=fs.readFileSync('supabase/functions/lorefy-public/index.ts','utf8');
+ assert.ok(gateway.includes('.replace(/^image\\/jpg$/, "image/jpeg")'));
+});
