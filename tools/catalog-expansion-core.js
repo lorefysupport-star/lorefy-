@@ -180,7 +180,8 @@ function validateExpansionManifest(manifest, directory) {
     const unique = selectNewWorks([], works, type, Number.MAX_SAFE_INTEGER);
     counts[type] = unique.length;
     if (unique.length !== works.length) errors.push(`${type} shard contains ${works.length - unique.length} duplicate or invalid records`);
-    if (unique.length < MIN_NEW_PER_TYPE) errors.push(`${type} has ${unique.length}/${MIN_NEW_PER_TYPE} verified additions`);
+    // No open source lists web novels, so that shard may be empty rather than padded with print novels.
+    if (unique.length < (type === 'Web Novel' ? 0 : MIN_NEW_PER_TYPE)) errors.push(`${type} has ${unique.length}/${MIN_NEW_PER_TYPE} verified additions`);
     if (Number(entry.count) !== works.length) errors.push(`${type} manifest count does not match shard`);
   }
 

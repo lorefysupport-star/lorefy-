@@ -40,10 +40,8 @@ const OPEN_LIBRARY_SUBJECTS = {
     'graphic novels', 'comic books strips etc', 'comics', 'superheroes',
     'webcomics', 'comic strips'
   ],
-  'Web Novel': [
-    'serial fiction', 'online fiction', 'web novels', 'web fiction',
-    'internet fiction', 'serialized fiction', 'fantasy fiction'
-  ]
+  // Open Library has no web novels: these subject searches returned 500 print crime and thriller novels.
+  'Web Novel': []
 };
 
 const PHILOSOPHERS = [

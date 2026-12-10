@@ -65,10 +65,8 @@
     },
     "Web Novel": {
       "file": "web-novel.json",
-      "count": 500,
-      "sources": {
-        "Open Library": 500
-      }
+      "count": 0,
+      "sources": {}
     }
   },
   "totalWorks": 4700
