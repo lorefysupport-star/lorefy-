@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-10T23:10:32.809Z
-Source commit: ea4c3982158a87d2ee73db24d1c23f136b7f2feb
+Observed: 2026-12-10T23:41:22.361Z
+Source commit: b39f17238517c9fd0380db3a1c3c0fde58215cb9
 
 # Tooling Source Inventory
 
@@ -130,7 +130,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/refresh-work-editor-media-assets.mjs](../../tools/refresh-work-editor-media-assets.mjs) (774 bytes)
 - [tools/region-move/acl-from-old.sql](../../tools/region-move/acl-from-old.sql) (1510 bytes)
 - [tools/region-move/ask-passwords.ps1](../../tools/region-move/ask-passwords.ps1) (2409 bytes)
-- [tools/region-move/ask-storage-keys.ps1](../../tools/region-move/ask-storage-keys.ps1) (2638 bytes)
+- [tools/region-move/ask-storage-keys.ps1](../../tools/region-move/ask-storage-keys.ps1) (2871 bytes)
 - [tools/region-move/copy-storage.mjs](../../tools/region-move/copy-storage.mjs) (3219 bytes)
 - [tools/region-move/extras.sql](../../tools/region-move/extras.sql) (4845 bytes)
 - [tools/region-move/move-database.sh](../../tools/region-move/move-database.sh) (5209 bytes)

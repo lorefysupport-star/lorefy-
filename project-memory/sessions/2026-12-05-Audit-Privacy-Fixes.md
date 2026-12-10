@@ -504,3 +504,17 @@ approved a mockup plus a gaming-app reference (upcoming, new releases, friends, 
 - Deployed the repo file to Mumbai `tutbvvpklyqtykqoacbz` (version 14) and production `qsroxmltioxqozmykens` (version 25). Before deploying, both live copies were compared with the repo; production only differed by a hard-coded baseUrl, now read from SUPABASE_URL (same address).
 - Live checks on both: Royal Road cover 200 image/jpeg, Open Library cover 200, unknown host 400, AniList and Open Library catalog 200, all five public pages identical between the two projects.
 - Emulator: the 11 Royal Road web novels in the editorial picks show real covers through the Mumbai gateway. The iPhone gets the app-side change only with a new TestFlight build.
+
+## 2026-12-11 — Region move cut-over done (owner: «انقل السيرفر الان», chose «copy now and lock old saving»)
+- Old project `qsroxmltioxqozmykens` is read-only for the data API: `public.lorefy_freeze_writes()` runs as PostgREST
+  pre-request (`alter role authenticator set pgrst.db_pre_request`) and sets `transaction_read_only`. Old iPhone builds
+  can sign in and browse, saves fail with 25006. (Role-level `default_transaction_read_only` did not work: PostgREST opens
+  writes with `BEGIN READ WRITE`.) Undo is in the function comment. Storage and edge functions on the old project are not frozen.
+- `ask-passwords.ps1 -Cutover` (owner reset both database passwords and pasted them): DATABASE_MOVE_OK. Mumbai = old:
+  users 532, identities 535, reviews 461, user_state 503, community_posts 63, notifications 631; 7 realtime tables;
+  `private.dispatch_notification_push` points at Mumbai. One Mumbai-only Google test account (made 2026-12-08) was erased.
+- `ask-storage-keys.ps1`: copied 680, failed 0; file counts and byte totals equal in all three buckets. The box now ignores
+  whitespace in pasted keys and says when a field is empty.
+- Both `android/start` and `ui/apple-foundation` already point at Mumbai; `main` still points at the old project.
+  Still open: new TestFlight build (owner), App Store Connect privacy/support URLs (old `lorefy-public` keeps serving them),
+  pause the old project after a week (owner approval), delete WSL `~/lorefy-move` dumps.

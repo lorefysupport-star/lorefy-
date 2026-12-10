@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "head": "ea4c3982158a87d2ee73db24d1c23f136b7f2feb",
+  "head": "b39f17238517c9fd0380db3a1c3c0fde58215cb9",
   "branch": "android/start",
   "fingerprints": {
     "package.json": "1eba2829376b86b77ecbca3cc15c3172bdf71726f3ad25a571b2914c01565dff",
@@ -16,9 +16,7 @@
     "tools/project-memory.mjs": "445cf699ef2d54178cf89c3b4107c345233a63f4ad6ab7d9b87c25dcd9e90251"
   },
   "changes": {
-    "modules/lorefy-cover-api.js": "ffdb0814d71ccb8fd66b69c4934490f66c061bb7b5945f925ce5cbe88674f696",
-    "tests/catalog-ranking-performance.test.js": "733e3c3cf4a2fe7117d079c0a4c5525ebf242fcb8ccf84becae2f480c18bd0ba",
-    "tests/explore-live.test.js": "ca3daebd7429011467e54e18b115bcd2886ef7fd10b595ee2b30b48dae542e55"
+    "tools/region-move/ask-storage-keys.ps1": "db85ec58543a547074fe8658048c47c6c02a0c05c457bcf0a0ee8fc00b367f75"
   },
   "inventory": [
     {
@@ -6042,8 +6040,8 @@
     {
       "path": "tools/region-move/ask-storage-keys.ps1",
       "area": "Tooling",
-      "bytes": 2638,
-      "sha256": "5be6c820bdd18654d3550bcba664bd389dc4d90f2f4ef16a6d778aa3bb10a2f6"
+      "bytes": 2871,
+      "sha256": "db85ec58543a547074fe8658048c47c6c02a0c05c457bcf0a0ee8fc00b367f75"
     },
     {
       "path": "tools/region-move/copy-storage.mjs",
@@ -6124,19 +6122,19 @@
     "apple:audit:strict",
     "android:sync"
   ],
-  "verifiedAt": "2026-12-10T23:10:32.809Z",
+  "verifiedAt": "2026-12-10T23:41:22.361Z",
   "artifacts": {
-    "04-Current-State.md": "ebf40b5e20d72ce860e4dd9d8b9779b8672b4b74a7fec6ae1b1157faa886dd0a",
-    "07-Source-Atlas.md": "d72d9e3f05f5de856c2571c20164258871b6d60a44c2a28e55fbd72427c98c23",
-    "generated/Source-Modules.md": "ddd02b9df2caa804425badddda3b7e86e93a694859653f3a36855bfafee49058",
-    "generated/Source-Styles.md": "bc57415ae1d1cd4d141f23ce288a480b568d964ec7c28e385b79475005e83803",
-    "generated/Source-Backend.md": "dc40eb03987d6826a7d0059bfe9c68aba0a90431cdaa84ba56f1029571cdb17d",
-    "generated/Source-Tooling.md": "0ef80285e9c657f5f5a9a6b836b5c86896a0f6eb3dd9b32d1ec22c97ce0a51bb",
-    "generated/Source-Tests.md": "fdaa3ecfc1d8986140d7b96eb205f86fd8045c4fa02f35222eaad8722384f6fc",
-    "generated/Source-Docs.md": "4975f859c65f10db90b1ab591a9b19790ef4f5adde9f8c6731238ee63d66424d",
-    "generated/Source-Database.md": "a81f6b9b4305eef3aaecfba92c7d73fac4189ae3d1394cfa4b7757d6c720df2e",
-    "generated/Source-Native.md": "7b2c562b46aabbe5b122d052f03b18859fefb7321d108ae018897d631c40a800",
-    "generated/Source-Shell.md": "d08a69b2501c1a98c7f585ca04cda4a80211e85d941068d3f4d1c26267ecb48d",
+    "04-Current-State.md": "3bae0cce671e6a900259454abfce5440c2a430db215fc98a8c5bb49f8bb0e4ba",
+    "07-Source-Atlas.md": "c7c23f5757ef27d9ebd5777825bda3bc0ca096abc69e709811850638247a5b4e",
+    "generated/Source-Modules.md": "72fe203a0f595172d112e01f8c6463a64bf263944fbac927fba62e827faa2348",
+    "generated/Source-Styles.md": "a2d5fd9e81a18d62eb17694404ca332c5d23eb8816a3d51354eab8cc68464734",
+    "generated/Source-Backend.md": "a7563c5c2f29b0fa092aeb1584605e56e5342f2e4760374156c65e87c7f0db7e",
+    "generated/Source-Tooling.md": "614a6d5cd142e57d16e67393f771098aeaffa827dd33cadb7c3bb31b9d955f75",
+    "generated/Source-Tests.md": "9c13c7fb4393b87551d2befc4c40ddf35d1f9ae69787bdf6866718aca9e0c3a0",
+    "generated/Source-Docs.md": "0b25f7cc096de69d6982c53d8b4e472fcc947612d2f2974ff337518fc851dd56",
+    "generated/Source-Database.md": "39f66b06e04b68b3ecfb9340eb91a3d71d08374259228ff8a761104c8a03ec10",
+    "generated/Source-Native.md": "45cb6ad85cd7bb09fcd8f019d2d59ecfebf18aa004b81d33f5015b29b0c73e5e",
+    "generated/Source-Shell.md": "202c318c15c6a21efb3276db63f6513f4a63d2888949e678ddc1af87db36dd9e",
     "generated/Project-Brain.canvas": "3955aeb46974f461d4321dc37f303afcaa8e59281d1038629295e32ef4cbc3f1",
     "brain-map.json": "514b1dba59d7fc49c8bbe6b34ea711e6e6fe349c99de71ac1169bbb7bb16721f"
   }
