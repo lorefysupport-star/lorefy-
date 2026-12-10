@@ -29,7 +29,8 @@
     provider = text(provider).toLowerCase();
     var supported = ["anilist", "mangadex", "mangadex-covers", "openlibrary", "googlebooks", "jikan", "openlibrary-editions", "wikipedia", "wikidata", "commons", "dc-fandom", "marvel-fandom", "bookbrainz", "gcd"];
     if (supported.indexOf(provider) < 0) return targetUrl;
-    if(global.LOREFY_REMOTE_CATALOG?.openSourcesPreview===true&&['localhost','127.0.0.1'].includes(global.location?.hostname)&&['openlibrary','googlebooks','wikidata','bookbrainz','gcd'].includes(provider)){
+    // The app's WebView is also named localhost but has no local API server; only the dev preview does.
+    if(global.LOREFY_REMOTE_CATALOG?.openSourcesPreview===true&&!global.Capacitor?.isNativePlatform?.()&&['localhost','127.0.0.1'].includes(global.location?.hostname)&&['openlibrary','googlebooks','wikidata','bookbrainz','gcd'].includes(provider)){
       var params=new URLSearchParams(parsed.search);
       if(provider==='bookbrainz')params.set('path',parsed.pathname);
       if(provider==='gcd'){var match=parsed.pathname.match(/\/series\/name\/([^/]+)\//);if(!match)return targetUrl;params.set('q',decodeURIComponent(match[1]));}
@@ -54,7 +55,7 @@
       return publicGateway + "/" + route + parsed.search;
     }
 
-    var localGateway = sameOriginBase();
+    var localGateway = global.Capacitor?.isNativePlatform?.() ? "" : sameOriginBase();
     if (localGateway && global.location && global.location.origin && global.location.origin !== "null") {
       return "/" + localGateway + "/" + encodeURIComponent(text(provider).toLowerCase()) + parsed.search;
     }

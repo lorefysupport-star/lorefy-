@@ -583,6 +583,8 @@
     if (!cached || typeof cached !== "object" || Array.isArray(cached)) cached = {};
     cached.version = 1;
     cached.works = (Array.isArray(cached.works) ? cached.works : []).map(normalizeCachedWork).filter(function (work) {
+      // Older bundles labelled 500 Open Library print novels as web novels; phones that opened that page kept them.
+      if (work && work.type === TYPES.webNovel && /^ol-/.test(String(work.id))) return false;
       return work && !(global.LorefyCatalogPolicy && (global.LorefyCatalogPolicy.isExcludedWork(work) || global.LorefyCatalogPolicy.isExplicitWork(work) || global.LorefyCatalogPolicy.isAiGeneratedWork(work)));
     });
     cached.batches = cached.batches && typeof cached.batches === "object" ? cached.batches : {};
@@ -749,7 +751,7 @@
   function enabledProvider(name) {
     var providerConfig = config().providers || {};
     if(['bookBrainz','wikidata','gcd'].includes(name)){
-      var local=config().openSourcesPreview===true&&['localhost','127.0.0.1'].includes(global.location&&global.location.hostname);
+      var local=config().openSourcesPreview===true&&!global.Capacitor?.isNativePlatform?.()&&['localhost','127.0.0.1'].includes(global.location&&global.location.hostname);
       if(!global.LorefyOpenCatalog||(!local&&!(config().openSourcesEnabled===true&&config().openSourcesProxyUrl)))return false;
     }
     return providerConfig[name] !== false;
@@ -1310,61 +1312,210 @@
     }
   }
 
+  // Live works pass the catalog policy and join the catalog, so they open like any other work.
+  function adoptWorks(works, source) {
+    var policy = global.LorefyCatalogPolicy;
+    var kept = works.filter(function (work) {
+      return work && !(policy && (policy.isExcludedWork(work) || policy.isExplicitWork(work) || policy.isAiGeneratedWork(work)));
+    });
+    applyWorks(kept, { source: source });
+    return kept;
+  }
+
   // Home rails: AniList titles trending now ("trending") or started in the last nine months ("fresh").
-  // The works join the catalog so they open like any other; each list is kept for six hours.
-  var HOME_RAIL_KEY = "lorefy.home.rails.v1", HOME_RAIL_TTL = 6 * 3600000, homeRailJobs = {};
+  // About 9 in 10 titles match the reading types picked at sign-up. The works join the catalog so
+  // they open like any other; each list is kept for six hours, so the rails change through the day.
+  var HOME_RAIL_KEY = "lorefy.home.rails.v2", HOME_RAIL_TTL = 6 * 3600000, homeRailJobs = {};
+  // AniList has no novels, books or comics from outside Asia: Open Library's live trending list covers them.
+  var BOOK_RAILS = {};
+  BOOK_RAILS[TYPES.novel] = "subject:fiction";
+  BOOK_RAILS[TYPES.book] = "subject:nonfiction";
+  // Open Library's comics subject, minus manga, which has its own AniList lists.
+  BOOK_RAILS[TYPES.comics] = 'subject:"comic books, strips, etc" -subject:manga';
+  function railFilters(picked) {
+    var seen = {}, out = [];
+    picked.forEach(function (type) {
+      var cfg = BOOK_RAILS[type] ? { book: type } : TYPE_CONFIG[type] && TYPE_CONFIG[type].anilist;
+      if (!cfg) return;
+      var key = cfg.book || (cfg.country || "") + "|" + (cfg.formats || []).join(",");
+      if (!seen[key]) { seen[key] = 1; out.push(cfg); }
+    });
+    return out;
+  }
   function homeRail(kind) {
     if (kind !== "trending" && kind !== "fresh") return Promise.reject(new Error("Unknown rail"));
     if (!enabledProvider("anilist")) return Promise.resolve([]);
-    var cached = read(HOME_RAIL_KEY, {}) || {}, entry = cached[kind];
+    var mixer = global.LorefyTasteMix, picked = mixer ? mixer.saved() : new Set(), filters = railFilters(picked);
+    var slot = kind + ":" + filters.map(function (cfg) { return cfg.book || (cfg.country || "") + (cfg.formats || []).join(""); }).sort().join(",");
+    var cached = read(HOME_RAIL_KEY, {}) || {}, entry = cached[slot];
     function ready(rows) {
-      var policy = global.LorefyCatalogPolicy;
-      var works = rows.map(function (row) { return row.work; }).filter(function (work) {
-        return work && !(policy && (policy.isExcludedWork(work) || policy.isExplicitWork(work) || policy.isAiGeneratedWork(work)));
-      });
-      applyWorks(works, { source: "home-rail" });
+      var works = adoptWorks(rows.map(function (row) { return row.work; }), "home-rail");
       return rows.filter(function (row) { return works.indexOf(row.work) !== -1; }).map(function (row) {
         var existing = findDuplicateWork(row.work);
         return { work: existing || row.work, start: row.start, genres: row.work.genres || [] };
       });
     }
     if (entry && Date.now() - entry.at < HOME_RAIL_TTL && Array.isArray(entry.rows)) return Promise.resolve(ready(entry.rows));
-    if (homeRailJobs[kind]) return homeRailJobs[kind];
-    var since = new Date(Date.now() - 270 * 86400000);
-    // Unused filters are left out: AniList rejects an explicit null date filter.
-    var variables = kind === "trending"
-      ? { sort: ["TRENDING_DESC"] }
-      : { status: "RELEASING", since: since.getFullYear() * 10000 + (since.getMonth() + 1) * 100 + since.getDate(), sort: ["POPULARITY_DESC"] };
-    var queryText = "query LorefyHomeRail($status:MediaStatus,$since:FuzzyDateInt,$sort:[MediaSort]){Page(page:1,perPage:18){media(type:MANGA,status:$status," +
-      "startDate_greater:$since,sort:$sort,isAdult:false){id idMal isAdult title{romaji english native} synonyms coverImage{large medium} " +
+    if (homeRailJobs[slot]) return homeRailJobs[slot];
+    var since = new Date(Date.now() - 270 * 86400000), sinceInt = since.getFullYear() * 10000 + (since.getMonth() + 1) * 100 + since.getDate();
+    var queryText = "query LorefyHomeRail($status:MediaStatus,$since:FuzzyDateInt,$sort:[MediaSort],$country:CountryCode,$formats:[MediaFormat]){" +
+      "Page(page:1,perPage:18){media(type:MANGA,status:$status,startDate_greater:$since,sort:$sort,countryOfOrigin:$country,format_in:$formats,isAdult:false){" +
+      "id idMal isAdult title{romaji english native} synonyms coverImage{large medium} " +
       "averageScore popularity favourites chapters volumes status format countryOfOrigin genres description(asHtml:false) startDate{year month day} " +
       "staff(sort:RELEVANCE,perPage:2){nodes{name{full}}}}}}";
-    var job = homeRailJobs[kind] = fetchJson(providerPostUrl("anilist", "https://graphql.anilist.co"), {
-      method: "POST",
-      headers: Object.assign(headers(), { "Content-Type": "application/json" }),
-      body: JSON.stringify({ query: queryText, variables: variables })
-    }).then(function (json) {
-      var media = json && json.data && json.data.Page && json.data.Page.media;
-      if (!Array.isArray(media)) throw new Error("AniList: invalid rail response");
-      var rows = media.map(function (item) {
-        var work = mapAniList(item), start = item.startDate || {};
-        // AniList sometimes returns an old series despite startDate_greater.
-        if (variables.since && (start.year || 0) * 10000 + (start.month || 0) * 100 + (start.day || 0) < variables.since) return null;
-        return work && { work: work, start: start };
-      }).filter(Boolean);
-      var store = read(HOME_RAIL_KEY, {}) || {};
-      store[kind] = { at: Date.now(), rows: rows };
-      write(HOME_RAIL_KEY, store);
+    function books(type) {
+      // Open Library ranks by reading activity over recent days, so this list moves daily.
+      var year = new Date().getFullYear(), params = new URLSearchParams();
+      params.set("q", BOOK_RAILS[type] + (kind === "fresh" ? " first_publish_year:[" + (year - 1) + " TO " + year + "]" : ""));
+      params.set("sort", "trending");
+      params.set("limit", "24");
+      params.set("fields", "key,title,subtitle,language,author_name,first_publish_year,cover_i,subject,ratings_average,ratings_count,want_to_read_count,edition_count,number_of_pages_median");
+      return fetchJson(providerUrl("openlibrary", "https://openlibrary.org/search.json", params)).then(function (json) {
+        if (!json || !Array.isArray(json.docs)) throw new Error("Open Library: invalid rail response");
+        return json.docs.filter(function (doc) { return doc.cover_i; }).map(function (doc) {
+          var work = mapOpenLibrary(doc, type);
+          return work && { work: work, start: { year: work.yr }, picked: true };
+        }).filter(Boolean);
+      });
+    }
+    function query(cfg) {
+      if (cfg && cfg.book) return enabledProvider("openLibrary") ? books(cfg.book) : Promise.resolve([]);
+      // Unused filters are left out: AniList rejects an explicit null date filter.
+      var variables = kind === "trending"
+        ? { sort: ["TRENDING_DESC"] }
+        : { status: "RELEASING", since: sinceInt, sort: ["POPULARITY_DESC"] };
+      if (cfg && cfg.country) variables.country = cfg.country;
+      if (cfg && cfg.formats) variables.formats = cfg.formats;
+      return fetchJson(providerPostUrl("anilist", "https://graphql.anilist.co"), {
+        method: "POST",
+        headers: Object.assign(headers(), { "Content-Type": "application/json" }),
+        body: JSON.stringify({ query: queryText, variables: variables })
+      }).then(function (json) {
+        var media = json && json.data && json.data.Page && json.data.Page.media;
+        if (!Array.isArray(media)) throw new Error("AniList: invalid rail response");
+        return media.map(function (item) {
+          var work = mapAniList(item), start = item.startDate || {};
+          // AniList sometimes returns an old series despite startDate_greater.
+          if (variables.since && (start.year || 0) * 10000 + (start.month || 0) * 100 + (start.day || 0) < variables.since) return null;
+          return work && { work: work, start: start, picked: !!cfg };
+        }).filter(Boolean);
+      });
+    }
+    var failed = false;
+    var job = homeRailJobs[slot] = Promise.all([query(null)].concat(filters.map(function (cfg) {
+      return query(cfg).catch(function () { failed = true; return []; });
+    }))).then(function (lists) {
+      var general = lists[0], mine = [], ids = {};
+      // Alternate between the picked types so one type does not fill the rail.
+      for (var i = 0; i < 18; i++) lists.slice(1).forEach(function (list) { if (list[i]) mine.push(list[i]); });
+      var rows = mine.concat(general).filter(function (row) {
+        var id = row.work.id;
+        return ids[id] ? false : (ids[id] = true);
+      });
+      if (mine.length && mixer) rows = mixer.mix(rows, function (row) { return row.picked ? "picked" : ""; }, ["picked"], 18);
+      else rows = rows.slice(0, 18);
+      // A list missing one of the picked types is shown but not kept, so the next visit asks again.
+      if (!failed) {
+        var store = read(HOME_RAIL_KEY, {}) || {};
+        store[slot] = { at: Date.now(), rows: rows };
+        write(HOME_RAIL_KEY, store);
+      }
       return ready(rows);
     }).catch(function (error) {
       // An old list beats an empty rail when AniList is unreachable.
       if (entry && Array.isArray(entry.rows)) return ready(entry.rows);
       throw error;
-    }).finally(function () { delete homeRailJobs[kind]; });
+    }).finally(function () { delete homeRailJobs[slot]; });
+    return job;
+  }
+
+  // Explore lists ranked by the sources' own live numbers: AniList trending, score and start date;
+  // Open Library reading activity, ratings and publication year. Each page is kept for six hours.
+  var EXPLORE_KEY = "lorefy.explore.live.v1", EXPLORE_TTL = 6 * 3600000, explorePages = {}, exploreJobs = {};
+  var EXPLORE_PAGE = 50;
+  function live(works) {
+    return adoptWorks(works, "explore").map(function (work) { return findDuplicateWork(work) || work; });
+  }
+  function exploreList(spec, sort, page) {
+    spec = typeof spec === "string" ? { type: spec } : spec || {};
+    var type = normalizeType(spec.type || TYPES.comics), publisher = String(spec.publisher || "");
+    sort = sort === "rating" || sort === "newest" ? sort : "popular";
+    page = Math.max(1, Number(page) || 1);
+    var slot = [type, publisher, sort, page].join("|"), saved = explorePages[slot];
+    if (!saved) {
+      var store = read(EXPLORE_KEY, {}) || {};
+      saved = store[slot];
+    }
+    if (saved && Date.now() - saved.at < EXPLORE_TTL) return Promise.resolve({ works: live(saved.works), more: saved.more });
+    if (exploreJobs[slot]) return exploreJobs[slot];
+    var year = new Date().getFullYear(), job;
+    if (publisher || BOOK_RAILS[type]) {
+      if (!enabledProvider("openLibrary")) return Promise.resolve({ works: [], more: false });
+      var q = publisher ? 'publisher:"' + publisher.replace(/"/g, "") + '" (subject:comics OR subject:"bandes dessinées")' : BOOK_RAILS[type];
+      // Comics get fewer ratings on Open Library than novels; both thresholds keep one-vote scores out.
+      if (sort === "rating") q += " ratings_count:[" + (publisher || type === TYPES.comics ? 10 : 25) + " TO *]";
+      if (sort === "newest") q += " first_publish_year:[" + (year - 2) + " TO " + year + "]";
+      // Only works with a cover, so every page is full and no placeholder art appears.
+      q += " cover_i:[1 TO *]";
+      var params = new URLSearchParams();
+      params.set("q", q);
+      params.set("sort", sort === "rating" ? "rating" : "trending");
+      params.set("page", String(page));
+      params.set("limit", String(EXPLORE_PAGE));
+      params.set("fields", "key,title,subtitle,language,author_name,first_publish_year,cover_i,subject,ratings_average,ratings_count,want_to_read_count,edition_count,number_of_pages_median");
+      job = fetchJson(providerUrl("openlibrary", "https://openlibrary.org/search.json", params)).then(function (json) {
+        if (!json || !Array.isArray(json.docs)) throw new Error("Open Library: invalid explore response");
+        return {
+          works: json.docs.filter(function (doc) { return doc.cover_i; }).map(function (doc) { return mapOpenLibrary(doc, publisher ? TYPES.comics : type); }).filter(Boolean),
+          more: page * EXPLORE_PAGE < Number(json.numFound || json.num_found || 0)
+        };
+      });
+    } else {
+      var cfg = TYPE_CONFIG[type] && TYPE_CONFIG[type].anilist;
+      // AniList lists no Korean or Chinese web novels; its novels are Japanese light novels.
+      if (!cfg || type === TYPES.webNovel || !enabledProvider("anilist")) return Promise.resolve({ works: [], more: false });
+      // Unused filters are left out: AniList rejects explicit null filters.
+      var variables = { page: page, perPage: EXPLORE_PAGE, sort: sort === "rating" ? ["SCORE_DESC"] : ["TRENDING_DESC", "POPULARITY_DESC"] };
+      if (cfg.country) variables.country = cfg.country;
+      if (cfg.formats) variables.formats = cfg.formats;
+      // A high score from a handful of readers is not a real ranking.
+      if (sort === "rating") variables.minPop = 2000;
+      if (sort === "newest") { var since = new Date(Date.now() - 365 * 86400000); variables.since = since.getFullYear() * 10000 + (since.getMonth() + 1) * 100 + since.getDate(); }
+      var queryText = "query LorefyExplore($page:Int,$perPage:Int,$sort:[MediaSort],$country:CountryCode,$formats:[MediaFormat],$minPop:Int,$since:FuzzyDateInt){" +
+        "Page(page:$page,perPage:$perPage){pageInfo{hasNextPage}media(type:MANGA,sort:$sort,countryOfOrigin:$country,format_in:$formats,popularity_greater:$minPop,startDate_greater:$since,isAdult:false){" +
+        "id idMal isAdult title{romaji english native} synonyms coverImage{large medium} averageScore popularity favourites chapters volumes status format countryOfOrigin genres description(asHtml:false) startDate{year month day} " +
+        "staff(sort:RELEVANCE,perPage:2){nodes{name{full}}}}}}";
+      job = fetchJson(providerPostUrl("anilist", "https://graphql.anilist.co"), {
+        method: "POST",
+        headers: Object.assign(headers(), { "Content-Type": "application/json" }),
+        body: JSON.stringify({ query: queryText, variables: variables })
+      }).then(function (json) {
+        var data = json && json.data && json.data.Page;
+        if (!data || !Array.isArray(data.media)) throw new Error("AniList: invalid explore response");
+        return { works: data.media.map(function (item) { return mapAniList(item, type); }).filter(Boolean), more: !!(data.pageInfo && data.pageInfo.hasNextPage) };
+      });
+    }
+    exploreJobs[slot] = job = job.then(function (result) {
+      var entry = { at: Date.now(), works: result.works, more: result.more };
+      explorePages[slot] = entry;
+      // Only first pages persist; later pages are cheap to ask again and would fill storage.
+      if (page === 1) {
+        var store = read(EXPLORE_KEY, {}) || {};
+        store[slot] = entry;
+        // Keep the eight most recent lists so storage stays small.
+        Object.keys(store).sort(function (a, b) { return store[b].at - store[a].at; }).slice(8).forEach(function (key) { delete store[key]; });
+        write(EXPLORE_KEY, store);
+      }
+      return { works: live(result.works), more: result.more };
+    }).catch(function (error) {
+      if (saved) return { works: live(saved.works), more: saved.more };
+      throw error;
+    }).finally(function () { delete exploreJobs[slot]; });
     return job;
   }
 
   global.LorefyApiCatalog = {
+    exploreList: exploreList,
     homeRail: homeRail,
     CACHE_KEY: CACHE_KEY,
     STATE_KEY: STATE_KEY,

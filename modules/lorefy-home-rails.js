@@ -154,16 +154,18 @@
   function track(cards) { return el("div", { class:"lf-hr-track", role:"list" }, cards); }
 
   function load(kind) {
-    var catalog = global.LorefyApiCatalog;
-    if (requested[kind]) return;
+    var catalog = global.LorefyApiCatalog, mixer = global.LorefyTasteMix;
+    // Phones keep the app open for days: ask again each hour, or when the reading types change.
+    var types = mixer ? Array.from(mixer.saved()).sort().join("|") : "", last = requested[kind];
+    if (last && Date.now() - last.at < 3600000 && last.types === types) return;
     if (!catalog || !catalog.homeRail) {
       // The catalog script loads after first paint; nothing else wakes us when it arrives.
       waits[kind] = (waits[kind] || 0) + 1;
-      if (waits[kind] > 10) { requested[kind] = true; rails[kind] = []; schedule(); }
+      if (waits[kind] > 10) { requested[kind] = { at:Date.now(), types:types }; rails[kind] = []; schedule(); }
       else global.setTimeout(schedule, 1000);
       return;
     }
-    requested[kind] = true;
+    requested[kind] = { at:Date.now(), types:types };
     catalog.homeRail(kind).then(function (rows) { rails[kind] = rows; if (kind === "trending") moves = rankMoves(rows); }, function () { rails[kind] = []; }).then(schedule);
   }
 
