@@ -56,7 +56,7 @@
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) .lf-cinema-resume::before { background:linear-gradient(transparent 8%,color-mix(in srgb,var(--custom-bg) 68%,transparent) 50%,var(--custom-bg) 99%) !important; }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) .lf-detail-hero>div:nth-child(2) { background:linear-gradient(180deg,transparent,transparent 30%,var(--custom-bg)) !important; }
 
-.lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-home-cinema,.lf-library-cinema,.lf-explore-cinema,.lf-detail-page,.lf-work-panel,.lf-community-compose-sheet) :is(h1,h2,h3,h4,strong),
+.lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-home-cinema,.lf-library-cinema,.lf-explore-cinema,.lf-detail-page,.lf-work-panel,.lf-community-compose-sheet) :is(h1,h2,h3,h4,strong):not(.lf-hr-spot *),
 :root:is([data-lorefy-theme^='custom-'],[data-lorefy-theme='light'],[data-lorefy-theme='pink'],[data-lorefy-theme$='-light'],[data-lorefy-theme$='-dark'],[data-lorefy-theme='dark']) .lf-character-page :is(h1,h2,h3,strong) { color:var(--custom-ink) !important; }
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-home-cinema,.lf-library-cinema,.lf-explore-cinema,.lf-detail-page,.lf-work-panel,.lf-community-compose-sheet) p,
 .lf-app:is(.is-custom,.is-light,.is-pink,.is-dark) :is(.lf-work-creator,.lf-work-author-button,.lf-work-story>.lf-story-copy,.lf-cover-title,.lf-library-card-title,.lf-cover-studio-choice),

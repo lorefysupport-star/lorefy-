@@ -5,7 +5,7 @@ const design=require('../modules/lorefy-design-system.js');
 const read=file=>fs.readFileSync(file,'utf8');
 
 test('custom glass is loaded before fixed cinematic important layers and cached',()=>{
- const asset='styles/lorefy-custom-glass.css?v=20261205-soft-themes-v1';
+ const asset='styles/lorefy-custom-glass.css?v=20261211-spot-title-v2';
  const html=read('index.html');assert.ok(html.includes(asset));assert.ok(read('sw.js').includes(asset));
  assert.ok(html.indexOf(asset)<html.indexOf('styles/lorefy-home-cinema.css'));
 });
@@ -67,4 +67,8 @@ test('on-art copy has explicit contrast rather than inheriting light-page ink',(
 test('friend and review scores use readable semantic ink on light and pink surfaces',()=>{
  const css=read('styles/lorefy-custom-glass.css');
  for(const selector of ['.lf-friend-reader','.lf-friend-score','.lf-cinema-rating','.lf-community-compose-fab'])assert.match(css,new RegExp(selector.replaceAll('.','\\.')+'[^{}]*\\{[^}]*color:var\\(--custom-(?:ink|action|secondary)\\)'));
+});
+
+test('theme title ink skips the dark new-release poster card',()=>{
+ assert.match(read('styles/lorefy-custom-glass.css'),/:is\(h1,h2,h3,h4,strong\):not\(\.lf-hr-spot \*\)/);
 });
