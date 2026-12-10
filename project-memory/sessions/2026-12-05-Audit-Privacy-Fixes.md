@@ -473,3 +473,28 @@ approved a mockup plus a gaming-app reference (upcoming, new releases, friends, 
 
 - On 9 December, an input timeout on the Notifications screen showed a wait in native WebView rendering on the emulator's software renderer. Switched the emulator to the host GPU and set a proportional resolution and density override. In five repeat notification/filter cycles late frames dropped from 93.33% to 9.84%, with zero new timeouts on the repeat and navigation follow-up. No app code change was needed for this emulator setup.
 - The 11 December debug build check passed and the full suite repeated 3,862 of 3,864 passing tests. The Xcode asset parity and Windows SQL line-ending assertions remain open. The owner authorized publishing the Android branch source and asked Claude to continue. See [the current handoff](../../docs/ANDROID-CODEX-HANDOFF.md) for the feature and verification status, store gates, and physical-device checks.
+
+## Claude review of the Android branch (2026-12-11)
+
+- Reviewed Codex's `android/start` commits (`77083a7`, `a3424b9`, `50b3e09`): scaffold, platform gates for Apple sign-in, store purchases, push and AdMob, Android Back handling, media gateway fix. No signing files or secrets are tracked. Debug build compiled with JDK 21 and ran signed in on the API 37 emulator.
+- `android/app/src/main/AndroidManifest.xml`: `allowBackup` set to `false` so cached reader data stays out of cloud and device-transfer backups (`tests/android-manifest.test.js`).
+- New-release spotlight title rendered dark ink on the dark poster card in light, pink, dark and custom themes, on iOS too: the layered `!important` title rule in `styles/lorefy-custom-glass.css` now skips `.lf-hr-spot`. Verified on the emulator (white title). Test in `tests/custom-glass-theme.test.js`.
+- Open: during the 3 to 5 second web loading screen the status bar shows dark icons on the dark loader when the saved theme is light, because the theme sets the bars before the app paints. Cosmetic; a call to `SystemBars.setStyle` in the page head did not help and was dropped.
+- Open: the debug APK is 163 MB (456 MB of web assets, mostly `uploads/catalog-runtime`). Google Play limits the compressed download to 200 MB, so check the release AAB size before the closed test.
+- Full suite on a fresh Windows worktree: 3,863 of 3,866; the three failures are the CRLF SQL assertion, Xcode asset parity, and a TestFlight file list that passes after `npm run ios:prepare`.
+
+## Sign-up reading types shape suggestions and home rails (2026-12-11)
+
+- Owner asked that suggestions, New releases and Trending follow the reading types picked at sign-up, about 90 percent, and change daily without an app update.
+- New `modules/lorefy-taste-mix.js`: `saved()` reads the picked types (maps sign-up keys `مانهوا صيني` and `روايات` to catalog names) and `mix()` keeps one other work after every nine picked ones, topping up with others when too few picked works exist.
+- `uploads/files/lorefy-app.js` `personalizedWorks`: ranks 600 candidates, diversifies 300, then mixes to 100. The normalized types also fix the old manhua boost, which never matched.
+- `modules/lorefy-api-catalog.js` `homeRail`: one AniList query per picked Asian type (country and format filters) plus Open Library `sort=trending` for novels, books and comics (AniList has none). Cache key `lorefy.home.rails.v2` per picked-type set, six hours; a list with a failed source is shown but not kept. `modules/lorefy-home-rails.js` asks again each hour or when the picked types change.
+- Bug found on the way: inside the app the WebView is also named `localhost`, so `lorefy-data-proxy.js` and `enabledProvider` treated it as the local dev preview and sent Open Library and other book lookups to `/api/catalog`, which does not exist in the app. Both now skip that route on native platforms, like the media fix.
+- Verified on the API 37 emulator with an account that picked books and novels: suggestions 90 of 100, New releases 17 of 18, Trending 16 of 17. Tests in `tests/taste-mix.test.js`.
+
+## 2026-12-11 — Explore lists from live sources (android/start, uncommitted)
+- Explore type pages (Popular / Top rated / New) now come first from live sources via `LorefyApiCatalog.exploreList`: Open Library (`sort=trending|rating`, `cover_i:[1 TO *]`, `ratings_count` floor 25, 10 for comics/publishers, new = last 2 years) for novels, books and comics; AniList (TRENDING/SCORE, popularity > 2000 for top rated) for manga, manhwa, manhua, light novels. Cached 6 h (`lorefy.explore.live.v1`).
+- Bundled works only appear when they have a real cover (`realCover`); Top rated keeps only works with a real rating.
+- Comic publisher pages page through Open Library `publisher:"X"` (Marvel ~2,800 works) with Load more.
+- Data fix: 484 Open Library print novels were labelled ويب نوفل in `uploads/lorefy-data-part17.js`, and `output/api-catalog/web-novel.json` held 500 more; relabelled رواية / emptied, generator no longer searches Open Library for web novels, old phone caches drop `ol-` web novels.
+- Open: Royal Road covers need `www.royalroadcdn.com` in the gateway IMAGE_HOSTS (production deploy, owner approval). Tests: `tests/explore-live.test.js`.

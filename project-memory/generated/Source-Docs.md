@@ -3,15 +3,15 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-10T21:20:53.654Z
-Source commit: a3424b9ea142a460dbd38679bc1df76a577260fc
+Observed: 2026-12-10T22:48:51.112Z
+Source commit: 50b3e091120e12ad760a7ea88e0e319d4d4023ca
 
 # Docs Source Inventory
 
 Paths and sizes only. Inclusion does not mean the file was semantically reviewed or the feature was tested.
 
-- [docs/ANDROID-CODEX-HANDOFF.md](../../docs/ANDROID-CODEX-HANDOFF.md) (7104 bytes)
-- [docs/ANDROID-PLAY-CLOSED-TEST.md](../../docs/ANDROID-PLAY-CLOSED-TEST.md) (10372 bytes)
+- [docs/ANDROID-CODEX-HANDOFF.md](../../docs/ANDROID-CODEX-HANDOFF.md) (7150 bytes)
+- [docs/ANDROID-PLAY-CLOSED-TEST.md](../../docs/ANDROID-PLAY-CLOSED-TEST.md) (10437 bytes)
 - [docs/ANIMATED_PROFILE_FRAME_AUTHORING.md](../../docs/ANIMATED_PROFILE_FRAME_AUTHORING.md) (3880 bytes)
 - [docs/APP_PRIVACY_ANSWERS.md](../../docs/APP_PRIVACY_ANSWERS.md) (3414 bytes)
 - [docs/APP_REVIEW_NOTES.md](../../docs/APP_REVIEW_NOTES.md) (2040 bytes)

@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-10T21:20:53.654Z
-Source commit: a3424b9ea142a460dbd38679bc1df76a577260fc
+Observed: 2026-12-10T22:48:51.112Z
+Source commit: 50b3e091120e12ad760a7ea88e0e319d4d4023ca
 
 # Tooling Source Inventory
 
@@ -23,7 +23,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/benchmark-explore-performance.cjs](../../tools/benchmark-explore-performance.cjs) (1582 bytes)
 - [tools/benchmark-search-api-cache.cjs](../../tools/benchmark-search-api-cache.cjs) (1577 bytes)
 - [tools/benchmark-search-ui-work.cjs](../../tools/benchmark-search-ui-work.cjs) (2664 bytes)
-- [tools/build-api-catalog-expansion.js](../../tools/build-api-catalog-expansion.js) (21237 bytes)
+- [tools/build-api-catalog-expansion.js](../../tools/build-api-catalog-expansion.js) (20704 bytes)
 - [tools/build-arabic-enrichment.js](../../tools/build-arabic-enrichment.js) (1951 bytes)
 - [tools/build-arabic-library.js](../../tools/build-arabic-library.js) (25378 bytes)
 - [tools/build-booktok-library.js](../../tools/build-booktok-library.js) (8600 bytes)
@@ -32,13 +32,13 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/build-chapter-runtime.js](../../tools/build-chapter-runtime.js) (4115 bytes)
 - [tools/build-ios-simulator-local.sh](../../tools/build-ios-simulator-local.sh) (1281 bytes)
 - [tools/build-lucide-runtime.js](../../tools/build-lucide-runtime.js) (1307 bytes)
-- [tools/build-runtime-catalog.js](../../tools/build-runtime-catalog.js) (11808 bytes)
+- [tools/build-runtime-catalog.js](../../tools/build-runtime-catalog.js) (11646 bytes)
 - [tools/build-tester-lab.mjs](../../tools/build-tester-lab.mjs) (6181 bytes)
 - [tools/bump-preview-readers-assets.mjs](../../tools/bump-preview-readers-assets.mjs) (951 bytes)
 - [tools/bump-public-appearance-assets.mjs](../../tools/bump-public-appearance-assets.mjs) (1432 bytes)
 - [tools/bundle-beta-decorations.mjs](../../tools/bundle-beta-decorations.mjs) (1051 bytes)
 - [tools/catalog-bulk-core.js](../../tools/catalog-bulk-core.js) (3812 bytes)
-- [tools/catalog-expansion-core.js](../../tools/catalog-expansion-core.js) (7546 bytes)
+- [tools/catalog-expansion-core.js](../../tools/catalog-expansion-core.js) (7478 bytes)
 - [tools/catalog-import-lock.js](../../tools/catalog-import-lock.js) (676 bytes)
 - [tools/catalog-metadata-audit.js](../../tools/catalog-metadata-audit.js) (2532 bytes)
 - [tools/catalog-provider-gateway.js](../../tools/catalog-provider-gateway.js) (5376 bytes)
