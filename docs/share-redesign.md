@@ -49,3 +49,24 @@ The daily log does not provide historical attribution by work.
    Add a monthly export using the existing dated log and recap screen.
 6. Verify source in the local Chromium demo, record contact sheets for the
    output matrix, and run the focused and full tests.
+
+## Art direction
+
+The eight [mockups](share-redesign/mockups/) use prompt-only placeholder art.
+The runtime uses the selected work covers and character portraits. The
+editorial mockup was regenerated after review to remove the decorative text
+in the masthead. Canvas typesets labels and numerals from the actual data.
+
+| Card | Direction selected | What carries the image |
+| --- | --- | --- |
+| Work and preference board | [Poster](share-redesign/mockups/01-poster.png) | One cover sets the palette. A large title and a single rating give the artwork room. Board rows preserve the chosen order. |
+| Top works and authors | [Editorial](share-redesign/mockups/02-editorial.png) and [Grid](share-redesign/mockups/04-cover-grid.png) | The paper index prioritizes legible names and ranks. The dark record-shop grid prioritizes the cover mosaic. |
+| Review | [Ticket](share-redesign/mockups/03-ticket.png) | Ochre stock and a perforated edge frame the actual review and rating. The export fills the frame so the text stays readable. |
+| Work list | [Shelf](share-redesign/mockups/05-shelf.png) | The layout borrows the varied heights and vertical titles of manga spines. A print strip uses each work's own cover. |
+| Character ranking and top picks | [Character ranking](share-redesign/mockups/06-character-ranking.png) | Equal portraits and large ranks make the order obvious while preserving each character's name. |
+| Year and month recap | [Recap](share-redesign/mockups/07-year-recap.png) | The chapter count leads. A compact bar chart shows when the reader was active. Annual cards can use rated works as a cover strip. |
+| Quote and text post | [Quote](share-redesign/mockups/08-quote.png) | The quote or post is the focal point. A rule, source attribution and compact footer give it room. |
+
+Night Print is an alternate ink-and-paper palette derived from the lead
+cover. Every layout uses the same small corner wordmark. The score uses
+Lorefy's existing five-point scale.
