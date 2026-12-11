@@ -104,6 +104,16 @@ test('shelf spines vary in thickness and keep a shared baseline', () => {
   assert.ok(items[5].image.y-items[0].floor < 110);
 });
 
+test('a full cover grid uses the same small gutter between tiles in every format', () => {
+  const model = share.normalize({kind:'top',items:Array.from({length:9}, (_, i) => ({name:'Work '+i}))});
+  for (const format of ['story','portrait','square']) {
+    const {items} = share.plan(model,share.settings({template:'grid',format}),0);
+    assert.equal(items[0].image.x,72);
+    assert.ok(items[1].image.x-items[0].image.x-items[0].image.w <= 16);
+    assert.ok(items[3].image.y-items[0].caption.y-items[0].caption.h <= 16);
+  }
+});
+
 test('author list options hand the ordered authors to the editable image studio', () => {
   const source = fs.readFileSync('modules/lorefy-profile-sections.js', 'utf8');
   let opened, focused = false;
