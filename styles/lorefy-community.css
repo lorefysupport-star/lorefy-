@@ -857,7 +857,6 @@
 .lf-community-composer-identity strong { color: var(--lf-text, #171521); font-size: var(--type-subhead); }
 .lf-community-composer-identity small { color: var(--lf-sub, #918c9d); font-size: var(--type-caption); }
 .lf-community-compose-sheet .lf-community-compose-text { min-height: 180px; max-height: 50vh; flex: 0 0 auto; margin-top: 12px; resize: none; padding: 0; font-size: var(--type-body); line-height: 1.7; }
-.lf-community-compose-sheet .lf-community-compose-text:focus-visible { outline: 0 !important; box-shadow: none !important; }
 .lf-community-compose-footer .lf-community-compose-count { margin: 0; }
 .lf-community-compose-footer .lf-community-compose-tools button { min-height: 44px; color: var(--lf-accent, #0a84ff); }
 

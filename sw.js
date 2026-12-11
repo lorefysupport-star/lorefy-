@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v721-public-profile-display-round2-08';
+const CACHE = 'lorefy-v721-public-profile-display-round2-09';
 const freshAssetPaths = [
   '/launch/decorations/crafted/',
   '/launch/decorations/halloween/',
@@ -45,7 +45,7 @@ const CORE = [
  './styles/lorefy-profile-refined.css?v=20261202-reading-recap-v1',
  './styles/lorefy-library-refined.css?v=20261114-prebuild-v720',
  './assets/home/berserk-home-v1.webp',
- './styles/lorefy-home-cinema.css?v=20261206-perf-v1',
+ './styles/lorefy-home-cinema.css?v=20261211-composer-focus-v1',
  './styles/lorefy-work-cinema.css?v=20261208-android-touch-v1',
  './styles/lorefy-home-immersive.css?v=20261201-home-timeline-v7',
  './styles/lorefy-glass-materials.css?v=20261113-glass-unity-v715',
@@ -110,11 +110,11 @@ const CORE = [
   './styles/lorefy-cinema-ui.css?v=20261003-appearance-feather-v2',
   './styles/lorefy-native-layout-fix.css?v=20260921-product-remediation-v1',
   './styles/lorefy-review-social.css?v=20261021-stable-rendering',
-  './styles/lorefy-community.css?v=20261202-community-share-v1',
+  './styles/lorefy-community.css?v=20261211-composer-focus-v1',
   './styles/lorefy-comics-search.css?v=20261201-theme-palette-v5',
   './styles/lorefy-auth-flow.css?v=20261206-smooth-v1',
   './styles/lorefy-page-refresh.css?v=20261027-ui-refinement-v1',
-  './styles/lorefy-design-system.css?v=20261206-smooth-v1',
+  './styles/lorefy-design-system.css?v=20261211-composer-focus-v1',
   './modules/lorefy-design-system.js?v=20261205-soft-themes-v1',
   './modules/lorefy-data-proxy.js?v=20261211-native-catalog-v1',
   './modules/lorefy-cover-api.js?v=20261211-royalroad-v1',
