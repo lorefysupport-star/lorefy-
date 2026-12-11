@@ -16,7 +16,7 @@ test('community supports standalone text, list, and top posts with replies', () 
   assert.match(backend, /setCommunityPostReaction:\s*async function/);
   assert.match(moduleSource, /class:\s*"lf-community-compose-fab"/);
   assert.match(moduleSource, /class:\s*"lf-community-compose-sheet(?:\s[^"]*)?"/);
-  assert.match(moduleSource, /aria-label":"إنشاء منشور"/);
+  assert.match(moduleSource, /aria-label":uiText\("إنشاء منشور", "Create post"\)/);
   assert.match(moduleSource, /lorefy\.customLists\.v1/);
   assert.match(moduleSource, /lorefy\.charTopLists\.v1/);
   assert.match(moduleSource, /kind:\s*"list"/);
@@ -88,7 +88,7 @@ test('community compose stays in the header and its dialog stays inside the app 
   assert.match(moduleSource, /composerRow = home && home\.querySelector\("\.lf-social-header \.lf-greeting-row"\)/);
   assert.match(moduleSource, /composerRow\.appendChild\(createComposerFab\(\)\)/);
   assert.doesNotMatch(moduleSource, /lf-community-compose-brand/);
-  assert.match(moduleSource, /placeholder:"اكتب منشورك"/);
+  assert.match(moduleSource, /dir:"auto", maxlength:"500", rows:"8", placeholder:uiText\("اكتب منشورك", "Write your post"\)/);
   assert.match(moduleSource, /lf-community-compose-modes/);
   assert.match(read('styles', 'lorefy-home-cinema.css'), /\.lf-greeting-row>\.lf-community-compose-fab\{[^}]*position:static/);
   assert.match(styles, /\.lf-community-compose-sheet(?:\s*,|\s*\{)[\s\S]*position:\s*absolute/);

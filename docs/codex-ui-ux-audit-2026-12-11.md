@@ -105,3 +105,11 @@ The demo Library filter and search controls had 44 px or larger targets at 320 p
 | R2-P1 · Medium | Reader library clear action drops dialog focus · `modules/lorefy-public-profile.js:422–428` | With a synthetic reader library, a no-match query shows Clear search. Enter removes that button and leaves the dialog without a focused control. This reproduced in both languages. | Return focus to the existing search field so the next query can be entered immediately. The public-profile regression test also verified that clearing resets the result batch. **web-accessibility**, **test-driven-development**. |
 
 Owner profile header actions and the three section tabs were named and at least 44 px tall in the local demo. The share editor and decoration store source already handle Escape and restore focus. Full decoration artwork, canvas export, and native share-sheet verification remain open.
+
+### Community feed and composer
+
+| ID and severity | Finding and source | Evidence | Fix and skill |
+| --- | --- | --- | --- |
+| R2-C1 · Medium | The English post composer exposes Arabic names · `modules/lorefy-community.js:876–904` | Chromium announced the English route’s dialog, field, Cancel, Publish and attachment controls in Arabic. Arabic text typed in English used LTR, and Latin text typed in Arabic used RTL. | Use the existing bilingual copy helper and automatic direction on the post field. Both accessibility trees and opposite-language draft directions were verified. Escape returned focus to Create post in both locales. **accessibility**, **web-design-guidelines**. |
+
+The sampled review card actions had localized names and 44 px touch targets in both directions. Feed sorting and review composer behavior were kept within their existing routes.
