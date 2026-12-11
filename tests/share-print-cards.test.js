@@ -1,5 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
 const share = require('../modules/lorefy-share-composer.js');
 
 test('saved share templates resolve to the closest print layout', () => {
@@ -45,4 +47,24 @@ test('blank cover sources can render while failures for supplied sources stay re
   const loaded = await share.loadPage(model, chosen, 0, async src => src ? image : null);
   assert.deepEqual(loaded.images, [null, image]);
   await assert.rejects(share.loadPage(model, chosen, 0, async () => null), { code: 'LOREFY_SHARE_MEDIA_UNAVAILABLE' });
+});
+
+test('author list options hand the ordered authors to the editable image studio', () => {
+  const source = fs.readFileSync('modules/lorefy-profile-sections.js', 'utf8');
+  let opened, focused = false;
+  const scope = {
+    root: { LorefyShareComposer: { open: model => { opened = model; }, currentProfile: () => ({ handle: 'reader' }) } },
+    doc: { documentElement: { lang: 'en' } },
+    current: () => true, text: () => ({}), icon() {},
+    node: (tag, attrs, children) => ({ tag, children, addEventListener() {}, focus() { focused = true; } }),
+    button: (label, icon, click) => ({ label, click })
+  };
+  vm.runInNewContext(source.slice(source.indexOf('  function folderOptions('), source.indexOf('  function showFolder(')), scope);
+  const items = [{ name: 'Ursula K. Le Guin' }, { name: 'Octavia E. Butler' }];
+  const options = scope.folderOptions({}, { kind: 'authors', name: 'Favorite authors', items });
+  options.children[1].children.find(action => action.label === 'Share image').click();
+  assert.equal(opened.subject, 'authors');
+  assert.equal(opened.items, items);
+  assert.equal(opened.profile.handle, 'reader');
+  assert.equal(focused, true);
 });
