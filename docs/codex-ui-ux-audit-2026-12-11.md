@@ -89,3 +89,11 @@ Chromium checks use the local demo, blocked external requests, and a 320 CSS px 
 | R2-W2 · Low | Parts of the chapter review use Arabic strings on the English route · `modules/lorefy-chapter-detail.js:244–288` | The comment label, placeholder, spoiler label and quote action include hard-coded text. The same form exposes a localized slider and save action. | Localize the remaining editor copy using the module’s existing translation helper. This pass includes the chapter cancel control with R2-W1. **accessibility**, **web-design-guidelines**. |
 
 The chapter control uses a 0–5 native slider in quarter steps. The work review editor uses a separate feather rating and +/- controls. This change keeps their score scales and data contracts.
+
+### Library, shelves and lists
+
+| ID and severity | Finding and source | Evidence | Fix and skill |
+| --- | --- | --- | --- |
+| R2-L1 · Medium | Clearing the Library search drops keyboard focus · `modules/lorefy-library-cinema.js:133–137` | Enter on Clear search empties the field and removes the focused button. The field was unfocused afterward in Arabic and English. | Focus the existing search input after clearing and keep the same query callback. A focused unit regression and 320 px Chromium runs passed in both languages. **web-accessibility**, **test-driven-development**. |
+
+The demo Library filter and search controls had 44 px or larger targets at 320 px. Existing Library shelf, profile list keyboard and list navigation tests passed. The browser search reproduction used an empty demo library.

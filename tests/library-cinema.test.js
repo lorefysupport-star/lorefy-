@@ -32,13 +32,16 @@ test('saved-unit percentage never uses a different unit total or exceeds one hun
  assert.equal(api().percentage({ch:100},{chapter:150}),100);
  assert.equal(api().percentage({ch:100},{chapter:0}),0);
 });
-test('Library search remains controlled and its clear button updates the same state',()=>{
- global.React={createElement:(type,props,...children)=>({type,props:props||{},children:children.flat().filter(Boolean)})};
+test('Library search remains controlled and clearing returns focus to the input',()=>{
+ global.React={useRef:current=>({current}),createElement:(type,props,...children)=>({type,props:props||{},children:children.flat().filter(Boolean)})};
  global.NenIcons={Search:'Search',X:'X'};let query='Berserk';
  const tree=api().Search({value:query,onChange:value=>query=value,language:'en'}),walk=n=>[n,...(n.children||[]).filter(x=>typeof x==='object').flatMap(walk)],nodes=walk(tree);
  const input=nodes.find(n=>n.type==='input');assert.equal(input.props.value,'Berserk');
+ let focused=false;
+ if(input.props.ref)input.props.ref.current={focus(){focused=true;}};
  input.props.onChange({target:{value:'Dune'}});assert.equal(query,'Dune');
  nodes.find(n=>n.type==='button').props.onClick();assert.equal(query,'');
+ assert.equal(focused,true);
 });
 test('Library cinema is isolated and preserves the four original view modes and adds three',()=>{
  const css=fs.readFileSync('styles/lorefy-library-cinema.css','utf8'),app=fs.readFileSync('uploads/files/lorefy-app.js','utf8'),index=fs.readFileSync('index.html','utf8');

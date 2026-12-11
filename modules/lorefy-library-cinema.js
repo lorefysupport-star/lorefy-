@@ -131,10 +131,10 @@
       props.onExplore&&h('button',{type:'button',className:'lf-library-add','aria-label':en?'Add work':'إضافة عمل',title:en?'Add work':'إضافة عمل',onClick:props.onExplore},Plus&&h(Plus,{size:20,'aria-hidden':true})));
   }
   function Search(props){
-    var h=root.React.createElement,icons=root.NenIcons||{},en=props.language==='en';
+    var h=root.React.createElement,icons=root.NenIcons||{},en=props.language==='en',input=root.React.useRef(null);
     return h('div',{className:'lf-library-search'},icons.Search&&h(icons.Search,{size:21,'aria-hidden':true}),
-      h('input',{type:'search',dir:props.value?'auto':en?'ltr':'rtl',enterKeyHint:'search',value:props.value,onChange:function(event){props.onChange(event.target.value);},placeholder:en?'Search your library':'ابحث في مكتبتك','aria-label':en?'Search library':'البحث في المكتبة'}),
-      props.value&&h('button',{type:'button','aria-label':en?'Clear search':'مسح البحث',title:en?'Clear search':'مسح البحث',onClick:function(){props.onChange('');}},icons.X&&h(icons.X,{size:18,'aria-hidden':true})));
+      h('input',{ref:input,type:'search',dir:props.value?'auto':en?'ltr':'rtl',enterKeyHint:'search',value:props.value,onChange:function(event){props.onChange(event.target.value);},placeholder:en?'Search your library':'ابحث في مكتبتك','aria-label':en?'Search library':'البحث في المكتبة'}),
+      props.value&&h('button',{type:'button','aria-label':en?'Clear search':'مسح البحث',title:en?'Clear search':'مسح البحث',onClick:function(){props.onChange('');input.current.focus();}},icons.X&&h(icons.X,{size:18,'aria-hidden':true})));
   }
   function Summary(props){
     var count=Math.max(0,Math.floor(Number(props.count)||0)),en=props.language==='en';
