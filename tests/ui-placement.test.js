@@ -305,12 +305,12 @@ test('yearly summary is a single clean reading dashboard instead of nested tabs'
   }
   assert.match(summary, /layout\.journeyRings\(/, 'the summary draws the same rings as the profile card');
   assert.match(summary, /wrBuildMonthMap\(/);
-  assert.match(source, /function wrRecapPoster\(s, images, art\)/);
-  assert.match(source, /var look = art && WR_STYLES\[art\.style\] \|\| \{\}/, 'recap colors come from a design only when its painting is passed');
-  assert.match(source, /var art = painting \? \{ style: style, image: painting \} : null;/, 'a missing painting falls back to the classic recap');
-  assert.match(source, /dashboard\.appendChild\(wrStylePicker\(share\)\)/);
-  assert.match(source, /studio\.loadImage\(src\)/, 'covers load through the share studio CORS fallbacks');
-  assert.match(source, /getImageData\(0, 0, 1, 1\); \} catch \(e\) \{ cv = wrRecapPoster\(summary, \[\], art\)/, 'a tainted canvas is redrawn without covers');
+  assert.match(source, /function wrRecapCard\(summary, month, now, profile\)/);
+  assert.match(source, /file = await composer\.buildFile\(card, options,/);
+  assert.match(source, /dashboard\.appendChild\(wrStylePicker\(/);
+  assert.match(source, /studio\.loadImage\(item\.image\)/, 'covers load through the share studio CORS fallbacks');
+  assert.match(source, /if \(error\.name !== "SecurityError"\) throw error;\s+card\.items\.forEach/, 'a tainted canvas is redrawn without covers');
+  assert.doesNotMatch(source, /launch\/share\/[^"']+\.webp/);
   assert.doesNotMatch(summary, /class: "lf-wr-tabs"|lf-wr-summary-hero|lf-wr-summary-kpis/);
   assert.match(index, /styles\/lorefy-reading-recap\.css\?v=/);
 });

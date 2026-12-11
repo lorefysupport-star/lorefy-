@@ -18,3 +18,21 @@ test('annual target is explicitly saved, never inferred from completed chapters'
   assert.doesNotMatch(source,/Math\.ceil\(Math\.max\(chYear/);
   assert.match(source,/lorefy\.user\.readingGoal\.v1/);
 });
+
+test('monthly recap counts each local day once and excludes future activity',()=>{
+  const start=source.indexOf('  function wrEntryValue(');
+  const end=source.indexOf('  function wrTopKey(',start);
+  const scope={Date,uiText:(_,en)=>en,doc:{documentElement:{lang:'en'}}};
+  vm.runInNewContext(source.slice(start,end),scope);
+  const month=scope.wrMonthStats({
+    '2026-11-30':14,'2026-12-1':3,'2026-12-01':3,'2026-12-03':{chapters:5},
+    '2026-12-04':-1,'2026-12-12':99,'2027-1-1':40
+  },new Date(2026,11,11));
+  assert.equal(month.chapters,8);
+  assert.equal(month.daysActive,2);
+  assert.equal(month.bestDayValue,5);
+  assert.equal(month.activity.length,31);
+  assert.equal(month.activity[11],null);
+  assert.equal(month.title,'December 2026');
+  assert.equal(month.key,'2026-12');
+});

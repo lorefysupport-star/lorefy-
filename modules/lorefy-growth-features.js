@@ -1839,34 +1839,6 @@
     return { page: page, head: head, body: body, close: closePage, setStep: setStep };
   }
 
-  function posterDownload(cv, name) {
-    try {
-      cv.toBlob(function (blob) {
-        if (!blob) { toastSafe("تعذر إنشاء الصورة"); return; }
-        function dl() {
-          var url = URL.createObjectURL(blob), a = doc.createElement("a");
-          a.href = url; a.download = name; doc.body.appendChild(a); a.click(); a.remove();
-          setTimeout(function () { URL.revokeObjectURL(url); }, 1600);
-          toastSafe("تم حفظ الصورة");
-        }
-        var shared = false;
-        try {
-          if (navigator.share && navigator.canShare) {
-            var f = new File([blob], name, { type: "image/png" });
-            if (navigator.canShare({ files: [f] })) {
-              shared = true;
-              navigator.share({ files: [f], title: "Lorefy" }).catch(function (e) {
-                if (e && e.name === "AbortError") return;
-                dl();
-              });
-            }
-          }
-        } catch (e) { shared = false; }
-        if (!shared) dl();
-      }, "image/png");
-    } catch (e) { toastSafe("تعذر إنشاء الصورة"); }
-  }
-
   function mlPoster(list) {
     if(global.LorefyShareComposer)return global.LorefyShareComposer.open({kind:'list',title:list.name,profile:global.LorefyShareComposer.currentProfile(),items:(list.works||[]).map(function(id,index){var w=mlWorkBy(id);return {id:id,name:mlTitleOf(w),image:mlCoverOf(w),rank:index+1};})});
     if (global.LorefyShareStudio) {
@@ -2361,337 +2333,98 @@
   }
 
   /* ── yearly wrap ── */
-  function wrStats() {
-    var year = new Date().getFullYear();
-    var lib = read("lorefy.user.library.v2", {}) || {};
-    var mids = Object.keys(lib);
-    function statusOf(v) { return typeof v === "string" ? v : (v && (v.st || v.status)) || ""; }
-    var done = 0, reading = 0;
-    mids.forEach(function (k) {
-      var s = statusOf(lib[k]);
-      if (s.indexOf("تم") === 0) done++;
-      else if (s.indexOf("أقرأ") === 0) reading++;
-    });
-    var rl = read("lorefy.user.readLog.v1", {}) || {};
-    var chYear = 0;
-    Object.keys(rl).forEach(function (d) { if (d.indexOf(year + "-") === 0) chYear += Number(rl[d]) || 0; });
-    var streak = 0, dt = new Date();
-    for (var i = 0; i < 366; i++) {
-      var key = dt.getFullYear() + "-" + (dt.getMonth() + 1) + "-" + dt.getDate();
-      if (Number(rl[key]) > 0) streak++;
-      else if (i > 0 && !frozenDay(dt)) break;
-      dt.setDate(dt.getDate() - 1);
-    }
-    var revs = (read("lorefy.user.privateReviews.v2", []) || []).filter(function (r) { return r && r.userId === "me"; });
-    var avg = revs.length ? revs.reduce(function (a, r) { return a + (Number(r.r) || 0); }, 0) / revs.length : 0;
-    var favs = (read("lorefy.user.favorites.v2", []) || []).length;
-    var cr = read(K_SCORES, {}) || {}, charCount = 0;
-    Object.keys(cr).forEach(function (k) { charCount += Object.keys(cr[k] || {}).length; });
-    var g = {}, t = {};
-    mids.forEach(function (k) {
-      var w = mlWorkBy(k); if (!w) return;
-      (w.genres || []).forEach(function (x) { g[x] = (g[x] || 0) + 1; });
-      if (w.type) t[w.type] = (t[w.type] || 0) + 1;
-    });
-    var topG = Object.keys(g).sort(function (a, b) { return g[b] - g[a]; })[0] || "—";
-    var topT = Object.keys(t).sort(function (a, b) { return t[b] - t[a]; })[0] || "—";
-    var topWorks = revs.slice().sort(function (a, b) { return (b.r || 0) - (a.r || 0); }).slice(0, 3)
-      .map(function (r) { return mlWorkBy(r.mid); }).filter(Boolean);
-    return {
-      year: year, total: mids.length, done: done, reading: reading,
-      chapters: chYear, hours: Math.round(chYear * 12 / 60), streak: streak,
-      reviews: revs.length, avg: avg, favs: favs, chars: charCount,
-      topGenre: topG, topType: topT, topWorks: topWorks, lists: mlLists().length
-    };
-  }
-  function wrRow(num, label) {
-    return el("div", { class: "lf-wr-row" }, [
-      el("span", { class: "lf-wr-row-label", text: label }),
-      el("span", { class: "lf-wr-row-dots", "aria-hidden": "true" }),
-      el("strong", { class: "lf-wr-row-num", text: String(num) })
-    ]);
-  }
-  function openWrapped() {
-    var s = wrStats();
-    var ov = ovOpen("lf-wr-page", "ملخّص " + s.year);
-    var eyebrow = el("div", { class: "lf-wr-hero-eyebrow" }, [
-      el("i", { "aria-hidden": "true" }),
-      el("span", { text: "LOREFY — سنتك القرائية" })
-    ]);
-    ov.body.appendChild(el("div", { class: "lf-wr-hero" }, [
-      el("span", { class: "lf-wr-hero-ghost", "aria-hidden": "true", text: String(s.year).slice(2) }),
-      eyebrow,
-      el("strong", { class: "lf-wr-hero-num", text: String(s.chapters) }),
-      el("span", { class: "lf-wr-hero-unit", text: "فصلاً قرأتها هذه السنة" }),
-      el("div", { class: "lf-wr-hero-meta" }, [
-        el("span", { text: "≈ " + s.hours + " ساعات تقديرية" }),
-        el("span", { text: s.streak + " يوم قراءة متواصل" })
-      ])
-    ]));
-    ov.body.appendChild(el("div", { class: "lf-wr-ledger" }, [
-      el("p", { class: "lf-wr-sec", text: "دفتر السنة" }),
-      wrRow(s.total, "عمل في مكتبتك"),
-      wrRow(s.done, "أكملتها حتى النهاية"),
-      wrRow(s.reviews, "مراجعة كتبتها"),
-      wrRow(s.avg ? s.avg.toFixed(1) + " / 5" : "—", "متوسط تقييمك"),
-      wrRow(s.chars, "شخصية قيّمتها"),
-      wrRow(s.favs, "في مفضّلتك"),
-      wrRow(s.lists, "قائمة أنشأتها")
-    ]));
-    ov.body.appendChild(el("div", { class: "lf-wr-taste" }, [
-      el("p", { class: "lf-wr-sec", text: "ذوقك هذه السنة" }),
-      el("div", { class: "lf-wr-taste-chips" }, [
-        el("span", { class: "lf-wr-chip is-accent", text: s.topGenre }),
-        el("span", { class: "lf-wr-chip", text: s.topType })
-      ]),
-      el("em", { class: "lf-wr-taste-note", text: "أكثر تصنيف ونوع حضورًا في مكتبتك" })
-    ]));
-    if (s.topWorks.length) {
-      ov.body.appendChild(el("p", { class: "lf-wr-sec lf-wr-sec-solo", text: "أعلى تقييماتك" }));
-      var strip = el("div", { class: "lf-wr-topworks" });
-      s.topWorks.forEach(function (w, ix) {
-        var src = mlCoverOf(w);
-        var cell = el("span", { class: "lf-wr-topcover" });
-        if (src) {
-          var im = doc.createElement("img"); im.src = src; im.alt = ""; im.loading = "lazy";
-          im.addEventListener("error", function () { im.remove(); cell.textContent = mlTitleOf(w).slice(0, 1); });
-          cell.appendChild(im);
-        } else cell.textContent = mlTitleOf(w).slice(0, 1);
-        cell.appendChild(el("b", { class: "lf-wr-toprank" + (ix === 0 ? " is-gold" : ""), text: String(ix + 1) }));
-        strip.appendChild(el("span", { class: "lf-wr-topitem" }, [cell, el("span", { class: "lf-wr-topname", text: mlTitleOf(w) })]));
-      });
-      ov.body.appendChild(strip);
-    }
-    var share = el("button", { type: "button", class: "lf-wr-share", text: "مشاركة ملخّصي كصورة" });
-    share.addEventListener("click", function () { wrSharePoster(share, s); });
-    ov.body.appendChild(wrStylePicker(share));
-    ov.body.appendChild(share);
-  }
 
-  // Recap share image (story 9:16): a warm reading-nook poster with the year's number, the
-  // top three rated covers as pinned prints and a map of the months. Covers load through the
-  // share studio's CORS fallbacks; a cover that cannot load becomes a lettered print.
-  function wrPosterRect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return; }
-    var n = Math.min(r, w / 2, h / 2);
-    ctx.moveTo(x + n, y); ctx.arcTo(x + w, y, x + w, y + h, n); ctx.arcTo(x + w, y + h, x, y + h, n);
-    ctx.arcTo(x, y + h, x, y, n); ctx.arcTo(x, y, x + w, y, n); ctx.closePath();
-  }
-  function wrPosterFit(ctx, value, max) {
-    value = String(value || "");
-    if (ctx.measureText(value).width <= max) return value;
-    while (value.length > 1 && ctx.measureText(value + "…").width > max) value = value.slice(0, -1);
-    return value + "…";
-  }
-  // Recap designs. Classic is drawn in code; the others sit on a painting from launch/share/<id>.webp.
-  // frame: how the top three covers are held (paper print when unset, a gilded arch, or glass).
-  var WR_STYLES = {
-    classic: { ar: "كلاسيكي", en: "Classic" },
-    moon: { ar: "مكتبة القمر", en: "Moon library", cream: "#FBF3FF", amber: "#E0B45C", violet: "#B79CFF", tone: "251,243,255", veil: "23,12,48", glow: "rgba(224,180,92,.42)", frame: "arch", badgeInk: "#1C1030" },
-    ink: { ar: "حبر", en: "Ink wash", cream: "#1C1030", amber: "#5B2A9E", violet: "#8E6AD6", tone: "28,16,48", veil: "247,241,230", glow: "rgba(91,42,158,.22)", paper: "#FFFDF8", tape: "rgba(91,42,158,.32)", badgeInk: "#FFFDF8" },
-    nebula: { ar: "سديم", en: "Nebula", cream: "#F6F0FF", amber: "#FF8BD8", violet: "#9B5CFF", tone: "246,240,255", veil: "14,7,24", glow: "rgba(255,139,216,.5)", frame: "glass", paper: "rgba(255,255,255,.09)", badgeInk: "#1C1030" }
-  };
-  function wrPaintArt(ctx, img, W, H, veil) {
-    var scale = Math.max(W / img.width, H / img.height), dw = img.width * scale, dh = img.height * scale;
-    ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
-    var wash = ctx.createLinearGradient(0, 0, 0, H);
-    wash.addColorStop(0, "rgba(" + veil + ",.2)"); wash.addColorStop(.5, "rgba(" + veil + ",.5)"); wash.addColorStop(1, "rgba(" + veil + ",.62)");
-    ctx.fillStyle = wash; ctx.fillRect(0, 0, W, H);
-  }
-  function wrArch(ctx, x, y, w, h) { var r = w / 2; ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x, y + r); ctx.arc(x + r, y + r, r, Math.PI, 0); ctx.lineTo(x + w, y + h); ctx.closePath(); }
-  // The share button reads the chosen design from its data attribute when pressed.
-  function wrStylePicker(button) {
+  var wrStats, openWrapped;
+  var WR_STYLES = [
+    { id: "editorial", colors: ["#f6edd8", "#9b352b"] },
+    { id: "ticket", colors: ["#ebce8f", "#65391e"] },
+    { id: "night", colors: ["#151b21", "#d2ad82"] }
+  ];
+  function wrStylePicker(onSelect) {
     var group = el("div", { class: "lf-wr-styles", role: "group", "aria-label": uiText("تصميم الصورة", "Image design") });
-    button.dataset.recapStyle = "classic";
-    Object.keys(WR_STYLES).forEach(function (id) {
-      var swatch = el("i", { "aria-hidden": "true" }), choice = el("button", { type: "button", "aria-pressed": String(id === "classic") }, [swatch, el("span", { text: uiText(WR_STYLES[id].ar, WR_STYLES[id].en) })]);
-      swatch.style.backgroundImage = id === "classic" ? "linear-gradient(160deg,#150a2c,#2a1257 55%,#3b1631)" : "url(launch/share/" + id + ".webp)";
+    var templates = global.LorefyShareComposer?.templates || [];
+    WR_STYLES.forEach(function (style, index) {
+      var template = templates.find(function (t) { return t.id === style.id; });
+      if (!template) return;
+      var swatch = el("i", { "aria-hidden": "true" });
+      var choice = el("button", { type: "button", "aria-pressed": String(index === 0) }, [
+        swatch, el("span", { text: uiText(template.ar, template.en) })
+      ]);
+      swatch.style.backgroundImage = "linear-gradient(120deg," + style.colors[0] + " 0 65%," + style.colors[1] + " 65%)";
       choice.addEventListener("click", function () {
-        button.dataset.recapStyle = id;
+        onSelect(style.id);
         group.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b === choice)); });
       });
       group.appendChild(choice);
     });
     return group;
   }
-  function wrRecapPoster(s, images, art) {
-    var W = 1080, H = 1920, en = doc.documentElement.lang === "en", rtl = !en, now = new Date();
-    var cv = doc.createElement("canvas"); cv.width = W; cv.height = H;
-    var ctx = cv.getContext("2d");
-    var FONT = '-apple-system, BlinkMacSystemFont, "SF Arabic", "Segoe UI", "Noto Sans Arabic", Tahoma, Arial, sans-serif';
-    var look = art && WR_STYLES[art.style] || {}, TONE = look.tone || "255,244,226";
-    function soft(a) { return "rgba(" + TONE + "," + a + ")"; }
-    var CREAM = look.cream || "#FFF4E2", AMBER = look.amber || "#FBBF24", VIOLET = look.violet || "#A78BFA", MUTED = soft(.66), INK = "#2B1A12";
-    var START = rtl ? W - 84 : 84, END = rtl ? 84 : W - 84, AL_START = rtl ? "right" : "left", AL_END = rtl ? "left" : "right";
-    function font(weight, size) { ctx.font = weight + " " + size + "px " + FONT; }
-    function put(value, x, y, align, dir) { ctx.textAlign = align || "center"; ctx.direction = dir || (rtl ? "rtl" : "ltr"); ctx.fillText(value, x, y); }
-    function monthLabel(index) {
-      if (!en) return String(index + 1);
-      try { return new Intl.DateTimeFormat("en", { month: "narrow" }).format(new Date(s.year, index, 1)); } catch (e) { return String(index + 1); }
-    }
 
-    // A night sky warmed by a reading lamp: violet depth, an amber glow, soft bokeh and grain.
-    if (art && art.image) wrPaintArt(ctx, art.image, W, H, look.veil);
-    else {
-    var bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, "#150a2c"); bg.addColorStop(.48, "#2a1257"); bg.addColorStop(1, "#3b1631");
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    [[W * .86, 210, 760, "rgba(251,191,36,.24)"], [W * .08, 1160, 780, "rgba(124,58,237,.40)"], [W * .92, 1760, 640, "rgba(244,114,182,.16)"]].forEach(function (g) {
-      var r = ctx.createRadialGradient(g[0], g[1], 0, g[0], g[1], g[2]);
-      r.addColorStop(0, g[3]); r.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = r; ctx.fillRect(0, 0, W, H);
-    });
-    var seed = 2026; function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
-    for (var b = 0; b < 18; b++) {
-      ctx.beginPath(); ctx.arc(rnd() * W, rnd() * H, 10 + rnd() * 48, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(255,236,200," + (.02 + rnd() * .05).toFixed(3) + ")"; ctx.fill();
-    }
-    for (var g = 0; g < 6000; g++) { ctx.fillStyle = rnd() > .5 ? "rgba(255,255,255,.035)" : "rgba(0,0,0,.05)"; ctx.fillRect(rnd() * W, rnd() * H, 2, 2); }
-    }
-
-    // Header: the brand on the reading side, the recap year opposite, the reader under it.
-    font("800", 34); ctx.fillStyle = CREAM; put("✦ LOREFY", START, 140, AL_START, "ltr");
-    font("700", 32); ctx.fillStyle = MUTED; put(uiText("ملخّص ", "Recap ") + s.year, END, 140, AL_END);
-    font("600", 28); ctx.fillStyle = soft(.5); put(wrPosterFit(ctx, cbUserName(), 520), START, 188, AL_START);
-
-    // The year's number, lit by the lamp.
-    font("700", 36); ctx.fillStyle = AMBER; put(uiText("سنتي في القراءة", "My year in reading"), W / 2, 318);
-    font("900", 228); ctx.fillStyle = CREAM; ctx.shadowColor = look.glow || "rgba(251,191,36,.38)"; ctx.shadowBlur = 70;
-    put(wrNumber(s.chapters), W / 2, 540, "center", "ltr");
-    ctx.shadowBlur = 0; ctx.shadowColor = "transparent";
-    font("700", 42); ctx.fillStyle = CREAM; put(uiText("فصلًا قرأتها في ", "chapters read in ") + s.year, W / 2, 618);
-    if (s.goal) {
-      var pct = Math.min(100, Math.round(s.chapters / s.goal * 100)), bw = 560, bx = (W - bw) / 2, fw = Math.max(16, bw * pct / 100);
-      wrPosterRect(ctx, bx, 664, bw, 16, 8); ctx.fillStyle = soft(.14); ctx.fill();
-      var fill = ctx.createLinearGradient(rtl ? bx + bw : bx, 0, rtl ? bx : bx + bw, 0);
-      fill.addColorStop(0, VIOLET); fill.addColorStop(1, AMBER);
-      wrPosterRect(ctx, rtl ? bx + bw - fw : bx, 664, fw, 16, 8); ctx.fillStyle = fill; ctx.fill();
-      font("600", 30); ctx.fillStyle = MUTED; put(wrPercent(pct) + uiText(" من هدفي · ", " of my goal · ") + wrNumber(s.goal), W / 2, 728);
-    }
-
-    // Three quiet facts on a frosted strip.
-    wrPosterRect(ctx, 70, 782, W - 140, 156, 38); ctx.fillStyle = soft(.07); ctx.fill();
-    ctx.strokeStyle = soft(.13); ctx.lineWidth = 2; ctx.stroke();
-    var facts = [["≈ " + wrNumber(s.hours), uiText("ساعة قراءة", "hours reading")], [wrNumber(s.daysActive), uiText("يوم قراءة", "reading days")], [wrNumber(s.streak), uiText("أيام متواصلة", "day streak")]];
-    var colW = (W - 140) / 3;
-    facts.forEach(function (fact, i) {
-      var cx = rtl ? W - 70 - colW * (i + .5) : 70 + colW * (i + .5);
-      font("800", 56); ctx.fillStyle = CREAM; put(fact[0], cx, 866, "center", "ltr");
-      font("600", 27); ctx.fillStyle = MUTED; put(fact[1], cx, 910);
-      if (i) { ctx.fillStyle = soft(.13); ctx.fillRect(rtl ? W - 70 - colW * i : 70 + colW * i, 812, 2, 96); }
-    });
-
-    // The top three as pinned prints: first in the middle, second on the reading side.
-    var works = (s.topWorks || []).slice(0, 3);
-    if (works.length) {
-      font("700", 32); ctx.fillStyle = AMBER; put(uiText("أعلى تقييماتي", "My highest rated"), W / 2, 1006);
-      var side = rtl ? 1 : -1, spots = [[W / 2, 1036, 262, 0], [W / 2 + side * 328, 1078, 222, side * -.07], [W / 2 - side * 328, 1078, 222, side * .07]];
-      works.forEach(function (work, rank) {
-        var spot = spots[rank], cx = spot[0], top = spot[1], w = spot[2], h = Math.round(w * 1.5), pad = 16, fw = w + pad * 2, fh = h + pad + 74, img = images && images[rank];
-        ctx.save(); ctx.translate(cx, top + fh / 2); ctx.rotate(look.frame ? 0 : spot[3]);
-        ctx.shadowColor = "rgba(8,3,20,.55)"; ctx.shadowBlur = 44; ctx.shadowOffsetY = 22;
-        var ix = -w / 2, iy = -fh / 2 + pad;
-        if (look.frame === "arch") { wrArch(ctx, ix, iy, w, h); ctx.fillStyle = "rgba(23,12,48,.6)"; }
-        else { wrPosterRect(ctx, -fw / 2, -fh / 2, fw, fh, look.frame ? 28 : 12); ctx.fillStyle = look.paper || "#FFF8EC"; }
-        ctx.fill(); ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-        if (look.frame === "glass") { ctx.strokeStyle = "rgba(155,92,255,.75)"; ctx.lineWidth = 2; ctx.stroke(); }
-        ctx.save(); if (look.frame === "arch") wrArch(ctx, ix, iy, w, h); else wrPosterRect(ctx, ix, iy, w, h, look.frame ? 18 : 6); ctx.clip();
-        if (img && img.width && img.height) {
-          var scale = Math.max(w / img.width, h / img.height), dw = img.width * scale, dh = img.height * scale;
-          ctx.drawImage(img, ix + (w - dw) / 2, iy + (h - dh) / 2, dw, dh);
-        } else {
-          var tint = ctx.createLinearGradient(0, iy, 0, iy + h); tint.addColorStop(0, "#5b21b6"); tint.addColorStop(1, "#2a1257");
-          ctx.fillStyle = tint; ctx.fillRect(ix, iy, w, h);
-          font("800", Math.round(w * .42)); ctx.fillStyle = soft(.85); ctx.textBaseline = "middle";
-          put(mlTitleOf(work).slice(0, 1), 0, iy + h / 2, "center", "ltr"); ctx.textBaseline = "alphabetic";
-        }
-        ctx.restore();
-        if (look.frame === "arch") { wrArch(ctx, ix, iy, w, h); ctx.strokeStyle = AMBER; ctx.lineWidth = 4; ctx.stroke(); }
-        font("600", rank ? 24 : 26); ctx.fillStyle = look.frame ? CREAM : INK;
-        put(wrPosterFit(ctx, mlTitleOf(work), w - 8), 0, iy + h + 46, "center", "ltr");
-        ctx.save(); ctx.translate(0, -fh / 2 + 2); ctx.rotate(-spot[3] * 1.6 - .04);
-        if (!look.frame) { ctx.fillStyle = look.tape || "rgba(251,191,36,.62)"; ctx.fillRect(-58, -18, 116, 36); }
-        ctx.restore();
-        ctx.beginPath(); ctx.arc(ix + 30, iy + 30, 26, 0, Math.PI * 2); ctx.fillStyle = rank ? "#2a1257" : AMBER; ctx.fill();
-        ctx.strokeStyle = "#FFF8EC"; ctx.lineWidth = 4; ctx.stroke();
-        font("800", 26); ctx.fillStyle = rank ? "#FFF4E2" : look.badgeInk || INK; ctx.textBaseline = "middle"; put(String(rank + 1), ix + 30, iy + 31, "center", "ltr"); ctx.textBaseline = "alphabetic";
-        ctx.restore();
-      });
-    } else {
-      font("700", 32); ctx.fillStyle = AMBER; put(uiText("ذوقي هذه السنة", "My taste this year"), W / 2, 1200);
-      font("900", 96); ctx.fillStyle = CREAM; put(wrPosterFit(ctx, s.topGenre, W - 200), W / 2, 1320, "center", "ltr");
-    }
-
-    // The month map: twelve tiles that fill like lamplight; the busiest month glows amber.
-    var monthly = s.monthly || [], thisYear = s.year === now.getFullYear(), max = 0, best = -1;
-    monthly.forEach(function (v, i) { if (!(thisYear && i > now.getMonth()) && v > max) { max = v; best = i; } });
-    font("700", 30); ctx.fillStyle = CREAM; put(uiText("سنتي شهرًا بشهر", "My year, month by month"), START, 1626, AL_START);
-    if (best >= 0) {
-      var bestName = best + 1;
-      try { bestName = new Intl.DateTimeFormat(en ? "en" : "ar", { month: "long" }).format(new Date(s.year, best, 1)); } catch (e) {}
-      font("600", 26); ctx.fillStyle = MUTED; put(uiText("الأنشط: ", "Busiest: ") + bestName, END, 1626, AL_END);
-    }
-    var gap = 10, tw = (W - 168 - gap * 11) / 12, th = 92, ty = 1656;
-    for (var m = 0; m < 12; m++) {
-      var tx = rtl ? W - 84 - (m + 1) * tw - m * gap : 84 + m * (tw + gap), future = thisYear && m > now.getMonth(), value = monthly[m] || 0;
-      wrPosterRect(ctx, tx, ty, tw, th, 16);
-      if (future) { ctx.setLineDash([6, 6]); ctx.strokeStyle = soft(.22); ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]); }
-      else {
-        ctx.fillStyle = soft(.08); ctx.fill();
-        var lh = max ? Math.max(value ? 10 : 0, Math.round(th * value / max)) : 0;
-        if (lh) {
-          ctx.save(); wrPosterRect(ctx, tx, ty, tw, th, 16); ctx.clip();
-          var glowFill = ctx.createLinearGradient(0, ty + th, 0, ty);
-          if (m === best) { glowFill.addColorStop(0, "#F59E0B"); glowFill.addColorStop(1, AMBER); }
-          else { glowFill.addColorStop(0, "rgba(167,139,250,.95)"); glowFill.addColorStop(1, "rgba(167,139,250,.45)"); }
-          ctx.fillStyle = glowFill; ctx.fillRect(tx, ty + th - lh, tw, lh); ctx.restore();
-        }
-      }
-      font(m === best ? "800" : "600", 24); ctx.fillStyle = m === best ? AMBER : MUTED; put(monthLabel(m), tx + tw / 2, ty + th + 36, "center", "ltr");
-    }
-
-    // Taste and sign-off.
-    var taste = s.topGenre && s.topGenre !== "—" ? s.topGenre : "";
-    var type = s.topType && s.topType !== "—" ? (en && global.LorefyI18n && global.LorefyI18n.translate ? global.LorefyI18n.translate(s.topType, "en") : s.topType) : "";
-    if (taste || type) { font("700", 30); ctx.fillStyle = CREAM; put(uiText("ذوقي: ", "My taste: ") + [taste, type].filter(Boolean).join(" · "), W / 2, 1838); }
-    font("600", 24); ctx.fillStyle = soft(.45); put(uiText("سنة من الحكايات · Lorefy", "A year of stories · Lorefy"), W / 2, 1886);
-    return cv;
+  function wrRecapCard(summary, month, now, profile) {
+    var data = month || summary;
+    var stats = [
+      { value: data.chapters, label: uiText("فصول قرأتها", "Chapters read") },
+      { value: data.daysActive, label: uiText("أيام القراءة", "Reading days") }
+    ];
+    if (month) stats.push({ value: month.bestDayValue, label: uiText("أكثر فصول في يوم", "Most chapters in a day") });
+    else stats.push({ value: summary.total, label: uiText("أعمال في مكتبتك", "Works in your library") },
+      { value: summary.streak, label: uiText("أيام متواصلة", "Day streak") });
+    return {
+      kind: "recap", subject: month ? "month" : "year", profile: profile,
+      title: month ? month.title : wrNumber(summary.year), stats: stats,
+      activity: month ? month.activity : summary.monthly.map(function (value, index) { return index > now.getMonth() ? null : value; }),
+      activityLabel: month ? uiText("الفصول حسب اليوم", "Chapters by day") : uiText("الفصول حسب الشهر", "Chapters by month"),
+      items: month ? [] : summary.topWorks.map(function (work) { return { name: mlTitleOf(work), image: mlCoverOf(work) }; })
+    };
   }
 
-  async function wrSharePoster(button, summary) {
-    if (button && button.disabled) return;
-    var original = button ? button.textContent : "", studio = global.LorefyShareStudio, name = "lorefy-recap-" + summary.year + ".png";
-    var style = button && WR_STYLES[button.dataset.recapStyle] ? button.dataset.recapStyle : "classic";
-    if (button) { button.disabled = true; button.setAttribute("aria-busy", "true"); button.textContent = uiText("جاري تجهيز الصورة…", "Preparing image…"); }
+  async function wrSharePoster(button, summary, month, now, style) {
+    var composer = global.LorefyShareComposer, studio = global.LorefyShareStudio;
+    if (button.disabled || !composer || !studio) return;
+    var original = button.textContent, owner = profileRatedCharacterOwner();
+    var card = wrRecapCard(summary, month, now, composer.currentProfile());
+    var name = "lorefy-recap-" + (month ? month.key : summary.year) + ".png";
+    var images = new Map(), shared = false;
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    button.textContent = uiText("جاري تجهيز الصورة…", "Preparing image…");
     try {
-      var images = await Promise.all((summary.topWorks || []).slice(0, 3).map(function (work) {
-        var src = mlCoverOf(work);
-        return src && studio && studio.loadImage ? studio.loadImage(src) : null;
+      await Promise.all(card.items.map(async function (item) {
+        if (!item.image) return;
+        var img = await studio.loadImage(item.image);
+        if (img) images.set(item.image, img);
+        else item.image = "";
       }));
-      // Without its painting a design falls back to classic, so text never sits on the wrong background.
-      var painting = style !== "classic" && studio && studio.loadImage ? await studio.loadImage("launch/share/" + style + ".webp") : null;
-      var art = painting ? { style: style, image: painting } : null;
-      var cv = wrRecapPoster(summary, images, art);
-      // A cover served without CORS taints the canvas; redraw with lettered prints instead.
-      try { cv.getContext("2d").getImageData(0, 0, 1, 1); } catch (e) { cv = wrRecapPoster(summary, [], art); }
-      if (!studio || !studio.nativeFileShare) { posterDownload(cv, name); return; }
-      var blob = await new Promise(function (resolve) { cv.toBlob(resolve, "image/png"); });
-      if (!blob) throw new Error("recap-image-unavailable");
+      if (!button.isConnected || owner !== profileRatedCharacterOwner()) return;
+      var options = { template: style, format: "story" };
+      var file;
       try {
-        await studio.nativeFileShare(new File([blob], name, { type: "image/png" }), "Lorefy", uiText("ملخّص سنتي في القراءة على Lorefy", "My year in reading on Lorefy"));
+        file = await composer.buildFile(card, options, function (src, item) {
+          return item ? images.get(src) || null : studio.loadImage(src);
+        }, name);
       } catch (error) {
-        if (error && error.name === "AbortError") return;
-        posterDownload(cv, name); // e.g. the web share sheet refused once the tap had expired
+        if (error.name !== "SecurityError") throw error;
+        card.items.forEach(function (item) { item.image = ""; });
+        card.profile.avatar = "";
+        file = await composer.buildFile(card, options, function () { return null; }, name);
       }
-      if (button) button.textContent = uiText("الصورة جاهزة", "Image ready");
+      if (!button.isConnected || owner !== profileRatedCharacterOwner()) return;
+      try {
+        await studio.nativeFileShare(file, "Lorefy", uiText("ملخص القراءة على Lorefy", "My reading recap on Lorefy"));
+      } catch (error) {
+        if (error.name === "AbortError") return;
+        await studio.saveFile(file);
+      }
+      shared = true;
+      button.textContent = uiText("الصورة جاهزة", "Image ready");
     } catch (error) {
-      toastSafe(uiText("تعذّر تجهيز الصورة", "Couldn't prepare the image"));
+      toastSafe(uiText("تعذر تجهيز الصورة", "Could not prepare the image"));
     } finally {
-      if (button) {
-        button.disabled = false; button.removeAttribute("aria-busy");
-        setTimeout(function () { button.textContent = original; }, 2500);
-      }
+      button.disabled = false;
+      button.removeAttribute("aria-busy");
+      if (shared) {
+        setTimeout(function () { if (!button.disabled) button.textContent = original; }, 2500);
+      } else button.textContent = original;
     }
   }
 
@@ -2724,6 +2457,22 @@
   }
   function wrDayValue(log, d) {
     return wrEntryValue(log[wrDateKey(d, false)]) || wrEntryValue(log[wrDateKey(d, true)]);
+  }
+  function wrMonthStats(log, now) {
+    var year = now.getFullYear(), month = now.getMonth(), today = now.getDate();
+    var length = new Date(year, month + 1, 0).getDate();
+    var activity = Array.from({ length: length }, function (_, index) {
+      if (index >= today) return null;
+      var value = wrDayValue(log, new Date(year, month, index + 1));
+      return Number.isFinite(value) ? Math.max(0, value) : 0;
+    });
+    return {
+      key: year + "-" + wrPad(month + 1),
+      title: new Intl.DateTimeFormat(doc.documentElement.lang === "en" ? "en" : "ar-u-ca-gregory-nu-arab", { month: "long", year: "numeric" }).format(now),
+      chapters: activity.reduce(function (total, value) { return total + value; }, 0),
+      daysActive: activity.filter(function (value) { return value > 0; }).length,
+      bestDayValue: Math.max.apply(null, activity), activity: activity
+    };
   }
   function wrTopKey(map) {
     return Object.keys(map).sort(function (a, b) { return (map[b] || 0) - (map[a] || 0); })[0] || "—";
@@ -2994,9 +2743,16 @@
       el("p", { class: "lf-wr-note", text: uiText("الفصول والنشاط من سجل القراءة لهذه السنة. أعداد الأعمال وحالاتها من المكتبة الحالية؛ قد يضم السجل أعمالًا أزلتها من المكتبة. الساعات تقديرية بمعدل 12 دقيقة للفصل. التوقع يمد إيقاعك منذ بداية السنة حتى نهايتها.", "Chapters and activity come from this year's reading history. Work counts and statuses reflect the current library; history may include removed works. Hours are estimated at 12 minutes per chapter. The projection extends your pace since January to the end of the year.") })
     ]));
     var share = el("button", { type: "button", class: "lf-wr-share lf-rc-share", text: uiText("مشاركة الملخص كصورة", "Share recap image") });
-    share.addEventListener("click", function () { wrSharePoster(share, s); });
-    dashboard.appendChild(wrStylePicker(share));
+    var recapStyle = "editorial";
+    share.addEventListener("click", function () { wrSharePoster(share, s, null, now, recapStyle); });
+    dashboard.appendChild(wrStylePicker(function (style) { recapStyle = style; }));
     dashboard.appendChild(share);
+    var month = wrMonthStats(read("lorefy.user.readLog.v1", {}) || {}, now);
+    if (month.daysActive) {
+      var shareMonth = el("button", { type: "button", class: "lf-wr-share lf-rc-share", text: uiText("مشاركة ملخص هذا الشهر", "Share this month's recap") });
+      shareMonth.addEventListener("click", function () { wrSharePoster(shareMonth, s, month, now, recapStyle); });
+      dashboard.appendChild(shareMonth);
+    }
     ov.body.appendChild(dashboard);
   };
 
