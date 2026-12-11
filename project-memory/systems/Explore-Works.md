@@ -40,6 +40,9 @@ E-001 in [[sessions/2026-11-02-Explore-Interactions]] fixes collection content
 updates stealing focus or restarting background isolation.3286 source tests and
 162 AR/EN browser checks pass; native/live provider timing remains separate.
 
+[[sessions/2026-12-11-Codex-UI-UX-Round-2]] verifies Explore keyboard tab
+navigation, chapter focus and review character selection in local Chromium.
+
 [[sessions/2026-10-29-Cover-Edition-Choice]] preserves provider edition/volume
 metadata through the actual cover picker. Choices share the legacy cached lookup;
 no new requests, identity remapping or reading-state writes. Unknown/conflicting

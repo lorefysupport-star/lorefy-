@@ -6,6 +6,9 @@ aliases: ["فصول", "الفصول", "ساعات", "الساعات", "قراء�
 ---
 # المكتبة والتقدم ومقاييس القراءة
 
+[[sessions/2026-12-11-Codex-UI-UX-Round-2]] verifies that clearing either library search restores focus
+to the field. Chapter navigation keeps focus on the selected control.
+
 Local Home reading desk supersedes the earlier Home hierarchy below: the cover
 opens details, the primary action opens the existing progress editor, and the
 named reading queue switches works. Audience tabs now belong to the timeline

@@ -6,6 +6,9 @@ aliases: ["إطارات", "بنرات", "حزم", "مجانية", "ثيم", "ز�
 ---
 # المظهر والإطارات والحزم
 
+[[sessions/2026-12-11-Codex-UI-UX-Round-2]] verifies reduced-motion press feedback and selected Home tab
+contrast through theme changes. The existing custom-color flow passed in both languages.
+
 2026-12-04 store study and first store fixes: [study](../../docs/FRAME_STORE_STUDY_2026-12-04.md)
 (problems, phased plan, ChatGPT concept images). Fixed in
 [profile shop](../../modules/lorefy-profile-shop.js): missing beta free IDs no longer

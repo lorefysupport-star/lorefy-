@@ -142,3 +142,33 @@ Onboarding UI source and existing choice, RTL and reduced-motion tests were revi
 | --- | --- | --- | --- |
 | U2 · Low | Rail press feedback scales cards in reduced motion · `styles/lorefy-home-rails.css:68,110` | Chromium measured 0.97 scaling on the release card and 0.98 on the trending row while pressed, under both system reduction and Lorefy’s own switch. | Disable press scaling for either preference. A release or review card shows an ink-colored outline, while a trending row retains its fill. Chromium verified fixed geometry and visible feedback for releases and trends in both languages. **ui-animation**, **motion-design**, **Apple Design**. |
 | A5 · Low | Theme changes briefly obscure the selected Home tab · `styles/lorefy-home-rails.css:16–26,49` and `styles/lorefy-ui.css:39–42` | The label and narrow English button inherited color transitions while the palette changed. The minimum sampled text contrast across 14 theme transitions was 1.01:1 in English and 1.03:1 in Arabic. | Update the tab foreground and fill together while keeping the indicator’s transform transition. Immediate and 80 ms Chromium samples were at least 10.11:1 in both locales across Light, Dark, five presets in both modes, and two custom colors. **accessibility**, **ui-design**, **ui-animation**. |
+
+### Performance and platform review
+
+The focused Explore performance tests passed for one-pass ranking, incremental index warming and alias refresh. Library and public-profile tests passed for bounded card batches and reuse of the resolved collection on unrelated renders. The character picker regression verifies that a selection updates its badge and pressed state without rebuilding its candidate rows. **performance**, **vercel-react-best-practices**, **Ponytail Review**.
+
+The notification refresh change sits in the shared renderer. The existing native runtime passes its busy state to that renderer and retains receipt routing and paging. The local Android source graph identifies `MainActivity` as the native entry. This pass relies on Chromium evidence for the shared interface. The review of the checked-in reader lookup and inbox SQL remains read-only. **capacitor-best-practices**, **capacitor-app-development**, **supabase-postgres-best-practices**.
+
+## Round 2 — Done
+
+| Commit | What the user gets |
+| --- | --- |
+| `421dd79` | Arrow keys and Home/End select Explore views and keep keyboard focus on the active tab. |
+| `b6d8d8b` | Chapter open, jump, range selection and cancel keep focus on the appropriate control. |
+| `5ecb402` | Clearing Library search returns focus to the input. |
+| `f0a1837` | Clearing a reader’s library search keeps focus inside the dialog. |
+| `e92f9d9` | The Community post composer speaks the active language and follows the draft’s direction. |
+| `b59828c` | Refreshing notifications keeps focus on Refresh and ignores repeated activation while busy. |
+| `8ca6d2c` | Home rail press feedback respects system and in-app reduced motion. |
+| `6cd1cc8` | The selected Home tab stays readable through theme changes. |
+| `2877ff3` | The Community draft field shows the shared focus outline. |
+| `e9103f8` | Character choices in work reviews announce their names and selected state. |
+
+Focused tests and version consistency passed before every source commit, allowing the established work-votes assertion failure in the chapter test group. The final `npm.cmd test` run passed 3,881 of 3,884 checks. The three allowed failures were the work-votes assertion and the generated iOS web-copy comparisons in `apple-release-package.test.js` and `profile-fade-cover-polish.test.js`.
+
+## Round 2 — Not done
+
+- **R2-W2 and R2-S1.** Finish the remaining chapter English copy and the sign-in language name in a targeted follow-up. Both findings are low severity.
+- **Device verification.** The reviewer still needs Android emulator and TalkBack checks, including OS back and keyboard insets. VoiceOver, native shares and push delivery also remain unverified. The reviewer owns synchronization of generated native assets.
+- **Broader data and media coverage.** The browser work used fixtures. Live provider search and notification paging, every decoration and export template, and authenticated onboarding completion remain open.
+- **Performance.** Reproducible source work budgets and the local browser checks support the reviewed interactions. Native startup, long feeds, large collections and artwork compositing still need representative traces. Round 1’s P2–P4, C1–C3 and D1 remain open.

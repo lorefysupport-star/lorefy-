@@ -6,6 +6,9 @@ aliases: ["رواية التطبيق", "قصة Lorefy", "المسار الكام
 ---
 # رواية Lorefy من البداية إلى الحالة الحالية
 
+2026-12-11: [[sessions/2026-12-11-Codex-UI-UX-Round-2]] records ten source fixes for keyboard
+focus, bilingual controls, reduced motion and theme contrast on the review branch.
+
 2026-12-02: [[sessions/2026-12-02-Source-Cleanup]] consolidates the local UI,
 Home timeline, image export and upload changes and removes verified dead code
 without changing data or producing an iOS build.

@@ -6,6 +6,9 @@ aliases: ["بروفايل", "شخص", "لست", "قوائم", "مفضلة", "pro
 ---
 # البروفايلات والمفضلة واللستات
 
+[[sessions/2026-12-11-Codex-UI-UX-Round-2]] checks owner profile control names and reader library focus
+using local fixtures. Work share editor keyboard checks leave native export open.
+
 2026-12-02 (owner request, six profile styles): [profile layout](../../modules/lorefy-profile-layout.js)
 now lists six styles. Each maps to a base geometry via `attrs()`: `data-profile-layout` stays
 normal/immersive/reader so every older sheet keeps working, and `data-profile-style` names the look:

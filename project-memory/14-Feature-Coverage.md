@@ -6,6 +6,9 @@ aliases: ["كل المزايا", "التغطية", "الميزات", "feature co
 ---
 # مصفوفة تغطية التطبيق
 
+[[sessions/2026-12-11-Codex-UI-UX-Round-2]] covers the sampled Explore, chapters, review characters,
+Library, public profile, Community, inbox, settings, sign-in and Home flows.
+
 [[sessions/2026-11-30-Apple-Profile-Controls]] covers profile editing,
 retryable follow feedback, tab presentation and the public Reader back action.
 

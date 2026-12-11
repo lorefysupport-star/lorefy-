@@ -6,6 +6,9 @@ aliases: ["المشكلات", "النواقص", "المتبقي", "blockers"]
 ---
 # أمور لا تُغلق بالافتراض
 
+[[sessions/2026-12-11-Codex-UI-UX-Round-2]] leaves Android and screen-reader validation, native sharing,
+provider data and remaining low-severity labels open after local verification.
+
 [[sessions/2026-11-05-Crafted-Frames-Integration]] verifies eight new frames in
 source, local browser and the installed SQL definition. It does not certify
 physical-iPhone frame time, live two-account UI, or delivery to older installed
