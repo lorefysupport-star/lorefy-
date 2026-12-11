@@ -172,3 +172,8 @@ Focused tests and version consistency passed before every source commit, allowin
 - **Device verification.** The reviewer still needs Android emulator and TalkBack checks, including OS back and keyboard insets. VoiceOver, native shares and push delivery also remain unverified. The reviewer owns synchronization of generated native assets.
 - **Broader data and media coverage.** The browser work used fixtures. Live provider search and notification paging, every decoration and export template, and authenticated onboarding completion remain open.
 - **Performance.** Reproducible source work budgets and the local browser checks support the reviewed interactions. Native startup, long feeds, large collections and artwork compositing still need representative traces. Round 1’s P2–P4, C1–C3 and D1 remain open.
+
+## Reviewer note
+
+- `2877ff3` (composer focus outline) was undone after the emulator check: the restored outline drew a white box
+  around the whole full-screen composer while typing. The text caret already shows where focus is.

@@ -27,7 +27,7 @@ test('updated UI assets use fresh cache keys', () => {
   const html = read('index.html');
   assert.match(html, /lorefy-apple-ui\.css\?v=20261204-apple-motion-v1/);
   assert.match(html, /lorefy-cinema-ui\.css\?v=20261003-appearance-feather-v2/);
-  assert.match(html, /lorefy-community\.css\?v=20261211-composer-focus-v1/);
+  assert.match(html, /lorefy-community\.css\?v=20261211-composer-quiet-v1/);
   for (const asset of ['modules/lorefy-growth-features.js', 'modules/lorefy-i18n.js',
     'modules/lorefy-v2.js', 'modules/lorefy-public-profile.js', 'uploads/files/lorefy-app.js',
     'modules/lorefy-catalog-loader.js', 'modules/lorefy-explore-studio.js', 'styles/lorefy-explore-studio.css',
@@ -45,8 +45,8 @@ test('updated UI assets use fresh cache keys', () => {
       'modules/lorefy-review-editor.js':'20261205-review-composer-v1',
       'styles/lorefy-work-cinema.css':'20261208-android-touch-v1',
       'styles/lorefy-ios-controls.css':'20261206-smooth-v1',
-      'styles/lorefy-home-cinema.css':'20261211-composer-focus-v1',
-      'styles/lorefy-community.css':'20261211-composer-focus-v1',
+      'styles/lorefy-home-cinema.css':'20261211-composer-quiet-v1',
+      'styles/lorefy-community.css':'20261211-composer-quiet-v1',
       'modules/lorefy-public-profile.js':'20261211-reader-search-focus-v1',
       'modules/lorefy-i18n.js':'20261203-catalog-gcd-v1',
       'modules/lorefy-v2.js':'20261016-statistics-activity-v1',
