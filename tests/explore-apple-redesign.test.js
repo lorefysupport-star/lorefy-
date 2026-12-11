@@ -71,9 +71,11 @@ test('Explore Apple v2 CSS enforces 90/8/2 monochrome surfaces, auto-hides empty
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(css, /\.lf-exp-collection-tile/);
   assert.match(css, /\.lf-exp-genre-chip/);
-  assert.match(html, /styles\/lorefy-explore-apple-v2\.css\?v=20261211-explore-apple-v5/);
+  assert.match(css, /grid-template-rows:\s*auto\s*!important/);
+  assert.match(css, /grid-column:\s*2\s*!important/);
+  assert.match(html, /styles\/lorefy-explore-apple-v2\.css\?v=20261211-explore-apple-v6/);
   assert.match(html, /modules\/lorefy-explore-enhancements\.js\?v=20261211-explore-enh-v3/);
-  assert.match(sw, /styles\/lorefy-explore-apple-v2\.css\?v=20261211-explore-apple-v5/);
+  assert.match(sw, /styles\/lorefy-explore-apple-v2\.css\?v=20261211-explore-apple-v6/);
   assert.match(sw, /modules\/lorefy-explore-enhancements\.js\?v=20261211-explore-enh-v3/);
 });
 
