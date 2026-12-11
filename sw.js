@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v721-public-profile-display-share-art-v74-home-accessibility-v1-explore-keyboard-v1-chapter-focus-v1-library-search-focus-v1';
+const CACHE = 'lorefy-v721-public-profile-display-share-art-v74-home-accessibility-v1-explore-keyboard-v1-chapter-focus-v1-library-search-focus-v1-reader-search-focus-v1';
 const freshAssetPaths = [
   '/launch/decorations/crafted/',
   '/launch/decorations/halloween/',
@@ -175,7 +175,7 @@ const CORE = [
   './styles/lorefy-public-profile.css?v=20261115-profile-display-v721',
   './styles/lorefy-visual-polish.css?v=20260930-reference-v2',
   './modules/lorefy-public-appearance.js?v=20261203-catalog-gcd-v1',
-  './modules/lorefy-public-profile.js?v=20261206-sign-batch-v1',
+  './modules/lorefy-public-profile.js?v=20261211-reader-search-focus-v1',
   './modules/lorefy-community.js?v=20261205-reader-name-v1',
   './modules/lorefy-home-rails.js?v=20261211-home-accessibility-v1',
   './modules/lorefy-page-refresh.js?v=20261027-ui-refinement-v1',

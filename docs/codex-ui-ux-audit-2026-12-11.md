@@ -97,3 +97,11 @@ The chapter control uses a 0–5 native slider in quarter steps. The work review
 | R2-L1 · Medium | Clearing the Library search drops keyboard focus · `modules/lorefy-library-cinema.js:133–137` | Enter on Clear search empties the field and removes the focused button. The field was unfocused afterward in Arabic and English. | Focus the existing search input after clearing and keep the same query callback. A focused unit regression and 320 px Chromium runs passed in both languages. **web-accessibility**, **test-driven-development**. |
 
 The demo Library filter and search controls had 44 px or larger targets at 320 px. Existing Library shelf, profile list keyboard and list navigation tests passed. The browser search reproduction used an empty demo library.
+
+### Profile and public profile
+
+| ID and severity | Finding and source | Evidence | Fix and skill |
+| --- | --- | --- | --- |
+| R2-P1 · Medium | Reader library clear action drops dialog focus · `modules/lorefy-public-profile.js:422–428` | With a synthetic reader library, a no-match query shows Clear search. Enter removes that button and leaves the dialog without a focused control. This reproduced in both languages. | Return focus to the existing search field so the next query can be entered immediately. The public-profile regression test also verified that clearing resets the result batch. **web-accessibility**, **test-driven-development**. |
+
+Owner profile header actions and the three section tabs were named and at least 44 px tall in the local demo. The share editor and decoration store source already handle Escape and restore focus. Full decoration artwork, canvas export, and native share-sheet verification remain open.

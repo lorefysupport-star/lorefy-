@@ -41,6 +41,7 @@
     const backend = root.LorefyBackend;
     const lifecycle = React.useRef(null);
     const modalHost = React.useRef(null);
+    const librarySearch = React.useRef(null);
     const viewer = backend?.user?.id || null;
     const isCurrent = scope => !!scope && scope.active && lifecycle.current === scope &&
       scope.backend === root.LorefyBackend && scope.viewer === (root.LorefyBackend?.user?.id || null);
@@ -419,12 +420,12 @@
       libraryOpen && h('div', { className:'lf-reader-modal', ref:modalHost, role:'dialog', 'aria-modal':true, 'aria-label':en ? 'Reader library' : 'مكتبة القارئ', onClick:() => setLibraryOpen(false) },
         h('section', { className:'lf-reader-library-dialog', onClick:event => event.stopPropagation() },
           h('header', null, h('div', null, h('h2', null, en ? 'Library' : 'المكتبة'), h('p', null, library.length + (en ? ' works' : ' عمل'))), h('button', { type:'button', onClick:() => setLibraryOpen(false), 'aria-label':en ? 'Close' : 'إغلاق' }, icon('X'))),
-          h('label', {className:'lf-reader-library-search'}, icon('Search',18), h('input', {type:'search',value:libraryQuery,'data-profile-library-search':true,
+          h('label', {className:'lf-reader-library-search'}, icon('Search',18), h('input', {ref:librarySearch,type:'search',value:libraryQuery,'data-profile-library-search':true,
             'aria-label':en ? 'Search this library' : 'ابحث في مكتبة القارئ',placeholder:en ? 'Title or author' : 'اسم العمل أو المؤلف',
             onChange:event => {setLibraryQuery(event.target.value);setLibraryLimit(LIBRARY_BATCH);}})),
           h('p', {className:'lf-reader-result-count',role:'status','aria-live':'polite'}, libraryRows.length + (en ? ' works' : ' عمل')),
           h('div', { className:'lf-reader-library-grid is-full' + (spine ? ' lf-library-grid is-spine-view' : showcase ? ' is-showcase-view' : appearance.library_view==='shelf' ? ' is-owner-list' : tileView), 'data-library-view':appearance.library_view }, ...libraryRows.slice(0,libraryLimit).map(work => libraryCard(work, false))),
-          !libraryRows.length && h('div',{className:'lf-reader-empty'},h('p',null,en ? 'No matching works. Try another title or author.' : 'لا أعمال مطابقة. جرّب عنوانًا أو مؤلفًا آخر.'),h('button',{type:'button','data-profile-library-clear':true,onClick:()=>{setLibraryQuery('');setLibraryLimit(LIBRARY_BATCH);}},en ? 'Clear search' : 'مسح البحث')),
+          !libraryRows.length && h('div',{className:'lf-reader-empty'},h('p',null,en ? 'No matching works. Try another title or author.' : 'لا أعمال مطابقة. جرّب عنوانًا أو مؤلفًا آخر.'),h('button',{type:'button','data-profile-library-clear':true,onClick:()=>{setLibraryQuery('');setLibraryLimit(LIBRARY_BATCH);librarySearch.current.focus();}},en ? 'Clear search' : 'مسح البحث')),
           libraryRows.length > libraryLimit && h('button',{type:'button',className:'lf-reader-load-more','data-profile-library-more':true,onClick:()=>setLibraryLimit(value=>value+LIBRARY_BATCH)},moreLabel))),
       connections && connections.id === profile.id && h('div', { className:'lf-reader-modal', ref:modalHost, role:'dialog', 'aria-modal':true, 'aria-label':connections.kind === 'followers' ? (en ? 'Followers' : 'المتابعون') : (en ? 'Following' : 'يتابع'), onClick:event => { if (event.target === event.currentTarget) closeConnections(); } },
         h('section', null, h('header', null, h('h2', null, connections.kind === 'followers' ? (en ? 'Followers' : 'المتابعون') : (en ? 'Following' : 'يتابع')), h('button', { type:'button', onClick:closeConnections, 'aria-label':en ? 'Close' : 'إغلاق' }, icon('X'))),

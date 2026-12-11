@@ -90,7 +90,10 @@ test('visitor library renders bounded batches and searches the entire collection
  assert.equal(cards.length,1);assert.equal(cards[0].props['aria-label'],'فتح Work w999');
  input.props.onChange({target:{value:'missing'}});tree=app.render();
  assert.ok(nodes(tree).some(n=>n.props['data-profile-library-clear']));
+ let focused=false;
+ if(input.props.ref)input.props.ref.current={focus(){focused=true;}};
  nodes(tree).find(n=>n.props['data-profile-library-clear']).props.onClick();
+ assert.equal(focused,true);
  assert.equal(nodes(dialog(app.render())).filter(n=>n.props.className?.startsWith('lf-reader-library-card')).length,42);
  for(let i=0;i<23;i++)nodes(app.render()).find(n=>n.props['data-profile-library-more']).props.onClick();
  assert.equal(nodes(dialog(app.render())).filter(n=>n.props.className?.startsWith('lf-reader-library-card')).length,1000);
