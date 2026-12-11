@@ -487,7 +487,7 @@
   s=settings(Object.assign(defaults,saved));
   var savedTemplate=!!(saved&&saved.template),savedFont=!!(saved&&saved.font);
   var page=0,job=0,file=null,url='',timer=null,busy=false,closed=false,stopAuth=null,cache=new Map(),previous=root.document.activeElement,backdrop=null,photoJob=0,photoBusy=false;
-  var heading=model.heading||({work:en?'Share work':'مشاركة العمل',review:en?'Share review':'مشاركة المراجعة',list:en?'Share list':'مشاركة القائمة',ranking:en?'Share ranking':'مشاركة الترتيب',top:en?'Share picks':'مشاركة الاختيارات'})[model.kind];
+  var heading=model.heading||({work:en?'Share work':'مشاركة العمل',review:en?'Share review':'مشاركة المراجعة',list:en?'Share list':'مشاركة القائمة',ranking:en?'Share ranking':'مشاركة الترتيب',top:en?'Share picks':'مشاركة الاختيارات',quote:en?'Share quote':'مشاركة الاقتباس',post:en?'Share post':'مشاركة المنشور',recap:en?'Share recap':'مشاركة الملخص'})[model.kind];
   var host=exportMount(root.document,previous),overlay=node('div',{class:'lf-export-overlay'}),dialog=node('section',{class:'lf-export-sheet',role:'dialog',tabindex:'-1','aria-modal':'true','aria-label':heading,dir:en?'ltr':'rtl'});
   var close=node('button',{type:'button','aria-label':en?'Close':'إغلاق',title:en?'Close':'إغلاق'},[icon('X')]);
   var header=node('header',{class:'lf-export-header'},[node('h2',{text:heading}),close]);
@@ -510,7 +510,7 @@
   function field(label,input){return node('label',{class:'lf-export-field'},[node('span',{text:label}),input]);}
   function toggle(label,value,update){var box=node('input',{type:'checkbox',role:'switch'});box.checked=value;box.addEventListener('change',function(){update(box.checked);changed();});return node('label',{class:'lf-export-toggle'},[node('span',{text:label}),box]);}
   var colors=theme(),colorFields=[],themeChoices=node('div',{class:'lf-export-themes',role:'group','aria-label':en?'Colors':'الألوان'});
-  [['night',en?'Night':'ليل'],['dawn',en?'Dawn':'فجر'],['app',en?'App':'التطبيق'],['custom',en?'Custom':'مخصص']].forEach(function(v){
+  [['print',en?'Template':'ألوان القالب'],['night',en?'Night':'ليل'],['dawn',en?'Dawn':'فجر'],['app',en?'App':'التطبيق'],['custom',en?'Custom':'مخصص']].forEach(function(v){
    var button=node('button',{type:'button','data-export-theme':v[0]},[node('i',{'aria-hidden':'true'}),node('span',{text:v[1]})]);
    button.addEventListener('click',function(){if(s.theme===v[0])return;if(v[0]==='custom')Object.assign(s,palette(s,colors));s.theme=v[0];changed();});
    themeChoices.appendChild(button);

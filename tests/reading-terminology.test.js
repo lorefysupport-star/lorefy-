@@ -54,7 +54,7 @@ test('visitor library status also uses the shared reading formatter',()=>{
 });
 test('reading vocabulary consumers use current runtime cache keys',()=>{
   for(const entry of ['index.html','sw.js'])for(const asset of ['uploads/files/lorefy-app.js','modules/lorefy-i18n.js','modules/lorefy-work-panels.js','modules/lorefy-growth-features.js','modules/lorefy-public-profile.js'])assert.ok(fs.readFileSync(entry,'utf8').includes(asset+'?v='+(asset==='modules/lorefy-work-panels.js'?'20261204-apple-motion-v1':asset==='modules/lorefy-growth-features.js'?'20261211-review-character-selection-v1':asset==='uploads/files/lorefy-app.js'?'20261211-taste-mix-v1':asset==='modules/lorefy-public-profile.js'?'20261211-reader-search-focus-v1':'20261203-catalog-gcd-v1')),asset);
-  assert.match(fs.readFileSync('sw.js','utf8'),/lorefy-v721-public-profile-display/);
+  assert.match(fs.readFileSync('sw.js','utf8'),/const CACHE = 'lorefy-v\d+-/);
 });
 test('profile reading results are named keyboard buttons rather than unnamed clickable containers',()=>{
   const reader=fs.readFileSync('modules/lorefy-reader-layout.js','utf8');

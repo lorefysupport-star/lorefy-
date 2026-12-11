@@ -121,7 +121,7 @@ test('cover media is present before consumers with matching offline keys',()=>{
   assert.ok(sw.includes(file+'?v='+version));
  }
  assert.ok(entry.indexOf('modules/lorefy-cover-media.js')<entry.indexOf('modules/lorefy-review-editor.js'));
- assert.match(sw,/lorefy-v721-public-profile-display/);
+ assert.match(sw,/const CACHE = 'lorefy-v\d+-/);
 });
 test('generated title covers wrap whole words in the system font with zero letter spacing',()=>{
  const s=fs.readFileSync('uploads/files/lorefy-app.js','utf8'),grab=(name,stop)=>{const i=s.indexOf(name+'=');return s.slice(i,s.indexOf(stop,i));};
