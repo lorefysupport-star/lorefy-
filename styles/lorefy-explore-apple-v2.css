@@ -9,34 +9,26 @@
 @layer lorefy-screens {
 
 html .lf-app.lf-app .lf-explore-cinema {
-  --exp-bg: var(--ui-bg, #000000);
-  --exp-surface: #1c1c1e;
-  --exp-surface-2: #2c2c2e;
-  --exp-glass: rgba(28, 28, 30, 0.78);
-  --exp-hairline: rgba(255, 255, 255, 0.09);
-  --exp-hairline-strong: rgba(255, 255, 255, 0.16);
-  --exp-ink: var(--ui-ink, #f5f5f7);
-  --exp-muted: var(--ui-muted, rgba(235, 235, 245, 0.6));
-  --exp-gold: #f5c451;
-  --exp-gold-bg: rgba(245, 196, 81, 0.14);
-  --exp-gold-border: rgba(245, 196, 81, 0.28);
+  --exp-bg: var(--ui-bg);
+  --exp-surface: var(--ui-surface);
+  --exp-surface-2: var(--ui-fill);
+  --exp-surface-soft: var(--ui-fill-soft, var(--ui-fill));
+  --exp-glass: var(--ui-glass-fill, color-mix(in srgb, var(--ui-surface) 84%, transparent));
+  --exp-hairline: var(--ui-line);
+  --exp-hairline-strong: var(--ui-separator, var(--ui-line));
+  --exp-ink: var(--ui-ink);
+  --exp-muted: var(--ui-muted);
+  --exp-accent: var(--ui-action-fill, var(--ui-action));
+  --exp-on-accent: var(--ui-on-action-fill, var(--ui-on-action));
+  --exp-gold: var(--ui-gold, #c98a00);
+  --exp-gold-bg: color-mix(in srgb, var(--ui-gold, #c98a00) 14%, transparent);
+  --exp-gold-border: color-mix(in srgb, var(--ui-gold, #c98a00) 30%, transparent);
+  --exp-shadow: var(--ui-shadow, 0 6px 20px rgba(0, 0, 0, 0.08));
   --exp-spring: cubic-bezier(0.22, 1.1, 0.36, 1);
-  background: var(--exp-bg) !important;
+  background-color: transparent !important;
+  background-image: none !important;
   color: var(--exp-ink) !important;
   padding-bottom: calc(max(var(--nc-bottom, 26px), env(safe-area-inset-bottom, 0px)) + 98px) !important;
-}
-
-html[data-theme="light"] .lf-app.lf-app .lf-explore-cinema,
-html[data-ui-theme="light"] .lf-app.lf-app .lf-explore-cinema,
-body[data-theme="light"] .lf-app.lf-app .lf-explore-cinema {
-  --exp-surface: #ffffff;
-  --exp-surface-2: #f2f2f7;
-  --exp-glass: rgba(255, 255, 255, 0.84);
-  --exp-hairline: rgba(0, 0, 0, 0.08);
-  --exp-hairline-strong: rgba(0, 0, 0, 0.15);
-  --exp-gold: #b87e00;
-  --exp-gold-bg: rgba(184, 126, 0, 0.1);
-  --exp-gold-border: rgba(184, 126, 0, 0.24);
 }
 
 /* Focus ring — quiet monochrome instead of neon mint/purple */
@@ -79,8 +71,8 @@ html .lf-app.lf-app .lf-explore-cinema .lf-explore-view-toggle {
   min-width: 38px !important;
   min-height: 38px !important;
   border-radius: 50% !important;
-  border: 0.5px solid var(--exp-hairline-strong) !important;
-  background: var(--exp-surface) !important;
+  border: 0.5px solid var(--exp-hairline) !important;
+  background: var(--exp-surface-2) !important;
   color: var(--exp-ink) !important;
   box-shadow: none !important;
   transition: transform 160ms var(--exp-spring), background-color 140ms ease !important;
@@ -92,7 +84,8 @@ html .lf-app.lf-app .lf-explore-cinema .lf-explore-view-toggle:active {
 }
 
 html .lf-app.lf-app .lf-explore-cinema .lf-explore-navbar > span {
-  background: color-mix(in srgb, var(--exp-bg) 78%, transparent) !important;
+  background: color-mix(in srgb, var(--ui-bg) 82%, transparent) !important;
+  color: var(--exp-ink) !important;
   backdrop-filter: blur(26px) saturate(160%) !important;
   -webkit-backdrop-filter: blur(26px) saturate(160%) !important;
   border-bottom: 0.5px solid var(--exp-hairline) !important;
@@ -116,7 +109,8 @@ html .lf-app.lf-app .lf-explore-cinema :is(.lf-design-inline-search, .lf-explore
   padding: 0 14px !important;
   border-radius: 14px !important;
   border: 0.5px solid var(--exp-hairline) !important;
-  background: var(--exp-surface) !important;
+  background: var(--exp-surface-2) !important;
+  color: var(--exp-muted) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   box-shadow: none !important;
@@ -124,13 +118,17 @@ html .lf-app.lf-app .lf-explore-cinema :is(.lf-design-inline-search, .lf-explore
 }
 
 html .lf-app.lf-app .lf-explore-cinema :is(.lf-design-inline-search, .lf-explore-format-search):focus-within {
-  border-color: var(--exp-hairline-strong) !important;
-  background: var(--exp-surface-2) !important;
+  border-color: color-mix(in srgb, var(--ui-action) 42%, var(--exp-hairline)) !important;
+  background: var(--exp-surface) !important;
 }
 
 html .lf-app.lf-app .lf-explore-cinema :is(.lf-design-inline-search, .lf-explore-format-search) input {
   color: var(--exp-ink) !important;
   font-size: 15px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema :is(.lf-design-inline-search, .lf-explore-format-search) input::placeholder {
+  color: var(--exp-muted) !important;
 }
 
 html .lf-app.lf-app .lf-explore-cinema :is(.lf-explore-tabs, .lf-explore-sorts, .lf-design-search-modes) {
@@ -139,7 +137,7 @@ html .lf-app.lf-app .lf-explore-cinema :is(.lf-explore-tabs, .lf-explore-sorts, 
   gap: 3px !important;
   border-radius: 12px !important;
   border: 0.5px solid var(--exp-hairline) !important;
-  background: var(--exp-surface) !important;
+  background: var(--exp-surface-2) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   box-shadow: none !important;
@@ -157,10 +155,10 @@ html .lf-app.lf-app .lf-explore-cinema :is(.lf-explore-tabs, .lf-explore-sorts, 
 }
 
 html .lf-app.lf-app .lf-explore-cinema :is(.lf-explore-tabs > button[aria-selected="true"], .lf-explore-sorts > button[aria-pressed="true"], .lf-design-search-modes > button[aria-selected="true"]) {
-  background: var(--exp-surface-2) !important;
+  background: var(--exp-surface) !important;
   color: var(--exp-ink) !important;
   font-weight: 700 !important;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.24) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.09) !important;
 }
 
 html .lf-app.lf-app .lf-explore-cinema .lf-explore-tabs::before,
@@ -175,11 +173,11 @@ html .lf-app.lf-app .lf-explore-cinema .lf-design-search-modes::before {
 html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature {
   position: relative !important;
   margin: 0 16px 24px !important;
-  min-height: 280px !important;
+  min-height: 242px !important;
   border-radius: 26px !important;
-  border: 0.5px solid var(--exp-hairline-strong) !important;
-  background: #121215 !important;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.36) !important;
+  border: 0.5px solid var(--exp-hairline) !important;
+  background: #141418 !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.16) !important;
   overflow: hidden !important;
 }
 
@@ -211,7 +209,7 @@ html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-card {
   grid-template-columns: minmax(0, 1fr) 98px !important;
   align-items: end !important;
   gap: 14px !important;
-  min-height: 264px !important;
+  min-height: 236px !important;
   padding: 18px 18px 28px !important;
   background: transparent !important;
   animation: lf-exp-hero-in 340ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
@@ -558,7 +556,7 @@ html .lf-app.lf-app .lf-explore-cinema .lf-explore-pick {
   border-radius: 18px !important;
   border: 0.5px solid var(--exp-hairline) !important;
   background: var(--exp-surface) !important;
-  box-shadow: none !important;
+  box-shadow: var(--exp-shadow) !important;
   overflow: hidden !important;
   transition: transform 160ms var(--exp-spring), background-color 140ms ease !important;
 }
@@ -648,8 +646,8 @@ html .lf-app.lf-app .lf-explore-cinema .lf-exp-match-chip {
   align-items: center !important;
   padding: 2px 7px !important;
   border-radius: 999px !important;
-  background: color-mix(in srgb, var(--exp-ink) 10%, transparent) !important;
-  color: var(--exp-ink) !important;
+  background: color-mix(in srgb, var(--ui-action) 14%, transparent) !important;
+  color: var(--ui-action) !important;
   font-size: 11px !important;
   font-weight: 700 !important;
 }
@@ -815,8 +813,8 @@ html .lf-app.lf-app .lf-explore-cinema .lf-exp-surprise-open {
   padding: 0 14px !important;
   border: 0 !important;
   border-radius: 999px !important;
-  background: var(--exp-ink) !important;
-  color: var(--exp-bg) !important;
+  background: var(--exp-accent) !important;
+  color: var(--exp-on-accent) !important;
   font-family: inherit !important;
   font-size: 12.5px !important;
   font-weight: 700 !important;
@@ -857,8 +855,8 @@ html .lf-app.lf-app .lf-explore-cinema .lf-exp-surprise-add {
 }
 
 html .lf-app.lf-app .lf-explore-cinema .lf-exp-surprise-add.is-saved {
-  background: var(--exp-ink) !important;
-  color: var(--exp-bg) !important;
+  background: var(--exp-accent) !important;
+  color: var(--exp-on-accent) !important;
   border-color: transparent !important;
 }
 
@@ -1370,8 +1368,8 @@ html .lf-app.lf-app .lf-explore-cinema .lf-exp-pill {
 }
 
 html .lf-app.lf-app .lf-explore-cinema .lf-exp-pill.is-active {
-  background: var(--exp-ink) !important;
-  color: var(--exp-bg) !important;
+  background: var(--exp-accent) !important;
+  color: var(--exp-on-accent) !important;
   border-color: transparent !important;
   font-weight: 700 !important;
 }
@@ -1404,8 +1402,8 @@ html .lf-app.lf-app .lf-explore-cinema .lf-exp-filter-count {
   height: 19px !important;
   padding: 0 5px !important;
   border-radius: 999px !important;
-  background: var(--exp-ink) !important;
-  color: var(--exp-bg) !important;
+  background: var(--exp-accent) !important;
+  color: var(--exp-on-accent) !important;
   font-size: 11px !important;
   font-weight: 800 !important;
 }
@@ -1439,15 +1437,27 @@ html .lf-app.lf-app .lf-explore-cinema .lf-catalog-request-button {
 html .lf-app.lf-app .lf-explore-cinema .lf-explore-dialog {
   border: 0.5px solid var(--exp-hairline-strong) !important;
   border-radius: 28px 28px 0 0 !important;
-  background: color-mix(in srgb, var(--exp-surface) 94%, var(--exp-bg)) !important;
+  background: var(--exp-surface) !important;
+  color: var(--exp-ink) !important;
   backdrop-filter: blur(32px) saturate(160%) !important;
   -webkit-backdrop-filter: blur(32px) saturate(160%) !important;
   padding-bottom: calc(max(var(--nc-bottom, 26px), env(safe-area-inset-bottom, 0px)) + 20px) !important;
 }
 
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-dialog > header h2 {
+  color: var(--exp-ink) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-dialog > header .lf-explore-icon {
+  background: var(--exp-surface-2) !important;
+  color: var(--exp-ink) !important;
+  border: 0.5px solid var(--exp-hairline) !important;
+}
+
 html .lf-app.lf-app .lf-explore-cinema .lf-explore-overlay.is-fullscreen .lf-explore-dialog {
   border-radius: 0 !important;
-  background: var(--exp-bg) !important;
+  background-color: var(--exp-bg) !important;
+  background-image: var(--ui-page-wash, none) !important;
   padding-top: calc(var(--nc-top, 10px) + 6px) !important;
 }
 
@@ -1541,8 +1551,8 @@ html .lf-app.lf-app .lf-explore-cinema .lf-exp-sheet-pill {
 }
 
 html .lf-app.lf-app .lf-explore-cinema .lf-exp-sheet-pill.is-active {
-  background: var(--exp-ink) !important;
-  color: var(--exp-bg) !important;
+  background: var(--exp-accent) !important;
+  color: var(--exp-on-accent) !important;
   border-color: transparent !important;
   font-weight: 700 !important;
 }
@@ -1551,15 +1561,15 @@ html .lf-app.lf-app .lf-explore-cinema .lf-exp-sheet-pill:active {
   transform: scale(0.95) !important;
 }
 
-/* Monochrome Apple TV+ Save CTA inside Filter & Taste Sheets */
+/* Theme-Native Save CTA inside Filter & Taste Sheets */
 html .lf-app.lf-app .lf-explore-cinema .lf-explore-save {
   width: 100% !important;
   height: 48px !important;
   border: 0 !important;
   border-radius: 999px !important;
-  background: var(--exp-ink) !important;
+  background: var(--exp-accent) !important;
   background-image: none !important;
-  color: var(--exp-bg) !important;
+  color: var(--exp-on-accent) !important;
   font-family: inherit !important;
   font-size: 15px !important;
   font-weight: 700 !important;

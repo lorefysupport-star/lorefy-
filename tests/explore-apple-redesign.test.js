@@ -58,6 +58,10 @@ test('Explore Apple v2 CSS enforces 90/8/2 monochrome surfaces, auto-hides empty
 
   assert.doesNotMatch(css, /#6cf2d8/i, 'must not contain legacy neon mint');
   assert.doesNotMatch(css, /#8b7cf6/i, 'must not contain legacy loud purple');
+  assert.doesNotMatch(css, /#1c1c1e|#2c2c2e/i, 'must use live Lorefy theme tokens (--ui-surface/--ui-fill) for Light, Dark & Soft themes');
+  assert.match(css, /--exp-surface:\s*var\(--ui-surface\)/);
+  assert.match(css, /--exp-surface-2:\s*var\(--ui-fill\)/);
+  assert.match(css, /--exp-accent:\s*var\(--ui-action-fill,\s*var\(--ui-action\)\)/);
   assert.match(css, /\.lf-friend-activity:not\(:has\(\.lf-friend-rail\)\)\s*\{\s*display:\s*none\s*!important/);
   assert.match(css, /\.lf-explore-dialog[\s\S]*safe-area-inset-bottom/);
   assert.match(css, /\.lf-exp-quick-rail/);
@@ -67,9 +71,9 @@ test('Explore Apple v2 CSS enforces 90/8/2 monochrome surfaces, auto-hides empty
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
   assert.match(css, /\.lf-exp-collection-tile/);
   assert.match(css, /\.lf-exp-genre-chip/);
-  assert.match(html, /styles\/lorefy-explore-apple-v2\.css\?v=20261211-explore-apple-v4/);
+  assert.match(html, /styles\/lorefy-explore-apple-v2\.css\?v=20261211-explore-apple-v5/);
   assert.match(html, /modules\/lorefy-explore-enhancements\.js\?v=20261211-explore-enh-v3/);
-  assert.match(sw, /styles\/lorefy-explore-apple-v2\.css\?v=20261211-explore-apple-v4/);
+  assert.match(sw, /styles\/lorefy-explore-apple-v2\.css\?v=20261211-explore-apple-v5/);
   assert.match(sw, /modules\/lorefy-explore-enhancements\.js\?v=20261211-explore-enh-v3/);
 });
 
