@@ -46,17 +46,21 @@ test('count updates refresh accessible name, tooltip and isolated visible number
   assert.equal(button.attrs['aria-label'], 'الرد على الرد · ردّان (2)');
   assert.equal(button.children[0], span);
 });
-function card(lang, compact = false, kind = 'text', body = 'توقف Review literal') {
+function card(lang, compact = false, kind = 'text', body = 'توقف Review literal', extra = {}) {
   const scope = helpers(lang), actions = [];
   Object.assign(scope, { richText: (node, text) => { node.textContent = text; return node; }, el: (...args) => new Node(...args), avatar: () => new Node('span'), icon: () => new Node('i'),
     identity: () => ({ id: 'viewer' }), savedPosts: () => ({}), quoteAttachment: () => null,
     timeLabel: () => 'Now', hydrateIcons() {}, openProfile: p => actions.push(p),
     doc: { documentElement: { lang }, querySelectorAll: () => [] }, global: {},
     toggleSavedPost() {}, setPostReaction() {}, sharePost() {}, openThread() {} });
+  vm.runInNewContext(source.slice(source.indexOf('  function hideInlineSpoilers('), source.indexOf('  // Text with tappable #tags,')), scope);
+  vm.runInNewContext(source.slice(source.indexOf('  function postFlairs('), source.indexOf('  function readerProgressChapter(')), scope);
+  vm.runInNewContext(source.slice(source.indexOf('  function threadPartsOf('), source.indexOf('  function skeletonFeedCards(')), scope);
+  scope.isDemo = () => false;
   vm.runInNewContext(source.slice(source.indexOf('  function postCard('), source.indexOf('  async function threadReplies(')), scope);
   const profile = { name: 'رحلة / Journey', username: 'reader' };
   const post = { id: 'p', user_id: 'other', profile, kind, body,
-    created_at: '2026-10-28', replyCount: 2, reactions: { like: 12345, dislike: 1, mine: {} } };
+    created_at: '2026-10-28', replyCount: 2, reactions: { like: 12345, dislike: 1, mine: {} }, ...extra };
   return { node: scope.postCard(post, compact), profile, post, actions };
 }
 test('English post cards localize types and all actions before a translation observer runs', () => {
@@ -85,6 +89,39 @@ test('compact cards keep reply-to-reply semantics and stable pressed state', () 
   const {node} = card('en', true);
   assert.equal(node.querySelector('.lf-community-post-replies').attrs['aria-label'], 'Reply · 2 replies');
   assert.equal(node.querySelector('.lf-community-post-like').attrs['aria-pressed'], 'false');
+});
+test('a spoiler post keeps its thread out of the card until the reader reveals it', () => {
+  const attachment = { spoilerBody: true, threadParts: ['The villain is his father'], flair: { id: 'theory', label: 'ignored' } };
+  for (const [compact, part] of [[false, '.lf-post-thread-preview'], [true, '.lf-post-thread-parts']]) {
+    const { node } = card('en', compact, 'text', 'Big twist', { attachment });
+    assert.equal(node.querySelector(part), null);
+    assert.equal(node.querySelector('.lf-community-post-body').attrs.inert, '');
+    assert.equal(node.querySelector('.lf-post-flair').children.at(-1).textContent, 'Theory');
+    node.querySelector('.lf-post-spoiler-gate').handlers.click({ stopPropagation() {} });
+    assert.ok(node.querySelector(part));
+    assert.equal(node.children.at(-1).tagName || node.children.at(-1).tag, node.querySelector('footer').tagName || node.querySelector('footer').tag);
+  }
+});
+test('a shortened preview never cuts an inline spoiler open', () => {
+  const { node } = card('en', false, 'text', 'x'.repeat(200) + ' ||' + 'secret '.repeat(20) + '||');
+  assert.doesNotMatch(node.querySelector('.lf-community-post-body').textContent, /secret/);
+});
+test('a quoted spoiler post leaves its text behind', () => {
+  const scope = { uiText: (ar, en) => en, Array, String };
+  vm.runInNewContext(source.slice(source.indexOf('  function hideInlineSpoilers('), source.indexOf('  // Text with tappable #tags,')), scope);
+  vm.runInNewContext(source.slice(source.indexOf('  function repostAttachment('), source.indexOf('  function renderRepostPreview(')), scope);
+  const post = { id: 'p', body: 'He dies ||in ch. 4||', profile: { username: 'a' } };
+  assert.equal(scope.repostOf(post).body, 'He dies •••');
+  assert.equal(scope.repostOf(post, true).body, '');
+  assert.equal(scope.repostOf({ ...post, attachment: { spoilerBody: true } }).spoiler, true);
+});
+test('reading status decides the badge from the real library words', () => {
+  const lib = { a: 'تم القراءة', b: 'أقرأ حالياً', c: { st: 'تم القراءة' }, d: 'أريد قراءتها' }, prog = { b: 12 };
+  const scope = { LIBRARY_KEY: 'lib', PROGRESS_KEY: 'prog', read: key => key === 'lib' ? lib : prog };
+  vm.runInNewContext(source.slice(source.indexOf('  function readerProgressChapter('), source.indexOf('  function formatReadingBadge(')), scope);
+  assert.equal(scope.readerWorkProgress('a').status, 'done'); assert.equal(scope.readerWorkProgress('c').status, 'done');
+  assert.equal(scope.readerWorkProgress('b').chapter, 12); assert.equal(scope.readerWorkProgress('b').status, 'reading');
+  assert.equal(scope.readerWorkProgress('d'), null);
 });
 for(const lang of ['ar','en'])test('feed previews are bounded, conversation retains full text: '+lang,()=>{
   const body='One\nTwo\nThree\nFour\nFive',preview=card(lang,false,'text',body),full=card(lang,true,'text',body);
@@ -129,7 +166,7 @@ test('author and number typography retain natural text direction and scalable re
 });
 test('community copy changes use matching entry and offline asset versions', () => {
   const entry = fs.readFileSync('index.html', 'utf8'), sw = fs.readFileSync('sw.js', 'utf8');
-  for (const [file, version] of [['modules/lorefy-community.js', '20261211-share-v3'], ['styles/lorefy-community.css', '20261211-composer-quiet-v1']]) {
+  for (const [file, version] of [['modules/lorefy-community.js', '20261212-gemini-02'], ['styles/lorefy-community.css', '20261211-composer-quiet-v1']]) {
     assert.ok(entry.includes(file + '?v='+version));
     assert.ok(sw.includes(file + '?v='+version));
   }

@@ -42,7 +42,7 @@ test('closing the composer keeps account-scoped drafts and releases viewport lis
   const source = read('modules/lorefy-community.js');
   const close = source.slice(source.indexOf('  function closeComposerSheet('), source.indexOf('  function openComposerSheet('));
   let cleaned = 0, removed = 0, focused = 0;
-  const context = {composerDrafts:new Map(), composerViewportCleanup:()=>cleaned++, composerReturnFocus:{isConnected:true,focus:()=>focused++}, state:{composeSheet:{dataset:{draftOwner:'reader-a'},querySelector:()=>({value:'My draft'}),remove:()=>removed++},attachment:{kind:'list'}}};
+  const context = {composerDrafts:new Map(), composerViewportCleanup:()=>cleaned++, composerReturnFocus:{isConnected:true,focus:()=>focused++}, state:{composeSheet:{dataset:{draftOwner:'reader-a'},__draft:()=>({body:'My draft',attachment:null,threadParts:[]}),remove:()=>removed++},attachment:{kind:'list'}}};
   vm.runInNewContext(close + '\ncloseComposerSheet();', context);
   assert.equal(context.composerDrafts.get('reader-a').body, 'My draft');
   assert.equal(context.composerDrafts.has('reader-b'), false);

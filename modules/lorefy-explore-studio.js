@@ -180,6 +180,7 @@
     var status=normalized(work.st||work.status);
     if(filters.status==='completed'&&!/^(مكتمل|مكتملة|completed|finished)$/.test(status))return false;
     if(filters.status==='ongoing'&&!/^(مستمر|مستمرة|ongoing|publishing)$/.test(status))return false;
+    if(filters.short && !(first(work,['pages','pageCount'])>0&&first(work,['pages','pageCount'])<=250||first(work,['ch','chapters'])>0&&first(work,['ch','chapters'])<=40))return false;
     return !filters.rating || !!work.rSrc && Number(work.r)>=Number(filters.rating);
   }
   // A generated placeholder is not a cover: browsing lists show only works with a real image.
@@ -405,6 +406,8 @@
     }
     function gridClass(base) { return base + (view === 'grid' ? '' : ' is-' + view); }
     function moods() {
+      var enh = root.LorefyExploreEnhancements;
+      var surprisePool = enh && enh.InteractiveSurpriseCard ? sectionWorks('for-you', ranked, shelfPreferences, props.library, seeds).slice(0, 60) : [];
       return h('section', {key:'moods', className:'lf-explore-shelf lf-explore-moods', 'data-shelf':'moods'},
         h('header', {className:'lf-explore-section-head'}, h('div', null, h('small',{className:'lf-explore-section-eyebrow'},t('اختر ما يناسب يومك','Pick what fits your day')), h('h2', null, t('حسب مزاجك', 'By mood'))),
           h('button', {type:'button', className:'lf-explore-surprise', onClick:surprise}, Icon('Shuffle', 16), t('فاجئني', 'Surprise me'))),
@@ -412,7 +415,20 @@
           var title = en ? mood[2] : mood[1];
           return h('button', {key:mood[0], type:'button', className:'lf-explore-mood', 'data-mood':mood[0], onClick:function () { openShelf({key:'mood-' + mood[0]}, title); }},
             h('span', {className:'lf-explore-mood-icon', 'aria-hidden':true}, Icon(mood[3], 22)), h('strong', null, title));
-        })));
+        })),
+        surprisePool.length > 0 && h(enh.InteractiveSurpriseCard, {
+          pool: surprisePool,
+          language: props.language,
+          library: props.library,
+          preferences: shelfPreferences,
+          getWork: props.getWork,
+          cover: props.cover,
+          fallback: props.fallback,
+          onCoverError: props.onCoverError,
+          typeLabel: props.typeLabel,
+          onOpen: openWork,
+          onAdd: props.onEditProgress ? function (w) { remember(); props.onEditProgress(w); } : null
+        }));
     }
     // A random work from the recommendation pool, never one already in the library.
     function surprise() {
@@ -728,10 +744,17 @@
     }
     function item(work, feedback, edition) {
       // Type, year and rating: shown only by the list view.
-      var rating=Number(work.r),facts=[props.typeLabel?props.typeLabel(work.type):work.type,Number(work.yr)||'',work.rSrc&&rating>0&&rating<=5?'★ '+rating.toFixed(1):''].filter(Boolean).join(' · ');
+      var rating=Number(work.r),rated=!!(work.rSrc&&Number.isFinite(rating)&&rating>0&&rating<=5);
+      var inLibrary=!!(props.library&&props.library[work.id]);
+      var facts=[props.typeLabel?props.typeLabel(work.type):work.type,Number(work.yr)||'',rated?'★ '+rating.toFixed(1):''].filter(Boolean).join(' · ');
       var byline=work.metadataOnly?work.source||work._apiSource:work.auth;
-      function renderCard(surface, retry) {return h('article', {key:work.id, className:'lf-explore-work lf-cover-card'},
-        h('button', {type:'button', className:'lf-explore-work-open','data-no-translate':'1',onClick:function () { openWork(work); }, 'aria-label':[work.title,byline,edition&&editionDescription(work)].filter(Boolean).join(' · '), title:work.title}, surface,h('strong',{className:'lf-explore-work-caption lf-catalog-work-title',dir:'auto',title:work.title,'data-no-translate':'1'},work.title),h('small',{className:'lf-explore-work-author',dir:'auto',title:byline,'data-no-translate':'1'},byline),!edition&&h('small',{className:'lf-explore-work-meta',dir:'auto','aria-hidden':true},facts),edition&&h('small',{className:'lf-search-edition-meta',dir:'auto',title:editionDescription(work),'data-no-translate':'1'},editionDescription(work)||t('بيانات الطبعة غير متاحة','Edition details unavailable'))),retry,
+      function renderCard(surface, retry) {return h('article', {key:work.id, className:'lf-explore-work lf-cover-card'+(inLibrary?' is-in-library':'')},
+        h('button', {type:'button', className:'lf-explore-work-open','data-no-translate':'1',onClick:function () { openWork(work); }, 'aria-label':[work.title,byline,edition&&editionDescription(work)].filter(Boolean).join(' · '), title:work.title},
+          surface,
+          !edition && rated && h('span',{className:'lf-exp-card-rating',dir:'ltr','aria-hidden':true},'★ '+rating.toFixed(1)),
+          !edition && inLibrary && h('span',{className:'lf-exp-card-inlib','aria-hidden':true},Icon('Check',11)),
+          h('strong',{className:'lf-explore-work-caption lf-catalog-work-title',dir:'auto',title:work.title,'data-no-translate':'1'},work.title),h('small',{className:'lf-explore-work-author',dir:'auto',title:byline,'data-no-translate':'1'},byline),!edition&&h('small',{className:'lf-explore-work-meta',dir:'auto','aria-hidden':true},facts),edition&&h('small',{className:'lf-search-edition-meta',dir:'auto',title:editionDescription(work),'data-no-translate':'1'},editionDescription(work)||t('بيانات الطبعة غير متاحة','Edition details unavailable'))),retry,
+        !edition && props.onEditProgress && !inLibrary && h('button', {type:'button', className:'lf-exp-card-quick-add', 'aria-label':t('إضافة إلى مكتبتي: ','Add to my library: ')+work.title, title:t('إضافة إلى مكتبتي','Add to my library'), onClick:function (e) { e.stopPropagation(); remember(); props.onEditProgress(work); }}, Icon('Plus', 14)),
         feedback && h('button', {type:'button', className:'lf-explore-work-options', 'aria-label':t('خيارات اقتراح ', 'Recommendation options for ') + work.title,
           onClick:function () { open({kind:'feedback', work:work, title:work.title}); }}, Icon('Ellipsis', 16)));}
       return root.LorefyCoverMedia?h(root.LorefyCoverMedia,{key:work.id,workId:work.id,src:props.cover(work),fallback:props.fallback(work),loading:'lazy',language:props.language,render:renderCard}):renderCard(cover(work),null);
@@ -791,6 +814,13 @@
       }
       if(dialog.shelf)fillCollection(dialog.shelf,dialog.title,target,collectionRequest.current,dialog.pager);
     }
+    function workCount(n) {
+      if(en)return n+(n===1?' title':' titles');
+      if(n===1)return 'عمل واحد';
+      if(n===2)return 'عملان';
+      var form=new Intl.PluralRules('ar').select(n);
+      return n+(form==='few'?' أعمال':form==='many'?' عملًا':' عمل');
+    }
     function appliedFilters(searching) {
       var active=searching?searchFilters:filters, tags=[];
       function chip(key,label,patch){
@@ -803,25 +833,33 @@
       }
       (active.genres||[]).forEach(function(g){chip('genre:'+g,genreLabel(g,props.language),{genres:active.genres.filter(function(value){return value!==g;})});});
       if(active.status!=='all')chip('status',active.status==='completed'?t('مكتمل','Completed'):t('مستمر','Ongoing'),{status:'all'});
+      if(Number(active.rating)>0)chip('rating','★ '+Number(active.rating).toFixed(1)+'+',{rating:0});
+      if(active.short)chip('short',t('قراءة قصيرة','Short read'),{short:false});
       if(searching&&active.sort!=='relevance')chip('sort',active.sort==='rating'?t('الأعلى تقييماً','Top rated'):active.sort==='newest'?t('الأحدث','Newest'):t('الشائع','Popular'),{sort:'relevance'});
       return tags.length?h('div',{className:'lf-explore-applied',role:'group','aria-label':t('الفلاتر المطبّقة','Applied filters')},tags):null;
     }
     function filtersBody() {
-      var searching=dialog.kind==='searchFilters';
+      var searching=dialog.kind==='searchFilters', enh=root.LorefyExploreEnhancements;
+      var patchDraft=function(p){setDraft(Object.assign({},draft,p));};
       return h(React.Fragment,null,
-        searching&&h('label',{className:'lf-explore-filter-field'},t('نوع العمل','Format'),h('select',{value:draft.format||'',onChange:function(event){setDraft(Object.assign({},draft,{format:event.target.value}));}},h('option',{value:''},t('كل الأعمال','All formats')),props.types.filter(function(type){return type!==props.allType;}).map(function(type){return h('option',{key:type,value:type},props.typeLabel(type));}))),
-        h('label',{className:'lf-explore-filter-field'},t('التصنيف','Genre'),h('select',{value:(draft.genres||[])[0]||'',onChange:function(event){setDraft(Object.assign({},draft,{genres:event.target.value?[event.target.value]:[]}));}},h('option',{value:''},t('الكل','All genres')),props.genres.map(function(genre){return h('option',{key:genre,value:genre},genreLabel(genre,props.language));}))),
-        h('label',{className:'lf-explore-filter-field'},t('الحالة','Status'),h('select',{value:draft.status,onChange:function(event){setDraft(Object.assign({},draft,{status:event.target.value}));}},[['all',t('الكل','All')],['completed',t('مكتمل','Completed')],['ongoing',t('مستمر','Ongoing')]].map(function(entry){return h('option',{key:entry[0],value:entry[0]},entry[1]);}))),
-        h('label',{className:'lf-explore-filter-field'},t('الترتيب','Sort'),h('select',{value:draft.sort,onChange:function(event){setDraft(Object.assign({},draft,{sort:event.target.value}));}},(searching?[['relevance',t('الأكثر صلة','Most relevant')]]:[]).concat([['popular',t('الشائع','Popular')],['rating',t('الأعلى تقييماً','Top rated')],['newest',t('الأحدث','Newest')]]).map(function(entry){return h('option',{key:entry[0],value:entry[0]},entry[1]);}))),
-        h('button',{className:'lf-explore-save',onClick:function(){if(searching){searchRetry.current++;setSearchFilters(draft);setSearchLimit(36);}else{setFilters({genres:draft.genres,status:draft.status,rating:0});setSort(draft.sort);setLimit(60);}close();top();}},t('تطبيق','Apply')),
-        h('button',{className:'lf-explore-filter-reset',onClick:function(){setDraft({format:'',genres:[],status:'all',rating:0,sort:searching?'relevance':'popular'});}},t('إعادة ضبط','Reset')));
+        searching&&h('label',{className:'lf-explore-filter-field'},t('نوع العمل','Format'),h('select',{value:draft.format||'',onChange:function(event){patchDraft({format:event.target.value});}},h('option',{value:''},t('كل الأعمال','All formats')),props.types.filter(function(type){return type!==props.allType;}).map(function(type){return h('option',{key:type,value:type},props.typeLabel(type));}))),
+        h('label',{className:'lf-explore-filter-field'},t('التصنيف','Genre'),h('select',{value:(draft.genres||[])[0]||'',onChange:function(event){patchDraft({genres:event.target.value?[event.target.value]:[]});}},h('option',{value:''},t('الكل','All genres')),props.genres.map(function(genre){return h('option',{key:genre,value:genre},genreLabel(genre,props.language));}))),
+        enh&&enh.FilterPillSection&&h(enh.FilterPillSection,{label:t('الحالة','Status'),value:draft.status||'all',options:[{value:'all',label:t('الكل','All')},{value:'completed',label:t('مكتمل','Completed')},{value:'ongoing',label:t('مستمر','Ongoing')}],onChange:function(v){patchDraft({status:v});}}),
+        enh&&enh.FilterPillSection&&h(enh.FilterPillSection,{label:t('الحد الأدنى للتقييم','Minimum rating'),value:Number(draft.rating)||0,options:[{value:0,label:t('الكل','Any')},{value:3.5,label:'★ 3.5+'},{value:4,label:'★ 4.0+'},{value:4.5,label:'★ 4.5+'}],onChange:function(v){patchDraft({rating:v});}}),
+        enh&&enh.FilterPillSection&&h(enh.FilterPillSection,{label:t('طول العمل','Length'),value:!!draft.short,options:[{value:false,label:t('أي طول','Any length')},{value:true,label:t('قراءة قصيرة','Short read')}],onChange:function(v){patchDraft({short:v});}}),
+        enh&&enh.FilterPillSection&&h(enh.FilterPillSection,{label:t('الترتيب','Sort'),value:draft.sort||(searching?'relevance':'popular'),options:(searching?[{value:'relevance',label:t('الأكثر صلة','Relevant')}]:[]).concat([{value:'popular',label:t('الشائع','Popular')},{value:'rating',label:t('الأعلى تقييماً','Top rated')},{value:'newest',label:t('الأحدث','Newest')}]),onChange:function(v){patchDraft({sort:v});}}),
+        !(enh&&enh.FilterPillSection)&&h('label',{className:'lf-explore-filter-field'},t('الحالة','Status'),h('select',{value:draft.status,onChange:function(event){patchDraft({status:event.target.value});}},[['all',t('الكل','All')],['completed',t('مكتمل','Completed')],['ongoing',t('مستمر','Ongoing')]].map(function(entry){return h('option',{key:entry[0],value:entry[0]},entry[1]);}))),
+        !(enh&&enh.FilterPillSection)&&h('label',{className:'lf-explore-filter-field'},t('الترتيب','Sort'),h('select',{value:draft.sort,onChange:function(event){patchDraft({sort:event.target.value});}},(searching?[['relevance',t('الأكثر صلة','Most relevant')]]:[]).concat([['popular',t('الشائع','Popular')],['rating',t('الأعلى تقييماً','Top rated')],['newest',t('الأحدث','Newest')]]).map(function(entry){return h('option',{key:entry[0],value:entry[0]},entry[1]);}))),
+        h('button',{className:'lf-explore-save',onClick:function(){if(searching){searchRetry.current++;setSearchFilters(draft);setSearchLimit(36);}else{setFilters({genres:draft.genres,status:draft.status,rating:Number(draft.rating)||0,short:!!draft.short});setSort(draft.sort);setLimit(60);}close();top();}},t('تطبيق','Apply')),
+        h('button',{className:'lf-explore-filter-reset',onClick:function(){setDraft({format:'',genres:[],status:'all',rating:0,short:false,sort:searching?'relevance':'popular'});}},t('إعادة ضبط','Reset')));
     }
     function pickMeta(work) {
       var rating=Number(work.r),rated=work.rSrc&&Number.isFinite(rating)&&rating>0&&rating<=5;
       var liked=(shelfPreferences.genres||[]).find(function(genre){return genreMatches(work,genre);});
+      var enh=root.LorefyExploreEnhancements, match=enh&&enh.computeTasteMatch?enh.computeTasteMatch(work,shelfPreferences,props.library,props.getWork):0;
       return h('span',{className:'lf-explore-pick-meta'},
         liked&&h('em',{className:'lf-explore-pick-why'},t('لأنك تحب ','Because you like ')+genreLabel(liked,props.language)),
-        h('span',{className:'lf-explore-pick-facts',dir:en?'ltr':'rtl'},props.typeLabel(work.type),rated&&h('b',{dir:'ltr'},'★ '+rating.toFixed(1))));
+        h('span',{className:'lf-explore-pick-facts',dir:en?'ltr':'rtl'},props.typeLabel(work.type),rated&&h('b',{dir:'ltr'},'★ '+rating.toFixed(1)),match>=70&&h('span',{className:'lf-exp-match-chip',dir:'ltr'},match+'%')));
     }
     // Own classes: the layered cinema rules for rail cards are !important and cannot be overridden.
     function pick(work, lead) {
@@ -846,6 +884,13 @@
       setDraft(function (current) { var next=Object.assign({},current), values=(current[field] || []).slice(); next[field]=values.includes(value)?values.filter(function(x){return x!==value;}):values.concat(value); return next; });
     }
     function preferencesBody() {
+      var enh=root.LorefyExploreEnhancements;
+      if(enh&&enh.TastePillGroup){
+        return h(React.Fragment,null,
+          h(enh.TastePillGroup,{label:t('أنواع الأعمال المفضلة','Favorite formats'),selected:draft.formats||[],items:props.types.filter(function(type){return type!==props.allType;}).map(function(type){return {value:type,label:props.typeLabel(type)};}),onToggle:function(v){toggle('formats',v);}}),
+          h(enh.TastePillGroup,{label:t('التصنيفات المفضلة','Favorite genres'),selected:draft.genres||[],items:props.genres.map(function(genre){return {value:genre,label:genreLabel(genre,props.language)};}),onToggle:function(v){toggle('genres',v);}}),
+          h('button',{className:'lf-explore-save',onClick:function(){props.onPreferences(draft);close();}},t('حفظ الذوق','Save taste')));
+      }
       return h(React.Fragment,null,
         h('details',{className:'lf-explore-filter-options'},h('summary',null,t('أنواع الأعمال','Formats')+' · '+(draft.formats||[]).length),
           h('div',{className:'lf-explore-preferences'},props.types.filter(function(type){return type!==props.allType;}).map(function(type){return h('label',{key:type},h('input',{type:'checkbox',checked:(draft.formats||[]).includes(type),onChange:function(){toggle('formats',type);}}),props.typeLabel(type));}))),
@@ -880,11 +925,14 @@
           h('div',{className:'lf-design-feature-copy'},
             features.length>1?h('details',{className:'lf-explore-feature-selector'},h('summary',null,t('اختيار اليوم','Featured pick')),featureControls()):h('span',{className:'lf-explore-feature-label'},t('اختيار اليوم','Featured pick')),
             h('button',{type:'button',className:'lf-explore-feature-open',onClick:function(){openWork(selected);},'aria-label':selected.title},h('strong',{dir:'auto','data-no-translate':'1'},selected.title)),
+            (selected.desc||selected.synopsis)&&h('p',{className:'lf-exp-feature-blurb',dir:'auto'},String(selected.desc||selected.synopsis).trim()),
             h('div',{className:'lf-explore-feature-action-row'},
-              props.onEditProgress&&h('button',{type:'button',className:'lf-explore-feature-add','aria-label':t('إضافة إلى مكتبتي: ','Add to my library: ')+selected.title,title:t('إضافة إلى مكتبتي','Add to my library'),onClick:function(){remember();props.onEditProgress(selected);}},Icon('Plus',23)),
-              h('span',{className:'lf-explore-feature-meta',dir:en?'ltr':'rtl'},props.typeLabel(selected.type),rated&&h('span',{className:'lf-explore-feature-score',dir:'ltr'},rating.toFixed(1),Icon('Feather',18))))),
+              h('button',{type:'button',className:'lf-exp-feature-cta',onClick:function(){openWork(selected);}},t('استكشف','Explore')),
+              props.onEditProgress&&h('button',{type:'button',className:'lf-explore-feature-add','aria-label':t('إضافة إلى مكتبتي: ','Add to my library: ')+selected.title,title:t('إضافة إلى مكتبتي','Add to my library'),onClick:function(){remember();props.onEditProgress(selected);}},Icon(props.library&&props.library[selected.id]?'Check':'Plus',21)),
+              h('span',{className:'lf-explore-feature-meta',dir:en?'ltr':'rtl'},props.typeLabel(selected.type),rated&&h('span',{className:'lf-explore-feature-score',dir:'ltr'},rating.toFixed(1),Icon('Feather',15))))),
           poster),
-        many&&h('div',{className:'lf-explore-feature-pager','aria-hidden':true},features.map(function(work,index){return h('span',{key:work.id,className:index===slide%features.length?'is-active':undefined});})));
+        many&&root.LorefyExploreEnhancements&&root.LorefyExploreEnhancements.HeroAutoAdvance&&h(root.LorefyExploreEnhancements.HeroAutoAdvance,{active:!format&&mode==='you'&&!searchActive&&!dialog,count:features.length,slide:slide,reducedMotion:reducedMotion,heroRef:hero,onAdvance:function(){setSlide(function(n){return n+1;});}}),
+        many&&h('div',{className:'lf-explore-feature-pager','data-autoplay':(!reducedMotion&&root.LorefyExploreEnhancements)?'1':'0','aria-hidden':true},features.map(function(work,index){var active=index===slide%features.length;return h('span',{key:work.id+(active?':'+slide:''),className:active?'is-active':undefined,onClick:function(e){e.stopPropagation();setSlide(index);}});})));
     }
     var immersive=!!selected&&!format&&mode==='you'&&!searchActive;
     var pageTitle=format?props.typeLabel(format):props.onCancelAdd?t('إضافة عمل','Add a work'):searchActive?t('البحث','Search'):t('استكشف','Explore');
@@ -904,11 +952,14 @@
       format&&root.LorefyProductTools&&root.LorefyProductTools.openMissingRequests&&h('button',{type:'button',className:'lf-catalog-request-button',onClick:function(){root.LorefyProductTools.openMissingRequests(query);}},Icon('BookPlus',16),t('عمل غير موجود؟','Missing work?')),
       !format&&searchActive&&!props.onCancelAdd&&h('div',{className:'lf-design-search-modes',role:'tablist','aria-label':t('نوع البحث','Search type'),onKeyDown:navigateTabs},[['media',t('الأعمال','Media'),'BookOpen'],['people',t('الأشخاص','People'),'Users'],['lists',t('قوائمي','My lists'),'List']].map(function(entry){return h('button',{key:entry[0],role:'tab',tabIndex:searchMode===entry[0]?0:-1,'aria-selected':searchMode===entry[0],onClick:function(){changeSearchMode(entry[0]);}},Icon(entry[2],16),entry[1]);})),
       !format&&searchActive&&searchMode==='media'&&h('div',{className:'lf-explore-search-tools'},h('button',{className:'lf-explore-search-filter',onClick:function(){setDraft(Object.assign({},searchFilters));open({kind:'searchFilters',title:t('تصفية البحث','Search filters')});}},Icon('SlidersHorizontal',17),t('الفلاتر','Filters'),(searchFilters.genres.length||searchFilters.status!=='all')&&h('span',null,t('مفعّلة','Active'))),h('select',{className:'lf-explore-search-format','aria-label':t('نوع العمل','Format'),value:searchFilters.format,onChange:function(event){searchRetry.current++;setRemoteSearch(null);setSearchFilters(Object.assign({},searchFilters,{format:event.target.value}));setSearchLimit(36);}},h('option',{value:''},t('كل الأعمال','All formats')),props.types.filter(function(type){return type!==props.allType;}).map(function(type){return h('option',{key:type,value:type},props.typeLabel(type));})),viewToggle()),
+      !format&&searchActive&&searchMode==='media'&&root.LorefyExploreEnhancements&&root.LorefyExploreEnhancements.QuickFilterRail&&h(root.LorefyExploreEnhancements.QuickFilterRail,{searching:true,language:props.language,filters:searchFilters,types:props.types,allType:props.allType,typeLabel:props.typeLabel,onPatch:function(patch){searchRetry.current++;setRemoteSearch(null);setSearchFilters(Object.assign({},searchFilters,patch));setSearchLimit(36);}}),
       format ? h('div',{className:'lf-explore-sorts',role:'group','aria-label':t('ترتيب الأعمال','Sort works')},[['popular',t('الشائع','Popular')],['rating',t('الأعلى تقييماً','Top rated')],['newest',t('الجديد','New')]].map(function(entry){return h('button',{key:entry[0],'aria-pressed':sort===entry[0],onClick:function(){setSort(entry[0]);setLimit(60);top();}},entry[1]);})) :
         !searchActive&&h('div',{className:'lf-explore-tabs',role:'tablist','aria-label':t('أقسام استكشف','Explore views'),onKeyDown:navigateTabs},[['you',t('تصفّح','Browse')],['browse',t('الأنواع','Types')]].map(function(tab){return h('button',{key:tab[0],role:'tab',id:'explore-tab-'+tab[0],tabIndex:mode===tab[0]?0:-1,'aria-controls':'explore-panel','aria-selected':mode===tab[0],onClick:function(){setMode(tab[0]);top();}},tab[1]);})),
+      format&&root.LorefyExploreEnhancements&&root.LorefyExploreEnhancements.QuickFilterRail&&h(root.LorefyExploreEnhancements.QuickFilterRail,{searching:false,language:props.language,filters:filters,onPatch:function(patch){setFilters(Object.assign({},filters,patch));setLimit(60);top();}}),
+      format&&root.LorefyExploreEnhancements&&root.LorefyExploreEnhancements.FormatGenreStrip&&h(root.LorefyExploreEnhancements.FormatGenreStrip,{language:props.language,genres:props.genres,activeGenres:filters.genres||[],genreLabel:function(g){return genreLabel(g,props.language);},onSelect:function(nextGenres){setFilters(Object.assign({},filters,{genres:nextGenres}));setLimit(60);top();}}),
       (format||searchActive&&searchMode==='media')&&appliedFilters(!format),
       format ? h(React.Fragment,null,
-        h('p',{className:'lf-explore-catalog-status',role:'status'},loadError||remoteFailed||catalogState&&catalogState.searchError?t('تعذر تحميل النتائج، حاول مجدداً.','Could not load results. Try again.'):remoteBusy||catalogState&&catalogState.searching?t('جارٍ البحث…','Searching…'):!catalogReady||liveLoading?t('جارٍ تحميل الأعمال…','Loading works…'):''),
+        h('p',{className:'lf-explore-catalog-status',role:'status'},loadError||remoteFailed||catalogState&&catalogState.searchError?t('تعذر تحميل النتائج، حاول مجدداً.','Could not load results. Try again.'):remoteBusy||catalogState&&catalogState.searching?t('جارٍ البحث…','Searching…'):!catalogReady||liveLoading?t('جارٍ تحميل الأعمال…','Loading works…'):resultCount>0?t('متاح: ','Available: ')+workCount(resultCount):''),
         suggestionsFor(query,format),
         h('div',{className:gridClass('lf-explore-format-grid')},groupingActive?editionEntries.slice(0,limit).map(searchEntry):results.slice(0,limit).map(function(work){return item(work,false);})),
         !results.length&&catalogReady&&!liveLoading&&!loadError&&!remoteBusy&&!remoteFailed&&!(catalogState&&(catalogState.searching||catalogState.searchError))&&h('p',{className:'lf-explore-empty'},t('لا توجد نتائج لهذا البحث','No results for this search')),
@@ -917,17 +968,27 @@
           !catalogReady&&h('p',{className:'lf-explore-catalog-status',role:'status'},t('جارٍ تحديث المكتبة…','Updating the library…')),
           shelves.length?shelves.slice(0,1).map(section):h('div',{className:'lf-explore-empty'},h('h2',null,t('لا توجد اقتراحات بعد','No suggestions yet'))),
           moods(),
+          root.LorefyExploreEnhancements&&root.LorefyExploreEnhancements.TrendingCommunityShelf&&props.friendProps&&h(root.LorefyExploreEnhancements.TrendingCommunityShelf,{reviews:props.friendProps.reviews,getWork:props.getWork,library:props.library,language:props.language,cover:props.cover,fallback:props.fallback,onCoverError:props.onCoverError,onOpen:openWork,onSeeAll:function(title,items){setCollectionLimit(60);open({kind:'shelf',title:title,items:items});}}),
           root.LorefyFriendActivity&&props.friendProps&&h(root.LorefyFriendActivity.Rails,Object.assign({},props.friendProps,{compact:true,showRecent:false,onSeeAll:function(title,items){setCollectionLimit(60);open({kind:'shelf',title:title,items:items});}})),shelves.slice(1).map(section)):
           h('section',{className:'lf-explore-browse'},h('h2',null,t('أنواع الأعمال','Formats')),h('div',{className:'lf-explore-category-grid'},props.types.filter(function(type){return type!==props.allType;}).map(function(type){
             var category=categories.find(function(entry){return entry.type===type;})||{type:type,count:0};
             // A work whose cover is only the generated placeholder would show "No cover" on the format card; the icon tile reads better.
             var representative=[category.rep].concat(ranked).find(function(work){return work&&formatKey(work.type)===formatKey(type)&&!work.metadataOnly&&!/^data:/.test(props.cover(work)||'data:');});
             var categoryCard=h('button',{key:type,className:'lf-explore-category',onClick:function(){chooseFormat(type);}},h('span',{className:'lf-explore-category-art'},representative?cover(representative):Icon('BookOpen',32)),
-              h('span',{className:'lf-explore-category-copy'},h('strong',null,props.typeLabel(type)),Icon('ChevronLeft',18)));
+              h('span',{className:'lf-explore-category-copy'},h('span',{className:'lf-exp-cat-text'},h('strong',null,props.typeLabel(type)),category.count>0&&h('small',null,workCount(category.count))),Icon('ChevronLeft',18)));
             return root.LorefyLibraryMedia&&representative?root.LorefyLibraryMedia.card(categoryCard,{lang:props.language,workId:'format:'+type+':'+representative.id,title:props.typeLabel(type)}):categoryCard;
-          })),(publishers||[]).length>0&&h('div',{className:'lf-explore-publishers'},h('header',{className:'lf-explore-section-head'},h('div',null,h('h2',null,t('ناشرو الكوميكس','Comic publishers')))),h('div',{className:'lf-explore-category-grid'},publishers.map(function(entry){
-            return h('button',{key:entry[0],className:'lf-explore-category',onClick:function(){openPublisher(entry);}},h('span',{className:'lf-explore-category-art'},h('img',{src:entry[2],alt:'',loading:'lazy',decoding:'async'})),
-              h('span',{className:'lf-explore-category-copy'},h('strong',{dir:'ltr','data-no-translate':'1'},entry[1]),Icon('ChevronLeft',18)));
+          })),
+          root.LorefyExploreEnhancements&&root.LorefyExploreEnhancements.BrowseCollections&&h(root.LorefyExploreEnhancements.BrowseCollections,{language:props.language,onOpenShelf:function(shelf,title){openShelf(shelf,title);}}),
+          root.LorefyExploreEnhancements&&root.LorefyExploreEnhancements.BrowseGenres&&h(root.LorefyExploreEnhancements.BrowseGenres,{language:props.language,genres:props.genres,genreLabel:function(g){return genreLabel(g,props.language);},onPickGenre:function(genre,label){
+            var matches=ranked.concat(props.getCatalog?props.getCatalog():[]).filter(function(w){return genreMatches(w,genre);});
+            var seen=new Set(),dedup=[];matches.forEach(function(w){if(w&&w.id&&!seen.has(String(w.id))){seen.add(String(w.id));dedup.push(w);}});
+            setCollectionLimit(60);open({kind:'shelf',title:label,items:dedup});
+          }}),
+          (publishers||[]).length>0&&h('div',{className:'lf-explore-publishers'},h('header',{className:'lf-explore-section-head'},h('div',null,h('small',{className:'lf-explore-section-eyebrow'},t('دور النشر','Comic imprints')),h('h2',null,t('ناشرو الكوميكس','Comic publishers')))),h('div',{className:'lf-explore-category-grid'},publishers.map(function(entry){
+            var pubArt = root.LorefyCoverAPI && root.LorefyCoverAPI.displayUrl ? root.LorefyCoverAPI.displayUrl(entry[2]) : entry[2];
+            var pubCount = Array.isArray(entry[3]) ? entry[3].length : 0;
+            return h('button',{key:entry[0],className:'lf-explore-category',onClick:function(){openPublisher(entry);}},h('span',{className:'lf-explore-category-art'},h('img',{src:pubArt,alt:'',loading:'lazy',decoding:'async',referrerPolicy:'no-referrer'})),
+              h('span',{className:'lf-explore-category-copy'},h('span',{className:'lf-exp-cat-text'},h('strong',{dir:'ltr','data-no-translate':'1'},entry[1]),pubCount>0&&h('small',null,workCount(pubCount))),Icon('ChevronLeft',18)));
           }))))),
       dialog&&h('div',{className:'lf-explore-overlay'+(dialog.kind==='shelf'?' is-fullscreen':''),onClick:function(event){if(event.target===event.currentTarget)close();},onKeyDown:trap},h('section',{className:'lf-explore-dialog'+(dialog.kind==='editions'?' lf-search-editions-dialog':''),ref:panel,role:'dialog','aria-modal':true,'aria-label':dialog.title},
         h('header',null,h('h2',{dir:'auto'},dialog.title),dialog.kind==='shelf'&&viewToggle(),h('button',{className:'lf-explore-icon','aria-label':t('إغلاق','Close'),onClick:close},Icon('X'))),

@@ -16,6 +16,7 @@ function harness(){
  doc.querySelector=s=>host.querySelector(s);
  const scope={global,doc,uiText:(ar,en)=>en,knownReaders:()=>[],hashtags:()=>[],state:{attachment:null,composeSheet:null,posts:[]},composerDrafts:new Map(),composerViewportCleanup:null,composerReturnFocus:null,identity:()=>({id:global.LorefyBackend.user.id,username:'reader',name:'Reader'}),el,icon:()=>null,avatar:()=>null,quoteAttachment:()=>null,savedAttachments:()=>[{kind:'list',id:'owner-list'}],renderAttachmentPreview:()=>el('div'),communityOverlayHost:()=>host,isolateCommunityOverlay:()=>()=>{},hydrateIcons(){},syncComposerAttachment(){},isDemo:()=>false,normalizePost:p=>p,renderPostFeed(){},toast:m=>toasts.push(m),console:{warn(){}}};
  const helperStart=source.indexOf('  function communitySession(');if(helperStart>=0)vm.runInNewContext(source.slice(helperStart,source.indexOf('\n  function ',helperStart+5)),scope);
+ vm.runInNewContext(source.slice(source.indexOf('  function postFlairs('),source.indexOf('  function readerProgressChapter(')),scope);
  vm.runInNewContext(source.slice(source.indexOf('  function openAttachmentPicker('),source.indexOf('  function syncComposerAttachment(')),scope);
  vm.runInNewContext(source.slice(source.indexOf('  function closeComposerSheet('),source.indexOf('  function createComposerFab(')),scope);
  const open=()=>{scope.openComposerSheet();return scope.state.composeSheet;},input=()=>scope.state.composeSheet.querySelector('.lf-community-compose-text'),submit=sheet=>sheet.querySelector('.lf-community-compose-submit').handlers.click();
@@ -33,6 +34,17 @@ for(const change of ['owner','client','backend','epoch','active'])test('composer
 test('auth account change closes the old editor and retains only its owner draft',()=>{
  const h=harness(),old=h.open();h.input().value='Owner A private draft';h.switchOwner();h.emit();assert.equal(old.isConnected,false);assert.equal(h.auth.length,0);
  h.open();assert.equal(h.input().value,'');h.scope.closeComposerSheet();h.global.LorefyBackend.user={id:'owner-a'};h.storage.set('lorefy.activeUser.v1','owner-a');h.open();assert.equal(h.input().value,'Owner A private draft');
+});
+test('closing the composer keeps the whole draft: flair, spoiler label and a thread without a first part',()=>{
+ const h=harness(),sheet=h.open(),draft=sheet.__draft;
+ sheet.__draft=()=>({...draft(),threadParts:['Second part'],flair:{id:'theory'},spoilerLabel:'Ch. 400',spoiler:true});
+ h.scope.closeComposerSheet();h.open();
+ const restored=h.scope.state.composeSheet.__draft();
+ assert.deepEqual(Array.from(restored.threadParts),['Second part']);assert.equal(restored.flair.id,'theory');assert.equal(restored.spoiler,true);assert.equal(restored.spoilerLabel,'Ch. 400');
+});
+test('a live account is not offered polls or reply limits the server does not support',()=>{
+ const sheet=harness().open();
+ assert.equal(sheet.querySelector('.lf-community-compose-poll'),null);assert.equal(sheet.__draft().replyPolicy,'everyone');
 });
 test('same-session auth event does not discard the current draft',()=>{
  const h=harness(),sheet=h.open();h.input().value='Keep this';h.emit();assert.equal(sheet.isConnected,true);assert.equal(h.input().value,'Keep this');h.scope.closeComposerSheet();assert.equal(h.auth.length,0);

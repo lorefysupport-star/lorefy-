@@ -30,7 +30,14 @@
     (kids || []).forEach(function (kid) { if (kid) node.appendChild(typeof kid === "string" ? doc.createTextNode(kid) : kid); });
     return node;
   }
+  var explicitView = null;
+  try {
+    var initParams = global.location && global.location.search ? new global.URLSearchParams(global.location.search) : null;
+    var paramView = initParams && initParams.get("view");
+    if (paramView === "community" || paramView === "home") explicitView = paramView;
+  } catch (_) {}
   function currentView() {
+    if (explicitView) return explicitView;
     try { return global.localStorage.getItem(VIEW_KEY) === "community" ? "community" : "home"; } catch (_) { return "home"; }
   }
   function tier(score) { return score >= 4.25 ? "top" : score >= 3.5 ? "high" : score >= 2.5 ? "mid" : "low"; }
@@ -296,6 +303,7 @@
   }
 
   function setView(screen, view) {
+    explicitView = view;
     try { global.localStorage.setItem(VIEW_KEY, view); } catch (_) {}
     screen.scrollTo({ top:0 });
     enhance();

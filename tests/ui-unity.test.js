@@ -38,11 +38,11 @@ test('updated UI assets use fresh cache keys', () => {
     'backend/lorefy-backend.js','modules/lorefy-home-cinema.js']) {
     const versions = {
       'modules/lorefy-growth-features.js':'20261212-apple-01',
-      'modules/lorefy-community.js':'20261211-share-v3',
-      'modules/lorefy-chapter-detail.js':'20261211-chapter-focus-v1',
+      'modules/lorefy-community.js':'20261212-gemini-02',
+      'modules/lorefy-chapter-detail.js':'20261212-gemini-01',
       'styles/lorefy-work-studio.css':'20261204-work-votes-v1',
       'modules/lorefy-work-panels.js':'20261204-apple-motion-v1',
-      'modules/lorefy-review-editor.js':'20261205-review-composer-v1',
+      'modules/lorefy-review-editor.js':'20261212-gemini-01',
       'styles/lorefy-work-cinema.css':'20261208-android-touch-v1',
       'styles/lorefy-ios-controls.css':'20261206-smooth-v1',
       'styles/lorefy-home-cinema.css':'20261211-composer-quiet-v1',
@@ -63,7 +63,7 @@ test('updated UI assets use fresh cache keys', () => {
       'modules/lorefy-catalog-loader.js':'20261206-speed-v1',
       'modules/lorefy-catalog-map-loader.js':'20261113-comics-coverage-v717',
       'uploads/lorefy-catalog-summary.js':'20261113-comics-coverage-v717',
-      'modules/lorefy-explore-studio.js':'20261211-explore-keyboard-v1',
+      'modules/lorefy-explore-studio.js':'20261212-gemini-02',
       'styles/lorefy-explore-cinema.css':'20261206-perf-v1',
       'styles/lorefy-explore-studio.css':'20261206-perf-v1'
     };

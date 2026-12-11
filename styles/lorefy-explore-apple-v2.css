@@ -1,0 +1,1733 @@
+/* ==========================================================================
+   Lorefy Explore — Unified Apple Books / App Store Today Redesign (v4)
+   Declared in @layer lorefy-screens (first in lorefy-ios-controls.css) so
+   !important rules cleanly outrank lorefy-ios-controls, lorefy-explore-cinema,
+   lorefy-custom-glass, lorefy-cover-media, and unlayered legacy skins —
+   eliminating all color overlaps, neon mint, purple, and rainbow bleeds.
+   ========================================================================== */
+
+@layer lorefy-screens {
+
+html .lf-app.lf-app .lf-explore-cinema {
+  --exp-bg: var(--ui-bg);
+  --exp-surface: var(--ui-surface);
+  --exp-surface-2: var(--ui-fill);
+  --exp-surface-soft: var(--ui-fill-soft, var(--ui-fill));
+  --exp-glass: var(--ui-glass-fill, color-mix(in srgb, var(--ui-surface) 84%, transparent));
+  --exp-hairline: var(--ui-line);
+  --exp-hairline-strong: var(--ui-separator, var(--ui-line));
+  --exp-ink: var(--ui-ink);
+  --exp-muted: var(--ui-muted);
+  --exp-accent: var(--ui-action-fill, var(--ui-action));
+  --exp-on-accent: var(--ui-on-action-fill, var(--ui-on-action));
+  --exp-gold: var(--ui-gold, #c98a00);
+  --exp-gold-bg: color-mix(in srgb, var(--ui-gold, #c98a00) 14%, transparent);
+  --exp-gold-border: color-mix(in srgb, var(--ui-gold, #c98a00) 30%, transparent);
+  --exp-shadow: var(--ui-shadow, 0 6px 20px rgba(0, 0, 0, 0.08));
+  --exp-spring: cubic-bezier(0.22, 1.1, 0.36, 1);
+  background-color: transparent !important;
+  background-image: none !important;
+  color: var(--exp-ink) !important;
+  padding-bottom: calc(max(var(--nc-bottom, 26px), env(safe-area-inset-bottom, 0px)) + 98px) !important;
+}
+
+/* Focus ring — quiet monochrome instead of neon mint/purple */
+html .lf-app.lf-app .lf-explore-cinema :is(button, input, select, summary):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--exp-ink) 55%, transparent) !important;
+  outline-offset: 2px !important;
+}
+
+/* Hide scrollbars cleanly across all horizontal rails */
+html .lf-app.lf-app .lf-explore-cinema :is(.lf-explore-rail, .lf-exp-quick-rail, .lf-exp-genre-strip, .lf-explore-applied, .lf-explore-quick-types > div, .lf-friend-rail) {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+html .lf-app.lf-app .lf-explore-cinema :is(.lf-explore-rail, .lf-exp-quick-rail, .lf-exp-genre-strip, .lf-explore-applied, .lf-explore-quick-types > div, .lf-friend-rail)::-webkit-scrollbar {
+  display: none !important;
+}
+
+/* ==========================================================================
+   1. Header & Collapsing Liquid Glass Navbar
+   ========================================================================== */
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-header {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: calc(var(--nc-top, 10px) + 8px) 16px 8px !important;
+  min-height: 50px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-header h1 {
+  font-size: clamp(26px, 7vw, 31px) !important;
+  font-weight: 800 !important;
+  letter-spacing: 0 !important;
+  color: var(--exp-ink) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-header > .lf-explore-icon,
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-view-toggle {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  border-radius: 50% !important;
+  border: 0.5px solid var(--exp-hairline) !important;
+  background: var(--exp-surface-2) !important;
+  color: var(--exp-ink) !important;
+  box-shadow: none !important;
+  transition: transform 160ms var(--exp-spring), background-color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-header > .lf-explore-icon:active,
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-view-toggle:active {
+  transform: scale(0.92) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-navbar > span {
+  background: color-mix(in srgb, var(--ui-bg) 82%, transparent) !important;
+  color: var(--exp-ink) !important;
+  backdrop-filter: blur(26px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(160%) !important;
+  border-bottom: 0.5px solid var(--exp-hairline) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-search-cancel {
+  color: var(--exp-ink) !important;
+  font-weight: 600 !important;
+  font-size: 15px !important;
+  padding: 6px 8px !important;
+}
+
+/* ==========================================================================
+   2. Search Pill & Apple Segmented Controls
+   ========================================================================== */
+html .lf-app.lf-app .lf-explore-cinema :is(.lf-design-inline-search, .lf-explore-format-search) {
+  margin: 4px 16px 10px !important;
+  min-height: 44px !important;
+  padding: 0 14px !important;
+  border-radius: 14px !important;
+  border: 0.5px solid var(--exp-hairline) !important;
+  background: var(--exp-surface-2) !important;
+  color: var(--exp-muted) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  transition: border-color 160ms ease, background-color 160ms ease !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema :is(.lf-design-inline-search, .lf-explore-format-search):focus-within {
+  border-color: color-mix(in srgb, var(--ui-action) 42%, var(--exp-hairline)) !important;
+  background: var(--exp-surface) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema :is(.lf-design-inline-search, .lf-explore-format-search) input {
+  color: var(--exp-ink) !important;
+  font-size: 15px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema :is(.lf-design-inline-search, .lf-explore-format-search) input::placeholder {
+  color: var(--exp-muted) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema :is(.lf-explore-tabs, .lf-explore-sorts, .lf-design-search-modes) {
+  margin: 0 16px 14px !important;
+  padding: 3px !important;
+  gap: 3px !important;
+  border-radius: 12px !important;
+  border: 0.5px solid var(--exp-hairline) !important;
+  background: var(--exp-surface-2) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema :is(.lf-explore-tabs, .lf-explore-sorts, .lf-design-search-modes) > button {
+  min-height: 36px !important;
+  border-radius: 9px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--exp-muted) !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema :is(.lf-explore-tabs > button[aria-selected="true"], .lf-explore-sorts > button[aria-pressed="true"], .lf-design-search-modes > button[aria-selected="true"]) {
+  background: var(--exp-surface) !important;
+  color: var(--exp-ink) !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.09) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-tabs::before,
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-sorts::before,
+html .lf-app.lf-app .lf-explore-cinema .lf-design-search-modes::before {
+  display: none !important;
+}
+
+/* ==========================================================================
+   3. App Store Today Hero Card (.lf-explore-feature)
+   ========================================================================== */
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature {
+  position: relative !important;
+  margin: 0 16px 24px !important;
+  min-height: 242px !important;
+  border-radius: 26px !important;
+  border: 0.5px solid var(--exp-hairline) !important;
+  background: #141418 !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.16) !important;
+  overflow: hidden !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-immersive-art {
+  position: absolute !important;
+  inset: 0 !important;
+  overflow: hidden !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-immersive-art img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  filter: blur(18px) saturate(1.15) brightness(0.62) !important;
+  transform: scale(1.14) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-immersive-art::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background: linear-gradient(180deg, rgba(10, 10, 12, 0.22) 0%, rgba(12, 12, 15, 0.62) 48%, rgba(12, 12, 15, 0.94) 100%) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-card {
+  position: relative !important;
+  z-index: 2 !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 98px !important;
+  align-items: end !important;
+  gap: 14px !important;
+  min-height: 236px !important;
+  padding: 18px 18px 28px !important;
+  background: transparent !important;
+  animation: lf-exp-hero-in 340ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+@keyframes lf-exp-hero-in {
+  from { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.992); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes lf-exp-progress-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes lf-exp-cover-shimmer {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.85; }
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-design-feature-copy {
+  position: static !important;
+  width: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-selector {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  width: 100% !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-selector > summary,
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-label {
+  list-style: none !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  text-transform: uppercase !important;
+  color: rgba(255, 255, 255, 0.72) !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-selector > summary::-webkit-details-marker {
+  display: none !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-controls {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 3px 6px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.16) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  width: fit-content !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-controls > button {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-dot {
+  width: 14px !important;
+  min-width: 14px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-dot > span {
+  width: 5px !important;
+  height: 5px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.36) !important;
+  transition: width 200ms var(--exp-spring), background-color 180ms ease !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-dot[aria-pressed="true"] > span {
+  width: 14px !important;
+  background: #ffffff !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-open {
+  text-align: start !important;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-open > strong {
+  color: #ffffff !important;
+  font-size: clamp(19px, 5.2vw, 23px) !important;
+  font-weight: 800 !important;
+  line-height: 1.22 !important;
+  letter-spacing: 0 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-feature-blurb {
+  margin: 0 !important;
+  color: rgba(235, 235, 245, 0.72) !important;
+  font-size: 12.5px !important;
+  line-height: 1.48 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-action-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-top: 4px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-feature-cta {
+  height: 36px !important;
+  padding: 0 16px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: #ffffff !important;
+  color: #0b0b0d !important;
+  font-family: inherit !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: transform 160ms var(--exp-spring), opacity 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-feature-cta:active {
+  transform: scale(0.95) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-add {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  border-radius: 50% !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.26) !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  color: #ffffff !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-meta {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: rgba(235, 235, 245, 0.78) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-score {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 3px 9px !important;
+  border-radius: 999px !important;
+  background: rgba(245, 196, 81, 0.16) !important;
+  border: 0.5px solid rgba(245, 196, 81, 0.34) !important;
+  color: #f5c451 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+
+/* Upright Apple Books hero poster with spine groove */
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-poster {
+  position: relative !important;
+  width: 98px !important;
+  aspect-ratio: 2 / 3 !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52) !important;
+  padding: 0 !important;
+  transform: none !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-poster::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 8%, rgba(0, 0, 0, 0.22) 10%, rgba(0, 0, 0, 0) 14%) !important;
+  pointer-events: none !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-pager {
+  position: absolute !important;
+  inset-inline: 18px !important;
+  bottom: 12px !important;
+  z-index: 4 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  pointer-events: auto !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-pager > span {
+  position: relative !important;
+  width: 18px !important;
+  height: 3.5px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.24) !important;
+  overflow: hidden !important;
+  cursor: pointer !important;
+  transition: width 240ms var(--exp-spring), background-color 180ms ease !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-pager > span.is-active {
+  width: 38px !important;
+  background: rgba(255, 255, 255, 0.28) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-pager > span.is-active::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  background: #ffffff !important;
+  transform-origin: right center !important;
+  transform: scaleX(1) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema[dir="ltr"] .lf-explore-feature-pager > span.is-active::after {
+  transform-origin: left center !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-pager[data-autoplay="1"] > span.is-active::after {
+  animation: lf-exp-progress-fill 5500ms linear forwards !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature:hover .lf-explore-feature-pager[data-autoplay="1"] > span.is-active::after {
+  animation-play-state: paused !important;
+}
+
+/* ==========================================================================
+   4. Section Headers & Quiet Editorial Typography
+   ========================================================================== */
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-shelf {
+  margin-bottom: 26px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-section-head {
+  padding: 0 16px 10px !important;
+  align-items: flex-end !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-section-eyebrow {
+  display: block !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  color: var(--exp-muted) !important;
+  margin-bottom: 2px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-section-head h2 {
+  font-size: 19px !important;
+  font-weight: 750 !important;
+  letter-spacing: 0 !important;
+  color: var(--exp-ink) !important;
+  margin: 0 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-section-head > button {
+  color: var(--exp-muted) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  padding: 4px 0 !important;
+  background: none !important;
+  border: 0 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-surprise {
+  padding: 6px 12px !important;
+  border-radius: 999px !important;
+  border: 0.5px solid var(--exp-hairline-strong) !important;
+  background: var(--exp-surface) !important;
+  color: var(--exp-ink) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  gap: 6px !important;
+}
+
+/* ==========================================================================
+   5. "For You" Spotlight Picks — ZERO Mint Glow, ZERO Tilted Covers
+   ========================================================================== */
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-picks {
+  margin: 0 16px !important;
+  padding: 0 !important;
+  display: grid !important;
+  gap: 10px !important;
+  background: none !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-picks::before,
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-picks::after {
+  content: none !important;
+  display: none !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-pick {
+  margin: 0 !important;
+  border-radius: 18px !important;
+  border: 0.5px solid var(--exp-hairline) !important;
+  background: var(--exp-surface) !important;
+  box-shadow: var(--exp-shadow) !important;
+  overflow: hidden !important;
+  transition: transform 160ms var(--exp-spring), background-color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-pick:active {
+  transform: scale(0.985) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-pick-open {
+  display: grid !important;
+  grid-template-columns: 64px minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 14px !important;
+  padding: 10px 12px !important;
+  width: 100% !important;
+  text-align: start !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-pick.is-lead .lf-explore-pick-open {
+  grid-template-columns: 76px minmax(0, 1fr) !important;
+  padding: 12px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-pick .lf-cover-surface {
+  width: 100% !important;
+  aspect-ratio: 2 / 3 !important;
+  border-radius: 10px !important;
+  border: 0.5px solid var(--exp-hairline-strong) !important;
+  background: var(--exp-surface-2) !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28) !important;
+  overflow: hidden !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-pick img {
+  width: 100% !important;
+  aspect-ratio: 2 / 3 !important;
+  object-fit: cover !important;
+  border-radius: 10px !important;
+  border: 0 !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-pick-copy strong {
+  color: var(--exp-ink) !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-pick-copy small {
+  color: var(--exp-muted) !important;
+  font-size: 12.5px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-pick-why {
+  display: inline-block !important;
+  font-style: normal !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: var(--exp-muted) !important;
+  background: var(--exp-surface-2) !important;
+  border: 0.5px solid var(--exp-hairline) !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  margin-bottom: 4px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-pick-facts {
+  display: inline-flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-size: 12px !important;
+  color: var(--exp-muted) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-pick-facts b {
+  color: var(--exp-gold) !important;
+  font-weight: 700 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-match-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 2px 7px !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--ui-action) 14%, transparent) !important;
+  color: var(--ui-action) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+
+/* ==========================================================================
+   6. Moods Grid (Calm 90/8/2 Tiles) + Interactive Surprise Spotlight Card
+   ========================================================================== */
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-mood-grid {
+  padding: 0 16px !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 9px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-mood,
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-mood[data-mood] {
+  --mood: transparent !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-height: 54px !important;
+  padding: 10px 12px !important;
+  border-radius: 16px !important;
+  border: 0.5px solid var(--exp-hairline) !important;
+  background: var(--exp-surface) !important;
+  background-image: none !important;
+  color: var(--exp-ink) !important;
+  box-shadow: none !important;
+  text-align: start !important;
+  transition: transform 160ms var(--exp-spring), background-color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-mood::before,
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-mood::after {
+  content: none !important;
+  display: none !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-mood:active {
+  transform: scale(0.97) !important;
+  background: var(--exp-surface-2) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-mood-icon {
+  width: 34px !important;
+  height: 34px !important;
+  flex: 0 0 34px !important;
+  border-radius: 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--exp-surface-2) !important;
+  color: var(--exp-ink) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-mood strong {
+  font-size: 13.5px !important;
+  font-weight: 650 !important;
+  color: var(--exp-ink) !important;
+  line-height: 1.25 !important;
+}
+
+/* Interactive Surprise Spotlight Card */
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-surprise-card {
+  margin: 12px 16px 0 !important;
+  padding: 14px !important;
+  border-radius: 20px !important;
+  border: 0.5px solid var(--exp-hairline-strong) !important;
+  background: var(--exp-surface) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-surprise-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  margin-bottom: 10px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-surprise-eyebrow {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  color: var(--exp-muted) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-surprise-body {
+  display: grid !important;
+  grid-template-columns: 74px minmax(0, 1fr) !important;
+  gap: 14px !important;
+  align-items: center !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-surprise-cover {
+  padding: 0 !important;
+  border: 0.5px solid var(--exp-hairline-strong) !important;
+  border-radius: 11px !important;
+  overflow: hidden !important;
+  background: var(--exp-surface-2) !important;
+  aspect-ratio: 2 / 3 !important;
+  cursor: pointer !important;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-surprise-cover img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-surprise-copy {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  min-width: 0 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-surprise-copy strong {
+  color: var(--exp-ink) !important;
+  font-size: 15.5px !important;
+  font-weight: 750 !important;
+  line-height: 1.25 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-surprise-copy small {
+  color: var(--exp-muted) !important;
+  font-size: 12.5px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-surprise-meta {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-size: 11.5px !important;
+  color: var(--exp-muted) !important;
+  margin-top: 2px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-gold-badge {
+  color: var(--exp-gold) !important;
+  font-weight: 700 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-surprise-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  margin-top: 8px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-surprise-open {
+  height: 34px !important;
+  padding: 0 14px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: var(--exp-accent) !important;
+  color: var(--exp-on-accent) !important;
+  font-family: inherit !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  transition: transform 160ms var(--exp-spring) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-surprise-shuffle {
+  height: 34px !important;
+  padding: 0 12px !important;
+  border: 0.5px solid var(--exp-hairline-strong) !important;
+  border-radius: 999px !important;
+  background: var(--exp-surface-2) !important;
+  color: var(--exp-ink) !important;
+  font-family: inherit !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  cursor: pointer !important;
+  transition: transform 160ms var(--exp-spring) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-surprise-add {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  border: 0.5px solid var(--exp-hairline-strong) !important;
+  border-radius: 50% !important;
+  background: var(--exp-surface-2) !important;
+  color: var(--exp-ink) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  margin-inline-start: auto !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-surprise-add.is-saved {
+  background: var(--exp-accent) !important;
+  color: var(--exp-on-accent) !important;
+  border-color: transparent !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema :is(.lf-exp-surprise-open, .lf-exp-surprise-shuffle, .lf-exp-surprise-add):active {
+  transform: scale(0.95) !important;
+}
+
+/* ==========================================================================
+   7. Borderless Apple Books Work Cards + Micro-Signal Badges
+   ========================================================================== */
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-work {
+  position: relative !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-work-open {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  text-align: start !important;
+  width: 100% !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-work-open .lf-cover-surface {
+  position: relative !important;
+  width: 100% !important;
+  aspect-ratio: 2 / 3 !important;
+  border-radius: 12px !important;
+  border: 0.5px solid var(--exp-hairline-strong) !important;
+  background: var(--exp-surface) !important;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.26) !important;
+  overflow: hidden !important;
+  transition: transform 180ms var(--exp-spring) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-work-open .lf-cover-surface::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 6%, rgba(0, 0, 0, 0.18) 8%, rgba(0, 0, 0, 0) 12%) !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-cover-surface[data-cover-state="loading"] {
+  animation: lf-exp-cover-shimmer 1400ms ease-in-out infinite !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-cover-surface > .lf-cover-image {
+  transition: opacity 240ms ease-out !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-work-open img {
+  width: 100% !important;
+  aspect-ratio: 2 / 3 !important;
+  object-fit: cover !important;
+  border-radius: 12px !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  transition: transform 180ms var(--exp-spring) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-work:active .lf-explore-work-open .lf-cover-surface,
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-work:active .lf-explore-work-open img {
+  transform: scale(0.965) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-work > .lf-cover-retry {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  top: 6px !important;
+  inset-inline-start: 6px !important;
+  inset-inline-end: auto !important;
+  background: rgba(18, 18, 20, 0.8) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-work-caption {
+  font-size: 13px !important;
+  font-weight: 650 !important;
+  line-height: 1.3 !important;
+  color: var(--exp-ink) !important;
+  margin-top: 2px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-work-author {
+  font-size: 11.5px !important;
+  color: var(--exp-muted) !important;
+}
+
+/* Subtle rating, rank, saved & quick-add cover badges */
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-cover-wrap {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-card-rating {
+  position: absolute !important;
+  top: 6px !important;
+  inset-inline-start: 6px !important;
+  padding: 2px 6px !important;
+  border-radius: 999px !important;
+  background: rgba(14, 14, 16, 0.78) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  border: 0.5px solid rgba(245, 196, 81, 0.34) !important;
+  color: #f5c451 !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  pointer-events: none !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-rank-badge {
+  position: absolute !important;
+  bottom: 6px !important;
+  inset-inline-start: 6px !important;
+  padding: 2px 7px !important;
+  border-radius: 999px !important;
+  background: rgba(14, 14, 16, 0.84) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  pointer-events: none !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-card-inlib {
+  position: absolute !important;
+  top: 6px !important;
+  inset-inline-end: 6px !important;
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  color: #0b0b0d !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.36) !important;
+  pointer-events: none !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-card-quick-add {
+  position: absolute !important;
+  top: 6px !important;
+  inset-inline-end: 6px !important;
+  z-index: 3 !important;
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 26px !important;
+  min-height: 26px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.26) !important;
+  background: rgba(16, 16, 18, 0.72) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  color: #ffffff !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  transition: transform 140ms var(--exp-spring), background-color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-card-quick-add:active {
+  transform: scale(0.88) !important;
+}
+
+/* List view keeps clean horizontal row layout & hides overlay badges */
+html .lf-app.lf-app .lf-explore-cinema .is-list .lf-explore-work {
+  padding: 10px 12px !important;
+  border-radius: 16px !important;
+  border: 0.5px solid var(--exp-hairline) !important;
+  background: var(--exp-surface) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .is-list .lf-exp-card-rating,
+html .lf-app.lf-app .lf-explore-cinema .is-list .lf-exp-card-inlib {
+  display: none !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .is-list .lf-exp-card-quick-add {
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  inset-inline-end: 12px !important;
+  width: 32px !important;
+  height: 32px !important;
+}
+
+/* Auto-hide empty friend activity shelf & remove dashed border on short-read CTA */
+html .lf-app.lf-app .lf-explore-cinema .lf-friend-activity:not(:has(.lf-friend-rail)) {
+  display: none !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-short-cta {
+  margin: 0 16px !important;
+  border: 0.5px solid var(--exp-hairline) !important;
+  border-style: solid !important;
+  border-radius: 18px !important;
+  background: var(--exp-surface) !important;
+  color: var(--exp-ink) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-short-icon {
+  background: var(--exp-surface-2) !important;
+  color: var(--exp-ink) !important;
+  border-radius: 12px !important;
+}
+
+/* ==========================================================================
+   8. Editorial Format & Publisher Cards (ZERO Rainbow Gradients, ZERO Tilt)
+   ========================================================================== */
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-browse {
+  padding: 0 16px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-browse h2 {
+  font-size: 19px !important;
+  font-weight: 750 !important;
+  letter-spacing: 0 !important;
+  margin: 0 0 12px !important;
+  color: var(--exp-ink) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-category-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-category,
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-category-grid > :nth-child(n) .lf-explore-category,
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-category-grid > .lf-explore-category:nth-child(n) {
+  --tile: none !important;
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: 48px minmax(0, 1fr) !important;
+  grid-template-rows: auto !important;
+  align-items: center !important;
+  gap: 11px !important;
+  min-height: 82px !important;
+  height: auto !important;
+  padding: 10px 12px !important;
+  border-radius: 18px !important;
+  border: 0.5px solid var(--exp-hairline) !important;
+  background: var(--exp-surface) !important;
+  background-image: none !important;
+  box-shadow: var(--exp-shadow) !important;
+  color: var(--exp-ink) !important;
+  overflow: hidden !important;
+  transition: transform 160ms var(--exp-spring), background-color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-category::before,
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-category::after {
+  content: none !important;
+  display: none !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-category:active {
+  transform: scale(0.97) !important;
+  background: var(--exp-surface-2) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-category-art,
+html .lf-app.lf-app .lf-explore-cinema[dir="rtl"] .lf-explore-category-art {
+  grid-area: auto !important;
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  position: relative !important;
+  inset: auto !important;
+  width: 48px !important;
+  height: 66px !important;
+  border-radius: 9px !important;
+  overflow: hidden !important;
+  background: var(--exp-surface-2) !important;
+  border: 0.5px solid var(--exp-hairline-strong) !important;
+  transform: none !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: var(--exp-muted) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-category-art .lf-cover-surface {
+  width: 100% !important;
+  height: 100% !important;
+  aspect-ratio: auto !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-category-art img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  transform: none !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-category-art > svg {
+  width: 24px !important;
+  height: 24px !important;
+  color: var(--exp-muted) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-category-copy {
+  grid-area: auto !important;
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  align-self: center !important;
+  position: relative !important;
+  inset: auto !important;
+  z-index: 2 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  color: var(--exp-ink) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-category-copy > svg {
+  display: inline-block !important;
+  flex: none !important;
+  color: var(--exp-muted) !important;
+  opacity: 0.72 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-cat-text {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  min-width: 0 !important;
+  text-align: start !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-category strong,
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-category-copy strong {
+  max-width: none !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  line-height: 1.28 !important;
+  color: var(--exp-ink) !important;
+  text-shadow: none !important;
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-cat-text small {
+  font-size: 11px !important;
+  color: var(--exp-muted) !important;
+}
+
+/* Curated Collections, Popular Genres & Publishers inside Types tab */
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-browse-section,
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-publishers {
+  margin-top: 26px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-browse .lf-explore-section-head {
+  padding: 0 0 10px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-collection-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 8px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-collection-tile {
+  display: grid !important;
+  grid-template-columns: 38px minmax(0, 1fr) 16px !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 12px 14px !important;
+  border-radius: 16px !important;
+  border: 0.5px solid var(--exp-hairline) !important;
+  background: var(--exp-surface) !important;
+  color: var(--exp-ink) !important;
+  text-align: start !important;
+  cursor: pointer !important;
+  transition: transform 160ms var(--exp-spring), background-color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-collection-tile:active {
+  transform: scale(0.985) !important;
+  background: var(--exp-surface-2) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-collection-icon {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 11px !important;
+  background: var(--exp-surface-2) !important;
+  border: 0.5px solid var(--exp-hairline) !important;
+  color: var(--exp-ink) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-collection-copy {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  min-width: 0 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-collection-copy strong {
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  color: var(--exp-ink) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-collection-copy small {
+  font-size: 12px !important;
+  color: var(--exp-muted) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-collection-tile > svg {
+  color: var(--exp-muted) !important;
+  opacity: 0.72 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-genre-cloud {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-genre-chip {
+  height: 36px !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  border: 0.5px solid var(--exp-hairline-strong) !important;
+  background: var(--exp-surface) !important;
+  color: var(--exp-ink) !important;
+  font-family: inherit !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: transform 150ms var(--exp-spring), background-color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-genre-chip:active {
+  transform: scale(0.95) !important;
+  background: var(--exp-surface-2) !important;
+}
+
+/* Format Page Genre Strip & Quiet Count Status */
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-genre-strip {
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  overflow-x: auto !important;
+  padding: 0 16px 10px !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-catalog-status {
+  margin: 0 16px 10px !important;
+  padding: 0 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: var(--exp-muted) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-catalog-status:empty {
+  display: none !important;
+}
+
+/* ==========================================================================
+   9. Quick Filter Rail & Search Tools
+   ========================================================================== */
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-quick-rail {
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  overflow-x: auto !important;
+  padding: 2px 16px 12px !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-pill {
+  flex: 0 0 auto !important;
+  height: 32px !important;
+  padding: 0 13px !important;
+  border-radius: 999px !important;
+  border: 0.5px solid var(--exp-hairline-strong) !important;
+  background: var(--exp-surface) !important;
+  color: var(--exp-ink) !important;
+  font-family: inherit !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  transition: transform 150ms var(--exp-spring), background-color 140ms ease, color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-pill.is-active {
+  background: var(--exp-accent) !important;
+  color: var(--exp-on-accent) !important;
+  border-color: transparent !important;
+  font-weight: 700 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-pill:active {
+  transform: scale(0.95) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-search-tools {
+  padding: 0 16px 10px !important;
+  gap: 8px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-search-filter,
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-search-format {
+  height: 38px !important;
+  border-radius: 12px !important;
+  border: 0.5px solid var(--exp-hairline-strong) !important;
+  background: var(--exp-surface) !important;
+  color: var(--exp-ink) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-filter-count {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 19px !important;
+  height: 19px !important;
+  padding: 0 5px !important;
+  border-radius: 999px !important;
+  background: var(--exp-accent) !important;
+  color: var(--exp-on-accent) !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-applied {
+  padding: 0 16px 12px !important;
+  gap: 7px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-applied > button {
+  height: 30px !important;
+  padding: 0 11px !important;
+  border-radius: 999px !important;
+  border: 0.5px solid var(--exp-hairline-strong) !important;
+  background: var(--exp-surface-2) !important;
+  color: var(--exp-ink) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-catalog-request-button {
+  color: var(--exp-ink) !important;
+  border-color: var(--exp-hairline-strong) !important;
+  background: var(--exp-surface) !important;
+  border-radius: 999px !important;
+}
+
+/* ==========================================================================
+   10. iOS Sheets: Filters, Taste Preferences, Editions & Collections
+   ========================================================================== */
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-dialog {
+  border: 0.5px solid var(--exp-hairline-strong) !important;
+  border-radius: 28px 28px 0 0 !important;
+  background: var(--exp-surface) !important;
+  color: var(--exp-ink) !important;
+  backdrop-filter: blur(32px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(160%) !important;
+  padding-bottom: calc(max(var(--nc-bottom, 26px), env(safe-area-inset-bottom, 0px)) + 20px) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-dialog > header h2 {
+  color: var(--exp-ink) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-dialog > header .lf-explore-icon {
+  background: var(--exp-surface-2) !important;
+  color: var(--exp-ink) !important;
+  border: 0.5px solid var(--exp-hairline) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-overlay.is-fullscreen .lf-explore-dialog {
+  border-radius: 0 !important;
+  background-color: var(--exp-bg) !important;
+  background-image: var(--ui-page-wash, none) !important;
+  padding-top: calc(var(--nc-top, 10px) + 6px) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-filter-field {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  margin-bottom: 14px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  color: var(--exp-muted) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-filter-field select {
+  height: 44px !important;
+  padding: 0 14px !important;
+  border-radius: 13px !important;
+  border: 0.5px solid var(--exp-hairline-strong) !important;
+  background: var(--exp-surface-2) !important;
+  color: var(--exp-ink) !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-sheet-group {
+  margin-bottom: 16px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-sheet-label-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin-bottom: 8px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-sheet-label {
+  display: block !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  color: var(--exp-muted) !important;
+  margin-bottom: 8px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-sheet-label-row .lf-exp-sheet-label {
+  margin-bottom: 0 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-sheet-count {
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  color: var(--exp-ink) !important;
+  background: var(--exp-surface-2) !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-sheet-pills {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-sheet-pill {
+  min-height: 36px !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  border: 0.5px solid var(--exp-hairline-strong) !important;
+  background: var(--exp-surface-2) !important;
+  color: var(--exp-ink) !important;
+  font-family: inherit !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  cursor: pointer !important;
+  transition: transform 150ms var(--exp-spring), background-color 140ms ease, color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-sheet-pill.is-active {
+  background: var(--exp-accent) !important;
+  color: var(--exp-on-accent) !important;
+  border-color: transparent !important;
+  font-weight: 700 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-sheet-pill:active {
+  transform: scale(0.95) !important;
+}
+
+/* Theme-Native Save CTA inside Filter & Taste Sheets */
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-save {
+  width: 100% !important;
+  height: 48px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: var(--exp-accent) !important;
+  background-image: none !important;
+  color: var(--exp-on-accent) !important;
+  font-family: inherit !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  margin-top: 8px !important;
+  box-shadow: none !important;
+  transition: transform 160ms var(--exp-spring) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-save:active {
+  transform: scale(0.97) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-filter-reset {
+  width: 100% !important;
+  height: 42px !important;
+  margin-top: 8px !important;
+  border-radius: 999px !important;
+  border: 0.5px solid var(--exp-hairline) !important;
+  background: transparent !important;
+  color: var(--exp-muted) !important;
+  font-family: inherit !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+}
+
+/* ==========================================================================
+   11. Search Idle, Recent Searches, People/Lists Rows & Empty States
+   ========================================================================== */
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-search-idle {
+  padding: 4px 16px 24px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 22px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-search-idle h2 {
+  font-size: 17px !important;
+  font-weight: 750 !important;
+  letter-spacing: 0 !important;
+  color: var(--exp-ink) !important;
+  margin: 0 0 10px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-recent > header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin-bottom: 8px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-recent > header h2 {
+  margin: 0 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-recent > header button {
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--exp-muted) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-recent-chip {
+  width: 100% !important;
+  min-height: 46px !important;
+  padding: 10px 14px !important;
+  border-radius: 14px !important;
+  border: 0.5px solid var(--exp-hairline) !important;
+  background: var(--exp-surface) !important;
+  color: var(--exp-ink) !important;
+  margin-bottom: 7px !important;
+  transition: transform 150ms var(--exp-spring), background-color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-recent-chip:active {
+  transform: scale(0.985) !important;
+  background: var(--exp-surface-2) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-quick-types > div {
+  display: flex !important;
+  gap: 8px !important;
+  overflow-x: auto !important;
+  padding-bottom: 2px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-quick-types button {
+  flex: 0 0 auto !important;
+  height: 36px !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  border: 0.5px solid var(--exp-hairline-strong) !important;
+  background: var(--exp-surface) !important;
+  color: var(--exp-ink) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-design-person {
+  width: 100% !important;
+  min-height: 58px !important;
+  padding: 10px 14px !important;
+  border-radius: 16px !important;
+  border: 0.5px solid var(--exp-hairline) !important;
+  background: var(--exp-surface) !important;
+  color: var(--exp-ink) !important;
+  margin-bottom: 8px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema :is(.lf-explore-search-message, .lf-explore-empty) {
+  margin: 18px 16px !important;
+  padding: 28px 20px !important;
+  border-radius: 20px !important;
+  border: 0.5px solid var(--exp-hairline) !important;
+  background: var(--exp-surface) !important;
+  color: var(--exp-muted) !important;
+  text-align: center !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-search-entry {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-more {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  display: flex !important;
+  justify-content: center !important;
+  padding: 16px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema :is(.lf-explore-search-more, .lf-explore-collection-more, .lf-explore-more > button, .lf-explore-search-retry) {
+  height: 44px !important;
+  padding: 0 22px !important;
+  border-radius: 999px !important;
+  border: 0.5px solid var(--exp-hairline-strong) !important;
+  background: var(--exp-surface) !important;
+  color: var(--exp-ink) !important;
+  font-family: inherit !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-card,
+  html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-pager[data-autoplay="1"] > span.is-active::after,
+  html .lf-app.lf-app .lf-explore-cinema .lf-cover-surface[data-cover-state="loading"] {
+    animation: none !important;
+  }
+}
+
+} /* end @layer lorefy-screens */

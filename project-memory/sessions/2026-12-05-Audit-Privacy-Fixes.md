@@ -551,3 +551,23 @@ approved a mockup plus a gaming-app reference (upcoming, new releases, friends, 
 - Tests rewritten for the new geometry: share-print-cards, share-composer, character-share-media, beta-persistence, beta-interaction-regressions; version pins in ui-unity and reading-terminology. Composer/growth `?v=20261212-apple-01`, sw CACHE `lorefy-v723-apple-01`.
 - Evidence: focused share tests 110/110; full suite 3890 pass, 2 fail — the known work-votes failure and `apple-release-package` "ios-web is stale for uploads/arabic-enrichment/manifest.js", which already fails at HEAD 1fd553c (source and ios-web manifests differ in the commit), not caused by this change. Rendered on the Android emulator (debug APK, account reader_115311): story/portrait/square, Arabic and English, top/review/quote/month/year; editor shows the four templates.
 - Not verified: iOS device, characters/authors lists with missing portraits, post kind visuals.
+
+## 2026-12-12 — Gemini UI branch merged with the share cards
+
+- Branch `merge/gemini-ui` = `codex/share-cards` (e1c24c7) + `origin/ui/community-apple-redesign` (302a020, 20 commits: Community, Home, Explore, Work detail redesign, new composer, `lorefy-work-enhancements.js`, `lorefy-explore-enhancements.js`).
+- Conflicts: composer takes Gemini's version with our bilingual labels restored (submit, cancel, title, dialog label); Explore keeps our keyboard tabs plus Gemini's filter rails; versions of the six modules both sides touched are `20261212-gemini-01`, sw CACHE `lorefy-v724-gemini-ui-01`. Native copies regenerated with `ios:prepare` (Gemini had not committed its new files there).
+- Security scan of the added code: no network calls, no innerHTML, only localStorage. Gemini made no SQL or edge function change.
+- Open: poll votes live only in localStorage (`lorefy.community.pollVotes.v1`), so readers never see each other's votes; "only people you follow can reply" is a label the server does not enforce; the taste match percentage is a client heuristic clamped to 62–99.
+- Evidence: full suite 3911/3912 (only the known work-votes assertion). Browser demo mode: Community, Explore, Work detail and the composer open without console errors. Not verified: Android/iOS, live account, light/soft themes, English.
+
+## 2026-12-12 — Review of Gemini's UI work: fixes on top of the merge
+
+- Work detail (`lorefy-work-enhancements.js`): quick quotes now go through `LorefyReadingDiaryCore` (the old shape was deleted by the diary's next merge); a position is required, 280 characters max, a failed write reports an error; spoiler quotes are hidden and never land on a share card. No invented rating histogram or taste match from a public rating alone; genres are compared in one language (Arabic picks vs English catalog). Endless MutationObserver repaint fixed. Keys are account-scoped: `lorefy.user.workMoods.v1`, `lorefy.user.workReread.v1`.
+- Explore: a dislike needs rating 0, "Most reviewed" eyebrow, Arabic plurals, Status/Sort selects exist only when the enhancements module is missing, zero letter spacing.
+- Community: spoiler text no longer leaks through reposts, shares, quotes, reply activity, trending covers, thread parts, polls or screen readers; shortened previews never cut inside `||…||`. Closing the composer keeps the whole draft. Drafts and poll votes are account-scoped (`lorefy.user.communityDrafts.v1`, `lorefy.user.pollVotes.v1`). "Reading now" uses the real library words; no demo entry or invented trending text.
+- Poll creation and "only people you follow can reply" are offered in demo only: the server stores no votes and does not enforce the policy. Needs a server change and the owner's go-ahead.
+- Visual: the inline spoiler chip no longer inherits the 44px square target; filter chips keep their 14px edge inset.
+- Versions: the seven edited files are `20261212-gemini-02`, sw CACHE `lorefy-v725-gemini-ui-02`.
+- Evidence: full suite, only the known work-votes assertion fails ("cold-launch Google callback" failed once under load, passed 3/3 alone). Browser demo at 375x812: Community, composer, Explore, taste sheet, Work detail, Library, Profile across dark, light and pink-light, Arabic and English; no new console errors (two catalog 429s from repeated reloads). Spoiler repost, draft restore, thread-only post, inline spoiler reveal and filters were exercised by hand.
+- Not verified: Android/iOS, a live account, Settings (the demo route redirects to Profile), whether server push text shows raw `||…||`.
+- Owner decision (2026-12-12): the review editor keeps «دس لايك» and has no "Recommend" button. Do not restore the old wording.

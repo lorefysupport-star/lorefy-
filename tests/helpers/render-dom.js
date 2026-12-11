@@ -1,7 +1,8 @@
 // Minimal DOM with real move/remove semantics for node-identity regressions.
 class RenderNode {
- constructor(tag='div',attrs={},children=[]){this.tag=tag;this.attrs={...attrs};this.children=[];this.dataset={};this.handlers={};this._text=attrs.text||'';this.value=attrs.value||'';this.isConnected=true;this.classList={toggle:(name,on)=>{const values=new Set((this.attrs.class||'').split(' ').filter(Boolean));on?values.add(name):values.delete(name);this.attrs.class=[...values].join(' ');},contains:name=>(this.attrs.class||'').split(' ').includes(name)};children.filter(Boolean).forEach(n=>this.appendChild(n));}
+ constructor(tag='div',attrs={},children=[]){this.tag=tag;this.attrs={...attrs};this.children=[];this.dataset={};this.handlers={};this._text=attrs.text||'';this.value=attrs.value||'';this.isConnected=true;this.classList={toggle:(name,on)=>{const values=new Set((this.attrs.class||'').split(' ').filter(Boolean));on?values.add(name):values.delete(name);this.attrs.class=[...values].join(' ');},add:name=>this.classList.toggle(name,true),remove:name=>this.classList.toggle(name,false),contains:name=>(this.attrs.class||'').split(' ').includes(name)};children.filter(Boolean).forEach(n=>this.appendChild(n));}
  setAttribute(k,v){this.attrs[k]=v;}
+ removeAttribute(k){delete this.attrs[k];}
  appendChild(n){n.remove();this.children.push(n);n.parentNode=this;return n;}
  append(...nodes){nodes.forEach(n=>this.appendChild(n));}
  prepend(n){this.insertBefore(n,this.children[0]||null);}
