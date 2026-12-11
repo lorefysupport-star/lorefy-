@@ -80,3 +80,12 @@ Chromium checks use the local demo, blocked external requests, and a 320 CSS px 
 | ID and severity | Finding and source | Evidence | Fix and skill |
 | --- | --- | --- | --- |
 | R2-E1 · Medium | Explore view tabs lack arrow-key navigation · `modules/lorefy-explore-studio.js:908` | Before the fix, Arrow Right on Browse in English and Arrow Left in Arabic left Browse selected and focused. Both tabs were in the Tab order. Search mode tabs already handled arrows and Home/End. | Reuse the search tab keyboard handler and give the selected Explore tab the only tab stop. Chromium verified arrow selection and focus, Home/End, and retained search tab navigation in both languages. **web-accessibility**, **UI UX Pro Max**, **Ponytail**. |
+
+### Work detail
+
+| ID and severity | Finding and source | Evidence | Fix and skill |
+| --- | --- | --- | --- |
+| R2-W1 · High | Chapter editor loses keyboard focus · `modules/lorefy-chapter-detail.js:284,334,386,417,433` | Opening the first Berserk chapter by keyboard detached the focused row and tried to focus a retired star control. Chromium found zero focused elements in either language. Range selection, cancel and jump also replaced the active control. | Focus the native chapter slider on open, jump and resume. Return focus to the chapter row on cancel and retain focus on the selected range chip. Chromium verified open, slider arrows, close, range and jump in Arabic and English. **web-accessibility**, **systematic-debugging**, **Apple Design**. |
+| R2-W2 · Low | Parts of the chapter review use Arabic strings on the English route · `modules/lorefy-chapter-detail.js:244–288` | The comment label, placeholder, spoiler label and quote action include hard-coded text. The same form exposes a localized slider and save action. | Localize the remaining editor copy using the module’s existing translation helper. This pass includes the chapter cancel control with R2-W1. **accessibility**, **web-design-guidelines**. |
+
+The chapter control uses a 0–5 native slider in quarter steps. The work review editor uses a separate feather rating and +/- controls. This change keeps their score scales and data contracts.
