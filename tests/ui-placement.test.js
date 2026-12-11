@@ -76,9 +76,9 @@ test('list work search results render a cover thumbnail instead of text-only row
 test('share and review labels stay valid Arabic UTF-8', () => {
   const source = fs.readFileSync(path.join(root, 'uploads/files/lorefy-app.js'), 'utf8');
   const reviewLabel = source.slice(source.indexOf('lf-rev-top4-label') - 80, source.indexOf('lf-rev-top4-label') + 260);
-  const shareCanvas = source.slice(source.indexOf('const createProfileBoardShareImage'), source.indexOf('const isProfileBoard'));
+  const shareCanvas = fs.readFileSync(path.join(root, 'modules/lorefy-share-composer.js'), 'utf8');
   assert.match(reviewLabel, /أفضل الشخصيات/);
-  assert.match(shareCanvas, /لوحة قابلة للمشاركة كصورة من تطبيق Lorefy/);
+  assert.match(shareCanvas, /أفضل الأعمال/);
   assert.doesNotMatch(reviewLabel, /âک|ط£ط|ظ…ط/);
   assert.doesNotMatch(shareCanvas, /ط£ط|ظ…ط|ط®ط/);
 });

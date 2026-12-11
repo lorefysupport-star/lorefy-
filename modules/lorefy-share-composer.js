@@ -175,7 +175,7 @@
   var layout=plan(model,s,page);
   var images=await Promise.all(layout.items.map(function(row){return loader(row.item.image,row.item);}));
   if(layout.items.some(function(row,i){return row.item.image&&!images[i];})){
-   var error=new Error('Some selected images could not be loaded.');
+   var error=new Error(root.document&&root.document.documentElement?.lang!=='en'?'تعذر تحميل بعض الصور. أعد المحاولة.':'Some selected images could not be loaded. Retry.');
    error.code='LOREFY_SHARE_MEDIA_UNAVAILABLE';
    throw error;
   }
@@ -203,6 +203,7 @@
   try{
    var probe=root.document.createElement('canvas');probe.width=probe.height=16;
    var ctx=probe.getContext('2d',{willReadFrequently:true});
+   if(!ctx||!ctx.getImageData)return null;
    ctx.drawImage(image,0,0,16,16);
    var data=ctx.getImageData(0,0,16,16).data,bins=new Map();
    for(var i=0;i<data.length;i+=4){

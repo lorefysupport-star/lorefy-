@@ -47,15 +47,18 @@ test('favorite editor refreshes when the deferred catalog becomes ready', () => 
   assert.ok(editor.includes('ov.page.isConnected'));
 });
 
-test('share heading fits a long work title without cutting its name', () => {
-  const source = fs.readFileSync(path.join(root, 'modules/lorefy-share-studio.js'), 'utf8');
-  const start = source.indexOf('  function fitHeading(');
-  const end = source.indexOf('  function canvasFile(', start);
-  assert.ok(start >= 0);
-  const ctx = {font:'', measureText(text) { return {width: text.length * parseInt(this.font.split(' ')[1]) * 0.55}; }};
-  const context = {ctx, title:'Top 10 characters - HUNTER x HUNTER'};
-  vm.runInNewContext(source.slice(start, end) + '\nfitHeading(ctx, title, 820);', context);
-  assert.ok(ctx.measureText(context.title).width <= 820);
+test('share heading wraps a long work title at a readable size', () => {
+  const share = require('../modules/lorefy-share-composer');
+  const title = 'Top 10 characters - HUNTER x HUNTER';
+  const written = [];
+  const ctx = new Proxy({
+    measureText(text) { return { width: text.length * parseInt(this.font.split(' ')[1]) * 0.55 }; },
+    fillText(value) { written.push({ value, font: this.font }); }
+  }, { get: (target, key) => key in target ? target[key] : () => {} });
+  const model = share.normalize({ kind: 'ranking', title });
+  const settings = share.settings({ template: 'editorial', format: 'story' });
+  share.draw(ctx, model, settings, { plan: share.plan(model, settings, 0), images: [] }, share.palette(settings), 'en');
+  assert.equal(written.filter(line => line.font.includes('76px')).map(line => line.value).join(' '), title);
 });
 
 test('partial catalog boot preserves library and progress for unloaded works', () => {

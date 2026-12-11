@@ -1331,7 +1331,7 @@
   }
   function openShare(cat) {
     closeShare();
-    if(global.LorefyShareComposer)return global.LorefyShareComposer.open({kind:'ranking',title:'أفضل شخصيات '+cat.label,profile:global.LorefyShareComposer.currentProfile(),items:cbSlots(cat.key).map(function(id,index){var c=id&&cbCharById(id);return c?{id:c.id,name:c.name,image:cbCustomImg(c.id)||read(K_CHARIMG,{})[c.id]||characterImageUrl(c),rank:index+1}:null;}).filter(Boolean),resolveImage:function(item){var c=cbCharById(item.id);return c?cbFetchImage(c):'';}});
+    if(global.LorefyShareComposer)return global.LorefyShareComposer.open({kind:'ranking',title:uiText('أفضل شخصيات '+cat.label,'Top characters · '+cat.label),profile:global.LorefyShareComposer.currentProfile(),items:cbSlots(cat.key).map(function(id,index){var c=id&&cbCharById(id);return c?{id:c.id,name:c.name,detail:c.work||c.anime||'',image:cbCustomImg(c.id)||read(K_CHARIMG,{})[c.id]||characterImageUrl(c),rank:index+1}:null;}).filter(Boolean),resolveImage:function(item){var c=cbCharById(item.id);return c?cbFetchImage(c):'';}});
     CB.shareEl = buildShareSheet(cat, cbSlots(cat.key));
     overlayMount().appendChild(CB.shareEl);
   }
@@ -1647,10 +1647,10 @@
   function cbNativeShare(cat, slots) {
     var txt = cbShareText(cat.key);
     if (global.LorefyShareStudio) {
-      var studioCard = shareStudioCard("أفضل شخصيات " + cat.label, slots.map(function (id) {
+      var studioCard = shareStudioCard("أفضل شخصيات " + cat.label, slots.map(function (id, index) {
         var c = id ? cbCharById(id) : null, cache = read(K_CHARIMG, {}), custom = c && cbCustomImg(c.id), original = c && (custom || cache[c.id]);
-        return c ? { name: c.name, img: cbDisplayImageUrl(original), shareImg: custom || cbShareImageUrl(original) } : { name: "", img: "" };
-      }));
+        return c ? { name: c.name, img: cbDisplayImageUrl(original), shareImg: custom || cbShareImageUrl(original), rank: index + 1 } : null;
+      }), "ranking");
       return global.LorefyShareStudio.buildShelfStoryFile(studioCard).then(function (file) {
         return global.LorefyShareStudio.nativeFileShare(file, "أفضل شخصيات " + cat.label, txt);
       }).catch(function () { cbCopyText(cat.key); });
@@ -1658,10 +1658,10 @@
     if (global.navigator && navigator.share) { navigator.share({ title: "أفضل شخصيات " + cat.label, text: txt }).catch(function () {}); }
     else cbCopyText(cat.key);
   }
-  function shareStudioCard(title, items) {
-    var card = el("div", { class: "lf-share-shelf-preview", "data-lf-share-layout": "shelf" }, [el("h3", { text: title })]);
-    (items || []).forEach(function (item) {
-      var row = el("div", { class: "lf-share-studio-source" });
+  function shareStudioCard(title, items, kind) {
+    var card = el("div", { class: "lf-share-shelf-preview", "data-lf-share-kind": kind || "list" }, [el("h3", { text: title })]);
+    (items || []).filter(Boolean).forEach(function (item) {
+      var row = el("div", { class: "lf-share-studio-source", "data-share-src": item.shareImg || cbShareImageUrl(item.img), "data-share-rank": item.rank || "" });
       if (item && item.img) {
         var image = el("img", { src: cbDisplayImageUrl(item.img), alt: item.name || "", referrerpolicy: "no-referrer", "data-share-src": item.shareImg || cbShareImageUrl(item.img) });
         image.addEventListener("error", function () { try { image.remove(); } catch (e) {} });
@@ -1672,83 +1672,19 @@
     });
     return card;
   }
-  /* poster → canvas (gradient portraits only, so export never taints) */
   function cbSaveImage(cat, slots) {
     if (global.LorefyShareStudio) {
-      var studioCard = shareStudioCard("أفضل شخصيات " + cat.label, slots.map(function (id) {
+      var studioCard = shareStudioCard("أفضل شخصيات " + cat.label, slots.map(function (id, index) {
         var c = id ? cbCharById(id) : null, cache = read(K_CHARIMG, {}), custom = c && cbCustomImg(c.id), original = c && (custom || cache[c.id]);
-        return c ? { name: c.name, img: cbDisplayImageUrl(original), shareImg: custom || cbShareImageUrl(original) } : { name: "", img: "" };
-      }));
+        return c ? { name: c.name, img: cbDisplayImageUrl(original), shareImg: custom || cbShareImageUrl(original), rank: index + 1 } : null;
+      }), "ranking");
       return global.LorefyShareStudio.buildShelfStoryFile(studioCard).then(function (file) {
         global.LorefyShareStudio.saveFile(file);
         toastSafe("تم حفظ صورة الرف");
       }).catch(function () { cbCopyText(cat.key); });
     }
-    try {
-      var W = 1080, H = 1350, cv = doc.createElement("canvas"); cv.width = W; cv.height = H;
-      var ctx = cv.getContext("2d"), AC = cat.accent || "#7C3AED";
-      ctx.fillStyle = "#0b0812"; ctx.fillRect(0, 0, W, H);
-      function az(x, y, r, c1, c2) { var gr = ctx.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, c1); gr.addColorStop(1, c2); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); }
-      az(W * 0.82, 140, 700, AC + "3d", AC + "00");
-      az(110, H - 180, 740, AC + "24", AC + "00");
-      ctx.strokeStyle = "rgba(255,255,255,0.028)"; ctx.lineWidth = 1;
-      for (var gx = 0; gx <= W; gx += 90) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
-      for (var gy = 0; gy <= H; gy += 90) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
-      /* header */
-      ctx.fillStyle = AC; roundRect(ctx, W - 84 - 176, 86, 176, 44, 22); ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
-      ctx.font = "900 22px Arial"; ctx.fillText("LOREFY \u2605", W - 84 - 88, 116);
-      ctx.textAlign = "right"; ctx.direction = "rtl";
-      ctx.fillStyle = "#fff"; ctx.font = "950 72px Cairo, Arial";
-      ctx.fillText(cbTrim2(ctx, "\u0623\u0641\u0636\u0644 \u0634\u062e\u0635\u064a\u0627\u062a " + cat.label, W - 300), W - 84, 236);
-      ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.font = "700 30px Cairo, Arial";
-      ctx.fillText(cbUserName() + " \u00b7 " + slots.filter(Boolean).length + " \u0645\u0646 " + CB_SLOTS, W - 84, 290);
-      var dv = ctx.createLinearGradient(84, 0, W - 84, 0); dv.addColorStop(0, AC + "00"); dv.addColorStop(.5, AC + "88"); dv.addColorStop(1, AC + "00");
-      ctx.fillStyle = dv; ctx.fillRect(84, 340, W - 168, 3);
-      /* portrait grid 5x2 */
-      var cols = 5, gap = 26, sx = 84, sy = 404, tw = (W - 168 - gap * (cols - 1)) / cols, th = tw * 1.32;
-      ctx.direction = "ltr";
-      slots.forEach(function (id, i) {
-        var c = id ? cbCharById(id) : null;
-        var x = sx + (i % cols) * (tw + gap), y = sy + Math.floor(i / cols) * (th + gap + 56);
-        if (c) {
-          ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
-          var hsh = cbHash(c.id), ha = hsh % 360, hb = (ha + 42) % 360;
-          var gg = ctx.createLinearGradient(x, y, x + tw, y + th);
-          gg.addColorStop(0, "hsl(" + ha + " 62% 52%)"); gg.addColorStop(1, "hsl(" + hb + " 58% 32%)");
-          roundRect(ctx, x, y, tw, th, 18); ctx.fillStyle = gg; ctx.fill(); ctx.restore();
-          var fg = ctx.createLinearGradient(0, y + th - 64, 0, y + th);
-          fg.addColorStop(0, "rgba(0,0,0,0)"); fg.addColorStop(1, "rgba(0,0,0,.4)");
-          ctx.save(); roundRect(ctx, x, y, tw, th, 18); ctx.clip(); ctx.fillStyle = fg; ctx.fillRect(x, y + th - 64, tw, 64); ctx.restore();
-          ctx.strokeStyle = AC + "55"; ctx.lineWidth = 2; roundRect(ctx, x + 1, y + 1, tw - 2, th - 2, 17); ctx.stroke();
-          ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.textAlign = "center"; ctx.font = "800 52px -apple-system, Arial";
-          ctx.fillText(initials(c), x + tw / 2, y + th / 2 + 18);
-          ctx.fillStyle = AC; ctx.beginPath(); ctx.arc(x + tw - 24, y + 24, 18, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "#fff"; ctx.font = "900 19px Arial"; ctx.fillText(String(i + 1), x + tw - 24, y + 31);
-          ctx.fillStyle = "rgba(255,255,255,.88)"; ctx.font = "700 22px Cairo, Arial"; ctx.direction = "rtl";
-          ctx.fillText(cbTrim(ctx, c.name, tw + 12), x + tw / 2, y + th + 34); ctx.direction = "ltr";
-        } else {
-          ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.16)"; ctx.lineWidth = 2; ctx.setLineDash([9, 8]);
-          roundRect(ctx, x + 1, y + 1, tw - 2, th - 2, 18); ctx.stroke(); ctx.setLineDash([]);
-          ctx.fillStyle = "rgba(255,255,255,.04)"; roundRect(ctx, x + 1, y + 1, tw - 2, th - 2, 18); ctx.fill();
-          ctx.fillStyle = "rgba(255,255,255,.28)"; ctx.textAlign = "center"; ctx.font = "300 44px Arial";
-          ctx.fillText("+", x + tw / 2, y + th / 2 + 15); ctx.restore();
-        }
-      });
-      ctx.textAlign = "left"; ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.font = "700 24px Arial";
-      ctx.fillText("On the Lorefy app", 84, H - 84);
-      ctx.textAlign = "right"; ctx.fillStyle = AC; ctx.font = "900 40px Arial";
-      ctx.fillText("#Lorefy", W - 84, H - 78);
-      cv.toBlob(function (blob) {
-        if (!blob) { cbCopyText(cat.key); return; }
-        var url = URL.createObjectURL(blob), aa = doc.createElement("a"); aa.href = url; aa.download = "lorefy-characters-" + cat.key + ".png"; doc.body.appendChild(aa); aa.click(); aa.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 1600); toastSafe("\u062a\u0645 \u062d\u0641\u0638 \u0635\u0648\u0631\u0629 \u0627\u0644\u0642\u0627\u0626\u0645\u0629");
-      }, "image/png");
-    } catch (e) { cbCopyText(cat.key); }
+    cbCopyText(cat.key);
   }
-  function cbTrim2(ctx, text, max) { var s = String(text); if (ctx.measureText(s).width <= max) return s; while (s.length > 1 && ctx.measureText(s + "\u2026").width > max) s = s.slice(0, -1); return s + "\u2026"; }
-  function cbTrim(ctx, text, max) { var s = String(text); if (ctx.measureText(s).width <= max) return s; while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1); return s + "…"; }
-  function roundRect(ctx, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 
   /* embed the character block into the open preferences hub (kept name so
      the observer/boot callers below stay unchanged) */
@@ -1903,59 +1839,6 @@
     return { page: page, head: head, body: body, close: closePage, setStep: setStep };
   }
 
-  /* ── poster helpers (aurora style, shared) ── */
-  function mlLoadImg(src, ms) {
-    return new Promise(function (res) {
-      if (!src) return res(null);
-      var img = new Image(); img.crossOrigin = "anonymous";
-      var done = false;
-      var t = setTimeout(function () { if (!done) { done = true; res(null); } }, ms || 2600);
-      img.onload = function () { if (!done) { done = true; clearTimeout(t); res(img); } };
-      img.onerror = function () { if (!done) { done = true; clearTimeout(t); res(null); } };
-      img.src = src;
-    });
-  }
-  function auroraBg(ctx, W, H, AC) {
-    ctx.fillStyle = "#0B0810"; ctx.fillRect(0, 0, W, H);
-    function az(x, y, r, c1, c2) { var g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, c1); g.addColorStop(1, c2); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
-    az(W * 0.10, -80, W * 0.62, AC + "2b", AC + "00");
-    az(W * 1.02, H * 1.05, W * 0.62, AC + "1c", AC + "00");
-    /* film grain */
-    ctx.save(); ctx.globalAlpha = 0.045; ctx.fillStyle = "#ffffff";
-    var seed = 48271;
-    for (var i = 0; i < 1100; i++) {
-      seed = (seed * 16807) % 2147483647; var gx = seed % W;
-      seed = (seed * 16807) % 2147483647; var gy = seed % H;
-      ctx.fillRect(gx, gy, 1, 1);
-    }
-    ctx.restore();
-    /* accent spine (right edge) */
-    ctx.fillStyle = AC; ctx.fillRect(W - 10, 0, 10, H);
-    ctx.fillStyle = AC + "40"; ctx.fillRect(W - 22, 0, 5, H);
-  }
-  function auroraChrome(ctx, W, H, AC, title, subtitle) {
-    ctx.textBaseline = "alphabetic";
-    /* eyebrow: accent square + wordmark */
-    ctx.fillStyle = AC; ctx.fillRect(W - 84 - 16, 88, 16, 16);
-    ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.textAlign = "right"; ctx.direction = "ltr"; ctx.font = "900 25px Arial";
-    ctx.fillText("L O R E F Y", W - 84 - 30, 104);
-    ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.textAlign = "left"; ctx.font = "700 22px Arial";
-    ctx.fillText(new Date().getFullYear() + "", 84, 104);
-    /* big two-tone title */
-    ctx.direction = "rtl"; ctx.textAlign = "right";
-    ctx.fillStyle = "#fff"; ctx.font = "950 82px Cairo, Arial";
-    ctx.fillText(cbTrim2(ctx, title, W - 240), W - 84, 232);
-    ctx.fillStyle = AC; ctx.font = "800 30px Cairo, Arial";
-    ctx.fillText(cbTrim2(ctx, subtitle, W - 280), W - 84, 290);
-    /* hairline */
-    ctx.fillStyle = "rgba(255,255,255,.13)"; ctx.fillRect(84, 330, W - 168, 2);
-    /* footer */
-    ctx.direction = "ltr"; ctx.textAlign = "left";
-    ctx.fillStyle = "rgba(255,255,255,.4)"; ctx.font = "700 23px Arial";
-    ctx.fillText("lorefy · on the app", 84, H - 78);
-    ctx.textAlign = "right"; ctx.fillStyle = AC; ctx.font = "900 34px Arial";
-    ctx.fillText("#Lorefy", W - 84, H - 74);
-  }
   function posterDownload(cv, name) {
     try {
       cv.toBlob(function (blob) {
@@ -1984,7 +1867,6 @@
     } catch (e) { toastSafe("تعذر إنشاء الصورة"); }
   }
 
-  /* ── list poster: aurora + 5×2 cover grid (real covers, gradient fallback) */
   function mlPoster(list) {
     if(global.LorefyShareComposer)return global.LorefyShareComposer.open({kind:'list',title:list.name,profile:global.LorefyShareComposer.currentProfile(),items:(list.works||[]).map(function(id,index){var w=mlWorkBy(id);return {id:id,name:mlTitleOf(w),image:mlCoverOf(w),rank:index+1};})});
     if (global.LorefyShareStudio) {
@@ -2003,53 +1885,7 @@
         return false;
       });
     }
-    var W = 1080, H = 1350, cv = doc.createElement("canvas"); cv.width = W; cv.height = H;
-    var ctx = cv.getContext("2d"), AC = list.accent || ML_ACCENTS[0];
-    var ids = (list.works || []).slice(0, 10);
-    toastSafe("جارٍ تجهيز الصورة…");
-    Promise.all(ids.map(function (id) { return mlLoadImg(mlCoverOf(mlWorkBy(id))); })).then(function (imgs) {
-      auroraBg(ctx, W, H, AC);
-      auroraChrome(ctx, W, H, AC, list.name || "قائمتي", cbUserName() + " \u00b7 " + ids.length + " عمل");
-      var cols = 5, gap = 26, sx = 84, sy = 404, tw = (W - 168 - gap * (cols - 1)) / cols, th = tw * 1.42;
-      for (var i = 0; i < 10; i++) {
-        var x = sx + (i % cols) * (tw + gap), y = sy + Math.floor(i / cols) * (th + gap + 58);
-        var w = i < ids.length ? mlWorkBy(ids[i]) : null;
-        if (w) {
-          ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
-          ctx.fillStyle = "#181322"; roundRect(ctx, x, y, tw, th, 18); ctx.fill(); ctx.restore();
-          ctx.save(); roundRect(ctx, x, y, tw, th, 18); ctx.clip();
-          if (imgs[i]) {
-            var iw = imgs[i].width, ih = imgs[i].height, sc = Math.max(tw / iw, th / ih);
-            ctx.drawImage(imgs[i], x + (tw - iw * sc) / 2, y + (th - ih * sc) / 2, iw * sc, ih * sc);
-          } else {
-            var hs = 0, nm = mlTitleOf(w);
-            for (var c = 0; c < nm.length; c++) hs = (hs * 31 + nm.charCodeAt(c)) >>> 0;
-            var ha = hs % 360, gg = ctx.createLinearGradient(x, y, x + tw, y + th);
-            gg.addColorStop(0, "hsl(" + ha + " 58% 46%)"); gg.addColorStop(1, "hsl(" + ((ha + 44) % 360) + " 55% 28%)");
-            ctx.fillStyle = gg; ctx.fillRect(x, y, tw, th);
-            ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.textAlign = "center"; ctx.font = "800 52px Arial";
-            ctx.fillText(nm.slice(0, 1).toUpperCase(), x + tw / 2, y + th / 2 + 18);
-          }
-          var fg = ctx.createLinearGradient(0, y + th - 70, 0, y + th);
-          fg.addColorStop(0, "rgba(0,0,0,0)"); fg.addColorStop(1, "rgba(0,0,0,.55)");
-          ctx.fillStyle = fg; ctx.fillRect(x, y + th - 70, tw, 70);
-          ctx.restore();
-          ctx.strokeStyle = AC + "55"; ctx.lineWidth = 2; roundRect(ctx, x + 1, y + 1, tw - 2, th - 2, 17); ctx.stroke();
-          ctx.fillStyle = i === 0 ? "#E8A93C" : AC; roundRect(ctx, x + tw - 42, y + 10, 32, 32, 9); ctx.fill();
-          ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.direction = "ltr"; ctx.font = "900 18px Arial"; ctx.fillText(String(i + 1), x + tw - 26, y + 32);
-          ctx.fillStyle = "rgba(255,255,255,.88)"; ctx.font = "700 21px Cairo, Arial"; ctx.direction = "rtl";
-          ctx.fillText(cbTrim(ctx, mlTitleOf(w), tw + 10), x + tw / 2, y + th + 34);
-          ctx.direction = "ltr";
-        } else {
-          ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.16)"; ctx.lineWidth = 2; ctx.setLineDash([9, 8]);
-          roundRect(ctx, x + 1, y + 1, tw - 2, th - 2, 18); ctx.stroke(); ctx.setLineDash([]);
-          ctx.fillStyle = "rgba(255,255,255,.04)"; roundRect(ctx, x + 1, y + 1, tw - 2, th - 2, 18); ctx.fill();
-          ctx.fillStyle = "rgba(255,255,255,.28)"; ctx.textAlign = "center"; ctx.font = "300 44px Arial";
-          ctx.fillText("+", x + tw / 2, y + th / 2 + 15); ctx.restore();
-        }
-      }
-      posterDownload(cv, "lorefy-list-" + (slug(list.name || "") || "list") + ".png");
-    });
+    toastSafe(uiText("تعذر تجهيز الصورة", "Could not prepare the image"));
   }
 
   /* ── lists hub + editor ── */
@@ -2507,9 +2343,9 @@
     var shareChars = global.LorefyShareStudio && global.LorefyShareStudio.characterShareItems
       ? global.LorefyShareStudio.characterShareItems(chars, clCastCache[list.mid], characterImageUrl)
       : chars.map(function (ch) { return { name: ch.name || "", img: characterImageUrl(ch) }; });
-    if(global.LorefyShareComposer)return global.LorefyShareComposer.open({kind:'top',title:list.title||'أفضل الشخصيات',profile:global.LorefyShareComposer.currentProfile(),items:shareChars});
+    if(global.LorefyShareComposer)return global.LorefyShareComposer.open({kind:'top',subject:'characters',title:list.title||uiText('أفضل الشخصيات','Top characters'),profile:global.LorefyShareComposer.currentProfile(),items:shareChars});
     if (global.LorefyShareStudio) {
-      var studioCard = shareStudioCard("أفضل 10 شخصيات · " + (list.title || ""), shareChars);
+      var studioCard = shareStudioCard(list.title || uiText("أفضل الشخصيات", "Top characters"), shareChars, "top-characters");
       toastSafe("جاري تجهيز صورة الرف…");
       return global.LorefyShareStudio.buildShelfStoryFile(studioCard).then(function (file) {
         return global.LorefyShareStudio.nativeFileShare(file, "أفضل 10 شخصيات · " + (list.title || ""), "قائمة شخصيات من Lorefy");
@@ -2521,82 +2357,7 @@
         return false;
       });
     }
-    var W = 1080, H = 1350, cv = doc.createElement("canvas"); cv.width = W; cv.height = H;
-    var ctx = cv.getContext("2d"), AC = list.accent || ML_ACCENTS[0];
-    toastSafe("جارٍ تجهيز الصورة…");
-    Promise.all(shareChars.map(function (ch) { return mlLoadImg(ch.img); })).then(function (imgs) {
-      auroraBg(ctx, W, H, AC);
-      auroraChrome(ctx, W, H, AC, "أفضل ١٠ شخصيات", (list.title || "") + " \u00b7 " + cbUserName());
-      function drawFace(i, x, y, w, h, rad) {
-        var ch = i < chars.length ? chars[i] : null;
-        if (!ch) {
-          ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.15)"; ctx.lineWidth = 2; ctx.setLineDash([9, 8]);
-          roundRect(ctx, x + 1, y + 1, w - 2, h - 2, rad); ctx.stroke(); ctx.setLineDash([]);
-          ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.textAlign = "center"; ctx.direction = "ltr"; ctx.font = "300 40px Arial";
-          ctx.fillText("+", x + w / 2, y + h / 2 + 14); ctx.restore();
-          return;
-        }
-        ctx.save(); ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 22; ctx.shadowOffsetY = 9;
-        ctx.fillStyle = "#171221"; roundRect(ctx, x, y, w, h, rad); ctx.fill(); ctx.restore();
-        ctx.save(); roundRect(ctx, x, y, w, h, rad); ctx.clip();
-        if (imgs[i]) {
-          var iw = imgs[i].width, ih = imgs[i].height, s = Math.max(w / iw, h / ih);
-          ctx.drawImage(imgs[i], x + (w - iw * s) / 2, y + (h - ih * s) / 2, iw * s, ih * s);
-        } else {
-          var hs = 0, nm = ch.name || "?";
-          for (var c2 = 0; c2 < nm.length; c2++) hs = (hs * 31 + nm.charCodeAt(c2)) >>> 0;
-          var ha = hs % 360, gg = ctx.createLinearGradient(x, y, x + w, y + h);
-          gg.addColorStop(0, "hsl(" + ha + " 58% 46%)"); gg.addColorStop(1, "hsl(" + ((ha + 44) % 360) + " 55% 28%)");
-          ctx.fillStyle = gg; ctx.fillRect(x, y, w, h);
-          ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.textAlign = "center"; ctx.direction = "ltr";
-          ctx.font = "800 " + Math.round(h * 0.32) + "px Arial";
-          ctx.fillText(nm.slice(0, 1).toUpperCase(), x + w / 2, y + h / 2 + h * 0.11);
-        }
-        ctx.restore();
-        /* number tag */
-        var ts = Math.max(34, Math.round(w * 0.16));
-        ctx.fillStyle = i === 0 ? "#E8A93C" : AC;
-        roundRect(ctx, x + w - ts - 10, y + 10, ts, ts, Math.round(ts * 0.28)); ctx.fill();
-        ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.direction = "ltr";
-        ctx.font = "900 " + Math.round(ts * 0.52) + "px Arial";
-        ctx.fillText(String(i + 1), x + w - ts / 2 - 10, y + 10 + ts * 0.68);
-      }
-      /* ghost numeral behind hero */
-      var hw = 424, hh = 520, hx = W - 84 - hw, hy = 380;
-      ctx.fillStyle = AC + "22"; ctx.textAlign = "left"; ctx.direction = "ltr"; ctx.font = "950 330px Arial";
-      ctx.fillText("1", hx - 96, hy + 296);
-      drawFace(0, hx, hy, hw, hh, 28);
-      /* crown + name under hero */
-      if (chars[0]) {
-        ctx.fillStyle = "#E8A93C"; ctx.textAlign = "center"; ctx.direction = "ltr"; ctx.font = "900 30px Arial";
-        ctx.fillText("\u265B", hx + hw / 2, hy + hh + 46);
-        ctx.fillStyle = "#fff"; ctx.direction = "rtl"; ctx.font = "900 36px Cairo, Arial";
-        ctx.fillText(cbTrim(ctx, chars[0].name, hw), hx + hw / 2, hy + hh + 96);
-      }
-      /* ranks 2–5: rows on the left */
-      var rx = 84, rw = hx - 84 - 48, ry = 380, rh = 126;
-      for (var i = 1; i <= 4; i++) {
-        var y = ry + (i - 1) * rh;
-        var fx = rx + rw - 96;
-        drawFace(i, fx, y, 96, 96, 20);
-        if (i < chars.length && chars[i]) {
-          ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.textAlign = "right"; ctx.direction = "rtl"; ctx.font = "700 27px Cairo, Arial";
-          ctx.fillText(cbTrim(ctx, chars[i].name, rw - 120), fx - 18, y + 58);
-        }
-        if (i < 4) { ctx.fillStyle = "rgba(255,255,255,.08)"; ctx.fillRect(rx, y + rh - 16, rw, 1); }
-      }
-      /* ranks 6–10: bottom strip */
-      var bw = Math.floor((W - 168 - 4 * 26) / 5), by = 1046;
-      for (var k = 5; k < 10; k++) {
-        var bx = W - 84 - bw - (k - 5) * (bw + 26);
-        drawFace(k, bx, by, bw, bw, 22);
-        if (k < chars.length && chars[k]) {
-          ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.textAlign = "center"; ctx.direction = "rtl"; ctx.font = "700 22px Cairo, Arial";
-          ctx.fillText(cbTrim(ctx, chars[k].name, bw + 18), bx + bw / 2, by + bw + 34);
-        }
-      }
-      posterDownload(cv, "lorefy-top10-chars.png");
-    });
+    toastSafe(uiText("تعذر تجهيز الصورة", "Could not prepare the image"));
   }
 
   /* ── yearly wrap ── */
@@ -6706,7 +6467,7 @@
   }
   function createCommunityReviewSharePreview(card) {
     var item = reviewDetailSnapshot(card, communityCardKey(card));
-    var cover = el("div", { class: "lf-work-share-cover" });
+    var cover = el("div", { class: "lf-work-share-cover", "data-share-src": item.cover || "" });
     var coverFallback = el("span", { class: "lf-work-share-cover-fallback", text: String(item.work || "ل").trim().slice(0, 2) || "ل", "aria-hidden": "true" });
     cover.appendChild(coverFallback);
     if (item.cover) {

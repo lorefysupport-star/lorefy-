@@ -51,48 +51,59 @@ test('thread shows each reply once, keeps its newest stored version and excludes
 
 function shareCanvas(lang) {
   const drawn = [];
-  const ctx = new Proxy({fillText:value => drawn.push(String(value)),
-    measureText:value => ({width:String(value).length * 8}),
-    createLinearGradient:() => ({addColorStop(){}})},
-    {get:(target,key) => key in target ? target[key] : () => {}});
-  const scope = {doc:{documentElement:{lang,getAttribute:() => 'pink'},
-    createElement:() => ({getContext:() => ctx})},
-    SHARE_W:1080,SHARE_H:1920,cardTitle:() => 'My favorites',
-    collectShelfItems:() => [{src:'cover',label:'Kurapika'}],
-    collectImages:() => ['cover'],collectLabels:() => ['Kurapika'],
-    loadImage:async src => src ? {width:400,height:600} : null,
-    requireShareImages(){},roundRect(){},drawCover(){},drawShelf(){},drawRatingFeather(){},
-    shelfHeadingLines:title => [title],fitHeading(){},trimText:(_,text) => String(text),
-    canvasFile:async () => ({name:'story.png'})};
-  extract(share,'  function sharePalette(', '  function previewFile(',scope);
-  return {scope,drawn};
+  const ctx = new Proxy({
+    fillText:value => drawn.push(String(value)),
+    measureText:value => ({width:String(value).length * 8})
+  }, {get:(target,key) => key in target ? target[key] : () => {}});
+  class Cover {
+    set src(value) {
+      this.naturalWidth=360;
+      this.naturalHeight=540;
+      this.onload();
+    }
+  }
+  const scope = {
+    document:{documentElement:{lang},body:{},getElementById:()=>null,
+      createElement:()=>({getContext:()=>ctx,toBlob:callback=>callback({})})},
+    Image:Cover,File:class {},URL,URLSearchParams,setTimeout,clearTimeout,
+    location:{href:'http://localhost/',origin:'http://localhost'},
+    MutationObserver:class { observe(){} },requestAnimationFrame(){},addEventListener(){}
+  };
+  scope.window=scope;
+  vm.runInNewContext(fs.readFileSync('modules/lorefy-share-composer.js', 'utf8'),scope);
+  vm.runInNewContext(share,scope);
+  return {studio:scope.LorefyShareStudio,drawn};
 }
 
 test('English shelf export localizes system captions without changing the chosen character name', async () => {
-  const {scope,drawn} = shareCanvas('en');
-  await scope.buildShelfStoryFile({querySelector:() => null,getAttribute:() => 'shelf'});
+  const {studio,drawn}=shareCanvas('en');
+  const row={ querySelector:selector=>selector==='img'?{getAttribute:()=>'/cover.jpg'}:selector==='.lf-cb-poster-name'?{textContent:'Kurapika'}:null };
+  await studio.buildShelfStoryFile({
+    textContent:'My favorites',querySelector:()=>null,querySelectorAll:()=>[row],
+    getAttribute:()=> 'ranking'
+  });
   assert.ok(drawn.includes('Kurapika'));
-  assert.ok(drawn.includes('Discover · Rate · Share'));
-  assert.ok(drawn.includes('A Lorefy reader\'s picks'));
-  assert.ok(drawn.every(text => !/[\u0600-\u06ff]/.test(text)));
+  assert.ok(drawn.includes('Character ranking'));
+  assert.ok(drawn.includes('Lorefy'));
+  assert.ok(drawn.every(text=>!/[\u0600-\u06ff]/.test(text)));
 });
 
-test('English community export localizes fallback title, byline and footer', async () => {
-  const {scope,drawn} = shareCanvas('en');
-  await scope.buildCommunityPostFile({kind:'top',attachment:{items:[]}});
-  assert.ok(drawn.includes('Character ranking'));
-  assert.ok(drawn.includes('Lorefy reader'));
-  assert.ok(drawn.includes('Discover · Rate · Share'));
-  assert.ok(drawn.every(text => !/[\u0600-\u06ff]/.test(text)));
+test('English community export uses the character label and real reader identity', async () => {
+  const {studio,drawn}=shareCanvas('en');
+  await studio.buildCommunityPostFile({kind:'top',profile:{name:'Chosen name',username:'chosen'},attachment:{items:[]}});
+  assert.ok(drawn.includes('Top characters'));
+  assert.ok(drawn.includes('Chosen name'));
+  assert.ok(drawn.includes('@chosen'));
+  assert.ok(drawn.includes('Lorefy'));
 });
 
 test('Arabic community exports preserve user names and system captions', async () => {
-  const {scope,drawn} = shareCanvas('ar');
-  await scope.buildCommunityPostFile({kind:'top',profile:{name:'اسم القارئ'},
+  const {studio,drawn}=shareCanvas('ar');
+  await studio.buildCommunityPostFile({kind:'top',profile:{name:'اسم القارئ'},
     attachment:{title:'اختياراتي الخاصة',items:[]}});
   assert.ok(drawn.includes('اسم القارئ'));
   assert.ok(drawn.includes('اختياراتي الخاصة'));
-  assert.ok(drawn.includes('اكتشف · قيّم · شارك'));
+  assert.ok(drawn.includes('أفضل الشخصيات'));
 });
 
 test('dynamic English counters have singular, plural and decimal rating labels', () => {

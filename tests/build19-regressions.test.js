@@ -490,8 +490,8 @@ test("profile boards use a supported Arabic or English display title", () => {
   assert.match(app, /supportedWorkTitle=/);
   assert.match(app, /unsupportedWorkTitleScript=/);
   assert.match(app, /!unsupportedWorkTitleScript\(value\)/);
-  assert.match(app, /const tt=supportedWorkTitle\(work\)/);
-  assert.match(app, /work\?supportedWorkTitle\(work\):"خانة فارغة"/);
+  assert.match(app, /name:work\.title\|\|supportedWorkTitle\(work\)/);
+  assert.match(app, /open\(boardShareModel\(board\)\)/);
   assert.doesNotMatch(app, /String\(work\.ar\|\|work\.title\|\|""\)/);
 });
 

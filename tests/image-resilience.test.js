@@ -48,7 +48,7 @@ test("remote artwork has a visible local fallback and bounded failure path", () 
 test("native image and sharing paths bypass the browser-only localhost media proxy", () => {
   assert.match(shareStudioSource, /isNativePlatform/);
   assert.match(growthSource, /isNativePlatform/);
-  assert.match(appSource, /profileBoardCanvasCoverSources=src=>\{.{0,500}isNativePlatform/s);
+  assert.match(appSource, /buildFile\(boardShareModel\(board\),\{[^}]+\},studio\.loadImage/);
 });
 
 test("top-list export keeps every character label paired with its own image", () => {

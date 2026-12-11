@@ -24,6 +24,7 @@ function loadShareStudio(overrides = {}) {
   };
   sandbox.window = sandbox;
   vm.runInNewContext(fs.readFileSync(path.join(root, 'modules/lorefy-data-proxy.js'), 'utf8'), sandbox);
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'modules/lorefy-share-composer.js'), 'utf8'), sandbox);
   vm.runInNewContext(fs.readFileSync(path.join(root, 'modules/lorefy-share-studio.js'), 'utf8'), sandbox);
   return sandbox.LorefyShareStudio;
 }
@@ -95,7 +96,7 @@ test('the exported top-ten poster draws all available character portraits', asyn
   }));
   const card = {
     textContent: 'أفضل 10 شخصيات',
-    getAttribute: () => 'shelf',
+    getAttribute: name => name === 'data-lf-share-kind' ? 'ranking' : null,
     querySelector: selector => selector.includes('h3') ? { textContent: 'أفضل 10 شخصيات' } : null,
     querySelectorAll: () => rows
   };
@@ -138,7 +139,7 @@ test('a failed portrait prevents exporting a misleading placeholder poster', asy
   } });
   const row = { querySelector: selector => selector === 'img' ? { src: 'https://images.example/portrait.png', getAttribute: () => null } : { textContent: 'Guts' } };
   const card = {
-    getAttribute: () => 'shelf',
+    getAttribute: name => name === 'data-lf-share-kind' ? 'ranking' : null,
     querySelector: selector => selector.includes('h3') ? { textContent: 'Top characters' } : null,
     querySelectorAll: () => [row], textContent: 'Top characters'
   };

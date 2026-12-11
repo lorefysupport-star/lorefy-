@@ -200,15 +200,23 @@ test('saved-post tools dismiss their collection before opening an overlay', () =
   assert.ok(growth.includes('community.postCard(post,false,null,function () { ov.close(); })'));
 });
 
-test('share artwork colors follow the appearance with readable badge text', () => {
-  const text = source('modules/lorefy-share-studio.js');
-  const scope = {doc:{documentElement:{getAttribute:()=> 'pink'}}};
-  functionsBetween(text,'  function sharePalette(', '  function buildShelfStoryFile(',scope);
-  assert.equal(scope.sharePalette().accent,'#a53662');
-  assert.equal(scope.sharePalette('dark').background,'#0b0b0c');
-  assert.equal(scope.sharePalette('dark').onAccent,'#171719');
-  assert.ok(text.includes('var colors = sharePalette();'));
-  assert.ok(text.includes('var useSingle = images.length === 1;'), 'A one-item list uses an inspectable full-size portrait');
+test('share artwork can follow the app appearance and retains readable text', () => {
+  const share = require('../modules/lorefy-share-composer');
+  const model = share.normalize({ kind:'list', title:'My list', items:[{ name:'Work', image:'cover' }] });
+  const settings = share.settings({ template:'poster', theme:'app', format:'story' });
+  const colors = share.palette(settings, { background:'#fff7fa', accent:'#eae0e2', ink:'#fffdfd' });
+  assert.equal(colors.background, '#fff7fa');
+  assert.equal(colors.accent, '#eae0e2');
+  const plan = share.plan(model, settings, 0);
+  assert.ok(plan.items[0].image.h>=600, 'A one-item list gives the selected cover room');
+  const inks = [];
+  const ctx = new Proxy({
+    fillText() { inks.push(this.fillStyle); },
+    measureText(value) { return {width:value.length*8}; },
+    createLinearGradient() { return {addColorStop(){}}; }
+  }, {get:(target,key)=>key in target?target[key]:()=>{}});
+  share.draw(ctx,model,settings,{plan,images:[{naturalWidth:400,naturalHeight:600}]},colors,'en');
+  assert.ok(inks.every(ink=>ink==='#000000'), 'The image corrects illegible text against app colors');
 });
 
 test('annual recap numbers and goal captions respect English', () => {
