@@ -2364,13 +2364,11 @@
 
   function wrRecapCard(summary, month, now, profile) {
     var data = month || summary;
-    var stats = [
-      { value: data.chapters, label: uiText("فصول قرأتها", "Chapters read") },
-      { value: data.daysActive, label: uiText("أيام القراءة", "Reading days") }
-    ];
+    var stats = [{ value: data.chapters, label: uiText("فصول قرأتها", "Chapters read") }];
+    if (!month) stats.push({ value: summary.total, label: uiText("أعمال في مكتبتك", "Works in your library") });
+    stats.push({ value: data.daysActive, label: uiText("أيام القراءة", "Reading days") });
     if (month) stats.push({ value: month.bestDayValue, label: uiText("أكثر فصول في يوم", "Most chapters in a day") });
-    else stats.push({ value: summary.total, label: uiText("أعمال في مكتبتك", "Works in your library") },
-      { value: summary.streak, label: uiText("أيام متواصلة", "Day streak") });
+    else stats.push({ value: summary.streak, label: uiText("أيام متواصلة", "Day streak") });
     return {
       kind: "recap", subject: month ? "month" : "year", profile: profile,
       title: month ? month.title : wrNumber(summary.year), stats: stats,
