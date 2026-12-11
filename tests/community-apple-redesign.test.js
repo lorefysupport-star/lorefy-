@@ -34,8 +34,8 @@ test('community empty state uses editorial feather emblem asset and is precached
   assert.ok(fs.existsSync(path.join(root, 'assets/home/community-feather-empty.jpg')));
   assert.match(js, /assets\/home\/community-feather-empty\.jpg/);
   assert.match(js, /lf-community-empty-cta/);
-  assert.ok(index.includes('styles/lorefy-community-apple.css?v=20261211-community-apple-v10'));
-  assert.ok(sw.includes("'./styles/lorefy-community-apple.css?v=20261211-community-apple-v10'"));
+  assert.ok(index.includes('styles/lorefy-community-apple.css?v=20261211-community-apple-v11'));
+  assert.ok(sw.includes("'./styles/lorefy-community-apple.css?v=20261211-community-apple-v11'"));
   assert.ok(sw.includes("'./assets/home/community-feather-empty.jpg'"));
 });
 

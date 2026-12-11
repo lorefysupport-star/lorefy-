@@ -16,8 +16,8 @@
   function computeTasteMatch(work, preferences, library, getWork) {
     if (!work) return 0;
     if (root.LorefyWorkEnhancements && typeof root.LorefyWorkEnhancements.computeTasteMatch === 'function') {
-      var res = root.LorefyWorkEnhancements.computeTasteMatch(work, library || {}, getWork || function () { return null; }, preferences || {});
-      return res && Number.isFinite(res.score) ? res.score : 0;
+      var pct = root.LorefyWorkEnhancements.computeTasteMatch(work, preferences || {}, realRating(work));
+      return Number.isFinite(pct) ? pct : 0;
     }
     var prefGenres = new Set(((preferences && preferences.genres) || []).map(function (g) { return String(g || '').toLowerCase(); }));
     var workGenres = (work.genres || []).map(function (g) { return String(g || '').toLowerCase(); });

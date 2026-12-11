@@ -235,9 +235,6 @@ html .lf-app.lf-app .lf-rating-number {
 
 html .lf-app.lf-app .lf-explore-cinema {
   --lf-screen-spring: cubic-bezier(0.22, 1.12, 0.36, 1);
-  --ui-action: var(--lf-editorial-accent, #8b7cf6) !important;
-  --ui-accent: var(--lf-editorial-accent, #8b7cf6) !important;
-  --ui-accent-soft: var(--lf-editorial-accent-soft, rgba(139, 124, 246, 0.14)) !important;
   background: var(--ui-bg) !important;
   color: var(--ui-ink) !important;
 }

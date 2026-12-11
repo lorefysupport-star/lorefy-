@@ -49,6 +49,17 @@ test('Explore enhancements compute taste match and short-work helper accurately'
     () => null
   );
   assert.ok(score >= 80 && score <= 98);
+
+  // Also verify delegation when LorefyWorkEnhancements is loaded in globalThis
+  const workEnh = require('../modules/lorefy-work-enhancements');
+  assert.equal(globalThis.LorefyWorkEnhancements, workEnh);
+  const delegatedScore = enh.computeTasteMatch(
+    { id: 'x', type: 'Manga', genres: ['Fantasy', 'Mystery'], r: 4.6, rSrc: 'MAL' },
+    { formats: ['Manga'], genres: ['Fantasy', 'Mystery'] },
+    {},
+    () => null
+  );
+  assert.ok(delegatedScore >= 80 && delegatedScore <= 99, 'delegated computeTasteMatch must return numeric percentage, got ' + delegatedScore);
 });
 
 test('Explore Apple v2 CSS enforces 90/8/2 monochrome surfaces, auto-hides empty friend shelf, and registers in index.html & sw.js', () => {
@@ -74,9 +85,9 @@ test('Explore Apple v2 CSS enforces 90/8/2 monochrome surfaces, auto-hides empty
   assert.match(css, /grid-template-rows:\s*auto\s*!important/);
   assert.match(css, /grid-column:\s*2\s*!important/);
   assert.match(html, /styles\/lorefy-explore-apple-v2\.css\?v=20261211-explore-apple-v6/);
-  assert.match(html, /modules\/lorefy-explore-enhancements\.js\?v=20261211-explore-enh-v3/);
+  assert.match(html, /modules\/lorefy-explore-enhancements\.js\?v=20261211-explore-enh-v4/);
   assert.match(sw, /styles\/lorefy-explore-apple-v2\.css\?v=20261211-explore-apple-v6/);
-  assert.match(sw, /modules\/lorefy-explore-enhancements\.js\?v=20261211-explore-enh-v3/);
+  assert.match(sw, /modules\/lorefy-explore-enhancements\.js\?v=20261211-explore-enh-v4/);
 });
 
 test('Explore hero auto-advance, Types browse upgrades, and API media server cover hosts are wired', () => {

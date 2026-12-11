@@ -39,7 +39,7 @@ test('screens Apple Obsidian redesign leaves profile banner, avatar, and 3D spin
 test('screens Apple Obsidian stylesheet is loaded by index.html and precached in sw.js', () => {
   const index = read('index.html');
   const sw = read('sw.js');
-  const asset = 'styles/lorefy-screens-apple.css?v=20261211-screens-apple-v2';
+  const asset = 'styles/lorefy-screens-apple.css?v=20261211-screens-apple-v3';
   assert.ok(index.includes(asset));
   assert.ok(sw.includes("'./" + asset + "'"));
 });

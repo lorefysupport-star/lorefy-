@@ -645,7 +645,7 @@
       var discussItem = button(discussLabel, 'lf-work-discuss-action', 'message-square-plus', function () {
         dismissMenu();
         var titleEl = doc.querySelector('.lf-detail-content h1');
-        var posterEl = doc.querySelector('.lf-detail-content .lf-work-poster');
+        var posterEl = doc.querySelector('.lf-detail-content .lf-work-poster img, .lf-detail-content img.lf-work-poster');
         var params = new URLSearchParams(global.location ? global.location.search : '');
         var wid = params.get('novel') || params.get('work') || '';
         var detail = { kind:'work', workId:wid, title:titleEl ? titleEl.textContent.trim() : '', image:posterEl ? (posterEl.getAttribute('src') || '') : '' };

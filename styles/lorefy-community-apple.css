@@ -27,12 +27,17 @@ html .lf-app.lf-app {
   --lf-gold-bg: rgba(208, 146, 36, 0.12);
   --lf-gold-border: rgba(208, 146, 36, 0.28);
 }
-html .lf-app.lf-app.is-light,
+html .lf-app.lf-app.is-light:not(.is-custom),
 html:not([data-lorefy-theme]) .lf-app.lf-app:not(.is-dark):not(.is-pink):not(.is-sage):not(.is-sky):not(.is-sand):not(.is-lavender):not(.is-custom),
-html[data-lorefy-theme="light"] .lf-app.lf-app {
-  --lf-community-tint: #007aff;
-  --lf-editorial-accent: #7c68ee;
-  --lf-editorial-accent-soft: rgba(124, 104, 238, 0.13);
+html[data-lorefy-theme="light"] .lf-app.lf-app:not(.is-custom) {
+  --lf-community-tint: var(--ui-action, #007aff);
+  --lf-editorial-accent: var(--ui-action, #7c68ee);
+  --lf-editorial-accent-soft: color-mix(in srgb, var(--ui-action, #7c68ee) 13%, transparent);
+}
+html .lf-app.lf-app.is-custom {
+  --lf-community-tint: var(--ui-action, #007aff);
+  --lf-editorial-accent: var(--ui-action, #6e56cf);
+  --lf-editorial-accent-soft: var(--ui-selected, color-mix(in srgb, var(--ui-action, #6e56cf) 15%, transparent));
 }
 html[data-lorefy-theme="dark"] .lf-app.lf-app,
 html .lf-app.lf-app.is-dark:not(.is-custom) {

@@ -12,8 +12,10 @@
   'use strict';
 
   var DIARY_KEY = 'lorefy.user.readingDiary.v1';
-  var COMMUNITY_KEY = 'lorefy.community.posts.v1';
-  var PROGRESS_KEY = 'lorefy.readingProgress.v1';
+  var COMMUNITY_KEY = 'lorefy.user.communityPosts.v1';
+  var LEGACY_COMMUNITY_KEY = 'lorefy.community.posts.v1';
+  var PROGRESS_KEY = 'lorefy.user.progress.v2';
+  var LEGACY_PROGRESS_KEY = 'lorefy.readingProgress.v1';
   var PREFS_KEY = 'lorefy.user.preferences.v2';
   var IDENTITY_KEY = 'lorefy.identity.v1';
   var MOODS_KEY = 'lorefy.work.moods.v1';
@@ -140,7 +142,7 @@
     var factsText = (factsEl ? factsEl.textContent : '') + ' ' + (formatEl ? formatEl.textContent : '');
     var isNovel = /رواية|كتاب|novel|book|light novel/i.test(factsText);
     var ratingVal = ratingEl ? parseFloat(String(ratingEl.textContent || '').replace(/[^\d.]/g, '')) : 0;
-    var progress = readJson(PROGRESS_KEY, {}) || {};
+    var progress = readJson(PROGRESS_KEY, null) || readJson(LEGACY_PROGRESS_KEY, {}) || {};
     var progEntry = workId && progress[workId];
     var chapter = Number(progEntry && typeof progEntry === 'object' ? (progEntry.chapter || progEntry.ch || 0) : progEntry || 0);
     return {
@@ -780,6 +782,7 @@
       return;
     }
     if (typeof sys.loadCast !== 'function') return;
+    if (castCache.size >= 64) castCache.delete(castCache.keys().next().value);
     castCache.set(cacheKey, 'loading');
     Promise.resolve(sys.loadCast(workObj, { allowNetwork: true })).then(function (res) {
       var list = Array.isArray(res) ? res : (res && Array.isArray(res.cast) ? res.cast : []);
@@ -1024,6 +1027,7 @@
       card.setAttribute('data-review-dislike', isDislikeCard ? '1' : '0');
       card.style.order = mode === 'top' ? String(-Math.round(score * 100)) : String(idx);
       var hidden = (mode === 'safe' && hasSpoiler) || (mode === 'recommended' && !isRec) || (mode === 'dislikes' && !isDislikeCard);
+      card.hidden = hidden;
       if (!hidden) visible++;
     });
     var badge = bar.querySelector('.lf-work-review-count');
@@ -1106,7 +1110,7 @@
       }
     } catch (e) {}
     if (!posts.length) {
-      var stored = readJson(COMMUNITY_KEY, []);
+      var stored = readJson(COMMUNITY_KEY, null) || readJson(LEGACY_COMMUNITY_KEY, []);
       if (Array.isArray(stored)) posts = stored;
     }
     var wid = String(ctx.workId || '').toLowerCase();

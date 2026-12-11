@@ -29,7 +29,7 @@ test('work detail Apple redesign owns lorefy-screens layer, restores primary CTA
   assert.match(css, /grid-template-areas:\s*"face"\s*"meta"\s*"score"\s*!important/);
   assert.match(css, /\.lf-ml-page \.lf-clx-rest/);
   // Apple subtractions & v6 additions: hidden bottom nav on detail, collapsing bar, info strip, cast rail, histogram, bulk read
-  assert.match(css, /:has\(\.lf-detail-page\)\s*>\s*\.lf-bottom-nav[\s\S]*?display:\s*none\s*!important/);
+  assert.match(css, /\[data-screen="detail"\]\s*>\s*\.lf-bottom-nav[\s\S]*?display:\s*none\s*!important/);
   assert.match(css, /\.lf-work-sticky-bar/);
   assert.match(css, /\.lf-work-info-strip/);
   assert.match(css, /\.lf-work-cast-rail/);
@@ -67,11 +67,11 @@ test('work detail stylesheet is loaded before review-editor and precached in sw.
   const communityJs = read('modules/lorefy-community.js');
   const enhJs = read('modules/lorefy-work-enhancements.js');
   const css = read('styles/lorefy-work-apple.css');
-  assert.ok(index.includes('styles/lorefy-work-apple.css?v=20261211-work-apple-v8'));
-  assert.ok(index.includes('modules/lorefy-work-enhancements.js?v=20261211-work-enh-v6'));
+  assert.ok(index.includes('styles/lorefy-work-apple.css?v=20261211-work-apple-v9'));
+  assert.ok(index.includes('modules/lorefy-work-enhancements.js?v=20261211-work-enh-v7'));
   assert.ok(index.indexOf('styles/lorefy-work-apple.css') < index.indexOf('styles/lorefy-review-editor.css'));
-  assert.ok(sw.includes("'./styles/lorefy-work-apple.css?v=20261211-work-apple-v8'"));
-  assert.ok(sw.includes("'./modules/lorefy-work-enhancements.js?v=20261211-work-enh-v6'"));
+  assert.ok(sw.includes("'./styles/lorefy-work-apple.css?v=20261211-work-apple-v9'"));
+  assert.ok(sw.includes("'./modules/lorefy-work-enhancements.js?v=20261211-work-enh-v7'"));
   assert.match(enhJs, /enhanceStickyHeader/);
   assert.match(enhJs, /enhanceInfoStrip/);
   assert.match(enhJs, /enhanceCastRail/);

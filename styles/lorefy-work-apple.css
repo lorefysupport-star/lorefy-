@@ -76,7 +76,7 @@ html .lf-app.lf-app .lf-detail-page {
 
 /* Subtraction #1: Hide main bottom Tab Bar on pushed Work Detail screen (Apple iOS HIG) */
 html .lf-app.lf-app[data-screen="detail"] > .lf-bottom-nav,
-html .lf-app.lf-app:has(.lf-detail-page) > .lf-bottom-nav {
+html .lf-app.lf-app[data-screen="detail"] > .lf-bottom-nav {
   display: none !important;
 }
 
