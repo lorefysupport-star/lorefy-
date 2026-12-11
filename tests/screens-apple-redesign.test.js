@@ -15,13 +15,17 @@ test('screens Apple Obsidian redesign owns lorefy-screens layer and covers every
     '.lf-profile-section-tabs',
     '.lf-detail-page',
     '.lf-rating-sheet',
-    '.lf-explore-cinema .lf-explore-feature-card',
-    '.lf-library-cinema .lf-library-grid:not(.is-spine-view) .lf-library-card',
+    '.lf-explore-cinema .lf-explore-feature',
+    '.lf-explore-cinema .lf-explore-work',
+    '.lf-library-cinema .lf-library-grid:not(.is-spine-view):not(.is-showcase-view) .lf-library-card',
+    '.lf-library-cinema .lf-library-tabs button',
     '.lf-notifications-page .lf-inbox-group',
     '.lf-settings-sheet'
   ]) {
     assert.ok(css.includes(selector), 'Missing selector: ' + selector);
   }
+  assert.doesNotMatch(css, /#6cf2d8/i);
+  assert.match(css, /\[data-screen="discover"\],\s*\[data-screen="library"\]/);
   assert.match(css, /@media\s*\(prefers-reduced-transparency:\s*reduce\)/);
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
 });
@@ -35,7 +39,7 @@ test('screens Apple Obsidian redesign leaves profile banner, avatar, and 3D spin
 test('screens Apple Obsidian stylesheet is loaded by index.html and precached in sw.js', () => {
   const index = read('index.html');
   const sw = read('sw.js');
-  const asset = 'styles/lorefy-screens-apple.css?v=20261211-screens-apple-v1';
+  const asset = 'styles/lorefy-screens-apple.css?v=20261211-screens-apple-v2';
   assert.ok(index.includes(asset));
   assert.ok(sw.includes("'./" + asset + "'"));
 });

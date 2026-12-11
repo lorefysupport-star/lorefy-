@@ -67,7 +67,7 @@ const CORE = [
   './styles/lorefy-home-rails.css?v=20261207-home-rails-v4',
   './styles/lorefy-community-apple.css?v=20261211-community-apple-v10',
   './styles/lorefy-home-apple.css?v=20261211-home-apple-v3',
-  './styles/lorefy-screens-apple.css?v=20261211-screens-apple-v1',
+  './styles/lorefy-screens-apple.css?v=20261211-screens-apple-v2',
   './styles/lorefy-work-apple.css?v=20261211-work-apple-v3',
   './modules/lorefy-work-enhancements.js?v=20261211-work-enh-v2',
   './assets/home/community-feather-empty.jpg',

@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-11T16:10:58.436Z
-Source commit: 02ef4bed6c1c5c424cf83a0036d80d75e02467df
+Observed: 2026-12-11T16:17:14.244Z
+Source commit: 87ef1d77e99d99d87129a2070999c21dce311d74
 
 # Tests Source Inventory
 
@@ -433,7 +433,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/safety-studio.test.js](../../tests/safety-studio.test.js) (4898 bytes)
 - [tests/screen-attribute.test.js](../../tests/screen-attribute.test.js) (827 bytes)
 - [tests/screen-sheets.test.js](../../tests/screen-sheets.test.js) (4475 bytes)
-- [tests/screens-apple-redesign.test.js](../../tests/screens-apple-redesign.test.js) (1781 bytes)
+- [tests/screens-apple-redesign.test.js](../../tests/screens-apple-redesign.test.js) (2012 bytes)
 - [tests/screenshot-regressions.test.js](../../tests/screenshot-regressions.test.js) (3519 bytes)
 - [tests/scroll-restoration-batching.test.js](../../tests/scroll-restoration-batching.test.js) (5387 bytes)
 - [tests/search-editions.test.js](../../tests/search-editions.test.js) (6849 bytes)
