@@ -65,7 +65,7 @@ html[lang="en"] .lf-app .lf-home-switch > button { padding: 0 4px; font-size: 14
 .lf-hr-track::-webkit-scrollbar { display: none; }
 .lf-hr-track > * { flex: none; scroll-snap-align: start; }
 .lf-hr-track > button { transition: transform 160ms var(--lf-hr-ease); -webkit-tap-highlight-color: transparent; }
-.lf-hr-track > button:active { transform: scale(0.97); }
+.lf-hr-track > button:active { transform: var(--lf-hr-press-transform, scale(0.97)); outline: var(--lf-hr-press-outline, none); outline-offset: 3px; }
 .lf-hr-track > button:focus-visible { outline: 2px solid var(--ui-action); outline-offset: 3px; }
 .lf-hr-type {
   display: inline-flex; align-self: flex-start; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
@@ -107,7 +107,7 @@ html[lang="en"] .lf-app .lf-home-switch > button { padding: 0 4px; font-size: 14
   background: none; color: var(--ui-ink); font: inherit; text-align: start; letter-spacing: 0; cursor: pointer;
   transition: background-color 160ms ease, transform 160ms var(--lf-hr-ease); -webkit-tap-highlight-color: transparent;
 }
-.lf-app .lf-hr-chart-row:active { background: var(--ui-fill); transform: scale(0.98); }
+.lf-app .lf-hr-chart-row:active { background: var(--ui-fill); transform: var(--lf-hr-press-transform, scale(0.98)); }
 .lf-hr-chart-row:focus-visible { outline: 2px solid var(--ui-action); outline-offset: 2px; }
 .lf-hr-chart-rank {
   flex: none; width: 34px; color: var(--ui-ink); font-size: 30px; font-weight: 900; line-height: 1; text-align: center;
@@ -213,7 +213,9 @@ html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-fri
 .lf-home-screen[data-home-view="home"] .lf-friend-activity, .lf-home-screen[data-home-view="community"] > .lf-community-page > article:nth-of-type(3) { animation-delay: 90ms; }
 .lf-hr-tail > .lf-hr-section, .lf-home-screen[data-home-view="community"] > .lf-community-page > article:nth-of-type(4) { animation-delay: 120ms; }
 
+html[data-lorefy-motion='reduced'] .lf-home-screen { --lf-hr-press-transform: none; --lf-hr-press-outline: 2px solid var(--ui-ink); }
 @media (prefers-reduced-motion: reduce) {
+  .lf-home-screen { --lf-hr-press-transform: none; --lf-hr-press-outline: 2px solid var(--ui-ink); }
   .lf-home-switch::before, .lf-hr-track > button, .lf-hr-chart-row { transition: none; }
   .lf-hr-skeleton { animation: none; }
   .lf-hr-section, .lf-home-screen[data-home-view] .lf-friend-activity,

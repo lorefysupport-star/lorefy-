@@ -121,3 +121,21 @@ The sampled review card actions had localized names and 44 px touch targets in b
 | R2-N1 · Medium | Refresh drops keyboard focus while the inbox loads · `modules/lorefy-notification-center.js:71,80` | A controlled 70 ms busy state applied to the mounted inbox moved focus off Refresh, and completing the refresh did not recover it. Confirmed in Arabic and English. | Keep the refresh button focusable with its busy and disabled states announced. Ignore repeat activation while busy and preserve the pending styling. The simulated browser refresh and regression test both passed. **web-accessibility**, **test-driven-development**. |
 
 The empty demo inbox exposes localized category names and an empty status. Existing notification navigation tests cover receipt routes. Live receipt paging and Android push delivery remain outside this evidence.
+
+### Settings and interface
+
+The Settings sheet and Customize appearance tab exposed localized dialog names. In both languages at 320 px, selecting Light and Lavender updated the pressed state. An invalid hex value displayed an associated error. Applying `#5187bd` returned focus to the color field and saved `custom-light-5187bd` to local storage. The Home motion row below records a gap in the app’s Reduce motion setting. **UI UX Pro Max**, **ui-design**, **taste**, **frontend-design**.
+
+### Onboarding and sign-in
+
+| ID and severity | Finding and source | Evidence | Fix and skill |
+| --- | --- | --- | --- |
+| R2-S1 · Low | Sign-in language button announces an English label in Arabic · `auth/lorefy-auth.js:15` | On the signed-out demo, Chromium announces “Language” in both locales. The visible button reads EN in Arabic and ع in English. The provider and legal controls have localized names. Signed-out page width was 320 px with no horizontal overflow and targets of 44 px or larger. | Use a localized action name indicating the destination language when the sign-in UI is next edited. **accessibility**, **web-design-guidelines**. |
+
+Onboarding UI source and existing choice, RTL and reduced-motion tests were reviewed. Browser evidence here covers the signed-out entry. Provider login and onboarding completion were excluded from the browser run.
+
+### Home follow-ups from Round 1
+
+| ID and severity | Finding and source | Evidence | Fix and skill |
+| --- | --- | --- | --- |
+| U2 · Low | Rail press feedback scales cards in reduced motion · `styles/lorefy-home-rails.css:68,110` | Chromium measured 0.97 scaling on the release card and 0.98 on the trending row while pressed, under both system reduction and Lorefy’s own switch. | Disable press scaling for either preference. A release or review card shows an ink-colored outline, while a trending row retains its fill. Chromium verified fixed geometry and visible feedback for releases and trends in both languages. **ui-animation**, **motion-design**, **Apple Design**. |
