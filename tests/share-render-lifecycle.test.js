@@ -7,7 +7,8 @@ function harness(stage){
  const scope={job:1,thumbJob:-1,lastRender:null,backdrop:null,choices:{closest:()=>null},exportFont:()=>'"Lorefy Cairo", sans-serif',setTimeout:task=>queue.push(task),
   root:{document:{fonts:{load:()=>stage==='fonts'?gate.promise:Promise.resolve()},createElement(){calls.canvases++;return{getContext:()=>({scale(){}}),toBlob(cb){calls.encodes++;cb({});},toDataURL(){return'preview';}};}},File:function(){calls.files++;},URL:{createObjectURL:()=> 'blob:preview',revokeObjectURL(){}}},
   current:()=>alive,closeEditor(){alive=false;},loadPage:async()=>{calls.loads++;return stage==='page'?gate.promise:loaded;},model:{kind:'list',profile:{avatar:stage==='avatar'?'avatar':''}},s:{showProfile:true},page:0,palette:()=>({}),theme:()=>({}),image:async()=>{calls.images++;return gate.promise;},draw(){calls.draws++;},en:true,preview:{style:{}},status:{},retry:{},thumbs:[],settings:s=>s,pageCount:()=>1,lock(){calls.locks++;},file:null,url:null};
- vm.runInNewContext(source.slice(start,end),scope);
+ const fonts=source.slice(source.indexOf(' async function loadFonts('),source.indexOf(' function clean('));
+ vm.runInNewContext(fonts+source.slice(start,end),scope);
  return{scope,calls,gate,loaded,queue,close(){alive=false;}};
 }
 async function flush(){for(let i=0;i<8;i++)await Promise.resolve();}

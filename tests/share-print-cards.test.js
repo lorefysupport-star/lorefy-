@@ -49,6 +49,24 @@ test('blank cover sources can render while failures for supplied sources stay re
   await assert.rejects(share.loadPage(model, chosen, 0, async () => null), { code: 'LOREFY_SHARE_MEDIA_UNAVAILABLE' });
 });
 
+test('Arabic export text uses the numeric face for both standalone and mixed-script digits', () => {
+  const model = share.normalize({kind: 'review', title: 'طبعة ٢٠٢٦', rating: 4.5});
+  const chosen = share.settings({template: 'poster', font: 'kufi'});
+  const calls = [];
+  const ctx = {
+    fillRect() {},
+    measureText: value => ({width: value.length * 14}),
+    fillText(value) { calls.push([value, this.font]); }
+  };
+  const loaded = {plan: share.plan(model, chosen, 0), images: []};
+  share.draw(ctx, model, chosen, loaded, share.palette(chosen), 'ar');
+  for (const expected of ['طبعة ٢٠٢٦', '٤٫٥']) {
+    assert.match(calls.find(([value]) => value.includes(expected))[1], /"Lorefy Digits", "Lorefy Kufi"/);
+  }
+  share.draw(ctx, model, chosen, loaded, share.palette(chosen), 'en');
+  assert.match(calls.find(([value]) => value === '4.5 / 5')[1], /px "Lorefy Kufi"/);
+});
+
 test('author list options hand the ordered authors to the editable image studio', () => {
   const source = fs.readFileSync('modules/lorefy-profile-sections.js', 'utf8');
   let opened, focused = false;

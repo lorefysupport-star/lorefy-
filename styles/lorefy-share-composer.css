@@ -7,6 +7,7 @@
 @font-face{font-family:"Lorefy Rubik";src:url("../assets/share-fonts/rubik-ar.woff2") format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:"Lorefy Naskh";src:url("../assets/share-fonts/naskh.woff2") format("woff2");font-weight:400 700;font-display:swap}
 @font-face{font-family:"Lorefy Naskh";src:url("../assets/share-fonts/naskh-ar.woff2") format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Lorefy Digits";src:url("../assets/share-fonts/naskh-ar.woff2") format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0660-066C}
 @font-face{font-family:"Lorefy Kufi";src:url("../assets/share-fonts/kufi.woff2") format("woff2");font-weight:400 700;font-display:swap}
 @font-face{font-family:"Lorefy Kufi";src:url("../assets/share-fonts/kufi-ar.woff2") format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:"Lorefy Tajawal";src:url("../assets/share-fonts/tajawal-medium.woff2") format("woff2");font-weight:500;font-display:swap}

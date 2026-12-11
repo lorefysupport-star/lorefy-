@@ -31,6 +31,13 @@
   dawn:{background:'#fbf2df',bottom:'#ecdfc7',accent:'#933828',ink:'#251e1b'}
  };
  function exportFont(id){var f=fonts.find(function(v){return v.id===id;})||fonts[0];return '"'+f.family+'", '+(id==='serif'?'Georgia, serif':'Arial, sans-serif');}
+ async function loadFonts(doc,font,en){
+  if(!doc.fonts)return;
+  var family=exportFont(font).split(',')[0],sample='Lorefy قراءة';
+  var loads=[doc.fonts.load('500 32px '+family,sample),doc.fonts.load('700 64px '+family,sample)];
+  if(!en)loads.push(doc.fonts.load('700 64px "Lorefy Digits"','٠١٢٣٤٥٦٧٨٩٫'));
+  await Promise.all(loads);
+ }
  function clean(value,max){return String(value==null?'':value).trim().slice(0,max||500);}
  function media(value){value=String(value||'').trim();return /^data:image\//i.test(value)?value.length<=16*1024*1024?value:'':clean(value,5000);}
  function color(value,fallback){return /^#[0-9a-f]{6}$/i.test(value||'')?value.toLowerCase():fallback;}
@@ -316,7 +323,8 @@
  }
  function draw(ctx,model,s,loaded,colors,language){
   var p=loaded.plan,W=p.width,H=p.height,en=language==='en',align=en?'left':'right';
-  var c=surface(s,colors,loaded),font=exportFont(s.font),num=new Intl.NumberFormat(en?'en':'ar-u-nu-arab',{maximumFractionDigits:2});
+  var c=surface(s,colors,loaded),digits=en?'':'"Lorefy Digits", ',font=digits+exportFont(s.font);
+  var num=new Intl.NumberFormat(en?'en':'ar-u-nu-arab',{maximumFractionDigits:2});
   var title=model.title||kindLabel(model,en),label=kindLabel(model,en);
   function rule(x,y,w,color){fill(ctx,box(x,y,w,2),color||c.rule);}
   function type(raw,r,size,options){
@@ -480,10 +488,7 @@
  }
  async function buildFile(input,options,loader,name){
   var model=normalize(input),s=settings(options),doc=root.document,lang=doc.documentElement?.lang==='en'?'en':'ar';
-  if(doc.fonts){
-   var family=exportFont(s.font).split(',')[0];
-   await Promise.all([doc.fonts.load('500 32px '+family,'Lorefy قراءة'),doc.fonts.load('700 64px '+family,'Lorefy قراءة')]);
-  }
+  await loadFonts(doc,s.font,lang==='en');
   var loaded=await loadPage(model,s,0,loader);
   if(s.showProfile&&model.profile.avatar)loaded.avatar=await loader(model.profile.avatar);
   var canvas=doc.createElement('canvas');canvas.width=loaded.plan.width;canvas.height=loaded.plan.height;
@@ -646,10 +651,7 @@
    function latest(){return current()&&request===job;}
    function requestImage(src,item){return latest()?image(src,item,latest):Promise.resolve(null);}
    try{
-    var family=exportFont(s.font).split(',')[0],sample='Lorefy قراءة';
-    if(root.document.fonts){
-     await Promise.all([root.document.fonts.load('500 32px '+family,sample),root.document.fonts.load('700 42px '+family,sample)]);
-    }
+    await loadFonts(root.document,s.font,en);
     if(!latest())return;
     var loaded=await loadPage(model,s,page,requestImage);if(!latest())return;
     if(s.showProfile&&model.profile.avatar)loaded.avatar=await requestImage(model.profile.avatar);if(!latest())return;
