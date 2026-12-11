@@ -37,13 +37,25 @@ html[lang="en"] .lf-app .lf-home-switch > button { padding: 0 4px; font-size: 14
   html .lf-app .lf-home-screen[data-home-view="community"] > .lf-community-page > .lf-friend-activity { display: none !important; }
 }
 
+@media (max-width: 360px) {
+  @layer lorefy-home-cinema {
+    .lf-app .lf-home-screen[data-home-view] > .lf-social-header { padding-inline: 16px !important; }
+    .lf-home-screen[data-home-view] .lf-greeting-row { gap: 6px !important; }
+  }
+  html[lang="en"] .lf-home-switch {
+    grid-template-columns: minmax(44px, 1fr) minmax(max-content, 1fr);
+  }
+  html[lang="en"] .lf-home-switch::before { display: none; }
+  html[lang="en"] .lf-app .lf-home-switch > button[aria-selected="true"] { background: var(--ui-ink); }
+}
+
 /* Shared rail parts */
 .lf-hr-section { margin: 20px 0 4px; }
 .lf-hr-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 0 16px 12px; }
 .lf-app .lf-hr-head h2 { margin: 0; color: var(--ui-ink); font-size: 22px; font-weight: 800; line-height: 1.2; letter-spacing: 0; }
 .lf-hr-head small { display: block; margin-top: 3px; color: var(--ui-secondary); font-size: 13px; }
-.lf-app .lf-hr-more {
-  flex: none; min-height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--ui-fill);
+.lf-app :is(.lf-hr-more, .lf-hr-retry) {
+  flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--ui-fill);
   color: var(--ui-ink); font: inherit; font-size: 13px; font-weight: 700; letter-spacing: 0; cursor: pointer;
 }
 .lf-hr-track {
@@ -165,7 +177,7 @@ html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-fri
   position: absolute; top: -22px; inset-inline-end: 12px; color: var(--tier, var(--ui-action)); opacity: 0.25;
   font-size: 112px; font-weight: 900; line-height: 1; pointer-events: none;
 }
-.lf-hr-quote p {
+.lf-hr-quote-copy {
   position: relative; display: -webkit-box; margin: 0; overflow: hidden; -webkit-line-clamp: 4; -webkit-box-orient: vertical;
   font-size: 15px; line-height: 1.55;
 }
@@ -176,10 +188,15 @@ html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-fri
 .lf-hr-quote-who small { overflow: hidden; color: var(--ui-secondary); font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
 .lf-hr-score {
   flex: none; padding: 5px 9px; border-radius: 10px; font-size: 14px; font-weight: 800;
-  background: color-mix(in srgb, var(--tier, var(--ui-action)) 18%, transparent); color: var(--tier, var(--ui-action));
+  background: color-mix(in srgb, var(--tier, var(--ui-action)) 18%, transparent); color: var(--ui-ink);
 }
 
 /* Loading placeholders sized like the rail they stand for, so nothing jumps when it arrives. */
+.lf-hr-slot:not([data-state="error"]) > .lf-hr-status {
+  position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.lf-hr-slot[data-state="error"] { margin: 20px 16px 4px; }
+.lf-hr-status { margin: 0 0 8px; color: var(--ui-secondary); }
 .lf-hr-skeleton { height: 290px; margin: 20px 16px 4px; border-radius: 26px; background: var(--ui-fill); animation: lf-hr-pulse 1.4s ease-in-out infinite; }
 .lf-hr-skeleton[data-rail="trending"] { height: 345px; border-radius: 20px; }
 @keyframes lf-hr-pulse { 50% { opacity: 0.55; } }
@@ -192,7 +209,7 @@ html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-fri
 .lf-home-screen[data-home-view="community"] > .lf-community-page > article.lf-community-review-post {
   animation: lf-hr-rise 280ms var(--lf-hr-ease) both;
 }
-.lf-hr-rails > :nth-child(2), .lf-home-screen[data-home-view="community"] > .lf-community-page > article:nth-of-type(2) { animation-delay: 50ms; }
+.lf-hr-rails > :nth-child(2) > .lf-hr-section, .lf-home-screen[data-home-view="community"] > .lf-community-page > article:nth-of-type(2) { animation-delay: 50ms; }
 .lf-home-screen[data-home-view="home"] .lf-friend-activity, .lf-home-screen[data-home-view="community"] > .lf-community-page > article:nth-of-type(3) { animation-delay: 90ms; }
 .lf-hr-tail > .lf-hr-section, .lf-home-screen[data-home-view="community"] > .lf-community-page > article:nth-of-type(4) { animation-delay: 120ms; }
 

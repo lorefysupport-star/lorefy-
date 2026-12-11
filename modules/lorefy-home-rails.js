@@ -14,6 +14,7 @@
     "Sci-Fi":"خيال علمي", "Slice of Life":"شريحة من الحياة", Sports:"رياضي", Supernatural:"خوارق", Thriller:"إثارة" };
   var RANK_KEY = "lorefy.home.trend-ranks.v1";
   var rails = { fresh:null, trending:null }, moves = {}, requested = {}, waits = {}, scheduled = false;
+  var paintedRows = new WeakMap();
 
   function en() { return doc.documentElement.lang === "en"; }
   function t(ar, english) { return en() ? english : ar; }
@@ -60,7 +61,7 @@
     var work = row.work, start = row.start || {};
     var since = start.month ? MONTHS[en() ? "en" : "ar"][start.month - 1] + " " + start.year : start.year || "";
     var meta = [since && t("بدأت ", "Started ") + since, work.ch ? work.ch + t(" فصل", " ch.") : ""].filter(Boolean).join(" · ");
-    var card = el("button", { type:"button", class:"lf-hr-spot", role:"listitem", "aria-label":t("فتح ", "Open ") + title(work) }, [
+    var card = el("button", { type:"button", class:"lf-hr-spot", "aria-label":t("فتح ", "Open ") + title(work) }, [
       image(cover(work), "lf-hr-spot-wash"),
       el("span", { class:"lf-hr-spot-index", "aria-hidden":"true", dir:"ltr", text:String(index + 1).padStart(2, "0") }),
       image(cover(work), "lf-hr-spot-cover"),
@@ -101,7 +102,7 @@
     var work = row.work, info = [work.type, genres(row.genres)].filter(Boolean).join(" · ");
     var badge = moveBadge(moves[String(work.id)]);
     var label = (index + 1) + ". " + (badge ? badge.label + ". " : "") + t("فتح ", "Open ") + title(work);
-    var card = el("button", { type:"button", class:"lf-hr-chart-row", role:"listitem", "aria-label":label }, [
+    var card = el("button", { type:"button", class:"lf-hr-chart-row", "aria-label":label }, [
       el("span", { class:"lf-hr-chart-place", "aria-hidden":"true" }, [
         el("span", { class:"lf-hr-chart-rank", dir:"ltr", text:String(index + 1) }),
         badge && el("span", { class:"lf-hr-chart-move", "data-move":badge.kind, dir:"ltr", text:badge.text })
@@ -118,7 +119,7 @@
   function chart(rows) {
     var columns = [];
     for (var i = 0; i < rows.length; i += 3) {
-      columns.push(el("div", { class:"lf-hr-chart-column", role:"list" }, rows.slice(i, i + 3).map(function (row, j) { return chartRow(row, i + j); })));
+      columns.push(el("div", { class:"lf-hr-chart-column" }, rows.slice(i, i + 3).map(function (row, j) { return chartRow(row, i + j); })));
     }
     return el("div", { class:"lf-hr-track lf-hr-chart" }, columns);
   }
@@ -130,9 +131,9 @@
       var workCard = review.querySelector(".lf-community-work-card"), workName = workCard && (workCard.getAttribute("data-work-title") || ""), art = review.querySelector(".lf-community-work-card img");
       var score = Number(review.getAttribute("data-review-rating"));
       if (!copy || !copy.textContent.trim()) return null;
-      var card = el("button", { type:"button", class:"lf-hr-quote", role:"listitem", "data-tier":Number.isFinite(score) ? tier(score) : null }, [
+      var card = el("button", { type:"button", class:"lf-hr-quote", "data-tier":Number.isFinite(score) ? tier(score) : null }, [
         el("span", { class:"lf-hr-quote-mark", "aria-hidden":"true", text:"”" }),
-        el("p", { dir:"auto", "data-no-translate":"1", text:copy.textContent.trim() }),
+        el("span", { class:"lf-hr-quote-copy", dir:"auto", "data-no-translate":"1", text:copy.textContent.trim() }),
         el("span", { class:"lf-hr-quote-foot" }, [
           image(art && art.getAttribute("src"), "lf-hr-quote-cover"),
           el("span", { class:"lf-hr-quote-who" }, [el("b", { dir:"auto", text:author ? author.textContent : "" }),
@@ -151,7 +152,7 @@
     }).filter(Boolean);
   }
 
-  function track(cards) { return el("div", { class:"lf-hr-track", role:"list" }, cards); }
+  function track(cards) { return el("div", { class:"lf-hr-track" }, cards); }
 
   function load(kind) {
     var catalog = global.LorefyApiCatalog, mixer = global.LorefyTasteMix;
@@ -161,34 +162,78 @@
     if (!catalog || !catalog.homeRail) {
       // The catalog script loads after first paint; nothing else wakes us when it arrives.
       waits[kind] = (waits[kind] || 0) + 1;
-      if (waits[kind] > 10) { requested[kind] = { at:Date.now(), types:types }; rails[kind] = []; schedule(); }
+      if (waits[kind] > 10) { requested[kind] = { at:Date.now(), types:types }; rails[kind] = false; schedule(); }
       else global.setTimeout(schedule, 1000);
       return;
     }
-    requested[kind] = { at:Date.now(), types:types };
-    catalog.homeRail(kind).then(function (rows) { rails[kind] = rows; if (kind === "trending") moves = rankMoves(rows); }, function () { rails[kind] = []; }).then(schedule);
+    var request = requested[kind] = { at:Date.now(), types:types };
+    catalog.homeRail(kind).then(function (rows) {
+      if (requested[kind] !== request) return;
+      rails[kind] = rows;
+      if (kind === "trending") moves = rankMoves(rows);
+      schedule();
+    }, function () {
+      if (requested[kind] !== request) return;
+      rails[kind] = false;
+      schedule();
+    });
+  }
+
+  function railFeedback(kind, rows) {
+    if (rows === null) return kind === "fresh" ? t("جارٍ تحميل الإصدارات الجديدة…", "Loading new releases…")
+      : t("جارٍ تحميل الأعمال الرائجة…", "Loading trending works…");
+    if (rows === false) return kind === "fresh" ? t("تعذر تحميل الإصدارات الجديدة.", "Could not load new releases.")
+      : t("تعذر تحميل الأعمال الرائجة.", "Could not load trending works.");
+    return "";
   }
 
   function paintRails(screen, page) {
     var head = screen.querySelector(":scope > .lf-hr-rails");
     if (!head) {
       head = el("div", { class:"lf-hr-rails" });
+      head.addEventListener("focusout", schedule);
       var anchor = screen.querySelector(":scope > .lf-home-community-heading") || screen.querySelector(":scope > .lf-social-header");
       anchor.insertAdjacentElement("afterend", head);
     }
     // One slot per rail, so a rail that arrives late never redraws (and re-animates) the one above it.
     ["fresh", "trending"].forEach(function (kind, index) {
       var rows = rails[kind], slot = head.children[index];
-      var key = (rows === null ? "wait" : rows.length) + "|" + doc.documentElement.lang;
-      if (slot && slot.dataset.key === key) return;
-      var next = rows === null ? el("div", { class:"lf-hr-skeleton", "data-rail":kind, "aria-hidden":"true" })
-        : !rows.length ? el("div", { hidden:true })
-        : kind === "fresh" ? el("section", { class:"lf-hr-section", "data-rail":"fresh" },
-          [header(t("إصدارات جديدة", "New releases"), t("بدأت خلال الأشهر الماضية", "Started in recent months")), track(rows.slice(0, 8).map(spotCard))])
-        : el("section", { class:"lf-hr-section", "data-rail":"trending" },
-          [header(t("رائج الآن", "Trending now"), t("الأكثر قراءة وحديثًا هذه الأيام", "What readers are on right now")), chart(rows.slice(0, 12))]);
-      next.dataset.key = key;
-      if (slot) slot.replaceWith(next); else head.appendChild(next);
+      var lang = doc.documentElement.lang;
+      if (!slot) {
+        slot = el("div", { class:"lf-hr-slot", tabindex:"-1" }, [el("p", { class:"lf-hr-status", role:"status" })]);
+        head.appendChild(slot);
+      }
+      var focused = doc.activeElement;
+      if (focused !== slot && slot.contains(focused)) return;
+      if (paintedRows.get(slot) === rows && slot.dataset.lang === lang) return;
+      var status = slot.children[0], current = slot.children[1], next;
+      slot.dataset.lang = lang;
+      slot.dataset.state = rows === false ? "error" : "content";
+      paintedRows.set(slot, rows);
+      status.textContent = railFeedback(kind, rows);
+      if (rows === null) next = el("div", { class:"lf-hr-skeleton", "data-rail":kind, "aria-hidden":"true" });
+      else if (rows === false) {
+        var retryLabel = kind === "fresh" ? t("إعادة تحميل الإصدارات الجديدة", "Retry new releases")
+          : t("إعادة تحميل الأعمال الرائجة", "Retry trending works");
+        next = el("button", { type:"button", class:"lf-hr-retry", "aria-label":retryLabel, text:t("إعادة المحاولة", "Retry") });
+        next.addEventListener("click", function () {
+          if (slot.contains(doc.activeElement)) slot.focus({ preventScroll:true });
+          rails[kind] = null;
+          delete requested[kind];
+          waits[kind] = 0;
+          enhance();
+        });
+      } else if (rows.length) {
+        next = el("section", { class:"lf-hr-section", "data-rail":kind }, kind === "fresh"
+          ? [header(t("إصدارات جديدة", "New releases"), t("بدأت خلال الأشهر الماضية", "Started in recent months")), track(rows.slice(0, 8).map(spotCard))]
+          : [header(t("رائج الآن", "Trending now"), t("الأكثر قراءة وحديثًا هذه الأيام", "What readers are on right now")), chart(rows.slice(0, 12))]);
+      }
+      if (current && next) current.replaceWith(next);
+      else if (current) current.remove();
+      else if (next) slot.appendChild(next);
+      if (focused === slot && rows !== null) {
+        (slot.querySelector("button") || screen.querySelector('.lf-home-switch [data-view="home"]'))?.focus({ preventScroll:true });
+      }
     });
     var tail = screen.querySelector(":scope > .lf-hr-tail");
     if (!tail) { tail = el("div", { class:"lf-hr-tail" }); page.insertAdjacentElement("afterend", tail); }
@@ -200,7 +245,10 @@
       tail.dataset.key = ids;
       var quotes = quoteCards(page, screen);
       var more = el("button", { type:"button", class:"lf-hr-more", text:t("عرض المزيد", "See more") });
-      more.addEventListener("click", function () { setView(screen, "community"); });
+      more.addEventListener("click", function () {
+        setView(screen, "community");
+        screen.querySelector('.lf-home-switch [data-view="community"]')?.focus({ preventScroll:true });
+      });
       tail.replaceChildren(quotes.length ? el("section", { class:"lf-hr-section", "data-rail":"reviews" },
         [header(t("آخر مراجعات المجتمع", "Latest community reviews"), null, more), track(quotes)]) : "");
     }
