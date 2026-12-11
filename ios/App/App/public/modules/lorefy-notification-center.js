@@ -69,7 +69,7 @@
     button.addEventListener('click',function(){state.filter=key;render(state.props);});
     button.addEventListener('keydown',function(e){var keys=Object.keys(labels),at=keys.indexOf(key),next;if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();next=e.key==='Home'?0:e.key==='End'?keys.length-1:(at+(e.key===(state.props.language==='en'?'ArrowRight':'ArrowLeft')?1:-1)+keys.length)%keys.length;state.buttons.get(keys[next]).click();state.buttons.get(keys[next]).focus();});
     tabs.appendChild(button);state.buttons.set(key,button);});
-   refresh.addEventListener('click',function(){state.props.refresh();});more.addEventListener('click',function(){state.props.older();});
+   refresh.addEventListener('click',function(){if(!state.props.loading)state.props.refresh();});more.addEventListener('click',function(){state.props.older();});
   }
   state.props=p;var local=Array.from(page.querySelectorAll('.lf-local-notification'));
   state.localSignature=local.map(function(n){return n.getAttribute('data-local-kind')+n.getAttribute('data-local-read');}).join('|');
@@ -77,7 +77,7 @@
   var localVisible=0;local.forEach(function(n){var matches=state.filter==='all'||(state.filter==='unread'?n.getAttribute('data-local-read')!=='true':n.getAttribute('data-local-kind')===state.filter);if(n.hidden===matches)n.hidden=!matches;if(matches)localVisible++;});
   var all=select(p.rows,'all'),unread=all.filter(function(r){return !r.read_at;}).length+local.filter(function(n){return n.getAttribute('data-local-read')!=='true';}).length;
   state.refresh.setAttribute('aria-label',en?'Refresh notifications':'تحديث الإشعارات');state.refresh.title=state.refresh.getAttribute('aria-label');
-  state.refresh.disabled=!!p.loading;state.refresh.setAttribute('aria-busy',String(!!p.loading));
+  state.refresh.setAttribute('aria-disabled',String(!!p.loading));state.refresh.setAttribute('aria-busy',String(!!p.loading));
   state.tabs.setAttribute('aria-label',en?'Notification categories':'أنواع الإشعارات');state.toolbar.dir=en?'ltr':'rtl';
   state.buttons.forEach(function(button,key){button._label.textContent=labels[key][en?1:0];button.setAttribute('aria-selected',String(state.filter===key));button.tabIndex=state.filter===key?0:-1;
    if(key==='unread'){button._count.textContent=unread?String(unread>99?'99+':unread):'';button._count.hidden=!unread;}});

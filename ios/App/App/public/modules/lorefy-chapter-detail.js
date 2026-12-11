@@ -281,8 +281,11 @@
       feedback(text('حُفظت ملاحظتك الخاصة ولم تُنشر.', 'Saved privately. Not published.'));
     });
     privateSave.appendChild(el('span', '', text('حفظ خاص', 'Save privately'))); actions.appendChild(privateSave);
-    var cancel = button('إغلاق تقييم الفصل', '', null, function () { expanded = 0; render(section, info); });
-    cancel.textContent = 'إلغاء'; actions.appendChild(cancel);
+    var cancel = button(text('إغلاق تقييم الفصل', 'Close chapter review'), '', null, function () {
+      expanded = 0; render(section, info);
+      section.querySelector('.lf-chapter-row[data-chapter="'+chapter+'"]')?.focus();
+    });
+    cancel.textContent = text('إلغاء', 'Cancel'); actions.appendChild(cancel);
     var demo = global.LorefyBackend && global.LorefyBackend.mode === 'demo';
     var saveLabel = text('إضافة للفصل', 'Add to chapter');
     var save = el('button', 'lf-chapter-save', saveLabel); save.type = 'submit'; actions.appendChild(save);
@@ -332,8 +335,7 @@
     if (recent) {
       var resume = button('العودة إلى آخر فصل قيّمته، الفصل ' + recent, 'lf-chapter-resume', 'bookmark', function () {
         selected = recent; expanded = recent; render(section, info);
-        var active = section.querySelector('.lf-chapter-row[aria-expanded="true"]');
-        if (active) active.scrollIntoView({ block: 'center' });
+        section.querySelector('.lf-chapter-editor input[type="range"]')?.focus();
       });
       resume.appendChild(el('span', '', 'آخر تقييم · الفصل ' + recent)); header.appendChild(resume);
     }
@@ -383,7 +385,11 @@
           var end = Math.min(first + 9, info.total);
           var chip = el('button', 'lf-chapter-range-chip' + (end <= readCount ? ' is-read' : ''), first === end ? String(first) : first + '–' + end);
           chip.type = 'button'; chip.dir = 'ltr'; chip.dataset.last = String(end); chip.setAttribute('aria-pressed', String(first === activeStart));
-          chip.addEventListener('click', function () { if (first === activeStart) return; selected = first; expanded = 0; render(section, info); });
+          chip.addEventListener('click', function () {
+            if (first === activeStart) return;
+            selected = first; expanded = 0; render(section, info);
+            section.querySelector('.lf-chapter-range-chip[aria-pressed="true"]')?.focus({preventScroll:true});
+          });
           if (first === activeStart) activeChip = chip;
           ranges.appendChild(chip);
         })(start);
@@ -415,7 +421,7 @@
         announce(section,text('أدخل رقم فصل صحيحًا','Enter a valid chapter number.')); return;
       }
       selected = Number(input.value); expanded = selected; render(section, info);
-      var active = section.querySelector('.lf-chapter-editor'); if (active) active.scrollIntoView({ block: 'nearest' });
+      section.querySelector('.lf-chapter-editor input[type="range"]')?.focus();
     });
     controls.appendChild(jump); section.appendChild(controls);
     var list = el('div', 'lf-chapter-list');
@@ -432,7 +438,7 @@
         if (info.total) { item.classList.toggle('is-read', number <= readCount); item.classList.toggle('is-next', number === next); }
         var row = button(text('الفصل ','Chapter ') + number + (expanded === number ? text('، إغلاق التقييم',', close review') : text('، فتح التقييم والتعليق',', open review and discussion')), 'lf-chapter-row', null, function () {
           expanded = expanded === number ? 0 : number; selected = number; render(section, info);
-          if (expanded) { var field = section.querySelector('.lf-chapter-editor .lf-chapter-star'); if (field) field.focus(); }
+          if (expanded) section.querySelector('.lf-chapter-editor input[type="range"]')?.focus();
           else { var restored=section.querySelector('.lf-chapter-row[data-chapter="'+number+'"]'); if(restored)restored.focus({preventScroll:true}); }
         });
         row.dataset.chapter = String(number);

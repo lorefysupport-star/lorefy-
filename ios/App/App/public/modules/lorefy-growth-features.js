@@ -5705,14 +5705,16 @@
         if (shown >= 24) return;
         shown++;
         var taken = chosen.indexOf(nm) >= 0;
-        var row = top4el("button", { type: "button", class: "lf-top4-cand" + (taken ? " is-taken" : "") }, [
+        var row = top4el("button", { type: "button", class: "lf-top4-cand" + (taken ? " is-taken" : ""), "aria-pressed": String(taken) }, [
           top4Portrait({ name: nm, img: c.img || c.image }),
           top4el("span", { class: "lf-top4-cand-name", text: nm }),
           top4el("span", { class: "lf-top4-cand-add", text: taken ? "✓" : "إضافة" })
         ]);
+        row.setAttribute("aria-label", nm);
         candidateUpdates.push(function(){
           var selected=top4Get(mid).some(function(item){return item.name===nm;});
           row.setAttribute("class","lf-top4-cand"+(selected?" is-taken":""));
+          row.setAttribute("aria-pressed",String(selected));
           row.children[2].textContent=selected?"✓":(language==="en"?"Add":"إضافة");
         });
         row.addEventListener("click", function () {

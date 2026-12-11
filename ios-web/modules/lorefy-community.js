@@ -872,19 +872,20 @@
     var draft = !options.attachment && !options.initialText && typeof initialText !== 'string' && composerDrafts.get(draftOwner);
     if (draft) state.attachment = draft.attachment;
     composerReturnFocus = doc.activeElement;
-    var textarea = el("textarea", { class:"lf-community-compose-text", maxlength:"500", rows:"8", placeholder:"اكتب منشورك", "aria-label":"اكتب منشورًا" });
+    var textarea = el("textarea", { class:"lf-community-compose-text", dir:"auto", maxlength:"500", rows:"8", placeholder:uiText("اكتب منشورك", "Write your post"), "aria-label":uiText("اكتب منشورًا", "Write a post") });
     textarea.value = typeof initialText === "string" ? initialText.slice(0, 500) : String(options.initialText || draft && draft.body || "").slice(0, 500);
     var count = el("span", { class:"lf-community-compose-count", text:textarea.value.length + " / 500" });
     var meter = el('progress', {class:'lf-community-compose-meter',max:'500',value:String(textarea.value.length),'aria-label':doc.documentElement.lang === 'en' ? 'Post length' : 'طول المنشور'});
-    var submit = el("button", { type:"button", class:"lf-community-compose-submit", text:"نشر" });
+    var submit = el("button", { type:"button", class:"lf-community-compose-submit", text:uiText("نشر", "Publish") });
     submit.disabled = !(textarea.value.trim() || state.attachment);
-    var close = el("button", { type:"button", class:"lf-community-compose-close", "aria-label":"إلغاء النشر", title:"إلغاء النشر" }, icon('x', 22));
+    var cancelLabel = uiText("إلغاء النشر", "Cancel post");
+    var close = el("button", { type:"button", class:"lf-community-compose-close", "aria-label":cancelLabel, title:cancelLabel }, icon('x', 22));
     var attachmentHost = el("div", { class:"lf-community-composer-attachment", hidden:true });
     var suggestions = el("div", { class:"lf-compose-suggestions", role:"listbox", "aria-label":uiText("اقتراحات", "Suggestions"), hidden:true });
     var spoilerOn = !!(draft && draft.spoiler);
-    var composer = el("div", { class:"lf-community-compose-sheet lf-community-compose-glass", role:"dialog", "aria-modal":"true", "aria-label":"إنشاء منشور" }, [
+    var composer = el("div", { class:"lf-community-compose-sheet lf-community-compose-glass", role:"dialog", "aria-modal":"true", "aria-label":uiText("إنشاء منشور", "Create post") }, [
       el("section", null, [
-        el("header", { class:"lf-community-compose-head" }, [close, el("strong", { text:"منشور جديد" }), submit]),
+        el("header", { class:"lf-community-compose-head" }, [close, el("strong", { text:uiText("منشور جديد", "New post") }), submit]),
         el("div", { class:"lf-community-composer-main" }, [
           el("div", {class:"lf-community-composer-author"}, [avatar(me, 46),el("div", {class:"lf-community-composer-byline"}, [
             el("div", { class:"lf-community-composer-identity" }, [el("strong", { text:me.name }), el("small", { text:"@" + me.username, dir:"ltr" })]),
@@ -896,10 +897,10 @@
           ])
         ]),
         el("footer", { class:"lf-community-compose-footer" }, [
-          el("div", { class:"lf-community-compose-tools lf-community-compose-modes", role:"group", "aria-label":"نوع المرفق" }, [
-            el("button", { type:"button", "aria-label":"إرفاق قائمة", title:"إرفاق قائمة" }, [icon("list", 20), el("span", { text:"قائمة" })]),
-            el("button", { type:"button", "aria-label":"إرفاق ترتيب الشخصيات", title:"إرفاق ترتيب الشخصيات" }, [icon("trophy", 20), el("span", { text:"ترتيب الشخصيات" })]),
-            el("button", { type:"button", "aria-label":"إرفاق اقتباس", title:"إرفاق اقتباس" }, [icon("quote", 20), el("span", { text:"اقتباس" })]),
+          el("div", { class:"lf-community-compose-tools lf-community-compose-modes", role:"group", "aria-label":uiText("نوع المرفق", "Attachment type") }, [
+            el("button", { type:"button", "aria-label":uiText("إرفاق قائمة", "Attach a list"), title:uiText("إرفاق قائمة", "Attach a list") }, [icon("list", 20), el("span", { text:uiText("قائمة", "List") })]),
+            el("button", { type:"button", "aria-label":uiText("إرفاق ترتيب الشخصيات", "Attach character rankings"), title:uiText("إرفاق ترتيب الشخصيات", "Attach character rankings") }, [icon("trophy", 20), el("span", { text:uiText("ترتيب الشخصيات", "Character rankings") })]),
+            el("button", { type:"button", "aria-label":uiText("إرفاق اقتباس", "Attach a quote"), title:uiText("إرفاق اقتباس", "Attach a quote") }, [icon("quote", 20), el("span", { text:uiText("اقتباس", "Quote") })]),
             el("button", { type:"button", class:"lf-community-compose-spoiler", "aria-pressed":"false", "aria-label":uiText("إخفاء النص كحرق", "Hide text as a spoiler"), title:uiText("حرق", "Spoiler") }, [icon("eye-off", 20), el("span", { text:uiText("حرق", "Spoiler") })])
           ]),
           el('div',{class:'lf-community-compose-length'},[meter,count])

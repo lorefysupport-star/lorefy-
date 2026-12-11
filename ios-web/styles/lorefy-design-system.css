@@ -490,7 +490,6 @@ html[dir='ltr'] :is(.lf-pref-board-cover-grid,.lf-cb-cover-grid) { direction:ltr
 .lf-app.lf-app.lf-app .lf-community-compose-submit { min-height: 40px !important; border-radius: 999px !important; color: var(--ui-on-action) !important; background: var(--ui-action) !important; font-size: var(--type-footnote) !important; font-weight: 600 !important; }
 .lf-app.lf-app.lf-app .lf-community-composer-main { padding: 22px var(--ui-inline) !important; }
 .lf-app.lf-app.lf-app .lf-community-compose-text { font-size: var(--type-body) !important; line-height: 1.85 !important; color: var(--ui-ink) !important; }
-.lf-app.lf-app.lf-app .lf-community-compose-text:focus-visible { outline: 0 !important; box-shadow: none !important; }
 .lf-app.lf-app.lf-app :is(.lf-community-compose-sheet, .lf-community-thread) { padding-top: var(--lf-safe-top) !important; }
 .lf-app.lf-app.lf-app .lf-community-compose-sheet > section { border-radius: 0 !important; box-shadow: none !important; }
 .lf-app.lf-app.lf-app :is(.lf-community-compose-head, .lf-community-thread-head) { padding-block: 8px !important; }
