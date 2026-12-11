@@ -59,14 +59,14 @@ test('the exported top-ten poster draws all available character portraits', asyn
   const portrait = 'https://s4.anilist.co/file/anilistcdn/character/large/example.png';
   const gateway = 'https://example.supabase.co/functions/v1/lorefy-public/media?url=';
   const loaded = [];
-  let drawn = 0;
+  const drawn = new Set();
   const gradient = { addColorStop() {} };
   const context = {
     createLinearGradient: () => gradient,
     fillRect() {}, beginPath() {}, moveTo() {}, arc() {}, arcTo() {}, closePath() {}, fill() {},
     save() {}, restore() {}, clip() {}, stroke() {}, fillText() {},
     measureText: text => ({ width: String(text).length * 10 }),
-    drawImage() { drawn += 1; }
+    drawImage(image) { if (image instanceof FakeImage) drawn.add(image); }
   };
   class FakeImage {
     set src(value) {
@@ -103,18 +103,19 @@ test('the exported top-ten poster draws all available character portraits', asyn
 
   const file = await studio.buildShelfStoryFile(card);
   assert.equal(file.name, 'lorefy-story.png');
-  assert.equal(drawn, 10);
+  assert.equal(drawn.size, 10);
   assert.equal(loaded.length, 10);
   assert.ok(loaded.every(url => url.startsWith(gateway)));
   const captions = [];
   context.fillText = value => captions.push(String(value));
   const smallerCard = { ...card, querySelectorAll: () => rows.slice(0, 3) };
+  drawn.clear();
   await studio.buildShelfStoryFile(smallerCard);
-  assert.equal(drawn, 13);
+  assert.equal(drawn.size, 3);
   assert.ok(!captions.includes('4'), 'unselected ranks must not appear as filler');
-  drawn = 10;
+  drawn.clear();
   await studio.buildCommunityPostFile({ kind: 'top', attachment: { items: Array.from({ length: 10 }, (_, index) => ({ name: 'Character ' + index, image: portrait })) } });
-  assert.equal(drawn, 20, 'community share must include the entire top ten, not only its four-item preview');
+  assert.equal(drawn.size, 10, 'community share must include the entire top ten, not only its four-item preview');
 });
 
 test('local preview config exposes the same public gateway as the release manifest', () => {

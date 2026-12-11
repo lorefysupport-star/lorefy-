@@ -8,12 +8,11 @@ test('share fonts are independently selectable and retain valid preferences',()=
  for(const {id} of a.fonts)assert.equal(a.settings({font:id}).font,id);
  assert.equal(a.settings({font:'invalid'}).font,'app');
 });
-test('single-work cover geometry is distinct and stays clear of the caption',()=>{
+test('single-work cover stays large and clear of the caption',()=>{
  const a=api(),m=a.normalize({kind:'work',title:'Lone Wolf and Cub',items:[{image:'cover.jpg'}]});
  for(const format of ['story','portrait','square']){
   const layouts=a.templates.map(t=>a.plan(m,a.settings({format,template:t.id}),0));
-  assert.equal(new Set(layouts.map(p=>JSON.stringify(p.items[0].image))).size,a.templates.length);
-  for(const p of layouts){
+   for(const p of layouts){
    const {image,caption}=p.items[0];
    assert.ok(image.w>=340 && image.h>=500,JSON.stringify(image));
    assert.ok(image.y+image.h<=p.footerY && caption.y+caption.h<=p.footerY);
@@ -72,29 +71,29 @@ test('print palettes differ by template and app and custom colors remain support
  assert.equal(a.palette(s,theme).accent,'#82e4c8');
  assert.equal(a.palette(s,theme).background,'#192833');
  assert.equal(a.palette(s,theme).ink,'#fafafa');
- assert.equal(a.settings({template:'invalid',format:'bad',background:'url(evil)'}).template,'poster');
- assert.equal(a.settings({template:'__proto__'}).template,'poster');
+ assert.equal(a.settings({template:'invalid',format:'bad',background:'url(evil)'}).template,'artwork');
+ assert.equal(a.settings({template:'__proto__'}).template,'artwork');
 });
-test('poster collection gives the first real selection scale and keeps rank gaps',()=>{
+test('artwork collection leads with a large first cover and keeps rank gaps',()=>{
  const a=api(),model=a.normalize({kind:'top',items:Array.from({length:10},(_,i)=>({name:'Work '+i,rank:i*2+1,image:'image-'+i}))});
  for(const format of ['portrait','story','square']){
-  const p=a.plan(model,a.settings({template:'poster',format}),0);
-  assert.equal(p.items.length,10);
-  assert.equal(p.pages,1);
-  assert.equal(p.items[0].lead,true);
-  assert.ok(p.items[0].image.h>p.items[1].image.h);
-  assert.equal(p.items[9].item.rank,19);
+  const p=a.plan(model,a.settings({template:'artwork',format}),0),take=format==='square'?7:10;
+  assert.equal(p.items.length,take);
+  assert.equal(p.pages,format==='square'?2:1);
+  assert.equal(p.items[0].kind,'hero');
+  assert.ok(p.items[0].image.h>2*p.items[1].image.h);
+  assert.equal(p.items[take-1].item.rank,take*2-1);
  }
 });
-test('six export designs paginate every item and keep every image and text box in frame',()=>{
- const a=api();assert.deepEqual(Array.from(a.templates,t=>t.id),['poster','editorial','ticket','shelf','grid','night']);
+test('four export designs paginate every item and keep every image and text box in frame',()=>{
+ const a=api();assert.deepEqual(Array.from(a.templates,t=>t.id),['artwork','light','dark','color']);
  for(const kind of ['work','review','ranking','top','list','quote','post','recap'])for(const template of a.templates)for(const format of ['story','portrait','square'])for(const n of [0,1,3,10,24]){
   const model=a.normalize({kind,items:Array.from({length:n},(_,i)=>({name:'A long title '+i,rank:i+1,image:'assets/'+i+'.jpg'}))}),s=a.settings({template:template.id,format});
   const seen=[];for(let page=0;page<a.pageCount(model,s);page++){
    const plan=a.plan(model,s,page);for(const item of plan.items){seen.push(item.item.rank);for(const r of [item.image,item.caption])assert.ok(r.x>=0&&r.y>=0&&r.x+r.w<=plan.width+.1&&r.y+r.h<=plan.height+.1,JSON.stringify({kind,template:template.id,format,n,r}));}
    assert.ok(plan.items.every(i=>i.caption.y+i.caption.h<=plan.footerY));
   }
-  assert.deepEqual(seen,Array.from({length:n},(_,i)=>i+1));
+  assert.deepEqual(seen,kind==='recap'&&format==='square'?[]:Array.from({length:n},(_,i)=>i+1));
  }
 });
 test('export fails clearly for a missing selected image and only loads the selected page',async()=>{

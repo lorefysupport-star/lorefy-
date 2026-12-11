@@ -2338,9 +2338,9 @@
 
   var wrStats, openWrapped;
   var WR_STYLES = [
-    { id: "editorial", colors: ["#f6edd8", "#9b352b"] },
-    { id: "ticket", colors: ["#ebce8f", "#65391e"] },
-    { id: "night", colors: ["#151b21", "#d2ad82"] }
+    { id: "color", colors: ["#a42e61", "#5e1a38"] },
+    { id: "dark", colors: ["#000000", "#ff8ab3"] },
+    { id: "light", colors: ["#f5f5f7", "#a42e61"] }
   ];
   function wrStylePicker(onSelect) {
     var group = el("div", { class: "lf-wr-styles", role: "group", "aria-label": uiText("تصميم الصورة", "Image design") });
@@ -2743,7 +2743,7 @@
       el("p", { class: "lf-wr-note", text: uiText("الفصول والنشاط من سجل القراءة لهذه السنة. أعداد الأعمال وحالاتها من المكتبة الحالية؛ قد يضم السجل أعمالًا أزلتها من المكتبة. الساعات تقديرية بمعدل 12 دقيقة للفصل. التوقع يمد إيقاعك منذ بداية السنة حتى نهايتها.", "Chapters and activity come from this year's reading history. Work counts and statuses reflect the current library; history may include removed works. Hours are estimated at 12 minutes per chapter. The projection extends your pace since January to the end of the year.") })
     ]));
     var share = el("button", { type: "button", class: "lf-wr-share lf-rc-share", text: uiText("مشاركة الملخص كصورة", "Share recap image") });
-    var recapStyle = "editorial";
+    var recapStyle = "color";
     share.addEventListener("click", function () { wrSharePoster(share, s, null, now, recapStyle); });
     dashboard.appendChild(wrStylePicker(function (style) { recapStyle = style; }));
     dashboard.appendChild(share);

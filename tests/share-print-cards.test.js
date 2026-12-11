@@ -4,11 +4,11 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const share = require('../modules/lorefy-share-composer.js');
 
-test('saved share templates resolve to the closest print layout', () => {
+test('saved share templates resolve to the closest new style', () => {
   const aliases = {
-    spotlight: 'poster', moon: 'night', ink: 'editorial', nebula: 'night',
-    gallery: 'grid', journal: 'editorial', cinema: 'poster', ticket: 'ticket',
-    polaroid: 'poster', pixel: 'grid', orbit: 'grid', shelf: 'shelf'
+    poster: 'artwork', spotlight: 'artwork', cinema: 'artwork', polaroid: 'artwork',
+    editorial: 'light', ticket: 'light', shelf: 'light', ink: 'light', journal: 'light',
+    grid: 'dark', night: 'dark', moon: 'dark', nebula: 'dark', gallery: 'dark', pixel: 'dark', orbit: 'dark'
   };
   for (const [former, current] of Object.entries(aliases)) {
     const chosen = share.settings({ template: former, format: 'square', theme: 'custom', accent: '#992233' });
@@ -51,13 +51,12 @@ test('blank cover sources can render while failures for supplied sources stay re
 
 test('Arabic export text uses the numeric face for both standalone and mixed-script digits', () => {
   const model = share.normalize({kind: 'review', title: 'طبعة ٢٠٢٦', rating: 4.5});
-  const chosen = share.settings({template: 'poster', font: 'kufi'});
+  const chosen = share.settings({template: 'artwork', font: 'kufi'});
   const calls = [];
-  const ctx = {
-    fillRect() {},
+  const ctx = new Proxy({
     measureText: value => ({width: value.length * 14}),
     fillText(value) { calls.push([value, this.font]); }
-  };
+  }, {get: (target, key) => key in target ? target[key] : () => {}});
   const loaded = {plan: share.plan(model, chosen, 0), images: []};
   share.draw(ctx, model, chosen, loaded, share.palette(chosen), 'ar');
   for (const expected of ['طبعة ٢٠٢٦', '٤٫٥']) {
@@ -67,72 +66,52 @@ test('Arabic export text uses the numeric face for both standalone and mixed-scr
   assert.match(calls.find(([value]) => value === '4.5 / 5')[1], /px "Lorefy Kufi"/);
 });
 
-test('editorial story uses newspaper columns with display-sized ranks', () => {
-  const model = share.normalize({kind:'top', items:Array.from({length:10}, (_, i) => ({name:'Work '+i}))});
-  const chosen = share.settings({template:'editorial', format:'story'});
-  const plan = share.plan(model, chosen, 0);
-  assert.ok(plan.items.every(row => row.rankSize >=120));
-  assert.equal(plan.items[0].rule.y, plan.items[5].rule.y);
-  assert.ok(plan.items[0].rule.x < plan.items[5].rule.x);
-});
+const top = n => share.normalize({kind:'top', items:Array.from({length:n}, (_, i) => ({name:'Work '+i}))});
 
-test('ticket reviews put the score in a separate admission stub', () => {
-  const model = share.normalize({kind:'review', title:'Review', rating:0, items:[{image:'cover.webp'}]});
-  for (const format of ['story','portrait','square']) {
-    const plan = share.plan(model, share.settings({template:'ticket',format}), 0);
-    assert.ok(plan.stub.x >= plan.caption.x+plan.caption.w);
-    assert.ok(plan.score.x >= plan.stub.x);
-    assert.ok(plan.ticket.y+plan.ticket.h < plan.footerY);
-  }
-});
-
-test('poster collections reserve most of the art space for the lead and align the supporting strip', () => {
-  const model = share.normalize({kind:'top',items:Array.from({length:10}, (_, i) => ({name:'Work '+i}))});
-  for (const format of ['story','portrait','square']) {
-    const {items} = share.plan(model,share.settings({template:'poster',format}),0);
-    assert.ok(items[0].image.h > 3*items[1].image.h);
-    assert.ok(items[0].image.w > 5*items[1].image.w);
-    assert.ok(items.slice(1).every(row => row.image.y===items[1].image.y));
-  }
-});
-
-test('shelf spines vary in thickness and keep a shared baseline', () => {
-  const model = share.normalize({kind:'list',items:Array.from({length:10}, (_, i) => ({name:'Book '+i}))});
-  const {items} = share.plan(model,share.settings({template:'shelf',format:'story'}),0);
-  assert.ok(new Set(items.slice(0,5).map(row => row.image.w)).size >= 4);
-  assert.ok(items.every(row => row.image.y+row.image.h===row.floor));
-  assert.ok(items[5].image.y-items[0].floor < 110);
-});
-
-test('a full cover grid uses the same small gutter between tiles in every format', () => {
-  const model = share.normalize({kind:'top',items:Array.from({length:9}, (_, i) => ({name:'Work '+i}))});
-  for (const format of ['story','portrait','square']) {
-    const {items} = share.plan(model,share.settings({template:'grid',format}),0);
-    assert.equal(items[0].image.x,72);
-    assert.ok(items[1].image.x-items[0].image.x-items[0].image.w <= 16);
-    assert.ok(items[3].image.y-items[0].caption.y-items[0].caption.h <= 16);
-  }
-});
-
-test('night print gives ranked art and type adjacent lanes and closes the story row gaps', () => {
-  const model = share.normalize({kind:'top',items:Array.from({length:6}, (_, i) => ({name:'Character '+i}))});
-  const {items} = share.plan(model,share.settings({template:'night',format:'story'}),0);
-  assert.ok(items.every(row => row.rankBox.x >= row.image.x+row.image.w));
-  assert.ok(items[2].image.y-items[0].image.y-items[0].image.h < 26);
-});
-
-test('recap layouts position the chapter metric and activity differently and retain every stat', () => {
-  for (const subject of ['year','month']) for (const format of ['story','portrait','square']) {
-    const stats = Array.from({length:subject==='year'?4:3}, (_, i) => ({value:100-i,label:'Metric '+i}));
-    const model = share.normalize({kind:'recap',subject,stats,activity:[8,0,4,null],items:subject==='year'?[{name:'Cover'}]:[]});
-    const layouts = share.templates.map(({id})=>share.plan(model,share.settings({template:id,format}),0));
-    assert.equal(new Set(layouts.map(({recap})=>JSON.stringify([recap.stats[0],recap.chart]))).size,6);
-    for (const {recap,footerY} of layouts) {
-      assert.equal(recap.stats.length,stats.length);
-      for (const r of [...recap.stats,recap.chart]) {
-        assert.ok(r.w>0&&r.h>0&&r.y+r.h<=footerY);
-      }
+test('light rows keep rank, cover and title on one line and split into two columns only when short of room', () => {
+  const story = share.plan(top(10), share.settings({template:'light', format:'story'}), 0).items;
+  assert.equal(new Set(story.map(row => row.cell.x)).size, 1);
+  for (const format of ['portrait', 'square']) {
+    const rows = share.plan(top(10), share.settings({template:'light', format}), 0).items;
+    assert.ok(rows[5].cell.x > rows[0].cell.x, format);
+    assert.equal(rows[5].cell.y, rows[0].cell.y, 'the second column starts at the top');
+    for (const row of rows) {
+      assert.ok(row.rank.x + row.rank.w <= row.image.x);
+      assert.ok(row.image.x + row.image.w <= row.caption.x);
+      assert.ok(row.caption.w >= 200, JSON.stringify(row.caption));
     }
+  }
+});
+
+test('dark grid gives every cover the same 2:3 frame and centres a short last row', () => {
+  for (const format of ['story', 'portrait', 'square']) {
+    const {items} = share.plan(top(10), share.settings({template:'dark', format}), 0);
+    assert.equal(new Set(items.map(row => row.image.w)).size, 1);
+    assert.ok(items.every(row => Math.abs(row.image.h / row.image.w - 1.5) < .02));
+    const last = items.filter(row => row.image.y === items[9].image.y);
+    const left = last[0].image.x - 72, right = 1008 - last.at(-1).image.x - last.at(-1).image.w;
+    assert.ok(Math.abs(left - right) < 1, format);
+  }
+});
+
+test('a short review sits centred under its cover in the tall formats', () => {
+  for (const format of ['story', 'portrait']) {
+    const model = share.normalize({kind:'review', title:'Monster', rating:4, items:[{image:'cover.webp'}]});
+    const plan = share.plan(model, share.settings({template:'artwork', format}), 0);
+    assert.equal(plan.centered, true);
+    assert.equal(plan.image.x + plan.image.w / 2, 540);
+    assert.ok(plan.image.y + plan.image.h < plan.caption.y);
+  }
+});
+
+test('recaps keep every stat and fit the stats, chart and covers inside the frame', () => {
+  for (const subject of ['year','month']) for (const format of ['story','portrait','square']) for (const {id} of share.templates) {
+    const stats = Array.from({length:subject==='year'?4:3}, (_, i) => ({value:100-i,label:'Metric '+i}));
+    const model = share.normalize({kind:'recap',subject,stats,activity:[8,0,4,null],items:subject==='year'?Array.from({length:5},()=>({name:'Cover'})):[]});
+    const {recap,items,footerY} = share.plan(model,share.settings({template:id,format}),0);
+    assert.equal(recap.stats.length,stats.length);
+    for (const r of [recap.title,...recap.stats,recap.chart,...items.map(row => row.image)]) assert.ok(r.w>0&&r.h>0&&r.x>=72&&r.x+r.w<=1008.1&&r.y+r.h<=footerY,JSON.stringify({subject,format,id,r}));
+    assert.ok(recap.chart.h >= 200);
   }
 });
 
@@ -157,12 +136,15 @@ test('author list options hand the ordered authors to the editable image studio'
 });
 
 test('a long single word shrinks to fit before it is split mid-word', () => {
-  const model = share.normalize({kind:'review', title:'Kaisou Toshi Danpenshuu', rating:4, items:[{image:'cover.webp'}]});
-  const chosen = share.settings({template:'night', format:'story'});
+  const word = 'Supercalifragilisticexpialidocious';
+  const model = share.normalize({kind:'top', items:[{name:word, image:'cover.webp'}]});
+  const chosen = share.settings({template:'dark', format:'square'});
   const calls = [];
   const base = {measureText(value) { return {width:value.length*Number(/(\d+)px/.exec(this.font)[1])*.55}; }, fillText(value) { calls.push(value); }};
   const ctx = new Proxy(base, {get: (t, k) => k in t ? t[k] : () => ({data: new Uint8ClampedArray(4)})});
   const image = {naturalWidth:360, naturalHeight:540, width:360, height:540};
-  share.draw(ctx, model, chosen, {plan:share.plan(model, chosen, 0), images:[image]}, share.palette(chosen), 'en');
-  assert.ok(calls.includes('Danpenshuu'), calls.join(' | '));
+  const plan = share.plan(model, chosen, 0);
+  assert.ok(word.length * 26 * .55 > plan.items[0].caption.w, 'the name needs shrinking at full size');
+  share.draw(ctx, model, chosen, {plan, images:[image]}, share.palette(chosen), 'en');
+  assert.ok(calls.includes(word), calls.join(' | '));
 });

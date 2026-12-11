@@ -216,7 +216,9 @@ test('share artwork can follow the app appearance and retains readable text', ()
     createLinearGradient() { return {addColorStop(){}}; }
   }, {get:(target,key)=>key in target?target[key]:()=>{}});
   share.draw(ctx,model,settings,{plan,images:[{naturalWidth:400,naturalHeight:600}]},colors,'en');
-  assert.ok(inks.every(ink=>ink==='#000000'), 'The image corrects illegible text against app colors');
+  const lum = hex => [1,3,5].map(i => { const n = parseInt(hex.slice(i,i+2),16)/255; return n <= .04045 ? n/12.92 : ((n+.055)/1.055)**2.4; }).reduce((sum,v,i) => sum+v*[.2126,.7152,.0722][i],0);
+  const contrast = (a,b) => (Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
+  assert.ok(inks.length && inks.every(ink=>contrast(ink, colors.background)>=4.5), 'The image corrects illegible text against app colors: '+inks.join(' '));
 });
 
 test('annual recap numbers and goal captions respect English', () => {

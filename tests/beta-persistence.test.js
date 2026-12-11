@@ -58,7 +58,10 @@ test('share heading wraps a long work title at a readable size', () => {
   const model = share.normalize({ kind: 'ranking', title });
   const settings = share.settings({ template: 'editorial', format: 'story' });
   share.draw(ctx, model, settings, { plan: share.plan(model, settings, 0), images: [] }, share.palette(settings), 'en');
-  assert.equal(written.filter(line => line.font.includes('76px')).map(line => line.value).join(' '), title);
+  const lines = written.filter(line => line.value.length > 3 && title.includes(line.value));
+  assert.equal(lines.map(line => line.value).join(' '), title);
+  assert.equal(new Set(lines.map(line => line.font)).size, 1, 'title lines share one size');
+  assert.ok(Number(/(\d+)px/.exec(lines[0].font)[1]) >= 56);
 });
 
 test('partial catalog boot preserves library and progress for unloaded works', () => {
