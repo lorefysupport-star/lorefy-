@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-11T14:29:22.834Z
-Source commit: 888e1957b03366ab5ec062a9a23d9390e680e6b4
+Observed: 2026-12-11T14:37:26.583Z
+Source commit: 4b7d6a3454c7b775ea1f95648e6d413b2560683f
 
 # Tests Source Inventory
 
@@ -189,7 +189,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/comics-coverage.test.js](../../tests/comics-coverage.test.js) (6977 bytes)
 - [tests/comics-progress-regressions.test.js](../../tests/comics-progress-regressions.test.js) (8747 bytes)
 - [tests/comics-taxonomy.test.js](../../tests/comics-taxonomy.test.js) (26811 bytes)
-- [tests/community-apple-redesign.test.js](../../tests/community-apple-redesign.test.js) (5674 bytes)
+- [tests/community-apple-redesign.test.js](../../tests/community-apple-redesign.test.js) (6024 bytes)
 - [tests/community-cloud.test.js](../../tests/community-cloud.test.js) (15130 bytes)
 - [tests/community-compose-scroll.test.js](../../tests/community-compose-scroll.test.js) (2610 bytes)
 - [tests/community-compose-session.test.js](../../tests/community-compose-session.test.js) (7545 bytes)
