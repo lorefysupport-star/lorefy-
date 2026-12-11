@@ -62,11 +62,11 @@ test('work detail stylesheet is loaded before review-editor and precached in sw.
   const communityJs = read('modules/lorefy-community.js');
   const enhJs = read('modules/lorefy-work-enhancements.js');
   const css = read('styles/lorefy-work-apple.css');
-  assert.ok(index.includes('styles/lorefy-work-apple.css?v=20261211-work-apple-v6'));
-  assert.ok(index.includes('modules/lorefy-work-enhancements.js?v=20261211-work-enh-v4'));
+  assert.ok(index.includes('styles/lorefy-work-apple.css?v=20261211-work-apple-v7'));
+  assert.ok(index.includes('modules/lorefy-work-enhancements.js?v=20261211-work-enh-v5'));
   assert.ok(index.indexOf('styles/lorefy-work-apple.css') < index.indexOf('styles/lorefy-review-editor.css'));
-  assert.ok(sw.includes("'./styles/lorefy-work-apple.css?v=20261211-work-apple-v6'"));
-  assert.ok(sw.includes("'./modules/lorefy-work-enhancements.js?v=20261211-work-enh-v4'"));
+  assert.ok(sw.includes("'./styles/lorefy-work-apple.css?v=20261211-work-apple-v7'"));
+  assert.ok(sw.includes("'./modules/lorefy-work-enhancements.js?v=20261211-work-enh-v5'"));
   assert.match(enhJs, /enhanceStickyHeader/);
   assert.match(enhJs, /enhanceInfoStrip/);
   assert.match(enhJs, /enhanceCastRail/);
@@ -169,4 +169,61 @@ test('work enhancements compute reading pace and persist canonical quick quotes 
   assert.equal(histFallback.avg, 4.7);
   assert.ok(histFallback.pcts[0] > histFallback.pcts[4]);
   assert.equal(api.computeRatingHistogram([], 0), null);
+});
+
+test('review composer exposes single Dislike=0 action and work identity displays per-work dislike count', () => {
+  const vm = require('node:vm');
+  const nodes = [];
+  const scope = {
+    module: { exports: {} },
+    React: {
+      Fragment: 'Fragment',
+      createElement: (type, props, ...children) => {
+        const n = { type, props: props || {}, children: children.flat(Infinity) };
+        nodes.push(n);
+        return n;
+      },
+      useState: (v) => [v, () => {}],
+      useRef: (v) => ({ current: v }),
+      useEffect() {}
+    },
+    NenIcons: { Feather: 'Feather', ThumbsDown: 'ThumbsDown' }
+  };
+  vm.runInNewContext(read('modules/lorefy-review-editor.js'), scope);
+  const { workDislikeCount } = scope.module.exports;
+
+  const sampleReviews = [
+    { mid: 'w1', r: 0, recVal: 'no' },
+    { mid: 'w1', r: 0, rec: false },
+    { mid: 'w1', r: 4.5, recVal: 'yes' },
+    { mid: 'w1', r: 2, recVal: 'no' },
+    { mid: 'w2', r: 0, recVal: 'no' }
+  ];
+  assert.equal(workDislikeCount(sampleReviews, 'w1'), 2);
+  assert.equal(workDislikeCount(sampleReviews, 'w2'), 1);
+  assert.equal(workDislikeCount(sampleReviews, 'w3'), 0);
+
+  // Composer has only ONE verdict button (Dislike = 0 / 5), no "أنصح به"
+  nodes.length = 0;
+  scope.LorefyReviewComposer({
+    language: 'ar', work: { id: 'w1', title: 'Berserk' }, rating: 0, ratings: {}, fields: [],
+    textRef: { current: '' }, momentRef: { current: '' }, images: [], icons: { ThumbsDown: 'ThumbsDown' },
+    onRating() {}, onRecommend() {}, onMetric() {}
+  });
+  const verdict = nodes.find((n) => n.props && String(n.props.className || '').includes('lf-rv-verdict'));
+  assert.ok(verdict);
+  const verdictBtns = verdict.children.filter((c) => c && c.type === 'button');
+  assert.equal(verdictBtns.length, 1);
+  assert.ok(verdictBtns[0].props['data-review-dislike'] !== undefined);
+  assert.ok(verdictBtns[0].children.includes('دس لايك'));
+
+  // WorkIdentity renders per-work dislike badge with exact live count
+  nodes.length = 0;
+  scope.LorefyWorkIdentity({
+    language: 'ar', work: { id: 'w1', title: 'Berserk', type: 'مانجا', yr: 1989 },
+    rating: 4.7, reviews: sampleReviews, cover: '', fallback: ''
+  });
+  const badge = nodes.find((n) => n.props && String(n.props.className || '').includes('lf-work-dislike-badge'));
+  assert.ok(badge);
+  assert.equal(badge.props['data-dislike-count'], '2');
 });

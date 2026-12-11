@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
   var words = {
-    ar: { title:'مراجعتك', rating:'تقييمك للعمل', empty:'لم تقيّم بعد', optional:'اختياري', details:'التقييمات التفصيلية', review:'رأيك', placeholder:'ما الذي بقي معك من هذا العمل؟', recommend:'هل تنصح به؟', yes:'أنصح به', no:'لم يعجبني', spoiler:'تحتوي المراجعة على حرق', extras:'إضافات المراجعة', moment:'لحظة مميزة', momentPlaceholder:'مشهد أو اقتباس لا تنساه...', images:'صور المراجعة', attach:'إرفاق صورة', premium:'إرفاق صور مع Premium', characters:'شخصياتك المفضلة', publishComplete:'نشر وإضافة للمكتملة', publish:'نشر المراجعة', publishing:'جارٍ النشر...', close:'إغلاق', remove:'إزالة الصورة', failure:'تعذّر النشر. مراجعتك محفوظة هنا؛ حاول مجددًا.', outOf:'من 5', limit:'حرف' },
+    ar: { title:'مراجعتك', rating:'تقييمك للعمل', empty:'لم تقيّم بعد', optional:'اختياري', details:'التقييمات التفصيلية', review:'رأيك', placeholder:'ما الذي بقي معك من هذا العمل؟', recommend:'دس لايك', yes:'أنصح به', no:'دس لايك', spoiler:'تحتوي المراجعة على حرق', extras:'إضافات المراجعة', moment:'لحظة مميزة', momentPlaceholder:'مشهد أو اقتباس لا تنساه...', images:'صور المراجعة', attach:'إرفاق صورة', premium:'إرفاق صور مع Premium', characters:'شخصياتك المفضلة', publishComplete:'نشر وإضافة للمكتملة', publish:'نشر المراجعة', publishing:'جارٍ النشر...', close:'إغلاق', remove:'إزالة الصورة', failure:'تعذّر النشر. مراجعتك محفوظة هنا؛ حاول مجددًا.', outOf:'من 5', limit:'حرف' },
     en: { title:'Your review', rating:'Your rating', empty:'Not rated yet', optional:'Optional', details:'Detailed ratings', review:'Your thoughts', placeholder:'What stayed with you after reading?', recommend:'Would you recommend it?', yes:'Recommend', no:'Not for me', spoiler:'This review contains spoilers', extras:'Review extras', moment:'A memorable moment', momentPlaceholder:'A scene or quote you will remember...', images:'Review images', attach:'Attach image', premium:'Attach images with Premium', characters:'Favorite characters', publishComplete:'Publish and mark completed', publish:'Publish review', publishing:'Publishing...', close:'Close', remove:'Remove image', failure:'Could not publish. Your review is still here; try again.', outOf:'out of 5', limit:'characters' }
   };
   function copy(lang) { return words[lang === 'en' ? 'en' : 'ar']; }
@@ -37,8 +37,17 @@
     if(!latest||!canPublish(latest.r,recommendationOf(latest)))return null;
     return {rating:latest.r,disliked:isDislike(latest.r,recommendationOf(latest))};
   }
+  function workDislikeCount(rows, workId) {
+    var count = 0;
+    (rows || []).forEach(function (row) {
+      if (!row || String(row.mid) !== String(workId)) return;
+      if (isDislike(Number(row.r), recommendationOf(row))) count++;
+    });
+    return count;
+  }
   root.LorefyPersonalWorkRating=personalWorkRating;
-  if (typeof module === 'object' && module.exports) module.exports = { copy:copy, canPublish:canPublish, isDislike:isDislike, ratingValue:ratingValue, formatLabel:formatLabel, savedDraft:savedDraft };
+  root.LorefyWorkDislikeCount=workDislikeCount;
+  if (typeof module === 'object' && module.exports) module.exports = { copy:copy, canPublish:canPublish, isDislike:isDislike, ratingValue:ratingValue, formatLabel:formatLabel, savedDraft:savedDraft, workDislikeCount:workDislikeCount };
 
   // Work likes and dislikes: everyone sees the totals, each reader keeps one vote that moves or clears.
   // The vote math is the author page's (LorefyAuthorPage.tally/cleanVotes/verdictOf), so both pages agree.
@@ -93,7 +102,9 @@
   root.LorefyWorkIdentity = function WorkIdentity(p) {
     var h=root.React.createElement, w=p.work, english=p.language==='en';
     var personal=personalWorkRating(p.reviews,w.id,root.LorefyBackend&&root.LorefyBackend.user&&root.LorefyBackend.user.id);
+    var dislikeTotal=workDislikeCount(p.reviews,w.id);
     var feather=root.NenIcons && root.NenIcons.Feather;
+    var thumbsDown=root.NenIcons && root.NenIcons.ThumbsDown;
     var R=root.React,tabState=R.useState('story'),activeTab=tabState[0],setTab=tabState[1],host=R.useRef(null);
     var chapterState=R.useState(false),hasChapters=chapterState[0],setHasChapters=chapterState[1],lastReaderFilter=R.useRef('friends');
     var revealSection=R.useRef(false),nav=R.useRef(null);
@@ -159,7 +170,12 @@
           ? h('button',{type:'button',className:'lf-work-creator lf-work-author-button',title:p.creator,'data-no-translate':'1',onClick:function(){ root.LorefyProductTools.openAuthor(p.creator); },'aria-label':(english?'Works by ':'أعمال ')+p.creator},h('span',{className:'lf-work-author-name',dir:'auto','data-no-translate':'1'},p.creator),root.NenIcons && h(english?root.NenIcons.ChevronRight:root.NenIcons.ChevronLeft,{size:14,'aria-hidden':true}))
           : h('p',{className:'lf-work-creator',dir:'auto',title:p.creator,'data-no-translate':'1'},p.creator)),
         h('div',{className:'lf-work-public-metrics'},
-          h('div',{className:'lf-work-rating','data-empty':Number(p.rating)>0?undefined:'','aria-label':english?'Work rating':'تقييم العمل'},feather&&h(feather,{size:18,'aria-hidden':true}),h('strong',{className:'lf-work-rating-value'},Number(p.rating)>0?Number(p.rating).toFixed(1):'—'),h('span',{className:'lf-work-rating-caption'},english?'out of 5':'من 5'),p.ratingSource&&h('span',{className:'lf-work-rating-source',dir:'auto'},p.ratingSource)),
+          h('div',{className:'lf-work-metric-pair'},
+            h('div',{className:'lf-work-rating','data-empty':Number(p.rating)>0?undefined:'','aria-label':english?'Work rating':'تقييم العمل'},feather&&h(feather,{size:18,'aria-hidden':true}),h('strong',{className:'lf-work-rating-value'},Number(p.rating)>0?Number(p.rating).toFixed(1):'—'),h('span',{className:'lf-work-rating-caption'},english?'out of 5':'من 5'),p.ratingSource&&h('span',{className:'lf-work-rating-source',dir:'auto'},p.ratingSource)),
+            h('div',{className:'lf-work-dislike-badge'+(dislikeTotal>0?' has-dislikes':''),'data-dislike-count':String(dislikeTotal),'aria-label':english?(dislikeTotal+' dislikes'):(dislikeTotal+' دس لايك')},
+              thumbsDown&&h(thumbsDown,{size:14,'aria-hidden':true}),
+              h('strong',{dir:'ltr'},String(dislikeTotal)),
+              h('span',null,english?(dislikeTotal===1?'dislike':'dislikes'):'دس لايك'))),
           h(root.LorefyWorkVotes,{workId:w.id,language:p.language}))),
       h('div',{className:'lf-work-facts'},w.st && h('span',null,w.st),p.metadata && h('span',null,p.metadata),w.pl && h('span',{dir:'auto'},w.pl)),
       h('section',{className:'lf-work-log','aria-label':english?'Your reading':'سجلك القرائي'},
@@ -292,9 +308,11 @@
               h('button',{type:'button',className:'lf-rv-step','aria-label':t('خفض التقييم','Decrease rating'),title:t('خفض التقييم','Decrease rating'),disabled:busy||p.rating<=0,onClick:function(){pickRating(Math.max(0,p.rating-.25));}},icon('Minus')),
               feathers(p.rating, pickRating, w.rating, 'large'),
               h('button',{type:'button',className:'lf-rv-step','aria-label':t('زيادة التقييم','Increase rating'),title:t('زيادة التقييم','Increase rating'),disabled:busy||p.rating>=5,onClick:function(){pickRating(Math.min(5,(p.rating||0)+.25));}},icon('Plus'))),
-            h('div', {className:'lf-rv-verdict', role:'group', 'aria-label':w.recommend}, [['yes',w.yes],['no',w.no]].map(function (item) {
-              return h('button', {key:item[0], type:'button', disabled:busy, 'data-review-dislike':item[0]==='no'?'':undefined, 'aria-pressed':p.recommendation===item[0], onClick:function () { pickRecommendation(item[0]); }}, icon(item[0]==='no'?'ThumbsDown':'ThumbsUp',{size:17}), item[1]);
-            }))),
+            h('div', {className:'lf-rv-verdict is-single', role:'group', 'aria-label':w.recommend},
+              h('button', {type:'button', disabled:busy, 'data-review-dislike':'', 'aria-pressed':p.recommendation==='no', onClick:function () { pickRecommendation('no'); }},
+                icon('ThumbsDown',{size:17}),
+                w.no,
+                h('span', {className:'lf-rv-zero-pill', dir:'ltr'}, '0 / 5')))),
           h('section', {className:'lf-rv-write'},
             h('label', {htmlFor:'lf-rating-text'}, w.review, h('small', null, w.optional)),
             h('textarea', {id:'lf-rating-text', ref:grow, dir:'auto', rows:5, value:text, placeholder:w.placeholder, maxLength:limit, 'aria-describedby':'lf-rv-count', onChange:function (event) { if (!isCurrent()) return; p.textRef.current = event.target.value; setText(event.target.value); grow(event.target); }}),
@@ -312,7 +330,7 @@
               p.premium && p.images.length < 10 ? h('label', {className:'lf-rating-attach'}, icon('ImagePlus'), h('span', null, w.attach), h('input', {type:'file', accept:'image/*', onChange:p.onUpload})) : !p.premium && h('button', {type:'button', className:'lf-rv-premium', onClick:p.onPaywall}, icon('Lock'), w.premium)), opened.images),
           h('div', {className:'lf-rating-ranking', 'data-lf-review-ranking':'', 'aria-label':w.characters})),
         h('footer', {className:'lf-rating-footer'}, error && h('p', {role:'alert'}, error),
-          !valid&&!error&&h('p', {className:'lf-rv-hint', id:'lf-rv-hint'}, t('قيّم العمل بالريش أو اختر «لم يعجبني» لتنشر.','Rate with the feathers or choose “Not for me” to publish.')),
+          !valid&&!error&&h('p', {className:'lf-rv-hint', id:'lf-rv-hint'}, t('قيّم العمل بالريش أو اضغط «دس لايك» (0) لتنشر.','Rate with the feathers or choose “Not for me” (0) to publish.')),
           h('button', {type:'button', disabled:busy || !valid, 'aria-describedby':!valid?'lf-rv-hint':undefined, onClick:publish}, busy ? w.publishing : p.completeOnPublish ? w.publishComplete : w.publish))));
   };
 })(typeof window !== 'undefined' ? window : this);

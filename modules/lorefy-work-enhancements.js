@@ -119,6 +119,8 @@
     var factsEl = page && page.querySelector('.lf-detail-content .lf-work-facts');
     var formatEl = page && page.querySelector('.lf-detail-content .lf-work-format');
     var ratingEl = page && page.querySelector('.lf-detail-content .lf-work-rating-value');
+    var dislikeEl = page && page.querySelector('.lf-detail-content .lf-work-dislike-badge');
+    var dislikeCount = dislikeEl ? Math.max(0, parseInt(dislikeEl.getAttribute('data-dislike-count') || '0', 10) || 0) : 0;
     var image = posterImg ? (posterImg.getAttribute('src') || '') : (workObj && (workObj.cover || workObj.image) || '');
     var factsText = (factsEl ? factsEl.textContent : '') + ' ' + (formatEl ? formatEl.textContent : '');
     var isNovel = /رواية|كتاب|novel|book|light novel/i.test(factsText);
@@ -133,6 +135,7 @@
       image: image,
       format: formatEl ? formatEl.textContent.trim() : '',
       rating: Number.isFinite(ratingVal) && ratingVal > 0 ? ratingVal : 0,
+      dislikes: dislikeCount,
       isNovel: isNovel,
       chapter: Number.isFinite(chapter) && chapter > 0 ? Math.floor(chapter) : null
     };
@@ -263,6 +266,7 @@
     if (ctx.rating > 0) {
       cells.push({ label: uiText('التقييم', 'RATING'), value: ctx.rating.toFixed(1), sub: uiText('من 5', 'out of 5'), rating: true });
     }
+    cells.push({ label: uiText('دس لايك', 'DISLIKES'), value: String(ctx.dislikes || 0), sub: uiText('تقييم 0', '0 rating'), dislike: true });
     var fmtParts = String(ctx.format || '').split(/\s*·\s*/).filter(Boolean);
     if (fmtParts[0]) cells.push({ label: uiText('النوع', 'FORMAT'), value: fmtParts[0], sub: fmtParts[1] || '' });
 
@@ -290,8 +294,8 @@
     }
     strip.setAttribute('data-info-sig', sig);
     strip.textContent = '';
-    cells.slice(0, 5).forEach(function (c) {
-      strip.appendChild(el('div', { class: 'lf-work-info-cell' + (c.rating ? ' is-rating' : ''), role: 'listitem' }, [
+    cells.slice(0, 6).forEach(function (c) {
+      strip.appendChild(el('div', { class: 'lf-work-info-cell' + (c.rating ? ' is-rating' : '') + (c.dislike ? ' is-dislike' : ''), role: 'listitem' }, [
         el('span', { class: 'lf-work-info-label', text: c.label }),
         el('strong', { class: 'lf-work-info-value', dir: 'auto', text: c.value }),
         c.sub ? el('span', { class: 'lf-work-info-sub', text: c.sub }) : null
