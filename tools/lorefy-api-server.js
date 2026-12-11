@@ -34,6 +34,9 @@ const MIME = {
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".avif": "image/avif",
+  ".woff2": "font/woff2",
   ".svg": "image/svg+xml; charset=utf-8",
   ".ico": "image/x-icon"
 };
@@ -57,11 +60,12 @@ const MEDIA_HOSTS = new Set([
   "en.wikipedia.org",
   "images.weserv.nl",
   "wsrv.nl",
+  "royalroadcdn.com",
   "picsum.photos"
 ]);
 
 function isAllowedMediaHost(hostname) {
-  hostname = String(hostname || "").toLowerCase();
+  hostname = String(hostname || "").replace(/^www\./i, "").toLowerCase();
   return MEDIA_HOSTS.has(hostname) ||
     hostname === "archive.org" || hostname.endsWith(".archive.org") ||
     hostname.endsWith(".fandom.com") || hostname.endsWith(".fandom.wikia.com") ||

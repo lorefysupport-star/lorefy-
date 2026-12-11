@@ -909,7 +909,7 @@
         heroArtwork(selected),
         h('div',{className:'lf-explore-feature-card',key:selected.id},
           h('div',{className:'lf-design-feature-copy'},
-            features.length>1?h('details',{className:'lf-explore-feature-selector',open:true},h('summary',null,t('اختيار اليوم','Featured pick')),featureControls()):h('span',{className:'lf-explore-feature-label'},t('اختيار اليوم','Featured pick')),
+            features.length>1?h('details',{className:'lf-explore-feature-selector'},h('summary',null,t('اختيار اليوم','Featured pick')),featureControls()):h('span',{className:'lf-explore-feature-label'},t('اختيار اليوم','Featured pick')),
             h('button',{type:'button',className:'lf-explore-feature-open',onClick:function(){openWork(selected);},'aria-label':selected.title},h('strong',{dir:'auto','data-no-translate':'1'},selected.title)),
             (selected.desc||selected.synopsis)&&h('p',{className:'lf-exp-feature-blurb',dir:'auto'},String(selected.desc||selected.synopsis).trim()),
             h('div',{className:'lf-explore-feature-action-row'},
@@ -917,7 +917,8 @@
               props.onEditProgress&&h('button',{type:'button',className:'lf-explore-feature-add','aria-label':t('إضافة إلى مكتبتي: ','Add to my library: ')+selected.title,title:t('إضافة إلى مكتبتي','Add to my library'),onClick:function(){remember();props.onEditProgress(selected);}},Icon(props.library&&props.library[selected.id]?'Check':'Plus',21)),
               h('span',{className:'lf-explore-feature-meta',dir:en?'ltr':'rtl'},props.typeLabel(selected.type),rated&&h('span',{className:'lf-explore-feature-score',dir:'ltr'},rating.toFixed(1),Icon('Feather',15))))),
           poster),
-        many&&h('div',{className:'lf-explore-feature-pager','aria-hidden':true},features.map(function(work,index){return h('span',{key:work.id,className:index===slide%features.length?'is-active':undefined});})));
+        many&&root.LorefyExploreEnhancements&&root.LorefyExploreEnhancements.HeroAutoAdvance&&h(root.LorefyExploreEnhancements.HeroAutoAdvance,{active:!format&&mode==='you'&&!searchActive&&!dialog,count:features.length,slide:slide,reducedMotion:reducedMotion,heroRef:hero,onAdvance:function(){setSlide(function(n){return n+1;});}}),
+        many&&h('div',{className:'lf-explore-feature-pager','data-autoplay':(!reducedMotion&&root.LorefyExploreEnhancements)?'1':'0','aria-hidden':true},features.map(function(work,index){var active=index===slide%features.length;return h('span',{key:work.id+(active?':'+slide:''),className:active?'is-active':undefined,onClick:function(e){e.stopPropagation();setSlide(index);}});})));
     }
     var immersive=!!selected&&!format&&mode==='you'&&!searchActive;
     var pageTitle=format?props.typeLabel(format):props.onCancelAdd?t('إضافة عمل','Add a work'):searchActive?t('البحث','Search'):t('استكشف','Explore');
@@ -968,7 +969,8 @@
               h('span',{className:'lf-explore-category-copy'},h('span',{className:'lf-exp-cat-text'},h('strong',null,props.typeLabel(type)),category.count>0&&h('small',null,category.count+' '+t('عمل','titles'))),Icon('ChevronLeft',18)));
             return root.LorefyLibraryMedia&&representative?root.LorefyLibraryMedia.card(categoryCard,{lang:props.language,workId:'format:'+type+':'+representative.id,title:props.typeLabel(type)}):categoryCard;
           })),(publishers||[]).length>0&&h('div',{className:'lf-explore-publishers'},h('header',{className:'lf-explore-section-head'},h('div',null,h('h2',null,t('ناشرو الكوميكس','Comic publishers')))),h('div',{className:'lf-explore-category-grid'},publishers.map(function(entry){
-            return h('button',{key:entry[0],className:'lf-explore-category',onClick:function(){openPublisher(entry);}},h('span',{className:'lf-explore-category-art'},h('img',{src:entry[2],alt:'',loading:'lazy',decoding:'async'})),
+            var pubArt = root.LorefyCoverAPI && root.LorefyCoverAPI.displayUrl ? root.LorefyCoverAPI.displayUrl(entry[2]) : entry[2];
+            return h('button',{key:entry[0],className:'lf-explore-category',onClick:function(){openPublisher(entry);}},h('span',{className:'lf-explore-category-art'},h('img',{src:pubArt,alt:'',loading:'lazy',decoding:'async',referrerPolicy:'no-referrer'})),
               h('span',{className:'lf-explore-category-copy'},h('strong',{dir:'ltr','data-no-translate':'1'},entry[1]),Icon('ChevronLeft',18)));
           }))))),
       dialog&&h('div',{className:'lf-explore-overlay'+(dialog.kind==='shelf'?' is-fullscreen':''),onClick:function(event){if(event.target===event.currentTarget)close();},onKeyDown:trap},h('section',{className:'lf-explore-dialog'+(dialog.kind==='editions'?' lf-search-editions-dialog':''),ref:panel,role:'dialog','aria-modal':true,'aria-label':dialog.title},

@@ -26,7 +26,7 @@
       }
       function loaded(){if(img.naturalWidth>0)settle('ready');else settle('error');}
       function failed(){settle('error');}
-      function arm(){if(current() && timer===null && statusRef.current==='loading')timer=root.setTimeout(function(){settle('error',true);},5500);}
+      function arm(){if(current() && timer===null && statusRef.current==='loading')timer=root.setTimeout(function(){settle('error',true);},11000);}
       img.addEventListener('load',loaded);img.addEventListener('error',failed);
       if(img.complete){if(img.naturalWidth>0)loaded();else failed();}
       else if(p.loading==='lazy' && root.IntersectionObserver){
@@ -87,7 +87,7 @@
       if(p.shareSrc)img.setAttribute('data-share-src',p.shareSrc);
       loaded=function(){if(active&&token===current)settle(img.naturalWidth>0?'ready':'error')};failed=function(){if(active&&token===current)settle('error')};
       img.addEventListener('load',loaded);img.addEventListener('error',failed);wrap.insertBefore(img,label);img.src=source;
-      function arm(){if(active&&token===current&&state==='loading'&&timer===null)timer=root.setTimeout(function(){if(token===current)settle('error',true)},5500)}
+      function arm(){if(active&&token===current&&state==='loading'&&timer===null)timer=root.setTimeout(function(){if(token===current)settle('error',true)},11000)}
       if(img.complete){loaded();return}
       if(img.loading==='lazy'&&root.IntersectionObserver){observer=new root.IntersectionObserver(function(entries){if(entries.some(function(entry){return entry.isIntersecting})){if(observer){observer.disconnect();observer=null}arm()}},{rootMargin:'240px'});observer.observe(img)}else arm();
     }

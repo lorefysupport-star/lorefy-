@@ -296,7 +296,30 @@
     );
   }
 
+  var HERO_AUTOPLAY_MS = 5500;
+
+  function HeroAutoAdvance(props) {
+    var React = root.React;
+    var active = !!(props.active && props.count > 1 && !props.reducedMotion);
+    var onAdvanceRef = React.useRef(props.onAdvance);
+    onAdvanceRef.current = props.onAdvance;
+    React.useEffect(function () {
+      if (!active) return;
+      var timer = root.setInterval(function () {
+        if (root.document && root.document.hidden) return;
+        var host = props.heroRef && props.heroRef.current;
+        if (host && host.matches && host.matches(':hover')) return;
+        if (host && root.document && host.contains(root.document.activeElement) && root.document.activeElement !== host) return;
+        if (typeof onAdvanceRef.current === 'function') onAdvanceRef.current();
+      }, props.interval || HERO_AUTOPLAY_MS);
+      return function () { root.clearInterval(timer); };
+    }, [active, props.count, props.slide, props.interval]);
+    return null;
+  }
+
   var api = {
+    HERO_AUTOPLAY_MS: HERO_AUTOPLAY_MS,
+    HeroAutoAdvance: HeroAutoAdvance,
     isShortWork: isShortWork,
     realRating: realRating,
     computeTasteMatch: computeTasteMatch,
