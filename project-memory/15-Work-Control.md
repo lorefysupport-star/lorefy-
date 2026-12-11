@@ -6,6 +6,10 @@ aliases: ["لوحة التطوير", "العمل المتبقي", "control cente
 ---
 # لوحة تطوير Lorefy
 
+[[sessions/2026-12-11-Print-Share-Redesign]] has source and local Chromium
+evidence for the share exports. Android emulator review and OS share delivery
+are open. Native sync belongs to the reviewer.
+
 [[sessions/2026-11-02-Prebuild-Repairs]]: R-04 dependency advisories repaired,
 3361 tests/zero npm advisories. Startup diversification now uses request-local
 features,3365 tests and three browser pairs; selection median46.4 to4.5ms under4x.

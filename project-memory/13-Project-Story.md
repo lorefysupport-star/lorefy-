@@ -6,6 +6,9 @@ aliases: ["رواية التطبيق", "قصة Lorefy", "المسار الكام
 ---
 # رواية Lorefy من البداية إلى الحالة الحالية
 
+2026-12-11: [[sessions/2026-12-11-Print-Share-Redesign]] records the six print
+layouts, owner author-list export and local monthly recap on `codex/share-cards`.
+
 2026-12-11: [[sessions/2026-12-11-Codex-UI-UX-Round-2]] records ten source fixes for keyboard
 focus, bilingual controls, reduced motion and theme contrast on the review branch.
 

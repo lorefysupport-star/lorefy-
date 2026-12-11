@@ -26,8 +26,13 @@ instead of disabling the active photo framer during delayed initialization.
 failure isolation and focus recovery after Save. Actual PNG encoding in three
 ratios and templates passes locally; native share targets remain unverified.
 
-[[sessions/2026-12-05-Share-Art-Templates]] adds three painted share templates (moon, ink, nebula) to the
-composer and the recap image, with backgrounds painted by the owner's GPT image model.
+[[sessions/2026-12-11-Print-Share-Redesign]] supersedes the three painted
+backdrops recorded in [[sessions/2026-12-05-Share-Art-Templates]]. The print
+renderer supplies the composer, older shelf and community builders, author
+list menu and local chapter-log recap. A genuinely absent cover uses a
+typographic fallback. A selected source that fails to load stays retryable
+in the editor. The recap can show its stats when a cover is unavailable.
+Native delivery and WebView review remain pending.
 
 [[sessions/2026-11-01-Slow-Media-Recovery]] fixes managed cover/portrait late
 success after the 5.5s UI deadline. Same request recovers, stale retries cannot

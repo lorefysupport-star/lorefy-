@@ -5,12 +5,12 @@ status: generated
 <!-- project-memory:generated -->
 # Current Source Snapshot
 
-Observed: 2026-12-11T09:24:00.351Z
-Source commit: 19abe2c9c0060f4c5c25139238decb0e393d010c
-Branch: android/start
+Observed: 2026-12-11T10:01:37.512Z
+Source commit: 59bcb235eb30789cbe74a1d9bee88537872e3a67
+Branch: codex/share-cards
 
 This is a source fingerprint, not proof of a successful test run, deployment or device certification.
-Indexed source files: 1013. Freshness includes untracked source additions, edits and removals within the allowlist.
+Indexed source files: 1016. Freshness includes untracked source additions, edits and removals within the allowlist.
 Bulk catalogs, media, secrets, vendor packages, frozen archives and generated native web copies are not indexed. Verify them separately.
 
 ## Current Capacitor Packages

@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-11T09:24:00.351Z
-Source commit: 19abe2c9c0060f4c5c25139238decb0e393d010c
+Observed: 2026-12-11T10:01:37.512Z
+Source commit: 59bcb235eb30789cbe74a1d9bee88537872e3a67
 
 # Docs Source Inventory
 
@@ -39,7 +39,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [docs/CHAPTER_CATALOG_FIX_2026-10-01.md](../../docs/CHAPTER_CATALOG_FIX_2026-10-01.md) (3327 bytes)
 - [docs/CHAPTER_RUNTIME_PERFORMANCE_2026-11-10.md](../../docs/CHAPTER_RUNTIME_PERFORMANCE_2026-11-10.md) (4169 bytes)
 - [docs/CHARACTER_ATLAS_VERIFICATION_2026-10-07.md](../../docs/CHARACTER_ATLAS_VERIFICATION_2026-10-07.md) (2111 bytes)
-- [docs/codex-ui-ux-audit-2026-12-11.md](../../docs/codex-ui-ux-audit-2026-12-11.md) (29999 bytes)
+- [docs/codex-ui-ux-audit-2026-12-11.md](../../docs/codex-ui-ux-audit-2026-12-11.md) (29994 bytes)
 - [docs/COMICS_COVERAGE_V717.md](../../docs/COMICS_COVERAGE_V717.md) (6133 bytes)
 - [docs/COMMUNITY_CONTINUITY_2026-11-13.md](../../docs/COMMUNITY_CONTINUITY_2026-11-13.md) (4244 bytes)
 - [docs/COMMUNITY_TIMELINE_2026-11-01.md](../../docs/COMMUNITY_TIMELINE_2026-11-01.md) (13702 bytes)
@@ -120,6 +120,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [docs/RUNTIME_CLEANUP_2026-10-18.md](../../docs/RUNTIME_CLEANUP_2026-10-18.md) (5819 bytes)
 - [docs/SEARCH_AUDIT_2026-10-30.md](../../docs/SEARCH_AUDIT_2026-10-30.md) (12030 bytes)
 - [docs/SEARCH_PERFORMANCE_2026-10-29.md](../../docs/SEARCH_PERFORMANCE_2026-10-29.md) (6021 bytes)
+- [docs/share-redesign.md](../../docs/share-redesign.md) (9245 bytes)
 - [docs/SOCIAL_ARTWORK_CHAPTERS_2026-10-03.md](../../docs/SOCIAL_ARTWORK_CHAPTERS_2026-10-03.md) (2587 bytes)
 - [docs/SOL6_FULL_AUDIT_2026-09-23.md](../../docs/SOL6_FULL_AUDIT_2026-09-23.md) (3887 bytes)
 - [docs/SOURCE_CHECKPOINT_2026-10-29.md](../../docs/SOURCE_CHECKPOINT_2026-10-29.md) (2504 bytes)

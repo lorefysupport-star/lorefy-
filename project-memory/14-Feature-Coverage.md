@@ -589,7 +589,12 @@ profile reading filters disappear outside Overview in all3 layouts.30 local
 browser cases pass without modifying the sampled persisted content keys.
 This is not completion of the entire27-unit plan or device photo/focus testing.
 
-Selected Personal Picks: [[sessions/2026-10-28-Share-Composer]]. Top/ranking/list
+Print share images: [[sessions/2026-12-11-Print-Share-Redesign]] replaces the
+painted templates and parallel canvases on `codex/share-cards`. Work, character,
+review, quote, list, post, author and recap PNGs share the renderer. Local
+Chromium covers 396 combinations. Native review is pending.
+
+Historical Personal Picks: [[sessions/2026-10-28-Share-Composer]]. Top/ranking/list
 first row + equal nine-tile grid, ten per page even square, versioned preference
 default preserving custom colors.2657 tests,36 theme/format/language cases and
 paired visual comparison pass. Other output designs remain unselected.
