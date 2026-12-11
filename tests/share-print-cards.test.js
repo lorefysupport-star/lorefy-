@@ -76,6 +76,16 @@ test('editorial story uses newspaper columns with display-sized ranks', () => {
   assert.ok(plan.items[0].rule.x < plan.items[5].rule.x);
 });
 
+test('ticket reviews put the score in a separate admission stub', () => {
+  const model = share.normalize({kind:'review', title:'Review', rating:0, items:[{image:'cover.webp'}]});
+  for (const format of ['story','portrait','square']) {
+    const plan = share.plan(model, share.settings({template:'ticket',format}), 0);
+    assert.ok(plan.stub.x >= plan.caption.x+plan.caption.w);
+    assert.ok(plan.score.x >= plan.stub.x);
+    assert.ok(plan.ticket.y+plan.ticket.h < plan.footerY);
+  }
+});
+
 test('author list options hand the ordered authors to the editable image studio', () => {
   const source = fs.readFileSync('modules/lorefy-profile-sections.js', 'utf8');
   let opened, focused = false;
