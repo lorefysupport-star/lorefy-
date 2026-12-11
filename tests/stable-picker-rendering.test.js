@@ -35,9 +35,12 @@ test('review top characters preserve cast portraits and unaffected slots on sele
  vm.runInNewContext(extract('  function buildTop4Section(','  function directChildOf('),scope);
  const section=scope.buildTop4Section('work','en'),slots=section.querySelector('.lf-top4-slots');
  slots.children[0].click();const list=section.querySelector('.lf-top4-list'),alpha=list.children[0],beta=list.children[1],emptyLast=slots.children[3];
+ assert.equal(alpha.attrs['aria-label'],'Alpha');assert.equal(alpha.attrs['aria-pressed'],'false');
  alpha.click();const chosen=slots.children[0];assert.equal(list.children[0],alpha);assert.equal(list.children[1],beta);assert.equal(slots.children[3],emptyLast);assert.equal(alpha.children[2].textContent,'✓');
+ assert.equal(alpha.attrs['aria-pressed'],'true');
  beta.click();assert.equal(slots.children[0],chosen);assert.equal(list.children[0],alpha);
  slots.children[1].querySelector('button').click();assert.equal(slots.children[0],chosen);assert.equal(beta.children[2].textContent,'Add');assert.equal(selected.length,1);
+ assert.equal(beta.attrs['aria-pressed'],'false');
 });
 test('legacy ranking updates selected badges without rebuilding the cast',()=>{
  const castHost=el('div'),castMeta=el('span'),castSearch={value:''},list={chars:[]};let paints=0;

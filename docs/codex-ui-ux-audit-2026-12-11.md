@@ -87,8 +87,9 @@ Chromium checks use the local demo, blocked external requests, and a 320 CSS px 
 | --- | --- | --- | --- |
 | R2-W1 · High | Chapter editor loses keyboard focus · `modules/lorefy-chapter-detail.js:284,334,386,417,433` | Opening the first Berserk chapter by keyboard detached the focused row and tried to focus a retired star control. Chromium found zero focused elements in either language. Range selection, cancel and jump also replaced the active control. | Focus the native chapter slider on open, jump and resume. Return focus to the chapter row on cancel and retain focus on the selected range chip. Chromium verified open, slider arrows, close, range and jump in Arabic and English. **web-accessibility**, **systematic-debugging**, **Apple Design**. |
 | R2-W2 · Low | Parts of the chapter review use Arabic strings on the English route · `modules/lorefy-chapter-detail.js:244–288` | The comment label, placeholder, spoiler label and quote action include hard-coded text. The same form exposes a localized slider and save action. | Localize the remaining editor copy using the module’s existing translation helper. This pass includes the chapter cancel control with R2-W1. **accessibility**, **web-design-guidelines**. |
+| R2-W3 · Medium | Review character options have no selected state · `modules/lorefy-growth-features.js:5707–5715` | Choosing Guts in the Berserk review changed the Add badge to a checkmark. Chromium exposed the button as “G Guts ✓” and reported no toggle state in either language. | Give each option a stable character name and update its pressed state alongside the visible checkmark. Chromium verified the transition in Arabic and English. The unit regression covers selecting, removing and retaining unchanged result rows. **accessibility**, **test-driven-development**, **Ponytail**. |
 
-The chapter control uses a 0–5 native slider in quarter steps. The work review editor uses a separate feather rating and +/- controls. This change keeps their score scales and data contracts.
+The chapter control uses a 0–5 native slider in quarter steps. The work review editor also uses a 0–5 feather scale with quarter-step +/- controls. Chromium verified the 0.25 step, the zero display after Not for me, and navigation to Reviews in Arabic and English. Existing score and storage contracts stay in place.
 
 ### Library, shelves and lists
 
@@ -104,7 +105,7 @@ The demo Library filter and search controls had 44 px or larger targets at 320 p
 | --- | --- | --- | --- |
 | R2-P1 · Medium | Reader library clear action drops dialog focus · `modules/lorefy-public-profile.js:422–428` | With a synthetic reader library, a no-match query shows Clear search. Enter removes that button and leaves the dialog without a focused control. This reproduced in both languages. | Return focus to the existing search field so the next query can be entered immediately. The public-profile regression test also verified that clearing resets the result batch. **web-accessibility**, **test-driven-development**. |
 
-Owner profile header actions and the three section tabs were named and at least 44 px tall in the local demo. The share editor and decoration store source already handle Escape and restore focus. Full decoration artwork, canvas export, and native share-sheet verification remain open.
+Owner profile header actions and the three section tabs were named and at least 44 px tall in the local demo. The share editor and decoration store source already handle Escape and restore focus. The work share editor passed tab arrow navigation and Escape focus return in Arabic and English. Full decoration artwork, canvas export, and native share-sheet verification remain open.
 
 ### Community feed and composer
 
