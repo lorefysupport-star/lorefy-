@@ -867,13 +867,28 @@ html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-c
   border: 0 !important;
   border-bottom: 0.5px solid var(--lf-frame-border, rgba(255, 255, 255, 0.08)) !important;
   background: transparent !important;
+  touch-action: none !important;
+  cursor: grab !important;
 }
 
-html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-head > strong {
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-head-center {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-head strong {
   text-align: center !important;
   color: var(--ui-ink) !important;
   font-size: 16px !important;
   font-weight: 700 !important;
+  transition: color 180ms ease !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-head strong.is-confirmed {
+  color: var(--lf-editorial-accent, #a78bfa) !important;
 }
 
 html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-close {
@@ -1392,16 +1407,25 @@ html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-c
   box-shadow: 0 0 14px rgba(245, 158, 11, 0.26) !important;
 }
 
-/* Compact 0/500 Counter + Circular Progress Ring */
+/* Compact 0/500 Counter + Circular Progress Ring + Live Preview Toggle Row */
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-status-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  width: 100% !important;
+  padding: 0 2px !important;
+}
+
 html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-length {
   display: flex !important;
   flex-direction: row !important;
   align-items: center !important;
   justify-content: flex-end !important;
   gap: 8px !important;
-  width: 100% !important;
+  width: auto !important;
   margin: 0 !important;
-  padding: 0 4px !important;
+  padding: 0 2px !important;
   text-align: end !important;
 }
 
@@ -3582,6 +3606,478 @@ html .lf-app.lf-app .lf-community-post-actions > button.is-morphed {
 }
 html .lf-app.lf-app .lf-community-post-actions > button.is-morphed svg {
   animation: lf-action-morph-pop 340ms var(--lf-dinggao-spring) both !important;
+}
+
+/* --------------------------------------------------------------------------
+   8.6 Editorial Thread Studio Upgrades (10 Reader-Native Features)
+   - 1-Tap Currently Reading, Inline ||spoiler||, Post Flair, Quick Rating
+   - Interactive Audience Menu, Multi-Drafts Tray, Trending # Chips, Live Preview
+   -------------------------------------------------------------------------- */
+html .lf-app.lf-app .lf-composer-drafts-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  min-height: 26px !important;
+  height: 26px !important;
+  padding: 0 9px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--lf-frame-border, rgba(255, 255, 255, 0.12)) !important;
+  background: var(--lf-frame-glass, rgba(255, 255, 255, 0.06)) !important;
+  color: var(--ui-secondary) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: transform var(--lf-dinggao-press-release), border-color 140ms ease !important;
+}
+html .lf-app.lf-app .lf-composer-drafts-btn:active {
+  transform: scale(0.97) !important;
+  transition: transform var(--lf-dinggao-press-down) !important;
+}
+html .lf-app.lf-app .lf-composer-drafts-btn[hidden],
+html .lf-app.lf-app .lf-composer-drafts-tray[hidden],
+html .lf-app.lf-app .lf-composer-audience-popover[hidden],
+html .lf-app.lf-app .lf-composer-flair-popover[hidden],
+html .lf-app.lf-app .lf-composer-reading-strip[hidden],
+html .lf-app.lf-app .lf-composer-editor-body[hidden],
+html .lf-app.lf-app .lf-composer-live-preview[hidden],
+html .lf-app.lf-app .lf-composer-main-part-badge[hidden] {
+  display: none !important;
+}
+
+/* Multi-Drafts Tray */
+html .lf-app.lf-app .lf-composer-drafts-tray {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  margin: 10px 16px 0 !important;
+  padding: 12px !important;
+  border: 1px solid var(--lf-frame-border-strong) !important;
+  border-radius: 18px !important;
+  background: var(--lf-frame-inset) !important;
+  animation: lf-modal-depth-in var(--lf-dinggao-modal-in) both !important;
+}
+html .lf-app.lf-app .lf-composer-drafts-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  font-size: 13px !important;
+  color: var(--ui-ink) !important;
+}
+html .lf-app.lf-app .lf-composer-drafts-close,
+html .lf-app.lf-app .lf-composer-draft-item-del {
+  display: grid !important;
+  place-items: center !important;
+  width: 28px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: var(--lf-frame-glass) !important;
+  color: var(--ui-secondary) !important;
+  cursor: pointer !important;
+}
+html .lf-app.lf-app .lf-composer-draft-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 8px 10px !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  background: var(--lf-frame-surface) !important;
+}
+html .lf-app.lf-app .lf-composer-draft-item-open {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 2px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--ui-ink) !important;
+  text-align: start !important;
+  cursor: pointer !important;
+}
+html .lf-app.lf-app .lf-composer-draft-snippet {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  max-width: 100% !important;
+}
+html .lf-app.lf-app .lf-composer-draft-item-open small {
+  font-size: 11.5px !important;
+  color: var(--ui-muted) !important;
+}
+
+/* 1-Tap Currently Reading Strip */
+html .lf-app.lf-app .lf-composer-reading-strip {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+  margin-bottom: 12px !important;
+  padding: 2px 0 !important;
+}
+html .lf-app.lf-app .lf-composer-reading-strip::-webkit-scrollbar { display: none !important; }
+html .lf-app.lf-app .lf-composer-reading-chip {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 32px !important;
+  height: 32px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  border: 1px solid color-mix(in srgb, var(--lf-editorial-accent) 32%, var(--lf-frame-border)) !important;
+  background: color-mix(in srgb, var(--lf-editorial-accent) 10%, var(--lf-frame-glass)) !important;
+  color: var(--ui-ink) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  transition: transform var(--lf-dinggao-press-release), border-color 140ms ease !important;
+}
+html .lf-app.lf-app .lf-composer-reading-chip svg { color: var(--lf-editorial-accent) !important; }
+html .lf-app.lf-app .lf-composer-reading-chip:active {
+  transform: scale(0.97) !important;
+  transition: transform var(--lf-dinggao-press-down) !important;
+}
+
+/* Interactive Audience & Flair Pills + Popovers */
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-audience,
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-composer-flair-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  min-height: 26px !important;
+  height: 26px !important;
+  margin: 0 !important;
+  padding: 0 9px !important;
+  border-radius: 999px !important;
+  background: var(--lf-frame-glass, rgba(255, 255, 255, 0.06)) !important;
+  border: 1px solid var(--lf-frame-border, rgba(255, 255, 255, 0.1)) !important;
+  color: var(--ui-secondary) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: transform var(--lf-dinggao-press-release), border-color 140ms ease, color 140ms ease !important;
+}
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-composer-flair-btn.is-selected {
+  border-color: color-mix(in srgb, var(--lf-editorial-accent) 44%, transparent) !important;
+  background: color-mix(in srgb, var(--lf-editorial-accent) 14%, transparent) !important;
+  color: var(--lf-editorial-accent) !important;
+}
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass :is(.lf-community-compose-audience, .lf-composer-flair-btn):active {
+  transform: scale(0.97) !important;
+  transition: transform var(--lf-dinggao-press-down) !important;
+}
+
+html .lf-app.lf-app .lf-composer-audience-popover {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  padding: 6px !important;
+  border-radius: 16px !important;
+  border: 1px solid var(--lf-frame-border-strong) !important;
+  background: var(--lf-frame-inset) !important;
+  animation: lf-modal-depth-in var(--lf-dinggao-modal-in) both !important;
+}
+html .lf-app.lf-app .lf-composer-audience-opt {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-height: 36px !important;
+  padding: 0 10px !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: var(--ui-ink) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  text-align: start !important;
+  cursor: pointer !important;
+}
+html .lf-app.lf-app .lf-composer-audience-opt:hover { background: var(--lf-frame-glass) !important; }
+
+html .lf-app.lf-app .lf-composer-flair-popover {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  padding: 8px !important;
+  border-radius: 16px !important;
+  border: 1px solid var(--lf-frame-border-strong) !important;
+  background: var(--lf-frame-inset) !important;
+  animation: lf-modal-depth-in var(--lf-dinggao-modal-in) both !important;
+}
+html .lf-app.lf-app .lf-composer-flair-opt {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  min-height: 30px !important;
+  height: 30px !important;
+  padding: 0 10px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  background: var(--lf-frame-glass) !important;
+  color: var(--ui-ink) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: transform var(--lf-dinggao-press-release) !important;
+}
+html .lf-app.lf-app .lf-composer-flair-opt.is-clear { color: var(--ui-muted) !important; }
+html .lf-app.lf-app .lf-composer-flair-opt:active { transform: scale(0.97) !important; }
+
+/* Main Part 1/N Badge & Per-Part Counter */
+html .lf-app.lf-app .lf-composer-main-part-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 1px 7px !important;
+  border-radius: 999px !important;
+  background: var(--lf-editorial-accent-soft) !important;
+  color: var(--lf-editorial-accent) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+html .lf-app.lf-app .lf-compose-thread-part-actions {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+html .lf-app.lf-app .lf-compose-thread-part-count {
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums !important;
+  color: var(--ui-muted) !important;
+  direction: ltr !important;
+}
+html .lf-app.lf-app .lf-compose-thread-part-count[data-state="warn"] { color: #f59e0b !important; }
+html .lf-app.lf-app .lf-compose-thread-part-count[data-state="limit"] { color: #ef4444 !important; }
+
+/* Quick Assist Row (Inline ||spoiler|| + Trending # Hashtags) */
+html .lf-app.lf-app .lf-composer-quick-assist {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+  margin-top: 12px !important;
+  padding: 2px 0 !important;
+}
+html .lf-app.lf-app .lf-composer-quick-assist::-webkit-scrollbar { display: none !important; }
+html .lf-app.lf-app .lf-composer-inline-spoiler-btn,
+html .lf-app.lf-app .lf-composer-tag-chip {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  min-height: 30px !important;
+  height: 30px !important;
+  padding: 0 11px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  background: var(--lf-frame-glass) !important;
+  color: var(--ui-secondary) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  transition: transform var(--lf-dinggao-press-release), border-color 140ms ease, color 140ms ease !important;
+}
+html .lf-app.lf-app .lf-composer-inline-spoiler-btn {
+  border-color: rgba(251, 191, 36, 0.28) !important;
+  background: rgba(245, 158, 11, 0.1) !important;
+  color: var(--lf-gold-ink, #fde68a) !important;
+}
+html .lf-app.lf-app .lf-composer-tag-chip {
+  color: var(--lf-community-tint, #409cff) !important;
+}
+html .lf-app.lf-app :is(.lf-composer-inline-spoiler-btn, .lf-composer-tag-chip):active {
+  transform: scale(0.97) !important;
+  transition: transform var(--lf-dinggao-press-down) !important;
+}
+
+/* Quick Mini-Rating inside Attached Work Bundle & Published Work Tag Rating Pill */
+html .lf-app.lf-app .lf-composer-work-bundle {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+html .lf-app.lf-app .lf-composer-quick-rating {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 8px 12px !important;
+  border-radius: 14px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  background: var(--lf-frame-inset) !important;
+}
+html .lf-app.lf-app .lf-composer-quick-rating-label {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: var(--ui-secondary) !important;
+}
+html .lf-app.lf-app .lf-composer-quick-rating-stars {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+html .lf-app.lf-app .lf-composer-rate-star {
+  display: grid !important;
+  place-items: center !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  border-radius: 50% !important;
+  background: var(--lf-frame-glass) !important;
+  color: var(--ui-muted) !important;
+  cursor: pointer !important;
+  transition: transform var(--lf-dinggao-press-release), color 140ms ease, border-color 140ms ease, background-color 140ms ease !important;
+}
+html .lf-app.lf-app .lf-composer-rate-star.is-filled {
+  border-color: var(--lf-gold-border) !important;
+  background: var(--lf-gold-bg) !important;
+  color: var(--lf-gold-ink) !important;
+}
+html .lf-app.lf-app .lf-composer-rate-star:active {
+  transform: scale(0.94) !important;
+  transition: transform var(--lf-dinggao-press-down) !important;
+}
+html .lf-app.lf-app .lf-work-tag-rating {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 3px 8px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--lf-gold-border) !important;
+  background: var(--lf-gold-bg) !important;
+  color: var(--lf-gold-ink) !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums !important;
+  flex: none !important;
+}
+
+/* Live Preview Toggle & Preview Card */
+html .lf-app.lf-app .lf-composer-preview-toggle {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 30px !important;
+  height: 30px !important;
+  padding: 0 11px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  background: var(--lf-frame-glass) !important;
+  color: var(--ui-secondary) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: transform var(--lf-dinggao-press-release), border-color 140ms ease, color 140ms ease !important;
+}
+html .lf-app.lf-app .lf-composer-preview-toggle[aria-pressed="true"] {
+  border-color: var(--lf-editorial-accent) !important;
+  background: var(--lf-editorial-accent-soft) !important;
+  color: var(--lf-editorial-accent) !important;
+}
+html .lf-app.lf-app .lf-composer-preview-toggle:active {
+  transform: scale(0.97) !important;
+  transition: transform var(--lf-dinggao-press-down) !important;
+}
+html .lf-app.lf-app .lf-composer-live-preview {
+  animation: lf-panel-pop 220ms var(--lf-dinggao-modal-in) both !important;
+}
+html .lf-app.lf-app .lf-composer-preview-card {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  padding: 16px !important;
+  border-radius: 24px !important;
+  border: 1px solid var(--lf-frame-border-strong) !important;
+  background: var(--lf-frame-inset) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen) !important;
+}
+html .lf-app.lf-app .lf-composer-preview-head {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+html .lf-app.lf-app .lf-composer-preview-author {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+}
+html .lf-app.lf-app .lf-composer-preview-author strong { font-size: 14.5px !important; color: var(--ui-ink) !important; }
+html .lf-app.lf-app .lf-composer-preview-author small { font-size: 12px !important; color: var(--ui-muted) !important; }
+html .lf-app.lf-app .lf-composer-preview-card .lf-community-post-body.is-empty { color: var(--ui-muted) !important; }
+
+/* Inline Partial Spoiler Blur Chip (||text||) in Feed, Thread & Preview */
+html .lf-app.lf-app .lf-inline-spoiler {
+  display: inline-flex !important;
+  align-items: center !important;
+  vertical-align: baseline !important;
+  margin: 0 2px !important;
+  padding: 1px 8px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--lf-frame-border-strong) !important;
+  background: color-mix(in srgb, var(--lf-frame-glass) 88%, var(--ui-ink) 8%) !important;
+  color: inherit !important;
+  font: inherit !important;
+  cursor: pointer !important;
+  transition: background-color 180ms ease, border-color 180ms ease, transform var(--lf-dinggao-press-release) !important;
+}
+html .lf-app.lf-app .lf-inline-spoiler:active {
+  transform: scale(0.97) !important;
+}
+html .lf-app.lf-app .lf-inline-spoiler .lf-inline-spoiler-text {
+  filter: blur(6px) !important;
+  opacity: 0.35 !important;
+  user-select: none !important;
+  transition: filter 220ms ease, opacity 220ms ease !important;
+}
+html .lf-app.lf-app .lf-inline-spoiler.is-revealed {
+  border-color: color-mix(in srgb, var(--lf-gold-border) 60%, transparent) !important;
+  background: color-mix(in srgb, var(--lf-gold-bg) 60%, transparent) !important;
+}
+html .lf-app.lf-app .lf-inline-spoiler.is-revealed .lf-inline-spoiler-text {
+  filter: none !important;
+  opacity: 1 !important;
+  user-select: text !important;
+}
+
+/* Published Post Meta Badges (Flair + Reading Progress + Reply Policy) */
+html .lf-app.lf-app .lf-post-meta-badges {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin: 2px 0 6px !important;
+}
+html .lf-app.lf-app .lf-post-flair,
+html .lf-app.lf-app .lf-post-policy-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 3px 9px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  background: var(--lf-frame-glass) !important;
+  color: var(--ui-secondary) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+}
+html .lf-app.lf-app .lf-post-flair {
+  border-color: color-mix(in srgb, var(--lf-editorial-accent) 32%, transparent) !important;
+  background: var(--lf-editorial-accent-soft) !important;
+  color: var(--lf-editorial-accent) !important;
 }
 
 /* --------------------------------------------------------------------------

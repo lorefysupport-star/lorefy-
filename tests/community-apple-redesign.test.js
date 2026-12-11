@@ -34,8 +34,8 @@ test('community empty state uses editorial feather emblem asset and is precached
   assert.ok(fs.existsSync(path.join(root, 'assets/home/community-feather-empty.jpg')));
   assert.match(js, /assets\/home\/community-feather-empty\.jpg/);
   assert.match(js, /lf-community-empty-cta/);
-  assert.ok(index.includes('styles/lorefy-community-apple.css?v=20261211-community-apple-v9'));
-  assert.ok(sw.includes("'./styles/lorefy-community-apple.css?v=20261211-community-apple-v9'"));
+  assert.ok(index.includes('styles/lorefy-community-apple.css?v=20261211-community-apple-v10'));
+  assert.ok(sw.includes("'./styles/lorefy-community-apple.css?v=20261211-community-apple-v10'"));
   assert.ok(sw.includes("'./assets/home/community-feather-empty.jpg'"));
 });
 
@@ -113,5 +113,18 @@ test('community supports content filter chips, work tagging, spoiler context shi
   assert.match(css, /@keyframes lf-modal-depth-in/);
   assert.match(css, /@keyframes lf-action-morph-pop/);
   assert.match(js, /function pulseActionMorph\(/);
+  // 10 Reader-Native Composer Upgrades
+  assert.match(js, /lf-composer-reading-chip/);
+  assert.match(js, /lf-inline-spoiler/);
+  assert.match(js, /lf-composer-flair-btn/);
+  assert.match(js, /lf-composer-quick-rating/);
+  assert.match(js, /lf-composer-audience-popover/);
+  assert.match(js, /lf-composer-drafts-tray/);
+  assert.match(js, /lf-composer-tag-chip/);
+  assert.match(js, /lf-compose-thread-part-count/);
+  assert.match(js, /lf-composer-preview-toggle/);
+  assert.match(js, /finishSheetDrag/);
+  assert.match(css, /\.lf-inline-spoiler\.is-revealed/);
+  assert.match(css, /\.lf-composer-preview-card/);
   assert.match(css, /\.lf-community-thread-reply\.is-root\s+:is\(\.lf-community-post-body/);
 });
