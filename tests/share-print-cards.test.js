@@ -67,6 +67,15 @@ test('Arabic export text uses the numeric face for both standalone and mixed-scr
   assert.match(calls.find(([value]) => value === '4.5 / 5')[1], /px "Lorefy Kufi"/);
 });
 
+test('editorial story uses newspaper columns with display-sized ranks', () => {
+  const model = share.normalize({kind:'top', items:Array.from({length:10}, (_, i) => ({name:'Work '+i}))});
+  const chosen = share.settings({template:'editorial', format:'story'});
+  const plan = share.plan(model, chosen, 0);
+  assert.ok(plan.items.every(row => row.rankSize >=120));
+  assert.equal(plan.items[0].rule.y, plan.items[5].rule.y);
+  assert.ok(plan.items[0].rule.x < plan.items[5].rule.x);
+});
+
 test('author list options hand the ordered authors to the editable image studio', () => {
   const source = fs.readFileSync('modules/lorefy-profile-sections.js', 'utf8');
   let opened, focused = false;
