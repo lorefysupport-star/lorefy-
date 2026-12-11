@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-11T17:14:31.790Z
-Source commit: f9640cbd5492d52adc655a76ad58d99c078f33f4
+Observed: 2026-12-11T17:29:14.919Z
+Source commit: 11ce3bca8af68bafd73997c5e3954bbb7b4bd8f3
 
 # Styles Source Inventory
 
@@ -76,7 +76,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-updates.css](../../styles/lorefy-updates.css) (3324 bytes)
 - [styles/lorefy-user-experience.css](../../styles/lorefy-user-experience.css) (7879 bytes)
 - [styles/lorefy-visual-polish.css](../../styles/lorefy-visual-polish.css) (8284 bytes)
-- [styles/lorefy-work-apple.css](../../styles/lorefy-work-apple.css) (96475 bytes)
+- [styles/lorefy-work-apple.css](../../styles/lorefy-work-apple.css) (105698 bytes)
 - [styles/lorefy-work-cinema.css](../../styles/lorefy-work-cinema.css) (24077 bytes)
 - [styles/lorefy-work-experience.css](../../styles/lorefy-work-experience.css) (13684 bytes)
 - [styles/lorefy-work-layout.css](../../styles/lorefy-work-layout.css) (1671 bytes)

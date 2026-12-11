@@ -437,6 +437,17 @@ html .lf-app.lf-app .lf-detail-page .lf-work-rating-big small {
   color: var(--ui-muted) !important;
 }
 
+html .lf-app.lf-app .lf-detail-page .lf-work-rating-dislikes {
+  margin-top: 4px !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 69, 58, 0.14) !important;
+  color: #ff453a !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+}
+
 html .lf-app.lf-app .lf-detail-page .lf-work-rating-bars {
   display: flex !important;
   flex-direction: column !important;
@@ -718,6 +729,266 @@ html .lf-app.lf-app .lf-detail-page .lf-work-dislike-badge.has-dislikes {
 
 html .lf-app.lf-app .lf-detail-page .lf-work-dislike-badge strong {
   font-weight: 800 !important;
+}
+
+/* Taste Match Badge (Apple TV+ Quiet Match Pill) */
+html .lf-app.lf-app .lf-detail-page .lf-work-taste-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 3px 10px !important;
+  border-radius: 999px !important;
+  background: rgba(48, 209, 88, 0.14) !important;
+  color: #30d158 !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* Mood & Pacing Tags (Overview + Review Composer) */
+html .lf-app.lf-app .lf-detail-page .lf-work-moods {
+  margin: 0 0 18px !important;
+  padding: 14px 16px !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+  background: var(--lf-apple-grouped) !important;
+}
+html .lf-app.lf-app .lf-rv .lf-rv-moods {
+  margin: 0 0 12px !important;
+  padding: 12px 14px !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  background: var(--lf-apple-fill) !important;
+}
+html .lf-app.lf-app .lf-work-mood-head {
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  margin-bottom: 10px !important;
+}
+html .lf-app.lf-app .lf-work-mood-head :is(h3, strong) {
+  margin: 0 !important;
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  color: var(--ui-ink) !important;
+}
+html .lf-app.lf-app .lf-work-mood-head :is(span, small) {
+  font-size: 11.5px !important;
+  color: var(--ui-muted) !important;
+}
+html .lf-app.lf-app .lf-work-mood-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+html .lf-app.lf-app .lf-work-mood-chip {
+  min-height: 30px !important;
+  padding: 0 12px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: var(--lf-apple-fill) !important;
+  color: var(--ui-secondary) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: transform var(--lf-work-press-release), background-color 140ms ease, color 140ms ease !important;
+}
+html .lf-app.lf-app .lf-work-mood-chip[aria-pressed="true"] {
+  background: var(--lf-apple-cta-bg) !important;
+  color: var(--lf-apple-cta-ink) !important;
+  font-weight: 700 !important;
+}
+html .lf-app.lf-app .lf-work-mood-chip:active {
+  transform: scale(0.96) !important;
+}
+
+/* Re-read Counter & Reading Dates (Status Sheet + Work Log Pill Strip) */
+html .lf-app.lf-app .lf-status-studio .lf-work-reread-box {
+  margin-top: 14px !important;
+  padding: 12px 14px !important;
+  border-radius: 18px !important;
+  background: var(--lf-apple-fill) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+}
+html .lf-app.lf-app .lf-status-studio .lf-reread-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: var(--ui-ink) !important;
+}
+html .lf-app.lf-app .lf-status-studio .lf-reread-stepper {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+html .lf-app.lf-app .lf-status-studio .lf-reread-step {
+  width: 32px !important;
+  height: 32px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: var(--lf-apple-fill-strong) !important;
+  color: var(--ui-ink) !important;
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+}
+html .lf-app.lf-app .lf-status-studio .lf-reread-val {
+  min-width: 22px !important;
+  text-align: center !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+html .lf-app.lf-app .lf-status-studio .lf-reread-dates {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  padding-top: 10px !important;
+  border-top: 0.5px solid var(--lf-apple-hairline) !important;
+}
+html .lf-app.lf-app .lf-status-studio .lf-reread-dates label {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+  font-size: 11.5px !important;
+  color: var(--ui-muted) !important;
+}
+html .lf-app.lf-app .lf-status-studio .lf-reread-date {
+  width: 100% !important;
+  min-height: 36px !important;
+  padding: 4px 8px !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: var(--lf-apple-fill-strong) !important;
+  color: var(--ui-ink) !important;
+  font-size: 12px !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-work-reread-strip {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  margin-top: 8px !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-work-reread-pill {
+  padding: 3px 10px !important;
+  border-radius: 999px !important;
+  background: var(--lf-apple-grouped) !important;
+  color: var(--ui-secondary) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+}
+
+/* Embedded Work Quotes Card inside Overview Tab */
+html .lf-app.lf-app .lf-detail-page .lf-work-quotes-card {
+  margin-top: 14px !important;
+  padding: 16px !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+  background: var(--lf-apple-grouped) !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-work-quotes-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  margin-bottom: 10px !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-work-quotes-title {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-work-quotes-title h3 {
+  margin: 0 !important;
+  font-size: 15.5px !important;
+  font-weight: 700 !important;
+  color: var(--ui-ink) !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-work-quotes-count {
+  padding: 1px 7px !important;
+  border-radius: 999px !important;
+  background: var(--lf-apple-fill) !important;
+  color: var(--ui-muted) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-work-quotes-actions {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+html .lf-app.lf-app .lf-detail-page :is(.lf-work-share-card-btn, .lf-work-quote-add-btn) {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  min-height: 30px !important;
+  padding: 0 11px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  transition: transform var(--lf-work-press-release) !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-work-share-card-btn {
+  background: var(--lf-apple-fill-strong) !important;
+  color: var(--ui-ink) !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-work-quote-add-btn {
+  background: var(--lf-apple-cta-bg) !important;
+  color: var(--lf-apple-cta-ink) !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-work-quotes-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-work-quote-item {
+  margin: 0 !important;
+  padding: 12px 14px !important;
+  border-radius: 14px !important;
+  border-inline-start: 2.5px solid var(--lf-apple-gold) !important;
+  background: var(--lf-apple-grouped-elevated) !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-work-quote-item p {
+  margin: 0 0 8px !important;
+  font-size: 14px !important;
+  line-height: 1.7 !important;
+  color: var(--ui-ink) !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-work-quote-item.is-spoiler p {
+  filter: blur(6px) !important;
+  cursor: pointer !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-work-quote-foot {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-work-quote-anchor {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: var(--ui-muted) !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-work-quote-share-mini {
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--ui-secondary) !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  padding: 2px 4px !important;
+  cursor: pointer !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-work-quotes-empty {
+  margin: 0 !important;
+  font-size: 12.5px !important;
+  line-height: 1.6 !important;
+  color: var(--ui-muted) !important;
 }
 
 html .lf-app.lf-app .lf-detail-page .lf-work-rating {
@@ -2472,6 +2743,10 @@ html .lf-app.lf-app .lf-detail-page .lf-work-review-chip[aria-pressed="true"] {
   color: var(--lf-apple-cta-ink) !important;
   font-weight: 700 !important;
 }
+html .lf-app.lf-app .lf-detail-page .lf-work-review-chip.is-dislike-filter[aria-pressed="true"] {
+  background: rgba(255, 69, 58, 0.2) !important;
+  color: #ff453a !important;
+}
 html .lf-app.lf-app .lf-detail-page .lf-work-review-count {
   margin-inline-start: auto !important;
   flex: none !important;
@@ -2488,7 +2763,8 @@ html .lf-app.lf-app .lf-detail-page .lf-work-review-list {
   flex-direction: column !important;
 }
 html .lf-app.lf-app .lf-detail-page .lf-work-reviews-panel[data-review-filter="safe"] .lf-review-card[data-review-spoiler="1"],
-html .lf-app.lf-app .lf-detail-page .lf-work-reviews-panel[data-review-filter="recommended"] .lf-review-card[data-review-recommended="0"] {
+html .lf-app.lf-app .lf-detail-page .lf-work-reviews-panel[data-review-filter="recommended"] .lf-review-card[data-review-recommended="0"],
+html .lf-app.lf-app .lf-detail-page .lf-work-reviews-panel[data-review-filter="dislikes"] .lf-review-card:not([data-review-dislike="1"]) {
   display: none !important;
 }
 html .lf-app.lf-app .lf-detail-page .lf-work-reviews-filter-empty {

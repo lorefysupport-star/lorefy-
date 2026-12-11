@@ -1,20 +1,33 @@
-/* Progressive Work Detail enhancements (v4 — Apple Books / App Store Experience):
+/* Progressive Work Detail enhancements (v6 — Apple Books / App Store + Reader Native):
    1. Apple Subtraction guards (quiet empty chrome, clean cover-edition captions)
    2. Sticky Collapsing Liquid Glass Navbar (.lf-work-sticky-bar)
-   3. App Store Horizontal Info Strip (.lf-work-info-strip)
+   3. App Store Horizontal Info Strip (.lf-work-info-strip) + Taste Match Badge (.lf-work-taste-badge)
    4. Live Cast Carousel inside Overview (.lf-work-cast-rail) linking to Rate & Top-10 Studios
-   5. App Store Rating Histogram Summary (.lf-work-rating-summary) + Spoiler-free/Top-rated Review Filter
-   6. Visual score fill bars inside 2x2 Detailed Scores Bento (.lf-score-bar)
-   7. Reading Pace & Remaining Time Calculator (.lf-work-pace-strip)
-   8. 1-Tap Bulk "Mark Through Chapter N Read" inside expanded Chapter Editor (.lf-chapter-bulk-read)
-   9. Community Discussions strip (.lf-work-community-buzz) & 1-Tap Quick Quote Sheet + Spec 020 Confirm */
+   5. Mood & Pacing Tags (.lf-work-moods) in Overview & Review Composer
+   6. Embedded Work Quotes Card (.lf-work-quotes-card) synced live with Reading Diary
+   7. Re-read Counter & Start/Finish Dates (.lf-work-reread-box) inside Status Sheet & Overview
+   8. App Store Rating Histogram + Spoiler-free / Top-rated / Dislikes (0) Review Filter
+   9. Visual score fill bars (.lf-score-bar), Reading Pace, Bulk Chapter Read & Apple Music Share Card Bridge */
 (function (global, doc) {
   'use strict';
 
   var DIARY_KEY = 'lorefy.user.readingDiary.v1';
   var COMMUNITY_KEY = 'lorefy.community.posts.v1';
   var PROGRESS_KEY = 'lorefy.readingProgress.v1';
+  var PREFS_KEY = 'lorefy.user.preferences.v2';
+  var IDENTITY_KEY = 'lorefy.identity.v1';
+  var MOODS_KEY = 'lorefy.work.moods.v1';
+  var REREAD_KEY = 'lorefy.work.reread.v1';
   var castCache = new Map();
+
+  var MOOD_DEFS = [
+    { id: 'dark', ar: 'مظلم', en: 'Dark' },
+    { id: 'hype', ar: 'حماسي', en: 'Hype' },
+    { id: 'emotional', ar: 'عاطفي', en: 'Emotional' },
+    { id: 'twists', ar: 'تقلّب أحداث', en: 'Plot twists' },
+    { id: 'world', ar: 'بناء عالم عميق', en: 'Deep world' },
+    { id: 'slowburn', ar: 'بطيء البناء', en: 'Slow burn' }
+  ];
 
   function isEn() {
     return doc && doc.documentElement && doc.documentElement.lang === 'en';
@@ -118,8 +131,10 @@
     var posterImg = page && page.querySelector('.lf-detail-content .lf-work-poster img, .lf-detail-content img.lf-work-poster');
     var factsEl = page && page.querySelector('.lf-detail-content .lf-work-facts');
     var formatEl = page && page.querySelector('.lf-detail-content .lf-work-format');
+    var authorEl = page && page.querySelector('.lf-detail-content .lf-work-author-name, .lf-detail-content .lf-work-creator');
     var ratingEl = page && page.querySelector('.lf-detail-content .lf-work-rating-value');
     var dislikeEl = page && page.querySelector('.lf-detail-content .lf-work-dislike-badge');
+    var storyEl = page && page.querySelector('.lf-detail-content .lf-story-copy');
     var dislikeCount = dislikeEl ? Math.max(0, parseInt(dislikeEl.getAttribute('data-dislike-count') || '0', 10) || 0) : 0;
     var image = posterImg ? (posterImg.getAttribute('src') || '') : (workObj && (workObj.cover || workObj.image) || '');
     var factsText = (factsEl ? factsEl.textContent : '') + ' ' + (formatEl ? formatEl.textContent : '');
@@ -132,8 +147,10 @@
       workId: workId,
       work: workObj,
       title: title,
+      author: authorEl ? authorEl.textContent.trim() : (workObj && (workObj.auth || workObj.author) || ''),
       image: image,
       format: formatEl ? formatEl.textContent.trim() : '',
+      synopsis: storyEl ? storyEl.textContent.trim() : '',
       rating: Number.isFinite(ratingVal) && ratingVal > 0 ? ratingVal : 0,
       dislikes: dislikeCount,
       isNovel: isNovel,
@@ -145,7 +162,6 @@
      0. Apple Subtraction Guards (Quiet Empty Chrome + Clean Cover Captions)
      ------------------------------------------------------------------------ */
   function enhanceEmptyChrome(page) {
-    // 1. Quiet signed-out vote box in Hero when there are no community votes shown
     var votes = page.querySelector('.lf-work-votes');
     if (votes) {
       var hasMeter = !!votes.querySelector('.lf-work-vote-meter');
@@ -155,7 +171,6 @@
       else votes.removeAttribute('data-guest-quiet');
     }
 
-    // 2. Hide empty "سجلك القرائي | تقييمك لم تقيّم بعد" bar until work is in library or rated
     var logHead = page.querySelector('.lf-work-log-heading');
     if (logHead) {
       var hasCheckpoint = !!page.querySelector('.lf-work-log-checkpoint');
@@ -165,7 +180,6 @@
       else logHead.removeAttribute('data-empty-log');
     }
 
-    // 3. Compact empty Readers section
     var readers = page.querySelector('.lf-work-readers');
     if (readers) {
       var hasItems = readers.querySelectorAll('.lf-work-reader-item').length > 0;
@@ -173,7 +187,6 @@
       else readers.removeAttribute('data-empty-readers');
     }
 
-    // 4. Clean repetitive "بيانات الطبعة غير متوفرة" text visually in Cover Studio sheets
     var coverNodes = doc.querySelectorAll('.lf-cover-studio-meta, .lf-cover-studio-details');
     Array.prototype.forEach.call(coverNodes, function (node) {
       var raw = String(node.textContent || '');
@@ -191,7 +204,65 @@
   }
 
   /* ------------------------------------------------------------------------
-     1. Apple Sticky Collapsing Liquid Glass Navbar (.lf-work-sticky-bar)
+     1. Taste Match Badge (computeTasteMatch + .lf-work-taste-badge)
+     ------------------------------------------------------------------------ */
+  function computeTasteMatch(work, prefs, rating) {
+    prefs = prefs || {};
+    work = work || {};
+    var score = 58;
+    var hasSignal = false;
+    var formats = Array.isArray(prefs.formats) ? prefs.formats.map(function (f) { return String(f || '').toLowerCase(); }) : [];
+    var genres = Array.isArray(prefs.genres) ? prefs.genres.map(function (g) { return String(g || '').toLowerCase(); }) : [];
+    var workType = String(work.type || work.format || '').toLowerCase();
+    if (workType && formats.some(function (f) { return f && workType.indexOf(f) >= 0; })) {
+      score += 18;
+      hasSignal = true;
+    }
+    var workGenres = [];
+    if (Array.isArray(work.genres)) workGenres = workGenres.concat(work.genres);
+    if (Array.isArray(work.g)) workGenres = workGenres.concat(work.g);
+    if (Array.isArray(work.tags)) workGenres = workGenres.concat(work.tags);
+    var genreHits = 0;
+    workGenres.forEach(function (wg) {
+      var low = String(wg || '').toLowerCase();
+      if (low && genres.some(function (g) { return g && (low.indexOf(g) >= 0 || g.indexOf(low) >= 0); })) genreHits++;
+    });
+    if (genreHits > 0) {
+      score += Math.min(22, genreHits * 11);
+      hasSignal = true;
+    }
+    var r = Number(rating) || Number(work.r) || 0;
+    if (r > 0) {
+      score += Math.round((Math.min(5, Math.max(0, r)) / 5) * 18);
+      hasSignal = true;
+    }
+    if (!hasSignal) return null;
+    return Math.max(62, Math.min(99, Math.round(score)));
+  }
+
+  function enhanceTasteMatch(page, ctx) {
+    var pair = page.querySelector('.lf-work-metric-pair');
+    if (!pair) return;
+    var prefs = readJson(PREFS_KEY, null) || readJson('lorefy.user.preferences.v1', null) || {};
+    var workObj = Object.assign({ format: ctx.format }, ctx.work || {});
+    var pct = computeTasteMatch(workObj, prefs, ctx.rating);
+    var badge = pair.querySelector('.lf-work-taste-badge');
+    if (!pct) {
+      if (badge) badge.remove();
+      return;
+    }
+    var sig = pct + ':' + (isEn() ? 'en' : 'ar');
+    if (badge && badge.getAttribute('data-taste-sig') === sig) return;
+    if (!badge) {
+      badge = el('span', { class: 'lf-work-taste-badge' });
+      pair.appendChild(badge);
+    }
+    badge.setAttribute('data-taste-sig', sig);
+    badge.textContent = uiText('✦ توافق ' + pct + '%', '✦ ' + pct + '% match');
+  }
+
+  /* ------------------------------------------------------------------------
+     2. Apple Sticky Collapsing Liquid Glass Navbar (.lf-work-sticky-bar)
      ------------------------------------------------------------------------ */
   function enhanceStickyHeader(page, ctx) {
     if (!ctx.title) return;
@@ -256,7 +327,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     2. App Store Horizontal Info Strip (.lf-work-info-strip)
+     3. App Store Horizontal Info Strip (.lf-work-info-strip)
      ------------------------------------------------------------------------ */
   function enhanceInfoStrip(page, ctx) {
     var storyPanel = page.querySelector('.lf-work-story-panel');
@@ -304,7 +375,318 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. Live Cast Carousel inside Overview Tab (.lf-work-cast-rail)
+     4. Mood & Pacing Tags (Overview + Review Composer)
+     ------------------------------------------------------------------------ */
+  function readWorkMoods(workId) {
+    if (!workId) return [];
+    var all = readJson(MOODS_KEY, {}) || {};
+    return Array.isArray(all[workId]) ? all[workId].slice(0, 3) : [];
+  }
+
+  function toggleWorkMood(workId, moodId) {
+    if (!workId || !moodId) return [];
+    var all = readJson(MOODS_KEY, {}) || {};
+    var list = Array.isArray(all[workId]) ? all[workId].slice() : [];
+    var idx = list.indexOf(moodId);
+    if (idx >= 0) list.splice(idx, 1);
+    else {
+      if (list.length >= 3) list.shift();
+      list.push(moodId);
+    }
+    all[workId] = list;
+    writeJson(MOODS_KEY, all);
+    return list;
+  }
+
+  function renderMoodChips(container, workId, selected, onUpdated) {
+    container.textContent = '';
+    MOOD_DEFS.forEach(function (m) {
+      var active = selected.indexOf(m.id) >= 0;
+      var btn = el('button', {
+        type: 'button',
+        class: 'lf-work-mood-chip',
+        'data-mood-id': m.id,
+        'aria-pressed': String(active),
+        text: isEn() ? m.en : m.ar
+      });
+      btn.addEventListener('click', function () {
+        var next = toggleWorkMood(workId, m.id);
+        renderMoodChips(container, workId, next, onUpdated);
+        if (typeof onUpdated === 'function') onUpdated(next);
+      });
+      container.appendChild(btn);
+    });
+  }
+
+  function enhanceWorkMoods(page, ctx) {
+    var storyPanel = page.querySelector('.lf-work-story-panel');
+    if (storyPanel && ctx.workId) {
+      var selected = readWorkMoods(ctx.workId);
+      var sig = ctx.workId + ':' + selected.join(',') + ':' + (isEn() ? 'en' : 'ar');
+      var box = storyPanel.querySelector('.lf-work-moods');
+      if (!box || box.getAttribute('data-moods-sig') !== sig) {
+        if (!box) {
+          box = el('section', { class: 'lf-work-moods', 'aria-label': uiText('جوّ العمل', 'Work mood') });
+          var story = storyPanel.querySelector('.lf-work-story');
+          if (story && story.nextSibling) storyPanel.insertBefore(box, story.nextSibling);
+          else storyPanel.appendChild(box);
+        }
+        box.setAttribute('data-moods-sig', sig);
+        box.textContent = '';
+        var chips = el('div', { class: 'lf-work-mood-row' });
+        renderMoodChips(chips, ctx.workId, selected, function () { schedule(); });
+        box.appendChild(el('header', { class: 'lf-work-mood-head' }, [
+          el('h3', { text: uiText('جوّ العمل', 'Vibe & pacing') }),
+          el('span', { text: uiText('اختر حتى 3', 'Pick up to 3') })
+        ]));
+        box.appendChild(chips);
+      }
+    }
+
+    // Also mirror mood picker cleanly inside the Review Composer (.lf-rv) when open
+    var rv = doc.querySelector('.lf-rv[data-review-mid]');
+    if (rv) {
+      var mid = rv.getAttribute('data-review-mid') || ctx.workId;
+      var body = rv.querySelector('.lf-rv-body');
+      var writeSec = rv.querySelector('.lf-rv-write');
+      if (body && mid && !rv.querySelector('.lf-rv-moods')) {
+        var rvBox = el('section', { class: 'lf-rv-moods', 'aria-label': uiText('جوّ العمل', 'Work mood') });
+        var rvChips = el('div', { class: 'lf-work-mood-row' });
+        renderMoodChips(rvChips, mid, readWorkMoods(mid), function () { schedule(); });
+        rvBox.appendChild(el('div', { class: 'lf-work-mood-head' }, [
+          el('strong', { text: uiText('جوّ العمل', 'Vibe & pacing') }),
+          el('small', { text: uiText('اختياري · حتى 3', 'Optional · up to 3') })
+        ]));
+        rvBox.appendChild(rvChips);
+        if (writeSec && writeSec.nextSibling) body.insertBefore(rvBox, writeSec.nextSibling);
+        else body.appendChild(rvBox);
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     5. Re-read Counter & Start/Finish Dates (lorefy.work.reread.v1)
+     ------------------------------------------------------------------------ */
+  function readWorkReread(workId) {
+    if (!workId) return { rereads: 0, startedAt: '', finishedAt: '' };
+    var all = readJson(REREAD_KEY, {}) || {};
+    var entry = all[workId] || {};
+    return {
+      rereads: Math.max(0, Math.min(99, parseInt(entry.rereads || 0, 10) || 0)),
+      startedAt: String(entry.startedAt || ''),
+      finishedAt: String(entry.finishedAt || '')
+    };
+  }
+
+  function saveWorkReread(workId, patch) {
+    if (!workId) return null;
+    var all = readJson(REREAD_KEY, {}) || {};
+    var cur = readWorkReread(workId);
+    var next = {
+      rereads: Math.max(0, Math.min(99, parseInt(patch.rereads != null ? patch.rereads : cur.rereads, 10) || 0)),
+      startedAt: String(patch.startedAt != null ? patch.startedAt : cur.startedAt).slice(0, 10),
+      finishedAt: String(patch.finishedAt != null ? patch.finishedAt : cur.finishedAt).slice(0, 10)
+    };
+    all[workId] = next;
+    writeJson(REREAD_KEY, all);
+    return next;
+  }
+
+  function enhanceRereadTracker(page, ctx) {
+    if (!ctx.workId) return;
+    var meta = readWorkReread(ctx.workId);
+    // 1. Mount Re-read & Dates inside Reading Status sheet when open
+    var statusBody = doc.querySelector('.lf-status-studio .lf-studio-body');
+    if (statusBody && !statusBody.querySelector('.lf-work-reread-box')) {
+      var countVal = el('strong', { class: 'lf-reread-val', dir: 'ltr', text: String(meta.rereads) });
+      var decBtn = el('button', { type: 'button', class: 'lf-reread-step', 'aria-label': uiText('تقليل', 'Decrease'), text: '−' });
+      var incBtn = el('button', { type: 'button', class: 'lf-reread-step', 'aria-label': uiText('زيادة', 'Increase'), text: '+' });
+      decBtn.addEventListener('click', function () {
+        var cur = readWorkReread(ctx.workId);
+        var updated = saveWorkReread(ctx.workId, { rereads: Math.max(0, cur.rereads - 1) });
+        countVal.textContent = String(updated.rereads);
+        schedule();
+      });
+      incBtn.addEventListener('click', function () {
+        var cur = readWorkReread(ctx.workId);
+        var updated = saveWorkReread(ctx.workId, { rereads: cur.rereads + 1 });
+        countVal.textContent = String(updated.rereads);
+        schedule();
+      });
+
+      var startInput = el('input', { type: 'date', class: 'lf-reread-date', value: meta.startedAt, 'aria-label': uiText('تاريخ البدء', 'Start date') });
+      var endInput = el('input', { type: 'date', class: 'lf-reread-date', value: meta.finishedAt, 'aria-label': uiText('تاريخ الإتمام', 'Finish date') });
+      startInput.addEventListener('change', function () { saveWorkReread(ctx.workId, { startedAt: startInput.value }); schedule(); });
+      endInput.addEventListener('change', function () { saveWorkReread(ctx.workId, { finishedAt: endInput.value }); schedule(); });
+
+      var box = el('section', { class: 'lf-work-reread-box', 'aria-label': uiText('سجل وتكرار القراءة', 'Reading timeline') }, [
+        el('div', { class: 'lf-reread-row' }, [
+          el('span', { text: uiText('إعادة القراءة', 'Re-reads') }),
+          el('div', { class: 'lf-reread-stepper' }, [decBtn, countVal, incBtn])
+        ]),
+        el('div', { class: 'lf-reread-dates' }, [
+          el('label', {}, [el('span', { text: uiText('تاريخ البدء', 'Started') }), startInput]),
+          el('label', {}, [el('span', { text: uiText('تاريخ الإتمام', 'Finished') }), endInput])
+        ])
+      ]);
+      statusBody.appendChild(box);
+    }
+
+    // 2. Surface a compact summary pill inside .lf-work-log when rereads or dates are set
+    var log = page.querySelector('.lf-work-log');
+    if (!log) return;
+    var strip = log.querySelector('.lf-work-reread-strip');
+    var parts = [];
+    if (meta.rereads > 0) parts.push(uiText('↻ إعادة قراءة ×' + meta.rereads, '↻ Re-read ×' + meta.rereads));
+    if (meta.startedAt) parts.push(uiText('بدأت ' + meta.startedAt, 'Started ' + meta.startedAt));
+    if (meta.finishedAt) parts.push(uiText('أتممت ' + meta.finishedAt, 'Finished ' + meta.finishedAt));
+    if (!parts.length) {
+      if (strip) strip.remove();
+      return;
+    }
+    var sig = parts.join('|');
+    if (strip && strip.getAttribute('data-reread-sig') === sig) return;
+    if (!strip) {
+      strip = el('div', { class: 'lf-work-reread-strip' });
+      log.appendChild(strip);
+    }
+    strip.setAttribute('data-reread-sig', sig);
+    strip.textContent = '';
+    parts.forEach(function (text) {
+      strip.appendChild(el('span', { class: 'lf-work-reread-pill', text: text }));
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     6. Embedded Work Quotes Card inside Overview (.lf-work-quotes-card)
+     ------------------------------------------------------------------------ */
+  function quotesForWork(workId) {
+    if (!workId) return [];
+    var diary = readJson(DIARY_KEY, []);
+    if (!Array.isArray(diary)) return [];
+    return diary.filter(function (entry) {
+      return entry && String(entry.id) === String(workId) && entry.type === 'quote' && String(entry.quote || '').trim();
+    }).slice(0, 4);
+  }
+
+  function openWorkShareCard(ctx) {
+    var composer = global.LorefyShareComposer;
+    if (!composer || typeof composer.open !== 'function') {
+      toast(uiText('ميزة بطاقة المشاركة غير جاهزة بعد', 'Share card studio is loading…'));
+      return;
+    }
+    var id = readJson(IDENTITY_KEY, {}) || {};
+    var quotes = quotesForWork(ctx.workId);
+    var firstQuote = quotes[0] ? '«' + quotes[0].quote + '»' : '';
+    var subtitle = [ctx.author, ctx.format].filter(Boolean).join(' · ');
+    composer.open({
+      kind: 'work',
+      label: uiText('بطاقة عمل', 'Work card'),
+      title: ctx.title || 'Lorefy',
+      subtitle: subtitle,
+      text: firstQuote || (ctx.synopsis ? ctx.synopsis.slice(0, 180) : ''),
+      rating: ctx.rating > 0 ? ctx.rating : null,
+      profile: { name: id.name || '', handle: id.un || '', avatar: id.avatar || '' },
+      items: [{ id: ctx.workId || ctx.title, name: ctx.title, image: ctx.image }]
+    });
+  }
+
+  function enhanceQuotesCard(page, ctx) {
+    var storyPanel = page.querySelector('.lf-work-story-panel');
+    if (!storyPanel || !ctx.workId) return;
+    var quotes = quotesForWork(ctx.workId);
+    var sig = ctx.workId + ':' + quotes.map(function (q) { return q.eventId || q.quote; }).join('|') + ':' + (isEn() ? 'en' : 'ar');
+    var box = storyPanel.querySelector('.lf-work-quotes-card');
+    if (box && box.getAttribute('data-quotes-sig') === sig) return;
+    if (!box) {
+      box = el('section', { class: 'lf-work-quotes-card', 'aria-label': uiText('اقتباسات العمل', 'Work quotes') });
+      var buzz = storyPanel.querySelector('.lf-work-community-buzz');
+      if (buzz) storyPanel.insertBefore(box, buzz);
+      else storyPanel.appendChild(box);
+    }
+    box.setAttribute('data-quotes-sig', sig);
+    box.textContent = '';
+
+    var addBtn = el('button', { type: 'button', class: 'lf-work-quote-add-btn' }, [
+      icon('plus', 13),
+      el('span', { text: uiText('أضف اقتباساً', 'Add quote') })
+    ]);
+    addBtn.addEventListener('click', function () { openQuickQuoteSheet(ctx); });
+
+    var shareCardBtn = el('button', { type: 'button', class: 'lf-work-share-card-btn', title: uiText('شارك بطاقة العمل', 'Share work card') }, [
+      icon('share', 13),
+      el('span', { text: uiText('بطاقة', 'Card') })
+    ]);
+    shareCardBtn.addEventListener('click', function () { openWorkShareCard(ctx); });
+
+    box.appendChild(el('header', { class: 'lf-work-quotes-head' }, [
+      el('div', { class: 'lf-work-quotes-title' }, [
+        el('h3', { text: uiText('اقتباساتي من العمل', 'Saved quotes') }),
+        quotes.length ? el('span', { class: 'lf-work-quotes-count', text: String(quotes.length) }) : null
+      ]),
+      el('div', { class: 'lf-work-quotes-actions' }, [shareCardBtn, addBtn])
+    ]));
+
+    if (quotes.length) {
+      var list = el('div', { class: 'lf-work-quotes-list' });
+      quotes.forEach(function (q) {
+        var anchor = q.anchorValue ? (q.anchorType === 'page' ? uiText('صفحة ', 'Page ') : uiText('فصل ', 'Ch. ')) + q.anchorValue : '';
+        var item = el('blockquote', { class: 'lf-work-quote-item' + (q.spoiler ? ' is-spoiler' : '') }, [
+          el('p', { dir: 'auto', text: '«' + q.quote + '»' }),
+          el('footer', { class: 'lf-work-quote-foot' }, [
+            anchor ? el('span', { class: 'lf-work-quote-anchor', text: anchor }) : el('span', {}),
+            el('button', {
+              type: 'button',
+              class: 'lf-work-quote-share-mini',
+              text: uiText('مشاركة بالمجتمع', 'Share')
+            })
+          ])
+        ]);
+        if (q.spoiler) {
+          item.addEventListener('click', function () { item.classList.remove('is-spoiler'); });
+        }
+        var shareMini = item.querySelector('.lf-work-quote-share-mini');
+        if (shareMini) {
+          shareMini.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            if (global && typeof global.dispatchEvent === 'function' && typeof global.CustomEvent === 'function') {
+              global.dispatchEvent(new global.CustomEvent('lorefy:compose-quote', {
+                detail: { kind: 'quote', workId: ctx.workId, title: ctx.title, image: ctx.image, quote: q.quote, anchorType: q.anchorType, anchorValue: q.anchorValue, spoiler: !!q.spoiler }
+              }));
+            }
+          });
+        }
+        list.appendChild(item);
+      });
+      box.appendChild(list);
+    } else {
+      box.appendChild(el('p', {
+        class: 'lf-work-quotes-empty',
+        text: uiText('احفظ أجمل السطور التي مرّت بك هنا وشاركها كبطاقة أنيقة في أي وقت.', 'Save memorable lines from this work and share them as a clean card anytime.')
+      }));
+    }
+    hydrate(box);
+  }
+
+  /* Also inject 1-tap "شارك بطاقة العمل" into open ••• menu */
+  function enhanceOverflowShareCard(page, ctx) {
+    var menu = page.querySelector('.lf-chapter-more-menu');
+    if (!menu || menu.querySelector('.lf-work-share-card-action')) return;
+    var label = uiText('شارك بطاقة العمل', 'Share work card');
+    var btn = el('button', { type: 'button', class: 'lf-work-share-card-action', role: 'menuitem', 'aria-label': label }, [
+      icon('sparkles', 18),
+      el('span', { text: label })
+    ]);
+    btn.addEventListener('click', function () {
+      try { menu.remove(); } catch (e) {}
+      openWorkShareCard(ctx);
+    });
+    menu.appendChild(btn);
+    hydrate(btn);
+  }
+
+  /* ------------------------------------------------------------------------
+     7. Live Cast Carousel inside Overview Tab (.lf-work-cast-rail)
      ------------------------------------------------------------------------ */
   function characterInitials(name) {
     var base = String(name || '?').trim();
@@ -322,8 +704,8 @@
     if (rail && rail.getAttribute('data-cast-sig') === sig) return;
     if (!rail) {
       rail = el('section', { class: 'lf-work-cast-rail', 'aria-label': uiText('الشخصيات', 'Characters') });
-      var story = storyPanel.querySelector('.lf-work-story');
-      if (story && story.nextSibling) storyPanel.insertBefore(rail, story.nextSibling);
+      var anchor = storyPanel.querySelector('.lf-work-moods') || storyPanel.querySelector('.lf-work-story');
+      if (anchor && anchor.nextSibling) storyPanel.insertBefore(rail, anchor.nextSibling);
       else storyPanel.appendChild(rail);
     }
     rail.setAttribute('data-cast-sig', sig);
@@ -409,7 +791,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. Reading Pace & Completion Calculator (.lf-work-pace-strip)
+     8. Reading Pace & Completion Calculator (.lf-work-pace-strip)
      ------------------------------------------------------------------------ */
   function formatDuration(totalMinutes) {
     var mins = Math.max(1, Math.round(totalMinutes));
@@ -486,9 +868,14 @@
   }
 
   /* ------------------------------------------------------------------------
-     5. App Store Rating Histogram & Reviews Filter Toolbar (CSS-Only)
+     9. App Store Rating Histogram & Reviews Filter Toolbar (With Dislikes=0!)
      ------------------------------------------------------------------------ */
   function parseReviewScore(card) {
+    var attr = card.getAttribute('data-review-rating');
+    if (attr !== null && attr !== '') {
+      var parsed = parseFloat(attr);
+      if (Number.isFinite(parsed)) return parsed;
+    }
     var scoreNode = card.querySelector('.lf-rating-display, [class*="rating"], [class*="score"]');
     var txt = scoreNode ? scoreNode.textContent : card.textContent;
     var m = String(txt || '').match(/([0-5](?:\.\d{1,2})?)/);
@@ -496,7 +883,7 @@
   }
 
   function computeRatingHistogram(scores, fallbackAvg) {
-    var buckets = [0, 0, 0, 0, 0]; // index 0 = 5★, index 4 = 1★
+    var buckets = [0, 0, 0, 0, 0];
     var list = Array.isArray(scores) ? scores.filter(function (n) { return n > 0; }) : [];
     if (list.length > 0) {
       list.forEach(function (val) {
@@ -512,7 +899,6 @@
     }
     var avg = Number(fallbackAvg) || 0;
     if (avg <= 0) return null;
-    // Quiet visual distribution centered around the work's public score when no written reviews exist yet
     var weights = [5, 4, 3, 2, 1].map(function (star) {
       var dist = Math.abs(star - avg);
       return Math.exp(-dist * dist * 1.15);
@@ -536,7 +922,7 @@
       if (box) box.remove();
       return;
     }
-    var sig = [hist.avg.toFixed(1), hist.count, hist.pcts.join(','), isEn() ? 'en' : 'ar'].join('|');
+    var sig = [hist.avg.toFixed(1), hist.count, ctx.dislikes, hist.pcts.join(','), isEn() ? 'en' : 'ar'].join('|');
     if (box && box.getAttribute('data-hist-sig') === sig) return;
     if (!box) {
       box = el('section', { class: 'lf-work-rating-summary', 'aria-label': uiText('ملخص التقييمات', 'Ratings summary') });
@@ -563,7 +949,8 @@
 
     box.appendChild(el('div', { class: 'lf-work-rating-big' }, [
       el('strong', { dir: 'ltr', text: hist.avg.toFixed(1) }),
-      el('small', { text: subLabel })
+      el('small', { text: subLabel }),
+      ctx.dislikes > 0 ? el('span', { class: 'lf-work-rating-dislikes', text: uiText('👎 ' + ctx.dislikes + ' دس لايك', '👎 ' + ctx.dislikes + ' dislikes') }) : null
     ]));
     box.appendChild(barsWrap);
   }
@@ -590,12 +977,12 @@
         { key: 'all', label: uiText('الكل', 'All') },
         { key: 'safe', label: uiText('بدون حرق', 'Spoiler-free') },
         { key: 'top', label: uiText('الأعلى تقييماً', 'Top rated') },
-        { key: 'recommended', label: uiText('موصى بها', 'Recommended') }
+        { key: 'dislikes', label: uiText('دس لايك (0)', 'Dislikes (0)') }
       ];
       modes.forEach(function (mode) {
         var btn = el('button', {
           type: 'button',
-          class: 'lf-work-review-chip',
+          class: 'lf-work-review-chip' + (mode.key === 'dislikes' ? ' is-dislike-filter' : ''),
           'data-filter-key': mode.key,
           'aria-pressed': String(mode.key === activeFilter),
           text: mode.label
@@ -622,8 +1009,39 @@
     if (hasReviews) applyReviewTags(panel, list, bar);
   }
 
+  function applyReviewTags(panel, list, bar) {
+    var mode = panel.getAttribute('data-review-filter') || 'all';
+    var cards = Array.prototype.slice.call(list.querySelectorAll('.lf-review-card'));
+    var visible = 0;
+    cards.forEach(function (card, idx) {
+      var text = String(card.textContent || '');
+      var hasSpoiler = !!(card.querySelector('[class*="spoiler"], details') || /حرق|spoiler/i.test(text));
+      var isRec = /يوصي بها|أنصح بها|موصى|recommend/i.test(text) && !/لا يوصي|not recommend/i.test(text);
+      var score = parseReviewScore(card);
+      var isDislikeCard = score === 0 && (card.getAttribute('data-review-rating') === '0' || /لا يوصي|دس لايك|لم يعجبني|dislike|not for me/i.test(text));
+      card.setAttribute('data-review-spoiler', hasSpoiler ? '1' : '0');
+      card.setAttribute('data-review-recommended', isRec ? '1' : '0');
+      card.setAttribute('data-review-dislike', isDislikeCard ? '1' : '0');
+      card.style.order = mode === 'top' ? String(-Math.round(score * 100)) : String(idx);
+      var hidden = (mode === 'safe' && hasSpoiler) || (mode === 'recommended' && !isRec) || (mode === 'dislikes' && !isDislikeCard);
+      if (!hidden) visible++;
+    });
+    var badge = bar.querySelector('.lf-work-review-count');
+    if (badge) badge.textContent = String(visible);
+    var emptyNote = panel.querySelector('.lf-work-reviews-filter-empty');
+    if (visible === 0 && cards.length > 0) {
+      if (!emptyNote) {
+        emptyNote = el('p', { class: 'lf-work-reviews-filter-empty', text: uiText('لا توجد مراجعات تطابق هذا الفلتر حالياً.', 'No reviews match this filter yet.') });
+        list.parentNode.insertBefore(emptyNote, list.nextSibling);
+      }
+      emptyNote.hidden = false;
+    } else if (emptyNote) {
+      emptyNote.hidden = true;
+    }
+  }
+
   /* ------------------------------------------------------------------------
-     6. Visual Score Fill Bars inside Detailed Scores Bento (.lf-score-bar)
+     10. Visual Score Fill Bars & 1-Tap Bulk Chapter Read
      ------------------------------------------------------------------------ */
   function enhanceScoreBars(page) {
     var tiles = page.querySelectorAll('.lf-detail-scores > div');
@@ -650,9 +1068,6 @@
     });
   }
 
-  /* ------------------------------------------------------------------------
-     7. 1-Tap Bulk "Mark Through Chapter N Read" in Chapter Editor
-     ------------------------------------------------------------------------ */
   function enhanceBulkChapterRead(page) {
     var expandedItem = page.querySelector('.lf-chapter-item.is-expanded');
     if (!expandedItem) return;
@@ -680,37 +1095,8 @@
     hydrate(bulkBtn);
   }
 
-  function applyReviewTags(panel, list, bar) {
-    var mode = panel.getAttribute('data-review-filter') || 'all';
-    var cards = Array.prototype.slice.call(list.querySelectorAll('.lf-review-card'));
-    var visible = 0;
-    cards.forEach(function (card, idx) {
-      var text = String(card.textContent || '');
-      var hasSpoiler = !!(card.querySelector('[class*="spoiler"], details') || /حرق|spoiler/i.test(text));
-      var isRec = /يوصي بها|أنصح بها|موصى|recommend/i.test(text) && !/لا يوصي|not recommend/i.test(text);
-      var score = parseReviewScore(card);
-      card.setAttribute('data-review-spoiler', hasSpoiler ? '1' : '0');
-      card.setAttribute('data-review-recommended', isRec ? '1' : '0');
-      card.style.order = mode === 'top' ? String(-Math.round(score * 100)) : String(idx);
-      var hidden = (mode === 'safe' && hasSpoiler) || (mode === 'recommended' && !isRec);
-      if (!hidden) visible++;
-    });
-    var badge = bar.querySelector('.lf-work-review-count');
-    if (badge) badge.textContent = String(visible);
-    var emptyNote = panel.querySelector('.lf-work-reviews-filter-empty');
-    if (visible === 0 && cards.length > 0) {
-      if (!emptyNote) {
-        emptyNote = el('p', { class: 'lf-work-reviews-filter-empty', text: uiText('لا توجد مراجعات تطابق هذا الفلتر حالياً.', 'No reviews match this filter yet.') });
-        list.parentNode.insertBefore(emptyNote, list.nextSibling);
-      }
-      emptyNote.hidden = false;
-    } else if (emptyNote) {
-      emptyNote.hidden = true;
-    }
-  }
-
   /* ------------------------------------------------------------------------
-     8. Community Discussions Strip for This Work (.lf-work-community-buzz)
+     11. Community Discussions Strip & Quick Quote Sheet
      ------------------------------------------------------------------------ */
   function matchingCommunityPosts(ctx) {
     var posts = [];
@@ -805,9 +1191,6 @@
     hydrate(box);
   }
 
-  /* ------------------------------------------------------------------------
-     9. 1-Tap Quick Quote Bottom Sheet (.lf-quick-quote-sheet) + Spec 020 Morph
-     ------------------------------------------------------------------------ */
   function saveQuickQuoteToDiary(ctx, quoteText, chapterNum, spoiler) {
     var clean = String(quoteText || '').trim().slice(0, 400);
     if (!clean) return null;
@@ -885,16 +1268,7 @@
       dismiss();
       if (global && typeof global.dispatchEvent === 'function' && typeof global.CustomEvent === 'function') {
         global.dispatchEvent(new global.CustomEvent('lorefy:compose-quote', {
-          detail: {
-            kind: 'quote',
-            workId: ctx.workId,
-            title: ctx.title,
-            image: ctx.image,
-            quote: entry.quote,
-            anchorType: entry.anchorType,
-            anchorValue: entry.anchorValue,
-            spoiler: false
-          }
+          detail: { kind: 'quote', workId: ctx.workId, title: ctx.title, image: ctx.image, quote: entry.quote, anchorType: entry.anchorType, anchorValue: entry.anchorValue, spoiler: false }
         }));
       }
     });
@@ -935,15 +1309,20 @@
     if (!page) return;
     var ctx = currentWorkContext(page);
     enhanceEmptyChrome(page);
+    enhanceTasteMatch(page, ctx);
     enhanceStickyHeader(page, ctx);
     enhanceInfoStrip(page, ctx);
+    enhanceWorkMoods(page, ctx);
     enhanceCastRail(page, ctx);
+    enhanceRereadTracker(page, ctx);
     enhanceReadingPace(page, ctx);
     enhanceScoreBars(page);
     enhanceRatingSummary(page, ctx);
     enhanceReviewsFilter(page);
     enhanceBulkChapterRead(page);
+    enhanceQuotesCard(page, ctx);
     enhanceCommunityBuzz(page, ctx);
+    enhanceOverflowShareCard(page, ctx);
   }
   function schedule() {
     if (scheduled) return;
@@ -960,26 +1339,38 @@
       openQuickQuoteSheet(ctx);
     });
     global.addEventListener('lorefy:community-post-changed', schedule);
+    global.addEventListener('lorefy:diary-changed', schedule);
     var observer = new global.MutationObserver(schedule);
     observer.observe(doc.body, { childList: true, subtree: true });
     schedule();
   }
 
   var api = {
+    MOOD_DEFS: MOOD_DEFS,
     computeReadingPace: computeReadingPace,
     computeRatingHistogram: computeRatingHistogram,
+    computeTasteMatch: computeTasteMatch,
+    readWorkMoods: readWorkMoods,
+    toggleWorkMood: toggleWorkMood,
+    readWorkReread: readWorkReread,
+    saveWorkReread: saveWorkReread,
+    openWorkShareCard: openWorkShareCard,
     formatDuration: formatDuration,
     saveQuickQuoteToDiary: saveQuickQuoteToDiary,
     openQuickQuoteSheet: openQuickQuoteSheet,
     enhanceEmptyChrome: enhanceEmptyChrome,
+    enhanceTasteMatch: enhanceTasteMatch,
     enhanceStickyHeader: enhanceStickyHeader,
     enhanceInfoStrip: enhanceInfoStrip,
+    enhanceWorkMoods: enhanceWorkMoods,
     enhanceCastRail: enhanceCastRail,
+    enhanceRereadTracker: enhanceRereadTracker,
     enhanceReadingPace: enhanceReadingPace,
     enhanceScoreBars: enhanceScoreBars,
     enhanceRatingSummary: enhanceRatingSummary,
     enhanceReviewsFilter: enhanceReviewsFilter,
     enhanceBulkChapterRead: enhanceBulkChapterRead,
+    enhanceQuotesCard: enhanceQuotesCard,
     enhanceCommunityBuzz: enhanceCommunityBuzz
   };
   if (typeof module === 'object' && module.exports) module.exports = api;

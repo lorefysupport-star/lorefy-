@@ -34,6 +34,11 @@ test('work detail Apple redesign owns lorefy-screens layer, restores primary CTA
   assert.match(css, /\.lf-work-info-strip/);
   assert.match(css, /\.lf-work-cast-rail/);
   assert.match(css, /\.lf-work-rating-summary/);
+  assert.match(css, /\.lf-work-taste-badge/);
+  assert.match(css, /\.lf-work-moods/);
+  assert.match(css, /\.lf-work-quotes-card/);
+  assert.match(css, /\.lf-work-reread-box/);
+  assert.match(css, /\[data-review-filter="dislikes"\]/);
   assert.match(css, /\.lf-chapter-bulk-read/);
   assert.match(css, /\.lf-detail-scores > div > div:nth-child\(2\)/);
   assert.match(css, /\.lf-score-bar-fill/);
@@ -62,11 +67,11 @@ test('work detail stylesheet is loaded before review-editor and precached in sw.
   const communityJs = read('modules/lorefy-community.js');
   const enhJs = read('modules/lorefy-work-enhancements.js');
   const css = read('styles/lorefy-work-apple.css');
-  assert.ok(index.includes('styles/lorefy-work-apple.css?v=20261211-work-apple-v7'));
-  assert.ok(index.includes('modules/lorefy-work-enhancements.js?v=20261211-work-enh-v5'));
+  assert.ok(index.includes('styles/lorefy-work-apple.css?v=20261211-work-apple-v8'));
+  assert.ok(index.includes('modules/lorefy-work-enhancements.js?v=20261211-work-enh-v6'));
   assert.ok(index.indexOf('styles/lorefy-work-apple.css') < index.indexOf('styles/lorefy-review-editor.css'));
-  assert.ok(sw.includes("'./styles/lorefy-work-apple.css?v=20261211-work-apple-v7'"));
-  assert.ok(sw.includes("'./modules/lorefy-work-enhancements.js?v=20261211-work-enh-v5'"));
+  assert.ok(sw.includes("'./styles/lorefy-work-apple.css?v=20261211-work-apple-v8'"));
+  assert.ok(sw.includes("'./modules/lorefy-work-enhancements.js?v=20261211-work-enh-v6'"));
   assert.match(enhJs, /enhanceStickyHeader/);
   assert.match(enhJs, /enhanceInfoStrip/);
   assert.match(enhJs, /enhanceCastRail/);
@@ -169,6 +174,39 @@ test('work enhancements compute reading pace and persist canonical quick quotes 
   assert.equal(histFallback.avg, 4.7);
   assert.ok(histFallback.pcts[0] > histFallback.pcts[4]);
   assert.equal(api.computeRatingHistogram([], 0), null);
+
+  // Taste Match computes bounded percentage from user preferences + rating
+  const highMatch = api.computeTasteMatch(
+    { type: 'مانجا', genres: ['أكشن', 'خيال'] },
+    { formats: ['مانجا'], genres: ['أكشن', 'خيال'] },
+    4.8
+  );
+  assert.ok(highMatch >= 90 && highMatch <= 99);
+  assert.equal(api.computeTasteMatch({}, {}, 0), null);
+
+  // Mood tags toggle and cap cleanly at 3 selections per work
+  api.toggleWorkMood('berserk-1', 'dark');
+  api.toggleWorkMood('berserk-1', 'world');
+  api.toggleWorkMood('berserk-1', 'emotional');
+  api.toggleWorkMood('berserk-1', 'hype');
+  assert.deepEqual(Array.from(api.readWorkMoods('berserk-1')), ['world', 'emotional', 'hype']);
+  api.toggleWorkMood('berserk-1', 'world');
+  assert.deepEqual(Array.from(api.readWorkMoods('berserk-1')), ['emotional', 'hype']);
+
+  // Re-read counter & reading dates persist cleanly
+  const rr = api.saveWorkReread('berserk-1', { rereads: 3, startedAt: '2026-01-10', finishedAt: '2026-03-20' });
+  assert.equal(rr.rereads, 3);
+  assert.equal(rr.startedAt, '2026-01-10');
+  assert.equal(api.readWorkReread('berserk-1').finishedAt, '2026-03-20');
+
+  // Apple Music-style Work Share Card delegates directly to LorefyShareComposer
+  let openedPayload = null;
+  sandbox.LorefyShareComposer = { open: (payload) => { openedPayload = payload; } };
+  api.openWorkShareCard({ workId: 'hxh-1', title: 'Hunter x Hunter', author: 'Togashi', format: 'مانجا · 1998', rating: 4.8, image: 'cover.jpg' });
+  assert.ok(openedPayload);
+  assert.equal(openedPayload.kind, 'work');
+  assert.equal(openedPayload.title, 'Hunter x Hunter');
+  assert.match(openedPayload.text, /الحياة رحلة/);
 });
 
 test('review composer exposes single Dislike=0 action and work identity displays per-work dislike count', () => {
