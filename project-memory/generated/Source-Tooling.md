@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-11T08:32:07.078Z
-Source commit: d9ce1a2f0b5842b7d43d741f9e3000c057be526c
+Observed: 2026-12-11T09:10:46.071Z
+Source commit: 78d3fdb90c9e21cb5309a2b0d2031cd916de3e90
 
 # Tooling Source Inventory
 
@@ -23,7 +23,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/benchmark-explore-performance.cjs](../../tools/benchmark-explore-performance.cjs) (1582 bytes)
 - [tools/benchmark-search-api-cache.cjs](../../tools/benchmark-search-api-cache.cjs) (1577 bytes)
 - [tools/benchmark-search-ui-work.cjs](../../tools/benchmark-search-ui-work.cjs) (2664 bytes)
-- [tools/build-api-catalog-expansion.js](../../tools/build-api-catalog-expansion.js) (20704 bytes)
+- [tools/build-api-catalog-expansion.js](../../tools/build-api-catalog-expansion.js) (21205 bytes)
 - [tools/build-arabic-enrichment.js](../../tools/build-arabic-enrichment.js) (1951 bytes)
 - [tools/build-arabic-library.js](../../tools/build-arabic-library.js) (25378 bytes)
 - [tools/build-booktok-library.js](../../tools/build-booktok-library.js) (8600 bytes)
@@ -32,13 +32,13 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/build-chapter-runtime.js](../../tools/build-chapter-runtime.js) (4115 bytes)
 - [tools/build-ios-simulator-local.sh](../../tools/build-ios-simulator-local.sh) (1281 bytes)
 - [tools/build-lucide-runtime.js](../../tools/build-lucide-runtime.js) (1307 bytes)
-- [tools/build-runtime-catalog.js](../../tools/build-runtime-catalog.js) (11646 bytes)
+- [tools/build-runtime-catalog.js](../../tools/build-runtime-catalog.js) (11808 bytes)
 - [tools/build-tester-lab.mjs](../../tools/build-tester-lab.mjs) (6181 bytes)
 - [tools/bump-preview-readers-assets.mjs](../../tools/bump-preview-readers-assets.mjs) (951 bytes)
 - [tools/bump-public-appearance-assets.mjs](../../tools/bump-public-appearance-assets.mjs) (1432 bytes)
 - [tools/bundle-beta-decorations.mjs](../../tools/bundle-beta-decorations.mjs) (1051 bytes)
 - [tools/catalog-bulk-core.js](../../tools/catalog-bulk-core.js) (3812 bytes)
-- [tools/catalog-expansion-core.js](../../tools/catalog-expansion-core.js) (7478 bytes)
+- [tools/catalog-expansion-core.js](../../tools/catalog-expansion-core.js) (7681 bytes)
 - [tools/catalog-import-lock.js](../../tools/catalog-import-lock.js) (676 bytes)
 - [tools/catalog-metadata-audit.js](../../tools/catalog-metadata-audit.js) (2532 bytes)
 - [tools/catalog-provider-gateway.js](../../tools/catalog-provider-gateway.js) (5376 bytes)
@@ -130,7 +130,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/refresh-work-editor-media-assets.mjs](../../tools/refresh-work-editor-media-assets.mjs) (774 bytes)
 - [tools/region-move/acl-from-old.sql](../../tools/region-move/acl-from-old.sql) (1510 bytes)
 - [tools/region-move/ask-passwords.ps1](../../tools/region-move/ask-passwords.ps1) (2409 bytes)
-- [tools/region-move/ask-storage-keys.ps1](../../tools/region-move/ask-storage-keys.ps1) (2871 bytes)
+- [tools/region-move/ask-storage-keys.ps1](../../tools/region-move/ask-storage-keys.ps1) (2898 bytes)
 - [tools/region-move/copy-storage.mjs](../../tools/region-move/copy-storage.mjs) (3219 bytes)
 - [tools/region-move/extras.sql](../../tools/region-move/extras.sql) (4845 bytes)
 - [tools/region-move/move-database.sh](../../tools/region-move/move-database.sh) (5209 bytes)
