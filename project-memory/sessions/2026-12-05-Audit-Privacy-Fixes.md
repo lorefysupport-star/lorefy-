@@ -532,3 +532,13 @@ approved a mockup plus a gaming-app reference (upcoming, new releases, friends, 
 - Reviewer undo: `2877ff3` drew a white box around the full-screen composer on Android; reverted forward in `de4b3c7` (CSS versions `20261211-composer-quiet-v1`, CACHE `...round2-11`).
 - Emulator (signed in with a fresh test account `reader_115311` on Mumbai, created 2026-12-11): Home rails 8 + 12 + reviews, no list roles, score uses `--ui-ink`, "See more" 44 px, tabs fit; composer shows no outline. Full suite 3883/3884 (known CRLF failure). android/start fast-forwarded to 19abe2c locally; not pushed, no beta.
 - Note: `apple-release-package` parity can fail after `git checkout -- uploads/arabic-enrichment/manifest.js`; rerun `npm run ios:prepare`, it is line endings only.
+
+## 2026-12-11 — Share image redesign (Codex rounds 3–4, reviewed)
+
+- Branch `codex/share-cards` from android/start `c527805`. Codex replaced the 12 near-identical purple share templates with six print layouts in `modules/lorefy-share-composer.js`: poster, editorial, ticket, shelf, grid, night. Old saved ids map to the nearest new one in `settings()` (aliases table). Labels now follow the content type (`kindLabel`), so a top-works card no longer says «شخصيات».
+- New: author lists share as an image; the recap screen offers a month card when the local reading log has activity; year and month recaps get a per-template layout. Arabic digits use the bundled "Lorefy Digits" face.
+- Mockups from Codex's image model (reference only, never shipped): `docs/share-redesign/mockups/`. Inventory and Done/Not done: `docs/share-redesign.md`.
+- Round 2 stopped at Codex's usage limit with recap work uncommitted; the reviewer finished it (version bumps + two cache-key tests), commit `adc7364`.
+- Reviewer fix `779b568`: `text()` shrinks a too-long single word (to 22px minimum) before splitting it mid-glyph; the Arabic grid label is mirrored to the right so it no longer collides with the count. Test: "a long single word shrinks to fit before it is split mid-word" (fails without the fix).
+- Evidence: full suite 3894/3895 (only the known work-votes assertion). Android emulator, signed in as @reader_115311, rendered top-10 works, review and year recap in all six templates with real catalogue covers: `docs/share-redesign/renders/emulator-real-covers-round2-*.jpg`.
+- Not verified: the native share sheet on a device, iOS, portrait/square formats with real covers on the emulator, English cards on the emulator. Weak spots left: editorial review leaves empty space under the text; the poster's supporting strip names are small.

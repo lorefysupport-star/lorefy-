@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-11T10:01:37.512Z
-Source commit: 59bcb235eb30789cbe74a1d9bee88537872e3a67
+Observed: 2026-12-11T10:41:49.922Z
+Source commit: 4ccc9efadc294edcc0c8bcd540cfde8790137bbc
 
 # Tests Source Inventory
 
@@ -402,7 +402,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/reading-metrics-stability.test.js](../../tests/reading-metrics-stability.test.js) (2664 bytes)
 - [tests/reading-session-ui.test.js](../../tests/reading-session-ui.test.js) (2104 bytes)
 - [tests/reading-status-policy.test.js](../../tests/reading-status-policy.test.js) (2286 bytes)
-- [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6152 bytes)
+- [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6086 bytes)
 - [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (9436 bytes)
 - [tests/recap-integrity.test.js](../../tests/recap-integrity.test.js) (2230 bytes)
 - [tests/region-move-media-links.test.js](../../tests/region-move-media-links.test.js) (973 bytes)
@@ -445,8 +445,8 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/session-teardown-owner.test.js](../../tests/session-teardown-owner.test.js) (7676 bytes)
 - [tests/settings-studio.test.js](../../tests/settings-studio.test.js) (7419 bytes)
 - [tests/share-composer.test.js](../../tests/share-composer.test.js) (10498 bytes)
-- [tests/share-print-cards.test.js](../../tests/share-print-cards.test.js) (3824 bytes)
-- [tests/share-render-lifecycle.test.js](../../tests/share-render-lifecycle.test.js) (6223 bytes)
+- [tests/share-print-cards.test.js](../../tests/share-print-cards.test.js) (9391 bytes)
+- [tests/share-render-lifecycle.test.js](../../tests/share-render-lifecycle.test.js) (6338 bytes)
 - [tests/social-artwork-chapters.test.js](../../tests/social-artwork-chapters.test.js) (6288 bytes)
 - [tests/social-profile-ui.test.js](../../tests/social-profile-ui.test.js) (6100 bytes)
 - [tests/source-attribution-label.test.js](../../tests/source-attribution-label.test.js) (2002 bytes)
@@ -476,7 +476,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/ui-finish-pass.test.js](../../tests/ui-finish-pass.test.js) (2389 bytes)
 - [tests/ui-placement.test.js](../../tests/ui-placement.test.js) (24537 bytes)
 - [tests/ui-profile-discover-polish.test.js](../../tests/ui-profile-discover-polish.test.js) (3647 bytes)
-- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5680 bytes)
+- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5683 bytes)
 - [tests/updates.test.js](../../tests/updates.test.js) (7930 bytes)
 - [tests/user-discovery.test.js](../../tests/user-discovery.test.js) (5208 bytes)
 - [tests/user-reported-fixes.test.js](../../tests/user-reported-fixes.test.js) (4739 bytes)

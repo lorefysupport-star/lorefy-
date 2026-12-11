@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-11T10:01:37.512Z
-Source commit: 59bcb235eb30789cbe74a1d9bee88537872e3a67
+Observed: 2026-12-11T10:41:49.922Z
+Source commit: 4ccc9efadc294edcc0c8bcd540cfde8790137bbc
 
 # Styles Source Inventory
 
@@ -64,7 +64,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-review-editor.css](../../styles/lorefy-review-editor.css) (13816 bytes)
 - [styles/lorefy-review-social.css](../../styles/lorefy-review-social.css) (53267 bytes)
 - [styles/lorefy-settings-studio.css](../../styles/lorefy-settings-studio.css) (9148 bytes)
-- [styles/lorefy-share-composer.css](../../styles/lorefy-share-composer.css) (17627 bytes)
+- [styles/lorefy-share-composer.css](../../styles/lorefy-share-composer.css) (17796 bytes)
 - [styles/lorefy-share-studio.css](../../styles/lorefy-share-studio.css) (32804 bytes)
 - [styles/lorefy-soft-themes.css](../../styles/lorefy-soft-themes.css) (13162 bytes)
 - [styles/lorefy-system.css](../../styles/lorefy-system.css) (174204 bytes)
