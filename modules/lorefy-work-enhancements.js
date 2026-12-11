@@ -1,8 +1,9 @@
-/* Progressive Work Detail enhancements (Phase 2):
-   1. Spoiler-free & Top-rated Review Filter/Sort toolbar (CSS-only, zero React DOM moves)
+/* Progressive Work Detail enhancements (v3):
+   1. Spoiler-free & Top-rated Review Filter/Sort toolbar + inline Write Review CTA (CSS-only, zero React DOM moves)
    2. Reading Pace & Remaining Time Calculator inside reading checkpoint
-   3. Community Discussions strip for the current work ("مناقشات المجتمع")
-   4. 1-Tap Quick Quote bottom sheet saving directly to canonical Reading Diary + optional Community share */
+   3. Visual score fill bars inside the 2x2 Detailed Scores Bento
+   4. Community Discussions strip for the current work ("مناقشات المجتمع")
+   5. 1-Tap Quick Quote bottom sheet saving directly to canonical Reading Diary + optional Community share */
 (function (global, doc) {
   'use strict';
 
@@ -179,13 +180,18 @@
     var list = panel.querySelector('.lf-work-review-list');
     var cards = list ? Array.prototype.slice.call(list.querySelectorAll('.lf-review-card')) : [];
     var bar = panel.querySelector('.lf-work-reviews-toolbar');
-    if (!list || cards.length < 1) {
-      if (bar) bar.hidden = true;
-      return;
-    }
     var activeFilter = panel.getAttribute('data-review-filter') || 'all';
     if (!bar) {
       bar = el('div', { class: 'lf-work-reviews-toolbar', role: 'group', 'aria-label': uiText('تصفية المراجعات', 'Filter reviews') });
+      var writeBtn = el('button', { type: 'button', class: 'lf-work-reviews-write-btn' }, [
+        icon('pen-line', 13),
+        el('span', { text: uiText('اكتب مراجعة', 'Write review') })
+      ]);
+      writeBtn.addEventListener('click', function () {
+        var trigger = page.querySelector('.lf-chapter-quick-review, [data-lorefy-action="write-review"]');
+        if (trigger && typeof trigger.click === 'function') trigger.click();
+      });
+      bar.appendChild(writeBtn);
       var modes = [
         { key: 'all', label: uiText('الكل', 'All') },
         { key: 'safe', label: uiText('بدون حرق', 'Spoiler-free') },
@@ -205,15 +211,49 @@
           Array.prototype.forEach.call(bar.querySelectorAll('.lf-work-review-chip'), function (b) {
             b.setAttribute('aria-pressed', String(b.getAttribute('data-filter-key') === mode.key));
           });
-          applyReviewTags(panel, list, bar);
+          if (list) applyReviewTags(panel, list, bar);
         });
         bar.appendChild(btn);
       });
       bar.appendChild(el('span', { class: 'lf-work-review-count', 'data-no-translate': '1' }));
-      panel.insertBefore(bar, list);
+      if (list) panel.insertBefore(bar, list);
+      else panel.appendChild(bar);
+      hydrate(bar);
     }
+    var hasReviews = !!(list && cards.length >= 1);
+    Array.prototype.forEach.call(bar.querySelectorAll('.lf-work-review-chip, .lf-work-review-count'), function (node) {
+      node.hidden = !hasReviews;
+    });
     bar.hidden = false;
-    applyReviewTags(panel, list, bar);
+    if (hasReviews) applyReviewTags(panel, list, bar);
+  }
+
+  /* ------------------------------------------------------------------------
+     2.5 Visual Score Fill Bars inside Detailed Scores Bento (.lf-score-bar)
+     ------------------------------------------------------------------------ */
+  function enhanceScoreBars(page) {
+    var tiles = page.querySelectorAll('.lf-detail-scores > div');
+    if (!tiles || !tiles.length) return;
+    Array.prototype.forEach.call(tiles, function (tile) {
+      var bar = tile.querySelector('.lf-score-bar');
+      var txt = '';
+      Array.prototype.forEach.call(tile.childNodes, function (n) {
+        if (n !== bar) txt += ' ' + String(n.textContent || '');
+      });
+      var m = txt.match(/([0-5](?:\.\d{1,2})?)/);
+      var score = m ? Math.max(0, Math.min(5, parseFloat(m[1]))) : 0;
+      var pct = Math.round((score / 5) * 100) + '%';
+      if (bar && bar.getAttribute('data-score-pct') === pct) return;
+      if (!bar) {
+        bar = el('span', { class: 'lf-score-bar', 'aria-hidden': 'true' }, [
+          el('span', { class: 'lf-score-bar-fill' })
+        ]);
+        tile.appendChild(bar);
+      }
+      bar.setAttribute('data-score-pct', pct);
+      var fill = bar.querySelector('.lf-score-bar-fill');
+      if (fill) fill.style.setProperty('--score-pct', pct);
+    });
   }
 
   function applyReviewTags(panel, list, bar) {
@@ -473,6 +513,7 @@
     if (!page) return;
     var ctx = currentWorkContext(page);
     enhanceReadingPace(page, ctx);
+    enhanceScoreBars(page);
     enhanceReviewsFilter(page);
     enhanceCommunityBuzz(page, ctx);
   }
@@ -502,6 +543,7 @@
     saveQuickQuoteToDiary: saveQuickQuoteToDiary,
     openQuickQuoteSheet: openQuickQuoteSheet,
     enhanceReadingPace: enhanceReadingPace,
+    enhanceScoreBars: enhanceScoreBars,
     enhanceReviewsFilter: enhanceReviewsFilter,
     enhanceCommunityBuzz: enhanceCommunityBuzz
   };

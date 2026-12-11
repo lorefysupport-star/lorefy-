@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-11T16:17:14.244Z
-Source commit: 87ef1d77e99d99d87129a2070999c21dce311d74
+Observed: 2026-12-11T16:31:00.417Z
+Source commit: 178af1d17c7ce441c620d3265ab007858d32b9c4
 
 # Modules Source Inventory
 
@@ -100,7 +100,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-user-discovery.js](../../modules/lorefy-user-discovery.js) (23258 bytes)
 - [modules/lorefy-user-experience.js](../../modules/lorefy-user-experience.js) (5078 bytes)
 - [modules/lorefy-v2.js](../../modules/lorefy-v2.js) (14010 bytes)
-- [modules/lorefy-work-enhancements.js](../../modules/lorefy-work-enhancements.js) (23326 bytes)
+- [modules/lorefy-work-enhancements.js](../../modules/lorefy-work-enhancements.js) (25457 bytes)
 - [modules/lorefy-work-panels.js](../../modules/lorefy-work-panels.js) (18047 bytes)
 - [modules/lorefy-work-relations.js](../../modules/lorefy-work-relations.js) (17132 bytes)
 

@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v721-public-profile-display-share-art-v74';
+const CACHE = 'lorefy-v721-public-profile-display-share-art-v75';
 const freshAssetPaths = [
   '/launch/decorations/crafted/',
   '/launch/decorations/halloween/',
@@ -65,9 +65,11 @@ const CORE = [
   './styles/lorefy-explore-apple.css?v=20261204-apple-motion-v1',
   './styles/lorefy-soft-themes.css?v=20261205-soft-themes-v1',
   './styles/lorefy-home-rails.css?v=20261207-home-rails-v4',
-  './styles/lorefy-community-apple.css?v=20261211-community-apple-v8',
+  './styles/lorefy-community-apple.css?v=20261211-community-apple-v10',
   './styles/lorefy-home-apple.css?v=20261211-home-apple-v3',
-  './styles/lorefy-screens-apple.css?v=20261211-screens-apple-v1',
+  './styles/lorefy-screens-apple.css?v=20261211-screens-apple-v2',
+  './styles/lorefy-work-apple.css?v=20261211-work-apple-v4',
+  './modules/lorefy-work-enhancements.js?v=20261211-work-enh-v3',
   './assets/home/community-feather-empty.jpg',
  './styles/lorefy-work-studio.css?v=20261204-work-votes-v1',
  './modules/lorefy-work-panels.js?v=20261204-apple-motion-v1',

@@ -5,8 +5,8 @@ status: generated
 <!-- project-memory:generated -->
 # Current Source Snapshot
 
-Observed: 2026-12-11T16:17:14.244Z
-Source commit: 87ef1d77e99d99d87129a2070999c21dce311d74
+Observed: 2026-12-11T16:31:00.417Z
+Source commit: 178af1d17c7ce441c620d3265ab007858d32b9c4
 Branch: ui/community-apple-redesign
 
 This is a source fingerprint, not proof of a successful test run, deployment or device certification.

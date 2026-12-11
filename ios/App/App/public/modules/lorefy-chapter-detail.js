@@ -641,6 +641,31 @@
         var item = button(choice[0], '', choice[2], function () { dismissMenu(); more.focus(); target.click(); });
         item.setAttribute('role', 'menuitem'); item.appendChild(el('span', '', choice[0])); menu.appendChild(item);
       });
+      var discussLabel = text('ناقش في المجتمع', 'Discuss in community');
+      var discussItem = button(discussLabel, 'lf-work-discuss-action', 'message-square-plus', function () {
+        dismissMenu();
+        var titleEl = doc.querySelector('.lf-detail-content h1');
+        var posterEl = doc.querySelector('.lf-detail-content .lf-work-poster');
+        var params = new URLSearchParams(global.location ? global.location.search : '');
+        var wid = params.get('novel') || params.get('work') || '';
+        var detail = { kind:'work', workId:wid, title:titleEl ? titleEl.textContent.trim() : '', image:posterEl ? (posterEl.getAttribute('src') || '') : '' };
+        if (global && typeof global.dispatchEvent === 'function' && typeof global.CustomEvent === 'function') {
+          global.dispatchEvent(new global.CustomEvent('lorefy:compose-work', { detail:detail }));
+        }
+      });
+      discussItem.setAttribute('role', 'menuitem');
+      discussItem.appendChild(el('span', '', discussLabel));
+      menu.appendChild(discussItem);
+      var quoteLabel = text('حفظ اقتباس سريع', 'Save quick quote');
+      var quoteItem = button(quoteLabel, 'lf-work-quick-quote-action', 'quote', function () {
+        dismissMenu();
+        if (global && typeof global.dispatchEvent === 'function' && typeof global.CustomEvent === 'function') {
+          global.dispatchEvent(new global.CustomEvent('lorefy:quick-quote', { detail: {} }));
+        }
+      });
+      quoteItem.setAttribute('role', 'menuitem');
+      quoteItem.appendChild(el('span', '', quoteLabel));
+      menu.appendChild(quoteItem);
       toolbar.appendChild(menu); refreshIcons(menu); doc.addEventListener('pointerdown', dismissMenu);
       fitMenu();global.addEventListener('resize',fitMenu);doc.addEventListener('scroll',fitMenu,true);
       if(global.visualViewport)global.visualViewport.addEventListener('resize',fitMenu);

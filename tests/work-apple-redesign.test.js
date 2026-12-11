@@ -21,6 +21,10 @@ test('work detail Apple redesign owns lorefy-screens layer, restores primary CTA
   assert.match(css, /\.lf-work-reader-tabs::before/);
   assert.match(css, /\.lf-chapter-more-menu > button\.lf-work-discuss-action svg/);
   assert.match(css, /\.lf-detail-scores > div > div:nth-child\(2\)/);
+  assert.match(css, /\.lf-score-bar-fill/);
+  assert.match(css, /\.lf-work-reviews-write-btn/);
+  assert.match(css, /\.lf-work-log-heading:has\(\+ \.lf-work-log-checkpoint\)/);
+  assert.match(css, /\.nc-sheet\.lf-rating-sheet\.lf-rv/);
   assert.match(css, /\.lf-rev-top4-chip/);
   assert.match(css, /\.lf-suggestion-rail > button/);
   assert.match(css, /\.lf-character-filter-chip\.is-active/);
@@ -43,11 +47,13 @@ test('work detail stylesheet is loaded before review-editor and precached in sw.
   const communityJs = read('modules/lorefy-community.js');
   const enhJs = read('modules/lorefy-work-enhancements.js');
   const css = read('styles/lorefy-work-apple.css');
-  assert.ok(index.includes('styles/lorefy-work-apple.css?v=20261211-work-apple-v3'));
-  assert.ok(index.includes('modules/lorefy-work-enhancements.js?v=20261211-work-enh-v2'));
+  assert.ok(index.includes('styles/lorefy-work-apple.css?v=20261211-work-apple-v4'));
+  assert.ok(index.includes('modules/lorefy-work-enhancements.js?v=20261211-work-enh-v3'));
   assert.ok(index.indexOf('styles/lorefy-work-apple.css') < index.indexOf('styles/lorefy-review-editor.css'));
-  assert.ok(sw.includes("'./styles/lorefy-work-apple.css?v=20261211-work-apple-v3'"));
-  assert.ok(sw.includes("'./modules/lorefy-work-enhancements.js?v=20261211-work-enh-v2'"));
+  assert.ok(sw.includes("'./styles/lorefy-work-apple.css?v=20261211-work-apple-v4'"));
+  assert.ok(sw.includes("'./modules/lorefy-work-enhancements.js?v=20261211-work-enh-v3'"));
+  assert.match(enhJs, /enhanceScoreBars/);
+  assert.match(enhJs, /lf-work-reviews-write-btn/);
   assert.match(chapterJs, /lf-work-discuss-action/);
   assert.match(chapterJs, /lf-work-quick-quote-action/);
   assert.match(chapterJs, /lorefy:compose-work/);
@@ -106,4 +112,30 @@ test('work enhancements compute reading pace and persist canonical quick quotes 
   assert.equal(diary[0].quote, 'الحياة رحلة وليست وجهة فقط');
   assert.equal(events.length, 1);
   assert.equal(events[0].type, 'lorefy:diary-changed');
+
+  // Visual score fill bars append non-destructively with accurate 0..100% width
+  const createdBars = [];
+  const fakeTile = {
+    childNodes: [{ textContent: 'القصة 4.5' }],
+    querySelector: () => null,
+    appendChild: (node) => { createdBars.push(node); }
+  };
+  sandbox.document.createElement = (tag) => {
+    const attrs = {};
+    const props = {};
+    const children = [];
+    return {
+      tagName: tag.toUpperCase(),
+      children,
+      style: { setProperty: (k, v) => { props[k] = v; }, getPropertyValue: (k) => props[k] || '' },
+      setAttribute: (k, v) => { attrs[k] = String(v); },
+      getAttribute: (k) => attrs[k],
+      appendChild: (c) => { children.push(c); return c; },
+      querySelector: (sel) => (sel === '.lf-score-bar-fill' ? children[0] || null : null)
+    };
+  };
+  api.enhanceScoreBars({ querySelectorAll: () => [fakeTile] });
+  assert.equal(createdBars.length, 1);
+  assert.equal(createdBars[0].getAttribute('data-score-pct'), '90%');
+  assert.equal(createdBars[0].children[0].style.getPropertyValue('--score-pct'), '90%');
 });
