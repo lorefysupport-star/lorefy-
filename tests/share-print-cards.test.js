@@ -96,6 +96,14 @@ test('poster collections reserve most of the art space for the lead and align th
   }
 });
 
+test('shelf spines vary in thickness and keep a shared baseline', () => {
+  const model = share.normalize({kind:'list',items:Array.from({length:10}, (_, i) => ({name:'Book '+i}))});
+  const {items} = share.plan(model,share.settings({template:'shelf',format:'story'}),0);
+  assert.ok(new Set(items.slice(0,5).map(row => row.image.w)).size >= 4);
+  assert.ok(items.every(row => row.image.y+row.image.h===row.floor));
+  assert.ok(items[5].image.y-items[0].floor < 110);
+});
+
 test('author list options hand the ordered authors to the editable image studio', () => {
   const source = fs.readFileSync('modules/lorefy-profile-sections.js', 'utf8');
   let opened, focused = false;
