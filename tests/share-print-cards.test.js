@@ -1,0 +1,48 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const share = require('../modules/lorefy-share-composer.js');
+
+test('saved share templates resolve to the closest print layout', () => {
+  const aliases = {
+    spotlight: 'poster', moon: 'night', ink: 'editorial', nebula: 'night',
+    gallery: 'grid', journal: 'editorial', cinema: 'poster', ticket: 'ticket',
+    polaroid: 'poster', pixel: 'grid', orbit: 'grid', shelf: 'shelf'
+  };
+  for (const [former, current] of Object.entries(aliases)) {
+    const chosen = share.settings({ template: former, format: 'square', theme: 'custom', accent: '#992233' });
+    assert.equal(chosen.template, current, former);
+    assert.equal(chosen.format, 'square');
+    assert.equal(chosen.accent, '#992233');
+  }
+});
+
+test('share image labels use the content type rather than the layout or title', () => {
+  const cases = [
+    [{ kind: 'work' }, 'سجل القراءة', 'Reading log'],
+    [{ kind: 'review' }, 'مراجعة', 'Review'],
+    [{ kind: 'list' }, 'قائمة أعمال', 'Reading list'],
+    [{ kind: 'top', title: 'شخصيات' }, 'أفضل الأعمال', 'Top works'],
+    [{ kind: 'top', subject: 'characters' }, 'أفضل الشخصيات', 'Top characters'],
+    [{ kind: 'ranking' }, 'ترتيب الشخصيات', 'Character ranking'],
+    [{ kind: 'top', subject: 'authors' }, 'أفضل المؤلفين', 'Top authors'],
+    [{ kind: 'quote' }, 'اقتباس', 'Quote'],
+    [{ kind: 'post' }, 'منشور', 'Post'],
+    [{ kind: 'recap' }, 'ملخص السنة', 'Year in reading'],
+    [{ kind: 'recap', subject: 'month' }, 'ملخص الشهر', 'Month in reading']
+  ];
+  for (const [input, ar, en] of cases) {
+    const model = share.normalize(input);
+    assert.equal(share.kindLabel(model, false), ar);
+    assert.equal(share.kindLabel(model, true), en);
+  }
+  assert.equal(share.kindLabel(share.normalize({ label: 'A custom label' }), true), 'A custom label');
+});
+
+test('blank cover sources can render while failures for supplied sources stay retryable', async () => {
+  const model = share.normalize({ kind: 'list', items: [{ name: 'Without a cover' }, { name: 'With a cover', image: 'cover.webp' }] });
+  const chosen = share.settings({ template: 'editorial' });
+  const image = { naturalWidth: 360, naturalHeight: 540 };
+  const loaded = await share.loadPage(model, chosen, 0, async src => src ? image : null);
+  assert.deepEqual(loaded.images, [null, image]);
+  await assert.rejects(share.loadPage(model, chosen, 0, async () => null), { code: 'LOREFY_SHARE_MEDIA_UNAVAILABLE' });
+});

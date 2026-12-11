@@ -8,28 +8,17 @@ test('share fonts are independently selectable and retain valid preferences',()=
  for(const {id} of a.fonts)assert.equal(a.settings({font:id}).font,id);
  assert.equal(a.settings({font:'invalid'}).font,'app');
 });
-test('single-title exports give the cover a focal role in all templates and ratios',()=>{
- const a=api(),m=a.normalize({kind:'review',rating:0,title:'Shadow Slave',text:'A review with an honest score.',items:[{name:'Shadow Slave',image:'cover.jpg'}]});
+test('single-work cover geometry is distinct and stays clear of the caption',()=>{
+ const a=api(),m=a.normalize({kind:'work',title:'Lone Wolf and Cub',items:[{image:'cover.jpg'}]});
  for(const format of ['story','portrait','square']){
-  const layouts=a.templates.slice(0,3).map(t=>a.plan(m,a.settings({format,template:t.id}),0));
-  assert.equal(new Set(layouts.map(p=>JSON.stringify(p.items[0].image))).size,3);
+  const layouts=a.templates.map(t=>a.plan(m,a.settings({format,template:t.id}),0));
+  assert.equal(new Set(layouts.map(p=>JSON.stringify(p.items[0].image))).size,a.templates.length);
   for(const p of layouts){
    const {image,caption}=p.items[0];
-   assert.ok(image.w>=280 && image.h>=420,JSON.stringify(image));
+   assert.ok(image.w>=340 && image.h>=500,JSON.stringify(image));
    assert.ok(image.y+image.h<=p.footerY && caption.y+caption.h<=p.footerY);
+   assert.ok(image.y+image.h<=caption.y || image.x+image.w<=caption.x);
   }
- }
-});
-test('new templates use different image geometry and allocate separate rating and copy zones',()=>{
- const a=api(),m=a.normalize({kind:'review',rating:0,title:'A review',text:'My reading notes',items:[{name:'A book',image:'cover.jpg'}]});
- for(const format of ['story','portrait','square']){
-  const get=template=>a.plan(m,a.settings({format,template}),0);
-  const movie=get('cinema'),ticket=get('ticket'),print=get('polaroid');
-  assert.ok(movie.items[0].image.w===movie.width && movie.items[0].image.y===0);
-  assert.ok(ticket.stub.y+ticket.stub.h===ticket.footerY);
-  assert.ok(ticket.score.y>=ticket.stub.y && ticket.caption.y+ticket.caption.h<=ticket.stub.y);
-  assert.ok(print.items[0].tilt<0 && print.items[0].image.w===print.items[0].image.h);
-  assert.equal(new Set(a.templates.map(t=>JSON.stringify(get(t.id).items[0].image))).size,a.templates.length);
  }
 });
 test('new review templates render a deliberate zero and honor all content controls',()=>{
@@ -40,7 +29,7 @@ test('new review templates render a deliberate zero and honor all content contro
   a.draw(ctx,model,s,{plan:a.plan(model,s,0),images:[{naturalWidth:400,naturalHeight:600}]},a.palette(s),'en');
   return all;
  }
- for(const id of ['cinema','ticket','polaroid','pixel','orbit','shelf','moon','ink','nebula']){
+ for(const id of a.templates.map(t=>t.id)){
   assert.ok(strings(id,true).includes('0 / 5'));
   assert.ok(strings(id,true).includes('Reader notes sample'));
   assert.ok(strings(id,true).includes('Reader identity'));
@@ -73,44 +62,33 @@ test('export model preserves deliberate zero, item order and long lists without 
  assert.equal(a.normalize({items:[null,{name:'Guts',rank:3}]}).items[0].rank,3);
  const image='data:image/png;base64,'+'A'.repeat(9000),withPhoto=a.normalize({profile:{avatar:image},items:[{image}]});assert.equal(withPhoto.items[0].image,image);assert.equal(withPhoto.profile.avatar,image);
 });
-test('share palette defaults to Lorefy night, can follow app colors and allows independent background, ink and accent',()=>{
+test('print palettes differ by template and app and custom colors remain supported',()=>{
  const a=api(),theme={background:'#fdeaf2',accent:'#af235a',ink:'#30212a'};
- assert.equal(a.palette(a.settings(),theme).background,'#0e0718');assert.equal(a.palette(a.settings(),theme).accent,'#7b2fd6');
- assert.equal(a.palette(a.settings({theme:'app'}),theme).background,theme.background);assert.equal(a.palette(a.settings({theme:'dawn'}),theme).accent,'#7b2fd6');
+ const printColors=a.templates.map(t=>a.palette(a.settings({template:t.id})).background);
+ assert.equal(new Set(printColors).size,a.templates.length);
+ assert.equal(a.palette(a.settings({theme:'app'}),theme).background,theme.background);
+ assert.equal(a.palette(a.settings({theme:'dawn'}),theme).accent,'#933828');
  const s=a.settings({followTheme:false,background:'#192833',accent:'#82e4c8',ink:'#fafafa'});
- assert.equal(a.palette(s,theme).accent,'#82e4c8');assert.equal(a.palette(s,theme).background,'#192833');assert.equal(a.palette(s,theme).ink,'#fafafa');
- assert.equal(a.settings({template:'invalid',format:'bad',background:'url(evil)'}).template,'spotlight');
+ assert.equal(a.palette(s,theme).accent,'#82e4c8');
+ assert.equal(a.palette(s,theme).background,'#192833');
+ assert.equal(a.palette(s,theme).ink,'#fafafa');
+ assert.equal(a.settings({template:'invalid',format:'bad',background:'url(evil)'}).template,'poster');
+ assert.equal(a.settings({template:'__proto__'}).template,'poster');
 });
-test('selected personal-picks layout has one leading row and nine equal portrait tiles, not a podium',()=>{
- const a=api(),model=a.normalize({kind:'top',title:'My Berserk picks',items:Array.from({length:10},(_,i)=>({name:'Character '+i,rank:i+1,image:'image-'+i}))});
+test('poster collection gives the first real selection scale and keeps rank gaps',()=>{
+ const a=api(),model=a.normalize({kind:'top',items:Array.from({length:10},(_,i)=>({name:'Work '+i,rank:i*2+1,image:'image-'+i}))});
  for(const format of ['portrait','story','square']){
-  const s=a.settings({template:'spotlight',format}),p=a.plan(model,s,0);
-  assert.equal(p.style,'personal-picks');assert.equal(p.items.length,10);assert.equal(p.pages,1);
-  assert.equal(p.items[0].role,'hero');assert.ok(p.items[0].caption.x>p.items[0].image.x+p.items[0].image.w);
-  assert.equal(p.items.slice(1).every(r=>r.role==='pick'),true);
-  assert.equal(new Set(p.items.slice(1).map(r=>r.image.w)).size,1);
-  assert.equal(new Set(p.items.slice(1).map(r=>r.image.h)).size,1);
-  assert.ok(p.items.slice(1).every(r=>r.image.y>=p.hero.y+p.hero.h));
-  assert.ok(p.hero.y<200);assert.ok(p.hero.h<p.height*.3);
+  const p=a.plan(model,a.settings({template:'poster',format}),0);
+  assert.equal(p.items.length,10);
+  assert.equal(p.pages,1);
+  assert.equal(p.items[0].lead,true);
+  assert.ok(p.items[0].image.h>p.items[1].image.h);
+  assert.equal(p.items[9].item.rank,19);
  }
 });
-test('selected layout handles sparse lists and rank gaps without filling unused selections',()=>{
- const a=api();for(const count of [0,1,2,3,7,10,27]){
-  const m=a.normalize({kind:'list',title:'Custom list',items:Array.from({length:count},(_,i)=>({name:'Work '+i,rank:i*2+1,image:'image-'+i}))}),s=a.settings({template:'spotlight'});
-  const ranks=[];for(let n=0;n<a.pageCount(m,s);n++){const p=a.plan(m,s,n);assert.equal(p.style,'personal-picks');ranks.push(...p.items.map(r=>r.item.rank));}
-  assert.deepEqual(ranks,Array.from({length:count},(_,i)=>i*2+1));
- }
-});
-test('selected design becomes the default once without resetting colors or later template choices',()=>{
- const a=api(),source=fs.readFileSync('modules/lorefy-share-composer.js','utf8'),match=source.match(/ function preferences\(value\)\{[^\n]+/);
- assert.ok(match);const scope={settings:a.settings};vm.runInNewContext(match[0],scope);
- const old=scope.preferences({template:'journal',followTheme:false,accent:'#cc3355',format:'square'});
- assert.equal(old.template,'spotlight');assert.equal(old.accent,'#cc3355');assert.equal(old.format,'square');assert.equal(old.followTheme,false);
- assert.equal(scope.preferences({...old,template:'gallery'}).template,'gallery');
-});
-test('twelve export designs paginate every item and keep every image and text box in frame',()=>{
- const a=api();assert.deepEqual(Array.from(a.templates,t=>t.id),['spotlight','moon','ink','nebula','gallery','journal','cinema','ticket','polaroid','pixel','orbit','shelf']);
- for(const kind of ['work','review','ranking','top','list'])for(const template of a.templates)for(const format of ['story','portrait','square'])for(const n of [1,3,10,27]){
+test('six export designs paginate every item and keep every image and text box in frame',()=>{
+ const a=api();assert.deepEqual(Array.from(a.templates,t=>t.id),['poster','editorial','ticket','shelf','grid','night']);
+ for(const kind of ['work','review','ranking','top','list','quote','post','recap'])for(const template of a.templates)for(const format of ['story','portrait','square'])for(const n of [0,1,3,10,24]){
   const model=a.normalize({kind,items:Array.from({length:n},(_,i)=>({name:'A long title '+i,rank:i+1,image:'assets/'+i+'.jpg'}))}),s=a.settings({template:template.id,format});
   const seen=[];for(let page=0;page<a.pageCount(model,s);page++){
    const plan=a.plan(model,s,page);for(const item of plan.items){seen.push(item.item.rank);for(const r of [item.image,item.caption])assert.ok(r.x>=0&&r.y>=0&&r.x+r.w<=plan.width+.1&&r.y+r.h<=plan.height+.1,JSON.stringify({kind,template:template.id,format,n,r}));}
@@ -141,17 +119,12 @@ test('work lists, character top lists and review shares enter the same editable 
  const app=fs.readFileSync('uploads/files/lorefy-app.js','utf8');assert.ok(app.includes('const exportBoard=board=>window.LorefyShareComposer.open'));assert.ok(app.includes('kind:"work",title:m.title'));
  const community=fs.readFileSync('modules/lorefy-community.js','utf8');assert.ok(community.includes('global.LorefyShareComposer.open({kind:post.kind'));
 });
-test('painted templates load their painting, keep their own palette and still draw without it',async()=>{
- const a=api(),model=a.normalize({kind:'top',items:Array.from({length:5},(_,i)=>({name:'Character '+i,image:'c'+i+'.jpg'}))});
- for(const id of ['moon','ink','nebula']){
-  const fs2=require('node:fs');assert.ok(fs2.statSync('launch/share/'+id+'.webp').size>20000,id+' painting ships');
-  const calls=[],loaded=await a.loadPage(model,a.settings({template:id}),0,async src=>{calls.push(src);return {naturalWidth:100,naturalHeight:150};});
-  assert.ok(calls.includes('launch/share/'+id+'.webp'));assert.ok(loaded.art);
-  const fills=[],ctx=new Proxy({measureText:t=>({width:t.length*6}),createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}}),set fillStyle(v){fills.push(v);}},{get:(o,k)=>k in o?o[k]:(()=>{}),set:(o,k,v)=>{if(k==='fillStyle')fills.push(v);return true;}});
-  const custom=a.settings({template:id,theme:'custom',background:'#ff0000',accent:'#00ff00'});
-  a.draw(ctx,model,custom,{...loaded,art:null},a.palette(custom),'ar');
-  assert.ok(!fills.includes('#ff0000')&&!fills.includes('#00ff00'),id+' ignores the custom palette so text matches its painting');
+test('legacy art choices select print layouts without loading painted assets',async()=>{
+ const a=api(),model=a.normalize({kind:'top',items:[{name:'Work',image:'cover.jpg'}]});
+ for(const id of ['moon','ink','nebula','pixel']){
+  const calls=[],chosen=a.settings({template:id,theme:'custom',background:'#ff0000'});
+  await a.loadPage(model,chosen,0,async src=>{calls.push(src);return {naturalWidth:100,naturalHeight:150};});
+  assert.deepEqual(calls,['cover.jpg']);
+  assert.equal(a.palette(chosen).background,'#ff0000');
  }
- const none=await a.loadPage(model,a.settings({template:'moon'}),0,async src=>src.startsWith('launch/')?null:{naturalWidth:1,naturalHeight:1});
- assert.equal(none.art,null,'a missing painting does not fail the export');
 });
