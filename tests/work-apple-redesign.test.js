@@ -14,8 +14,16 @@ test('work detail Apple redesign owns lorefy-screens layer, restores primary CTA
   assert.doesNotMatch(css, /#6cf2d8/i);
   // Restores primary quick-add CTA hierarchy
   assert.match(css, /\.lf-chapter-quick-actions\s*>\s*\.lf-chapter-quick-add\s*\{[\s\S]*?linear-gradient/);
-  // Sticky frosted segmented capsule section nav
+  // Sticky frosted sliding segmented capsule section nav (3-tab & 4-tab) + sliding reader tabs
   assert.match(css, /nav\.lf-work-section-nav\s*\{[\s\S]*?border-radius:\s*999px\s*!important/);
+  assert.match(css, /nav\.lf-work-section-nav::before/);
+  assert.match(css, /nav\.lf-work-section-nav:has\(> button:nth-child\(4\)\)::before/);
+  assert.match(css, /\.lf-work-reader-tabs::before/);
+  assert.match(css, /\.lf-chapter-more-menu > button\.lf-work-discuss-action svg/);
+  assert.match(css, /\.lf-detail-scores > div > div:nth-child\(2\)/);
+  assert.match(css, /\.lf-rev-top4-chip/);
+  assert.match(css, /\.lf-suggestion-rail > button/);
+  assert.match(css, /\.lf-character-filter-chip\.is-active/);
   // Fixes edge-hugging review card padding inside detail page
   assert.match(css, /\.lf-detail-page\s+\.lf-review-card\s*\{[\s\S]*?padding:\s*16px\s*!important[\s\S]*?border-radius:\s*24px\s*!important/);
   // Dinggao Spec 017 stagger + Spec 018 menu depth + bottom-anchored 30px sheets
@@ -35,11 +43,11 @@ test('work detail stylesheet is loaded before review-editor and precached in sw.
   const communityJs = read('modules/lorefy-community.js');
   const enhJs = read('modules/lorefy-work-enhancements.js');
   const css = read('styles/lorefy-work-apple.css');
-  assert.ok(index.includes('styles/lorefy-work-apple.css?v=20261211-work-apple-v2'));
-  assert.ok(index.includes('modules/lorefy-work-enhancements.js?v=20261211-work-enh-v1'));
+  assert.ok(index.includes('styles/lorefy-work-apple.css?v=20261211-work-apple-v3'));
+  assert.ok(index.includes('modules/lorefy-work-enhancements.js?v=20261211-work-enh-v2'));
   assert.ok(index.indexOf('styles/lorefy-work-apple.css') < index.indexOf('styles/lorefy-review-editor.css'));
-  assert.ok(sw.includes("'./styles/lorefy-work-apple.css?v=20261211-work-apple-v2'"));
-  assert.ok(sw.includes("'./modules/lorefy-work-enhancements.js?v=20261211-work-enh-v1'"));
+  assert.ok(sw.includes("'./styles/lorefy-work-apple.css?v=20261211-work-apple-v3'"));
+  assert.ok(sw.includes("'./modules/lorefy-work-enhancements.js?v=20261211-work-enh-v2'"));
   assert.match(chapterJs, /lf-work-discuss-action/);
   assert.match(chapterJs, /lf-work-quick-quote-action/);
   assert.match(chapterJs, /lorefy:compose-work/);

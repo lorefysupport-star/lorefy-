@@ -61,12 +61,13 @@ html .lf-app.lf-app .lf-detail-page .lf-detail-hero {
   border-radius: 0 !important;
 }
 
-html .lf-app.lf-app .lf-detail-page .lf-detail-hero > .lf-work-hero-scrim {
+html .lf-app.lf-app .lf-detail-page .lf-detail-hero > .lf-work-hero-scrim,
+html .lf-app.lf-app .lf-detail-page .lf-detail-hero > div:nth-child(2) {
   background: linear-gradient(
     to bottom,
-    rgba(6, 7, 10, 0.34) 0%,
-    rgba(6, 7, 10, 0.06) 36%,
-    color-mix(in srgb, var(--ui-bg) 55%, transparent) 66%,
+    rgba(6, 7, 10, 0.36) 0%,
+    rgba(6, 7, 10, 0.05) 34%,
+    color-mix(in srgb, var(--ui-bg) 58%, transparent) 66%,
     var(--ui-bg) 100%
   ) !important;
 }
@@ -279,73 +280,165 @@ html .lf-app.lf-app .lf-detail-page .lf-work-log-checkpoint progress::-webkit-pr
   border-radius: 999px !important;
 }
 
-/* More Options Popover Menu (Dinggao Spec 018 Calm Depth Scale + Concentric Radii) */
+/* More Options Popover Menu (iOS 26 Liquid Glass Action Popover + Tinted Icon Badges) */
 html .lf-app.lf-app .lf-detail-page .lf-chapter-more-menu {
+  width: min(264px, calc(100vw - 36px)) !important;
   padding: 6px !important;
-  border: 1px solid var(--lf-frame-border-strong, var(--ui-line)) !important;
-  border-radius: 20px !important;
-  background: color-mix(in srgb, var(--lf-frame-surface, var(--ui-surface)) 94%, transparent) !important;
-  backdrop-filter: blur(28px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(160%) !important;
-  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.12)), 0 16px 42px rgba(0, 0, 0, 0.34) !important;
+  border: 1px solid var(--lf-frame-border-strong, rgba(255, 255, 255, 0.16)) !important;
+  border-radius: 22px !important;
+  background: color-mix(in srgb, var(--lf-frame-surface, var(--ui-surface)) 95%, transparent) !important;
+  backdrop-filter: blur(34px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(34px) saturate(165%) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.14)), 0 20px 52px rgba(0, 0, 0, 0.42) !important;
   animation: lf-work-menu-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both !important;
 }
 
 html .lf-app.lf-app .lf-detail-page .lf-chapter-more-menu > button {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 11px !important;
   border-radius: 14px !important;
-  min-height: 44px !important;
+  min-height: 46px !important;
+  padding: 8px 10px !important;
+  color: var(--ui-ink) !important;
+  font-size: 13.5px !important;
   font-weight: 600 !important;
-  transition: transform var(--lf-work-press-release), background-color 130ms ease !important;
+  transition: transform var(--lf-work-press-release), background-color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-more-menu > button + button::before {
+  inset-inline: 48px 12px !important;
+  border-block-start: 0.5px solid var(--lf-frame-border, rgba(255, 255, 255, 0.08)) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-more-menu > button:hover {
+  background: var(--lf-frame-glass, rgba(255, 255, 255, 0.06)) !important;
 }
 
 html .lf-app.lf-app .lf-detail-page .lf-chapter-more-menu > button:active {
   transform: scale(0.97) !important;
+  background: var(--lf-editorial-accent-soft, rgba(139, 124, 246, 0.14)) !important;
   transition: transform var(--lf-work-press-down) !important;
 }
 
 html .lf-app.lf-app .lf-detail-page .lf-chapter-more-menu > button svg {
+  width: 30px !important;
+  height: 30px !important;
+  padding: 6px !important;
+  box-sizing: border-box !important;
+  border-radius: 10px !important;
+  background: var(--lf-editorial-accent-soft, rgba(139, 124, 246, 0.16)) !important;
   color: var(--lf-editorial-accent, var(--ui-action)) !important;
+  flex: none !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-more-menu > button:nth-child(2) svg {
+  background: rgba(56, 189, 248, 0.15) !important;
+  color: #38bdf8 !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-chapter-more-menu > button:nth-child(3) svg {
+  background: var(--lf-gold-bg, rgba(245, 158, 11, 0.15)) !important;
+  color: var(--lf-gold-ink, #f59e0b) !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-chapter-more-menu > button.lf-work-discuss-action svg {
+  background: rgba(139, 124, 246, 0.18) !important;
+  color: #a78bfa !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-chapter-more-menu > button.lf-work-quick-quote-action svg {
+  background: rgba(244, 114, 182, 0.15) !important;
+  color: #f472b6 !important;
 }
 
 /* --------------------------------------------------------------------------
-   3. Sticky Frosted Liquid Glass Segmented Section Nav (Story/Chapters/Reviews/Related)
+   3. Sticky Frosted Liquid Glass Sliding Segmented Nav (3-Tab & 4-Tab RTL/LTR)
+   Dinggao Spec 004 / 03-segmented-capsule: 240ms continuous sliding glass pill
    -------------------------------------------------------------------------- */
 html .lf-app.lf-app .lf-detail-page nav.lf-work-section-nav {
   position: sticky !important;
   top: max(8px, calc(var(--nc-top, 0px) + 6px)) !important;
   z-index: 12 !important;
+  isolation: isolate !important;
   display: grid !important;
   grid-auto-flow: column !important;
   grid-auto-columns: minmax(0, 1fr) !important;
   grid-template-columns: none !important;
-  gap: 4px !important;
+  gap: 0 !important;
+  margin: 14px 0 0 !important;
   padding: 4px !important;
   border: 1px solid var(--lf-frame-border-strong, var(--ui-line)) !important;
   border-radius: 999px !important;
-  background: color-mix(in srgb, var(--lf-frame-glass, var(--ui-surface)) 86%, transparent) !important;
-  backdrop-filter: blur(26px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(160%) !important;
+  background: color-mix(in srgb, var(--lf-frame-glass, var(--ui-surface)) 88%, transparent) !important;
+  backdrop-filter: blur(28px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(165%) !important;
   box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.12)), 0 8px 24px rgba(0, 0, 0, 0.22) !important;
 }
 
+html .lf-app.lf-app .lf-detail-page nav.lf-work-section-nav::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 4px !important;
+  bottom: 4px !important;
+  inset-inline-start: 4px !important;
+  width: calc((100% - 8px) / 3) !important;
+  border-radius: 999px !important;
+  border: 0.5px solid var(--lf-frame-border, rgba(255, 255, 255, 0.14)) !important;
+  background: var(--lf-frame-glass-active, var(--ui-surface)) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.16)), 0 2px 10px rgba(0, 0, 0, 0.2) !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  transform: translate3d(0, 0, 0) !important;
+  transition: transform 240ms var(--lf-work-spring), width 200ms ease !important;
+}
+
+html .lf-app.lf-app .lf-detail-page nav.lf-work-section-nav:has(> button:nth-child(4))::before {
+  width: calc((100% - 8px) / 4) !important;
+}
+
+/* RTL Slide Positions (Slots 2, 3, 4) */
+html[dir="rtl"] .lf-app.lf-app .lf-detail-page nav.lf-work-section-nav:has(> button:nth-child(2)[aria-selected="true"])::before {
+  transform: translate3d(-100%, 0, 0) !important;
+}
+html[dir="rtl"] .lf-app.lf-app .lf-detail-page nav.lf-work-section-nav:has(> button:nth-child(3)[aria-selected="true"])::before {
+  transform: translate3d(-200%, 0, 0) !important;
+}
+html[dir="rtl"] .lf-app.lf-app .lf-detail-page nav.lf-work-section-nav:has(> button:nth-child(4)[aria-selected="true"])::before {
+  transform: translate3d(-300%, 0, 0) !important;
+}
+
+/* LTR Slide Positions (Slots 2, 3, 4) */
+html[dir="ltr"] .lf-app.lf-app .lf-detail-page nav.lf-work-section-nav:has(> button:nth-child(2)[aria-selected="true"])::before {
+  transform: translate3d(100%, 0, 0) !important;
+}
+html[dir="ltr"] .lf-app.lf-app .lf-detail-page nav.lf-work-section-nav:has(> button:nth-child(3)[aria-selected="true"])::before {
+  transform: translate3d(200%, 0, 0) !important;
+}
+html[dir="ltr"] .lf-app.lf-app .lf-detail-page nav.lf-work-section-nav:has(> button:nth-child(4)[aria-selected="true"])::before {
+  transform: translate3d(300%, 0, 0) !important;
+}
+
 html .lf-app.lf-app .lf-detail-page nav.lf-work-section-nav > button {
+  position: relative !important;
+  z-index: 1 !important;
   min-height: 40px !important;
-  padding: 6px 8px !important;
-  border: 0.5px solid transparent !important;
+  padding: 6px 6px !important;
+  border: 0 !important;
   border-radius: 999px !important;
   background: transparent !important;
   color: var(--ui-muted) !important;
   font-size: 13px !important;
   font-weight: 600 !important;
-  transition: transform var(--lf-work-press-release), background-color 200ms ease, color 180ms ease, border-color 180ms ease !important;
+  box-shadow: none !important;
+  transition: transform var(--lf-work-press-release), color 180ms ease !important;
 }
 
 html .lf-app.lf-app .lf-detail-page nav.lf-work-section-nav > button[aria-selected="true"] {
-  background: var(--lf-frame-glass-active, var(--ui-surface)) !important;
-  border-color: var(--lf-frame-border, var(--ui-line)) !important;
+  background: transparent !important;
+  border-color: transparent !important;
   color: var(--ui-ink) !important;
   font-weight: 700 !important;
-  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.14)), 0 2px 10px rgba(0, 0, 0, 0.18) !important;
+  box-shadow: none !important;
 }
 
 html .lf-app.lf-app .lf-detail-page nav.lf-work-section-nav > button:active {
@@ -371,68 +464,153 @@ html .lf-app.lf-app .lf-detail-page .lf-work-story > .lf-story-copy {
 }
 
 html .lf-app.lf-app .lf-detail-page .lf-story-tools .lf-story-toggle {
+  min-height: 32px !important;
+  margin-top: 8px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  border: 1px solid color-mix(in srgb, var(--lf-editorial-accent, var(--ui-action)) 30%, transparent) !important;
+  background: var(--lf-editorial-accent-soft, rgba(139, 124, 246, 0.12)) !important;
   color: var(--lf-editorial-accent, var(--ui-action)) !important;
+  font-size: 12.5px !important;
   font-weight: 700 !important;
+  transition: transform var(--lf-work-press-release) !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-story-tools .lf-story-toggle:active {
+  transform: scale(0.97) !important;
+  transition: transform var(--lf-work-press-down) !important;
 }
 
 html .lf-app.lf-app .lf-detail-page .lf-work-score-details {
-  margin: 0 0 18px !important;
+  margin: 0 0 16px !important;
   padding: 4px 16px !important;
   border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
-  border-radius: 22px !important;
+  border-radius: 24px !important;
   background: var(--lf-frame-surface, var(--ui-surface)) !important;
   box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.08)) !important;
 }
 
+html .lf-app.lf-app .lf-detail-page .lf-work-score-details > summary {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  list-style: none !important;
+  font-weight: 700 !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-work-score-details > summary::-webkit-details-marker { display: none !important; }
+html .lf-app.lf-app .lf-detail-page .lf-work-score-details > summary::after {
+  content: "▾" !important;
+  font-size: 14px !important;
+  color: var(--ui-muted) !important;
+  transition: transform 200ms var(--lf-work-spring) !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-work-score-details[open] > summary::after {
+  transform: rotate(180deg) !important;
+}
+
 html .lf-app.lf-app .lf-detail-page .lf-work-score-details .lf-detail-scores {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)) !important;
   gap: 8px !important;
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
+  padding: 4px 0 14px !important;
 }
 
 html .lf-app.lf-app .lf-detail-page .lf-detail-scores > div {
-  padding: 10px 8px !important;
+  padding: 12px 8px !important;
   border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
-  border-radius: 14px !important;
+  border-radius: 16px !important;
   background: var(--lf-frame-inset, var(--ui-fill-soft)) !important;
 }
 
+html .lf-app.lf-app .lf-detail-page .lf-detail-scores > div svg {
+  color: var(--lf-editorial-accent, var(--ui-action)) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-detail-scores > div > div:nth-child(2),
 html .lf-app.lf-app .lf-detail-page .lf-detail-scores > div strong,
 html .lf-app.lf-app .lf-detail-page .lf-detail-scores > div b {
   color: var(--lf-gold-ink, var(--ui-rating)) !important;
+  font-size: 19px !important;
+  font-weight: 700 !important;
   font-variant-numeric: tabular-nums !important;
 }
 
-/* Readers of this Work — Glass Pill Filter Tabs & Avatar Strip */
+/* Readers of this Work — Framed Obsidian Card + 3-Slot Sliding Glass Pill Switch */
+html .lf-app.lf-app .lf-detail-page .lf-work-readers {
+  padding: 16px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 24px !important;
+  background: var(--lf-frame-surface, var(--ui-surface)) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.08)) !important;
+}
+
 html .lf-app.lf-app .lf-detail-page .lf-work-reader-tabs {
+  position: relative !important;
+  isolation: isolate !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   padding: 4px !important;
-  gap: 4px !important;
+  gap: 0 !important;
   border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
   border-radius: 999px !important;
-  background: var(--lf-frame-glass, var(--ui-fill)) !important;
+  background: var(--lf-frame-inset, var(--ui-fill)) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-reader-tabs::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 4px !important;
+  bottom: 4px !important;
+  inset-inline-start: 4px !important;
+  width: calc((100% - 8px) / 3) !important;
+  border-radius: 999px !important;
+  border: 0.5px solid var(--lf-frame-border, rgba(255, 255, 255, 0.12)) !important;
+  background: var(--lf-frame-glass-active, var(--ui-surface)) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.14)), 0 2px 8px rgba(0, 0, 0, 0.16) !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  transform: translate3d(0, 0, 0) !important;
+  transition: transform 240ms var(--lf-work-spring) !important;
+}
+
+html[dir="rtl"] .lf-app.lf-app .lf-detail-page .lf-work-reader-tabs:has(> button:nth-child(2)[aria-pressed="true"])::before {
+  transform: translate3d(-100%, 0, 0) !important;
+}
+html[dir="rtl"] .lf-app.lf-app .lf-detail-page .lf-work-reader-tabs:has(> button:nth-child(3)[aria-pressed="true"])::before {
+  transform: translate3d(-200%, 0, 0) !important;
+}
+html[dir="ltr"] .lf-app.lf-app .lf-detail-page .lf-work-reader-tabs:has(> button:nth-child(2)[aria-pressed="true"])::before {
+  transform: translate3d(100%, 0, 0) !important;
+}
+html[dir="ltr"] .lf-app.lf-app .lf-detail-page .lf-work-reader-tabs:has(> button:nth-child(3)[aria-pressed="true"])::before {
+  transform: translate3d(200%, 0, 0) !important;
 }
 
 html .lf-app.lf-app .lf-detail-page .lf-work-reader-tabs > button[aria-pressed] {
+  position: relative !important;
+  z-index: 1 !important;
   min-height: 36px !important;
-  padding: 4px 12px !important;
-  border: 0.5px solid transparent !important;
-  border-bottom: 0.5px solid transparent !important;
+  padding: 4px 8px !important;
+  border: 0 !important;
+  border-bottom: 0 !important;
   border-radius: 999px !important;
   background: transparent !important;
   color: var(--ui-muted) !important;
   font-size: 12.5px !important;
   font-weight: 600 !important;
-  transition: transform var(--lf-work-press-release), background-color 160ms ease, color 160ms ease !important;
+  box-shadow: none !important;
+  transition: transform var(--lf-work-press-release), color 160ms ease !important;
 }
 
 html .lf-app.lf-app .lf-detail-page .lf-work-reader-tabs > button[aria-pressed="true"] {
-  background: var(--lf-frame-glass-active, var(--ui-surface)) !important;
-  border-color: var(--lf-frame-border, var(--ui-line)) !important;
+  background: transparent !important;
+  border-color: transparent !important;
   color: var(--ui-ink) !important;
   font-weight: 700 !important;
-  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.1)) !important;
+  box-shadow: none !important;
 }
 
 html .lf-app.lf-app .lf-detail-page .lf-work-reader-tabs > button:active {
@@ -441,7 +619,11 @@ html .lf-app.lf-app .lf-detail-page .lf-work-reader-tabs > button:active {
 }
 
 html .lf-app.lf-app .lf-detail-page .lf-work-reader-item {
-  border-radius: 14px !important;
+  flex: 0 0 80px !important;
+  padding: 8px 6px !important;
+  border-radius: 16px !important;
+  border: 1px solid var(--lf-frame-border, rgba(255, 255, 255, 0.06)) !important;
+  background: var(--lf-frame-inset, rgba(255, 255, 255, 0.03)) !important;
   transition: transform var(--lf-work-press-release), background-color 140ms ease !important;
 }
 
@@ -507,13 +689,33 @@ html .lf-app.lf-app .lf-detail-page .lf-chapter-jump-toggle {
 }
 
 html .lf-app.lf-app .lf-detail-page .lf-chapter-item {
-  border-bottom: 0.5px solid var(--lf-frame-border, var(--ui-line)) !important;
+  margin-bottom: 8px !important;
+  padding: 2px 10px 2px 6px !important;
+  border: 1px solid var(--lf-frame-border, rgba(255, 255, 255, 0.08)) !important;
+  border-radius: 18px !important;
+  background: var(--lf-frame-surface, var(--ui-surface)) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.06)) !important;
+  transition: border-color 160ms ease, background-color 160ms ease !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-item.is-next {
+  border-color: color-mix(in srgb, var(--lf-editorial-accent, var(--ui-action)) 42%, var(--lf-frame-border)) !important;
+  background: color-mix(in srgb, var(--lf-editorial-accent, var(--ui-action)) 7%, var(--lf-frame-surface)) !important;
 }
 
 html .lf-app.lf-app .lf-detail-page .lf-chapter-row {
-  border-radius: 16px !important;
-  padding: 10px 6px !important;
+  border-radius: 14px !important;
+  padding: 8px 4px !important;
   transition: background-color 150ms ease !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-read-mark {
+  border-radius: 50% !important;
+  transition: transform var(--lf-work-press-release), background-color 160ms ease, color 160ms ease !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-chapter-read-mark:active {
+  transform: scale(0.94) !important;
+  transition: transform var(--lf-work-press-down) !important;
 }
 
 html .lf-app.lf-app .lf-detail-page .lf-chapter-art {
@@ -601,9 +803,105 @@ html .lf-app.lf-app .lf-detail-page .lf-review-card:nth-child(5) { animation-del
 html .lf-app.lf-app .lf-detail-page .lf-review-card:nth-child(6) { animation-delay: 200ms !important; }
 html .lf-app.lf-app .lf-detail-page .lf-review-card:nth-child(n+7) { animation-delay: 0ms !important; }
 
+/* Review Top-4 Best Characters Mini-Pills & Gallery Polish inside Work Detail */
+html .lf-app.lf-app .lf-detail-page .lf-review-card .lf-rev-top4 {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin: 8px 0 !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-review-card .lf-rev-top4-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 3px 9px 3px 4px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--lf-frame-border, rgba(255, 255, 255, 0.1)) !important;
+  background: var(--lf-frame-inset, rgba(255, 255, 255, 0.04)) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: var(--ui-ink) !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-review-card .lf-rev-top4-chip img {
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-work-reviews-panel .lf-work-empty {
+  padding: 24px 16px !important;
+  border-radius: 22px !important;
+  border: 1px dashed var(--lf-frame-border-strong) !important;
+  background: var(--lf-frame-surface) !important;
+  text-align: center !important;
+}
+
 /* --------------------------------------------------------------------------
-   7. Related & Suggestions Tab: Framed Relation Cards & iOS Inset Action List
+   7. Related & Suggestions Tab: Framed Relation Cards, Cover Shelf & Action List
    -------------------------------------------------------------------------- */
+html .lf-app.lf-app .lf-detail-page .lf-work-suggestions {
+  margin-top: 20px !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-work-suggestions > p {
+  margin: 0 0 12px !important;
+  color: var(--ui-muted) !important;
+  font-size: 13px !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-suggestion-rail {
+  display: flex !important;
+  gap: 10px !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+  padding: 2px 0 8px !important;
+  scroll-snap-type: x mandatory !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-suggestion-rail::-webkit-scrollbar { display: none !important; }
+html .lf-app.lf-app .lf-detail-page .lf-suggestion-rail > button {
+  flex: 0 0 116px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  padding: 8px !important;
+  border-radius: 18px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  background: var(--lf-frame-surface, var(--ui-surface)) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.08)), 0 4px 16px rgba(0, 0, 0, 0.14) !important;
+  color: var(--ui-ink) !important;
+  text-align: start !important;
+  scroll-snap-align: start !important;
+  cursor: pointer !important;
+  transition: transform var(--lf-work-press-release), border-color 160ms ease !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-suggestion-rail > button:active {
+  transform: scale(0.96) !important;
+  transition: transform var(--lf-work-press-down) !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-suggestion-rail > button img {
+  width: 100% !important;
+  aspect-ratio: 2 / 3 !important;
+  object-fit: cover !important;
+  border-radius: 12px !important;
+  border: 0.5px solid var(--lf-frame-border, rgba(255, 255, 255, 0.1)) !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-suggestion-rail > button strong {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+  overflow: hidden !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+}
+html .lf-app.lf-app .lf-detail-page .lf-book-awards {
+  margin: 0 0 12px !important;
+  padding: 12px 16px !important;
+  border-radius: 18px !important;
+  border: 1px solid var(--lf-gold-border) !important;
+  background: var(--lf-gold-bg) !important;
+  color: var(--lf-gold-ink) !important;
+  font-weight: 600 !important;
+}
 html .lf-app.lf-app .lf-detail-page .lf-work-relations-list {
   gap: 10px !important;
   padding-top: 10px !important;
@@ -800,7 +1098,7 @@ html .lf-app.lf-app .lf-review-studio :is(button, input, textarea):focus-visible
   outline-offset: 2px !important;
 }
 
-/* Character Studio Portal (Outside .lf-app — Obsidian Framed Cards + Warm Gold Scores) */
+/* Character Studio Portal (Outside .lf-app — Kills Unlayered lorefy-work-surface.css Leaks) */
 html .lf-character-page.lf-character-studio .lf-character-page-shell {
   background: var(--ui-bg, #0b0b0e) !important;
 }
@@ -812,7 +1110,52 @@ html .lf-character-page.lf-character-studio .lf-character-page-top {
   -webkit-backdrop-filter: blur(26px) saturate(160%) !important;
 }
 
+html .lf-character-page.lf-character-studio .lf-character-search {
+  border-radius: 16px !important;
+  border: 1px solid var(--ui-line, rgba(255, 255, 255, 0.12)) !important;
+  background: var(--ui-fill-soft, rgba(255, 255, 255, 0.06)) !important;
+}
+
+html .lf-character-page.lf-character-studio .lf-character-filter-row {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  padding: 4px !important;
+  border: 1px solid var(--ui-line, rgba(255, 255, 255, 0.1)) !important;
+  border-radius: 999px !important;
+  background: var(--ui-fill-soft, rgba(255, 255, 255, 0.05)) !important;
+}
+
+html .lf-character-page.lf-character-studio .lf-character-filter-chip {
+  min-height: 36px !important;
+  border: 0 !important;
+  border-bottom: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: var(--ui-muted) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  transition: transform 120ms ease, background-color 160ms ease, color 160ms ease !important;
+}
+
+html .lf-character-page.lf-character-studio .lf-character-filter-chip.is-active {
+  border-bottom: 0 !important;
+  background: var(--ui-surface, rgba(255, 255, 255, 0.12)) !important;
+  color: var(--ui-ink) !important;
+  font-weight: 700 !important;
+}
+
+html .lf-character-page.lf-character-studio .lf-character-page-list {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+
 html .lf-character-page.lf-character-studio .lf-character-rating-row {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: 160px minmax(54px, auto) 68px !important;
+  padding: 0 !important;
   border: 1px solid var(--ui-line, rgba(255, 255, 255, 0.1)) !important;
   border-radius: 20px !important;
   background: var(--ui-surface, rgba(22, 22, 27, 0.88)) !important;
@@ -822,6 +1165,8 @@ html .lf-character-page.lf-character-studio .lf-character-rating-row {
 
 html .lf-character-page.lf-character-studio .lf-character-portrait,
 html .lf-character-page.lf-character-studio .lf-character-portrait > img {
+  width: 100% !important;
+  height: 160px !important;
   border-radius: 19px 19px 0 0 !important;
 }
 

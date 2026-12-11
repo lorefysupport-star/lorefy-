@@ -116,20 +116,28 @@
   function enhanceReadingPace(page, ctx) {
     var checkpoint = page.querySelector('.lf-work-log-checkpoint');
     if (!checkpoint) return;
-    var prog = checkpoint.querySelector('progress');
-    var cur = prog ? Number(prog.value || prog.getAttribute('value') || 0) : 0;
-    var max = prog ? Number(prog.max || prog.getAttribute('max') || 0) : 0;
-    if (!max) {
-      var m = String(checkpoint.textContent || '').match(/(\d+)\s*\/\s*(\d+)/);
-      if (m) { cur = Number(m[1]); max = Number(m[2]); }
-    }
-    var pace = computeReadingPace(cur, max, ctx.isNovel);
     var existing = checkpoint.querySelector('.lf-work-pace-strip');
-    if (!pace) {
+    // Read actual chapter/page counts from progress text first (progress element uses 0..100%).
+    var rawText = '';
+    Array.prototype.forEach.call(checkpoint.children, function (child) {
+      if (child !== existing) rawText += ' ' + String(child.textContent || '');
+    });
+    var m = rawText.match(/(\d+)\s*\/\s*(\d+)/);
+    var pace = null;
+    var pctOnly = null;
+    if (m) {
+      pace = computeReadingPace(Number(m[1]), Number(m[2]), ctx.isNovel);
+    } else {
+      var prog = checkpoint.querySelector('progress');
+      var pVal = prog ? Number(prog.value || prog.getAttribute('value') || 0) : 0;
+      var pMax = prog ? Number(prog.max || prog.getAttribute('max') || 0) : 0;
+      if (pMax > 0 && pVal > 0) pctOnly = Math.min(100, Math.round((pVal / pMax) * 100));
+    }
+    if (!pace && pctOnly === null) {
       if (existing) existing.remove();
       return;
     }
-    var sig = [pace.pct, pace.remaining, pace.minutes, isEn() ? 'en' : 'ar'].join(':');
+    var sig = pace ? [pace.pct, pace.remaining, pace.minutes, isEn() ? 'en' : 'ar'].join(':') : ['pct', pctOnly, isEn() ? 'en' : 'ar'].join(':');
     if (existing && existing.getAttribute('data-pace-sig') === sig) return;
     if (!existing) {
       existing = el('div', { class: 'lf-work-pace-strip' });
@@ -137,18 +145,20 @@
     }
     existing.setAttribute('data-pace-sig', sig);
     existing.textContent = '';
-    if (pace.completed) {
+    if (pace && pace.completed || pctOnly === 100) {
       existing.appendChild(el('span', { class: 'lf-work-pace-pill is-done' }, [
         icon('check-circle-2', 13),
         el('span', { text: uiText('100% · أتممت العمل بالكامل', '100% · Completed') })
       ]));
-    } else {
+    } else if (pace) {
       existing.appendChild(el('span', { class: 'lf-work-pace-pill is-pct', text: uiText(pace.pct + '% مكتمل', pace.pct + '% done') }));
-      existing.appendChild(el('span', { class: 'lf-work-pace-pill', text: uiText('متبقي ' + pace.remaining + ' فصلاً', pace.remaining + ' left') }));
+      existing.appendChild(el('span', { class: 'lf-work-pace-pill', text: uiText('متبقي ' + pace.remaining + (ctx.isNovel ? ' صفحة' : ' فصلاً'), pace.remaining + ' left') }));
       existing.appendChild(el('span', { class: 'lf-work-pace-pill is-time' }, [
         icon('clock', 12),
         el('span', { text: formatDuration(pace.minutes) })
       ]));
+    } else {
+      existing.appendChild(el('span', { class: 'lf-work-pace-pill is-pct', text: uiText(pctOnly + '% مكتمل', pctOnly + '% done') }));
     }
     hydrate(existing);
   }
