@@ -948,9 +948,10 @@
       format ? h('div',{className:'lf-explore-sorts',role:'group','aria-label':t('ترتيب الأعمال','Sort works')},[['popular',t('الشائع','Popular')],['rating',t('الأعلى تقييماً','Top rated')],['newest',t('الجديد','New')]].map(function(entry){return h('button',{key:entry[0],'aria-pressed':sort===entry[0],onClick:function(){setSort(entry[0]);setLimit(60);top();}},entry[1]);})) :
         !searchActive&&h('div',{className:'lf-explore-tabs',role:'tablist','aria-label':t('أقسام استكشف','Explore views')},[['you',t('تصفّح','Browse')],['browse',t('الأنواع','Types')]].map(function(tab){return h('button',{key:tab[0],role:'tab',id:'explore-tab-'+tab[0],'aria-controls':'explore-panel','aria-selected':mode===tab[0],onClick:function(){setMode(tab[0]);top();}},tab[1]);})),
       format&&root.LorefyExploreEnhancements&&root.LorefyExploreEnhancements.QuickFilterRail&&h(root.LorefyExploreEnhancements.QuickFilterRail,{searching:false,language:props.language,filters:filters,onPatch:function(patch){setFilters(Object.assign({},filters,patch));setLimit(60);top();}}),
+      format&&root.LorefyExploreEnhancements&&root.LorefyExploreEnhancements.FormatGenreStrip&&h(root.LorefyExploreEnhancements.FormatGenreStrip,{language:props.language,genres:props.genres,activeGenres:filters.genres||[],genreLabel:function(g){return genreLabel(g,props.language);},onSelect:function(nextGenres){setFilters(Object.assign({},filters,{genres:nextGenres}));setLimit(60);top();}}),
       (format||searchActive&&searchMode==='media')&&appliedFilters(!format),
       format ? h(React.Fragment,null,
-        h('p',{className:'lf-explore-catalog-status',role:'status'},loadError||remoteFailed||catalogState&&catalogState.searchError?t('تعذر تحميل النتائج، حاول مجدداً.','Could not load results. Try again.'):remoteBusy||catalogState&&catalogState.searching?t('جارٍ البحث…','Searching…'):!catalogReady||liveLoading?t('جارٍ تحميل الأعمال…','Loading works…'):''),
+        h('p',{className:'lf-explore-catalog-status',role:'status'},loadError||remoteFailed||catalogState&&catalogState.searchError?t('تعذر تحميل النتائج، حاول مجدداً.','Could not load results. Try again.'):remoteBusy||catalogState&&catalogState.searching?t('جارٍ البحث…','Searching…'):!catalogReady||liveLoading?t('جارٍ تحميل الأعمال…','Loading works…'):resultCount>0?resultCount+' '+t('عمل متاح','titles available'):''),
         suggestionsFor(query,format),
         h('div',{className:gridClass('lf-explore-format-grid')},groupingActive?editionEntries.slice(0,limit).map(searchEntry):results.slice(0,limit).map(function(work){return item(work,false);})),
         !results.length&&catalogReady&&!liveLoading&&!loadError&&!remoteBusy&&!remoteFailed&&!(catalogState&&(catalogState.searching||catalogState.searchError))&&h('p',{className:'lf-explore-empty'},t('لا توجد نتائج لهذا البحث','No results for this search')),
@@ -968,10 +969,18 @@
             var categoryCard=h('button',{key:type,className:'lf-explore-category',onClick:function(){chooseFormat(type);}},h('span',{className:'lf-explore-category-art'},representative?cover(representative):Icon('BookOpen',32)),
               h('span',{className:'lf-explore-category-copy'},h('span',{className:'lf-exp-cat-text'},h('strong',null,props.typeLabel(type)),category.count>0&&h('small',null,category.count+' '+t('عمل','titles'))),Icon('ChevronLeft',18)));
             return root.LorefyLibraryMedia&&representative?root.LorefyLibraryMedia.card(categoryCard,{lang:props.language,workId:'format:'+type+':'+representative.id,title:props.typeLabel(type)}):categoryCard;
-          })),(publishers||[]).length>0&&h('div',{className:'lf-explore-publishers'},h('header',{className:'lf-explore-section-head'},h('div',null,h('h2',null,t('ناشرو الكوميكس','Comic publishers')))),h('div',{className:'lf-explore-category-grid'},publishers.map(function(entry){
+          })),
+          root.LorefyExploreEnhancements&&root.LorefyExploreEnhancements.BrowseCollections&&h(root.LorefyExploreEnhancements.BrowseCollections,{language:props.language,onOpenShelf:function(shelf,title){openShelf(shelf,title);}}),
+          root.LorefyExploreEnhancements&&root.LorefyExploreEnhancements.BrowseGenres&&h(root.LorefyExploreEnhancements.BrowseGenres,{language:props.language,genres:props.genres,genreLabel:function(g){return genreLabel(g,props.language);},onPickGenre:function(genre,label){
+            var matches=ranked.concat(props.getCatalog?props.getCatalog():[]).filter(function(w){return genreMatches(w,genre);});
+            var seen=new Set(),dedup=[];matches.forEach(function(w){if(w&&w.id&&!seen.has(String(w.id))){seen.add(String(w.id));dedup.push(w);}});
+            setCollectionLimit(60);open({kind:'shelf',title:label,items:dedup});
+          }}),
+          (publishers||[]).length>0&&h('div',{className:'lf-explore-publishers'},h('header',{className:'lf-explore-section-head'},h('div',null,h('small',{className:'lf-explore-section-eyebrow'},t('دور النشر','Comic imprints')),h('h2',null,t('ناشرو الكوميكس','Comic publishers')))),h('div',{className:'lf-explore-category-grid'},publishers.map(function(entry){
             var pubArt = root.LorefyCoverAPI && root.LorefyCoverAPI.displayUrl ? root.LorefyCoverAPI.displayUrl(entry[2]) : entry[2];
+            var pubCount = Array.isArray(entry[3]) ? entry[3].length : 0;
             return h('button',{key:entry[0],className:'lf-explore-category',onClick:function(){openPublisher(entry);}},h('span',{className:'lf-explore-category-art'},h('img',{src:pubArt,alt:'',loading:'lazy',decoding:'async',referrerPolicy:'no-referrer'})),
-              h('span',{className:'lf-explore-category-copy'},h('strong',{dir:'ltr','data-no-translate':'1'},entry[1]),Icon('ChevronLeft',18)));
+              h('span',{className:'lf-explore-category-copy'},h('span',{className:'lf-exp-cat-text'},h('strong',{dir:'ltr','data-no-translate':'1'},entry[1]),pubCount>0&&h('small',null,pubCount+' '+t('عمل','titles'))),Icon('ChevronLeft',18)));
           }))))),
       dialog&&h('div',{className:'lf-explore-overlay'+(dialog.kind==='shelf'?' is-fullscreen':''),onClick:function(event){if(event.target===event.currentTarget)close();},onKeyDown:trap},h('section',{className:'lf-explore-dialog'+(dialog.kind==='editions'?' lf-search-editions-dialog':''),ref:panel,role:'dialog','aria-modal':true,'aria-label':dialog.title},
         h('header',null,h('h2',{dir:'auto'},dialog.title),dialog.kind==='shelf'&&viewToggle(),h('button',{className:'lf-explore-icon','aria-label':t('إغلاق','Close'),onClick:close},Icon('X'))),

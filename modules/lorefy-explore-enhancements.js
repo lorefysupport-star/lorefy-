@@ -317,9 +317,102 @@
     return null;
   }
 
+  function BrowseCollections(props) {
+    var React = root.React, h = React.createElement;
+    var en = props.language === 'en';
+    var t = function (ar, eng) { return en ? eng : ar; };
+    var cards = [
+      { key: 'finished', title: t('أعمال مكتملة', 'Completed stories'), sub: t('نهايات كاملة جاهزة للقراءة', 'Full stories from start to end'), icon: 'CheckCircle2' },
+      { key: 'awards', title: t('حائزة على جوائز', 'Award winners'), sub: t('أعمال مختارة نالت تقديراً', 'Critically acclaimed picks'), icon: 'Award' },
+      { key: 'series-start', title: t('بدايات السلاسل', 'Series starters'), sub: t('الجزء الأول لرحلات طويلة', 'Book one of great series'), icon: 'BookMarked' },
+      { key: 'short', title: t('قراءات قصيرة', 'Short reads'), sub: t('تُنهيها في جلسة أو جلستين', 'Finish in a sitting or two'), icon: 'Hourglass' },
+      { key: 'free-classics', title: t('كلاسيكيات خالدة', 'Timeless classics'), sub: t('روايات تركت أثراً عبر الزمن', 'Enduring literary classics'), icon: 'Landmark' },
+      { key: 'new-voices', title: t('أصوات جديدة لك', 'New voices for you'), sub: t('مؤلفون لم تقرأ لهم بعد', 'Authors beyond your shelf'), icon: 'Sparkles' }
+    ];
+    return h('div', { className: 'lf-exp-browse-section lf-exp-collections-block' },
+      h('header', { className: 'lf-explore-section-head' },
+        h('div', null,
+          h('small', { className: 'lf-explore-section-eyebrow' }, t('مجموعات منسّقة', 'Curated shelves')),
+          h('h2', null, t('تصفّح حسب الفكرة', 'Curated collections'))
+        )
+      ),
+      h('div', { className: 'lf-exp-collection-grid' }, cards.map(function (c) {
+        return h('button', {
+          key: c.key,
+          type: 'button',
+          className: 'lf-exp-collection-tile',
+          onClick: function () { props.onOpenShelf && props.onOpenShelf({ key: c.key }, c.title); }
+        },
+          h('span', { className: 'lf-exp-collection-icon', 'aria-hidden': true }, iconEl(h, c.icon, 18)),
+          h('span', { className: 'lf-exp-collection-copy' },
+            h('strong', null, c.title),
+            h('small', null, c.sub)
+          ),
+          iconEl(h, en ? 'ChevronRight' : 'ChevronLeft', 16)
+        );
+      }))
+    );
+  }
+
+  function BrowseGenres(props) {
+    var React = root.React, h = React.createElement;
+    var genres = Array.isArray(props.genres) ? props.genres.slice(0, 16) : [];
+    if (!genres.length) return null;
+    var en = props.language === 'en';
+    var t = function (ar, eng) { return en ? eng : ar; };
+    return h('div', { className: 'lf-exp-browse-section lf-exp-genres-block' },
+      h('header', { className: 'lf-explore-section-head' },
+        h('div', null,
+          h('small', { className: 'lf-explore-section-eyebrow' }, t('دخول سريع للتصنيف', 'Jump straight in')),
+          h('h2', null, t('التصنيفات الشائعة', 'Popular genres'))
+        )
+      ),
+      h('div', { className: 'lf-exp-genre-cloud' }, genres.map(function (genre) {
+        var label = props.genreLabel ? props.genreLabel(genre) : genre;
+        return h('button', {
+          key: genre,
+          type: 'button',
+          className: 'lf-exp-genre-chip',
+          onClick: function () { props.onPickGenre && props.onPickGenre(genre, label); }
+        }, label);
+      }))
+    );
+  }
+
+  function FormatGenreStrip(props) {
+    var React = root.React, h = React.createElement;
+    var genres = Array.isArray(props.genres) ? props.genres.slice(0, 12) : [];
+    if (!genres.length) return null;
+    var active = Array.isArray(props.activeGenres) ? props.activeGenres : [];
+    var en = props.language === 'en';
+    var t = function (ar, eng) { return en ? eng : ar; };
+    return h('div', { className: 'lf-exp-genre-strip', role: 'group', 'aria-label': t('التصنيفات', 'Genres') },
+      h('button', {
+        type: 'button',
+        className: 'lf-exp-pill' + (!active.length ? ' is-active' : ''),
+        'aria-pressed': !active.length,
+        onClick: function () { props.onSelect && props.onSelect([]); }
+      }, t('كل التصنيفات', 'All genres')),
+      genres.map(function (genre) {
+        var on = active.includes(genre);
+        var label = props.genreLabel ? props.genreLabel(genre) : genre;
+        return h('button', {
+          key: genre,
+          type: 'button',
+          className: 'lf-exp-pill' + (on ? ' is-active' : ''),
+          'aria-pressed': on,
+          onClick: function () { props.onSelect && props.onSelect(on ? [] : [genre]); }
+        }, label);
+      })
+    );
+  }
+
   var api = {
     HERO_AUTOPLAY_MS: HERO_AUTOPLAY_MS,
     HeroAutoAdvance: HeroAutoAdvance,
+    BrowseCollections: BrowseCollections,
+    BrowseGenres: BrowseGenres,
+    FormatGenreStrip: FormatGenreStrip,
     isShortWork: isShortWork,
     realRating: realRating,
     computeTasteMatch: computeTasteMatch,

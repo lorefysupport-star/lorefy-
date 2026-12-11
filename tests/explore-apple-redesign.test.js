@@ -62,16 +62,22 @@ test('Explore Apple v2 CSS enforces 90/8/2 monochrome surfaces, auto-hides empty
   assert.match(css, /\.lf-explore-dialog[\s\S]*safe-area-inset-bottom/);
   assert.match(css, /\.lf-exp-quick-rail/);
   assert.match(css, /\.lf-exp-surprise-card/);
+  assert.match(css, /^[\s\S]*@layer lorefy-screens\s*\{/);
   assert.match(css, /@keyframes lf-exp-progress-fill/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
-  assert.match(html, /styles\/lorefy-explore-apple-v2\.css\?v=20261211-explore-apple-v3/);
-  assert.match(html, /modules\/lorefy-explore-enhancements\.js\?v=20261211-explore-enh-v2/);
-  assert.match(sw, /styles\/lorefy-explore-apple-v2\.css\?v=20261211-explore-apple-v3/);
-  assert.match(sw, /modules\/lorefy-explore-enhancements\.js\?v=20261211-explore-enh-v2/);
+  assert.match(css, /\.lf-exp-collection-tile/);
+  assert.match(css, /\.lf-exp-genre-chip/);
+  assert.match(html, /styles\/lorefy-explore-apple-v2\.css\?v=20261211-explore-apple-v4/);
+  assert.match(html, /modules\/lorefy-explore-enhancements\.js\?v=20261211-explore-enh-v3/);
+  assert.match(sw, /styles\/lorefy-explore-apple-v2\.css\?v=20261211-explore-apple-v4/);
+  assert.match(sw, /modules\/lorefy-explore-enhancements\.js\?v=20261211-explore-enh-v3/);
 });
 
-test('Explore hero auto-advance controller and API media server cover hosts are wired', () => {
+test('Explore hero auto-advance, Types browse upgrades, and API media server cover hosts are wired', () => {
   assert.equal(typeof enh.HeroAutoAdvance, 'function');
+  assert.equal(typeof enh.BrowseCollections, 'function');
+  assert.equal(typeof enh.BrowseGenres, 'function');
+  assert.equal(typeof enh.FormatGenreStrip, 'function');
   assert.equal(enh.HERO_AUTOPLAY_MS, 5500);
   const server = fs.readFileSync('tools/lorefy-api-server.js', 'utf8');
   assert.match(server, /"royalroadcdn\.com"/);

@@ -1,9 +1,12 @@
 /* ==========================================================================
-   Lorefy Explore — Unified Apple Books / App Store Today Redesign (v2)
-   90/8/2 Restraint (Dinggao Spec 003) · Quiet OLED/iOS Grouped Surfaces
-   Eliminates 5-layer mint/purple/rainbow CSS conflicts without altering
-   legacy stylesheets guarded by regression tests.
+   Lorefy Explore — Unified Apple Books / App Store Today Redesign (v4)
+   Declared in @layer lorefy-screens (first in lorefy-ios-controls.css) so
+   !important rules cleanly outrank lorefy-ios-controls, lorefy-explore-cinema,
+   lorefy-custom-glass, lorefy-cover-media, and unlayered legacy skins —
+   eliminating all color overlaps, neon mint, purple, and rainbow bleeds.
    ========================================================================== */
+
+@layer lorefy-screens {
 
 html .lf-app.lf-app .lf-explore-cinema {
   --exp-bg: var(--ui-bg, #000000);
@@ -43,11 +46,11 @@ html .lf-app.lf-app .lf-explore-cinema :is(button, input, select, summary):focus
 }
 
 /* Hide scrollbars cleanly across all horizontal rails */
-html .lf-app.lf-app .lf-explore-cinema :is(.lf-explore-rail, .lf-exp-quick-rail, .lf-explore-applied, .lf-explore-quick-types > div, .lf-friend-rail) {
+html .lf-app.lf-app .lf-explore-cinema :is(.lf-explore-rail, .lf-exp-quick-rail, .lf-exp-genre-strip, .lf-explore-applied, .lf-explore-quick-types > div, .lf-friend-rail) {
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
 }
-html .lf-app.lf-app .lf-explore-cinema :is(.lf-explore-rail, .lf-exp-quick-rail, .lf-explore-applied, .lf-explore-quick-types > div, .lf-friend-rail)::-webkit-scrollbar {
+html .lf-app.lf-app .lf-explore-cinema :is(.lf-explore-rail, .lf-exp-quick-rail, .lf-exp-genre-strip, .lf-explore-applied, .lf-explore-quick-types > div, .lf-friend-rail)::-webkit-scrollbar {
   display: none !important;
 }
 
@@ -539,8 +542,15 @@ html .lf-app.lf-app .lf-explore-cinema .lf-explore-picks {
   display: grid !important;
   gap: 10px !important;
   background: none !important;
+  background-image: none !important;
   border: 0 !important;
   box-shadow: none !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-picks::before,
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-picks::after {
+  content: none !important;
+  display: none !important;
 }
 
 html .lf-app.lf-app .lf-explore-cinema .lf-explore-pick {
@@ -654,7 +664,9 @@ html .lf-app.lf-app .lf-explore-cinema .lf-explore-mood-grid {
   gap: 9px !important;
 }
 
-html .lf-app.lf-app .lf-explore-cinema .lf-explore-mood {
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-mood,
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-mood[data-mood] {
+  --mood: transparent !important;
   display: flex !important;
   align-items: center !important;
   gap: 10px !important;
@@ -668,6 +680,12 @@ html .lf-app.lf-app .lf-explore-cinema .lf-explore-mood {
   box-shadow: none !important;
   text-align: start !important;
   transition: transform 160ms var(--exp-spring), background-color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-mood::before,
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-mood::after {
+  content: none !important;
+  display: none !important;
 }
 
 html .lf-app.lf-app .lf-explore-cinema .lf-explore-mood:active {
@@ -1087,13 +1105,17 @@ html .lf-app.lf-app .lf-explore-cinema .lf-explore-category-grid {
   gap: 10px !important;
 }
 
-html .lf-app.lf-app .lf-explore-cinema .lf-explore-category {
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-category,
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-category-grid > :nth-child(n) .lf-explore-category,
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-category-grid > .lf-explore-category:nth-child(n) {
+  --tile: none !important;
   position: relative !important;
   display: grid !important;
   grid-template-columns: 46px minmax(0, 1fr) !important;
   align-items: center !important;
   gap: 11px !important;
-  min-height: 76px !important;
+  min-height: 78px !important;
+  height: auto !important;
   padding: 10px 12px !important;
   border-radius: 18px !important;
   border: 0.5px solid var(--exp-hairline) !important;
@@ -1105,12 +1127,19 @@ html .lf-app.lf-app .lf-explore-cinema .lf-explore-category {
   transition: transform 160ms var(--exp-spring), background-color 140ms ease !important;
 }
 
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-category::before,
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-category::after {
+  content: none !important;
+  display: none !important;
+}
+
 html .lf-app.lf-app .lf-explore-cinema .lf-explore-category:active {
   transform: scale(0.97) !important;
   background: var(--exp-surface-2) !important;
 }
 
-html .lf-app.lf-app .lf-explore-cinema .lf-explore-category-art {
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-category-art,
+html .lf-app.lf-app .lf-explore-cinema[dir="rtl"] .lf-explore-category-art {
   position: relative !important;
   inset: auto !important;
   width: 46px !important;
@@ -1127,6 +1156,15 @@ html .lf-app.lf-app .lf-explore-cinema .lf-explore-category-art {
   color: var(--exp-muted) !important;
 }
 
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-category-art .lf-cover-surface {
+  width: 100% !important;
+  height: 100% !important;
+  aspect-ratio: auto !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
 html .lf-app.lf-app .lf-explore-cinema .lf-explore-category-art img {
   width: 100% !important;
   height: 100% !important;
@@ -1134,13 +1172,30 @@ html .lf-app.lf-app .lf-explore-cinema .lf-explore-category-art img {
   transform: none !important;
 }
 
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-category-art > svg {
+  width: 24px !important;
+  height: 24px !important;
+  color: var(--exp-muted) !important;
+}
+
 html .lf-app.lf-app .lf-explore-cinema .lf-explore-category-copy {
+  position: relative !important;
+  inset: auto !important;
+  z-index: 2 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
   gap: 6px !important;
   min-width: 0 !important;
+  padding: 0 !important;
   color: var(--exp-ink) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-category-copy > svg {
+  display: inline-block !important;
+  flex: none !important;
+  color: var(--exp-muted) !important;
+  opacity: 0.72 !important;
 }
 
 html .lf-app.lf-app .lf-explore-cinema .lf-exp-cat-text {
@@ -1152,9 +1207,11 @@ html .lf-app.lf-app .lf-explore-cinema .lf-exp-cat-text {
 }
 
 html .lf-app.lf-app .lf-explore-cinema .lf-explore-category-copy strong {
+  max-width: none !important;
   font-size: 14px !important;
   font-weight: 700 !important;
   color: var(--exp-ink) !important;
+  text-shadow: none !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
@@ -1163,6 +1220,125 @@ html .lf-app.lf-app .lf-explore-cinema .lf-explore-category-copy strong {
 html .lf-app.lf-app .lf-explore-cinema .lf-exp-cat-text small {
   font-size: 11px !important;
   color: var(--exp-muted) !important;
+}
+
+/* Curated Collections, Popular Genres & Publishers inside Types tab */
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-browse-section,
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-publishers {
+  margin-top: 26px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-browse .lf-explore-section-head {
+  padding: 0 0 10px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-collection-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 8px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-collection-tile {
+  display: grid !important;
+  grid-template-columns: 38px minmax(0, 1fr) 16px !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 12px 14px !important;
+  border-radius: 16px !important;
+  border: 0.5px solid var(--exp-hairline) !important;
+  background: var(--exp-surface) !important;
+  color: var(--exp-ink) !important;
+  text-align: start !important;
+  cursor: pointer !important;
+  transition: transform 160ms var(--exp-spring), background-color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-collection-tile:active {
+  transform: scale(0.985) !important;
+  background: var(--exp-surface-2) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-collection-icon {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 11px !important;
+  background: var(--exp-surface-2) !important;
+  border: 0.5px solid var(--exp-hairline) !important;
+  color: var(--exp-ink) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-collection-copy {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  min-width: 0 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-collection-copy strong {
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  color: var(--exp-ink) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-collection-copy small {
+  font-size: 12px !important;
+  color: var(--exp-muted) !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-collection-tile > svg {
+  color: var(--exp-muted) !important;
+  opacity: 0.72 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-genre-cloud {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-genre-chip {
+  height: 36px !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  border: 0.5px solid var(--exp-hairline-strong) !important;
+  background: var(--exp-surface) !important;
+  color: var(--exp-ink) !important;
+  font-family: inherit !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: transform 150ms var(--exp-spring), background-color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-genre-chip:active {
+  transform: scale(0.95) !important;
+  background: var(--exp-surface-2) !important;
+}
+
+/* Format Page Genre Strip & Quiet Count Status */
+html .lf-app.lf-app .lf-explore-cinema .lf-exp-genre-strip {
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  overflow-x: auto !important;
+  padding: 0 16px 10px !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-catalog-status {
+  margin: 0 16px 10px !important;
+  padding: 0 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: var(--exp-muted) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-catalog-status:empty {
+  display: none !important;
 }
 
 /* ==========================================================================
@@ -1506,6 +1682,26 @@ html .lf-app.lf-app .lf-explore-cinema :is(.lf-explore-search-message, .lf-explo
   text-align: center !important;
 }
 
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-search-entry {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+html .lf-app.lf-app .lf-explore-cinema .lf-explore-more {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  display: flex !important;
+  justify-content: center !important;
+  padding: 16px !important;
+}
+
 html .lf-app.lf-app .lf-explore-cinema :is(.lf-explore-search-more, .lf-explore-collection-more, .lf-explore-more > button, .lf-explore-search-retry) {
   height: 44px !important;
   padding: 0 22px !important;
@@ -1525,3 +1721,5 @@ html .lf-app.lf-app .lf-explore-cinema :is(.lf-explore-search-more, .lf-explore-
     animation: none !important;
   }
 }
+
+} /* end @layer lorefy-screens */
