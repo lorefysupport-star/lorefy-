@@ -5,9 +5,9 @@ status: generated
 <!-- project-memory:generated -->
 # Current Source Snapshot
 
-Observed: 2026-12-11T09:10:46.071Z
-Source commit: 78d3fdb90c9e21cb5309a2b0d2031cd916de3e90
-Branch: codex/ui-ux-pass
+Observed: 2026-12-11T09:24:00.351Z
+Source commit: 19abe2c9c0060f4c5c25139238decb0e393d010c
+Branch: android/start
 
 This is a source fingerprint, not proof of a successful test run, deployment or device certification.
 Indexed source files: 1013. Freshness includes untracked source additions, edits and removals within the allowlist.

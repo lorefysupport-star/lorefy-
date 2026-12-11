@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-11T09:10:46.071Z
-Source commit: 78d3fdb90c9e21cb5309a2b0d2031cd916de3e90
+Observed: 2026-12-11T09:24:00.351Z
+Source commit: 19abe2c9c0060f4c5c25139238decb0e393d010c
 
 # Docs Source Inventory
 
@@ -39,7 +39,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [docs/CHAPTER_CATALOG_FIX_2026-10-01.md](../../docs/CHAPTER_CATALOG_FIX_2026-10-01.md) (3327 bytes)
 - [docs/CHAPTER_RUNTIME_PERFORMANCE_2026-11-10.md](../../docs/CHAPTER_RUNTIME_PERFORMANCE_2026-11-10.md) (4169 bytes)
 - [docs/CHARACTER_ATLAS_VERIFICATION_2026-10-07.md](../../docs/CHARACTER_ATLAS_VERIFICATION_2026-10-07.md) (2111 bytes)
-- [docs/codex-ui-ux-audit-2026-12-11.md](../../docs/codex-ui-ux-audit-2026-12-11.md) (29590 bytes)
+- [docs/codex-ui-ux-audit-2026-12-11.md](../../docs/codex-ui-ux-audit-2026-12-11.md) (29999 bytes)
 - [docs/COMICS_COVERAGE_V717.md](../../docs/COMICS_COVERAGE_V717.md) (6133 bytes)
 - [docs/COMMUNITY_CONTINUITY_2026-11-13.md](../../docs/COMMUNITY_CONTINUITY_2026-11-13.md) (4244 bytes)
 - [docs/COMMUNITY_TIMELINE_2026-11-01.md](../../docs/COMMUNITY_TIMELINE_2026-11-01.md) (13702 bytes)

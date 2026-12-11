@@ -525,3 +525,10 @@ approved a mockup plus a gaming-app reference (upcoming, new releases, friends, 
 - Fixed on Home rails (commit df9f27f, reviewed by Claude): native button roles for discovery and review cards (A1); "See more" moves focus to the Community tab (A2); review score uses `--ui-ink` on the tier tint, 3.92:1 → 5.80:1 (A6); full tab labels at 320 px (U3); per-rail loading/error status with retry (U1); same-count refresh repaints and stale responses are dropped (P1).
 - Native copies synced in d9ce1a2. Full suite: 3882/3883, only the known CRLF failure. android/start fast-forwarded locally; not pushed, no beta.
 - Not verified on device: the emulator app was signed out because the cut-over removed the Mumbai-only test account. TalkBack/VoiceOver and the remaining audit items (A3–A5, A7, U2, P2–P4, C1–C3, D1) are open.
+
+## Codex UI/UX round 2 reviewed (2026-12-11)
+
+- Codex round 2 (see `project-memory/sessions/2026-12-11-Codex-UI-UX-Round-2.md` and the audit doc's Round 2 section): Explore tabs arrow keys, chapter focus (old `.lf-chapter-star` target no longer existed), Library and reader-library search focus after clear, bilingual post composer, inbox refresh keeps focus while loading, Home press feedback honours reduced motion, Home tab contrast during theme change, `aria-pressed` on review character choices.
+- Reviewer undo: `2877ff3` drew a white box around the full-screen composer on Android; reverted forward in `de4b3c7` (CSS versions `20261211-composer-quiet-v1`, CACHE `...round2-11`).
+- Emulator (signed in with a fresh test account `reader_115311` on Mumbai, created 2026-12-11): Home rails 8 + 12 + reviews, no list roles, score uses `--ui-ink`, "See more" 44 px, tabs fit; composer shows no outline. Full suite 3883/3884 (known CRLF failure). android/start fast-forwarded to 19abe2c locally; not pushed, no beta.
+- Note: `apple-release-package` parity can fail after `git checkout -- uploads/arabic-enrichment/manifest.js`; rerun `npm run ios:prepare`, it is line endings only.

@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-11T09:10:46.071Z
-Source commit: 78d3fdb90c9e21cb5309a2b0d2031cd916de3e90
+Observed: 2026-12-11T09:24:00.351Z
+Source commit: 19abe2c9c0060f4c5c25139238decb0e393d010c
 
 # Styles Source Inventory
 
@@ -19,21 +19,21 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-character-studio.css](../../styles/lorefy-character-studio.css) (53140 bytes)
 - [styles/lorefy-cinema-ui.css](../../styles/lorefy-cinema-ui.css) (8305 bytes)
 - [styles/lorefy-comics-search.css](../../styles/lorefy-comics-search.css) (1688 bytes)
-- [styles/lorefy-community.css](../../styles/lorefy-community.css) (50451 bytes)
+- [styles/lorefy-community.css](../../styles/lorefy-community.css) (50577 bytes)
 - [styles/lorefy-cover-media.css](../../styles/lorefy-cover-media.css) (16636 bytes)
-- [styles/lorefy-custom-glass.css](../../styles/lorefy-custom-glass.css) (21147 bytes)
+- [styles/lorefy-custom-glass.css](../../styles/lorefy-custom-glass.css) (20969 bytes)
 - [styles/lorefy-customize.css](../../styles/lorefy-customize.css) (4886 bytes)
 - [styles/lorefy-data-studio.css](../../styles/lorefy-data-studio.css) (5923 bytes)
 - [styles/lorefy-decoration-store.css](../../styles/lorefy-decoration-store.css) (29803 bytes)
 - [styles/lorefy-decoration-studio.css](../../styles/lorefy-decoration-studio.css) (6676 bytes)
-- [styles/lorefy-design-system.css](../../styles/lorefy-design-system.css) (108192 bytes)
+- [styles/lorefy-design-system.css](../../styles/lorefy-design-system.css) (108312 bytes)
 - [styles/lorefy-discovery-cozy.css](../../styles/lorefy-discovery-cozy.css) (12610 bytes)
 - [styles/lorefy-explore-apple.css](../../styles/lorefy-explore-apple.css) (20930 bytes)
 - [styles/lorefy-explore-cinema.css](../../styles/lorefy-explore-cinema.css) (34400 bytes)
 - [styles/lorefy-explore-studio.css](../../styles/lorefy-explore-studio.css) (25102 bytes)
 - [styles/lorefy-frame-motion.css](../../styles/lorefy-frame-motion.css) (10783 bytes)
 - [styles/lorefy-glass-materials.css](../../styles/lorefy-glass-materials.css) (13662 bytes)
-- [styles/lorefy-home-cinema.css](../../styles/lorefy-home-cinema.css) (33359 bytes)
+- [styles/lorefy-home-cinema.css](../../styles/lorefy-home-cinema.css) (33497 bytes)
 - [styles/lorefy-home-immersive.css](../../styles/lorefy-home-immersive.css) (17688 bytes)
 - [styles/lorefy-home-rails.css](../../styles/lorefy-home-rails.css) (18515 bytes)
 - [styles/lorefy-import-studio.css](../../styles/lorefy-import-studio.css) (7224 bytes)
