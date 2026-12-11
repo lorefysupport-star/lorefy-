@@ -25,14 +25,10 @@ test("shelf shares render only selected items while work reviews remain a single
   const share = read("modules", "lorefy-share-studio.js");
   const growth = read("modules", "lorefy-growth-features.js");
 
-  assert.match(growth, /data-lf-share-layout/);
-  assert.match(share, /isShelfShare/);
-  assert.match(share, /function collectShelfItems\(card\)/);
-  assert.doesNotMatch(share, /length: 10 - shelfItems\.length/);
-  assert.match(share, /for \(var i = 0; i < images\.length; i\+\+\)/);
-  assert.match(share, /shelfItems\.map\(function \(item\) \{ return item\.label; \}\)/);
-  assert.match(share, /var useSingle = images\.length === 1/);
-  assert.match(share, /Promise\.all\(\[Promise\.all\(sources\.map\(loadImage\)\), loadImage/);
+  assert.match(growth, /data-lf-share-kind/);
+  assert.match(share, /collectShelfItems\(card\)\.filter\(function \(item\) \{ return item\.src \|\| item\.label;/);
+  assert.match(share, /if \(kind === 'work' \|\| kind === 'review'\) \{\s+input\.items = \[\{name:title,image:/);
+  assert.match(share, /composer\.buildFile\(model, \{ template: template, format: 'story' \}, loadImage, name\)/);
 });
 
 test("adaptive layouts retain their intended scale without disabling browser zoom", () => {

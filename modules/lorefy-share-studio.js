@@ -255,7 +255,7 @@
       profile = global.LorefyShareComposer.currentProfile();
     }
     var rows = collectShelfItems(card).filter(function (item) { return item.src || item.label; });
-    var input = {kind:kind,subject:subject,title:title,profile:profile,items:rows.map(function (item) {
+    var input = {kind:kind,subject:subject,title:title,subtitle:caption('.lf-share-source-subtitle'),profile:profile,items:rows.map(function (item) {
       return {name:item.label,image:item.src,rank:item.rank};
     })};
     if (kind === 'work' || kind === 'review') {

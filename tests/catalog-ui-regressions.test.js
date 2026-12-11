@@ -7,12 +7,20 @@ const root = path.resolve(__dirname, '..');
 const growth = fs.readFileSync(path.join(root, 'modules/lorefy-growth-features.js'), 'utf8');
 
 test('character poster headings keep the work name on its own line', () => {
-  const source = fs.readFileSync(path.join(root, 'modules/lorefy-share-studio.js'), 'utf8');
-  const part = source.slice(source.indexOf('  function shelfHeadingLines('), source.indexOf('  function canvasFile('));
-  const context = {};
-  vm.runInNewContext(part, context);
-  assert.deepEqual(Array.from(context.shelfHeadingLines('أفضل 10 شخصيات · Demon Slayer: Kimetsu no Yaiba', true)), ['أفضل 10 شخصيات', 'Demon Slayer: Kimetsu no Yaiba']);
-  assert.deepEqual(Array.from(context.shelfHeadingLines('A · B', false)), ['A · B']);
+  const share = require('../modules/lorefy-share-composer');
+  const model = share.normalize({kind:'top',subject:'characters',title:'أفضل ١٠ شخصيات',subtitle:'Demon Slayer: Kimetsu no Yaiba'});
+  const chosen = share.settings({format:'story'});
+  const written = [];
+  const context = new Proxy({
+    fillText(value, x, y) { written.push({value, direction:this.direction, y}); },
+    measureText(value) { return {width:value.length*10}; }
+  },{get:(target,key)=>key in target?target[key]:()=>{}});
+  share.draw(context,model,chosen,{plan:share.plan(model,chosen,0),images:[]},share.palette(chosen),'ar');
+  const title = written.find(row=>row.value===model.title);
+  const subtitle = written.find(row=>row.value===model.subtitle);
+  assert.ok(title.y<subtitle.y);
+  assert.equal(title.direction,'rtl');
+  assert.equal(subtitle.direction,'ltr');
 });
 
 test('an incomplete cast stops reporting loading after the final retry', () => {

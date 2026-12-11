@@ -1658,8 +1658,9 @@
     if (global.navigator && navigator.share) { navigator.share({ title: "أفضل شخصيات " + cat.label, text: txt }).catch(function () {}); }
     else cbCopyText(cat.key);
   }
-  function shareStudioCard(title, items, kind) {
+  function shareStudioCard(title, items, kind, subtitle) {
     var card = el("div", { class: "lf-share-shelf-preview", "data-lf-share-kind": kind || "list" }, [el("h3", { text: title })]);
+    if (subtitle) card.appendChild(el("p", { class: "lf-share-source-subtitle", text: subtitle }));
     (items || []).filter(Boolean).forEach(function (item) {
       var row = el("div", { class: "lf-share-studio-source", "data-share-src": item.shareImg || cbShareImageUrl(item.img), "data-share-rank": item.rank || "" });
       if (item && item.img) {
@@ -2315,9 +2316,10 @@
     var shareChars = global.LorefyShareStudio && global.LorefyShareStudio.characterShareItems
       ? global.LorefyShareStudio.characterShareItems(chars, clCastCache[list.mid], characterImageUrl)
       : chars.map(function (ch) { return { name: ch.name || "", img: characterImageUrl(ch) }; });
-    if(global.LorefyShareComposer)return global.LorefyShareComposer.open({kind:'top',subject:'characters',title:list.title||uiText('أفضل الشخصيات','Top characters'),profile:global.LorefyShareComposer.currentProfile(),items:shareChars});
+    var work = mlWorkBy(list.mid), subtitle = work ? mlTitleOf(work) : "";
+    if(global.LorefyShareComposer)return global.LorefyShareComposer.open({kind:'top',subject:'characters',title:list.title||uiText('أفضل الشخصيات','Top characters'),subtitle:subtitle,profile:global.LorefyShareComposer.currentProfile(),items:shareChars});
     if (global.LorefyShareStudio) {
-      var studioCard = shareStudioCard(list.title || uiText("أفضل الشخصيات", "Top characters"), shareChars, "top-characters");
+      var studioCard = shareStudioCard(list.title || uiText("أفضل الشخصيات", "Top characters"), shareChars, "top-characters", subtitle);
       toastSafe("جاري تجهيز صورة الرف…");
       return global.LorefyShareStudio.buildShelfStoryFile(studioCard).then(function (file) {
         return global.LorefyShareStudio.nativeFileShare(file, "أفضل 10 شخصيات · " + (list.title || ""), "قائمة شخصيات من Lorefy");

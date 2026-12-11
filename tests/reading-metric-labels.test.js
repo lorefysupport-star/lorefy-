@@ -80,5 +80,6 @@ test('zero hour estimates stay zero instead of inventing a reading session', () 
 test('legacy visitor and recap labels also identify estimated hours', () => {
   const growth = source('modules/lorefy-growth-features.js');
   assert.ok(growth.includes('[Number(profile.read_hours) || 0, "ساعات تقديرية"]'));
-  assert.ok(growth.includes('s.hours + " ساعات تقديرية"'));
+  assert.ok(growth.includes('fact("≈ " + wrNumber(s.hours), uiText("ساعة قراءة", "hours reading"))'));
+  assert.ok(growth.includes('Hours are estimated at 12 minutes per chapter.'));
 });
