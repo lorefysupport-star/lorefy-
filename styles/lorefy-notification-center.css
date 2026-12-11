@@ -105,7 +105,7 @@ html .lf-app .lf-notifications-page .lf-inbox-filter-empty span:not(.lf-inbox-em
 .lf-app .lf-inbox-filter-empty[hidden],.lf-app .lf-inbox-older[hidden],.lf-app .lf-inbox-filter-empty [hidden] { display:none !important; }
 html .lf-app .lf-notifications-page .lf-inbox-older { display:block; min-height:44px; margin:20px auto 28px; padding:10px 20px; border:0; border-radius:999px; background:var(--ui-fill); color:var(--ui-action); font:inherit; font-size:var(--type-subhead); font-weight:500; cursor:pointer; }
 html .lf-app .lf-notifications-page :is(.lf-inbox-filters>button,.lf-inbox-refresh,.lf-inbox-older):focus-visible { outline:2px solid var(--ui-action); outline-offset:2px; }
-.lf-app .lf-inbox-refresh:disabled,.lf-app .lf-inbox-older:disabled { opacity:.55; cursor:progress; }
+.lf-app .lf-inbox-refresh[aria-disabled=true],.lf-app .lf-inbox-older:disabled { opacity:.55; cursor:progress; }
 /* The lock-screen card sits in the list like a grouped row. */
 html .lf-app .lf-notifications-page .lf-push-card { width:calc(100% - 32px); margin:12px 16px 0; border-radius:16px; background:var(--ui-surface); box-shadow:0 0 0 .5px var(--ui-separator,var(--ui-line)); }
 @media (prefers-reduced-motion: reduce) {

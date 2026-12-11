@@ -44,6 +44,24 @@ test('relative timestamps advance without replacing a notification row or its fo
  }finally{global.document=previous;}
 });
 
+test('inbox refresh stays focusable and ignores activation while busy',()=>{
+ const {doc,page}=dom(),previous=global.document;global.document=doc;
+ try{
+  let calls=0;
+  const props={page,rows:[],language:'en',refresh(){calls++;},hasOlder:false};
+  api().render({...props,loading:true});
+  const refresh=page._lfInboxCenter.refresh;
+  assert.equal(refresh.getAttribute('aria-disabled'),'true');
+  assert.ok(!refresh.disabled);
+  refresh.listeners.click();
+  assert.equal(calls,0);
+  api().render(props);
+  assert.equal(refresh.getAttribute('aria-disabled'),'false');
+  refresh.listeners.click();
+  assert.equal(calls,1);
+ }finally{global.document=previous;}
+});
+
 test('rows fall into Today, Yesterday, This Week and Earlier by local day',()=>{
  const c=api(),now=new Date(2026,11,5,9,0).getTime();
  assert.equal(c.bucket(new Date(2026,11,5,0,5).toISOString(),now),'today');

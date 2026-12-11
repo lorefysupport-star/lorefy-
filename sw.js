@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v721-public-profile-display-share-art-v74-home-accessibility-v1-explore-keyboard-v1-chapter-focus-v1-library-search-focus-v1-reader-search-focus-v1-composer-language-v1';
+const CACHE = 'lorefy-v721-public-profile-display-share-art-v74-home-accessibility-v1-explore-keyboard-v1-chapter-focus-v1-library-search-focus-v1-reader-search-focus-v1-composer-language-v1-inbox-refresh-focus-v1';
 const freshAssetPaths = [
   '/launch/decorations/crafted/',
   '/launch/decorations/halloween/',
@@ -38,8 +38,8 @@ const CORE = [
  './assets/share-fonts/tajawal-medium.woff2',
  './assets/share-fonts/tajawal-bold-ar.woff2',
  './assets/share-fonts/tajawal-bold.woff2',
- './styles/lorefy-notification-center.css?v=20261205-inbox-v1',
- './modules/lorefy-notification-center.js?v=20261205-inbox-v1',
+ './styles/lorefy-notification-center.css?v=20261211-inbox-refresh-focus-v1',
+ './modules/lorefy-notification-center.js?v=20261211-inbox-refresh-focus-v1',
  './modules/lorefy-notification-settings.js?v=20261208-android-beta-v1',
  './styles/lorefy-notification-settings.css?v=20261205-push-v1',
  './styles/lorefy-profile-refined.css?v=20261202-reading-recap-v1',

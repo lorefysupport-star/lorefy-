@@ -113,3 +113,11 @@ Owner profile header actions and the three section tabs were named and at least 
 | R2-C1 · Medium | The English post composer exposes Arabic names · `modules/lorefy-community.js:876–904` | Chromium announced the English route’s dialog, field, Cancel, Publish and attachment controls in Arabic. Arabic text typed in English used LTR, and Latin text typed in Arabic used RTL. | Use the existing bilingual copy helper and automatic direction on the post field. Both accessibility trees and opposite-language draft directions were verified. Escape returned focus to Create post in both locales. **accessibility**, **web-design-guidelines**. |
 
 The sampled review card actions had localized names and 44 px touch targets in both directions. Feed sorting and review composer behavior were kept within their existing routes.
+
+### Notifications inbox
+
+| ID and severity | Finding and source | Evidence | Fix and skill |
+| --- | --- | --- | --- |
+| R2-N1 · Medium | Refresh drops keyboard focus while the inbox loads · `modules/lorefy-notification-center.js:71,80` | A controlled 70 ms busy state applied to the mounted inbox moved focus off Refresh, and completing the refresh did not recover it. Confirmed in Arabic and English. | Keep the refresh button focusable with its busy and disabled states announced. Ignore repeat activation while busy and preserve the pending styling. The simulated browser refresh and regression test both passed. **web-accessibility**, **test-driven-development**. |
+
+The empty demo inbox exposes localized category names and an empty status. Existing notification navigation tests cover receipt routes. Live receipt paging and Android push delivery remain outside this evidence.
