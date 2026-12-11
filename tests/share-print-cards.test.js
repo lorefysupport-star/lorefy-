@@ -155,3 +155,14 @@ test('author list options hand the ordered authors to the editable image studio'
   assert.equal(opened.profile.handle, 'reader');
   assert.equal(focused, true);
 });
+
+test('a long single word shrinks to fit before it is split mid-word', () => {
+  const model = share.normalize({kind:'review', title:'Kaisou Toshi Danpenshuu', rating:4, items:[{image:'cover.webp'}]});
+  const chosen = share.settings({template:'night', format:'story'});
+  const calls = [];
+  const base = {measureText(value) { return {width:value.length*Number(/(\d+)px/.exec(this.font)[1])*.55}; }, fillText(value) { calls.push(value); }};
+  const ctx = new Proxy(base, {get: (t, k) => k in t ? t[k] : () => ({data: new Uint8ClampedArray(4)})});
+  const image = {naturalWidth:360, naturalHeight:540, width:360, height:540};
+  share.draw(ctx, model, chosen, {plan:share.plan(model, chosen, 0), images:[image]}, share.palette(chosen), 'en');
+  assert.ok(calls.includes('Danpenshuu'), calls.join(' | '));
+});

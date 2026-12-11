@@ -414,6 +414,9 @@
   flow=flow||direction(value,'ltr');
   ctx.direction=flow;ctx.textBaseline='alphabetic';ctx.textAlign=align;
   ctx.font=(weight||500)+' '+size+'px '+font;
+  // Shrink before splitting a word mid-glyph; long romanized titles read badly when broken.
+  var widest=Math.max.apply(null,value.split(/\s+/).map(function(word){return ctx.measureText(word).width;}));
+  if(widest>r.w&&size>22){size=Math.max(22,Math.floor(size*r.w/widest));ctx.font=(weight||500)+' '+size+'px '+font;}
   var stride=Math.round(size*1.23),max=Math.min(limit||Infinity,1+Math.floor((r.h-size)/stride));
   var lines=[],line='';
   function push(){lines.push(line);line='';}
@@ -556,7 +559,7 @@
    var year=new Intl.DateTimeFormat(en?'en':'ar-u-nu-arab',{year:'numeric'}).format(new Date());
    var yearBox=mirror(box(733,45,275,53),en,true);
    display(year,yearBox,64,{align:en?'right':'left',ink:c.highlight,flow:'ltr'});
-   type(label,box(72,49,588,40),28,{weight:700,lines:1});
+   type(label,mirror(box(72,49,588,40),en,true),28,{weight:700,lines:1});
    if(gridList&&model.items.length){
     var count=num.format(model.items.length);
     var countLabel=model.kind==='list'?(en?count+' works':count+' أعمال'):(en?'Top '+count:'أفضل '+count);
