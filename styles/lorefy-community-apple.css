@@ -8,6 +8,11 @@
    Matches the flagship Apple dark obsidian glass aesthetic while adapting cleanly
    to Light Mode, all 5 Soft Preset Themes, and Custom Glass Themes. */
 html .lf-app.lf-app {
+  --lf-dinggao-spring: cubic-bezier(0.22, 1.12, 0.36, 1);
+  --lf-dinggao-press-down: 80ms ease-out;
+  --lf-dinggao-press-release: 180ms cubic-bezier(0.22, 1.12, 0.36, 1);
+  --lf-dinggao-modal-in: 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  --lf-dinggao-modal-out: 150ms ease-in;
   --lf-community-tint: var(--ui-action, #007aff);
   --lf-editorial-accent: var(--ui-action, #6e56cf);
   --lf-editorial-accent-soft: color-mix(in srgb, var(--ui-action, #6e56cf) 14%, transparent);
@@ -75,14 +80,14 @@ html .lf-app.lf-app .lf-home-screen .lf-home-switch {
 html .lf-app.lf-app .lf-home-screen .lf-home-switch::before {
   background: var(--lf-frame-glass-active) !important;
   border: 0.5px solid var(--lf-frame-border) !important;
-  box-shadow: inset 0 1px 0 var(--lf-frame-sheen), 0 2px 10px rgba(0, 0, 0, 0.22) !important;
-  transition: transform 320ms var(--lf-spring, cubic-bezier(0.23, 1, 0.32, 1)) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen), 0 2px 8px rgba(0, 0, 0, 0.16) !important;
+  transition: transform 240ms var(--lf-dinggao-spring) !important;
 }
 
 html .lf-app.lf-app .lf-home-screen .lf-home-switch > button {
   color: var(--ui-muted) !important;
   font-weight: 600 !important;
-  transition: color 200ms ease, transform 110ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+  transition: color 180ms ease, transform var(--lf-dinggao-press-release) !important;
 }
 
 html .lf-app.lf-app .lf-home-screen .lf-home-switch > button[aria-selected="true"] {
@@ -91,36 +96,42 @@ html .lf-app.lf-app .lf-home-screen .lf-home-switch > button[aria-selected="true
 }
 
 html .lf-app.lf-app .lf-home-screen .lf-home-switch > button:active {
-  transform: scale(0.96) !important;
+  transform: scale(0.97) !important;
+  transition: transform var(--lf-dinggao-press-down) !important;
 }
 
-/* Circular Frosted Glass Header Buttons (Notifications & Compose) */
+/* Circular Frosted Glass Header Buttons (Notifications & Compose — 40px tier, >= 8px gap) */
 html .lf-app.lf-app .lf-home-screen[data-home-view="community"] > .lf-social-header {
   background: color-mix(in srgb, var(--ui-bg) 82%, transparent) !important;
   backdrop-filter: blur(26px) saturate(155%) !important;
   -webkit-backdrop-filter: blur(26px) saturate(155%) !important;
 }
 
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-greeting-row {
+  gap: 10px !important;
+}
+
 html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-greeting-row :is(.lf-icon-button, .lf-community-compose-fab, .lf-social-avatar) {
-  width: 42px !important;
-  height: 42px !important;
-  min-width: 42px !important;
-  min-height: 42px !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
   border-radius: 50% !important;
   border: 1px solid var(--lf-frame-border-strong) !important;
   background: var(--lf-frame-glass) !important;
   color: var(--ui-ink) !important;
   backdrop-filter: blur(22px) saturate(150%) !important;
   -webkit-backdrop-filter: blur(22px) saturate(150%) !important;
-  box-shadow: inset 0 1px 0 var(--lf-frame-sheen), 0 4px 14px rgba(0, 0, 0, 0.22) !important;
-  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen), 0 2px 10px rgba(0, 0, 0, 0.16) !important;
+  transition: transform var(--lf-dinggao-press-release), background-color 140ms ease, border-color 140ms ease !important;
 }
 
 html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-greeting-row :is(.lf-icon-button, .lf-community-compose-fab, .lf-social-avatar):active {
-  transform: scale(0.92) !important;
+  transform: scale(0.94) !important;
+  transition: transform var(--lf-dinggao-press-down) !important;
 }
 
-/* Seamless Sticky Full-Width Capsule Bar (For You | Following) */
+/* Seamless Sticky Full-Width Capsule Bar (For You | Following — Dinggao Spec 004 Sliding Pill) */
 html .lf-app.lf-app .lf-home-screen[data-home-view="community"] > .lf-home-community-heading {
   position: sticky !important;
   top: var(--cinema-chrome, calc(var(--nc-top, 0px) + 72px)) !important;
@@ -133,6 +144,8 @@ html .lf-app.lf-app .lf-home-screen[data-home-view="community"] > .lf-home-commu
 }
 
 html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-home-feed-tabs, .lf-community-tabs) {
+  position: relative !important;
+  isolation: isolate !important;
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   gap: 4px !important;
@@ -144,28 +157,58 @@ html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-home-fee
   box-shadow: inset 0 1px 0 var(--lf-frame-sheen) !important;
 }
 
+/* Shared Continuous Sliding Segmented Indicator (240ms Damped Spring, GPU-Only) */
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-home-feed-tabs, .lf-community-tabs)::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 4px !important;
+  bottom: 4px !important;
+  inset-inline-start: 4px !important;
+  width: calc(50% - 6px) !important;
+  border-radius: 999px !important;
+  border: 0.5px solid var(--lf-frame-border) !important;
+  background: var(--lf-frame-glass-active) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen), 0 2px 8px rgba(0, 0, 0, 0.16) !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  transform: translate3d(0, 0, 0) !important;
+  transition: transform 240ms var(--lf-dinggao-spring) !important;
+}
+
+html[dir="rtl"] .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-home-feed-tabs, .lf-community-tabs):has(> button:nth-child(2):is([aria-selected="true"], .is-active))::before {
+  transform: translate3d(calc(-100% - 4px), 0, 0) !important;
+}
+
+html[dir="ltr"] .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-home-feed-tabs, .lf-community-tabs):has(> button:nth-child(2):is([aria-selected="true"], .is-active))::before {
+  transform: translate3d(calc(100% + 4px), 0, 0) !important;
+}
+
 html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-home-feed-tabs, .lf-community-tabs) > button {
-  min-height: 38px !important;
+  position: relative !important;
+  z-index: 1 !important;
+  min-height: 40px !important;
   padding: 6px 12px !important;
-  border: 1px solid transparent !important;
+  border: 0 !important;
   border-radius: 999px !important;
   background: transparent !important;
   color: var(--ui-muted) !important;
   font-size: var(--type-subhead) !important;
   font-weight: 600 !important;
-  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 110ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+  box-shadow: none !important;
+  transition: color 180ms ease, transform var(--lf-dinggao-press-release) !important;
 }
 
 html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-home-feed-tabs, .lf-community-tabs) > button:is([aria-selected="true"], .is-active) {
-  background: var(--lf-frame-glass-active) !important;
-  border-color: var(--lf-frame-border) !important;
+  background: transparent !important;
+  border-color: transparent !important;
   color: var(--ui-ink) !important;
   font-weight: 700 !important;
-  box-shadow: inset 0 1px 0 var(--lf-frame-sheen), 0 2px 10px rgba(0, 0, 0, 0.18) !important;
+  box-shadow: none !important;
 }
 
 html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-home-feed-tabs, .lf-community-tabs) > button:active {
   transform: scale(0.97) !important;
+  transition: transform var(--lf-dinggao-press-down) !important;
 }
 
 html .lf-app.lf-app .lf-home-screen[data-home-view="community"] > .lf-community-page {
@@ -174,24 +217,25 @@ html .lf-app.lf-app .lf-home-screen[data-home-view="community"] > .lf-community-
   padding-bottom: calc(var(--nc-bottom, 0px) + 124px) !important;
 }
 
-/* Floating New Activity Pill (Liquid Glass Functional Layer) */
+/* Floating New Activity Pill (90/8/2 Restraint + 40px tier) */
 html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-updates {
   top: calc(var(--cinema-chrome, 72px) + 70px) !important;
   padding: 0 18px !important;
-  min-height: 44px !important;
-  border: 1px solid color-mix(in srgb, var(--ui-on-action) 20%, transparent) !important;
+  min-height: 40px !important;
+  border: 1px solid color-mix(in srgb, var(--ui-on-action) 18%, transparent) !important;
   border-radius: 999px !important;
   background: var(--ui-action-fill, var(--ui-action)) !important;
   color: var(--ui-on-action-fill, var(--ui-on-action)) !important;
-  box-shadow: 0 10px 28px color-mix(in srgb, var(--ui-action) 34%, transparent), 0 2px 6px rgba(0, 0, 0, 0.14) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
   font-size: var(--type-footnote) !important;
   font-weight: 700 !important;
   letter-spacing: 0 !important;
-  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), opacity 160ms ease !important;
+  transition: transform var(--lf-dinggao-press-release), opacity 160ms ease !important;
 }
 
 html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-updates:active {
-  transform: scale(0.96) !important;
+  transform: scale(0.97) !important;
+  transition: transform var(--lf-dinggao-press-down) !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -1448,7 +1492,18 @@ html .lf-app.lf-app .lf-community-picker-option:active {
   transform: scale(0.98) !important;
 }
 
-/* Post Context Menu Popover, Edit Modal & Undo Pill (Regular Liquid Glass) */
+@keyframes lf-modal-depth-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Post Context Menu Popover, Edit Modal & Undo Pill (Dinggao Spec 018 Depth Scale) */
 html .lf-app.lf-app .lf-community-post-menu > div {
   min-width: 196px !important;
   padding: 6px !important;
@@ -1457,23 +1512,26 @@ html .lf-app.lf-app .lf-community-post-menu > div {
   background: var(--ui-glass-sheet, var(--ui-surface)) !important;
   backdrop-filter: var(--ui-glass-backdrop, blur(26px) saturate(145%)) !important;
   -webkit-backdrop-filter: var(--ui-glass-backdrop, blur(26px) saturate(145%)) !important;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.24) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen), 0 12px 32px rgba(0, 0, 0, 0.22) !important;
+  animation: lf-modal-depth-in var(--lf-dinggao-modal-in) both !important;
 }
 
 html .lf-app.lf-app .lf-community-post-menu > div > button {
-  border-radius: 13px !important;
+  border-radius: 14px !important;
   font-weight: 600 !important;
-  transition: background-color 120ms ease, transform 110ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+  transition: background-color 120ms ease, transform var(--lf-dinggao-press-release) !important;
 }
 
 html .lf-app.lf-app .lf-community-post-menu > div > button:active {
   transform: scale(0.97) !important;
+  transition: transform var(--lf-dinggao-press-down) !important;
   background: var(--ui-fill) !important;
 }
 
 html .lf-app.lf-app .lf-community-edit {
   backdrop-filter: blur(8px) !important;
   -webkit-backdrop-filter: blur(8px) !important;
+  animation: lf-scrim-fade 180ms ease-out both !important;
 }
 
 html .lf-app.lf-app .lf-community-edit > section {
@@ -1482,11 +1540,12 @@ html .lf-app.lf-app .lf-community-edit > section {
   background: var(--ui-glass-sheet, var(--ui-surface)) !important;
   backdrop-filter: var(--ui-glass-backdrop, blur(30px) saturate(145%)) !important;
   -webkit-backdrop-filter: var(--ui-glass-backdrop, blur(30px) saturate(145%)) !important;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.32) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen), 0 18px 48px rgba(0, 0, 0, 0.28) !important;
+  animation: lf-modal-depth-in var(--lf-dinggao-modal-in) both !important;
 }
 
 html .lf-app.lf-app .lf-community-edit textarea {
-  border-radius: 18px !important;
+  border-radius: 16px !important;
   border: 1px solid var(--ui-line) !important;
   background: var(--ui-fill-soft) !important;
   color: var(--ui-ink) !important;
@@ -1494,11 +1553,18 @@ html .lf-app.lf-app .lf-community-edit textarea {
 }
 
 html .lf-app.lf-app .lf-community-edit-save {
+  min-height: 40px !important;
   border-radius: 999px !important;
   padding: 0 20px !important;
   font-weight: 700 !important;
   background: var(--ui-action-fill, var(--ui-action)) !important;
   color: var(--ui-on-action-fill, var(--ui-on-action)) !important;
+  transition: transform var(--lf-dinggao-press-release) !important;
+}
+
+html .lf-app.lf-app .lf-community-edit-save:active {
+  transform: scale(0.97) !important;
+  transition: transform var(--lf-dinggao-press-down) !important;
 }
 
 html .lf-app.lf-app .lf-community-undo {
@@ -1508,13 +1574,21 @@ html .lf-app.lf-app .lf-community-undo {
   background: var(--ui-glass-sheet, var(--ui-surface)) !important;
   backdrop-filter: var(--ui-glass-backdrop, blur(24px) saturate(145%)) !important;
   -webkit-backdrop-filter: var(--ui-glass-backdrop, blur(24px) saturate(145%)) !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen), 0 10px 28px rgba(0, 0, 0, 0.22) !important;
+  animation: lf-modal-depth-in var(--lf-dinggao-modal-in) both !important;
 }
 
 html .lf-app.lf-app .lf-community-undo button {
+  min-height: 32px !important;
   border-radius: 999px !important;
   padding: 0 14px !important;
   font-weight: 700 !important;
+  transition: transform var(--lf-dinggao-press-release) !important;
+}
+
+html .lf-app.lf-app .lf-community-undo button:active {
+  transform: scale(0.97) !important;
+  transition: transform var(--lf-dinggao-press-down) !important;
 }
 
 /* Reader Posts Sheet & Topic Sheet */
@@ -3409,6 +3483,108 @@ html .lf-app.lf-app .lf-post-thread-part .lf-community-post-body {
 /* Composer inline thread parts now owned by Design 2 Editorial Thread Studio above */
 
 /* --------------------------------------------------------------------------
+   8.5 Dinggao Apple UI Motion & Craft Discipline (Specs 003, 004, 014, 016, 017, 020)
+   - Brisk 40ms staggered card entrance capped at index 5 (<= 200ms max delay)
+   - Concentric corner radii (24px outer -> 16px nested frame -> 8px inner cover)
+   - Calibrated 32px/40px/48px control tiers & >= 8px glass gap
+   - Tactile 0.97 / 0.94 press detent (80ms down / 180ms spring release)
+   - In-place micro-state morph confirmation on post actions (zero width jump)
+   -------------------------------------------------------------------------- */
+@keyframes lf-feed-card-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes lf-action-morph-pop {
+  0% {
+    transform: scale(0.92);
+  }
+  55% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Spec 017: Brisk 40ms stagger capped at 6 visible cards (<= 200ms delay) */
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-post-list > :is(article.lf-community-post-card, article.lf-community-review-post) {
+  animation: lf-feed-card-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen), 0 4px 18px rgba(0, 0, 0, 0.14) !important;
+  transition: border-color 160ms ease, background-color 160ms ease !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-post-list > :is(article.lf-community-post-card, article.lf-community-review-post):nth-child(1) { animation-delay: 0ms !important; }
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-post-list > :is(article.lf-community-post-card, article.lf-community-review-post):nth-child(2) { animation-delay: 40ms !important; }
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-post-list > :is(article.lf-community-post-card, article.lf-community-review-post):nth-child(3) { animation-delay: 80ms !important; }
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-post-list > :is(article.lf-community-post-card, article.lf-community-review-post):nth-child(4) { animation-delay: 120ms !important; }
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-post-list > :is(article.lf-community-post-card, article.lf-community-review-post):nth-child(5) { animation-delay: 160ms !important; }
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-post-list > :is(article.lf-community-post-card, article.lf-community-review-post):nth-child(6) { animation-delay: 200ms !important; }
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-post-list > :is(article.lf-community-post-card, article.lf-community-review-post):nth-child(n+7) { animation-delay: 0ms !important; }
+
+/* Spec 017: Trending cards brisk 40ms entrance (capped at 4) + Spec 014 concentric cover radius (18px - 10px = 8px) */
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-trending-row > :is(.lf-trending-tag, .lf-trending-work) {
+  animation: lf-feed-card-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen), 0 2px 12px rgba(0, 0, 0, 0.14) !important;
+  transition: transform var(--lf-dinggao-press-release), border-color 160ms ease !important;
+}
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-trending-row > :is(.lf-trending-tag, .lf-trending-work):nth-child(1) { animation-delay: 0ms !important; }
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-trending-row > :is(.lf-trending-tag, .lf-trending-work):nth-child(2) { animation-delay: 40ms !important; }
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-trending-row > :is(.lf-trending-tag, .lf-trending-work):nth-child(3) { animation-delay: 80ms !important; }
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-trending-row > :is(.lf-trending-tag, .lf-trending-work):nth-child(4) { animation-delay: 120ms !important; }
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-trending-row > :is(.lf-trending-tag, .lf-trending-work):active {
+  transform: scale(0.97) !important;
+  transition: transform var(--lf-dinggao-press-down) !important;
+}
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-trending-tag, .lf-trending-work) img {
+  border-radius: 8px !important;
+}
+
+/* Spec 014: Concentric Corner Radii inside 24px Post Cards (16px nested frame -> 8px inner cover) */
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-community-work-tag, .lf-community-repost-card, .lf-community-poll-card, .lf-community-review-work, .lf-community-attachment-card) {
+  border-radius: 16px !important;
+}
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-community-work-tag, .lf-community-review-work, .lf-community-attachment-card) img {
+  border-radius: 8px !important;
+}
+
+/* Control Height Tier (32px) + >= 8px Glass Gap + 0.97 Press Detent on Content Filter Chips */
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-content-filters {
+  gap: 8px !important;
+}
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-filter-chip {
+  min-height: 32px !important;
+  height: 32px !important;
+  transition: transform var(--lf-dinggao-press-release), background-color 160ms ease, color 160ms ease, border-color 160ms ease !important;
+}
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-filter-chip:active {
+  transform: scale(0.97) !important;
+  transition: transform var(--lf-dinggao-press-down) !important;
+}
+
+/* Spec 016 & Spec 020: Compact Action Icon 0.94 Press Detent + In-Place Micro-State Morph */
+html .lf-app.lf-app .lf-community-post-actions > button {
+  transition: transform var(--lf-dinggao-press-release), color 160ms ease, background-color 160ms ease !important;
+}
+html .lf-app.lf-app .lf-community-post-actions > button:active {
+  transform: scale(0.94) !important;
+  transition: transform var(--lf-dinggao-press-down) !important;
+}
+html .lf-app.lf-app .lf-community-post-actions > button.is-morphed {
+  color: var(--lf-editorial-accent, var(--ui-action)) !important;
+  background: color-mix(in srgb, var(--lf-editorial-accent, var(--ui-action)) 14%, transparent) !important;
+}
+html .lf-app.lf-app .lf-community-post-actions > button.is-morphed svg {
+  animation: lf-action-morph-pop 340ms var(--lf-dinggao-spring) both !important;
+}
+
+/* --------------------------------------------------------------------------
    9. Accessibility & Small-Phone Refinements (320px, Reduced Motion/Glass)
    -------------------------------------------------------------------------- */
 @media (max-width: 360px) {
@@ -3446,7 +3622,12 @@ html .lf-app.lf-app .lf-post-thread-part .lf-community-post-body {
   html .lf-app.lf-app .lf-community-compose-sheet *,
   html .lf-app.lf-app .lf-community-thread * {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
+  }
+  html .lf-app.lf-app .lf-home-screen[data-home-view="community"] button:active,
+  html .lf-app.lf-app .lf-community-post-actions > button:active {
+    transform: none !important;
   }
 }
 

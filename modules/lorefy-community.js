@@ -1840,11 +1840,19 @@
     var share = el("button", { type:"button", "aria-label":uiText('مشاركة المنشور', 'Share post'), title:uiText('مشاركة المنشور', 'Share post') }, [icon("share-2", 18)]);
     var saved = !!savedPosts()[post.id];
     var bookmark = el('button',{type:'button','aria-label':uiText('حفظ المنشور','Save post'),'aria-pressed':String(saved),class:saved ? 'is-active' : ''},icon('bookmark',18));
-    bookmark.addEventListener('click',function () { toggleSavedPost(post,bookmark); });
+    function pulseActionMorph(btn, holdMs) {
+      if (!btn || !btn.classList) return;
+      btn.classList.remove("is-morphed");
+      btn.classList.add("is-morphed");
+      if (global && typeof global.setTimeout === "function") {
+        global.setTimeout(function () { if (btn.classList) btn.classList.remove("is-morphed"); }, holdMs || 1800);
+      }
+    }
+    bookmark.addEventListener('click',function () { toggleSavedPost(post,bookmark); pulseActionMorph(bookmark, 520); });
     reply.addEventListener("click", function () { if (onReply) onReply(post); else { if (beforeOverlay) beforeOverlay(); openThread(post); } });
-    like.addEventListener("click", function () { setPostReaction(post, "like", like, dislike); });
+    like.addEventListener("click", function () { setPostReaction(post, "like", like, dislike); pulseActionMorph(like, 420); });
     dislike.addEventListener("click", function () { setPostReaction(post, "dislike", dislike, like); });
-    share.addEventListener("click", function () { if (beforeOverlay) beforeOverlay(); sharePost(post); });
+    share.addEventListener("click", function () { pulseActionMorph(share, 1800); if (beforeOverlay) beforeOverlay(); sharePost(post); });
     card.appendChild(el("footer", { class:"lf-community-post-actions" }, [reply, like, dislike, bookmark, share]));
     if (!compact) {
       card.tabIndex = 0;

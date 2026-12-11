@@ -34,8 +34,8 @@ test('community empty state uses editorial feather emblem asset and is precached
   assert.ok(fs.existsSync(path.join(root, 'assets/home/community-feather-empty.jpg')));
   assert.match(js, /assets\/home\/community-feather-empty\.jpg/);
   assert.match(js, /lf-community-empty-cta/);
-  assert.ok(index.includes('styles/lorefy-community-apple.css?v=20261211-community-apple-v8'));
-  assert.ok(sw.includes("'./styles/lorefy-community-apple.css?v=20261211-community-apple-v8'"));
+  assert.ok(index.includes('styles/lorefy-community-apple.css?v=20261211-community-apple-v9'));
+  assert.ok(sw.includes("'./styles/lorefy-community-apple.css?v=20261211-community-apple-v9'"));
   assert.ok(sw.includes("'./assets/home/community-feather-empty.jpg'"));
 });
 
@@ -106,5 +106,12 @@ test('community supports content filter chips, work tagging, spoiler context shi
   assert.match(js, /lf-composer-thread-spine/);
   assert.match(js, /lf-compose-thread-ghost-node/);
   assert.match(js, /lf-compose-ring/);
+  // Dinggao Apple UI Motion & Craft Specs (003, 004, 014, 016, 017, 018, 020)
+  assert.match(css, /--lf-dinggao-spring:\s*cubic-bezier\(0\.22,\s*1\.12,\s*0\.36,\s*1\)/);
+  assert.match(css, /:is\(\.lf-home-feed-tabs,\s*\.lf-community-tabs\)::before/);
+  assert.match(css, /@keyframes lf-feed-card-in/);
+  assert.match(css, /@keyframes lf-modal-depth-in/);
+  assert.match(css, /@keyframes lf-action-morph-pop/);
+  assert.match(js, /function pulseActionMorph\(/);
   assert.match(css, /\.lf-community-thread-reply\.is-root\s+:is\(\.lf-community-post-body/);
 });
