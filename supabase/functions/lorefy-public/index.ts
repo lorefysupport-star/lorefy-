@@ -176,12 +176,28 @@ function approvedImageUrl(value: string): URL | null {
   }
 }
 
+// Open Library takes 1-3 seconds for every cover. A public image cache is asked for the same cover at
+// the same time and the first good answer wins, so a cover anyone has opened before arrives at once.
+async function fetchImage(target: URL): Promise<Response> {
+  const original = fetch(target, { redirect: "follow" });
+  if (target.hostname !== "covers.openlibrary.org") return original;
+  const cached = fetch(`https://wsrv.nl/?url=${encodeURIComponent(target.href)}&output=webp&q=85&maxage=1y`);
+  const good = (response: Response) => response.ok ? response : Promise.reject(new Error("image " + response.status));
+  const winner = await Promise.any([original.then(good), cached.then(good)]);
+  // The slower answer is dropped, but only once it arrives: the cache needs that request to keep the cover.
+  const finish = Promise.allSettled([original, cached]).then((answers) => {
+    for (const answer of answers) if (answer.status === "fulfilled" && answer.value !== winner) answer.value.body?.cancel().catch(() => {});
+  });
+  (globalThis as { EdgeRuntime?: { waitUntil(work: Promise<unknown>): void } }).EdgeRuntime?.waitUntil(finish);
+  return winner;
+}
+
 async function mediaProxy(request: Request, rawUrl: string) {
   const target = approvedImageUrl(rawUrl);
   if (!target) return new Response("Invalid image source", { status: 400 });
   let upstream: Response;
   try {
-    upstream = await fetch(target, { redirect: "follow" });
+    upstream = await fetchImage(target);
   } catch (_) {
     return new Response("Image source unavailable", { status: 502 });
   }
@@ -197,7 +213,7 @@ async function mediaProxy(request: Request, rawUrl: string) {
   return new Response(body, {
     headers: {
       "Content-Type": contentType,
-      "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
+      "Cache-Control": "public, max-age=2592000, stale-while-revalidate=604800",
       "Access-Control-Allow-Origin": "*",
       "X-Content-Type-Options": "nosniff",
       "Vary": "Origin"

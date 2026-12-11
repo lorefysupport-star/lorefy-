@@ -174,12 +174,13 @@
       return;
     }
     var request = requested[kind] = { at:Date.now(), types:types };
-    catalog.homeRail(kind).then(function (rows) {
+    function show(rows) {
       if (requested[kind] !== request) return;
       rails[kind] = rows;
       if (kind === "trending") moves = rankMoves(rows);
       schedule();
-    }, function () {
+    }
+    catalog.homeRail(kind, show).then(show, function () {
       if (requested[kind] !== request) return;
       rails[kind] = false;
       schedule();

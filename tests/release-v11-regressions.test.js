@@ -26,7 +26,7 @@ test('character ratings refresh their old preview cache and render more than 25 
   assert.match(growth, /var INITIAL_CHARACTER_RENDER_LIMIT = 60;/);
   assert.match(growth, /renderLimit \+= 60/);
   assert.match(growth, /renderLimit = INITIAL_CHARACTER_RENDER_LIMIT;/);
-  assert.match(growth, /characterSystem\.loadCast\(w\.sourceWork \|\| w, \{ allowTitleSearch: true \}\)/);
+  assert.match(growth, /characterSystem\.loadCast\(w\.sourceWork \|\| w, \{ allowTitleSearch: true, onPartial: onPartial \}\)/);
 });
 
 test('cover alternatives are normalized before the picker renders them', () => {

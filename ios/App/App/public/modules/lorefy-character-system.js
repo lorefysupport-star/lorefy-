@@ -2118,10 +2118,56 @@
     return attempt;
   }
 
+  var castJobs = Object.create(null);
+  function copyCast(cast) {
+    return markCast(cast.map(function (c) { return Object.assign({}, c); }), cast.complete);
+  }
+  // options.onPartial(cast) runs as sources answer; the promise still settles with the merged cast.
+  // Screens asking for the same work at once share one set of requests.
   function loadCast(work, options) {
+    var onPartial = options && options.onPartial, id = String(work && work.id || ""), job = id && castJobs[id];
+    if (job) {
+      if (onPartial) {
+        if (job.partial) onPartial(copyCast(job.partial));
+        job.listeners.push(onPartial);
+      }
+      return job.promise.then(copyCast);
+    }
+    job = { listeners: onPartial ? [onPartial] : [], partial: null };
+    job.promise = startCast(work, Object.assign({}, options, { onPartial: function (cast) {
+      if (job.partial && job.partial.length >= cast.length) return;
+      job.partial = cast;
+      job.listeners.forEach(function (listener) {
+        try { listener(copyCast(cast)); } catch (error) { console.warn("[Lorefy] partial characters:", error); }
+      });
+    } }));
+    if (!id) return job.promise;
+    castJobs[id] = job;
+    function done() { delete castJobs[id]; }
+    job.promise.then(done, done);
+    return job.promise;
+  }
+
+  function startCast(work, options) {
     return ensureBundledCharacterCatalogs(work).then(function () {
       return loadCastReady(work, options);
     });
+  }
+
+  // Waits for every source, but hands over what has arrived: one slow wiki must not hide a ready cast.
+  function settleCast(seed, sources, onPartial) {
+    var arrived = sources.map(function () { return []; });
+    function show() {
+      var cast = dedupeCast(copyCast(seed.concat.apply(seed, arrived)));
+      if (cast.length) onPartial(markCast(cast, false));
+    }
+    if (onPartial) {
+      show();
+      sources.forEach(function (source, index) {
+        source.then(function (cast) { arrived[index] = cast; show(); }, function () {});
+      });
+    }
+    return Promise.allSettled(sources);
   }
 
   function loadCastReady(work, options) {
@@ -2149,12 +2195,12 @@
     var chain;
     var complete = false;
     if (keys.malId) {
-      chain = Promise.allSettled([
+      chain = settleCast(fromCatalog.concat(fromCache || []), [
         anilistCastForWork(keys),
         jikanCast(keys.malId),
         kitsuCastForWork(keys),
         fandomCategoryCast(work)
-      ]).then(function (results) {
+      ], options.onPartial).then(function (results) {
         var cast = dedupeCast(fromCatalog.concat(fromCache || []).concat(results.reduce(function (all, result) {
           return result.status === "fulfilled" ? all.concat(result.value) : all;
         }, [])));
@@ -2164,11 +2210,11 @@
         return cast;
       });
     } else if (keys.anilistId) {
-      chain = Promise.allSettled([
+      chain = settleCast(fromCatalog.concat(fromCache || []), [
         anilistCastForWork(keys),
         kitsuCastForWork(keys),
         fandomCategoryCast(work)
-      ]).then(function (results) {
+      ], options.onPartial).then(function (results) {
         var cast = dedupeCast(fromCatalog.concat(fromCache || []).concat(results.reduce(function (all, result) {
           return result.status === "fulfilled" ? all.concat(result.value) : all;
         }, [])));
@@ -2182,7 +2228,7 @@
     } else if (keys.comicWork) {
       var comicSeed = dedupeCast(fromCatalog.concat(fromCache || []));
       var hydratedComicSeed = hydrateCatalogImages(comicSeed, { fandomSource: fandomSourceForWork(work) });
-      chain = Promise.allSettled([comicRemoteCast(work), fandomCategoryCast(work)]).then(function (results) {
+      chain = settleCast(comicSeed, [comicRemoteCast(work), fandomCategoryCast(work)], options.onPartial).then(function (results) {
         var remoteCast = dedupeCast(results.reduce(function (all, result) {
           return result.status === "fulfilled" ? all.concat(result.value) : all;
         }, []));
@@ -2197,14 +2243,14 @@
         return hydratedComicSeed;
       });
     } else if ((options.allowTitleSearch || !keys.textWork) && keys.title) {
-      chain = Promise.allSettled([
+      chain = settleCast(fromCache || [], [
         anilistCastForWork(keys),
         kitsuCastForWork(keys),
         fandomCategoryCast(work)
-      ]).then(function (results) {
+      ], options.onPartial).then(function (results) {
         var cast = dedupeCast(results.reduce(function (all, result) {
           return result.status === "fulfilled" ? all.concat(result.value) : all;
-        }, []));
+        }, (fromCache || []).slice()));
         if (!cast.length) throw new Error("no character source available");
         complete = results[0].status === "fulfilled" &&
           results[2].status === "fulfilled" && results[2].value.complete === true;

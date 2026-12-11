@@ -738,8 +738,14 @@
     page._releaseDialog = bindDialogKeys(page, closePage, page.querySelector(".lf-character-page-back"));
 
     /* best‑effort enrichment from MAL/AniList — never blocks the template */
+    // Show sources as they answer until the reader touches the list; the full cast replaces them.
+    var touched = false;
+    page.addEventListener("pointerdown", function () { touched = true; }, { once: true });
+    page.addEventListener("input", function () { touched = true; }, { once: true });
     function refreshRemoteCast(retry) {
-      loadCast(work).then(function (real) {
+      loadCast(work, function (rows) {
+        if (activePage === page && !touched && rows.length > cast.length) page._setCast(rows);
+      }).then(function (real) {
         if (!real || !real.length || activePage !== page) return;
         var complete = real.complete === true;
         work._template = !complete;
@@ -787,9 +793,9 @@
     } catch (e) {}
     return directUrl;
   }
-  function loadCast(work) {
+  function loadCast(work, onPartial) {
     if (global.LorefyCharacterSystem && typeof global.LorefyCharacterSystem.loadCast === "function") {
-      return global.LorefyCharacterSystem.loadCast(work.sourceWork || work, { allowTitleSearch: true });
+      return global.LorefyCharacterSystem.loadCast(work.sourceWork || work, { allowTitleSearch: true, onPartial: onPartial });
     }
     return jikanCast(work.mal).catch(function () { return anilistCast(work.mal); });
   }
@@ -1126,16 +1132,17 @@
     for (var k in CB_CATALOG) { var list = cbCatalog(k); for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; }
     return null;
   }
-  function cbLoadWorkCharacters(work, cat) {
+  function cbLoadWorkCharacters(work, cat, onPartial) {
     var system = global.LorefyCharacterSystem;
     if (!system || !system.loadCast) return Promise.reject(new Error("Character source unavailable"));
-    return system.loadCast(work.sourceWork || work,{allowTitleSearch:true}).then(function(cast){
+    function keep(cast){
       var rows = (cast || []).map(function(c){return Object.assign({},c,{name:c.latin || c.name,workId:String(work.id),work:mlTitleOf(work),cat:cat});});
       cbCatalog.remote = cbCatalog.remote || {};
       var previous = (cbCatalog.remote[cat] || []).filter(function(c){return c.workId !== String(work.id);});
       cbCatalog.remote[cat] = previous.concat(rows);
       return rows;
-    });
+    }
+    return system.loadCast(work.sourceWork || work,{allowTitleSearch:true,onPartial:onPartial&&function(cast){onPartial(keep(cast));}}).then(keep);
   }
   function cbImageWork(c, cat) {
     var typeMap = { manga: "Manga", manhwa: "Manhwa", manhua: "Manhua", comics: "Comics", novel: "Novel", book: "Book", lightnovel: "Light Novel", webnovel: "Web Novel" };
@@ -1509,12 +1516,13 @@
         var button=el("button",{type:"button",class:"lf-ml-result"},[mlResultCover(w),el("strong",{text:mlTitleOf(w)})]);
         button.addEventListener("click",function(){
           var request=++workRequest; workStatus.textContent=uiText("جاري تحميل الشخصيات…","Loading characters…");
-          cbLoadWorkCharacters(w,cat.key).then(function(rows){
+          function showCast(rows){
             if(request!==workRequest || !isPickerCurrent()) return;
             workStatus.textContent=rows.length?rows.length+uiText(" شخصية"," characters"):uiText("لا توجد شخصيات موثقة لهذا العمل","No verified characters for this work");
             workResults.textContent="";
             CB.query=search.value; options.setAttribute("data-visible","80"); fillPickerOptions(options,cat);
-          }).catch(function(){if(request===workRequest && workStatus.isConnected) workStatus.textContent=uiText("تعذر التحميل. حاول مجددًا.","Unable to load. Try again.");});
+          }
+          cbLoadWorkCharacters(w,cat.key,showCast).then(showCast).catch(function(){if(request===workRequest && workStatus.isConnected) workStatus.textContent=uiText("تعذر التحميل. حاول مجددًا.","Unable to load. Try again.");});
         });
         workResults.appendChild(button);
       });
@@ -1749,12 +1757,12 @@
     if (!query) return rows.slice();
     return rows.filter(function (ch) { return clCastText(ch).indexOf(query) >= 0; });
   }
-  function clLoadCast(mid, cb) {
+  function clLoadCast(mid, cb, onPartial) {
     if (clCastCache[mid]) return cb(clCastCache[mid]);
     var w = mlWorkBy(mid);
     var characterSystem = global.LorefyCharacterSystem;
     if (w && characterSystem && typeof characterSystem.loadCast === "function") {
-      characterSystem.loadCast(w.sourceWork || w, { allowTitleSearch: true }).then(function (cast) {
+      characterSystem.loadCast(w.sourceWork || w, { allowTitleSearch: true, onPartial: onPartial }).then(function (cast) {
         clCastCache[mid] = (cast || []); cb(clCastCache[mid]);
       }).catch(function () { cb(null); });
       return;
@@ -2176,7 +2184,8 @@
       ov.body.appendChild(chosen);
       ov.body.appendChild(castTools);
       ov.body.appendChild(castHost);
-      clLoadCast(list.mid, function (cast) { if (!ov.page.isConnected || ov.page.inert || chosen.parentNode !== ov.body) return; castData = cast || []; paintCast(); });
+      function showCast(cast) { if (!ov.page.isConnected || ov.page.inert || chosen.parentNode !== ov.body) return; castData = cast || []; paintCast(); }
+      clLoadCast(list.mid, showCast, showCast);
       /* manual add — works even when the cast can't be fetched */
       var man = el("input", { class: "lf-ml-search", type: "text", maxlength: "40", placeholder: uiText("شخصية غير موجودة؟ اكتب اسمها", "Missing someone? Type a name"), "aria-label": uiText("أضف شخصية باسمها", "Add a character by name") });
       var manAdd = el("button", { type: "button", class: "lf-clx-manual-add", text: uiText("إضافة", "Add"), disabled: "" });
@@ -5113,10 +5122,10 @@
   global.__lorefyTop4Gate = function () { return true; };
 
   var top4CastCache = {};
-  function top4LoadCast(mid, cb) {
+  function top4LoadCast(mid, cb, onPartial) {
     if (top4CastCache[mid]) { cb(top4CastCache[mid]); return; }
     var ctx = workContext({ workId: mid });
-    loadCast(ctx).then(function (cast) {
+    loadCast(ctx, onPartial).then(function (cast) {
       top4CastCache[mid] = cast && cast.length ? cast : TEMPLATE_CAST.slice();
       cb(top4CastCache[mid]);
     }).catch(function () {
@@ -5249,7 +5258,8 @@
     }
     function openPicker() {
       picker.hidden = false;
-      if (!castData) top4LoadCast(mid, function (cast) { castData = cast; paintList(); });
+      function showCast(cast) { castData = cast; paintList(); }
+      if (!castData) top4LoadCast(mid, showCast, showCast);
       else paintList();
       try { search.focus(); } catch (e) {}
     }

@@ -737,7 +737,7 @@
     });
     var request = Promise.resolve().then(function () {
       if (parent && parent.aborted) throw aborted();
-      return global.fetch(url, Object.assign({ cache: 'no-store', headers: headers() }, options, controller ? { signal: controller.signal } : {}));
+      return global.fetch(url, Object.assign({ headers: headers() }, options, controller ? { signal: controller.signal } : {}));
     }).then(function (response) {
       if (!response.ok) throw sourceError('api catalog fetch ' + response.status, response.status, response.headers && response.headers.get('Retry-After'));
       return response.json();
@@ -1342,7 +1342,8 @@
     });
     return out;
   }
-  function homeRail(kind) {
+  // An expired list is returned at once; onFresh(rows) then delivers the new one.
+  function homeRail(kind, onFresh) {
     if (kind !== "trending" && kind !== "fresh") return Promise.reject(new Error("Unknown rail"));
     if (!enabledProvider("anilist")) return Promise.resolve([]);
     var mixer = global.LorefyTasteMix, picked = mixer ? mixer.saved() : new Set(), filters = railFilters(picked);
@@ -1356,7 +1357,12 @@
       });
     }
     if (entry && Date.now() - entry.at < HOME_RAIL_TTL && Array.isArray(entry.rows)) return Promise.resolve(ready(entry.rows));
-    if (homeRailJobs[slot]) return homeRailJobs[slot];
+    function staleFirst(job) {
+      if (!onFresh || !entry || !Array.isArray(entry.rows)) return job;
+      job.then(onFresh, function () {});
+      return Promise.resolve(ready(entry.rows));
+    }
+    if (homeRailJobs[slot]) return staleFirst(homeRailJobs[slot]);
     var since = new Date(Date.now() - 270 * 86400000), sinceInt = since.getFullYear() * 10000 + (since.getMonth() + 1) * 100 + since.getDate();
     var queryText = "query LorefyHomeRail($status:MediaStatus,$since:FuzzyDateInt,$sort:[MediaSort],$country:CountryCode,$formats:[MediaFormat]){" +
       "Page(page:1,perPage:18){media(type:MANGA,status:$status,startDate_greater:$since,sort:$sort,countryOfOrigin:$country,format_in:$formats,isAdult:false){" +
@@ -1426,7 +1432,7 @@
       if (entry && Array.isArray(entry.rows)) return ready(entry.rows);
       throw error;
     }).finally(function () { delete homeRailJobs[slot]; });
-    return job;
+    return staleFirst(job);
   }
 
   // Explore lists ranked by the sources' own live numbers: AniList trending, score and start date;
@@ -1447,7 +1453,13 @@
       saved = store[slot];
     }
     if (saved && Date.now() - saved.at < EXPLORE_TTL) return Promise.resolve({ works: live(saved.works), more: saved.more });
-    if (exploreJobs[slot]) return exploreJobs[slot];
+    // A list up to three days old is shown at once and replaced for the next visit.
+    function staleFirst(job) {
+      if (!saved || Date.now() - saved.at > 3 * 86400000) return job;
+      job.catch(function () {});
+      return Promise.resolve({ works: live(saved.works), more: saved.more });
+    }
+    if (exploreJobs[slot]) return staleFirst(exploreJobs[slot]);
     var year = new Date().getFullYear(), job;
     if (publisher || BOOK_RAILS[type]) {
       if (!enabledProvider("openLibrary")) return Promise.resolve({ works: [], more: false });
@@ -1511,7 +1523,7 @@
       if (saved) return { works: live(saved.works), more: saved.more };
       throw error;
     }).finally(function () { delete exploreJobs[slot]; });
-    return job;
+    return staleFirst(job);
   }
 
   global.LorefyApiCatalog = {

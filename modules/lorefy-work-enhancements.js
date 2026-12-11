@@ -795,7 +795,10 @@
     if (castCache.size >= 64) castCache.delete(castCache.keys().next().value);
     castCache.set(cacheKey, 'loading');
     renderCastRail(storyPanel, page, null);
-    Promise.resolve(sys.loadCast(workObj, { allowNetwork: true })).then(function (res) {
+    Promise.resolve(sys.loadCast(workObj, { allowNetwork: true, onPartial: function (rows) {
+      castCache.set(cacheKey, rows);
+      schedule();
+    } })).then(function (res) {
       var list = Array.isArray(res) ? res : (res && Array.isArray(res.cast) ? res.cast : []);
       castCache.set(cacheKey, list);
       // The reader may have moved to another work meanwhile; the next pass renders the current one.

@@ -531,7 +531,9 @@
       cast=system && system.catalogCast ? system.catalogCast(work.sourceWork || work) : [];
       searchResults();
       try {
-        if (system && system.loadCast) cast=await system.loadCast(work.sourceWork || work,{allowTitleSearch:true});
+        if (system && system.loadCast) cast=await system.loadCast(work.sourceWork || work,{allowTitleSearch:true,onPartial:rows => {
+          if (isEditing() && request===generation) { cast=rows; searchResults(); }
+        }});
         if (!isEditing() || request!==generation) return;
         castBusy=false; searchResults();
       } catch (_) {

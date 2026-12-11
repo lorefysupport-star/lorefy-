@@ -59,9 +59,9 @@ test('import title index refreshes when the catalog gains records', () => {
 });
 
 test('character loader keeps the live character search while the request finishes', () => {
-  const marker = 'cbLoadWorkCharacters(w,cat.key).then(function(rows){';
+  const marker = 'function showCast(rows){';
   const start = growth.indexOf(marker) + marker.length;
-  const end = growth.indexOf('}).catch(', start);
+  const end = growth.lastIndexOf('}', growth.indexOf('cbLoadWorkCharacters(w,cat.key,showCast)', start));
   const scope = { request: 4, workRequest: 4, workStatus: { isConnected: true },
     rows: [{ id: 'kurapika' }], workResults: {}, CB: { query: 'كورابيكا' },
     search: { value: 'كورابيكا' }, options: { setAttribute() {} }, cat: {},

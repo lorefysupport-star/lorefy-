@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-11T22:22:06.024Z
-Source commit: e1c24c7f77e2d905f11212b3a526b713276b2ab5
+Observed: 2026-12-11T22:59:10.431Z
+Source commit: b463f40467194941785594f1d78608101ffda3e6
 
 # Tests Source Inventory
 
@@ -110,7 +110,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/beta-catalog-safety.test.js](../../tests/beta-catalog-safety.test.js) (2851 bytes)
 - [tests/beta-decorations.test.js](../../tests/beta-decorations.test.js) (3260 bytes)
 - [tests/beta-final-recovery.test.js](../../tests/beta-final-recovery.test.js) (2356 bytes)
-- [tests/beta-interaction-regressions.test.js](../../tests/beta-interaction-regressions.test.js) (14272 bytes)
+- [tests/beta-interaction-regressions.test.js](../../tests/beta-interaction-regressions.test.js) (14300 bytes)
 - [tests/beta-persistence.test.js](../../tests/beta-persistence.test.js) (9715 bytes)
 - [tests/beta-remediation.test.js](../../tests/beta-remediation.test.js) (7816 bytes)
 - [tests/book-series.test.js](../../tests/book-series.test.js) (13778 bytes)
@@ -308,7 +308,8 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/library-view.test.js](../../tests/library-view.test.js) (3078 bytes)
 - [tests/library-views.test.js](../../tests/library-views.test.js) (5551 bytes)
 - [tests/list-portrait-media.test.js](../../tests/list-portrait-media.test.js) (3693 bytes)
-- [tests/literary-character-images.test.js](../../tests/literary-character-images.test.js) (32820 bytes)
+- [tests/literary-character-images.test.js](../../tests/literary-character-images.test.js) (32802 bytes)
+- [tests/loading-speed.test.js](../../tests/loading-speed.test.js) (3282 bytes)
 - [tests/local-redesign-gate.test.js](../../tests/local-redesign-gate.test.js) (1921 bytes)
 - [tests/localization-audit.test.js](../../tests/localization-audit.test.js) (3636 bytes)
 - [tests/lucide-runtime.test.js](../../tests/lucide-runtime.test.js) (5532 bytes)
@@ -411,7 +412,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/region-move-media-links.test.js](../../tests/region-move-media-links.test.js) (973 bytes)
 - [tests/release-legal.test.js](../../tests/release-legal.test.js) (2531 bytes)
 - [tests/release-output-integrity.test.js](../../tests/release-output-integrity.test.js) (4059 bytes)
-- [tests/release-v11-regressions.test.js](../../tests/release-v11-regressions.test.js) (5410 bytes)
+- [tests/release-v11-regressions.test.js](../../tests/release-v11-regressions.test.js) (5332 bytes)
 - [tests/release-v13-readiness.test.js](../../tests/release-v13-readiness.test.js) (7077 bytes)
 - [tests/repair-garbled-text.test.js](../../tests/repair-garbled-text.test.js) (733 bytes)
 - [tests/report-studio.test.js](../../tests/report-studio.test.js) (8709 bytes)
@@ -440,7 +441,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/scroll-restoration-batching.test.js](../../tests/scroll-restoration-batching.test.js) (5492 bytes)
 - [tests/search-editions.test.js](../../tests/search-editions.test.js) (6869 bytes)
 - [tests/search-field-accessibility.test.js](../../tests/search-field-accessibility.test.js) (2692 bytes)
-- [tests/search-gateway-resilience.test.js](../../tests/search-gateway-resilience.test.js) (3045 bytes)
+- [tests/search-gateway-resilience.test.js](../../tests/search-gateway-resilience.test.js) (3994 bytes)
 - [tests/search-suggestion-interface.test.js](../../tests/search-suggestion-interface.test.js) (4472 bytes)
 - [tests/search-ui-work-budget.test.js](../../tests/search-ui-work-budget.test.js) (30727 bytes)
 - [tests/secure-storage.test.js](../../tests/secure-storage.test.js) (5423 bytes)
@@ -487,7 +488,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/version-consistency.test.js](../../tests/version-consistency.test.js) (1492 bytes)
 - [tests/wikipedia-synopses.test.js](../../tests/wikipedia-synopses.test.js) (4152 bytes)
 - [tests/wood-shelf-clipping.test.js](../../tests/wood-shelf-clipping.test.js) (1583 bytes)
-- [tests/work-apple-redesign.test.js](../../tests/work-apple-redesign.test.js) (14828 bytes)
+- [tests/work-apple-redesign.test.js](../../tests/work-apple-redesign.test.js) (14826 bytes)
 - [tests/work-byline-typography.test.js](../../tests/work-byline-typography.test.js) (7887 bytes)
 - [tests/work-detail-language.test.js](../../tests/work-detail-language.test.js) (10895 bytes)
 - [tests/work-dislike-backend.test.js](../../tests/work-dislike-backend.test.js) (1644 bytes)

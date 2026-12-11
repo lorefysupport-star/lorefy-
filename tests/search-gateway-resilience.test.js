@@ -26,5 +26,14 @@ test('catalog error handling preserves successful cover/media HTTP caching',asyn
  const url='https://covers.openlibrary.org/b/id/1-L.jpg';
  const handle=harness(async()=>({ok:true,url,headers:new Headers({'Content-Type':'image/jpeg'}),arrayBuffer:async()=>new Uint8Array([1,2,3]).buffer}));
  const response=await handle('media?url='+encodeURIComponent(url));assert.equal(response.status,200);
- assert.equal(response.headers.get('cache-control'),'public, max-age=86400, stale-while-revalidate=604800');
+ assert.equal(response.headers.get('cache-control'),'public, max-age=2592000, stale-while-revalidate=604800');
+});
+test('a book cover is served by whichever of the source and the image cache answers first',async()=>{
+ const book='https://covers.openlibrary.org/b/id/1-L.jpg',image=(url,bytes,ok=true)=>({ok,status:ok?200:502,url,headers:new Headers({'Content-Type':'image/webp'}),arrayBuffer:async()=>new Uint8Array(bytes).buffer});
+ const ask=(source,cache)=>harness(url=>String(url).startsWith('https://wsrv.nl/')?cache(String(url)):source(String(url)))('media?url='+encodeURIComponent(book));
+ const size=async response=>(await response.arrayBuffer()).byteLength,never=()=>new Promise(()=>{});
+ assert.equal(await size(await ask(never,async url=>image(url,[1]))),1);
+ assert.equal(await size(await ask(async url=>image(url,[1,2]),never)),2);
+ assert.equal(await size(await ask(async url=>image(url,[1,2]),async url=>image(url,[],false))),2,'a failing cache never hides the cover');
+ assert.equal((await ask(async url=>image(url,[],false),async()=>{throw Error('down');})).status,502);
 });
