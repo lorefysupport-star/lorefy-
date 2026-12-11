@@ -70,3 +70,13 @@ The source fixes and this audit are in the working tree on `codex/ui-ux-pass`. N
 - **P2–P4.** Home DOM scans, loading order, and artwork blur need a device performance trace to attribute cost before a wider change.
 - **C1–C3.** Android edge-to-edge behavior, status bars, and IME/Back ordering need the reviewer's emulator pass. Device screen-reader output and larger system text remain unverified.
 - **D1.** The reader substring lookup was report-only. No deployed query plan or RLS behavior was tested.
+
+## Round 2
+
+Chromium checks use the local demo, blocked external requests, and a 320 CSS px viewport unless a row gives another size. The review used Lorefy’s existing design and motion tokens and the [Web Interface Guidelines](https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md).
+
+### Explore and search
+
+| ID and severity | Finding and source | Evidence | Fix and skill |
+| --- | --- | --- | --- |
+| R2-E1 · Medium | Explore view tabs lack arrow-key navigation · `modules/lorefy-explore-studio.js:908` | Before the fix, Arrow Right on Browse in English and Arrow Left in Arabic left Browse selected and focused. Both tabs were in the Tab order. Search mode tabs already handled arrows and Home/End. | Reuse the search tab keyboard handler and give the selected Explore tab the only tab stop. Chromium verified arrow selection and focus, Home/End, and retained search tab navigation in both languages. **web-accessibility**, **UI UX Pro Max**, **Ponytail**. |
