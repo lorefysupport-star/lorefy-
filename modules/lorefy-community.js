@@ -3145,11 +3145,17 @@
 
   function boot() {
     if (global.LorefyPageRefresh) global.LorefyPageRefresh.register('community-posts', function (context) { return loadPosts(true, false, context); });
+    global.__lorefyCommunityPostsSnapshot = function () { return state.posts.slice(); };
     global.addEventListener('lorefy:compose-work', function (event) {
       var detail = event && event.detail;
       if (!detail || !(detail.workId || detail.title)) return;
       var ch = detail.workId && typeof readerProgressChapter === 'function' ? readerProgressChapter(detail.workId) : null;
       openComposerSheet({ attachment: Object.assign({ kind:'work', chapter:ch || null }, detail) });
+    });
+    global.addEventListener('lorefy:compose-quote', function (event) {
+      var detail = event && event.detail;
+      if (!detail || !detail.quote) return;
+      openComposerSheet({ attachment: Object.assign({ kind:'quote' }, detail) });
     });
     enhance();
     ensureOwnerPostMetric();

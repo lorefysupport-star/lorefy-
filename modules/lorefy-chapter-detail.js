@@ -656,6 +656,16 @@
       discussItem.setAttribute('role', 'menuitem');
       discussItem.appendChild(el('span', '', discussLabel));
       menu.appendChild(discussItem);
+      var quoteLabel = text('حفظ اقتباس سريع', 'Save quick quote');
+      var quoteItem = button(quoteLabel, 'lf-work-quick-quote-action', 'quote', function () {
+        dismissMenu();
+        if (global && typeof global.dispatchEvent === 'function' && typeof global.CustomEvent === 'function') {
+          global.dispatchEvent(new global.CustomEvent('lorefy:quick-quote', { detail: {} }));
+        }
+      });
+      quoteItem.setAttribute('role', 'menuitem');
+      quoteItem.appendChild(el('span', '', quoteLabel));
+      menu.appendChild(quoteItem);
       toolbar.appendChild(menu); refreshIcons(menu); doc.addEventListener('pointerdown', dismissMenu);
       fitMenu();global.addEventListener('resize',fitMenu);doc.addEventListener('scroll',fitMenu,true);
       if(global.visualViewport)global.visualViewport.addEventListener('resize',fitMenu);

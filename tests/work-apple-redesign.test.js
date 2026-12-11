@@ -28,15 +28,74 @@ test('work detail Apple redesign owns lorefy-screens layer, restores primary CTA
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
 });
 
-test('work detail stylesheet is loaded before review-editor and precached in sw.js, with 1-tap community discuss bridge', () => {
+test('work detail stylesheet is loaded before review-editor and precached in sw.js, with 1-tap community discuss and quick quote bridges', () => {
   const index = read('index.html');
   const sw = read('sw.js');
   const chapterJs = read('modules/lorefy-chapter-detail.js');
   const communityJs = read('modules/lorefy-community.js');
-  assert.ok(index.includes('styles/lorefy-work-apple.css?v=20261211-work-apple-v1'));
+  const enhJs = read('modules/lorefy-work-enhancements.js');
+  const css = read('styles/lorefy-work-apple.css');
+  assert.ok(index.includes('styles/lorefy-work-apple.css?v=20261211-work-apple-v2'));
+  assert.ok(index.includes('modules/lorefy-work-enhancements.js?v=20261211-work-enh-v1'));
   assert.ok(index.indexOf('styles/lorefy-work-apple.css') < index.indexOf('styles/lorefy-review-editor.css'));
-  assert.ok(sw.includes("'./styles/lorefy-work-apple.css?v=20261211-work-apple-v1'"));
+  assert.ok(sw.includes("'./styles/lorefy-work-apple.css?v=20261211-work-apple-v2'"));
+  assert.ok(sw.includes("'./modules/lorefy-work-enhancements.js?v=20261211-work-enh-v1'"));
   assert.match(chapterJs, /lf-work-discuss-action/);
+  assert.match(chapterJs, /lf-work-quick-quote-action/);
   assert.match(chapterJs, /lorefy:compose-work/);
+  assert.match(chapterJs, /lorefy:quick-quote/);
   assert.match(communityJs, /addEventListener\('lorefy:compose-work'/);
+  assert.match(communityJs, /addEventListener\('lorefy:compose-quote'/);
+  assert.match(communityJs, /__lorefyCommunityPostsSnapshot/);
+  assert.match(enhJs, /lf-work-reviews-toolbar/);
+  assert.match(enhJs, /lf-work-pace-strip/);
+  assert.match(enhJs, /lf-work-community-buzz/);
+  assert.match(enhJs, /lf-quick-quote-sheet/);
+  assert.match(css, /\[data-review-filter="safe"\]\s+\.lf-review-card\[data-review-spoiler="1"\]/);
+  assert.match(css, /\.lf-quick-quote-sheet\s*\{/);
+});
+
+test('work enhancements compute reading pace and persist canonical quick quotes safely', () => {
+  const vm = require('node:vm');
+  const store = new Map();
+  const events = [];
+  const sandbox = {
+    module: { exports: {} },
+    window: null,
+    document: { documentElement: { lang: 'ar' } },
+    localStorage: {
+      getItem: (k) => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => store.set(k, String(v))
+    },
+    CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init && init.detail; } },
+    dispatchEvent: (ev) => events.push(ev)
+  };
+  sandbox.window = sandbox;
+  vm.runInNewContext(read('modules/lorefy-work-enhancements.js'), sandbox);
+  const api = sandbox.module.exports;
+
+  // Pace calculation for manga (5m/ch) and novels (12m/ch)
+  const mangaPace = api.computeReadingPace(50, 100, false);
+  assert.equal(mangaPace.pct, 50);
+  assert.equal(mangaPace.remaining, 50);
+  assert.equal(mangaPace.minutes, 250);
+  assert.equal(mangaPace.completed, false);
+
+  const novelDone = api.computeReadingPace(20, 20, true);
+  assert.equal(novelDone.pct, 100);
+  assert.equal(novelDone.completed, true);
+  assert.equal(api.computeReadingPace(0, 0, false), null);
+
+  // Quick quote persists in canonical readingDiary format
+  const saved = api.saveQuickQuoteToDiary({ workId: 'hxh-1', isNovel: false, chapter: 400 }, 'الحياة رحلة وليست وجهة فقط', 401, false);
+  assert.equal(saved.id, 'hxh-1');
+  assert.equal(saved.type, 'quote');
+  assert.equal(saved.anchorType, 'chapter');
+  assert.equal(saved.anchorValue, 401);
+  assert.equal(saved.spoiler, false);
+  const diary = JSON.parse(store.get('lorefy.user.readingDiary.v1'));
+  assert.equal(diary.length, 1);
+  assert.equal(diary[0].quote, 'الحياة رحلة وليست وجهة فقط');
+  assert.equal(events.length, 1);
+  assert.equal(events[0].type, 'lorefy:diary-changed');
 });

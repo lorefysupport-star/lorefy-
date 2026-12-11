@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-11T15:53:02.896Z
-Source commit: ede4cae1c1ecee86a2226daaa7e5fc0c3553c64e
+Observed: 2026-12-11T16:00:03.362Z
+Source commit: 4e327e76b9e4e587cca1fb4de41e07a29f438cc6
 
 # Modules Source Inventory
 
@@ -30,12 +30,12 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-catalog-updater.js](../../modules/lorefy-catalog-updater.js) (12934 bytes)
 - [modules/lorefy-catalog-worker.js](../../modules/lorefy-catalog-worker.js) (3316 bytes)
 - [modules/lorefy-chapter-detail-core.js](../../modules/lorefy-chapter-detail-core.js) (4973 bytes)
-- [modules/lorefy-chapter-detail.js](../../modules/lorefy-chapter-detail.js) (53483 bytes)
+- [modules/lorefy-chapter-detail.js](../../modules/lorefy-chapter-detail.js) (54049 bytes)
 - [modules/lorefy-chapter-metadata.js](../../modules/lorefy-chapter-metadata.js) (13740 bytes)
 - [modules/lorefy-character-system.js](../../modules/lorefy-character-system.js) (101756 bytes)
 - [modules/lorefy-comics-search.js](../../modules/lorefy-comics-search.js) (4460 bytes)
 - [modules/lorefy-comics-taxonomy.js](../../modules/lorefy-comics-taxonomy.js) (13310 bytes)
-- [modules/lorefy-community.js](../../modules/lorefy-community.js) (197575 bytes)
+- [modules/lorefy-community.js](../../modules/lorefy-community.js) (197911 bytes)
 - [modules/lorefy-cover-api.js](../../modules/lorefy-cover-api.js) (35890 bytes)
 - [modules/lorefy-cover-media.js](../../modules/lorefy-cover-media.js) (9447 bytes)
 - [modules/lorefy-crafted-crochet.js](../../modules/lorefy-crafted-crochet.js) (3105 bytes)
@@ -100,6 +100,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-user-discovery.js](../../modules/lorefy-user-discovery.js) (23258 bytes)
 - [modules/lorefy-user-experience.js](../../modules/lorefy-user-experience.js) (5078 bytes)
 - [modules/lorefy-v2.js](../../modules/lorefy-v2.js) (14010 bytes)
+- [modules/lorefy-work-enhancements.js](../../modules/lorefy-work-enhancements.js) (22668 bytes)
 - [modules/lorefy-work-panels.js](../../modules/lorefy-work-panels.js) (18047 bytes)
 - [modules/lorefy-work-relations.js](../../modules/lorefy-work-relations.js) (17132 bytes)
 
