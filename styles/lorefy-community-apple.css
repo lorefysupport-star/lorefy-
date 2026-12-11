@@ -734,83 +734,138 @@ html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-communit
   }
 }
 
-html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass {
+@keyframes lf-spine-grow {
+  from {
+    opacity: 0;
+    transform: scaleY(0.15);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+/* ==========================================================================
+   Design 2: Apple Editorial Thread Studio — Bottom-Anchored Composer Sheet
+   Overrides all legacy lorefy-home-cinema.css & lorefy-custom-glass.css leaks
+   ========================================================================== */
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass,
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass.is-keyboard-open {
+  position: fixed !important;
+  inset: 0 !important;
+  display: flex !important;
   align-items: flex-end !important;
   justify-content: center !important;
   padding: 0 !important;
-  background: rgba(6, 6, 10, 0.56) !important;
-  backdrop-filter: blur(10px) !important;
-  -webkit-backdrop-filter: blur(10px) !important;
-  animation: lf-scrim-fade 220ms ease-out !important;
+  background: rgba(6, 6, 10, 0.58) !important;
+  backdrop-filter: blur(12px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(135%) !important;
+  animation: lf-scrim-fade 220ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
-html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass > section {
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass > section,
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass.is-keyboard-open > section {
+  display: flex !important;
+  flex-direction: column !important;
   width: min(100%, 560px) !important;
   height: auto !important;
-  max-height: min(86dvh, calc(var(--composer-viewport-height, 100dvh) - 42px)) !important;
+  min-height: min(74dvh, 570px) !important;
+  max-height: min(90dvh, calc(var(--composer-viewport-height, 100dvh) - 20px)) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
   border-radius: 30px 30px 0 0 !important;
-  border: 1px solid var(--lf-frame-border-strong, var(--ui-line)) !important;
+  border: 1px solid var(--lf-frame-border-strong, rgba(255, 255, 255, 0.12)) !important;
   border-bottom: 0 !important;
-  background: color-mix(in srgb, var(--lf-frame-surface, var(--ui-surface)) 95%, transparent) !important;
-  backdrop-filter: blur(36px) saturate(165%) !important;
-  -webkit-backdrop-filter: blur(36px) saturate(165%) !important;
-  box-shadow: 0 -20px 64px rgba(0, 0, 0, 0.48), inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.14)) !important;
+  background: color-mix(in srgb, var(--lf-frame-surface, #111216) 95%, transparent) !important;
+  backdrop-filter: blur(42px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(42px) saturate(165%) !important;
+  box-shadow: 0 -24px 68px rgba(0, 0, 0, 0.56), inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.16)) !important;
   color: var(--ui-ink) !important;
   animation: lf-sheet-rise 380ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
-/* Native iOS Grabber Pill at Top Center of Composer Bottom Sheet */
-html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass > section::before {
-  content: "" !important;
-  display: block !important;
-  flex: none !important;
-  width: 40px !important;
-  height: 5px !important;
-  margin: 10px auto 2px !important;
-  border-radius: 999px !important;
-  background: var(--lf-frame-border-strong, var(--ui-separator)) !important;
+html .lf-app.lf-app.is-dark .lf-community-compose-sheet.lf-community-compose-glass > section,
+html .lf-app.lf-app:not(.is-light):not(.is-pink):not(.is-custom) .lf-community-compose-sheet.lf-community-compose-glass > section {
+  background: linear-gradient(180deg, rgba(24, 24, 30, 0.94) 0%, rgba(13, 13, 17, 0.97) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.11) !important;
+  box-shadow: 0 -24px 72px rgba(0, 0, 0, 0.64), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
 }
 
+/* Native iOS Grabber Pill at Top Center */
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass > section::before {
+  content: "" !important;
+  position: static !important;
+  inset: auto !important;
+  display: block !important;
+  flex: none !important;
+  width: 38px !important;
+  height: 4px !important;
+  margin: 10px auto 4px !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--ui-ink) 24%, transparent) !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass button:focus-visible {
+  outline: 2px solid var(--lf-editorial-accent, var(--ui-action)) !important;
+  outline-offset: 2px !important;
+}
+
+/* Minimalist iOS Header Row (Cancel · Title · Glowing Lavender Post) */
 html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-head {
-  min-height: 54px !important;
-  padding: 6px 16px 12px !important;
-  border-bottom: 0.5px solid var(--lf-frame-border, var(--ui-line)) !important;
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  gap: 12px !important;
+  min-height: 50px !important;
+  padding: 6px 18px 12px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-bottom: 0.5px solid var(--lf-frame-border, rgba(255, 255, 255, 0.08)) !important;
   background: transparent !important;
 }
 
 html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-head > strong {
+  text-align: center !important;
   color: var(--ui-ink) !important;
-  font-size: var(--type-body) !important;
+  font-size: 16px !important;
   font-weight: 700 !important;
 }
 
 html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-close {
-  width: 38px !important;
-  height: 38px !important;
-  min-width: 38px !important;
-  min-height: 38px !important;
-  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
-  border-radius: 50% !important;
-  background: var(--lf-frame-glass, var(--ui-fill)) !important;
-  color: var(--ui-ink) !important;
-  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.08)) !important;
-  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+  width: auto !important;
+  min-width: 44px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 6px !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: var(--ui-secondary) !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), opacity 140ms ease, color 140ms ease !important;
 }
 
 html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-close:active {
-  transform: scale(0.9) !important;
+  transform: scale(0.92) !important;
+  opacity: 0.65 !important;
 }
 
 html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-submit {
-  min-height: 38px !important;
-  padding: 0 20px !important;
+  width: auto !important;
+  min-width: 68px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 18px !important;
   border: 0 !important;
   border-radius: 999px !important;
-  background: var(--lf-editorial-accent, var(--ui-action-fill, var(--ui-action))) !important;
-  color: #fff !important;
-  font-size: var(--type-subhead) !important;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--lf-editorial-accent, var(--ui-action-fill, var(--ui-action))) 92%, #ffffff) 0%, var(--lf-editorial-accent, var(--ui-action-fill, var(--ui-action))) 100%) !important;
+  color: #ffffff !important;
+  font-size: 14.5px !important;
   font-weight: 700 !important;
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--lf-editorial-accent, var(--ui-action)) 36%, transparent) !important;
+  box-shadow: 0 4px 20px color-mix(in srgb, var(--lf-editorial-accent, #8b7cf6) 44%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.34) !important;
   transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), opacity 160ms ease, box-shadow 180ms ease !important;
 }
 
@@ -819,83 +874,348 @@ html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-c
 }
 
 html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-submit:disabled {
-  background: var(--lf-frame-glass, var(--ui-fill)) !important;
-  color: var(--ui-muted) !important;
-  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  background: color-mix(in srgb, var(--lf-editorial-accent, #8b7cf6) 24%, var(--lf-frame-glass, rgba(255, 255, 255, 0.06))) !important;
+  color: color-mix(in srgb, var(--ui-ink) 56%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--lf-editorial-accent, #8b7cf6) 28%, transparent) !important;
   box-shadow: none !important;
-  opacity: 0.72 !important;
+  opacity: 0.78 !important;
 }
 
+/* 2-Column Editorial Thread Studio Body */
 html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-composer-main {
-  padding: 14px 16px 12px !important;
-  gap: 10px !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  padding: 18px 18px 16px !important;
+  margin: 0 !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-composer-studio-row {
+  display: grid !important;
+  grid-template-columns: 40px minmax(0, 1fr) !important;
+  column-gap: 12px !important;
+  align-items: stretch !important;
+  width: 100% !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-composer-rail {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  min-height: 0 !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-composer-rail-avatar {
+  flex: none !important;
+  width: 40px !important;
+  height: 40px !important;
+  display: grid !important;
+  place-items: center !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-composer-rail-avatar > :is(.lf-community-avatar, .lf-community-post-avatar) {
+  width: 38px !important;
+  height: 38px !important;
+  flex: none !important;
+  border-radius: 50% !important;
+  border: 1.5px solid color-mix(in srgb, var(--lf-editorial-accent, #8b7cf6) 56%, rgba(255, 255, 255, 0.34)) !important;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--lf-editorial-accent, #8b7cf6) 28%, transparent) !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-composer-thread-spine {
+  display: block !important;
+  width: 2px !important;
+  flex: 1 1 auto !important;
+  min-height: 54px !important;
+  margin: 7px 0 4px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--lf-editorial-accent, #a78bfa) 84%, #e5dcff) 0%, color-mix(in srgb, var(--lf-editorial-accent, #8b7cf6) 22%, transparent) 100%) !important;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--lf-editorial-accent, #8b7cf6) 36%, transparent) !important;
+  transform-origin: top center !important;
+  animation: lf-spine-grow 420ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-composer-copy {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  padding-bottom: 12px !important;
 }
 
 html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-composer-author {
-  padding-bottom: 10px !important;
-  border-bottom: 0.5px solid color-mix(in srgb, var(--lf-frame-border, var(--ui-line)) 70%, transparent) !important;
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-bottom: 0 !important;
 }
 
-html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-composer-author .lf-community-post-avatar {
-  width: 40px !important;
-  height: 40px !important;
-  border: 1px solid var(--lf-frame-border-strong, var(--ui-line)) !important;
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-composer-byline {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px 8px !important;
+  min-width: 0 !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-composer-identity {
+  display: inline-flex !important;
+  align-items: baseline !important;
+  gap: 6px !important;
 }
 
 html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-composer-identity strong {
   color: var(--ui-ink) !important;
-  font-size: var(--type-subhead) !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
 }
 
 html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-composer-identity small {
-  color: var(--ui-muted) !important;
+  display: none !important;
 }
 
 html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-audience {
-  padding: 3px 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  margin: 0 !important;
+  padding: 3px 9px !important;
   border-radius: 999px !important;
-  background: var(--lf-frame-glass, var(--ui-fill)) !important;
-  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  background: var(--lf-frame-glass, rgba(255, 255, 255, 0.06)) !important;
+  border: 1px solid var(--lf-frame-border, rgba(255, 255, 255, 0.1)) !important;
   color: var(--ui-secondary) !important;
-  font-size: var(--type-caption) !important;
+  font-size: 12px !important;
   font-weight: 600 !important;
+  opacity: 0.95 !important;
 }
 
 html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-text {
-  min-height: 112px !important;
+  width: 100% !important;
+  min-height: 118px !important;
   max-height: 36dvh !important;
-  margin-top: 6px !important;
+  margin: 2px 0 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
   color: var(--ui-ink) !important;
-  caret-color: var(--lf-editorial-accent, var(--ui-action)) !important;
+  caret-color: var(--lf-editorial-accent, #8b7cf6) !important;
   font-size: 16.5px !important;
   font-weight: 400 !important;
-  line-height: 1.68 !important;
-  background: transparent !important;
+  line-height: 1.72 !important;
+  resize: none !important;
 }
 
 html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-text::placeholder {
   color: var(--ui-muted) !important;
-  opacity: 0.78 !important;
+  opacity: 0.72 !important;
 }
 
-/* Sleek Single-Row Frosted Keyboard-Accessory Footer */
+/* Connected Thread Parts Along the Editorial Spine */
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-compose-thread-parts {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+html .lf-app.lf-app .lf-compose-thread-parts[hidden],
+html .lf-app.lf-app .lf-compose-thread-add[hidden],
+html .lf-app.lf-app .lf-compose-thread-trigger-row[hidden] {
+  display: none !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-compose-thread-part {
+  display: grid !important;
+  grid-template-columns: 40px minmax(0, 1fr) !important;
+  column-gap: 12px !important;
+  align-items: stretch !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  animation: lf-panel-pop 240ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-compose-thread-part-rail {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-compose-thread-part-step {
+  width: 28px !important;
+  height: 28px !important;
+  flex: none !important;
+  display: grid !important;
+  place-items: center !important;
+  border-radius: 50% !important;
+  background: var(--lf-editorial-accent-soft, rgba(139, 124, 246, 0.16)) !important;
+  border: 1px solid color-mix(in srgb, var(--lf-editorial-accent, #8b7cf6) 44%, transparent) !important;
+  color: var(--lf-editorial-accent, #c4b5fd) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-compose-thread-part-body {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+  margin-bottom: 12px !important;
+  padding: 10px 12px !important;
+  border: 1px solid var(--lf-frame-border, rgba(255, 255, 255, 0.08)) !important;
+  border-radius: 18px !important;
+  background: var(--lf-frame-inset, rgba(255, 255, 255, 0.035)) !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-compose-thread-part-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  color: var(--lf-editorial-accent, #c4b5fd) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-compose-thread-remove {
+  display: grid !important;
+  place-items: center !important;
+  width: 24px !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: var(--lf-frame-glass, rgba(255, 255, 255, 0.06)) !important;
+  color: var(--ui-secondary) !important;
+  cursor: pointer !important;
+  transition: transform 110ms ease !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-compose-thread-remove:active {
+  transform: scale(0.88) !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-compose-thread-part textarea {
+  width: 100% !important;
+  min-height: 60px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--ui-ink) !important;
+  font: inherit !important;
+  font-size: 15px !important;
+  line-height: 1.62 !important;
+  resize: none !important;
+  outline: none !important;
+}
+
+/* Ghost "+" Node & Inline "+ Add to thread..." Trigger Row */
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-compose-thread-trigger-row {
+  display: grid !important;
+  grid-template-columns: 40px minmax(0, 1fr) !important;
+  column-gap: 12px !important;
+  align-items: center !important;
+  padding-top: 2px !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-compose-thread-ghost-node {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  border-radius: 50% !important;
+  border: 1px dashed color-mix(in srgb, var(--lf-editorial-accent, #8b7cf6) 46%, var(--lf-frame-border-strong)) !important;
+  background: color-mix(in srgb, var(--lf-frame-glass, rgba(255, 255, 255, 0.05)) 75%, transparent) !important;
+  color: var(--ui-muted) !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms ease, color 150ms ease !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-compose-thread-add {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  justify-self: start !important;
+  width: auto !important;
+  min-height: 34px !important;
+  margin: 0 !important;
+  padding: 4px 6px !important;
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: var(--ui-muted) !important;
+  box-shadow: none !important;
+  font: inherit !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-compose-thread-trigger-row:hover .lf-compose-thread-ghost-node,
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-compose-thread-trigger-row:hover .lf-compose-thread-add {
+  color: var(--lf-editorial-accent, #c4b5fd) !important;
+  border-color: var(--lf-editorial-accent, #8b7cf6) !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-compose-thread-ghost-node:active,
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-compose-thread-add:active {
+  transform: scale(0.93) !important;
+}
+
+/* ==========================================================================
+   Bottom Keyboard-Accessory Dock — Semantic Tinted Glass Pills + Ring Counter
+   Explicitly resets EVERY legacy lorefy-home-cinema.css:161-167 property!
+   ========================================================================== */
 html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-footer {
   display: flex !important;
   flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
   gap: 10px !important;
-  padding: 10px 14px max(26px, calc(var(--nc-bottom, 22px) + 6px), env(safe-area-inset-bottom, 0px)) !important;
-  border-top: 0.5px solid var(--lf-frame-border, var(--ui-line)) !important;
-  background: color-mix(in srgb, var(--lf-frame-inset, var(--ui-fill-soft)) 76%, var(--lf-frame-surface, var(--ui-surface))) !important;
+  margin: 0 !important;
+  padding: 12px 14px max(22px, calc(var(--nc-bottom, 18px) + 4px), env(safe-area-inset-bottom, 0px)) !important;
+  border: 0 !important;
+  border-top: 0.5px solid var(--lf-frame-border, rgba(255, 255, 255, 0.08)) !important;
+  border-radius: 0 !important;
+  background: color-mix(in srgb, var(--lf-frame-inset, #0d0e12) 72%, var(--lf-frame-surface, #14151a)) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools {
   display: flex !important;
   flex-direction: row !important;
   align-items: center !important;
-  gap: 7px !important;
+  justify-content: flex-start !important;
+  flex: none !important;
+  width: 100% !important;
+  gap: 8px !important;
   overflow-x: auto !important;
   scrollbar-width: none !important;
-  padding: 2px 0 !important;
+  padding: 2px 2px !important;
 }
 
 html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools::-webkit-scrollbar {
@@ -903,82 +1223,182 @@ html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-c
 }
 
 html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools button {
+  position: relative !important;
   flex: 0 0 auto !important;
   display: inline-flex !important;
+  flex-direction: row !important;
   align-items: center !important;
   justify-content: center !important;
   gap: 6px !important;
-  min-height: 38px !important;
-  height: 38px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 36px !important;
+  min-height: 36px !important;
   padding: 0 13px !important;
-  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border: 1px solid var(--lf-frame-border, rgba(255, 255, 255, 0.12)) !important;
   border-radius: 999px !important;
-  background: var(--lf-frame-glass, var(--ui-surface)) !important;
+  background: var(--lf-frame-glass, rgba(255, 255, 255, 0.06)) !important;
   color: var(--ui-ink) !important;
-  font-size: var(--type-caption) !important;
+  font-size: 12.5px !important;
   font-weight: 600 !important;
   white-space: nowrap !important;
-  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.08)) !important;
-  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease, color 150ms ease, border-color 150ms ease !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease !important;
+}
+
+/* CRITICAL RESET: Undo lorefy-home-cinema.css:165 sr-only clipping on tool button labels */
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools button span {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  overflow: visible !important;
+  clip-path: none !important;
+  white-space: nowrap !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  color: inherit !important;
 }
 
 html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools button:active {
-  transform: scale(0.93) !important;
+  transform: scale(0.94) !important;
 }
 
 html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools button svg {
-  width: 16px !important;
-  height: 16px !important;
-  color: var(--lf-editorial-accent, var(--ui-action)) !important;
-}
-
-html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-poll[aria-pressed="true"] {
-  border-color: var(--lf-editorial-accent) !important;
-  background: var(--lf-editorial-accent-soft) !important;
-  color: var(--lf-editorial-accent) !important;
-}
-
-html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-spoiler[aria-pressed="true"] {
-  border-color: var(--lf-gold-border) !important;
-  background: var(--lf-gold-bg) !important;
-  color: var(--lf-gold-ink) !important;
-}
-
-html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools button[aria-pressed="true"] svg {
+  width: 15px !important;
+  height: 15px !important;
+  flex: none !important;
   color: currentColor !important;
 }
 
-html .lf-app.lf-app .lf-community-compose-sheet .lf-community-compose-length {
+/* Semantic Color-Coded Glass Pills (Design 2 Order: Work · Poll · Spoiler · Quote · List · Top) */
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-work {
+  order: 1 !important;
+  background: rgba(139, 124, 246, 0.15) !important;
+  border-color: rgba(167, 139, 250, 0.32) !important;
+  color: #dcd4ff !important;
+}
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-poll {
+  order: 2 !important;
+  background: rgba(56, 189, 248, 0.13) !important;
+  border-color: rgba(125, 211, 252, 0.3) !important;
+  color: #bae6fd !important;
+}
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-spoiler {
+  order: 3 !important;
+  background: rgba(245, 158, 11, 0.14) !important;
+  border-color: rgba(251, 191, 36, 0.32) !important;
+  color: #fde68a !important;
+}
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-quote {
+  order: 4 !important;
+  background: rgba(244, 114, 182, 0.13) !important;
+  border-color: rgba(249, 168, 212, 0.3) !important;
+  color: #fbcfe8 !important;
+}
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-list {
+  order: 5 !important;
+  background: rgba(52, 211, 153, 0.12) !important;
+  border-color: rgba(110, 231, 183, 0.28) !important;
+  color: #a7f3d0 !important;
+}
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-top {
+  order: 6 !important;
+  background: rgba(234, 179, 8, 0.12) !important;
+  border-color: rgba(250, 204, 21, 0.28) !important;
+  color: #fef08a !important;
+}
+
+/* Light-theme readable ink adaptation for semantic pills */
+html .lf-app.lf-app.is-light .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-work,
+html .lf-app.lf-app.is-pink .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-work {
+  color: #5b43d6 !important;
+}
+html .lf-app.lf-app.is-light .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-poll,
+html .lf-app.lf-app.is-pink .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-poll {
+  color: #0369a1 !important;
+}
+html .lf-app.lf-app.is-light .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-spoiler,
+html .lf-app.lf-app.is-pink .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-spoiler {
+  color: #b45309 !important;
+}
+html .lf-app.lf-app.is-light .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-quote,
+html .lf-app.lf-app.is-pink .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-quote {
+  color: #be185d !important;
+}
+html .lf-app.lf-app.is-light .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-list,
+html .lf-app.lf-app.is-pink .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-list {
+  color: #047857 !important;
+}
+html .lf-app.lf-app.is-light .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-top,
+html .lf-app.lf-app.is-pink .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-top {
+  color: #a16207 !important;
+}
+
+/* Active pressed state intensification */
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-poll[aria-pressed="true"] {
+  background: rgba(56, 189, 248, 0.24) !important;
+  border-color: rgba(125, 211, 252, 0.65) !important;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.25) !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-spoiler[aria-pressed="true"] {
+  background: rgba(245, 158, 11, 0.25) !important;
+  border-color: rgba(251, 191, 36, 0.7) !important;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.26) !important;
+}
+
+/* Compact 0/500 Counter + Circular Progress Ring */
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-length {
   display: flex !important;
+  flex-direction: row !important;
   align-items: center !important;
-  gap: 10px !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 4px !important;
+  text-align: end !important;
 }
 
-html .lf-app.lf-app .lf-community-compose-sheet .lf-community-compose-meter {
-  appearance: none !important;
-  -webkit-appearance: none !important;
-  height: 4px !important;
-  border-radius: 999px !important;
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-meter {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
   overflow: hidden !important;
-  background: var(--lf-frame-glass, var(--ui-fill)) !important;
+  clip-path: inset(50%) !important;
+  pointer-events: none !important;
 }
 
-html .lf-app.lf-app .lf-community-compose-sheet .lf-community-compose-meter::-webkit-progress-bar {
-  background: var(--lf-frame-glass, var(--ui-fill)) !important;
-  border-radius: 999px !important;
-}
-
-html .lf-app.lf-app .lf-community-compose-sheet .lf-community-compose-meter::-webkit-progress-value {
-  background: var(--lf-editorial-accent, var(--ui-action)) !important;
-  border-radius: 999px !important;
-  transition: width 160ms ease !important;
-}
-
-html .lf-app.lf-app .lf-community-compose-sheet .lf-community-compose-count {
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-count {
   color: var(--ui-muted) !important;
-  font-size: var(--type-caption) !important;
+  font-size: 12.5px !important;
   font-weight: 600 !important;
   font-variant-numeric: tabular-nums !important;
+  direction: ltr !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-compose-ring {
+  --lf-ring-color: var(--lf-editorial-accent, #8b7cf6);
+  --lf-ring-track: color-mix(in srgb, var(--ui-ink) 16%, transparent);
+  display: inline-block !important;
+  width: 22px !important;
+  height: 22px !important;
+  flex: none !important;
+  border-radius: 50% !important;
+  background: conic-gradient(var(--lf-ring-color) var(--lf-char-pct, 0%), var(--lf-ring-track) 0) !important;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)) !important;
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)) !important;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-compose-ring[data-state="warn"] {
+  --lf-ring-color: #f59e0b;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-compose-ring[data-state="limit"] {
+  --lf-ring-color: #ef4444;
+  transform: scale(1.1) !important;
 }
 
 /* Smooth reveal for dynamic panels inside composer */
@@ -2986,93 +3406,7 @@ html .lf-app.lf-app .lf-post-thread-part .lf-community-post-body {
   color: var(--ui-ink) !important;
 }
 
-/* Composer Inline Thread Parts Builder */
-html .lf-app.lf-app .lf-compose-thread-parts {
-  position: relative !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 10px !important;
-  margin: 8px 0 8px !important;
-  padding-inline-start: 16px !important;
-  border-inline-start: 2px solid color-mix(in srgb, var(--lf-editorial-accent) 60%, transparent) !important;
-}
-
-html .lf-app.lf-app .lf-compose-thread-parts[hidden],
-html .lf-app.lf-app .lf-compose-thread-add[hidden] {
-  display: none !important;
-}
-
-html .lf-app.lf-app .lf-compose-thread-part {
-  padding: 11px 13px !important;
-  border: 1px solid var(--lf-frame-border) !important;
-  border-radius: 18px !important;
-  background: var(--lf-frame-inset) !important;
-  box-shadow: inset 0 1px 0 var(--lf-frame-sheen) !important;
-  animation: lf-panel-pop 220ms cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-
-html .lf-app.lf-app .lf-compose-thread-part-head {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  margin-bottom: 6px !important;
-  color: var(--lf-editorial-accent) !important;
-  font-size: var(--type-caption) !important;
-  font-weight: 700 !important;
-}
-
-html .lf-app.lf-app .lf-compose-thread-remove {
-  display: grid !important;
-  place-items: center !important;
-  width: 26px !important;
-  height: 26px !important;
-  border: 0 !important;
-  border-radius: 50% !important;
-  background: var(--lf-frame-glass) !important;
-  color: var(--ui-ink) !important;
-  cursor: pointer !important;
-  transition: transform 110ms ease !important;
-}
-
-html .lf-app.lf-app .lf-compose-thread-remove:active {
-  transform: scale(0.88) !important;
-}
-
-html .lf-app.lf-app .lf-compose-thread-part textarea {
-  width: 100% !important;
-  border: 0 !important;
-  background: transparent !important;
-  color: var(--ui-ink) !important;
-  font: inherit !important;
-  font-size: var(--type-subhead) !important;
-  line-height: 1.62 !important;
-  resize: none !important;
-  outline: none !important;
-}
-
-html .lf-app.lf-app .lf-compose-thread-add {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-  align-self: flex-start !important;
-  min-height: 34px !important;
-  margin: 6px 0 6px !important;
-  padding: 0 14px !important;
-  border: 1px solid var(--lf-frame-border) !important;
-  border-radius: 999px !important;
-  background: var(--lf-frame-glass) !important;
-  color: var(--lf-editorial-accent) !important;
-  font: inherit !important;
-  font-size: var(--type-caption) !important;
-  font-weight: 700 !important;
-  cursor: pointer !important;
-  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), border-color 140ms ease !important;
-}
-
-html .lf-app.lf-app .lf-compose-thread-add:active {
-  transform: scale(0.95) !important;
-  border-color: var(--lf-editorial-accent) !important;
-}
+/* Composer inline thread parts now owned by Design 2 Editorial Thread Studio above */
 
 /* --------------------------------------------------------------------------
    9. Accessibility & Small-Phone Refinements (320px, Reduced Motion/Glass)

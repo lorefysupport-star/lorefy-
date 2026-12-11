@@ -34,8 +34,8 @@ test('community empty state uses editorial feather emblem asset and is precached
   assert.ok(fs.existsSync(path.join(root, 'assets/home/community-feather-empty.jpg')));
   assert.match(js, /assets\/home\/community-feather-empty\.jpg/);
   assert.match(js, /lf-community-empty-cta/);
-  assert.ok(index.includes('styles/lorefy-community-apple.css?v=20261211-community-apple-v7'));
-  assert.ok(sw.includes("'./styles/lorefy-community-apple.css?v=20261211-community-apple-v7'"));
+  assert.ok(index.includes('styles/lorefy-community-apple.css?v=20261211-community-apple-v8'));
+  assert.ok(sw.includes("'./styles/lorefy-community-apple.css?v=20261211-community-apple-v8'"));
   assert.ok(sw.includes("'./assets/home/community-feather-empty.jpg'"));
 });
 
@@ -97,8 +97,14 @@ test('community supports content filter chips, work tagging, spoiler context shi
   assert.match(js, /lf-post-thread-parts/);
   assert.match(css, /\.lf-post-thread-preview\s*\{/);
   assert.match(css, /\.lf-post-thread-parts\s*\{/);
-  // Bottom-anchored animated composer sheet & non-overlapping reply avatar gutter
+  // Bottom-anchored Editorial Thread Studio composer (Design 2) & non-overlapping reply avatar gutter
   assert.match(css, /@keyframes lf-sheet-rise/);
+  assert.match(css, /@keyframes lf-spine-grow/);
   assert.match(css, /\.lf-community-compose-sheet\.lf-community-compose-glass[\s\S]*?align-items:\s*flex-end\s*!important/);
+  assert.match(css, /\.lf-community-compose-tools button span[\s\S]*?clip-path:\s*none\s*!important/);
+  assert.match(css, /\.lf-compose-ring\s*\{[\s\S]*?conic-gradient/);
+  assert.match(js, /lf-composer-thread-spine/);
+  assert.match(js, /lf-compose-thread-ghost-node/);
+  assert.match(js, /lf-compose-ring/);
   assert.match(css, /\.lf-community-thread-reply\.is-root\s+:is\(\.lf-community-post-body/);
 });

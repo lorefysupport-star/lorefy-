@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-11T14:37:26.583Z
-Source commit: 4b7d6a3454c7b775ea1f95648e6d413b2560683f
+Observed: 2026-12-11T15:02:24.957Z
+Source commit: 79de7997b56d7701c5a375ca4c2a3a9ec8c2c0eb
 
 # Styles Source Inventory
 
@@ -19,7 +19,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-character-studio.css](../../styles/lorefy-character-studio.css) (52881 bytes)
 - [styles/lorefy-cinema-ui.css](../../styles/lorefy-cinema-ui.css) (8044 bytes)
 - [styles/lorefy-comics-search.css](../../styles/lorefy-comics-search.css) (1676 bytes)
-- [styles/lorefy-community-apple.css](../../styles/lorefy-community-apple.css) (117674 bytes)
+- [styles/lorefy-community-apple.css](../../styles/lorefy-community-apple.css) (132598 bytes)
 - [styles/lorefy-community.css](../../styles/lorefy-community.css) (49378 bytes)
 - [styles/lorefy-cover-media.css](../../styles/lorefy-cover-media.css) (16516 bytes)
 - [styles/lorefy-custom-glass.css](../../styles/lorefy-custom-glass.css) (20969 bytes)

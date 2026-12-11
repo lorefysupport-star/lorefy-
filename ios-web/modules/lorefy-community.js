@@ -1287,11 +1287,24 @@
     composerReturnFocus = doc.activeElement;
     var textarea = el("textarea", { class:"lf-community-compose-text", maxlength:"500", rows:"8", placeholder:"اكتب منشورك", "aria-label":"اكتب منشورًا" });
     textarea.value = typeof initialText === "string" ? initialText.slice(0, 500) : String(options.initialText || draft && draft.body || "").slice(0, 500);
-    var count = el("span", { class:"lf-community-compose-count", text:textarea.value.length + " / 500" });
+    var count = el("span", { class:"lf-community-compose-count", text:textarea.value.length + "/500" });
     var meter = el('progress', {class:'lf-community-compose-meter',max:'500',value:String(textarea.value.length),'aria-label':doc.documentElement.lang === 'en' ? 'Post length' : 'طول المنشور'});
+    var progressRing = el("span", { class:"lf-compose-ring", "aria-hidden":"true" });
+    function syncLengthRing(len) {
+      var clamped = Math.max(0, Math.min(500, Number(len) || 0));
+      count.textContent = clamped + "/500";
+      meter.value = clamped;
+      if (progressRing.style && typeof progressRing.style.setProperty === "function") {
+        progressRing.style.setProperty("--lf-char-pct", Math.round((clamped / 500) * 100) + "%");
+      }
+      if (progressRing.dataset) {
+        progressRing.dataset.state = clamped >= 480 ? "limit" : clamped >= 420 ? "warn" : clamped > 0 ? "active" : "idle";
+      }
+    }
+    syncLengthRing(textarea.value.length);
     var submit = el("button", { type:"button", class:"lf-community-compose-submit", text:"نشر" });
     submit.disabled = !(textarea.value.trim() || state.attachment);
-    var close = el("button", { type:"button", class:"lf-community-compose-close", "aria-label":"إلغاء النشر", title:"إلغاء النشر" }, icon('x', 22));
+    var close = el("button", { type:"button", class:"lf-community-compose-close", "aria-label":"إلغاء النشر", title:"إلغاء النشر", text:uiText("إلغاء", "Cancel") });
     var attachmentHost = el("div", { class:"lf-community-composer-attachment", hidden:true });
     var suggestions = el("div", { class:"lf-compose-suggestions", role:"listbox", "aria-label":uiText("اقتراحات", "Suggestions"), hidden:true });
     var spoilerOn = !!(draft && draft.spoiler);
@@ -1306,7 +1319,9 @@
     var pollBuilder = el("div", { class:"lf-community-poll-builder", hidden:!pollActive });
     var threadPartsState = [];
     var threadBuilder = el("div", { class:"lf-compose-thread-parts", hidden:true });
-    var addThreadPartBtn = el("button", { type:"button", class:"lf-compose-thread-add" }, [icon("plus", 14), el("span", { text:uiText("إضافة جزء آخر للسلسلة", "Add thread part") })]);
+    var addThreadGhostNode = el("button", { type:"button", class:"lf-compose-thread-ghost-node", "aria-label":uiText("أضف جزءاً للسلسلة", "Add a thread part") }, icon("plus", 14));
+    var addThreadPartBtn = el("button", { type:"button", class:"lf-compose-thread-add" }, [icon("plus", 14), el("span", { text:uiText("أضف جزءاً للسلسلة…", "Add to thread…") })]);
+    var addThreadTriggerRow = el("div", { class:"lf-compose-thread-trigger-row" }, [addThreadGhostNode, addThreadPartBtn]);
     function renderThreadBuilder() {
       threadBuilder.hidden = !threadPartsState.length;
       threadBuilder.textContent = "";
@@ -1317,20 +1332,30 @@
         var removePart = el("button", { type:"button", class:"lf-compose-thread-remove", "aria-label":uiText("حذف الجزء", "Remove part") }, icon("x", 14));
         removePart.addEventListener("click", function () { threadPartsState.splice(idx, 1); renderThreadBuilder(); });
         threadBuilder.appendChild(el("div", { class:"lf-compose-thread-part" }, [
-          el("div", { class:"lf-compose-thread-part-head" }, [el("span", { text:uiText("الجزء " + (idx + 2), "Part " + (idx + 2)) }), removePart]),
-          partArea
+          el("div", { class:"lf-compose-thread-part-rail" }, [
+            el("span", { class:"lf-compose-thread-part-step", text:String(idx + 2) }),
+            el("span", { class:"lf-composer-thread-spine", "aria-hidden":"true" })
+          ]),
+          el("div", { class:"lf-compose-thread-part-body" }, [
+            el("div", { class:"lf-compose-thread-part-head" }, [el("span", { text:uiText("الجزء " + (idx + 2), "Part " + (idx + 2)) }), removePart]),
+            partArea
+          ])
         ]));
       });
-      addThreadPartBtn.hidden = threadPartsState.length >= 4;
+      var maxed = threadPartsState.length >= 4;
+      addThreadPartBtn.hidden = maxed;
+      addThreadTriggerRow.hidden = maxed;
       hydrateIcons(threadBuilder);
     }
-    addThreadPartBtn.addEventListener("click", function () {
+    function appendThreadPart() {
       if (threadPartsState.length >= 4) return;
       threadPartsState.push("");
       renderThreadBuilder();
       var areas = threadBuilder.querySelectorAll("textarea");
       if (areas.length) areas[areas.length - 1].focus();
-    });
+    }
+    addThreadPartBtn.addEventListener("click", appendThreadPart);
+    addThreadGhostNode.addEventListener("click", appendThreadPart);
     function syncPollAttachment() {
       var clean = pollOptionsState.map(function (t, i) { var v = String(t || "").trim(); return v ? { id:"opt-" + (i + 1), text:v, votes:0 } : null; }).filter(Boolean);
       if (pollActive && clean.length >= 2) state.attachment = { kind:"poll", options:clean };
@@ -1372,33 +1397,41 @@
       }
       hydrateIcons(pollBuilder);
     }
-    var composer = el("div", { class:"lf-community-compose-sheet lf-community-compose-glass", role:"dialog", "aria-modal":"true", "aria-label":"إنشاء منشور" }, [
+    var composer = el("div", { class:"lf-community-compose-sheet lf-community-compose-glass lf-composer-thread-studio", role:"dialog", "aria-modal":"true", "aria-label":"إنشاء منشور" }, [
       el("section", null, [
         el("header", { class:"lf-community-compose-head" }, [close, el("strong", { text:"منشور جديد" }), submit]),
         el("div", { class:"lf-community-composer-main" }, [
-          el("div", {class:"lf-community-composer-author"}, [avatar(me, 46),el("div", {class:"lf-community-composer-byline"}, [
-            el("div", { class:"lf-community-composer-identity" }, [el("strong", { text:me.name }), el("small", { text:"@" + me.username, dir:"ltr" })]),
-            el('span', {class:'lf-community-compose-audience'}, [icon('globe',14),el('span',{text:doc.documentElement.lang === 'en' ? 'Public' : 'عام'})])
-          ])]),
-          el("div", { class:"lf-community-composer-copy" }, [
-            textarea,
-            threadBuilder,
-            addThreadPartBtn,
-            spoilerContextWrap,
-            pollBuilder,
-            attachmentHost
-          ])
+          el("div", { class:"lf-composer-studio-row" }, [
+            el("div", { class:"lf-composer-rail" }, [
+              el("div", { class:"lf-composer-rail-avatar" }, avatar(me, 40)),
+              el("span", { class:"lf-composer-thread-spine", "aria-hidden":"true" })
+            ]),
+            el("div", { class:"lf-community-composer-copy" }, [
+              el("div", { class:"lf-community-composer-author" }, [
+                el("div", { class:"lf-community-composer-byline" }, [
+                  el("div", { class:"lf-community-composer-identity" }, [el("strong", { text:me.name }), el("small", { text:"@" + me.username, dir:"ltr" })]),
+                  el('span', {class:'lf-community-compose-audience'}, [icon('globe',13),el('span',{text:doc.documentElement.lang === 'en' ? 'Public' : 'عام'})])
+                ])
+              ]),
+              textarea,
+              spoilerContextWrap,
+              pollBuilder,
+              attachmentHost
+            ])
+          ]),
+          threadBuilder,
+          addThreadTriggerRow
         ]),
         el("footer", { class:"lf-community-compose-footer" }, [
           el("div", { class:"lf-community-compose-tools lf-community-compose-modes", role:"group", "aria-label":"نوع المرفق" }, [
-            el("button", { type:"button", "aria-label":"إرفاق قائمة", title:"إرفاق قائمة" }, [icon("list", 20), el("span", { text:"قائمة" })]),
-            el("button", { type:"button", "aria-label":"إرفاق ترتيب الشخصيات", title:"إرفاق ترتيب الشخصيات" }, [icon("trophy", 20), el("span", { text:"ترتيب الشخصيات" })]),
-            el("button", { type:"button", "aria-label":"إرفاق اقتباس", title:"إرفاق اقتباس" }, [icon("quote", 20), el("span", { text:"اقتباس" })]),
-            el("button", { type:"button", class:"lf-community-compose-spoiler", "aria-pressed":"false", "aria-label":uiText("إخفاء النص كحرق", "Hide text as a spoiler"), title:uiText("حرق", "Spoiler") }, [icon("eye-off", 20), el("span", { text:uiText("حرق", "Spoiler") })]),
-            el("button", { type:"button", class:"lf-community-compose-work", "aria-label":uiText("ربط بعمل", "Tag a work"), title:uiText("عمل", "Work") }, [icon("book-open", 20), el("span", { text:uiText("عمل", "Work") })]),
-            el("button", { type:"button", class:"lf-community-compose-poll", "aria-pressed":String(pollActive), "aria-label":uiText("إضافة تصويت", "Add a poll"), title:uiText("تصويت", "Poll") }, [icon("bar-chart-2", 20), el("span", { text:uiText("تصويت", "Poll") })])
+            el("button", { type:"button", class:"lf-community-compose-list", "aria-label":"إرفاق قائمة", title:"إرفاق قائمة" }, [icon("list", 16), el("span", { text:"قائمة" })]),
+            el("button", { type:"button", class:"lf-community-compose-top", "aria-label":"إرفاق ترتيب الشخصيات", title:"إرفاق ترتيب الشخصيات" }, [icon("trophy", 16), el("span", { text:"ترتيب الشخصيات" })]),
+            el("button", { type:"button", class:"lf-community-compose-quote", "aria-label":"إرفاق اقتباس", title:"إرفاق اقتباس" }, [icon("quote", 16), el("span", { text:"اقتباس" })]),
+            el("button", { type:"button", class:"lf-community-compose-spoiler", "aria-pressed":"false", "aria-label":uiText("إخفاء النص كحرق", "Hide text as a spoiler"), title:uiText("حماية حرق", "Spoiler") }, [icon("alert-triangle", 16), el("span", { text:uiText("حماية حرق", "Spoiler") })]),
+            el("button", { type:"button", class:"lf-community-compose-work", "aria-label":uiText("ربط بعمل", "Tag a work"), title:uiText("ربط بعمل", "Tag work") }, [icon("book-open", 16), el("span", { text:uiText("ربط بعمل", "Tag work") })]),
+            el("button", { type:"button", class:"lf-community-compose-poll", "aria-pressed":String(pollActive), "aria-label":uiText("إضافة تصويت", "Add a poll"), title:uiText("تصويت", "Poll") }, [icon("bar-chart-2", 16), el("span", { text:uiText("تصويت", "Poll") })])
           ]),
-          el('div',{class:'lf-community-compose-length'},[meter,count])
+          el('div',{class:'lf-community-compose-length'},[meter,count,progressRing])
         ]),
         suggestions
       ])
@@ -1509,8 +1542,7 @@
       }
     });
     textarea.addEventListener("input", function () {
-      count.textContent = textarea.value.length + " / 500";
-      meter.value = textarea.value.length;
+      syncLengthRing(textarea.value.length);
       submit.disabled = publishing || !(textarea.value.trim() || state.attachment);
       suggest();
     });
