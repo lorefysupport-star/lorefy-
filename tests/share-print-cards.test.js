@@ -86,6 +86,16 @@ test('ticket reviews put the score in a separate admission stub', () => {
   }
 });
 
+test('poster collections reserve most of the art space for the lead and align the supporting strip', () => {
+  const model = share.normalize({kind:'top',items:Array.from({length:10}, (_, i) => ({name:'Work '+i}))});
+  for (const format of ['story','portrait','square']) {
+    const {items} = share.plan(model,share.settings({template:'poster',format}),0);
+    assert.ok(items[0].image.h > 3*items[1].image.h);
+    assert.ok(items[0].image.w > 5*items[1].image.w);
+    assert.ok(items.slice(1).every(row => row.image.y===items[1].image.y));
+  }
+});
+
 test('author list options hand the ordered authors to the editable image studio', () => {
   const source = fs.readFileSync('modules/lorefy-profile-sections.js', 'utf8');
   let opened, focused = false;
