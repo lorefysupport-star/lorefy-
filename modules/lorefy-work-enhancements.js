@@ -1,15 +1,20 @@
-/* Progressive Work Detail enhancements (v3):
-   1. Spoiler-free & Top-rated Review Filter/Sort toolbar + inline Write Review CTA (CSS-only, zero React DOM moves)
-   2. Reading Pace & Remaining Time Calculator inside reading checkpoint
-   3. Visual score fill bars inside the 2x2 Detailed Scores Bento
-   4. Community Discussions strip for the current work ("مناقشات المجتمع")
-   5. 1-Tap Quick Quote bottom sheet saving directly to canonical Reading Diary + optional Community share */
+/* Progressive Work Detail enhancements (v4 — Apple Books / App Store Experience):
+   1. Apple Subtraction guards (quiet empty chrome, clean cover-edition captions)
+   2. Sticky Collapsing Liquid Glass Navbar (.lf-work-sticky-bar)
+   3. App Store Horizontal Info Strip (.lf-work-info-strip)
+   4. Live Cast Carousel inside Overview (.lf-work-cast-rail) linking to Rate & Top-10 Studios
+   5. App Store Rating Histogram Summary (.lf-work-rating-summary) + Spoiler-free/Top-rated Review Filter
+   6. Visual score fill bars inside 2x2 Detailed Scores Bento (.lf-score-bar)
+   7. Reading Pace & Remaining Time Calculator (.lf-work-pace-strip)
+   8. 1-Tap Bulk "Mark Through Chapter N Read" inside expanded Chapter Editor (.lf-chapter-bulk-read)
+   9. Community Discussions strip (.lf-work-community-buzz) & 1-Tap Quick Quote Sheet + Spec 020 Confirm */
 (function (global, doc) {
   'use strict';
 
   var DIARY_KEY = 'lorefy.user.readingDiary.v1';
   var COMMUNITY_KEY = 'lorefy.community.posts.v1';
   var PROGRESS_KEY = 'lorefy.readingProgress.v1';
+  var castCache = new Map();
 
   function isEn() {
     return doc && doc.documentElement && doc.documentElement.lang === 'en';
@@ -63,31 +68,344 @@
     } catch (e) {}
     return false;
   }
+  function toast(msg) {
+    try {
+      if (global.LorefyUI && typeof global.LorefyUI.toast === 'function') global.LorefyUI.toast(msg);
+    } catch (e) {}
+  }
+  function flashConfirm(btn, doneLabel) {
+    if (!btn || !btn.isConnected) return;
+    var prev = btn.textContent;
+    btn.classList.add('is-lf-confirmed');
+    btn.textContent = '✓ ' + doneLabel;
+    global.setTimeout(function () {
+      if (!btn.isConnected) return;
+      btn.classList.remove('is-lf-confirmed');
+      btn.textContent = prev;
+    }, 1500);
+  }
+
+  function findCatalogWork(workId, title) {
+    if (!Array.isArray(global.LorefyMangaData)) return null;
+    var i, item;
+    if (workId) {
+      for (i = 0; i < global.LorefyMangaData.length; i++) {
+        item = global.LorefyMangaData[i];
+        if (item && String(item.id) === String(workId)) return item;
+      }
+    }
+    if (title) {
+      var target = String(title).trim().toLowerCase();
+      for (i = 0; i < global.LorefyMangaData.length; i++) {
+        item = global.LorefyMangaData[i];
+        if (!item) continue;
+        if (String(item.title || '').trim().toLowerCase() === target || String(item.ar || '').trim().toLowerCase() === target) {
+          return item;
+        }
+      }
+    }
+    return null;
+  }
 
   function currentWorkContext(page) {
     var params = new URLSearchParams(global.location ? global.location.search : '');
-    var workId = String(params.get('novel') || params.get('work') || '').trim();
     var titleEl = page && page.querySelector('.lf-detail-content h1');
-    var posterEl = page && page.querySelector('.lf-detail-content .lf-work-poster');
-    var factsEl = page && page.querySelector('.lf-detail-content .lf-work-facts');
     var title = titleEl ? titleEl.textContent.trim() : '';
-    var image = posterEl ? (posterEl.getAttribute('src') || '') : '';
-    var factsText = factsEl ? factsEl.textContent : '';
+    var chapterSec = page && page.querySelector('.lf-chapter-section[data-work-id]');
+    var workId = String(params.get('novel') || params.get('work') || (chapterSec && chapterSec.getAttribute('data-work-id')) || '').trim();
+    var workObj = findCatalogWork(workId, title);
+    if (!workId && workObj && workObj.id) workId = String(workObj.id);
+    var posterImg = page && page.querySelector('.lf-detail-content .lf-work-poster img, .lf-detail-content img.lf-work-poster');
+    var factsEl = page && page.querySelector('.lf-detail-content .lf-work-facts');
+    var formatEl = page && page.querySelector('.lf-detail-content .lf-work-format');
+    var ratingEl = page && page.querySelector('.lf-detail-content .lf-work-rating-value');
+    var image = posterImg ? (posterImg.getAttribute('src') || '') : (workObj && (workObj.cover || workObj.image) || '');
+    var factsText = (factsEl ? factsEl.textContent : '') + ' ' + (formatEl ? formatEl.textContent : '');
     var isNovel = /رواية|كتاب|novel|book|light novel/i.test(factsText);
+    var ratingVal = ratingEl ? parseFloat(String(ratingEl.textContent || '').replace(/[^\d.]/g, '')) : 0;
     var progress = readJson(PROGRESS_KEY, {}) || {};
     var progEntry = workId && progress[workId];
     var chapter = Number(progEntry && typeof progEntry === 'object' ? (progEntry.chapter || progEntry.ch || 0) : progEntry || 0);
     return {
       workId: workId,
+      work: workObj,
       title: title,
       image: image,
+      format: formatEl ? formatEl.textContent.trim() : '',
+      rating: Number.isFinite(ratingVal) && ratingVal > 0 ? ratingVal : 0,
       isNovel: isNovel,
       chapter: Number.isFinite(chapter) && chapter > 0 ? Math.floor(chapter) : null
     };
   }
 
   /* ------------------------------------------------------------------------
-     1. Reading Pace & Completion Calculator (.lf-work-pace-strip)
+     0. Apple Subtraction Guards (Quiet Empty Chrome + Clean Cover Captions)
+     ------------------------------------------------------------------------ */
+  function enhanceEmptyChrome(page) {
+    // 1. Quiet signed-out vote box in Hero when there are no community votes shown
+    var votes = page.querySelector('.lf-work-votes');
+    if (votes) {
+      var hasMeter = !!votes.querySelector('.lf-work-vote-meter');
+      var note = votes.querySelector('.lf-work-vote-note');
+      var isGuestPrompt = !hasMeter && note && /سجّل دخولك|Sign in to vote/i.test(note.textContent || '');
+      if (isGuestPrompt) votes.setAttribute('data-guest-quiet', '1');
+      else votes.removeAttribute('data-guest-quiet');
+    }
+
+    // 2. Hide empty "سجلك القرائي | تقييمك لم تقيّم بعد" bar until work is in library or rated
+    var logHead = page.querySelector('.lf-work-log-heading');
+    if (logHead) {
+      var hasCheckpoint = !!page.querySelector('.lf-work-log-checkpoint');
+      var rateStrong = logHead.querySelector('.lf-work-personal-rating strong');
+      var unrated = !rateStrong || /لم تقيّم بعد|Not rated yet/i.test(rateStrong.textContent || '');
+      if (!hasCheckpoint && unrated) logHead.setAttribute('data-empty-log', '1');
+      else logHead.removeAttribute('data-empty-log');
+    }
+
+    // 3. Compact empty Readers section
+    var readers = page.querySelector('.lf-work-readers');
+    if (readers) {
+      var hasItems = readers.querySelectorAll('.lf-work-reader-item').length > 0;
+      if (!hasItems) readers.setAttribute('data-empty-readers', '1');
+      else readers.removeAttribute('data-empty-readers');
+    }
+
+    // 4. Clean repetitive "بيانات الطبعة غير متوفرة" text visually in Cover Studio sheets
+    var coverNodes = doc.querySelectorAll('.lf-cover-studio-meta, .lf-cover-studio-details');
+    Array.prototype.forEach.call(coverNodes, function (node) {
+      var raw = String(node.textContent || '');
+      if (!/بيانات الطبعة غير متوفرة|Edition not provided|المصدر غير متوفر|Source not provided/.test(raw)) return;
+      var cleaned = raw
+        .replace(/\s*·\s*(بيانات الطبعة غير متوفرة|Edition not provided)/g, '')
+        .replace(/(بيانات الطبعة غير متوفرة|Edition not provided)\s*·?\s*/g, '')
+        .replace(/(المصدر غير متوفر|Source not provided)\s*·?\s*/g, '')
+        .trim();
+      if (cleaned !== raw) {
+        if (node.firstChild && node.firstChild.nodeType === 3) node.firstChild.nodeValue = cleaned;
+        else node.textContent = cleaned;
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     1. Apple Sticky Collapsing Liquid Glass Navbar (.lf-work-sticky-bar)
+     ------------------------------------------------------------------------ */
+  function enhanceStickyHeader(page, ctx) {
+    if (!ctx.title) return;
+    var host = page.querySelector('.lf-work-sticky-host');
+    if (!host) {
+      var backBtn = el('button', {
+        type: 'button',
+        class: 'lf-work-sticky-back',
+        'aria-label': uiText('رجوع', 'Back')
+      }, [icon(isEn() ? 'chevron-left' : 'chevron-right', 18)]);
+      backBtn.addEventListener('click', function () {
+        var orig = page.querySelector('.lf-navigation-back');
+        if (orig && typeof orig.click === 'function') orig.click();
+      });
+
+      var coverImg = el('img', { class: 'lf-work-sticky-cover', alt: '', decoding: 'async' });
+      var titleSpan = el('span', { class: 'lf-work-sticky-title', dir: 'auto' });
+      var ctaBtn = el('button', { type: 'button', class: 'lf-work-sticky-cta' });
+      ctaBtn.addEventListener('click', function () {
+        var orig = page.querySelector('.lf-chapter-quick-add');
+        if (orig && typeof orig.click === 'function') orig.click();
+      });
+
+      var bar = el('div', { class: 'lf-work-sticky-bar', 'aria-hidden': 'true' }, [
+        backBtn,
+        el('div', { class: 'lf-work-sticky-id' }, [coverImg, titleSpan]),
+        ctaBtn
+      ]);
+      host = el('div', { class: 'lf-work-sticky-host' }, [bar]);
+      page.insertBefore(host, page.firstChild || null);
+      hydrate(host);
+    }
+
+    var coverNode = host.querySelector('.lf-work-sticky-cover');
+    var titleNode = host.querySelector('.lf-work-sticky-title');
+    var ctaNode = host.querySelector('.lf-work-sticky-cta');
+    if (coverNode) {
+      if (ctx.image) { coverNode.src = ctx.image; coverNode.hidden = false; }
+      else coverNode.hidden = true;
+    }
+    if (titleNode && titleNode.textContent !== ctx.title) titleNode.textContent = ctx.title;
+    var primaryAdd = page.querySelector('.lf-chapter-quick-add');
+    var ctaText = primaryAdd ? String(primaryAdd.textContent || '').trim() : uiText('إضافة للقائمة', 'Add to list');
+    if (ctaNode && ctaNode.textContent !== ctaText) ctaNode.textContent = ctaText;
+
+    if (!page._lfStickyBound) {
+      page._lfStickyBound = true;
+      var ticking = false;
+      page.addEventListener('scroll', function () {
+        if (ticking) return;
+        ticking = true;
+        global.requestAnimationFrame(function () {
+          ticking = false;
+          var barEl = page.querySelector('.lf-work-sticky-bar');
+          if (!barEl) return;
+          var show = page.scrollTop > 220;
+          barEl.classList.toggle('is-visible', show);
+          barEl.setAttribute('aria-hidden', String(!show));
+        });
+      }, { passive: true });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     2. App Store Horizontal Info Strip (.lf-work-info-strip)
+     ------------------------------------------------------------------------ */
+  function enhanceInfoStrip(page, ctx) {
+    var storyPanel = page.querySelector('.lf-work-story-panel');
+    if (!storyPanel || !ctx.title) return;
+
+    var cells = [];
+    if (ctx.rating > 0) {
+      cells.push({ label: uiText('التقييم', 'RATING'), value: ctx.rating.toFixed(1), sub: uiText('من 5', 'out of 5'), rating: true });
+    }
+    var fmtParts = String(ctx.format || '').split(/\s*·\s*/).filter(Boolean);
+    if (fmtParts[0]) cells.push({ label: uiText('النوع', 'FORMAT'), value: fmtParts[0], sub: fmtParts[1] || '' });
+
+    var factSpans = page.querySelectorAll('.lf-work-facts > span');
+    Array.prototype.forEach.call(factSpans, function (sp) {
+      var t = String(sp.textContent || '').trim();
+      if (!t) return;
+      var numMatch = t.match(/^(\d+)\s+(.+)$/);
+      if (numMatch) {
+        cells.push({ label: uiText('الطول', 'LENGTH'), value: numMatch[1], sub: numMatch[2] });
+      } else if (/مستمر|مكتمل|متوقف|Ongoing|Completed|Hiatus/i.test(t)) {
+        cells.push({ label: uiText('الحالة', 'STATUS'), value: t, sub: '' });
+      } else {
+        cells.push({ label: uiText('الناشر', 'PUBLISHER'), value: t.slice(0, 18), sub: '' });
+      }
+    });
+
+    if (cells.length < 2) return;
+    var sig = cells.map(function (c) { return c.label + ':' + c.value + ':' + c.sub; }).join('|');
+    var strip = storyPanel.querySelector('.lf-work-info-strip');
+    if (strip && strip.getAttribute('data-info-sig') === sig) return;
+    if (!strip) {
+      strip = el('div', { class: 'lf-work-info-strip', role: 'list', 'aria-label': uiText('معلومات العمل', 'Work highlights') });
+      storyPanel.insertBefore(strip, storyPanel.firstChild || null);
+    }
+    strip.setAttribute('data-info-sig', sig);
+    strip.textContent = '';
+    cells.slice(0, 5).forEach(function (c) {
+      strip.appendChild(el('div', { class: 'lf-work-info-cell' + (c.rating ? ' is-rating' : ''), role: 'listitem' }, [
+        el('span', { class: 'lf-work-info-label', text: c.label }),
+        el('strong', { class: 'lf-work-info-value', dir: 'auto', text: c.value }),
+        c.sub ? el('span', { class: 'lf-work-info-sub', text: c.sub }) : null
+      ]));
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     3. Live Cast Carousel inside Overview Tab (.lf-work-cast-rail)
+     ------------------------------------------------------------------------ */
+  function characterInitials(name) {
+    var base = String(name || '?').trim();
+    var parts = base.split(/\s+/).filter(Boolean);
+    return (parts.length > 1 ? parts[0][0] + parts[1][0] : base.slice(0, 2)).toUpperCase();
+  }
+
+  function renderCastRail(storyPanel, page, cast) {
+    var rail = storyPanel.querySelector('.lf-work-cast-rail');
+    if (!Array.isArray(cast) || !cast.length) {
+      if (rail) rail.remove();
+      return;
+    }
+    var sig = cast.length + ':' + cast.slice(0, 8).map(function (c) { return c.id || c.name; }).join(',') + ':' + (isEn() ? 'en' : 'ar');
+    if (rail && rail.getAttribute('data-cast-sig') === sig) return;
+    if (!rail) {
+      rail = el('section', { class: 'lf-work-cast-rail', 'aria-label': uiText('الشخصيات', 'Characters') });
+      var story = storyPanel.querySelector('.lf-work-story');
+      if (story && story.nextSibling) storyPanel.insertBefore(rail, story.nextSibling);
+      else storyPanel.appendChild(rail);
+    }
+    rail.setAttribute('data-cast-sig', sig);
+    rail.textContent = '';
+
+    function openRateStudio() {
+      var btn = page.querySelector('.lf-detail-actions .lf-character-action-button:not(.lf-topchars-action-button)');
+      if (btn && typeof btn.click === 'function') { btn.click(); return; }
+      if (global.LorefyGrowth && typeof global.LorefyGrowth.openCharacterPage === 'function') {
+        global.LorefyGrowth.openCharacterPage({});
+      }
+    }
+    function openTop10Studio() {
+      var btn = page.querySelector('.lf-detail-actions .lf-topchars-action-button');
+      if (btn && typeof btn.click === 'function') btn.click();
+    }
+
+    var top10Btn = el('button', { type: 'button', class: 'lf-work-cast-top10-btn' }, [
+      icon('trophy', 12),
+      el('span', { text: uiText('أفضل 10', 'Top 10') })
+    ]);
+    top10Btn.addEventListener('click', openTop10Studio);
+
+    var allBtn = el('button', { type: 'button', class: 'lf-work-cast-all-btn' }, [
+      el('span', { text: uiText('عرض الكل', 'See all') }),
+      icon(isEn() ? 'chevron-right' : 'chevron-left', 14)
+    ]);
+    allBtn.addEventListener('click', openRateStudio);
+
+    rail.appendChild(el('header', { class: 'lf-work-cast-head' }, [
+      el('div', { class: 'lf-work-cast-title' }, [
+        el('h3', { text: uiText('الشخصيات', 'Characters') }),
+        el('span', { class: 'lf-work-cast-count', text: String(cast.length) })
+      ]),
+      el('div', { class: 'lf-work-cast-links' }, [top10Btn, allBtn])
+    ]));
+
+    var list = el('div', { class: 'lf-work-cast-list' });
+    cast.slice(0, 8).forEach(function (c) {
+      var name = c.name || c.latin || '—';
+      var imgUrl = c.image || c.img || '';
+      var avatar = el('span', { class: 'lf-work-cast-avatar' }, [
+        el('span', { text: characterInitials(name) })
+      ]);
+      if (imgUrl) {
+        var img = el('img', { src: imgUrl, alt: name, loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' });
+        img.addEventListener('error', function () { try { img.remove(); } catch (e) {} });
+        avatar.appendChild(img);
+      }
+      var card = el('button', { type: 'button', class: 'lf-work-cast-card' }, [
+        avatar,
+        el('span', { class: 'lf-work-cast-name', dir: 'auto', text: name })
+      ]);
+      card.addEventListener('click', openRateStudio);
+      list.appendChild(card);
+    });
+    rail.appendChild(list);
+    hydrate(rail);
+  }
+
+  function enhanceCastRail(page, ctx) {
+    var storyPanel = page.querySelector('.lf-work-story-panel');
+    if (!storyPanel || !ctx.workId || !global.LorefyCharacterSystem) return;
+    var sys = global.LorefyCharacterSystem;
+    var workObj = ctx.work || { id: ctx.workId, title: ctx.title, type: ctx.format.split('·')[0] || '' };
+    try { if (typeof sys.isNormalBook === 'function' && sys.isNormalBook(workObj)) return; } catch (e) {}
+
+    var cacheKey = String(ctx.workId);
+    if (castCache.has(cacheKey)) {
+      var cached = castCache.get(cacheKey);
+      if (Array.isArray(cached)) renderCastRail(storyPanel, page, cached);
+      return;
+    }
+    if (typeof sys.loadCast !== 'function') return;
+    castCache.set(cacheKey, 'loading');
+    Promise.resolve(sys.loadCast(workObj, { allowNetwork: true })).then(function (res) {
+      var list = Array.isArray(res) ? res : (res && Array.isArray(res.cast) ? res.cast : []);
+      castCache.set(cacheKey, list);
+      if (storyPanel.isConnected) renderCastRail(storyPanel, page, list);
+    }).catch(function () {
+      castCache.set(cacheKey, []);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     4. Reading Pace & Completion Calculator (.lf-work-pace-strip)
      ------------------------------------------------------------------------ */
   function formatDuration(totalMinutes) {
     var mins = Math.max(1, Math.round(totalMinutes));
@@ -118,7 +436,6 @@
     var checkpoint = page.querySelector('.lf-work-log-checkpoint');
     if (!checkpoint) return;
     var existing = checkpoint.querySelector('.lf-work-pace-strip');
-    // Read actual chapter/page counts from progress text first (progress element uses 0..100%).
     var rawText = '';
     Array.prototype.forEach.call(checkpoint.children, function (child) {
       if (child !== existing) rawText += ' ' + String(child.textContent || '');
@@ -146,7 +463,7 @@
     }
     existing.setAttribute('data-pace-sig', sig);
     existing.textContent = '';
-    if (pace && pace.completed || pctOnly === 100) {
+    if ((pace && pace.completed) || pctOnly === 100) {
       existing.appendChild(el('span', { class: 'lf-work-pace-pill is-done' }, [
         icon('check-circle-2', 13),
         el('span', { text: uiText('100% · أتممت العمل بالكامل', '100% · Completed') })
@@ -165,13 +482,86 @@
   }
 
   /* ------------------------------------------------------------------------
-     2. Reviews Filter & Sort Toolbar (CSS-Only, Zero React DOM Mutation)
+     5. App Store Rating Histogram & Reviews Filter Toolbar (CSS-Only)
      ------------------------------------------------------------------------ */
   function parseReviewScore(card) {
     var scoreNode = card.querySelector('.lf-rating-display, [class*="rating"], [class*="score"]');
     var txt = scoreNode ? scoreNode.textContent : card.textContent;
     var m = String(txt || '').match(/([0-5](?:\.\d{1,2})?)/);
     return m ? parseFloat(m[1]) : 0;
+  }
+
+  function computeRatingHistogram(scores, fallbackAvg) {
+    var buckets = [0, 0, 0, 0, 0]; // index 0 = 5★, index 4 = 1★
+    var list = Array.isArray(scores) ? scores.filter(function (n) { return n > 0; }) : [];
+    if (list.length > 0) {
+      list.forEach(function (val) {
+        var star = Math.max(1, Math.min(5, Math.round(val)));
+        buckets[5 - star] += 1;
+      });
+      var sum = list.reduce(function (a, b) { return a + b; }, 0);
+      return {
+        avg: sum / list.length,
+        count: list.length,
+        pcts: buckets.map(function (c) { return Math.round((c / list.length) * 100); })
+      };
+    }
+    var avg = Number(fallbackAvg) || 0;
+    if (avg <= 0) return null;
+    // Quiet visual distribution centered around the work's public score when no written reviews exist yet
+    var weights = [5, 4, 3, 2, 1].map(function (star) {
+      var dist = Math.abs(star - avg);
+      return Math.exp(-dist * dist * 1.15);
+    });
+    var totalW = weights.reduce(function (a, b) { return a + b; }, 0) || 1;
+    return {
+      avg: avg,
+      count: 0,
+      pcts: weights.map(function (w) { return Math.round((w / totalW) * 100); })
+    };
+  }
+
+  function enhanceRatingSummary(page, ctx) {
+    var panel = page.querySelector('.lf-work-reviews-panel');
+    if (!panel) return;
+    var cards = Array.prototype.slice.call(panel.querySelectorAll('.lf-review-card'));
+    var scores = cards.map(parseReviewScore).filter(function (n) { return n > 0; });
+    var hist = computeRatingHistogram(scores, ctx.rating);
+    var box = panel.querySelector('.lf-work-rating-summary');
+    if (!hist) {
+      if (box) box.remove();
+      return;
+    }
+    var sig = [hist.avg.toFixed(1), hist.count, hist.pcts.join(','), isEn() ? 'en' : 'ar'].join('|');
+    if (box && box.getAttribute('data-hist-sig') === sig) return;
+    if (!box) {
+      box = el('section', { class: 'lf-work-rating-summary', 'aria-label': uiText('ملخص التقييمات', 'Ratings summary') });
+      var heading = panel.querySelector('.lf-work-panel-heading');
+      if (heading && heading.nextSibling) panel.insertBefore(box, heading.nextSibling);
+      else panel.insertBefore(box, panel.firstChild || null);
+    }
+    box.setAttribute('data-hist-sig', sig);
+    box.textContent = '';
+
+    var subLabel = hist.count > 0
+      ? uiText(hist.count + ' مراجعة', hist.count + (hist.count === 1 ? ' review' : ' reviews'))
+      : uiText('من 5', 'out of 5');
+
+    var barsWrap = el('div', { class: 'lf-work-rating-bars' });
+    [5, 4, 3, 2, 1].forEach(function (star, i) {
+      var fill = el('span', { class: 'lf-work-rating-bar-fill' });
+      fill.style.setProperty('--bar-pct', hist.pcts[i] + '%');
+      barsWrap.appendChild(el('div', { class: 'lf-work-rating-bar-row' }, [
+        el('span', { text: String(star) }),
+        el('span', { class: 'lf-work-rating-bar-track' }, [fill])
+      ]));
+    });
+
+    box.appendChild(el('div', { class: 'lf-work-rating-big' }, [
+      el('strong', { dir: 'ltr', text: hist.avg.toFixed(1) }),
+      el('small', { text: subLabel })
+    ]));
+    box.appendChild(barsWrap);
   }
 
   function enhanceReviewsFilter(page) {
@@ -229,7 +619,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     2.5 Visual Score Fill Bars inside Detailed Scores Bento (.lf-score-bar)
+     6. Visual Score Fill Bars inside Detailed Scores Bento (.lf-score-bar)
      ------------------------------------------------------------------------ */
   function enhanceScoreBars(page) {
     var tiles = page.querySelectorAll('.lf-detail-scores > div');
@@ -256,6 +646,36 @@
     });
   }
 
+  /* ------------------------------------------------------------------------
+     7. 1-Tap Bulk "Mark Through Chapter N Read" in Chapter Editor
+     ------------------------------------------------------------------------ */
+  function enhanceBulkChapterRead(page) {
+    var expandedItem = page.querySelector('.lf-chapter-item.is-expanded');
+    if (!expandedItem) return;
+    var editor = expandedItem.querySelector('.lf-chapter-editor');
+    var row = expandedItem.querySelector('.lf-chapter-row');
+    var markBtn = expandedItem.querySelector('.lf-chapter-read-mark');
+    if (!editor || !row || !markBtn) return;
+    var num = Number(row.getAttribute('data-chapter') || 0);
+    var alreadyRead = expandedItem.classList.contains('is-read') || markBtn.getAttribute('aria-pressed') === 'true';
+    var existing = editor.querySelector('.lf-chapter-bulk-read');
+    if (alreadyRead || !(num > 1)) {
+      if (existing) existing.remove();
+      return;
+    }
+    if (existing) return;
+    var bulkBtn = el('button', { type: 'button', class: 'lf-chapter-bulk-read' }, [
+      icon('check-check', 15),
+      el('span', { text: uiText('وصلت هنا · تحديد الفصول 1–' + num + ' كمقروء', 'Caught up here · Mark ch. 1–' + num + ' read') })
+    ]);
+    bulkBtn.addEventListener('click', function () {
+      flashConfirm(bulkBtn, uiText('تم التحديث', 'Updated'));
+      markBtn.click();
+    });
+    editor.insertBefore(bulkBtn, editor.firstChild || null);
+    hydrate(bulkBtn);
+  }
+
   function applyReviewTags(panel, list, bar) {
     var mode = panel.getAttribute('data-review-filter') || 'all';
     var cards = Array.prototype.slice.call(list.querySelectorAll('.lf-review-card'));
@@ -267,11 +687,7 @@
       var score = parseReviewScore(card);
       card.setAttribute('data-review-spoiler', hasSpoiler ? '1' : '0');
       card.setAttribute('data-review-recommended', isRec ? '1' : '0');
-      if (mode === 'top') {
-        card.style.order = String(-Math.round(score * 100));
-      } else {
-        card.style.order = String(idx);
-      }
+      card.style.order = mode === 'top' ? String(-Math.round(score * 100)) : String(idx);
       var hidden = (mode === 'safe' && hasSpoiler) || (mode === 'recommended' && !isRec);
       if (!hidden) visible++;
     });
@@ -290,7 +706,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. Community Discussions Strip for This Work (.lf-work-community-buzz)
+     8. Community Discussions Strip for This Work (.lf-work-community-buzz)
      ------------------------------------------------------------------------ */
   function matchingCommunityPosts(ctx) {
     var posts = [];
@@ -386,7 +802,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. 1-Tap Quick Quote Bottom Sheet (.lf-quick-quote-sheet)
+     9. 1-Tap Quick Quote Bottom Sheet (.lf-quick-quote-sheet) + Spec 020 Morph
      ------------------------------------------------------------------------ */
   function saveQuickQuoteToDiary(ctx, quoteText, chapterNum, spoiler) {
     var clean = String(quoteText || '').trim().slice(0, 400);
@@ -455,7 +871,9 @@
     saveBtn.addEventListener('click', function () {
       var entry = saveQuickQuoteToDiary(ctx, textarea.value, chapterInput.value, spoilerToggle.checked);
       if (!entry) return;
-      dismiss();
+      flashConfirm(saveBtn, uiText('تم الحفظ', 'Saved'));
+      toast(uiText('حُفظ الاقتباس في مذكراتك', 'Quote saved to your diary'));
+      global.setTimeout(dismiss, 420);
     });
     shareBtn.addEventListener('click', function () {
       var entry = saveQuickQuoteToDiary(ctx, textarea.value, chapterInput.value, false);
@@ -512,9 +930,15 @@
     var page = doc.querySelector('.lf-detail-page');
     if (!page) return;
     var ctx = currentWorkContext(page);
+    enhanceEmptyChrome(page);
+    enhanceStickyHeader(page, ctx);
+    enhanceInfoStrip(page, ctx);
+    enhanceCastRail(page, ctx);
     enhanceReadingPace(page, ctx);
     enhanceScoreBars(page);
+    enhanceRatingSummary(page, ctx);
     enhanceReviewsFilter(page);
+    enhanceBulkChapterRead(page);
     enhanceCommunityBuzz(page, ctx);
   }
   function schedule() {
@@ -539,12 +963,19 @@
 
   var api = {
     computeReadingPace: computeReadingPace,
+    computeRatingHistogram: computeRatingHistogram,
     formatDuration: formatDuration,
     saveQuickQuoteToDiary: saveQuickQuoteToDiary,
     openQuickQuoteSheet: openQuickQuoteSheet,
+    enhanceEmptyChrome: enhanceEmptyChrome,
+    enhanceStickyHeader: enhanceStickyHeader,
+    enhanceInfoStrip: enhanceInfoStrip,
+    enhanceCastRail: enhanceCastRail,
     enhanceReadingPace: enhanceReadingPace,
     enhanceScoreBars: enhanceScoreBars,
+    enhanceRatingSummary: enhanceRatingSummary,
     enhanceReviewsFilter: enhanceReviewsFilter,
+    enhanceBulkChapterRead: enhanceBulkChapterRead,
     enhanceCommunityBuzz: enhanceCommunityBuzz
   };
   if (typeof module === 'object' && module.exports) module.exports = api;

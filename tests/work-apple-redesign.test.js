@@ -28,6 +28,13 @@ test('work detail Apple redesign owns lorefy-screens layer, restores primary CTA
   // Fixes Character Studio 2-column grid-template-areas bug + symmetric Top-10 podium
   assert.match(css, /grid-template-areas:\s*"face"\s*"meta"\s*"score"\s*!important/);
   assert.match(css, /\.lf-ml-page \.lf-clx-rest/);
+  // Apple subtractions & v6 additions: hidden bottom nav on detail, collapsing bar, info strip, cast rail, histogram, bulk read
+  assert.match(css, /:has\(\.lf-detail-page\)\s*>\s*\.lf-bottom-nav[\s\S]*?display:\s*none\s*!important/);
+  assert.match(css, /\.lf-work-sticky-bar/);
+  assert.match(css, /\.lf-work-info-strip/);
+  assert.match(css, /\.lf-work-cast-rail/);
+  assert.match(css, /\.lf-work-rating-summary/);
+  assert.match(css, /\.lf-chapter-bulk-read/);
   assert.match(css, /\.lf-detail-scores > div > div:nth-child\(2\)/);
   assert.match(css, /\.lf-score-bar-fill/);
   assert.match(css, /\.lf-work-reviews-write-btn/);
@@ -55,11 +62,16 @@ test('work detail stylesheet is loaded before review-editor and precached in sw.
   const communityJs = read('modules/lorefy-community.js');
   const enhJs = read('modules/lorefy-work-enhancements.js');
   const css = read('styles/lorefy-work-apple.css');
-  assert.ok(index.includes('styles/lorefy-work-apple.css?v=20261211-work-apple-v5'));
-  assert.ok(index.includes('modules/lorefy-work-enhancements.js?v=20261211-work-enh-v3'));
+  assert.ok(index.includes('styles/lorefy-work-apple.css?v=20261211-work-apple-v6'));
+  assert.ok(index.includes('modules/lorefy-work-enhancements.js?v=20261211-work-enh-v4'));
   assert.ok(index.indexOf('styles/lorefy-work-apple.css') < index.indexOf('styles/lorefy-review-editor.css'));
-  assert.ok(sw.includes("'./styles/lorefy-work-apple.css?v=20261211-work-apple-v5'"));
-  assert.ok(sw.includes("'./modules/lorefy-work-enhancements.js?v=20261211-work-enh-v3'"));
+  assert.ok(sw.includes("'./styles/lorefy-work-apple.css?v=20261211-work-apple-v6'"));
+  assert.ok(sw.includes("'./modules/lorefy-work-enhancements.js?v=20261211-work-enh-v4'"));
+  assert.match(enhJs, /enhanceStickyHeader/);
+  assert.match(enhJs, /enhanceInfoStrip/);
+  assert.match(enhJs, /enhanceCastRail/);
+  assert.match(enhJs, /enhanceRatingSummary/);
+  assert.match(enhJs, /enhanceBulkChapterRead/);
   assert.match(enhJs, /enhanceScoreBars/);
   assert.match(enhJs, /lf-work-reviews-write-btn/);
   assert.match(chapterJs, /lf-work-discuss-action/);
@@ -146,4 +158,15 @@ test('work enhancements compute reading pace and persist canonical quick quotes 
   assert.equal(createdBars.length, 1);
   assert.equal(createdBars[0].getAttribute('data-score-pct'), '90%');
   assert.equal(createdBars[0].children[0].style.getPropertyValue('--score-pct'), '90%');
+
+  // App Store rating histogram aggregates real scores accurately and falls back cleanly
+  const histReal = api.computeRatingHistogram([5, 5, 4, 2], 0);
+  assert.equal(histReal.count, 4);
+  assert.equal(histReal.avg, 4);
+  assert.deepEqual(Array.from(histReal.pcts), [50, 25, 0, 25, 0]);
+  const histFallback = api.computeRatingHistogram([], 4.7);
+  assert.equal(histFallback.count, 0);
+  assert.equal(histFallback.avg, 4.7);
+  assert.ok(histFallback.pcts[0] > histFallback.pcts[4]);
+  assert.equal(api.computeRatingHistogram([], 0), null);
 });
