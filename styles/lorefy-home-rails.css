@@ -21,7 +21,7 @@
 html[dir="ltr"] .lf-home-switch[data-active="community"]::before { transform: translateX(100%); }
 .lf-app .lf-home-switch > button {
   min-height: 36px; padding: 0 10px; border: 0; border-radius: 999px; background: none; color: var(--ui-secondary);
-  font: inherit; font-size: 15px; font-weight: 700; letter-spacing: 0; cursor: pointer; transition: color 250ms ease;
+  font: inherit; font-size: 15px; font-weight: 700; letter-spacing: 0; cursor: pointer; transition: transform 150ms ease, opacity 150ms ease;
 }
 .lf-app .lf-home-switch > button[aria-selected="true"] { color: var(--ui-bg); }
 /* "Community" is wider than "المجتمع"; keep it whole in the same pill. */
