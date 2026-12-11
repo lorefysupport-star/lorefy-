@@ -199,7 +199,10 @@
 @container (min-width:480px) and (max-height:540px){
   .lf-export-body{display:grid!important;grid-template-columns:1fr 1.1fr;grid-template-rows:auto minmax(0,1fr);gap:8px}
   .lf-export-workspace{grid-row:span 2;display:flex!important;flex-direction:column;min-height:0}
-  .lf-export-stage{flex:1;height:auto!important;min-height:0!important}
+  .lf-export-stage{flex:1;height:auto!important;min-height:0!important;padding:6px!important}
+  .lf-export-stage:has(.lf-export-pages:not([hidden])){padding-bottom:44px!important}
+  .lf-export-formats{margin-top:4px!important}
+  .lf-export-info{min-height:24px!important;padding-block:0!important}
 }
 @container (max-width:479px) and (max-height:580px){
   .lf-export-stage{height:clamp(92px,calc(100cqh - 360px),220px)!important}

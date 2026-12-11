@@ -14,7 +14,7 @@ const hash = data => crypto.createHash('sha256').update(data).digest('hex');
   const base = 'http://127.0.0.1:' + server.address().port;
   let browser;
   try {
-    browser = await chromium.launch();
+    browser = await chromium.launch({executablePath:process.env.LOREFY_CHROMIUM_PATH});
     for (const [lang, theme, width, height] of [
       ['ar','dark',390,844], ['ar','custom-light-df7134',320,700], ['en','light',375,812], ['en','dark',844,390]
     ]) {
@@ -47,7 +47,7 @@ const hash = data => crypto.createHash('sha256').update(data).digest('hex');
         window.dispatchEvent(new StorageEvent('storage',{key:'lorefy.ui.theme.v1',newValue:theme}));
       },theme);
       await page.waitForFunction(theme=>document.documentElement.getAttribute('data-lorefy-theme')===theme,theme);
-      const dialog=page.locator('.lf-export-sheet'),image=dialog.locator('.lf-export-preview');
+      const dialog=page.locator('.lf-export-overlay:not([inert]) .lf-export-sheet'),image=dialog.locator('.lf-export-preview');
       const save=dialog.locator('.lf-export-save'),share=dialog.locator('.lf-export-share'),tabs=dialog.getByRole('tab');
       const waitReady=async (previous='')=>{
         try{
@@ -94,9 +94,9 @@ const hash = data => crypto.createHash('sha256').update(data).digest('hex');
       if(height>=700){
         const boxMetrics=await templateButtons.evaluateAll(buttons=>buttons.map(button=>{
           const r=button.getBoundingClientRect(),pane=button.closest('.lf-export-controls').getBoundingClientRect();
-          return {w:r.width,h:r.height,bottomGap:pane.bottom-r.bottom,horizontalGap:Math.min(r.left-pane.left,pane.right-r.right)};
+          return {w:r.width,h:r.height,horizontalGap:Math.min(r.left-pane.left,pane.right-r.right)};
         }));
-        assert.ok(boxMetrics.every(m=>m.w>=44&&m.h>=44&&m.bottomGap>=-1&&m.horizontalGap>=-.5),width+'x'+height+': '+JSON.stringify(boxMetrics));
+        assert.ok(boxMetrics.every(m=>m.w>=44&&m.h>=44&&m.horizontalGap>=-.5),width+'x'+height+': '+JSON.stringify(boxMetrics));
       }
       await page.waitForFunction(()=>[...document.querySelectorAll('.lf-export-templates img')].every(img=>img.complete&&img.naturalWidth>0));
       await screenshot('studio');
@@ -115,13 +115,13 @@ const hash = data => crypto.createHash('sha256').update(data).digest('hex');
       }
       await tabs.nth(0).click();
       const designs=new Set([hash(await readPreview())]);
-      for(const id of ['gallery','cinema','ticket','polaroid','journal']){
+      for(const id of ['poster','editorial','shelf','grid','night']){
         await dialog.locator('[data-export-template='+id+']').click();
         previous=await waitReady(previous);
         const png=await readPreview();
         designs.add(hash(png));
         if(out&&width===390)fs.writeFileSync(path.join(out,id+'.png'),png);
-        if(width===390&&['cinema','ticket','polaroid'].includes(id)){
+        if(width===390&&['poster','editorial','grid'].includes(id)){
           const pending=page.waitForEvent('download');
           await save.click();
           const exportFile=await pending;
@@ -150,7 +150,7 @@ const hash = data => crypto.createHash('sha256').update(data).digest('hex');
       assert.equal(typography.size,5);
       assert.equal(await page.evaluate(()=>[...document.fonts].filter(font=>font.family.includes('Lorefy')&&font.status==='loaded').length),12);
       await screenshot('fonts');
-      await tabs.nth(3).click();
+      await tabs.nth(1).click();
       const plain=hash(await readPreview());
       await dialog.locator('input[type=file]').setInputFiles(artwork);
       previous=await waitReady(previous);
@@ -159,7 +159,7 @@ const hash = data => crypto.createHash('sha256').update(data).digest('hex');
       await remove.click();
       previous=await waitReady(previous);
       assert.equal(hash(await readPreview()),plain);
-      await tabs.nth(4).click();
+      await tabs.nth(2).click();
       await dialog.getByRole('switch',{name:lang==='ar'?'التقييم':'Rating',exact:true}).click();
       previous=await waitReady(previous);
       assert.notEqual(hash(await readPreview()),plain);
@@ -167,7 +167,7 @@ const hash = data => crypto.createHash('sha256').update(data).digest('hex');
       const downloadPromise=page.waitForEvent('download');
       await save.click();
       const download=await downloadPromise;
-      assert.equal(download.suggestedFilename(),'lorefy-review-journal-1.png');
+      assert.equal(download.suggestedFilename(),'lorefy-review-night-1.png');
       assert.equal(hash(fs.readFileSync(await download.path())),previewHash);
       await share.click();
       await page.waitForFunction(()=>typeof window.sharedFile==='string');

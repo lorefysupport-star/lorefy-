@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v722-share-06';
+const CACHE = 'lorefy-v722-share-07';
 const freshAssetPaths = [
   '/launch/decorations/crafted/',
   '/launch/decorations/halloween/',
@@ -21,7 +21,7 @@ const CORE = [
  './launch/decorations/crafted/collections.json',
  './launch/decorations/halloween/collections.json',
  './launch/decorations/halloween/atlas-metadata.json',
- './styles/lorefy-share-composer.css?v=20261211-share-v6',
+ './styles/lorefy-share-composer.css?v=20261211-share-v7',
  './styles/lorefy-character-studio.css?v=20261202-studio-v1',
  './modules/lorefy-share-composer.js?v=20261211-share-v6',
  './modules/lorefy-image-upload.js?v=20261201-image-budget-v1',
