@@ -518,3 +518,10 @@ approved a mockup plus a gaming-app reference (upcoming, new releases, friends, 
 - Both `android/start` and `ui/apple-foundation` already point at Mumbai; `main` still points at the old project.
   Still open: new TestFlight build (owner), App Store Connect privacy/support URLs (old `lorefy-public` keeps serving them),
   pause the old project after a week (owner approval), delete WSL `~/lorefy-move` dumps.
+
+## Codex overnight UI/UX pass on Home (2026-12-11)
+
+- Codex CLI (worker) audited the app with the installed skills and wrote `docs/codex-ui-ux-audit-2026-12-11.md` (findings A1–A7, U1–U3, P1–P4, C1–C3, D1).
+- Fixed on Home rails (commit df9f27f, reviewed by Claude): native button roles for discovery and review cards (A1); "See more" moves focus to the Community tab (A2); review score uses `--ui-ink` on the tier tint, 3.92:1 → 5.80:1 (A6); full tab labels at 320 px (U3); per-rail loading/error status with retry (U1); same-count refresh repaints and stale responses are dropped (P1).
+- Native copies synced in d9ce1a2. Full suite: 3882/3883, only the known CRLF failure. android/start fast-forwarded locally; not pushed, no beta.
+- Not verified on device: the emulator app was signed out because the cut-over removed the Mumbai-only test account. TalkBack/VoiceOver and the remaining audit items (A3–A5, A7, U2, P2–P4, C1–C3, D1) are open.

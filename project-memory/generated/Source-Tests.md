@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-10T23:41:22.361Z
-Source commit: b39f17238517c9fd0380db3a1c3c0fde58215cb9
+Observed: 2026-12-11T08:32:07.078Z
+Source commit: d9ce1a2f0b5842b7d43d741f9e3000c057be526c
 
 # Tests Source Inventory
 
@@ -272,7 +272,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/home-feed-refinement.test.js](../../tests/home-feed-refinement.test.js) (3007 bytes)
 - [tests/home-immersive.test.js](../../tests/home-immersive.test.js) (2406 bytes)
 - [tests/home-like-stability.test.js](../../tests/home-like-stability.test.js) (7130 bytes)
-- [tests/home-rails.test.js](../../tests/home-rails.test.js) (2088 bytes)
+- [tests/home-rails.test.js](../../tests/home-rails.test.js) (9394 bytes)
 - [tests/home-resume-hierarchy.test.js](../../tests/home-resume-hierarchy.test.js) (4061 bytes)
 - [tests/home-social-discovery.test.js](../../tests/home-social-discovery.test.js) (4617 bytes)
 - [tests/icon-hydration-stability.test.js](../../tests/icon-hydration-stability.test.js) (1134 bytes)
