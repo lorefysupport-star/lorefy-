@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v722-share-15';
+const CACHE = 'lorefy-v722-share-16';
 const freshAssetPaths = [
   '/launch/decorations/crafted/',
   '/launch/decorations/halloween/',
@@ -23,7 +23,7 @@ const CORE = [
  './launch/decorations/halloween/atlas-metadata.json',
  './styles/lorefy-share-composer.css?v=20261211-share-r2-08',
  './styles/lorefy-character-studio.css?v=20261202-studio-v1',
- './modules/lorefy-share-composer.js?v=20261211-share-r2-15',
+ './modules/lorefy-share-composer.js?v=20261211-share-r2-16',
  './modules/lorefy-image-upload.js?v=20261201-image-budget-v1',
  './assets/share-fonts/cairo-ar.woff2',
  './assets/share-fonts/cairo.woff2',
@@ -227,7 +227,7 @@ const CORE = [
   './modules/lorefy-open-catalog.js?v=20261025-open-catalog-search-audit-v2',
   './modules/lorefy-api-catalog.js?v=20261211-live-explore-v4',
   './uploads/lorefy-data-part05.js?v=20261203-catalog-gcd-v1',
-  './modules/lorefy-growth-features.js?v=20261211-share-v6',
+  './modules/lorefy-growth-features.js?v=20261211-share-r2-16',
   './modules/lorefy-share-studio.js?v=20261211-share-v6',
   './uploads/files/lorefy-enrich.js?v=20261110-demand-v1',
   './launch/icons/icon-180.png',

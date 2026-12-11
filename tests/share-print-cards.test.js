@@ -121,6 +121,21 @@ test('night print gives ranked art and type adjacent lanes and closes the story 
   assert.ok(items[2].image.y-items[0].image.y-items[0].image.h < 26);
 });
 
+test('recap layouts position the chapter metric and activity differently and retain every stat', () => {
+  for (const subject of ['year','month']) for (const format of ['story','portrait','square']) {
+    const stats = Array.from({length:subject==='year'?4:3}, (_, i) => ({value:100-i,label:'Metric '+i}));
+    const model = share.normalize({kind:'recap',subject,stats,activity:[8,0,4,null],items:subject==='year'?[{name:'Cover'}]:[]});
+    const layouts = share.templates.map(({id})=>share.plan(model,share.settings({template:id,format}),0));
+    assert.equal(new Set(layouts.map(({recap})=>JSON.stringify([recap.stats[0],recap.chart]))).size,6);
+    for (const {recap,footerY} of layouts) {
+      assert.equal(recap.stats.length,stats.length);
+      for (const r of [...recap.stats,recap.chart]) {
+        assert.ok(r.w>0&&r.h>0&&r.y+r.h<=footerY);
+      }
+    }
+  }
+});
+
 test('author list options hand the ordered authors to the editable image studio', () => {
   const source = fs.readFileSync('modules/lorefy-profile-sections.js', 'utf8');
   let opened, focused = false;
