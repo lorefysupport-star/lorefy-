@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-11T15:41:49.478Z
-Source commit: 7a5ecf43fc5233b9725eef60f72c53cde0b343bf
+Observed: 2026-12-11T15:53:02.896Z
+Source commit: ede4cae1c1ecee86a2226daaa7e5fc0c3553c64e
 
 # Tests Source Inventory
 
@@ -484,6 +484,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/version-consistency.test.js](../../tests/version-consistency.test.js) (1460 bytes)
 - [tests/wikipedia-synopses.test.js](../../tests/wikipedia-synopses.test.js) (4107 bytes)
 - [tests/wood-shelf-clipping.test.js](../../tests/wood-shelf-clipping.test.js) (1555 bytes)
+- [tests/work-apple-redesign.test.js](../../tests/work-apple-redesign.test.js) (2413 bytes)
 - [tests/work-byline-typography.test.js](../../tests/work-byline-typography.test.js) (7909 bytes)
 - [tests/work-detail-language.test.js](../../tests/work-detail-language.test.js) (10740 bytes)
 - [tests/work-dislike-backend.test.js](../../tests/work-dislike-backend.test.js) (1627 bytes)

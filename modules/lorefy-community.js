@@ -1327,7 +1327,7 @@
     if (state.composeSheet && state.composeSheet.isConnected) return;
     if(state.composeSheet)closeComposerSheet();
     var options = initialText && typeof initialText === "object" && !Array.isArray(initialText) ? initialText : {};
-    state.attachment = quoteAttachment(options.attachment) || (typeof repostAttachment === "function" ? repostAttachment(options.attachment) : null) || null;
+    state.attachment = quoteAttachment(options.attachment) || (typeof repostAttachment === "function" ? repostAttachment(options.attachment) : null) || (typeof workTagAttachment === "function" ? workTagAttachment(options.attachment) : null) || null;
     var me = identity();
     var ownsSession=communitySession();
     var draftOwner = String(me.id || me.username || 'guest');
@@ -3145,6 +3145,12 @@
 
   function boot() {
     if (global.LorefyPageRefresh) global.LorefyPageRefresh.register('community-posts', function (context) { return loadPosts(true, false, context); });
+    global.addEventListener('lorefy:compose-work', function (event) {
+      var detail = event && event.detail;
+      if (!detail || !(detail.workId || detail.title)) return;
+      var ch = detail.workId && typeof readerProgressChapter === 'function' ? readerProgressChapter(detail.workId) : null;
+      openComposerSheet({ attachment: Object.assign({ kind:'work', chapter:ch || null }, detail) });
+    });
     enhance();
     ensureOwnerPostMetric();
     if (!state.loaded) loadPosts(false).then(ensureOwnerPostMetric);

@@ -1,0 +1,867 @@
+/* Sole owner of the Apple Obsidian Liquid Glass & Dinggao Motion redesign
+   for the Work Detail page, Chapters, Reviews, Relations, Sheets, and Character Studio.
+   Declared in @layer lorefy-screens (first in lorefy-ios-controls.css) so !important
+   rules cleanly outrank legacy work-cinema, work-studio, chapter-detail, and custom-glass
+   without disturbing legacy test contracts. */
+@layer lorefy-screens {
+
+/* --------------------------------------------------------------------------
+   0. Motion Keyframes & Dinggao Numeric Craft Tokens (Work Detail Scope)
+   -------------------------------------------------------------------------- */
+@keyframes lf-work-card-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes lf-work-menu-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes lf-work-sheet-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+html .lf-app.lf-app .lf-detail-page {
+  --lf-work-spring: cubic-bezier(0.22, 1.12, 0.36, 1);
+  --lf-work-press-down: 80ms ease-out;
+  --lf-work-press-release: 180ms cubic-bezier(0.22, 1.12, 0.36, 1);
+  --work-gutter: 18px;
+  --work-cover-width: 136px;
+  --work-cover-offset: 136px;
+  background: var(--ui-bg) !important;
+  color: var(--ui-ink) !important;
+}
+
+/* --------------------------------------------------------------------------
+   1. Hero Artwork, Floating Liquid Glass Controls & 14px Book Poster
+   -------------------------------------------------------------------------- */
+html .lf-app.lf-app .lf-detail-page .lf-detail-hero {
+  height: calc(var(--nc-top, 0px) + 216px) !important;
+  min-height: 238px !important;
+  border-radius: 0 !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-detail-hero > .lf-work-hero-scrim {
+  background: linear-gradient(
+    to bottom,
+    rgba(6, 7, 10, 0.34) 0%,
+    rgba(6, 7, 10, 0.06) 36%,
+    color-mix(in srgb, var(--ui-bg) 55%, transparent) 66%,
+    var(--ui-bg) 100%
+  ) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-detail-hero > .lf-work-hero-tools {
+  gap: 2px !important;
+  padding: 3px !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border-radius: 999px !important;
+  background: rgba(16, 18, 24, 0.68) !important;
+  backdrop-filter: blur(24px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 20px rgba(0, 0, 0, 0.32) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-navigation-back.lf-work-hero-control {
+  width: var(--work-hero-target, 42px) !important;
+  height: var(--work-hero-target, 42px) !important;
+  min-width: var(--work-hero-target, 42px) !important;
+  min-height: var(--work-hero-target, 42px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: 50% !important;
+  background: rgba(16, 18, 24, 0.68) !important;
+  color: #ffffff !important;
+  backdrop-filter: blur(24px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 20px rgba(0, 0, 0, 0.32) !important;
+  transition: transform var(--lf-work-press-release), background-color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-detail-hero > .lf-work-hero-tools > .lf-work-hero-control {
+  min-width: var(--work-hero-target, 40px) !important;
+  min-height: var(--work-hero-target, 40px) !important;
+  background: transparent !important;
+  border: 0 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: transform var(--lf-work-press-release), background-color 150ms ease !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-detail-hero > .lf-work-hero-tools > .lf-work-hero-control[aria-pressed="true"] {
+  background: rgba(139, 124, 246, 0.32) !important;
+  color: #ffffff !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-hero-control:not(:disabled):active {
+  transform: scale(0.94) !important;
+  opacity: 0.9 !important;
+  transition: transform var(--lf-work-press-down) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-poster {
+  border-radius: 14px !important;
+  border: 1px solid var(--lf-frame-border-strong, rgba(255, 255, 255, 0.18)) !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. Identity, Public Metrics, Reader Verdict & Primary CTA Action Bar
+   -------------------------------------------------------------------------- */
+html .lf-app.lf-app .lf-detail-page .lf-work-rating,
+html .lf-app.lf-app .lf-detail-page .lf-work-rating .lf-work-rating-value {
+  color: var(--lf-gold-ink, var(--ui-rating)) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-author-button {
+  color: var(--lf-editorial-accent, var(--ui-action)) !important;
+  font-weight: 600 !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-facts {
+  gap: 6px 8px !important;
+  margin-top: 2px !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-facts > span {
+  padding: 3px 10px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-inline-end: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 999px !important;
+  background: var(--lf-frame-glass, var(--ui-fill-soft)) !important;
+  color: var(--ui-secondary) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+}
+
+/* Verdict Capsules (Obsidian Glass + Dinggao 0.97 Tactile Press) */
+html .lf-app.lf-app .lf-detail-page .lf-work-vote {
+  min-height: 40px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 999px !important;
+  background: var(--lf-frame-glass, var(--ui-fill)) !important;
+  color: var(--ui-ink) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.08)) !important;
+  transition: transform var(--lf-work-press-release), background-color 180ms ease, border-color 180ms ease, color 180ms ease !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-vote.is-like[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--lf-editorial-accent, var(--ui-action)) 18%, var(--lf-frame-glass)) !important;
+  border-color: color-mix(in srgb, var(--lf-editorial-accent, var(--ui-action)) 46%, transparent) !important;
+  color: var(--lf-editorial-accent, var(--ui-action)) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-vote.is-dislike[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--ui-danger) 16%, var(--lf-frame-glass)) !important;
+  border-color: color-mix(in srgb, var(--ui-danger) 44%, transparent) !important;
+  color: var(--ui-danger) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-vote:active {
+  transform: scale(0.97) !important;
+  transition: transform var(--lf-work-press-down) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-vote-meter {
+  height: 4px !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--ui-danger) 45%, var(--lf-frame-glass)) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-vote-fill {
+  background: var(--lf-editorial-accent, var(--ui-action)) !important;
+  border-radius: 999px !important;
+  transition: transform 380ms var(--lf-work-spring) !important;
+}
+
+/* Primary Quick Actions Bar — Restores Clear Primary CTA vs Secondary Glass Hierarchy */
+html .lf-app.lf-app .lf-detail-page .lf-work-log .lf-chapter-quick-actions {
+  gap: 8px !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-quick-actions > .lf-chapter-quick-add {
+  min-height: 48px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--lf-editorial-accent, var(--ui-action)) 92%, #ffffff) 0%,
+    var(--lf-editorial-accent, var(--ui-action)) 100%
+  ) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--lf-editorial-accent, var(--ui-action)) 34%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+  transition: transform var(--lf-work-press-release), box-shadow 180ms ease !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-quick-actions > .lf-chapter-quick-add:active {
+  transform: scale(0.97) !important;
+  opacity: 0.94 !important;
+  transition: transform var(--lf-work-press-down) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-quick-actions > :is(.lf-chapter-quick-review, .lf-chapter-more) {
+  min-height: 48px !important;
+  border: 1px solid var(--lf-frame-border-strong, var(--ui-line)) !important;
+  border-radius: 999px !important;
+  background: var(--lf-frame-glass, var(--ui-fill)) !important;
+  color: var(--ui-ink) !important;
+  font-weight: 600 !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.08)) !important;
+  transition: transform var(--lf-work-press-release), background-color 140ms ease, border-color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-quick-actions > .lf-chapter-quick-review:active {
+  transform: scale(0.97) !important;
+  transition: transform var(--lf-work-press-down) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-quick-actions > .lf-chapter-more:active {
+  transform: scale(0.94) !important;
+  transition: transform var(--lf-work-press-down) !important;
+}
+
+/* Framed Reading Progress & Personal Rating Cards */
+html .lf-app.lf-app .lf-detail-page :is(.lf-work-log-heading, .lf-work-log-checkpoint) {
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 20px !important;
+  background: var(--lf-frame-surface, var(--ui-surface)) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.08)) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-log-heading h2,
+html .lf-app.lf-app .lf-detail-page .lf-work-log-checkpoint strong {
+  font-weight: 600 !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-personal-rating strong {
+  color: var(--lf-gold-ink, var(--ui-rating)) !important;
+  font-weight: 700 !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-log-checkpoint progress {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  height: 6px !important;
+  border-radius: 999px !important;
+  overflow: hidden !important;
+  background: var(--lf-frame-glass, var(--ui-fill)) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-log-checkpoint progress::-webkit-progress-bar {
+  background: var(--lf-frame-glass, var(--ui-fill)) !important;
+  border-radius: 999px !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-log-checkpoint progress::-webkit-progress-value {
+  background: var(--lf-editorial-accent, var(--ui-action)) !important;
+  border-radius: 999px !important;
+}
+
+/* More Options Popover Menu (Dinggao Spec 018 Calm Depth Scale + Concentric Radii) */
+html .lf-app.lf-app .lf-detail-page .lf-chapter-more-menu {
+  padding: 6px !important;
+  border: 1px solid var(--lf-frame-border-strong, var(--ui-line)) !important;
+  border-radius: 20px !important;
+  background: color-mix(in srgb, var(--lf-frame-surface, var(--ui-surface)) 94%, transparent) !important;
+  backdrop-filter: blur(28px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(160%) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.12)), 0 16px 42px rgba(0, 0, 0, 0.34) !important;
+  animation: lf-work-menu-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-more-menu > button {
+  border-radius: 14px !important;
+  min-height: 44px !important;
+  font-weight: 600 !important;
+  transition: transform var(--lf-work-press-release), background-color 130ms ease !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-more-menu > button:active {
+  transform: scale(0.97) !important;
+  transition: transform var(--lf-work-press-down) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-more-menu > button svg {
+  color: var(--lf-editorial-accent, var(--ui-action)) !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. Sticky Frosted Liquid Glass Segmented Section Nav (Story/Chapters/Reviews/Related)
+   -------------------------------------------------------------------------- */
+html .lf-app.lf-app .lf-detail-page nav.lf-work-section-nav {
+  position: sticky !important;
+  top: max(8px, calc(var(--nc-top, 0px) + 6px)) !important;
+  z-index: 12 !important;
+  display: grid !important;
+  grid-auto-flow: column !important;
+  grid-auto-columns: minmax(0, 1fr) !important;
+  grid-template-columns: none !important;
+  gap: 4px !important;
+  padding: 4px !important;
+  border: 1px solid var(--lf-frame-border-strong, var(--ui-line)) !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--lf-frame-glass, var(--ui-surface)) 86%, transparent) !important;
+  backdrop-filter: blur(26px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(160%) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.12)), 0 8px 24px rgba(0, 0, 0, 0.22) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page nav.lf-work-section-nav > button {
+  min-height: 40px !important;
+  padding: 6px 8px !important;
+  border: 0.5px solid transparent !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: var(--ui-muted) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  transition: transform var(--lf-work-press-release), background-color 200ms ease, color 180ms ease, border-color 180ms ease !important;
+}
+
+html .lf-app.lf-app .lf-detail-page nav.lf-work-section-nav > button[aria-selected="true"] {
+  background: var(--lf-frame-glass-active, var(--ui-surface)) !important;
+  border-color: var(--lf-frame-border, var(--ui-line)) !important;
+  color: var(--ui-ink) !important;
+  font-weight: 700 !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.14)), 0 2px 10px rgba(0, 0, 0, 0.18) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page nav.lf-work-section-nav > button:active {
+  transform: scale(0.97) !important;
+  opacity: 1 !important;
+  transition: transform var(--lf-work-press-down) !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. Story Tab: Editorial Synopsis Card, Score Breakdown & Reader Strip
+   -------------------------------------------------------------------------- */
+html .lf-app.lf-app .lf-detail-page .lf-work-story {
+  padding: 18px 18px 10px !important;
+  margin-bottom: 14px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 24px !important;
+  background: var(--lf-frame-surface, var(--ui-surface)) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.08)), 0 4px 18px rgba(0, 0, 0, 0.14) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-story > .lf-story-copy {
+  line-height: 1.82 !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-story-tools .lf-story-toggle {
+  color: var(--lf-editorial-accent, var(--ui-action)) !important;
+  font-weight: 700 !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-score-details {
+  margin: 0 0 18px !important;
+  padding: 4px 16px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 22px !important;
+  background: var(--lf-frame-surface, var(--ui-surface)) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.08)) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-score-details .lf-detail-scores {
+  gap: 8px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-detail-scores > div {
+  padding: 10px 8px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 14px !important;
+  background: var(--lf-frame-inset, var(--ui-fill-soft)) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-detail-scores > div strong,
+html .lf-app.lf-app .lf-detail-page .lf-detail-scores > div b {
+  color: var(--lf-gold-ink, var(--ui-rating)) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* Readers of this Work — Glass Pill Filter Tabs & Avatar Strip */
+html .lf-app.lf-app .lf-detail-page .lf-work-reader-tabs {
+  padding: 4px !important;
+  gap: 4px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 999px !important;
+  background: var(--lf-frame-glass, var(--ui-fill)) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-reader-tabs > button[aria-pressed] {
+  min-height: 36px !important;
+  padding: 4px 12px !important;
+  border: 0.5px solid transparent !important;
+  border-bottom: 0.5px solid transparent !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: var(--ui-muted) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  transition: transform var(--lf-work-press-release), background-color 160ms ease, color 160ms ease !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-reader-tabs > button[aria-pressed="true"] {
+  background: var(--lf-frame-glass-active, var(--ui-surface)) !important;
+  border-color: var(--lf-frame-border, var(--ui-line)) !important;
+  color: var(--ui-ink) !important;
+  font-weight: 700 !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.1)) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-reader-tabs > button:active {
+  transform: scale(0.97) !important;
+  transition: transform var(--lf-work-press-down) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-reader-item {
+  border-radius: 14px !important;
+  transition: transform var(--lf-work-press-release), background-color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-reader-item:active {
+  transform: scale(0.95) !important;
+  transition: transform var(--lf-work-press-down) !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. Chapters Tab: Reading Progress, Range Pills, Chapter Rows & Inline Editor
+   -------------------------------------------------------------------------- */
+html .lf-app.lf-app .lf-detail-page .lf-chapter-reading {
+  padding: 14px 16px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 20px !important;
+  background: var(--lf-frame-surface, var(--ui-surface)) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.08)) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-ranges {
+  gap: 8px !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-range-chip {
+  min-height: 32px !important;
+  height: 32px !important;
+  padding: 0 13px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 999px !important;
+  background: var(--lf-frame-glass, var(--ui-fill)) !important;
+  color: var(--ui-secondary) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  transition: transform var(--lf-work-press-release), background-color 160ms ease, color 160ms ease, border-color 160ms ease !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-range-chip.is-read {
+  color: var(--lf-editorial-accent, var(--ui-action)) !important;
+  border-color: color-mix(in srgb, var(--lf-editorial-accent, var(--ui-action)) 34%, transparent) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-range-chip[aria-pressed="true"] {
+  background: var(--lf-editorial-accent, var(--ui-action)) !important;
+  border-color: var(--lf-editorial-accent, var(--ui-action)) !important;
+  color: #ffffff !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-range-chip:active {
+  transform: scale(0.97) !important;
+  transition: transform var(--lf-work-press-down) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-jump {
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 14px !important;
+  background: var(--lf-frame-inset, var(--ui-fill-soft)) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-jump-toggle {
+  width: 40px !important;
+  height: 40px !important;
+  color: var(--lf-editorial-accent, var(--ui-action)) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-item {
+  border-bottom: 0.5px solid var(--lf-frame-border, var(--ui-line)) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-row {
+  border-radius: 16px !important;
+  padding: 10px 6px !important;
+  transition: background-color 150ms ease !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-art {
+  border-radius: 10px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  background: var(--lf-frame-inset, var(--ui-fill-soft)) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-item.is-next .lf-chapter-art {
+  box-shadow: inset 0 0 0 1.5px var(--lf-editorial-accent, var(--ui-action)) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-next-badge {
+  background: var(--lf-editorial-accent-soft, color-mix(in srgb, var(--ui-action) 16%, transparent)) !important;
+  color: var(--lf-editorial-accent, var(--ui-action)) !important;
+}
+
+/* Inline Chapter Editor & Reader Discussion Cards */
+html .lf-app.lf-app .lf-detail-page .lf-chapter-editor {
+  padding: 16px !important;
+  margin: 4px 0 14px !important;
+  border: 1px solid var(--lf-frame-border-strong, var(--ui-line)) !important;
+  border-radius: 20px !important;
+  background: var(--lf-frame-surface, var(--ui-surface)) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.08)) !important;
+  animation: lf-work-menu-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-note {
+  border-radius: 14px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  background: var(--lf-frame-inset, var(--ui-fill-soft)) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-star.is-filled {
+  color: var(--lf-gold-ink, var(--ui-rating)) !important;
+  background: var(--lf-gold-bg) !important;
+  box-shadow: inset 0 0 0 1px var(--lf-gold-border) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-editor-actions .lf-chapter-save {
+  border-radius: 999px !important;
+  padding: 0 18px !important;
+  background: var(--lf-editorial-accent, var(--ui-action)) !important;
+  color: #ffffff !important;
+  transition: transform var(--lf-work-press-release) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-editor-actions .lf-chapter-save:active {
+  transform: scale(0.97) !important;
+  transition: transform var(--lf-work-press-down) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-reader-review {
+  margin-bottom: 10px !important;
+  padding: 14px 16px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 20px !important;
+  background: var(--lf-frame-surface, var(--ui-surface)) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-chapter-reader-rating {
+  color: var(--lf-gold-ink, var(--ui-rating)) !important;
+  font-weight: 700 !important;
+}
+
+/* --------------------------------------------------------------------------
+   6. Reviews Tab — Fixes Edge-Hugging Padding + Staggered Obsidian Cards
+   -------------------------------------------------------------------------- */
+html .lf-app.lf-app .lf-detail-page .lf-review-card {
+  margin: 0 0 12px !important;
+  padding: 16px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 24px !important;
+  background: var(--lf-frame-surface, var(--ui-surface)) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.08)), 0 4px 18px rgba(0, 0, 0, 0.14) !important;
+  animation: lf-work-card-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-review-card:nth-child(1) { animation-delay: 0ms !important; }
+html .lf-app.lf-app .lf-detail-page .lf-review-card:nth-child(2) { animation-delay: 40ms !important; }
+html .lf-app.lf-app .lf-detail-page .lf-review-card:nth-child(3) { animation-delay: 80ms !important; }
+html .lf-app.lf-app .lf-detail-page .lf-review-card:nth-child(4) { animation-delay: 120ms !important; }
+html .lf-app.lf-app .lf-detail-page .lf-review-card:nth-child(5) { animation-delay: 160ms !important; }
+html .lf-app.lf-app .lf-detail-page .lf-review-card:nth-child(6) { animation-delay: 200ms !important; }
+html .lf-app.lf-app .lf-detail-page .lf-review-card:nth-child(n+7) { animation-delay: 0ms !important; }
+
+/* --------------------------------------------------------------------------
+   7. Related & Suggestions Tab: Framed Relation Cards & iOS Inset Action List
+   -------------------------------------------------------------------------- */
+html .lf-app.lf-app .lf-detail-page .lf-work-relations-list {
+  gap: 10px !important;
+  padding-top: 10px !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-relation {
+  min-height: 98px !important;
+  padding: 12px 14px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 20px !important;
+  background: var(--lf-frame-surface, var(--ui-surface)) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.08)) !important;
+  transition: transform var(--lf-work-press-release), border-color 160ms ease !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-relation:active {
+  transform: scale(0.98) !important;
+  transition: transform var(--lf-work-press-down) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-relation img,
+html .lf-app.lf-app .lf-detail-page .lf-work-relation-cover {
+  border-radius: 10px !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-work-relation small {
+  color: var(--lf-editorial-accent, var(--ui-action)) !important;
+  font-weight: 600 !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-free-read {
+  padding: 12px 16px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 18px !important;
+  background: var(--lf-frame-surface, var(--ui-surface)) !important;
+  color: var(--lf-editorial-accent, var(--ui-action)) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-product-detail-tools .lf-product-segment {
+  overflow: hidden !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 20px !important;
+  background: var(--lf-frame-surface, var(--ui-surface)) !important;
+  padding: 2px 14px !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-product-detail-tools .lf-product-segment > button {
+  min-height: 46px !important;
+  color: var(--lf-editorial-accent, var(--ui-action)) !important;
+  border-block-end: 0.5px solid var(--lf-frame-border, var(--ui-line)) !important;
+}
+
+html .lf-app.lf-app .lf-detail-page .lf-product-detail-tools .lf-product-segment > button:last-child {
+  border-block-end: 0 !important;
+}
+
+/* --------------------------------------------------------------------------
+   8. Work Sheets (Status, Cover, Review Studio) & Character Studio — Zero Legacy Mint
+   -------------------------------------------------------------------------- */
+html .lf-app.lf-app .lf-studio-overlay {
+  padding: calc(var(--nc-top, 0px) + 12px) 0 0 !important;
+  background: rgba(6, 6, 10, 0.56) !important;
+  backdrop-filter: blur(12px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(135%) !important;
+}
+
+html .lf-app.lf-app .lf-work-panel,
+html .lf-app.lf-app[data-screen="detail"] :is(.lf-work-status-sheet, .lf-work-cover-sheet, .lf-rating-sheet),
+html .lf-app.lf-app .lf-review-studio {
+  border-radius: 30px 30px 0 0 !important;
+  border: 1px solid var(--lf-frame-border-strong, var(--ui-line)) !important;
+  border-bottom: 0 !important;
+  background: color-mix(in srgb, var(--lf-frame-surface, var(--ui-surface)) 95%, transparent) !important;
+  backdrop-filter: blur(38px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(38px) saturate(165%) !important;
+  box-shadow: 0 -20px 64px rgba(0, 0, 0, 0.52), inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.14)) !important;
+  color: var(--ui-ink) !important;
+  animation: lf-work-sheet-rise 320ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+html .lf-app.lf-app .lf-work-panel .lf-studio-close,
+html .lf-app.lf-app[data-screen="detail"] .lf-rating-header button {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 50% !important;
+  background: var(--lf-frame-glass, var(--ui-fill)) !important;
+  color: var(--ui-ink) !important;
+  transition: transform var(--lf-work-press-release) !important;
+}
+
+html .lf-app.lf-app .lf-work-panel .lf-studio-close:active,
+html .lf-app.lf-app[data-screen="detail"] .lf-rating-header button:active {
+  transform: scale(0.94) !important;
+  transition: transform var(--lf-work-press-down) !important;
+}
+
+html .lf-app.lf-app .lf-work-panel .lf-studio-primary,
+html .lf-app.lf-app[data-screen="detail"] :is(.lf-work-status-sheet > button, .lf-rating-footer > button:not(:disabled)) {
+  min-height: 48px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--lf-editorial-accent, var(--ui-action)) 92%, #ffffff) 0%,
+    var(--lf-editorial-accent, var(--ui-action)) 100%
+  ) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--lf-editorial-accent, var(--ui-action)) 34%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+  transition: transform var(--lf-work-press-release) !important;
+}
+
+html .lf-app.lf-app .lf-work-panel .lf-studio-primary:not(:disabled):active,
+html .lf-app.lf-app[data-screen="detail"] .lf-rating-footer > button:not(:disabled):active {
+  transform: scale(0.97) !important;
+  transition: transform var(--lf-work-press-down) !important;
+}
+
+html .lf-app.lf-app .lf-work-panel .lf-studio-primary:disabled {
+  background: var(--lf-frame-glass, var(--ui-fill)) !important;
+  color: var(--ui-muted) !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  box-shadow: none !important;
+}
+
+html .lf-app.lf-app .lf-work-panel .lf-status-choices {
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 20px !important;
+  background: var(--lf-frame-inset, var(--ui-fill-soft)) !important;
+  padding: 4px !important;
+}
+
+html .lf-app.lf-app .lf-work-panel .lf-status-choices > button[aria-checked="true"] .lf-status-symbol,
+html .lf-app.lf-app .lf-work-panel .lf-status-choices > button > svg {
+  color: var(--lf-editorial-accent, var(--ui-action)) !important;
+}
+
+html .lf-app.lf-app .lf-work-panel .lf-studio-field input {
+  border-radius: 14px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  background: var(--lf-frame-inset, var(--ui-fill-soft)) !important;
+  color: var(--ui-ink) !important;
+}
+
+/* Review Studio Tabs & Cover Studio Selected Marks (Replace Legacy Mint Accent) */
+html .lf-app.lf-app .lf-review-studio .lf-review-studio-tabs {
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 999px !important;
+  background: var(--lf-frame-glass, var(--ui-fill)) !important;
+}
+
+html .lf-app.lf-app .lf-review-studio .lf-review-studio-tabs > button {
+  border-radius: 999px !important;
+  transition: transform var(--lf-work-press-release), background-color 160ms ease, color 160ms ease !important;
+}
+
+html .lf-app.lf-app .lf-review-studio .lf-review-studio-tabs > button[aria-selected="true"] {
+  border-color: var(--lf-frame-border, var(--ui-line)) !important;
+  background: var(--lf-frame-glass-active, var(--ui-surface)) !important;
+  color: var(--ui-ink) !important;
+  font-weight: 700 !important;
+}
+
+html .lf-app.lf-app .lf-review-studio .lf-rating-number {
+  color: var(--lf-gold-ink, var(--ui-rating)) !important;
+}
+
+html .lf-app.lf-app .lf-cover-studio-preview small {
+  color: var(--lf-editorial-accent, var(--ui-action)) !important;
+}
+
+html .lf-app.lf-app .lf-cover-studio-image,
+html .lf-app.lf-app .lf-cover-studio-large {
+  border-radius: 12px !important;
+  border-color: var(--lf-frame-border-strong, var(--ui-line)) !important;
+}
+
+html .lf-app.lf-app .lf-cover-studio-choice[aria-pressed="true"] .lf-cover-studio-image {
+  outline: 2px solid var(--lf-editorial-accent, var(--ui-action)) !important;
+  outline-offset: 3px !important;
+}
+
+html .lf-app.lf-app .lf-cover-studio-mark {
+  background: var(--lf-editorial-accent, var(--ui-action)) !important;
+  color: #ffffff !important;
+}
+
+html .lf-app.lf-app .lf-work-panel :is(button, input, textarea, summary):focus-visible,
+html .lf-app.lf-app .lf-review-studio :is(button, input, textarea):focus-visible {
+  outline: 2px solid var(--lf-editorial-accent, var(--ui-action)) !important;
+  outline-offset: 2px !important;
+}
+
+/* Character Studio Portal (Outside .lf-app — Obsidian Framed Cards + Warm Gold Scores) */
+html .lf-character-page.lf-character-studio .lf-character-page-shell {
+  background: var(--ui-bg, #0b0b0e) !important;
+}
+
+html .lf-character-page.lf-character-studio .lf-character-page-top {
+  background: color-mix(in srgb, var(--ui-bg, #0b0b0e) 86%, transparent) !important;
+  border-bottom: 0.5px solid var(--ui-line, rgba(255, 255, 255, 0.08)) !important;
+  backdrop-filter: blur(26px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(160%) !important;
+}
+
+html .lf-character-page.lf-character-studio .lf-character-rating-row {
+  border: 1px solid var(--ui-line, rgba(255, 255, 255, 0.1)) !important;
+  border-radius: 20px !important;
+  background: var(--ui-surface, rgba(22, 22, 27, 0.88)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 16px rgba(0, 0, 0, 0.16) !important;
+  overflow: hidden !important;
+}
+
+html .lf-character-page.lf-character-studio .lf-character-portrait,
+html .lf-character-page.lf-character-studio .lf-character-portrait > img {
+  border-radius: 19px 19px 0 0 !important;
+}
+
+html .lf-character-page.lf-character-studio .lf-character-score-value {
+  color: var(--lf-gold-ink, #e5b869) !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+html .lf-character-page.lf-character-studio .lf-character-rating-row:focus-within {
+  border-color: var(--lf-editorial-accent, var(--ui-action)) !important;
+}
+
+/* --------------------------------------------------------------------------
+   9. Accessibility: Reduced Motion & Reduced Transparency
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-transparency: reduce) {
+  html .lf-app.lf-app .lf-detail-page .lf-detail-hero > .lf-work-hero-tools,
+  html .lf-app.lf-app .lf-detail-page .lf-navigation-back.lf-work-hero-control,
+  html .lf-app.lf-app .lf-detail-page nav.lf-work-section-nav,
+  html .lf-app.lf-app .lf-detail-page .lf-chapter-more-menu,
+  html .lf-app.lf-app .lf-work-panel,
+  html .lf-app.lf-app .lf-review-studio {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--ui-surface) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html .lf-app.lf-app .lf-detail-page *,
+  html .lf-app.lf-app .lf-work-panel *,
+  html .lf-app.lf-app .lf-review-studio * {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  html .lf-app.lf-app .lf-detail-page button:active {
+    transform: none !important;
+  }
+}
+
+}

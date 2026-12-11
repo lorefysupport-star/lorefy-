@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-11T15:41:49.478Z
-Source commit: 7a5ecf43fc5233b9725eef60f72c53cde0b343bf
+Observed: 2026-12-11T15:53:02.896Z
+Source commit: ede4cae1c1ecee86a2226daaa7e5fc0c3553c64e
 
 # Modules Source Inventory
 
@@ -30,12 +30,12 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-catalog-updater.js](../../modules/lorefy-catalog-updater.js) (12934 bytes)
 - [modules/lorefy-catalog-worker.js](../../modules/lorefy-catalog-worker.js) (3316 bytes)
 - [modules/lorefy-chapter-detail-core.js](../../modules/lorefy-chapter-detail-core.js) (4973 bytes)
-- [modules/lorefy-chapter-detail.js](../../modules/lorefy-chapter-detail.js) (52424 bytes)
+- [modules/lorefy-chapter-detail.js](../../modules/lorefy-chapter-detail.js) (53483 bytes)
 - [modules/lorefy-chapter-metadata.js](../../modules/lorefy-chapter-metadata.js) (13740 bytes)
 - [modules/lorefy-character-system.js](../../modules/lorefy-character-system.js) (101756 bytes)
 - [modules/lorefy-comics-search.js](../../modules/lorefy-comics-search.js) (4460 bytes)
 - [modules/lorefy-comics-taxonomy.js](../../modules/lorefy-comics-taxonomy.js) (13310 bytes)
-- [modules/lorefy-community.js](../../modules/lorefy-community.js) (197076 bytes)
+- [modules/lorefy-community.js](../../modules/lorefy-community.js) (197575 bytes)
 - [modules/lorefy-cover-api.js](../../modules/lorefy-cover-api.js) (35890 bytes)
 - [modules/lorefy-cover-media.js](../../modules/lorefy-cover-media.js) (9447 bytes)
 - [modules/lorefy-crafted-crochet.js](../../modules/lorefy-crafted-crochet.js) (3105 bytes)
