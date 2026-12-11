@@ -114,6 +114,13 @@ test('a full cover grid uses the same small gutter between tiles in every format
   }
 });
 
+test('night print gives ranked art and type adjacent lanes and closes the story row gaps', () => {
+  const model = share.normalize({kind:'top',items:Array.from({length:6}, (_, i) => ({name:'Character '+i}))});
+  const {items} = share.plan(model,share.settings({template:'night',format:'story'}),0);
+  assert.ok(items.every(row => row.rankBox.x >= row.image.x+row.image.w));
+  assert.ok(items[2].image.y-items[0].image.y-items[0].image.h < 26);
+});
+
 test('author list options hand the ordered authors to the editable image studio', () => {
   const source = fs.readFileSync('modules/lorefy-profile-sections.js', 'utf8');
   let opened, focused = false;
