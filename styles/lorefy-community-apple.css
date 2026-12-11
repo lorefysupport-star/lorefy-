@@ -1,0 +1,2862 @@
+/* Sole owner of the Apple-distinctive Community redesign.
+   Declared in @layer lorefy-screens (first in lorefy-ios-controls.css) so !important
+   rules cleanly outrank legacy unlayered and later-layered stylesheets without
+   disturbing legacy test contracts or leaking into Home / Explore / Profile. */
+@layer lorefy-screens {
+
+/* Theme-aware Obsidian Glass Frame & Editorial Accent Tokens:
+   Matches the flagship Apple dark obsidian glass aesthetic while adapting cleanly
+   to Light Mode, all 5 Soft Preset Themes, and Custom Glass Themes. */
+html .lf-app.lf-app {
+  --lf-community-tint: var(--ui-action, #007aff);
+  --lf-editorial-accent: var(--ui-action, #6e56cf);
+  --lf-editorial-accent-soft: color-mix(in srgb, var(--ui-action, #6e56cf) 14%, transparent);
+  --lf-frame-surface: var(--ui-surface);
+  --lf-frame-inset: color-mix(in srgb, var(--ui-fill-soft) 86%, var(--ui-surface));
+  --lf-frame-glass: color-mix(in srgb, var(--ui-surface) 78%, var(--ui-fill));
+  --lf-frame-glass-active: var(--ui-surface);
+  --lf-frame-border: var(--ui-line);
+  --lf-frame-border-strong: var(--ui-separator, var(--ui-line));
+  --lf-frame-sheen: rgba(255, 255, 255, 0.55);
+  --lf-gold-ink: #9c6200;
+  --lf-gold-bg: rgba(208, 146, 36, 0.12);
+  --lf-gold-border: rgba(208, 146, 36, 0.28);
+}
+html .lf-app.lf-app.is-light,
+html:not([data-lorefy-theme]) .lf-app.lf-app:not(.is-dark):not(.is-pink):not(.is-sage):not(.is-sky):not(.is-sand):not(.is-lavender):not(.is-custom),
+html[data-lorefy-theme="light"] .lf-app.lf-app {
+  --lf-community-tint: #007aff;
+  --lf-editorial-accent: #7c68ee;
+  --lf-editorial-accent-soft: rgba(124, 104, 238, 0.13);
+}
+html[data-lorefy-theme="dark"] .lf-app.lf-app,
+html .lf-app.lf-app.is-dark:not(.is-custom) {
+  --lf-community-tint: #409cff;
+  --lf-editorial-accent: #8b7cf6;
+  --lf-editorial-accent-soft: rgba(167, 155, 250, 0.18);
+  --lf-frame-surface: #15151a;
+  --lf-frame-inset: rgba(255, 255, 255, 0.04);
+  --lf-frame-glass: rgba(255, 255, 255, 0.065);
+  --lf-frame-glass-active: rgba(255, 255, 255, 0.145);
+  --lf-frame-border: rgba(255, 255, 255, 0.115);
+  --lf-frame-border-strong: rgba(255, 255, 255, 0.19);
+  --lf-frame-sheen: rgba(255, 255, 255, 0.08);
+  --lf-gold-ink: #e8b856;
+  --lf-gold-bg: rgba(226, 174, 70, 0.14);
+  --lf-gold-border: rgba(232, 184, 86, 0.32);
+}
+
+/* Vibrant tappable hashtags & @mentions across Feed and Conversation Thread */
+html .lf-app.lf-app :is(.lf-post-tag, .lf-post-mention) {
+  color: var(--lf-community-tint) !important;
+  font-weight: 600 !important;
+  border-radius: 6px !important;
+  padding: 0 2px !important;
+  transition: background-color 140ms ease, opacity 140ms ease !important;
+}
+
+html .lf-app.lf-app :is(.lf-post-tag, .lf-post-mention):active {
+  background: color-mix(in srgb, var(--lf-community-tint) 16%, transparent) !important;
+}
+
+/* --------------------------------------------------------------------------
+   1. Home | Community Switch, Circular Glass Controls & Capsule Feed Tabs
+   -------------------------------------------------------------------------- */
+html .lf-app.lf-app .lf-home-screen .lf-home-switch {
+  padding: 3px !important;
+  border: 1px solid var(--lf-frame-border-strong) !important;
+  border-radius: 999px !important;
+  background: var(--lf-frame-glass) !important;
+  backdrop-filter: blur(24px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(155%) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen), 0 6px 20px rgba(0, 0, 0, 0.22) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen .lf-home-switch::before {
+  background: var(--lf-frame-glass-active) !important;
+  border: 0.5px solid var(--lf-frame-border) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen), 0 2px 10px rgba(0, 0, 0, 0.22) !important;
+  transition: transform 320ms var(--lf-spring, cubic-bezier(0.23, 1, 0.32, 1)) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen .lf-home-switch > button {
+  color: var(--ui-muted) !important;
+  font-weight: 600 !important;
+  transition: color 200ms ease, transform 110ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen .lf-home-switch > button[aria-selected="true"] {
+  color: var(--ui-ink) !important;
+  font-weight: 700 !important;
+}
+
+html .lf-app.lf-app .lf-home-screen .lf-home-switch > button:active {
+  transform: scale(0.96) !important;
+}
+
+/* Circular Frosted Glass Header Buttons (Notifications & Compose) */
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] > .lf-social-header {
+  background: color-mix(in srgb, var(--ui-bg) 82%, transparent) !important;
+  backdrop-filter: blur(26px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(155%) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-greeting-row :is(.lf-icon-button, .lf-community-compose-fab, .lf-social-avatar) {
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  border-radius: 50% !important;
+  border: 1px solid var(--lf-frame-border-strong) !important;
+  background: var(--lf-frame-glass) !important;
+  color: var(--ui-ink) !important;
+  backdrop-filter: blur(22px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(150%) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen), 0 4px 14px rgba(0, 0, 0, 0.22) !important;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-greeting-row :is(.lf-icon-button, .lf-community-compose-fab, .lf-social-avatar):active {
+  transform: scale(0.92) !important;
+}
+
+/* Seamless Sticky Full-Width Capsule Bar (For You | Following) */
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] > .lf-home-community-heading {
+  position: sticky !important;
+  top: var(--cinema-chrome, calc(var(--nc-top, 0px) + 72px)) !important;
+  z-index: 16 !important;
+  padding: 6px 14px 12px !important;
+  border-bottom: 0 !important;
+  background: color-mix(in srgb, var(--ui-bg) 84%, transparent) !important;
+  backdrop-filter: blur(24px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(155%) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-home-feed-tabs, .lf-community-tabs) {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  margin: 0 !important;
+  padding: 4px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  border-radius: 999px !important;
+  background: var(--lf-frame-glass) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-home-feed-tabs, .lf-community-tabs) > button {
+  min-height: 38px !important;
+  padding: 6px 12px !important;
+  border: 1px solid transparent !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: var(--ui-muted) !important;
+  font-size: var(--type-subhead) !important;
+  font-weight: 600 !important;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 110ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-home-feed-tabs, .lf-community-tabs) > button:is([aria-selected="true"], .is-active) {
+  background: var(--lf-frame-glass-active) !important;
+  border-color: var(--lf-frame-border) !important;
+  color: var(--ui-ink) !important;
+  font-weight: 700 !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen), 0 2px 10px rgba(0, 0, 0, 0.18) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-home-feed-tabs, .lf-community-tabs) > button:active {
+  transform: scale(0.97) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] > .lf-community-page {
+  background: transparent !important;
+  padding-inline: 0 !important;
+  padding-bottom: calc(var(--nc-bottom, 0px) + 124px) !important;
+}
+
+/* Floating New Activity Pill (Liquid Glass Functional Layer) */
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-updates {
+  top: calc(var(--cinema-chrome, 72px) + 70px) !important;
+  padding: 0 18px !important;
+  min-height: 44px !important;
+  border: 1px solid color-mix(in srgb, var(--ui-on-action) 20%, transparent) !important;
+  border-radius: 999px !important;
+  background: var(--ui-action-fill, var(--ui-action)) !important;
+  color: var(--ui-on-action-fill, var(--ui-on-action)) !important;
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--ui-action) 34%, transparent), 0 2px 6px rgba(0, 0, 0, 0.14) !important;
+  font-size: var(--type-footnote) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), opacity 160ms ease !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-updates:active {
+  transform: scale(0.96) !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. Editorial Trending Strip (Obsidian Framed Cards with 2:3 Mini Covers)
+   -------------------------------------------------------------------------- */
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-trending {
+  order: -2 !important;
+  margin: 2px 0 14px !important;
+  padding: 2px 0 6px !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-trending > header {
+  display: none !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-trending-row {
+  gap: 10px !important;
+  padding: 2px 14px 4px !important;
+  scroll-snap-type: x mandatory !important;
+  scroll-padding-inline: 14px !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-trending-tag, .lf-trending-work) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  min-width: 176px !important;
+  max-width: 220px !important;
+  min-height: 82px !important;
+  padding: 10px 12px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  border-radius: 18px !important;
+  background: var(--lf-frame-surface) !important;
+  color: var(--ui-ink) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen), 0 4px 16px rgba(0, 0, 0, 0.16) !important;
+  scroll-snap-align: start !important;
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), border-color 160ms ease !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-trending-tag, .lf-trending-work):active {
+  transform: scale(0.965) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-trending-copy {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-trending-tag, .lf-trending-work) strong {
+  color: var(--ui-ink) !important;
+  font-size: var(--type-subhead) !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0 !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-trending-sub {
+  color: var(--ui-muted) !important;
+  font-size: var(--type-caption) !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-trending-stat,
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-trending-tag, .lf-trending-work) small {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  margin-top: 3px !important;
+  color: var(--ui-secondary) !important;
+  font-size: var(--type-caption) !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-trending-stat svg {
+  color: var(--ui-muted) !important;
+  width: 12px !important;
+  height: 12px !important;
+  flex: none !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-trending-cover {
+  display: grid !important;
+  place-items: center !important;
+  width: 44px !important;
+  height: 62px !important;
+  flex: 0 0 44px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--lf-frame-border-strong) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+  background: var(--ui-fill) !important;
+  color: var(--ui-muted) !important;
+  overflow: hidden !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. Unified Obsidian Framed Community Cards — Standalone Posts & Reviews
+   -------------------------------------------------------------------------- */
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-post-list {
+  border-top: 0 !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(article.lf-community-post-card, article.lf-community-review-post) {
+  width: auto !important;
+  max-width: calc(100% - 28px) !important;
+  margin: 0 14px 14px !important;
+  padding: 18px 16px 10px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  border-radius: 24px !important;
+  background: var(--lf-frame-surface) !important;
+  color: var(--ui-ink) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen), 0 6px 24px rgba(0, 0, 0, 0.2) !important;
+  overflow: hidden !important;
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms ease !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] article.lf-community-post-card.has-open-post-menu {
+  overflow: visible !important;
+  z-index: 6 !important;
+}
+
+/* Subtle tactile confirmation when tapping a post card (not when tapping inner controls) */
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] article.lf-community-post-card:not(:has(button:active, summary:active)):active {
+  transform: scale(0.988) !important;
+}
+
+/* Unified Author Header */
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-post-header {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-height: 44px !important;
+  margin-block-end: 12px !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-post-avatar {
+  width: 42px !important;
+  height: 42px !important;
+  flex: 0 0 42px !important;
+  border: 1px solid var(--lf-frame-border-strong) !important;
+  border-radius: 50% !important;
+  background: var(--ui-fill) !important;
+  color: var(--ui-ink) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-post-author strong {
+  color: var(--ui-ink) !important;
+  font-size: var(--type-subhead) !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0 !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-post-author small {
+  color: var(--ui-muted) !important;
+  font-size: var(--type-caption) !important;
+  line-height: 1.3 !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-post-time {
+  color: var(--ui-muted) !important;
+  font-size: var(--type-caption) !important;
+  font-variant-numeric: tabular-nums !important;
+  white-space: nowrap !important;
+}
+
+/* Warm Gold Badge Pill for Featured Kinds (Quotes / Lists / Tops) */
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-post-kind:not(.is-text) {
+  display: inline-flex !important;
+  align-items: center !important;
+  min-height: 26px !important;
+  padding: 3px 11px !important;
+  border-radius: 999px !important;
+  background: var(--lf-gold-bg) !important;
+  border: 1px solid var(--lf-gold-border) !important;
+  color: var(--lf-gold-ink) !important;
+  font-size: var(--type-caption) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+}
+
+/* Review Card Author & Warm-Gold Frosted Feather Rating Capsule */
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] article.lf-community-review-post > span {
+  top: 18px !important;
+  inset-inline-start: 16px !important;
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 50% !important;
+  overflow: hidden !important;
+  border: 1px solid var(--lf-frame-border-strong) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] article.lf-community-review-post .lf-community-author-row {
+  padding-inline-start: 52px !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] article.lf-community-review-post .lf-community-author-row > span:first-child {
+  color: var(--ui-ink) !important;
+  font-size: var(--type-subhead) !important;
+  font-weight: 700 !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] article.lf-community-review-post .lf-cinema-review-score {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  min-height: 30px !important;
+  padding: 4px 12px !important;
+  margin-inline-end: 36px !important;
+  border-radius: 999px !important;
+  background: var(--lf-gold-bg) !important;
+  border: 1px solid var(--lf-gold-border) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] article.lf-community-review-post .lf-cinema-review-score :is(b, span, svg) {
+  color: var(--lf-gold-ink) !important;
+  font-weight: 700 !important;
+}
+
+/* Editorial Post & Review Typography */
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-post-body {
+  margin: 4px 0 12px !important;
+  color: var(--ui-ink) !important;
+  font-size: 15.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.72 !important;
+  letter-spacing: 0 !important;
+  text-align: start !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] article.lf-community-review-post .lf-community-review-copy {
+  margin: 12px 0 14px !important;
+  padding-inline-start: 14px !important;
+  border-inline-start: 3px solid var(--lf-editorial-accent) !important;
+  color: var(--ui-ink) !important;
+  font-size: 15.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.72 !important;
+  letter-spacing: 0 !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-post-read-more {
+  display: inline-flex !important;
+  align-items: center !important;
+  min-height: 36px !important;
+  margin: -4px 0 8px !important;
+  padding: 0 2px !important;
+  color: var(--lf-community-tint) !important;
+  font-size: var(--type-footnote) !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-post-read-more:hover {
+  text-decoration: underline !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. Nested Work Frames, Editorial Lavender Quote Bar & Frosted Spoiler Gate
+   -------------------------------------------------------------------------- */
+/* Nested Framed Work Box inside Reviews */
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] article.lf-community-review-post .lf-community-work-card {
+  margin: 0 0 10px !important;
+  padding: 12px 14px !important;
+  gap: 12px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  border-radius: 18px !important;
+  background: var(--lf-frame-inset) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen) !important;
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] article.lf-community-review-post .lf-community-work-card:active {
+  transform: scale(0.98) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] article.lf-community-review-post .lf-review-work-art {
+  width: 46px !important;
+  height: 66px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28) !important;
+}
+
+/* Signature Editorial Quote Block (Clean Lavender Bar + Separate Nested Work Frame) */
+html .lf-app.lf-app :is(.lf-community-post-card, .lf-community-composer-attachment) .lf-community-quote-attachment {
+  position: relative !important;
+  margin: 12px 0 10px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--ui-ink) !important;
+  overflow: visible !important;
+}
+
+html .lf-app.lf-app :is(.lf-community-post-card, .lf-community-composer-attachment) .lf-community-quote-attachment::before {
+  display: none !important;
+}
+
+html .lf-app.lf-app :is(.lf-community-post-card, .lf-community-composer-attachment) .lf-community-quote-attachment blockquote {
+  position: relative !important;
+  margin: 0 0 14px !important;
+  padding: 2px 0 !important;
+  padding-inline-start: 14px !important;
+  border-inline-start: 3px solid var(--lf-editorial-accent) !important;
+  color: var(--ui-ink) !important;
+  font-size: 15.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.72 !important;
+}
+
+/* Separate Framed Inner Work Card below Quote */
+html .lf-app.lf-app :is(.lf-community-post-card, .lf-community-composer-attachment) .lf-community-quote-source {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 12px 14px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  border-radius: 18px !important;
+  background: var(--lf-frame-inset) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen) !important;
+}
+
+html .lf-app.lf-app :is(.lf-community-post-card, .lf-community-composer-attachment) .lf-community-quote-cover {
+  width: 44px !important;
+  height: 64px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28) !important;
+  background: var(--ui-fill) !important;
+  color: var(--lf-editorial-accent) !important;
+}
+
+html .lf-app.lf-app :is(.lf-community-post-card, .lf-community-composer-attachment) .lf-community-quote-source strong {
+  color: var(--ui-ink) !important;
+  font-size: var(--type-subhead) !important;
+  font-weight: 700 !important;
+}
+
+html .lf-app.lf-app :is(.lf-community-post-card, .lf-community-composer-attachment) .lf-community-quote-source small {
+  color: var(--ui-muted) !important;
+  font-size: var(--type-caption) !important;
+}
+
+/* Nested List & Character Ranking Gallery */
+html .lf-app.lf-app .lf-community-post-card .lf-community-attachment {
+  margin: 10px 0 10px !important;
+  padding: 12px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  border-radius: 18px !important;
+  background: var(--lf-frame-inset) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen) !important;
+}
+
+html .lf-app.lf-app .lf-community-post-card .lf-community-attachment-grid {
+  gap: 8px !important;
+}
+
+html .lf-app.lf-app .lf-community-post-card .lf-community-attachment-item {
+  aspect-ratio: 2 / 3 !important;
+  border-radius: 11px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24) !important;
+}
+
+html .lf-app.lf-app .lf-community-post-card .lf-community-attachment-item small {
+  width: 22px !important;
+  height: 22px !important;
+  inset-inline-start: 6px !important;
+  bottom: 6px !important;
+  background: rgba(16, 16, 22, 0.76) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.25) !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* Luminous Frosted Glass Spoiler Capsule over Blurred Preview */
+html .lf-app.lf-app .lf-post-spoiler-wrap {
+  position: relative !important;
+  margin: 4px 0 12px !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+}
+
+html .lf-app.lf-app .lf-post-spoiler-wrap.is-masked .lf-community-post-body {
+  display: block !important;
+  margin: 0 !important;
+  padding: 18px 12px !important;
+  filter: blur(8px) !important;
+  opacity: 0.48 !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  pointer-events: none !important;
+  transition: filter 260ms cubic-bezier(0.23, 1, 0.32, 1), opacity 260ms ease !important;
+}
+
+html .lf-app.lf-app .lf-post-spoiler-wrap .lf-post-spoiler-gate {
+  position: absolute !important;
+  inset: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 12px !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  background: radial-gradient(circle at center, color-mix(in srgb, var(--lf-frame-surface) 28%, transparent) 0%, color-mix(in srgb, var(--lf-frame-surface) 58%, transparent) 100%) !important;
+  backdrop-filter: blur(3px) !important;
+  -webkit-backdrop-filter: blur(3px) !important;
+  color: var(--ui-ink) !important;
+  cursor: pointer !important;
+}
+
+html .lf-app.lf-app .lf-post-spoiler-wrap .lf-post-spoiler-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-height: 42px !important;
+  padding: 9px 20px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--lf-frame-border-strong) !important;
+  background: color-mix(in srgb, var(--lf-frame-surface) 74%, var(--lf-frame-glass-active)) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34), inset 0 1px 0 var(--lf-frame-sheen) !important;
+  color: var(--ui-ink) !important;
+  font-size: var(--type-footnote) !important;
+  font-weight: 700 !important;
+  transition: transform 130ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+
+html .lf-app.lf-app .lf-post-spoiler-wrap .lf-post-spoiler-gate:active .lf-post-spoiler-pill {
+  transform: scale(0.95) !important;
+}
+
+html .lf-app.lf-app .lf-post-spoiler-wrap .lf-post-spoiler-pill svg {
+  color: var(--lf-gold-ink) !important;
+  flex: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. Unified 5-Action Bar (Press Feedback & Spring Pop)
+   -------------------------------------------------------------------------- */
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-community-action-row, .lf-community-post-actions) {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  margin: 6px -4px 0 !important;
+  padding: 4px 0 2px !important;
+  border-top: 0.5px solid color-mix(in srgb, var(--ui-line) 72%, transparent) !important;
+  background: transparent !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-community-action-row, .lf-community-post-actions) > button {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  border-radius: 12px !important;
+  color: var(--ui-muted) !important;
+  font-size: var(--type-footnote) !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums !important;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease, color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-community-action-row, .lf-community-post-actions) > button:active {
+  transform: scale(0.92) !important;
+  background: var(--ui-fill) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-community-like-button, .lf-community-post-like).is-active {
+  color: var(--ui-danger) !important;
+  background: color-mix(in srgb, var(--ui-danger) 10%, transparent) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-community-like-button, .lf-community-post-like).is-active svg {
+  fill: currentColor !important;
+  animation: lf-heart-pop 280ms var(--lf-spring, cubic-bezier(0.23, 1, 0.32, 1)) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-community-save-button, .lf-community-post-actions > button:nth-child(4))[aria-pressed="true"] {
+  color: var(--lf-community-tint, var(--ui-action)) !important;
+  background: color-mix(in srgb, var(--lf-community-tint, var(--ui-action)) 11%, transparent) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(.lf-community-save-button, .lf-community-post-actions > button:nth-child(4))[aria-pressed="true"] svg {
+  fill: currentColor !important;
+}
+
+@keyframes lf-heart-pop {
+  0% { transform: scale(0.8); }
+  55% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+/* --------------------------------------------------------------------------
+   6. Theme-Aware Liquid Glass Post Composer & Attachment Picker
+   -------------------------------------------------------------------------- */
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass {
+  background: rgba(0, 0, 0, 0.42) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  padding: calc(var(--nc-top, 0px) + 12px) 10px max(12px, var(--nc-bottom, 0px)) !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass > section {
+  border-radius: 28px !important;
+  border: 1px solid var(--ui-glass-edge, var(--ui-line)) !important;
+  background: var(--ui-glass-sheet, var(--ui-surface)) !important;
+  backdrop-filter: var(--ui-glass-backdrop, blur(32px) saturate(150%)) !important;
+  -webkit-backdrop-filter: var(--ui-glass-backdrop, blur(32px) saturate(150%)) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.34), inset 0 1px 0 color-mix(in srgb, #fff 20%, transparent) !important;
+  color: var(--ui-ink) !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-head {
+  padding: 14px 16px 12px !important;
+  border-bottom: 0.5px solid var(--ui-line) !important;
+  background: transparent !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-head > strong {
+  color: var(--ui-ink) !important;
+  font-size: var(--type-body) !important;
+  font-weight: 700 !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-close {
+  width: 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: var(--ui-fill) !important;
+  color: var(--ui-ink) !important;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-close:active {
+  transform: scale(0.92) !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-submit {
+  min-height: 40px !important;
+  padding: 0 18px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: var(--ui-action-fill, var(--ui-action)) !important;
+  color: var(--ui-on-action-fill, var(--ui-on-action)) !important;
+  font-size: var(--type-subhead) !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--ui-action) 28%, transparent) !important;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), opacity 160ms ease !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-submit:disabled {
+  background: var(--ui-fill) !important;
+  color: var(--ui-muted) !important;
+  box-shadow: none !important;
+  opacity: 0.72 !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-composer-author {
+  padding-bottom: 14px !important;
+  border-bottom: 0.5px solid var(--ui-line) !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-composer-identity strong {
+  color: var(--ui-ink) !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-composer-identity small,
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-audience {
+  color: var(--ui-muted) !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-text {
+  color: var(--ui-ink) !important;
+  caret-color: var(--ui-action) !important;
+  font-size: var(--type-title3) !important;
+  line-height: 1.65 !important;
+  background: transparent !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-text::placeholder {
+  color: var(--ui-muted) !important;
+  opacity: 0.85 !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-footer {
+  border-top: 0.5px solid var(--ui-line) !important;
+  background: color-mix(in srgb, var(--ui-fill-soft) 60%, transparent) !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools button {
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 16px !important;
+  background: var(--lf-frame-inset, var(--ui-surface)) !important;
+  color: var(--ui-ink) !important;
+  min-height: 46px !important;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease, color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-poll[aria-pressed="true"] {
+  border-color: var(--lf-editorial-accent) !important;
+  background: var(--lf-editorial-accent-soft) !important;
+  color: var(--lf-editorial-accent) !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-poll[aria-pressed="true"] svg {
+  color: currentColor !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools button:active {
+  transform: scale(0.95) !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools button svg {
+  color: var(--ui-action) !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-spoiler[aria-pressed="true"] {
+  border-color: transparent !important;
+  background: var(--ui-action-fill, var(--ui-action)) !important;
+  color: var(--ui-on-action-fill, var(--ui-on-action)) !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-spoiler[aria-pressed="true"] svg {
+  color: currentColor !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet .lf-community-compose-meter {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  height: 4px !important;
+  border-radius: 999px !important;
+  overflow: hidden !important;
+  background: var(--ui-fill) !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet .lf-community-compose-meter::-webkit-progress-bar {
+  background: var(--ui-fill) !important;
+  border-radius: 999px !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet .lf-community-compose-meter::-webkit-progress-value {
+  background: var(--ui-action) !important;
+  border-radius: 999px !important;
+}
+
+html .lf-app.lf-app .lf-community-compose-sheet .lf-community-compose-count {
+  color: var(--ui-muted) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* Attachment Picker Sheet */
+html .lf-app.lf-app .lf-community-picker > section {
+  position: relative !important;
+  border-radius: 28px !important;
+  border: 1px solid var(--ui-glass-edge, var(--ui-line)) !important;
+  background: var(--ui-glass-sheet, var(--ui-surface)) !important;
+  backdrop-filter: var(--ui-glass-backdrop, blur(30px) saturate(145%)) !important;
+  -webkit-backdrop-filter: var(--ui-glass-backdrop, blur(30px) saturate(145%)) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.32) !important;
+  color: var(--ui-ink) !important;
+}
+
+html .lf-app.lf-app .lf-community-picker > section > header {
+  padding: 16px 16px 12px !important;
+  border-bottom: 0.5px solid var(--ui-line) !important;
+}
+
+html .lf-app.lf-app .lf-community-picker-option {
+  transition: transform 130ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+
+html .lf-app.lf-app .lf-community-picker-option:active {
+  transform: scale(0.98) !important;
+}
+
+/* Post Context Menu Popover, Edit Modal & Undo Pill (Regular Liquid Glass) */
+html .lf-app.lf-app .lf-community-post-menu > div {
+  min-width: 196px !important;
+  padding: 6px !important;
+  border: 1px solid var(--ui-glass-edge, var(--ui-line)) !important;
+  border-radius: 20px !important;
+  background: var(--ui-glass-sheet, var(--ui-surface)) !important;
+  backdrop-filter: var(--ui-glass-backdrop, blur(26px) saturate(145%)) !important;
+  -webkit-backdrop-filter: var(--ui-glass-backdrop, blur(26px) saturate(145%)) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.24) !important;
+}
+
+html .lf-app.lf-app .lf-community-post-menu > div > button {
+  border-radius: 13px !important;
+  font-weight: 600 !important;
+  transition: background-color 120ms ease, transform 110ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+
+html .lf-app.lf-app .lf-community-post-menu > div > button:active {
+  transform: scale(0.97) !important;
+  background: var(--ui-fill) !important;
+}
+
+html .lf-app.lf-app .lf-community-edit {
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+
+html .lf-app.lf-app .lf-community-edit > section {
+  border-radius: 28px !important;
+  border: 1px solid var(--ui-glass-edge, var(--ui-line)) !important;
+  background: var(--ui-glass-sheet, var(--ui-surface)) !important;
+  backdrop-filter: var(--ui-glass-backdrop, blur(30px) saturate(145%)) !important;
+  -webkit-backdrop-filter: var(--ui-glass-backdrop, blur(30px) saturate(145%)) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.32) !important;
+}
+
+html .lf-app.lf-app .lf-community-edit textarea {
+  border-radius: 18px !important;
+  border: 1px solid var(--ui-line) !important;
+  background: var(--ui-fill-soft) !important;
+  color: var(--ui-ink) !important;
+  padding: 14px !important;
+}
+
+html .lf-app.lf-app .lf-community-edit-save {
+  border-radius: 999px !important;
+  padding: 0 20px !important;
+  font-weight: 700 !important;
+  background: var(--ui-action-fill, var(--ui-action)) !important;
+  color: var(--ui-on-action-fill, var(--ui-on-action)) !important;
+}
+
+html .lf-app.lf-app .lf-community-undo {
+  border-radius: 999px !important;
+  padding: 8px 10px 8px 16px !important;
+  border: 1px solid var(--ui-glass-edge, var(--ui-line)) !important;
+  background: var(--ui-glass-sheet, var(--ui-surface)) !important;
+  backdrop-filter: var(--ui-glass-backdrop, blur(24px) saturate(145%)) !important;
+  -webkit-backdrop-filter: var(--ui-glass-backdrop, blur(24px) saturate(145%)) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22) !important;
+}
+
+html .lf-app.lf-app .lf-community-undo button {
+  border-radius: 999px !important;
+  padding: 0 14px !important;
+  font-weight: 700 !important;
+}
+
+/* Reader Posts Sheet & Topic Sheet */
+html .lf-app.lf-app .lf-community-profile-posts > section {
+  border-radius: 28px 28px 0 0 !important;
+  background: var(--ui-bg) !important;
+  color: var(--ui-ink) !important;
+}
+
+html .lf-app.lf-app .lf-community-profile-posts > section > header {
+  background: color-mix(in srgb, var(--ui-bg) 84%, transparent) !important;
+  backdrop-filter: blur(22px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+  border-bottom: 0.5px solid var(--ui-line) !important;
+}
+
+html .lf-app.lf-app .lf-community-profile-posts-list {
+  padding: 12px 0 28px !important;
+}
+
+html .lf-app.lf-app :is(.lf-community-profile-posts-list, .lf-community-topic .lf-community-thread-replies) .lf-community-post-card {
+  width: auto !important;
+  margin: 0 14px 12px !important;
+  padding: 16px 16px 8px !important;
+  border: 1px solid var(--ui-line) !important;
+  border-radius: 24px !important;
+  background: var(--ui-surface) !important;
+  box-shadow: 0 2px 10px color-mix(in srgb, #000 5%, transparent) !important;
+}
+
+html .lf-app.lf-app .lf-community-topic .lf-community-thread-body {
+  padding-top: 12px !important;
+}
+
+html .lf-app.lf-app .lf-community-topic .lf-topic-count {
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  background: var(--ui-fill) !important;
+  color: var(--ui-secondary) !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+html .lf-app.lf-app .lf-community-topic .lf-topic-footer {
+  border-top: 0.5px solid var(--ui-line) !important;
+  background: color-mix(in srgb, var(--ui-surface) 84%, transparent) !important;
+  backdrop-filter: blur(24px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(145%) !important;
+}
+
+html .lf-app.lf-app .lf-community-topic .lf-topic-compose {
+  background: var(--ui-action-fill, var(--ui-action)) !important;
+  color: var(--ui-on-action-fill, var(--ui-on-action)) !important;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--ui-action) 28%, transparent) !important;
+  transition: transform 130ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+
+html .lf-app.lf-app .lf-community-topic .lf-topic-compose:active {
+  transform: scale(0.97) !important;
+}
+
+/* Reader Discovery / Find Readers Page */
+html .lf-app.lf-app .lf-reader-discovery-page {
+  background: var(--ui-bg) !important;
+  color: var(--ui-ink) !important;
+  gap: 14px !important;
+}
+
+html .lf-app.lf-app .lf-reader-discovery-page input {
+  min-height: 46px !important;
+  padding: 0 18px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: var(--ui-fill) !important;
+  color: var(--ui-ink) !important;
+  font-size: var(--type-body) !important;
+}
+
+html .lf-app.lf-app .lf-reader-discovery-page input:focus-visible {
+  outline: 2px solid var(--ui-action) !important;
+  outline-offset: -2px !important;
+}
+
+html .lf-app.lf-app .lf-reader-discovery-page .lf-reader-inline-row {
+  padding: 12px 14px !important;
+  margin-bottom: 8px !important;
+  border: 1px solid var(--ui-line) !important;
+  border-radius: 20px !important;
+  background: var(--ui-surface) !important;
+  transition: transform 130ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+
+html .lf-app.lf-app .lf-reader-discovery-page .lf-reader-inline-row:active {
+  transform: scale(0.98) !important;
+}
+
+/* --------------------------------------------------------------------------
+   6B. Review Detail Page (Unified Apple Detail + Native Header + Replies)
+   -------------------------------------------------------------------------- */
+/* Hide the floating tab dock while Review Detail owns the bottom reply bar */
+html .lf-app.lf-app:has(.lf-review-detail) > .lf-bottom-nav {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+html .lf-app.lf-app .lf-review-detail,
+html .lf-app.lf-app .lf-review-detail.lf-review-detail-enhanced {
+  position: relative !important;
+  background: var(--ui-bg) !important;
+  color: var(--ui-ink) !important;
+}
+
+/* Single-row translucent iOS navigation bar */
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 10 !important;
+  display: grid !important;
+  grid-template-columns: 40px minmax(0, 1fr) 40px !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: calc(max(12px, var(--nc-top, 12px), env(safe-area-inset-top, 0px)) + 4px) 16px 12px !important;
+  border-bottom: 0.5px solid color-mix(in srgb, var(--ui-line) 78%, transparent) !important;
+  background: color-mix(in srgb, var(--ui-bg) 82%, transparent) !important;
+  backdrop-filter: blur(26px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(155%) !important;
+  box-shadow: none !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-header .lf-navigation-back {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  display: grid !important;
+  place-items: center !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background: var(--ui-fill) !important;
+  color: var(--ui-ink) !important;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-header .lf-navigation-back:active {
+  transform: scale(0.92) !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-header > p {
+  grid-column: 2 !important;
+  text-align: center !important;
+  font-size: var(--type-body) !important;
+  font-weight: 700 !important;
+  color: var(--ui-ink) !important;
+  margin: 0 !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-header > button:not(.lf-navigation-back) {
+  grid-column: 3 !important;
+  justify-self: end !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  display: grid !important;
+  place-items: center !important;
+  border-radius: 50% !important;
+  background: var(--ui-fill) !important;
+}
+
+/* Align injected overflow (...) button cleanly into the header's inline-end slot */
+html .lf-app.lf-app .lf-review-detail > .lf-product-review-menu {
+  position: absolute !important;
+  top: calc(max(12px, var(--nc-top, 12px), env(safe-area-inset-top, 0px)) + 4px) !important;
+  inset-inline-end: 16px !important;
+  inset-inline-start: auto !important;
+  right: auto !important;
+  left: auto !important;
+  z-index: 14 !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  border-radius: 50% !important;
+  background: var(--ui-fill) !important;
+  color: var(--ui-ink) !important;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+
+html .lf-app.lf-app .lf-review-detail:has(.lf-review-detail-header > button:not(.lf-navigation-back)) > .lf-product-review-menu {
+  inset-inline-end: 64px !important;
+}
+
+html .lf-app.lf-app .lf-review-detail > .lf-product-review-menu:active {
+  transform: scale(0.92) !important;
+}
+
+/* Review detail scroll body */
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-body {
+  padding: 16px 16px 28px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: var(--ui-bg) !important;
+}
+
+/* Author + warm-gold frosted feather rating capsule */
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-author {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 14px 16px !important;
+  margin: 0 0 14px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  border-radius: 22px !important;
+  background: var(--lf-frame-surface) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen), 0 4px 16px rgba(0, 0, 0, 0.16) !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-author > div:last-child {
+  padding: 5px 12px !important;
+  border-radius: 999px !important;
+  background: var(--lf-gold-bg) !important;
+  border: 1px solid var(--lf-gold-border) !important;
+  color: var(--lf-gold-ink) !important;
+  gap: 5px !important;
+  flex-shrink: 0 !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-author > div:last-child :is(span, svg) {
+  color: var(--lf-gold-ink) !important;
+}
+
+/* Editorial review text (targets both short and long reviews cleanly) */
+html .lf-app.lf-app .lf-review-detail [data-share-copy="1"],
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-copy {
+  padding: 2px 4px !important;
+  margin: 0 0 16px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ui-ink) !important;
+  font-size: 17px !important;
+  font-weight: 400 !important;
+  line-height: 1.78 !important;
+}
+
+/* Embedded Work Card */
+html .lf-app.lf-app .lf-review-detail [data-share-work="1"],
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-work-card {
+  padding: 12px 14px !important;
+  margin: 0 0 14px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  border-radius: 18px !important;
+  background: var(--lf-frame-surface) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen), 0 4px 16px rgba(0, 0, 0, 0.16) !important;
+  transition: transform 130ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+
+html .lf-app.lf-app .lf-review-detail [data-share-work="1"]:active,
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-work-card:active {
+  transform: scale(0.985) !important;
+}
+
+html .lf-app.lf-app .lf-review-detail [data-share-work="1"] > img {
+  width: 46px !important;
+  height: 68px !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22) !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-time {
+  margin: 6px 4px 12px !important;
+  text-align: start !important;
+  color: var(--ui-muted) !important;
+  font-size: var(--type-footnote) !important;
+  font-weight: 500 !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-stats {
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  padding: 10px 6px 12px !important;
+  margin: 0 !important;
+  border-top: 0.5px solid color-mix(in srgb, var(--ui-line) 70%, transparent) !important;
+  color: var(--ui-muted) !important;
+  font-size: var(--type-footnote) !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-stats b {
+  color: var(--ui-ink) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* Tactile 5-Action Pill Container */
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-actions {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  padding: 5px !important;
+  margin: 0 0 22px !important;
+  border: 1px solid color-mix(in srgb, var(--ui-line) 75%, transparent) !important;
+  border-radius: 18px !important;
+  background: var(--ui-surface) !important;
+  box-shadow: 0 2px 10px color-mix(in srgb, #000 5%, transparent) !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-action {
+  min-height: 44px !important;
+  height: 44px !important;
+  border: 0 !important;
+  border-radius: 13px !important;
+  background: transparent !important;
+  color: var(--ui-muted) !important;
+  font-size: var(--type-footnote) !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums !important;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease, color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-action:active {
+  transform: scale(0.92) !important;
+  background: var(--ui-fill) !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-replies-title {
+  margin: 0 4px 12px !important;
+  font-size: var(--type-body) !important;
+  font-weight: 700 !important;
+  color: var(--ui-ink) !important;
+}
+
+/* Editorial Empty Replies Card (Review Detail) */
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-empty,
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-empty-replies {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 28px 20px !important;
+  margin: 0 !important;
+  border: 1px solid color-mix(in srgb, var(--ui-line) 75%, transparent) !important;
+  border-radius: 22px !important;
+  background: var(--ui-surface) !important;
+  color: var(--ui-muted) !important;
+  text-align: center !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-empty svg {
+  padding: 12px !important;
+  border-radius: 50% !important;
+  background: var(--ui-fill) !important;
+  color: var(--lf-community-tint) !important;
+  width: 46px !important;
+  height: 46px !important;
+  box-sizing: border-box !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-empty p {
+  font-size: var(--type-subhead) !important;
+  font-weight: 600 !important;
+  color: var(--ui-secondary) !important;
+}
+
+/* Unified Apple Grouped Replies with Curved Vertical Thread Line (Review Detail) */
+html .lf-app.lf-app .lf-review-detail .lf-review-reply {
+  position: relative !important;
+  display: flex !important;
+  gap: 11px !important;
+  padding: 14px 16px !important;
+  margin: 0 0 10px !important;
+  border: 1px solid color-mix(in srgb, var(--ui-line) 75%, transparent) !important;
+  border-radius: 22px !important;
+  background: var(--ui-surface) !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-reply:not(.is-child):has(+ .lf-review-reply.is-child) {
+  margin-bottom: 0 !important;
+  padding-bottom: 12px !important;
+  border-bottom: 0 !important;
+  border-radius: 22px 22px 0 0 !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-reply:not(.is-child):has(+ .lf-review-reply.is-child)::after {
+  content: "" !important;
+  position: absolute !important;
+  inset-inline-start: 32px !important;
+  top: 54px !important;
+  bottom: 0 !important;
+  width: 2px !important;
+  border-radius: 2px !important;
+  background: color-mix(in srgb, var(--ui-separator) 72%, transparent) !important;
+  pointer-events: none !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-reply.is-child {
+  margin: 0 !important;
+  padding: 10px 16px 12px !important;
+  padding-inline-start: 56px !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  border-radius: 0 !important;
+  background: var(--ui-surface) !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-reply.is-child:not(:has(+ .lf-review-reply.is-child)) {
+  margin-bottom: 10px !important;
+  padding-bottom: 15px !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--ui-line) 75%, transparent) !important;
+  border-radius: 0 0 22px 22px !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-reply.is-child::before {
+  content: "" !important;
+  position: absolute !important;
+  inset-inline-start: 32px !important;
+  top: 0 !important;
+  width: 17px !important;
+  height: 26px !important;
+  border-inline-start: 2px solid color-mix(in srgb, var(--ui-separator) 72%, transparent) !important;
+  border-bottom: 2px solid color-mix(in srgb, var(--ui-separator) 72%, transparent) !important;
+  border-end-start-radius: 12px !important;
+  pointer-events: none !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-reply.is-child:has(+ .lf-review-reply.is-child)::after {
+  content: "" !important;
+  position: absolute !important;
+  inset-inline-start: 32px !important;
+  top: 18px !important;
+  bottom: 0 !important;
+  width: 2px !important;
+  background: color-mix(in srgb, var(--ui-separator) 72%, transparent) !important;
+  pointer-events: none !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-reply-text {
+  margin: 4px 0 6px !important;
+  font-size: 14.5px !important;
+  line-height: 1.62 !important;
+  color: var(--ui-ink) !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-reply-action {
+  display: inline-flex !important;
+  align-items: center !important;
+  min-height: 30px !important;
+  padding: 0 10px !important;
+  margin-top: 2px !important;
+  border-radius: 999px !important;
+  background: var(--ui-fill-soft) !important;
+  color: var(--ui-secondary) !important;
+  font-size: var(--type-caption) !important;
+  font-weight: 600 !important;
+  transition: transform 110ms cubic-bezier(0.23, 1, 0.32, 1), color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-reply-action:active {
+  transform: scale(0.94) !important;
+  color: var(--lf-community-tint) !important;
+}
+
+/* Unified Liquid Glass Reply Composer Bar (Single Pill, Zero Home-Indicator Overlap) */
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-replybar {
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 12 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 10px 14px max(26px, calc(var(--nc-bottom, 22px) + 6px), env(safe-area-inset-bottom, 0px)) !important;
+  border-top: 0.5px solid color-mix(in srgb, var(--ui-line) 78%, transparent) !important;
+  background: color-mix(in srgb, var(--ui-surface) 86%, transparent) !important;
+  backdrop-filter: blur(26px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(155%) !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-replybar > div {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  min-height: 46px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 4px 14px 4px 6px !important;
+  border: 1px solid color-mix(in srgb, var(--ui-line) 85%, transparent) !important;
+  border-radius: 999px !important;
+  background: var(--ui-fill-soft) !important;
+  transition: border-color 160ms ease, box-shadow 160ms ease !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-replybar > div:focus-within {
+  border-color: var(--lf-community-tint) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lf-community-tint) 16%, transparent) !important;
+}
+
+html .lf-app.lf-app .lf-review-detail #rev-reply-input {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: var(--ui-ink) !important;
+  font-size: var(--type-subhead) !important;
+  padding: 8px 2px !important;
+}
+
+html .lf-app.lf-app .lf-review-detail #rev-reply-input::placeholder {
+  color: var(--ui-muted) !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-replybar > div > button {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  border-radius: 50% !important;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-replybar > div > button:not(:disabled) {
+  background: var(--lf-community-tint) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--lf-community-tint) 34%, transparent) !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-replybar > div > button:not(:disabled) svg {
+  color: #fff !important;
+  stroke: #fff !important;
+}
+
+html .lf-app.lf-app .lf-review-detail .lf-review-detail-replybar > div > button:not(:disabled):active {
+  transform: scale(0.9) !important;
+}
+
+/* --------------------------------------------------------------------------
+   7. Conversation / Post Thread & Nested Replies (Flagship Apple Detail)
+   -------------------------------------------------------------------------- */
+html .lf-app.lf-app .lf-community-thread {
+  background: var(--ui-bg) !important;
+  color: var(--ui-ink) !important;
+}
+
+html .lf-app.lf-app .lf-community-thread > section {
+  background: var(--ui-bg) !important;
+  color: var(--ui-ink) !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-head {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 8 !important;
+  display: grid !important;
+  grid-template-columns: 40px minmax(0, 1fr) 40px !important;
+  align-items: center !important;
+  padding: calc(max(12px, var(--nc-top, 12px), env(safe-area-inset-top, 0px)) + 4px) 16px 12px !important;
+  border-bottom: 0.5px solid color-mix(in srgb, var(--ui-line) 78%, transparent) !important;
+  background: color-mix(in srgb, var(--ui-bg) 82%, transparent) !important;
+  backdrop-filter: blur(26px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(155%) !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-head > strong {
+  text-align: center !important;
+  font-size: var(--type-body) !important;
+  font-weight: 700 !important;
+  color: var(--ui-ink) !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-close {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  border-radius: 50% !important;
+  background: var(--ui-fill) !important;
+  color: var(--ui-ink) !important;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-close:active {
+  transform: scale(0.92) !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-body {
+  padding: 0 0 24px !important;
+}
+
+/* Hero Focal Post Card */
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-origin .lf-community-post-card {
+  margin: 14px 16px 6px !important;
+  padding: 20px 18px 10px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  border-radius: 24px !important;
+  background: var(--lf-frame-surface) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen), 0 6px 24px rgba(0, 0, 0, 0.22) !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-post-card.is-focus .lf-community-post-avatar {
+  width: 44px !important;
+  height: 44px !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-post-card.is-focus .lf-community-post-author strong {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: var(--ui-ink) !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-post-card.is-focus .lf-community-post-author small {
+  font-size: var(--type-footnote) !important;
+  color: var(--ui-muted) !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-post-card.is-focus .lf-community-post-body {
+  margin: 14px 0 0 !important;
+  font-size: 18px !important;
+  font-weight: 400 !important;
+  line-height: 1.72 !important;
+  color: var(--ui-ink) !important;
+}
+
+/* Focal Timestamp + Engagement Metadata Strip */
+html .lf-app.lf-app .lf-community-thread .lf-post-focus-meta {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px 14px !important;
+  margin: 16px 0 4px !important;
+  padding: 12px 2px 10px !important;
+  border-top: 0.5px solid color-mix(in srgb, var(--ui-line) 65%, transparent) !important;
+  border-bottom: 0 !important;
+  color: var(--ui-muted) !important;
+  font-size: var(--type-footnote) !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-post-focus-stats {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-post-focus-stats b {
+  color: var(--ui-ink) !important;
+  font-weight: 700 !important;
+}
+
+/* Focal Post Action Bar */
+html .lf-app.lf-app .lf-community-thread .lf-community-post-card.is-focus .lf-community-post-actions {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  margin: 4px -4px 0 !important;
+  padding: 6px 0 2px !important;
+  border-top: 0.5px solid color-mix(in srgb, var(--ui-line) 65%, transparent) !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-post-actions > button {
+  min-height: 42px !important;
+  border-radius: 12px !important;
+  color: var(--ui-muted) !important;
+  font-size: var(--type-footnote) !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums !important;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease, color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-post-actions > button:active {
+  transform: scale(0.92) !important;
+  background: var(--ui-fill) !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-post-actions .lf-community-post-like.is-active {
+  color: var(--ui-danger) !important;
+  background: color-mix(in srgb, var(--ui-danger) 11%, transparent) !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-post-actions .lf-community-post-like.is-active svg {
+  fill: currentColor !important;
+  animation: lf-heart-pop 280ms var(--lf-spring, cubic-bezier(0.23, 1, 0.32, 1)) !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-post-actions > button[aria-pressed="true"]:nth-child(4) {
+  color: var(--lf-community-tint) !important;
+  background: color-mix(in srgb, var(--lf-community-tint) 11%, transparent) !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-post-actions > button[aria-pressed="true"]:nth-child(4) svg {
+  fill: currentColor !important;
+}
+
+/* Replies Header + Count Pill + Apple Segmented Sort */
+html .lf-app.lf-app .lf-community-thread .lf-post-replies-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 16px 20px 10px !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-post-replies-heading {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-size: var(--type-body) !important;
+  font-weight: 700 !important;
+  color: var(--ui-ink) !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-post-replies-count {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 24px !important;
+  height: 22px !important;
+  padding: 0 7px !important;
+  border-radius: 999px !important;
+  background: var(--ui-fill) !important;
+  color: var(--ui-secondary) !important;
+  font-size: var(--type-caption) !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-thread-sort {
+  padding: 3px !important;
+  border-radius: 999px !important;
+  background: var(--ui-fill) !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-thread-sort button {
+  min-height: 30px !important;
+  padding: 4px 12px !important;
+  color: var(--ui-secondary) !important;
+  font-weight: 600 !important;
+  transition: background-color 160ms ease, color 160ms ease !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-thread-sort button[aria-pressed="true"] {
+  background: var(--ui-surface) !important;
+  color: var(--ui-ink) !important;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.16) !important;
+}
+
+/* Unified Apple Grouped Thread Cards + Continuous Curved Connector Lines */
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-replies {
+  padding: 0 0 12px !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-reply {
+  position: relative !important;
+  margin: 0 16px 10px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  border-radius: 22px !important;
+  background: var(--lf-frame-surface) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen) !important;
+  overflow: visible !important;
+}
+
+/* Parent reply that has nested child replies opens a unified grouped surface */
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-reply.has-children {
+  margin-bottom: 0 !important;
+  border-bottom: 0 !important;
+  border-radius: 22px 22px 0 0 !important;
+}
+
+/* Vertical thread trunk dropping straight from under the parent's avatar */
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-reply.has-children::after {
+  content: "" !important;
+  position: absolute !important;
+  inset-inline-start: 32px !important;
+  top: 56px !important;
+  bottom: 0 !important;
+  width: 2px !important;
+  border-radius: 2px !important;
+  background: color-mix(in srgb, var(--ui-separator) 72%, transparent) !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+}
+
+/* Nested child reply continues seamlessly inside the SAME grouped card */
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-reply.is-child {
+  margin: 0 16px !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  border-radius: 0 !important;
+  background: var(--ui-surface) !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-reply.is-child.is-last-child {
+  margin-bottom: 12px !important;
+  padding-bottom: 4px !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--ui-line) 75%, transparent) !important;
+  border-radius: 0 0 22px 22px !important;
+}
+
+/* Curved L-elbow connecting the parent trunk cleanly into the child reply */
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-reply.is-child::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset-inline-start: 32px !important;
+  top: 0 !important;
+  width: 17px !important;
+  height: 28px !important;
+  border-inline-start: 2px solid color-mix(in srgb, var(--ui-separator) 72%, transparent) !important;
+  border-bottom: 2px solid color-mix(in srgb, var(--ui-separator) 72%, transparent) !important;
+  border-end-start-radius: 12px !important;
+  background: transparent !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+}
+
+/* Continue vertical stem when another sibling child follows */
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-reply.is-child:not(.is-last-child)::after {
+  content: "" !important;
+  position: absolute !important;
+  inset-inline-start: 32px !important;
+  top: 18px !important;
+  bottom: 0 !important;
+  width: 2px !important;
+  background: color-mix(in srgb, var(--ui-separator) 72%, transparent) !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+}
+
+/* Inner reply cards carry ZERO double boxes or thick borders */
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-reply .lf-community-post-card {
+  margin: 0 !important;
+  padding: 14px 16px 6px !important;
+  border: 0 !important;
+  border-radius: inherit !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-reply.is-child .lf-community-post-card {
+  margin: 0 !important;
+  padding: 10px 16px 6px !important;
+  padding-inline-start: 56px !important;
+  border: 0 !important;
+  border-inline-start: 0 !important;
+  border-radius: inherit !important;
+  background: transparent !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-reply.is-child .lf-community-post-avatar {
+  width: 28px !important;
+  height: 28px !important;
+  font-size: var(--type-caption) !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-reply .lf-community-post-header {
+  margin-block-end: 6px !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-reply .lf-community-post-body {
+  margin: 4px 0 0 !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  line-height: 1.62 !important;
+  color: var(--ui-ink) !important;
+}
+
+/* Soft Tinted "Replying to @username" Pill Badge */
+html .lf-app.lf-app .lf-community-thread .lf-community-reply-reference.lf-community-reply-reference {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  min-height: 24px !important;
+  margin: 0 0 6px !important;
+  padding: 2px 10px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--lf-community-tint) 12%, transparent) !important;
+  color: var(--lf-community-tint) !important;
+  font-size: var(--type-caption) !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: transform 110ms ease, background-color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-reply-reference:active {
+  transform: scale(0.95) !important;
+}
+
+/* Compact, quiet action bar inside replies */
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-reply .lf-community-post-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 2px !important;
+  margin: 6px -6px 0 !important;
+  padding: 2px 0 2px !important;
+  border-top: 0 !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-reply .lf-community-post-actions > button {
+  min-height: 36px !important;
+  min-width: 38px !important;
+  flex: 1 1 0 !important;
+  border-radius: 10px !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-reply .lf-community-post-actions svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+/* Empty Replies Card inside Thread */
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-empty {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin: 4px 16px 14px !important;
+  padding: 26px 20px !important;
+  border: 1px solid color-mix(in srgb, var(--ui-line) 75%, transparent) !important;
+  border-radius: 22px !important;
+  background: var(--ui-surface) !important;
+  color: var(--ui-muted) !important;
+  text-align: center !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-thread-empty-icon {
+  display: grid !important;
+  place-items: center !important;
+  width: 46px !important;
+  height: 46px !important;
+  margin-bottom: 4px !important;
+  border-radius: 50% !important;
+  background: var(--ui-fill) !important;
+  color: var(--lf-community-tint) !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-empty strong {
+  color: var(--ui-ink) !important;
+  font-size: var(--type-subhead) !important;
+  font-weight: 700 !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-empty p {
+  margin: 0 !important;
+  max-width: 28ch !important;
+  font-size: var(--type-footnote) !important;
+  line-height: 1.5 !important;
+  color: var(--ui-muted) !important;
+}
+
+/* Reply Target Context Banner (Replying to @username) */
+html .lf-app.lf-app .lf-community-thread .lf-community-reply-target {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 8px 16px !important;
+  border-top: 0.5px solid color-mix(in srgb, var(--ui-line) 75%, transparent) !important;
+  background: color-mix(in srgb, var(--lf-community-tint) 10%, var(--ui-surface)) !important;
+  color: var(--lf-community-tint) !important;
+  font-size: var(--type-footnote) !important;
+  font-weight: 600 !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-reply-target[hidden] {
+  display: none !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-reply-target > button {
+  display: grid !important;
+  place-items: center !important;
+  width: 28px !important;
+  height: 28px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: var(--ui-fill) !important;
+  color: var(--ui-ink) !important;
+  cursor: pointer !important;
+}
+
+/* iOS 26 Liquid Glass Reply Composer Dock (Clears iPhone Home Indicator) */
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-compose {
+  display: grid !important;
+  grid-template-columns: 36px minmax(0, 1fr) 40px !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 10px 14px max(26px, calc(var(--nc-bottom, 22px) + 6px), env(safe-area-inset-bottom, 0px)) !important;
+  border-top: 0.5px solid color-mix(in srgb, var(--ui-line) 78%, transparent) !important;
+  background: color-mix(in srgb, var(--ui-surface) 86%, transparent) !important;
+  backdrop-filter: blur(26px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(155%) !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-compose textarea {
+  min-height: 44px !important;
+  padding: 10px 16px !important;
+  border: 1px solid color-mix(in srgb, var(--ui-line) 85%, transparent) !important;
+  border-radius: 22px !important;
+  background: var(--ui-fill-soft) !important;
+  color: var(--ui-ink) !important;
+  font-size: var(--type-subhead) !important;
+  line-height: 1.45 !important;
+  text-align: start !important;
+  transition: border-color 160ms ease, box-shadow 160ms ease !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-compose textarea:focus {
+  border-color: var(--lf-community-tint) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lf-community-tint) 16%, transparent) !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-compose textarea::placeholder {
+  color: var(--ui-muted) !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-compose > button {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  border-radius: 50% !important;
+  background: var(--lf-community-tint) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--lf-community-tint) 32%, transparent) !important;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), opacity 160ms ease, background-color 160ms ease !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-compose > button:disabled {
+  background: var(--ui-fill) !important;
+  color: var(--ui-muted) !important;
+  box-shadow: none !important;
+  opacity: 0.72 !important;
+}
+
+html .lf-app.lf-app .lf-community-thread .lf-community-thread-compose > button:not(:disabled):active {
+  transform: scale(0.9) !important;
+}
+
+/* --------------------------------------------------------------------------
+   8. Editorial Empty State (Nano Banana 3D Glass Feather Emblem) & Pagination
+   -------------------------------------------------------------------------- */
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-post-empty {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin: 14px !important;
+  padding: 28px 20px !important;
+  border: 1px solid var(--ui-line) !important;
+  border-radius: 26px !important;
+  background: var(--ui-surface) !important;
+  color: var(--ui-secondary) !important;
+  text-align: center !important;
+}
+
+html .lf-app.lf-app .lf-community-empty-art {
+  width: 112px !important;
+  height: 112px !important;
+  border-radius: 26px !important;
+  object-fit: cover !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22), 0 0 0 1px var(--ui-line) !important;
+  margin-bottom: 4px !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-post-empty strong {
+  color: var(--ui-ink) !important;
+  font-size: var(--type-title3) !important;
+  font-weight: 700 !important;
+  margin: 0 !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-post-empty p {
+  max-width: 30ch !important;
+  color: var(--ui-muted) !important;
+  font-size: var(--type-footnote) !important;
+  line-height: 1.55 !important;
+  margin: 0 !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-empty-cta {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-height: 44px !important;
+  margin-top: 6px !important;
+  padding: 0 22px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: var(--ui-action-fill, var(--ui-action)) !important;
+  color: var(--ui-on-action-fill, var(--ui-on-action)) !important;
+  font: inherit !important;
+  font-size: var(--type-subhead) !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  transition: transform 130ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-empty-cta:active {
+  transform: scale(0.96) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-load-more {
+  width: calc(100% - 28px) !important;
+  margin: 8px 14px 14px !important;
+  border: 1px solid var(--ui-line) !important;
+  border-radius: 999px !important;
+  background: var(--ui-surface) !important;
+  color: var(--ui-action) !important;
+  font-weight: 700 !important;
+}
+
+/* --------------------------------------------------------------------------
+   8B. Smart Content Filter Chips, Work Tags, Spoiler Context & Reader Polls
+   -------------------------------------------------------------------------- */
+/* Horizontal Obsidian Glass Content Filter Bar (zero React DOM mutation) */
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-content-filters {
+  order: -1 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  overflow-x: auto !important;
+  padding: 2px 14px 12px !important;
+  scrollbar-width: none !important;
+  scroll-snap-type: x proximity !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-community-content-filters::-webkit-scrollbar {
+  display: none !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-content-filter-chip {
+  flex: 0 0 auto !important;
+  min-height: 36px !important;
+  padding: 6px 15px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  border-radius: 999px !important;
+  background: var(--lf-frame-glass) !important;
+  color: var(--ui-secondary) !important;
+  font-family: inherit !important;
+  font-size: var(--type-footnote) !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  scroll-snap-align: start !important;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease, color 160ms ease, border-color 160ms ease !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-content-filter-chip.is-active {
+  border-color: var(--lf-editorial-accent) !important;
+  background: var(--lf-editorial-accent-soft) !important;
+  color: var(--ui-ink) !important;
+  font-weight: 700 !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="community"] .lf-content-filter-chip:active {
+  transform: scale(0.95) !important;
+}
+
+/* CSS-driven Content Filtering (preserves React node ownership 100%) */
+html .lf-app.lf-app .lf-community-page[data-content-filter="text"] :is(article.lf-community-review-post, article.lf-community-post-card:not([data-community-post-kind="text"])) {
+  display: none !important;
+}
+html .lf-app.lf-app .lf-community-page[data-content-filter="review"] article.lf-community-post-card {
+  display: none !important;
+}
+html .lf-app.lf-app .lf-community-page[data-content-filter="quote"] :is(article.lf-community-review-post, article.lf-community-post-card:not([data-community-post-kind="quote"])) {
+  display: none !important;
+}
+html .lf-app.lf-app .lf-community-page[data-content-filter="list"] :is(article.lf-community-review-post, article.lf-community-post-card:not([data-community-post-kind="list"]):not([data-community-post-kind="top"])) {
+  display: none !important;
+}
+html .lf-app.lf-app .lf-community-page[data-content-filter="poll"] :is(article.lf-community-review-post, article.lf-community-post-card:not([data-community-post-kind="poll"])) {
+  display: none !important;
+}
+
+/* Spoiler Context Pill above Blurred Spoiler Body */
+html .lf-app.lf-app .lf-post-spoiler-context {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  max-width: 100% !important;
+  margin: 0 0 8px !important;
+  padding: 4px 11px !important;
+  border-radius: 999px !important;
+  background: var(--lf-gold-bg) !important;
+  border: 1px solid var(--lf-gold-border) !important;
+  color: var(--lf-gold-ink) !important;
+  font-size: var(--type-caption) !important;
+  font-weight: 700 !important;
+}
+
+html .lf-app.lf-app .lf-post-spoiler-context svg {
+  flex: none !important;
+  color: currentColor !important;
+}
+
+/* Nested Work Tag Card inside Posts & Composer */
+html .lf-app.lf-app .lf-community-work-tag {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  width: 100% !important;
+  margin: 10px 0 !important;
+  padding: 10px 12px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  border-radius: 18px !important;
+  background: var(--lf-frame-inset) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen) !important;
+  color: var(--ui-ink) !important;
+  text-align: start !important;
+  font: inherit !important;
+  cursor: pointer !important;
+  transition: transform 130ms cubic-bezier(0.23, 1, 0.32, 1), border-color 160ms ease !important;
+}
+
+html .lf-app.lf-app .lf-community-work-tag:not(.is-removable):active {
+  transform: scale(0.98) !important;
+}
+
+html .lf-app.lf-app .lf-community-work-tag-cover {
+  display: grid !important;
+  place-items: center !important;
+  width: 44px !important;
+  height: 64px !important;
+  flex: 0 0 44px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--lf-frame-border-strong) !important;
+  background: var(--ui-fill) !important;
+  color: var(--ui-muted) !important;
+  overflow: hidden !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28) !important;
+}
+
+html .lf-app.lf-app .lf-community-work-tag-cover img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+
+html .lf-app.lf-app .lf-community-work-tag-copy {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+
+html .lf-app.lf-app .lf-community-work-tag-copy strong {
+  color: var(--ui-ink) !important;
+  font-size: var(--type-subhead) !important;
+  font-weight: 700 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+html .lf-app.lf-app .lf-community-work-tag-copy small {
+  color: var(--ui-muted) !important;
+  font-size: var(--type-caption) !important;
+  font-weight: 600 !important;
+}
+
+/* Searchable Work Tag Picker Modal */
+html .lf-app.lf-app .lf-work-picker-controls {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 128px !important;
+  gap: 8px !important;
+  padding: 12px 14px !important;
+  border-bottom: 0.5px solid var(--lf-frame-border) !important;
+}
+
+html .lf-app.lf-app .lf-work-picker-controls input {
+  min-height: 42px !important;
+  padding: 0 14px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  border-radius: 999px !important;
+  background: var(--lf-frame-inset) !important;
+  color: var(--ui-ink) !important;
+  font: inherit !important;
+  font-size: var(--type-footnote) !important;
+  outline: none !important;
+}
+
+html .lf-app.lf-app .lf-work-picker-controls input:focus {
+  border-color: var(--lf-editorial-accent) !important;
+}
+
+html .lf-app.lf-app .lf-work-picker-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 8px 10px !important;
+  border-radius: 16px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  background: var(--lf-frame-inset) !important;
+}
+
+/* Interactive Reader Poll Card (Obsidian Framed + Animated Progress Fill) */
+html .lf-app.lf-app .lf-community-poll {
+  position: relative !important;
+  margin: 10px 0 12px !important;
+  padding: 12px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  border-radius: 20px !important;
+  background: var(--lf-frame-inset) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen) !important;
+}
+
+html .lf-app.lf-app .lf-community-poll-options {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+
+html .lf-app.lf-app .lf-community-poll-option {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-height: 46px !important;
+  padding: 10px 14px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  border-radius: 14px !important;
+  background: var(--lf-frame-glass) !important;
+  color: var(--ui-ink) !important;
+  font: inherit !important;
+  font-size: var(--type-footnote) !important;
+  font-weight: 600 !important;
+  text-align: start !important;
+  overflow: hidden !important;
+  cursor: pointer !important;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), border-color 160ms ease !important;
+}
+
+html .lf-app.lf-app .lf-community-poll-option:active {
+  transform: scale(0.985) !important;
+}
+
+html .lf-app.lf-app .lf-community-poll-option.is-selected {
+  border-color: var(--lf-editorial-accent) !important;
+}
+
+html .lf-app.lf-app .lf-community-poll-fill {
+  position: absolute !important;
+  inset-block: 0 !important;
+  inset-inline-start: 0 !important;
+  width: var(--poll-pct, 0%) !important;
+  background: color-mix(in srgb, var(--lf-frame-glass-active) 70%, transparent) !important;
+  pointer-events: none !important;
+  transition: width 360ms var(--lf-spring, cubic-bezier(0.23, 1, 0.32, 1)) !important;
+}
+
+html .lf-app.lf-app .lf-community-poll-option.is-selected .lf-community-poll-fill {
+  background: var(--lf-editorial-accent-soft) !important;
+}
+
+html .lf-app.lf-app .lf-community-poll-label {
+  position: relative !important;
+  z-index: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  min-width: 0 !important;
+}
+
+html .lf-app.lf-app .lf-community-poll-check {
+  display: grid !important;
+  place-items: center !important;
+  width: 20px !important;
+  height: 20px !important;
+  flex: none !important;
+  border-radius: 50% !important;
+  background: var(--lf-editorial-accent) !important;
+  color: #fff !important;
+}
+
+html .lf-app.lf-app .lf-community-poll-pct {
+  position: relative !important;
+  z-index: 1 !important;
+  color: var(--ui-ink) !important;
+  font-size: var(--type-footnote) !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums !important;
+  flex: none !important;
+}
+
+html .lf-app.lf-app .lf-community-poll-option.is-selected .lf-community-poll-pct {
+  color: var(--lf-editorial-accent) !important;
+}
+
+html .lf-app.lf-app .lf-community-poll-foot {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin-top: 10px !important;
+  padding-inline: 2px !important;
+  color: var(--ui-muted) !important;
+  font-size: var(--type-caption) !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* Composer Inline Spoiler Context & Poll Builder */
+html .lf-app.lf-app .lf-community-spoiler-context,
+html .lf-app.lf-app .lf-community-poll-builder {
+  margin-top: 10px !important;
+  padding: 12px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  border-radius: 18px !important;
+  background: var(--lf-frame-inset) !important;
+}
+
+html .lf-app.lf-app .lf-community-spoiler-context[hidden],
+html .lf-app.lf-app .lf-community-poll-builder[hidden] {
+  display: none !important;
+}
+
+html .lf-app.lf-app .lf-community-spoiler-context-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  margin-bottom: 8px !important;
+  color: var(--lf-gold-ink) !important;
+  font-size: var(--type-caption) !important;
+  font-weight: 700 !important;
+}
+
+html .lf-app.lf-app .lf-community-spoiler-context-input,
+html .lf-app.lf-app .lf-community-poll-builder-row input {
+  width: 100% !important;
+  min-height: 40px !important;
+  padding: 0 14px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  border-radius: 12px !important;
+  background: var(--lf-frame-glass) !important;
+  color: var(--ui-ink) !important;
+  font: inherit !important;
+  font-size: var(--type-footnote) !important;
+  box-sizing: border-box !important;
+  outline: none !important;
+}
+
+html .lf-app.lf-app .lf-community-spoiler-context-input:focus,
+html .lf-app.lf-app .lf-community-poll-builder-row input:focus {
+  border-color: var(--lf-editorial-accent) !important;
+}
+
+html .lf-app.lf-app .lf-community-poll-builder-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin-bottom: 10px !important;
+}
+
+html .lf-app.lf-app .lf-community-poll-builder-head strong {
+  font-size: var(--type-footnote) !important;
+  color: var(--ui-ink) !important;
+}
+
+html .lf-app.lf-app .lf-community-poll-builder-close,
+html .lf-app.lf-app .lf-community-poll-builder-row button {
+  display: grid !important;
+  place-items: center !important;
+  width: 30px !important;
+  height: 30px !important;
+  flex: none !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: var(--ui-fill) !important;
+  color: var(--ui-ink) !important;
+  cursor: pointer !important;
+}
+
+html .lf-app.lf-app .lf-community-poll-builder-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-bottom: 8px !important;
+}
+
+html .lf-app.lf-app .lf-community-poll-builder-add {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  min-height: 34px !important;
+  padding: 0 12px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  border-radius: 999px !important;
+  background: var(--lf-frame-glass) !important;
+  color: var(--lf-editorial-accent) !important;
+  font: inherit !important;
+  font-size: var(--type-caption) !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+}
+
+/* Quote Post Trigger & Nested Obsidian Quote-Post Card */
+html .lf-app.lf-app .lf-community-quote-trigger {
+  display: inline-grid !important;
+  place-items: center !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  flex: none !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  border-radius: 50% !important;
+  background: var(--lf-frame-glass) !important;
+  color: var(--ui-muted) !important;
+  cursor: pointer !important;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), color 140ms ease, border-color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-community-quote-trigger:active {
+  transform: scale(0.9) !important;
+  color: var(--lf-editorial-accent) !important;
+  border-color: var(--lf-editorial-accent) !important;
+}
+
+html .lf-app.lf-app .lf-community-repost-card {
+  position: relative !important;
+  margin: 10px 0 12px !important;
+  padding: 12px 14px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  border-radius: 18px !important;
+  background: var(--lf-frame-inset) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen) !important;
+  cursor: pointer !important;
+  transition: transform 130ms cubic-bezier(0.23, 1, 0.32, 1), border-color 160ms ease !important;
+}
+
+html .lf-app.lf-app .lf-community-repost-card:not(.is-removable):active {
+  transform: scale(0.985) !important;
+  border-color: var(--lf-editorial-accent) !important;
+}
+
+html .lf-app.lf-app .lf-community-repost-head {
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  margin-bottom: 6px !important;
+  min-width: 0 !important;
+}
+
+html .lf-app.lf-app .lf-community-repost-avatar {
+  display: grid !important;
+  place-items: center !important;
+  width: 22px !important;
+  height: 22px !important;
+  flex: none !important;
+  border-radius: 50% !important;
+  background: var(--lf-frame-glass-active) !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  color: var(--ui-ink) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+
+html .lf-app.lf-app .lf-community-repost-head strong {
+  color: var(--ui-ink) !important;
+  font-size: var(--type-footnote) !important;
+  font-weight: 700 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+html .lf-app.lf-app .lf-community-repost-head small,
+html .lf-app.lf-app .lf-community-repost-head time {
+  color: var(--ui-muted) !important;
+  font-size: var(--type-caption) !important;
+  white-space: nowrap !important;
+}
+
+html .lf-app.lf-app .lf-community-repost-head time {
+  margin-inline-start: auto !important;
+}
+
+html .lf-app.lf-app .lf-community-repost-body {
+  margin: 0 !important;
+  color: var(--ui-secondary) !important;
+  font-size: var(--type-footnote) !important;
+  line-height: 1.6 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 3 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+
+/* Reading Progress Badge (Finished / At Chapter N) */
+html .lf-app.lf-app .lf-post-reading-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  margin: 0 0 8px !important;
+  padding: 3px 10px !important;
+  border-radius: 999px !important;
+  font-size: var(--type-caption) !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+html .lf-app.lf-app .lf-post-reading-badge.is-done {
+  background: color-mix(in srgb, var(--ui-success, #34c759) 14%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--ui-success, #34c759) 32%, transparent) !important;
+  color: var(--ui-success, #34c759) !important;
+}
+
+html .lf-app.lf-app .lf-post-reading-badge.is-reading {
+  background: var(--lf-editorial-accent-soft) !important;
+  border: 1px solid color-mix(in srgb, var(--lf-editorial-accent) 34%, transparent) !important;
+  color: var(--lf-editorial-accent) !important;
+}
+
+/* Obsidian Shimmer Skeleton Feed Cards */
+html .lf-app.lf-app .lf-community-skeleton-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+  padding: 4px 14px 16px !important;
+}
+
+html .lf-app.lf-app .lf-community-skeleton-card {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  padding: 18px 16px 14px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  border-radius: 24px !important;
+  background: var(--lf-frame-surface) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen) !important;
+}
+
+html .lf-app.lf-app .lf-skel-head {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin-bottom: 4px !important;
+}
+
+html .lf-app.lf-app .lf-skel-meta {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  flex: 1 1 auto !important;
+}
+
+html .lf-app.lf-app .lf-skel-avatar,
+html .lf-app.lf-app .lf-skel-line,
+html .lf-app.lf-app .lf-skel-actions > span {
+  display: block !important;
+  background: var(--lf-frame-glass) !important;
+  animation: lf-skel-pulse 1.4s ease-in-out infinite !important;
+}
+
+html .lf-app.lf-app .lf-skel-avatar {
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 50% !important;
+  flex: none !important;
+}
+
+html .lf-app.lf-app .lf-skel-line {
+  height: 12px !important;
+  border-radius: 999px !important;
+}
+
+html .lf-app.lf-app .lf-skel-line.is-name { width: 38% !important; height: 13px !important; }
+html .lf-app.lf-app .lf-skel-line.is-handle { width: 24% !important; height: 10px !important; opacity: 0.7 !important; }
+html .lf-app.lf-app .lf-skel-line.is-body { width: 96% !important; }
+html .lf-app.lf-app .lf-skel-line.is-body.is-mid { width: 84% !important; }
+html .lf-app.lf-app .lf-skel-line.is-body.is-short { width: 52% !important; }
+
+html .lf-app.lf-app .lf-skel-actions {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  margin-top: 6px !important;
+  padding-top: 10px !important;
+  border-top: 0.5px solid var(--lf-frame-border) !important;
+}
+
+html .lf-app.lf-app .lf-skel-actions > span {
+  height: 16px !important;
+  border-radius: 999px !important;
+  opacity: 0.65 !important;
+}
+
+@keyframes lf-skel-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.92; }
+}
+
+/* Connected Post Threads (Feed Preview Pill + Full Vertical Thread Parts + Composer) */
+html .lf-app.lf-app .lf-post-thread-preview {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 5px !important;
+  width: 100% !important;
+  margin: 4px 0 12px !important;
+  padding: 11px 14px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  border-inline-start: 3px solid var(--lf-editorial-accent) !important;
+  border-radius: 16px !important;
+  background: var(--lf-frame-inset) !important;
+  color: var(--ui-ink) !important;
+  font: inherit !important;
+  text-align: start !important;
+  cursor: pointer !important;
+  transition: transform 130ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms ease !important;
+}
+
+html .lf-app.lf-app .lf-post-thread-preview:active {
+  transform: scale(0.985) !important;
+}
+
+html .lf-app.lf-app .lf-post-thread-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 2px 9px !important;
+  border-radius: 999px !important;
+  background: var(--lf-editorial-accent-soft) !important;
+  color: var(--lf-editorial-accent) !important;
+  font-size: var(--type-caption) !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+html .lf-app.lf-app .lf-post-thread-excerpt {
+  color: var(--ui-secondary) !important;
+  font-size: var(--type-footnote) !important;
+  line-height: 1.55 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+
+html .lf-app.lf-app .lf-post-thread-parts {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  margin: 14px 0 6px !important;
+  padding-inline-start: 16px !important;
+  border-inline-start: 2px solid color-mix(in srgb, var(--lf-editorial-accent) 48%, var(--lf-frame-border)) !important;
+}
+
+html .lf-app.lf-app .lf-post-thread-part {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+
+html .lf-app.lf-app .lf-post-thread-num {
+  align-self: flex-start !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  background: var(--lf-frame-glass) !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  color: var(--lf-editorial-accent) !important;
+  font-size: var(--type-caption) !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+html .lf-app.lf-app .lf-post-thread-part .lf-community-post-body {
+  margin: 0 !important;
+  font-size: 16.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.72 !important;
+}
+
+/* Composer Inline Thread Parts Builder */
+html .lf-app.lf-app .lf-compose-thread-parts {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  margin: 8px 0 8px !important;
+  padding-inline-start: 14px !important;
+  border-inline-start: 2px solid var(--lf-editorial-accent) !important;
+}
+
+html .lf-app.lf-app .lf-compose-thread-parts[hidden],
+html .lf-app.lf-app .lf-compose-thread-add[hidden] {
+  display: none !important;
+}
+
+html .lf-app.lf-app .lf-compose-thread-part {
+  padding: 10px 12px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  border-radius: 16px !important;
+  background: var(--lf-frame-inset) !important;
+}
+
+html .lf-app.lf-app .lf-compose-thread-part-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin-bottom: 6px !important;
+  color: var(--lf-editorial-accent) !important;
+  font-size: var(--type-caption) !important;
+  font-weight: 700 !important;
+}
+
+html .lf-app.lf-app .lf-compose-thread-remove {
+  display: grid !important;
+  place-items: center !important;
+  width: 26px !important;
+  height: 26px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: var(--ui-fill) !important;
+  color: var(--ui-ink) !important;
+  cursor: pointer !important;
+}
+
+html .lf-app.lf-app .lf-compose-thread-part textarea {
+  width: 100% !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--ui-ink) !important;
+  font: inherit !important;
+  font-size: var(--type-subhead) !important;
+  line-height: 1.6 !important;
+  resize: none !important;
+  outline: none !important;
+}
+
+html .lf-app.lf-app .lf-compose-thread-add {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  align-self: flex-start !important;
+  min-height: 34px !important;
+  margin: 6px 0 4px !important;
+  padding: 0 13px !important;
+  border: 1px solid var(--lf-frame-border) !important;
+  border-radius: 999px !important;
+  background: var(--lf-frame-glass) !important;
+  color: var(--lf-editorial-accent) !important;
+  font: inherit !important;
+  font-size: var(--type-caption) !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+}
+
+/* --------------------------------------------------------------------------
+   9. Accessibility & Small-Phone Refinements (320px, Reduced Motion/Glass)
+   -------------------------------------------------------------------------- */
+@media (max-width: 360px) {
+  html .lf-app.lf-app .lf-home-screen[data-home-view="community"] :is(article.lf-community-post-card, article.lf-community-review-post) {
+    max-width: calc(100% - 20px) !important;
+    margin: 0 10px 10px !important;
+    padding: 14px 12px 6px !important;
+    border-radius: 20px !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html .lf-app.lf-app .lf-home-screen .lf-home-switch,
+  html .lf-app.lf-app .lf-home-screen[data-home-view="community"] > .lf-home-community-heading,
+  html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass > section,
+  html .lf-app.lf-app .lf-community-picker > section,
+  html .lf-app.lf-app .lf-community-post-menu > div,
+  html .lf-app.lf-app .lf-community-edit > section,
+  html .lf-app.lf-app .lf-community-undo,
+  html .lf-app.lf-app .lf-community-profile-posts > section > header,
+  html .lf-app.lf-app .lf-community-topic .lf-topic-footer,
+  html .lf-app.lf-app .lf-review-detail .lf-review-detail-header,
+  html .lf-app.lf-app .lf-review-detail .lf-review-detail-replybar,
+  html .lf-app.lf-app .lf-community-thread .lf-community-thread-head,
+  html .lf-app.lf-app .lf-community-thread .lf-community-thread-compose,
+  html .lf-app.lf-app .lf-post-spoiler-wrap .lf-post-spoiler-pill {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--ui-surface) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html .lf-app.lf-app .lf-home-screen[data-home-view="community"] *,
+  html .lf-app.lf-app .lf-community-compose-sheet *,
+  html .lf-app.lf-app .lf-community-thread * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+}

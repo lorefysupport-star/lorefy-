@@ -3,18 +3,18 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-10T23:41:22.361Z
-Source commit: b39f17238517c9fd0380db3a1c3c0fde58215cb9
+Observed: 2026-12-11T14:29:22.834Z
+Source commit: 888e1957b03366ab5ec062a9a23d9390e680e6b4
 
 # Source Atlas
 
 A source inventory, not automatic understanding or a deployment audit. Every entry links to canonical source; hashes stay in the local fingerprint state.
 
 - [[generated/Source-Modules|Modules]]: 92 files
-- [[generated/Source-Styles|Styles]]: 71 files
+- [[generated/Source-Styles|Styles]]: 74 files
 - [[generated/Source-Backend|Backend]]: 10 files
 - [[generated/Source-Tooling|Tooling]]: 127 files
-- [[generated/Source-Tests|Tests]]: 481 files
+- [[generated/Source-Tests|Tests]]: 484 files
 - [[generated/Source-Docs|Docs]]: 126 files
 - [[generated/Source-Database|Database]]: 79 files
 - [[generated/Source-Native|Native]]: 10 files

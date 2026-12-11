@@ -1,0 +1,446 @@
+/* Sole owner of the Apple-distinctive Home screen redesign (data-home-view="home")
+   and shared iOS 26 Liquid Glass bottom dock refinement.
+   Shares the Obsidian Framed Glass tokens (--lf-frame-*, --lf-gold-*, --lf-editorial-accent)
+   with lorefy-community-apple.css so Home and Community feel like one cohesive flagship app.
+   Declared in @layer lorefy-screens (first in lorefy-ios-controls.css) so !important
+   rules cleanly outrank legacy layers while preserving semantic theme tokens, AR/EN,
+   and all Build 34 discovery & reading-desk features. */
+@layer lorefy-screens {
+
+/* --------------------------------------------------------------------------
+   0. Shared Obsidian Translucent Header & Circular Glass Buttons on Home
+   -------------------------------------------------------------------------- */
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] > .lf-social-header {
+  background: color-mix(in srgb, var(--ui-bg) 82%, transparent) !important;
+  backdrop-filter: blur(26px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(155%) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-greeting-row :is(.lf-icon-button, .lf-community-compose-fab, .lf-social-avatar) {
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  min-height: 42px !important;
+  border-radius: 50% !important;
+  border: 1px solid var(--lf-frame-border-strong, var(--ui-line)) !important;
+  background: var(--lf-frame-glass, var(--ui-fill)) !important;
+  color: var(--ui-ink) !important;
+  backdrop-filter: blur(22px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(150%) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.08)), 0 4px 14px rgba(0, 0, 0, 0.22) !important;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-greeting-row :is(.lf-icon-button, .lf-community-compose-fab, .lf-social-avatar):active {
+  transform: scale(0.92) !important;
+}
+
+/* --------------------------------------------------------------------------
+   1. Continue Reading Strip & Full Reading Desk (Obsidian Framed Card)
+   -------------------------------------------------------------------------- */
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-home-reading-strip {
+  margin: 10px 14px 6px !important;
+  padding: 12px 14px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 24px !important;
+  background: var(--lf-frame-surface, var(--ui-surface)) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.08)), 0 6px 24px rgba(0, 0, 0, 0.2) !important;
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), border-color 160ms ease !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-home-reading-open {
+  grid-template-columns: 44px minmax(0, 1fr) !important;
+  gap: 12px !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-home-reading-open img {
+  width: 44px !important;
+  height: 64px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--lf-frame-border-strong, var(--ui-line)) !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-home-reading-copy small {
+  color: var(--lf-editorial-accent, var(--ui-action)) !important;
+  font-size: var(--type-caption) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-home-reading-copy strong {
+  color: var(--ui-ink) !important;
+  font-size: var(--type-subhead) !important;
+  font-weight: 700 !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-home-reading-copy bdi {
+  color: var(--ui-muted) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-home-reading-edit {
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 50% !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  background: var(--lf-editorial-accent-soft, color-mix(in srgb, var(--ui-action) 14%, transparent)) !important;
+  color: var(--lf-editorial-accent, var(--ui-action)) !important;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-home-reading-edit:active {
+  transform: scale(0.92) !important;
+}
+
+/* Full Reading Desk (when expanded) */
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-cinema-resume:not(.is-empty) {
+  margin: 10px 14px 6px !important;
+  padding: 18px 16px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 26px !important;
+  background: var(--lf-frame-surface, var(--ui-surface)) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.08)), 0 8px 28px rgba(0, 0, 0, 0.24) !important;
+  overflow: hidden !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-cinema-resume-cover {
+  border-radius: 14px !important;
+  border: 1px solid var(--lf-frame-border-strong, var(--ui-line)) !important;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.34) !important;
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-cinema-resume-cover:active {
+  transform: scale(0.97) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-cinema-progress {
+  height: 5px !important;
+  border-radius: 999px !important;
+  background: var(--lf-frame-glass, var(--ui-fill)) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-cinema-progress i {
+  background: var(--lf-editorial-accent, var(--ui-action)) !important;
+  border-radius: 999px !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-cinema-resume-copy .lf-cinema-resume-action {
+  min-height: 44px !important;
+  padding: 0 18px !important;
+  border: 1px solid var(--lf-frame-border-strong, transparent) !important;
+  border-radius: 999px !important;
+  background: var(--lf-frame-glass-active, var(--ui-action)) !important;
+  color: var(--ui-ink) !important;
+  font-weight: 700 !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.12)), 0 6px 18px rgba(0, 0, 0, 0.24) !important;
+  transition: transform 130ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-cinema-resume-copy .lf-cinema-resume-action:active {
+  transform: scale(0.96) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-cinema-reading-options button {
+  border-radius: 16px !important;
+  border-inline-start: 0 !important;
+  padding: 6px 10px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  background: var(--lf-frame-inset, var(--ui-fill-soft)) !important;
+  transition: transform 130ms cubic-bezier(0.23, 1, 0.32, 1), border-color 160ms ease !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-cinema-reading-options button[aria-pressed="true"] {
+  border-color: var(--lf-editorial-accent, var(--ui-action)) !important;
+  background: var(--lf-editorial-accent-soft, color-mix(in srgb, var(--ui-action) 12%, var(--ui-surface))) !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. Discovery Section Headers & Frosted Glass Pill Actions
+   -------------------------------------------------------------------------- */
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-section {
+  margin: 22px 0 4px !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-head {
+  padding: 0 18px 12px !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-head h2,
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-section h2 {
+  font-size: var(--type-title3) !important;
+  font-weight: 700 !important;
+  color: var(--ui-ink) !important;
+  letter-spacing: 0 !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-head small {
+  color: var(--ui-muted) !important;
+  font-size: var(--type-footnote) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-more,
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-section header button {
+  min-height: 34px !important;
+  padding: 0 14px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 999px !important;
+  background: var(--lf-frame-glass, var(--ui-fill)) !important;
+  color: var(--ui-ink) !important;
+  font-size: var(--type-caption) !important;
+  font-weight: 700 !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.08)) !important;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-more:active,
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-section header button:active {
+  transform: scale(0.95) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-section {
+  border-bottom: 0 !important;
+  padding-bottom: 6px !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-skeleton {
+  margin: 14px !important;
+  border-radius: 24px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  background: var(--lf-frame-surface, var(--ui-surface)) !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. New Releases Spotlight Cards (Framed Apple TV+ Glass Posters)
+   -------------------------------------------------------------------------- */
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-spot {
+  border: 1px solid var(--lf-frame-border-strong, rgba(255, 255, 255, 0.18)) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.16)) !important;
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-spot:active {
+  transform: scale(0.98) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-spot-cover {
+  border-radius: 14px !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.48) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-spot .lf-hr-type {
+  backdrop-filter: blur(16px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(155%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border-radius: 999px !important;
+  background: rgba(20, 20, 26, 0.52) !important;
+  color: #fff !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. Trending Now Chart (Obsidian Framed Top Chart Grouped Cards)
+   -------------------------------------------------------------------------- */
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-chart-column {
+  padding: 8px 10px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 24px !important;
+  background: var(--lf-frame-surface, var(--ui-surface)) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.08)), 0 6px 24px rgba(0, 0, 0, 0.2) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-chart-row {
+  padding: 8px 6px !important;
+  border-radius: 16px !important;
+  transition: background-color 140ms ease, transform 120ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-chart-row:active {
+  background: var(--lf-frame-inset, var(--ui-fill-soft)) !important;
+  transform: scale(0.985) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-chart-cover {
+  border-radius: 10px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.26) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-chart-rank {
+  font-size: 24px !important;
+  font-weight: 800 !important;
+  font-variant-numeric: tabular-nums !important;
+  color: var(--ui-ink) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-chart-column:first-child .lf-hr-chart-rank {
+  color: var(--lf-gold-ink, var(--ui-gold)) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-chart-text {
+  border-bottom-color: color-mix(in srgb, var(--lf-frame-border, var(--ui-line)) 75%, transparent) !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. Friends' Ratings Rail (Obsidian Framed Cards + Warm Gold Rating Pills)
+   -------------------------------------------------------------------------- */
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-item,
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-item:nth-child(even) {
+  transform: none !important;
+  width: 136px !important;
+  padding: 9px 9px 11px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 22px !important;
+  background: var(--lf-frame-surface, var(--ui-surface)) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.08)), 0 6px 20px rgba(0, 0, 0, 0.2) !important;
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-item:active {
+  transform: scale(0.965) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-cover,
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-cover img {
+  border-radius: 14px !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-cover img {
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-score {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 3px 9px !important;
+  border-radius: 999px !important;
+  background: var(--lf-gold-bg, rgba(226, 174, 70, 0.14)) !important;
+  border: 1px solid var(--lf-gold-border, rgba(232, 184, 86, 0.32)) !important;
+  color: var(--lf-gold-ink, #e8b856) !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-score :is(span, svg) {
+  color: var(--lf-gold-ink, #e8b856) !important;
+}
+
+/* --------------------------------------------------------------------------
+   6. Latest Community Reviews Rail (Obsidian Card + Lavender Quote + Nested Work Box)
+   -------------------------------------------------------------------------- */
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-quote {
+  width: 286px !important;
+  padding: 18px 16px 14px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 24px !important;
+  background: var(--lf-frame-surface, var(--ui-surface)) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.08)), 0 6px 24px rgba(0, 0, 0, 0.2) !important;
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-quote:active {
+  transform: scale(0.975) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-quote-mark {
+  display: none !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-quote p {
+  margin: 0 0 14px !important;
+  padding-inline-start: 13px !important;
+  border-inline-start: 3px solid var(--lf-editorial-accent, var(--ui-action)) !important;
+  color: var(--ui-ink) !important;
+  font-size: var(--type-subhead) !important;
+  font-weight: 400 !important;
+  line-height: 1.68 !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-quote-foot {
+  padding: 10px 12px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  border-radius: 16px !important;
+  background: var(--lf-frame-inset, var(--ui-fill-soft)) !important;
+  box-shadow: inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.06)) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-quote-cover {
+  width: 38px !important;
+  height: 54px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--lf-frame-border, var(--ui-line)) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-score {
+  border-radius: 999px !important;
+  padding: 4px 10px !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums !important;
+  background: var(--lf-gold-bg, rgba(226, 174, 70, 0.14)) !important;
+  border: 1px solid var(--lf-gold-border, rgba(232, 184, 86, 0.32)) !important;
+  color: var(--lf-gold-ink, #e8b856) !important;
+}
+
+/* --------------------------------------------------------------------------
+   7. Floating iOS 26 Liquid Glass Bottom Dock (Obsidian Pill + Lavender Active)
+   -------------------------------------------------------------------------- */
+html .lf-app[data-screen="main"] .lf-bottom-nav {
+  left: 16px !important;
+  right: 16px !important;
+  padding: 5px 7px !important;
+  min-height: 62px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--lf-frame-border-strong, var(--ui-glass-edge, var(--ui-line))) !important;
+  background: color-mix(in srgb, var(--lf-frame-surface, var(--ui-surface)) 80%, transparent) !important;
+  backdrop-filter: blur(30px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(170%) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.34), inset 0 1px 0 var(--lf-frame-sheen, rgba(255, 255, 255, 0.16)) !important;
+}
+
+html .lf-app[data-screen="main"] .lf-bottom-nav .lf-nav-item {
+  min-height: 50px !important;
+  border-radius: 999px !important;
+  transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), color 160ms ease, background-color 180ms ease !important;
+}
+
+html .lf-app[data-screen="main"] .lf-bottom-nav .lf-nav-item:is(.is-active, [aria-current="page"]) {
+  background: var(--lf-editorial-accent-soft, color-mix(in srgb, var(--ui-action) 14%, transparent)) !important;
+  color: var(--lf-editorial-accent, var(--ui-action)) !important;
+}
+
+html .lf-app[data-screen="main"] .lf-bottom-nav .lf-nav-item:is(.is-active, [aria-current="page"]) :is(.lf-nav-icon, .lf-nav-icon svg, span) {
+  color: var(--lf-editorial-accent, var(--ui-action)) !important;
+  background: transparent !important;
+}
+
+html .lf-app[data-screen="main"] .lf-bottom-nav .lf-nav-item:active {
+  transform: scale(0.92) !important;
+}
+
+/* --------------------------------------------------------------------------
+   8. Accessibility Fallbacks (Reduced Transparency & Motion)
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-transparency: reduce) {
+  html .lf-app[data-screen="main"] .lf-bottom-nav,
+  html .lf-app.lf-app .lf-home-screen[data-home-view="home"] > .lf-social-header,
+  html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-greeting-row :is(.lf-icon-button, .lf-community-compose-fab, .lf-social-avatar),
+  html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-spot .lf-hr-type {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--ui-surface) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html .lf-app.lf-app .lf-home-screen[data-home-view="home"] *,
+  html .lf-app[data-screen="main"] .lf-bottom-nav * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+}

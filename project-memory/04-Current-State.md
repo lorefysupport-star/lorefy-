@@ -5,12 +5,12 @@ status: generated
 <!-- project-memory:generated -->
 # Current Source Snapshot
 
-Observed: 2026-12-10T23:41:22.361Z
-Source commit: b39f17238517c9fd0380db3a1c3c0fde58215cb9
-Branch: android/start
+Observed: 2026-12-11T14:29:22.834Z
+Source commit: 888e1957b03366ab5ec062a9a23d9390e680e6b4
+Branch: ui/community-apple-redesign
 
 This is a source fingerprint, not proof of a successful test run, deployment or device certification.
-Indexed source files: 1012. Freshness includes untracked source additions, edits and removals within the allowlist.
+Indexed source files: 1018. Freshness includes untracked source additions, edits and removals within the allowlist.
 Bulk catalogs, media, secrets, vendor packages, frozen archives and generated native web copies are not indexed. Verify them separately.
 
 ## Current Capacitor Packages
