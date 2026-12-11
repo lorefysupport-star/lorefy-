@@ -1331,7 +1331,7 @@
   }
   function openShare(cat) {
     closeShare();
-    if(global.LorefyShareComposer)return global.LorefyShareComposer.open({kind:'ranking',title:'أفضل شخصيات '+cat.label,profile:global.LorefyShareComposer.currentProfile(),items:cbSlots(cat.key).map(function(id,index){var c=id&&cbCharById(id);return c?{id:c.id,name:c.name,image:cbCustomImg(c.id)||read(K_CHARIMG,{})[c.id]||characterImageUrl(c),rank:index+1}:null;}).filter(Boolean),resolveImage:function(item){var c=cbCharById(item.id);return c?cbFetchImage(c):'';}});
+    if(global.LorefyShareComposer)return global.LorefyShareComposer.open({kind:'ranking',title:uiText('أفضل شخصيات '+cat.label,'Top characters · '+cat.label),profile:global.LorefyShareComposer.currentProfile(),items:cbSlots(cat.key).map(function(id,index){var c=id&&cbCharById(id);return c?{id:c.id,name:c.name,detail:c.work||c.anime||'',image:cbCustomImg(c.id)||read(K_CHARIMG,{})[c.id]||characterImageUrl(c),rank:index+1}:null;}).filter(Boolean),resolveImage:function(item){var c=cbCharById(item.id);return c?cbFetchImage(c):'';}});
     CB.shareEl = buildShareSheet(cat, cbSlots(cat.key));
     overlayMount().appendChild(CB.shareEl);
   }
@@ -1647,10 +1647,10 @@
   function cbNativeShare(cat, slots) {
     var txt = cbShareText(cat.key);
     if (global.LorefyShareStudio) {
-      var studioCard = shareStudioCard("أفضل شخصيات " + cat.label, slots.map(function (id) {
+      var studioCard = shareStudioCard("أفضل شخصيات " + cat.label, slots.map(function (id, index) {
         var c = id ? cbCharById(id) : null, cache = read(K_CHARIMG, {}), custom = c && cbCustomImg(c.id), original = c && (custom || cache[c.id]);
-        return c ? { name: c.name, img: cbDisplayImageUrl(original), shareImg: custom || cbShareImageUrl(original) } : { name: "", img: "" };
-      }));
+        return c ? { name: c.name, img: cbDisplayImageUrl(original), shareImg: custom || cbShareImageUrl(original), rank: index + 1 } : null;
+      }), "ranking");
       return global.LorefyShareStudio.buildShelfStoryFile(studioCard).then(function (file) {
         return global.LorefyShareStudio.nativeFileShare(file, "أفضل شخصيات " + cat.label, txt);
       }).catch(function () { cbCopyText(cat.key); });
@@ -1658,10 +1658,11 @@
     if (global.navigator && navigator.share) { navigator.share({ title: "أفضل شخصيات " + cat.label, text: txt }).catch(function () {}); }
     else cbCopyText(cat.key);
   }
-  function shareStudioCard(title, items) {
-    var card = el("div", { class: "lf-share-shelf-preview", "data-lf-share-layout": "shelf" }, [el("h3", { text: title })]);
-    (items || []).forEach(function (item) {
-      var row = el("div", { class: "lf-share-studio-source" });
+  function shareStudioCard(title, items, kind, subtitle) {
+    var card = el("div", { class: "lf-share-shelf-preview", "data-lf-share-kind": kind || "list" }, [el("h3", { text: title })]);
+    if (subtitle) card.appendChild(el("p", { class: "lf-share-source-subtitle", text: subtitle }));
+    (items || []).filter(Boolean).forEach(function (item) {
+      var row = el("div", { class: "lf-share-studio-source", "data-share-src": item.shareImg || cbShareImageUrl(item.img), "data-share-rank": item.rank || "" });
       if (item && item.img) {
         var image = el("img", { src: cbDisplayImageUrl(item.img), alt: item.name || "", referrerpolicy: "no-referrer", "data-share-src": item.shareImg || cbShareImageUrl(item.img) });
         image.addEventListener("error", function () { try { image.remove(); } catch (e) {} });
@@ -1672,83 +1673,19 @@
     });
     return card;
   }
-  /* poster → canvas (gradient portraits only, so export never taints) */
   function cbSaveImage(cat, slots) {
     if (global.LorefyShareStudio) {
-      var studioCard = shareStudioCard("أفضل شخصيات " + cat.label, slots.map(function (id) {
+      var studioCard = shareStudioCard("أفضل شخصيات " + cat.label, slots.map(function (id, index) {
         var c = id ? cbCharById(id) : null, cache = read(K_CHARIMG, {}), custom = c && cbCustomImg(c.id), original = c && (custom || cache[c.id]);
-        return c ? { name: c.name, img: cbDisplayImageUrl(original), shareImg: custom || cbShareImageUrl(original) } : { name: "", img: "" };
-      }));
+        return c ? { name: c.name, img: cbDisplayImageUrl(original), shareImg: custom || cbShareImageUrl(original), rank: index + 1 } : null;
+      }), "ranking");
       return global.LorefyShareStudio.buildShelfStoryFile(studioCard).then(function (file) {
         global.LorefyShareStudio.saveFile(file);
         toastSafe("تم حفظ صورة الرف");
       }).catch(function () { cbCopyText(cat.key); });
     }
-    try {
-      var W = 1080, H = 1350, cv = doc.createElement("canvas"); cv.width = W; cv.height = H;
-      var ctx = cv.getContext("2d"), AC = cat.accent || "#7C3AED";
-      ctx.fillStyle = "#0b0812"; ctx.fillRect(0, 0, W, H);
-      function az(x, y, r, c1, c2) { var gr = ctx.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, c1); gr.addColorStop(1, c2); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); }
-      az(W * 0.82, 140, 700, AC + "3d", AC + "00");
-      az(110, H - 180, 740, AC + "24", AC + "00");
-      ctx.strokeStyle = "rgba(255,255,255,0.028)"; ctx.lineWidth = 1;
-      for (var gx = 0; gx <= W; gx += 90) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
-      for (var gy = 0; gy <= H; gy += 90) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
-      /* header */
-      ctx.fillStyle = AC; roundRect(ctx, W - 84 - 176, 86, 176, 44, 22); ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
-      ctx.font = "900 22px Arial"; ctx.fillText("LOREFY \u2605", W - 84 - 88, 116);
-      ctx.textAlign = "right"; ctx.direction = "rtl";
-      ctx.fillStyle = "#fff"; ctx.font = "950 72px Cairo, Arial";
-      ctx.fillText(cbTrim2(ctx, "\u0623\u0641\u0636\u0644 \u0634\u062e\u0635\u064a\u0627\u062a " + cat.label, W - 300), W - 84, 236);
-      ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.font = "700 30px Cairo, Arial";
-      ctx.fillText(cbUserName() + " \u00b7 " + slots.filter(Boolean).length + " \u0645\u0646 " + CB_SLOTS, W - 84, 290);
-      var dv = ctx.createLinearGradient(84, 0, W - 84, 0); dv.addColorStop(0, AC + "00"); dv.addColorStop(.5, AC + "88"); dv.addColorStop(1, AC + "00");
-      ctx.fillStyle = dv; ctx.fillRect(84, 340, W - 168, 3);
-      /* portrait grid 5x2 */
-      var cols = 5, gap = 26, sx = 84, sy = 404, tw = (W - 168 - gap * (cols - 1)) / cols, th = tw * 1.32;
-      ctx.direction = "ltr";
-      slots.forEach(function (id, i) {
-        var c = id ? cbCharById(id) : null;
-        var x = sx + (i % cols) * (tw + gap), y = sy + Math.floor(i / cols) * (th + gap + 56);
-        if (c) {
-          ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
-          var hsh = cbHash(c.id), ha = hsh % 360, hb = (ha + 42) % 360;
-          var gg = ctx.createLinearGradient(x, y, x + tw, y + th);
-          gg.addColorStop(0, "hsl(" + ha + " 62% 52%)"); gg.addColorStop(1, "hsl(" + hb + " 58% 32%)");
-          roundRect(ctx, x, y, tw, th, 18); ctx.fillStyle = gg; ctx.fill(); ctx.restore();
-          var fg = ctx.createLinearGradient(0, y + th - 64, 0, y + th);
-          fg.addColorStop(0, "rgba(0,0,0,0)"); fg.addColorStop(1, "rgba(0,0,0,.4)");
-          ctx.save(); roundRect(ctx, x, y, tw, th, 18); ctx.clip(); ctx.fillStyle = fg; ctx.fillRect(x, y + th - 64, tw, 64); ctx.restore();
-          ctx.strokeStyle = AC + "55"; ctx.lineWidth = 2; roundRect(ctx, x + 1, y + 1, tw - 2, th - 2, 17); ctx.stroke();
-          ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.textAlign = "center"; ctx.font = "800 52px -apple-system, Arial";
-          ctx.fillText(initials(c), x + tw / 2, y + th / 2 + 18);
-          ctx.fillStyle = AC; ctx.beginPath(); ctx.arc(x + tw - 24, y + 24, 18, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "#fff"; ctx.font = "900 19px Arial"; ctx.fillText(String(i + 1), x + tw - 24, y + 31);
-          ctx.fillStyle = "rgba(255,255,255,.88)"; ctx.font = "700 22px Cairo, Arial"; ctx.direction = "rtl";
-          ctx.fillText(cbTrim(ctx, c.name, tw + 12), x + tw / 2, y + th + 34); ctx.direction = "ltr";
-        } else {
-          ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.16)"; ctx.lineWidth = 2; ctx.setLineDash([9, 8]);
-          roundRect(ctx, x + 1, y + 1, tw - 2, th - 2, 18); ctx.stroke(); ctx.setLineDash([]);
-          ctx.fillStyle = "rgba(255,255,255,.04)"; roundRect(ctx, x + 1, y + 1, tw - 2, th - 2, 18); ctx.fill();
-          ctx.fillStyle = "rgba(255,255,255,.28)"; ctx.textAlign = "center"; ctx.font = "300 44px Arial";
-          ctx.fillText("+", x + tw / 2, y + th / 2 + 15); ctx.restore();
-        }
-      });
-      ctx.textAlign = "left"; ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.font = "700 24px Arial";
-      ctx.fillText("On the Lorefy app", 84, H - 84);
-      ctx.textAlign = "right"; ctx.fillStyle = AC; ctx.font = "900 40px Arial";
-      ctx.fillText("#Lorefy", W - 84, H - 78);
-      cv.toBlob(function (blob) {
-        if (!blob) { cbCopyText(cat.key); return; }
-        var url = URL.createObjectURL(blob), aa = doc.createElement("a"); aa.href = url; aa.download = "lorefy-characters-" + cat.key + ".png"; doc.body.appendChild(aa); aa.click(); aa.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 1600); toastSafe("\u062a\u0645 \u062d\u0641\u0638 \u0635\u0648\u0631\u0629 \u0627\u0644\u0642\u0627\u0626\u0645\u0629");
-      }, "image/png");
-    } catch (e) { cbCopyText(cat.key); }
+    cbCopyText(cat.key);
   }
-  function cbTrim2(ctx, text, max) { var s = String(text); if (ctx.measureText(s).width <= max) return s; while (s.length > 1 && ctx.measureText(s + "\u2026").width > max) s = s.slice(0, -1); return s + "\u2026"; }
-  function cbTrim(ctx, text, max) { var s = String(text); if (ctx.measureText(s).width <= max) return s; while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1); return s + "…"; }
-  function roundRect(ctx, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 
   /* embed the character block into the open preferences hub (kept name so
      the observer/boot callers below stay unchanged) */
@@ -1903,88 +1840,6 @@
     return { page: page, head: head, body: body, close: closePage, setStep: setStep };
   }
 
-  /* ── poster helpers (aurora style, shared) ── */
-  function mlLoadImg(src, ms) {
-    return new Promise(function (res) {
-      if (!src) return res(null);
-      var img = new Image(); img.crossOrigin = "anonymous";
-      var done = false;
-      var t = setTimeout(function () { if (!done) { done = true; res(null); } }, ms || 2600);
-      img.onload = function () { if (!done) { done = true; clearTimeout(t); res(img); } };
-      img.onerror = function () { if (!done) { done = true; clearTimeout(t); res(null); } };
-      img.src = src;
-    });
-  }
-  function auroraBg(ctx, W, H, AC) {
-    ctx.fillStyle = "#0B0810"; ctx.fillRect(0, 0, W, H);
-    function az(x, y, r, c1, c2) { var g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, c1); g.addColorStop(1, c2); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
-    az(W * 0.10, -80, W * 0.62, AC + "2b", AC + "00");
-    az(W * 1.02, H * 1.05, W * 0.62, AC + "1c", AC + "00");
-    /* film grain */
-    ctx.save(); ctx.globalAlpha = 0.045; ctx.fillStyle = "#ffffff";
-    var seed = 48271;
-    for (var i = 0; i < 1100; i++) {
-      seed = (seed * 16807) % 2147483647; var gx = seed % W;
-      seed = (seed * 16807) % 2147483647; var gy = seed % H;
-      ctx.fillRect(gx, gy, 1, 1);
-    }
-    ctx.restore();
-    /* accent spine (right edge) */
-    ctx.fillStyle = AC; ctx.fillRect(W - 10, 0, 10, H);
-    ctx.fillStyle = AC + "40"; ctx.fillRect(W - 22, 0, 5, H);
-  }
-  function auroraChrome(ctx, W, H, AC, title, subtitle) {
-    ctx.textBaseline = "alphabetic";
-    /* eyebrow: accent square + wordmark */
-    ctx.fillStyle = AC; ctx.fillRect(W - 84 - 16, 88, 16, 16);
-    ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.textAlign = "right"; ctx.direction = "ltr"; ctx.font = "900 25px Arial";
-    ctx.fillText("L O R E F Y", W - 84 - 30, 104);
-    ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.textAlign = "left"; ctx.font = "700 22px Arial";
-    ctx.fillText(new Date().getFullYear() + "", 84, 104);
-    /* big two-tone title */
-    ctx.direction = "rtl"; ctx.textAlign = "right";
-    ctx.fillStyle = "#fff"; ctx.font = "950 82px Cairo, Arial";
-    ctx.fillText(cbTrim2(ctx, title, W - 240), W - 84, 232);
-    ctx.fillStyle = AC; ctx.font = "800 30px Cairo, Arial";
-    ctx.fillText(cbTrim2(ctx, subtitle, W - 280), W - 84, 290);
-    /* hairline */
-    ctx.fillStyle = "rgba(255,255,255,.13)"; ctx.fillRect(84, 330, W - 168, 2);
-    /* footer */
-    ctx.direction = "ltr"; ctx.textAlign = "left";
-    ctx.fillStyle = "rgba(255,255,255,.4)"; ctx.font = "700 23px Arial";
-    ctx.fillText("lorefy · on the app", 84, H - 78);
-    ctx.textAlign = "right"; ctx.fillStyle = AC; ctx.font = "900 34px Arial";
-    ctx.fillText("#Lorefy", W - 84, H - 74);
-  }
-  function posterDownload(cv, name) {
-    try {
-      cv.toBlob(function (blob) {
-        if (!blob) { toastSafe("تعذر إنشاء الصورة"); return; }
-        function dl() {
-          var url = URL.createObjectURL(blob), a = doc.createElement("a");
-          a.href = url; a.download = name; doc.body.appendChild(a); a.click(); a.remove();
-          setTimeout(function () { URL.revokeObjectURL(url); }, 1600);
-          toastSafe("تم حفظ الصورة");
-        }
-        var shared = false;
-        try {
-          if (navigator.share && navigator.canShare) {
-            var f = new File([blob], name, { type: "image/png" });
-            if (navigator.canShare({ files: [f] })) {
-              shared = true;
-              navigator.share({ files: [f], title: "Lorefy" }).catch(function (e) {
-                if (e && e.name === "AbortError") return;
-                dl();
-              });
-            }
-          }
-        } catch (e) { shared = false; }
-        if (!shared) dl();
-      }, "image/png");
-    } catch (e) { toastSafe("تعذر إنشاء الصورة"); }
-  }
-
-  /* ── list poster: aurora + 5×2 cover grid (real covers, gradient fallback) */
   function mlPoster(list) {
     if(global.LorefyShareComposer)return global.LorefyShareComposer.open({kind:'list',title:list.name,profile:global.LorefyShareComposer.currentProfile(),items:(list.works||[]).map(function(id,index){var w=mlWorkBy(id);return {id:id,name:mlTitleOf(w),image:mlCoverOf(w),rank:index+1};})});
     if (global.LorefyShareStudio) {
@@ -2003,53 +1858,7 @@
         return false;
       });
     }
-    var W = 1080, H = 1350, cv = doc.createElement("canvas"); cv.width = W; cv.height = H;
-    var ctx = cv.getContext("2d"), AC = list.accent || ML_ACCENTS[0];
-    var ids = (list.works || []).slice(0, 10);
-    toastSafe("جارٍ تجهيز الصورة…");
-    Promise.all(ids.map(function (id) { return mlLoadImg(mlCoverOf(mlWorkBy(id))); })).then(function (imgs) {
-      auroraBg(ctx, W, H, AC);
-      auroraChrome(ctx, W, H, AC, list.name || "قائمتي", cbUserName() + " \u00b7 " + ids.length + " عمل");
-      var cols = 5, gap = 26, sx = 84, sy = 404, tw = (W - 168 - gap * (cols - 1)) / cols, th = tw * 1.42;
-      for (var i = 0; i < 10; i++) {
-        var x = sx + (i % cols) * (tw + gap), y = sy + Math.floor(i / cols) * (th + gap + 58);
-        var w = i < ids.length ? mlWorkBy(ids[i]) : null;
-        if (w) {
-          ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
-          ctx.fillStyle = "#181322"; roundRect(ctx, x, y, tw, th, 18); ctx.fill(); ctx.restore();
-          ctx.save(); roundRect(ctx, x, y, tw, th, 18); ctx.clip();
-          if (imgs[i]) {
-            var iw = imgs[i].width, ih = imgs[i].height, sc = Math.max(tw / iw, th / ih);
-            ctx.drawImage(imgs[i], x + (tw - iw * sc) / 2, y + (th - ih * sc) / 2, iw * sc, ih * sc);
-          } else {
-            var hs = 0, nm = mlTitleOf(w);
-            for (var c = 0; c < nm.length; c++) hs = (hs * 31 + nm.charCodeAt(c)) >>> 0;
-            var ha = hs % 360, gg = ctx.createLinearGradient(x, y, x + tw, y + th);
-            gg.addColorStop(0, "hsl(" + ha + " 58% 46%)"); gg.addColorStop(1, "hsl(" + ((ha + 44) % 360) + " 55% 28%)");
-            ctx.fillStyle = gg; ctx.fillRect(x, y, tw, th);
-            ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.textAlign = "center"; ctx.font = "800 52px Arial";
-            ctx.fillText(nm.slice(0, 1).toUpperCase(), x + tw / 2, y + th / 2 + 18);
-          }
-          var fg = ctx.createLinearGradient(0, y + th - 70, 0, y + th);
-          fg.addColorStop(0, "rgba(0,0,0,0)"); fg.addColorStop(1, "rgba(0,0,0,.55)");
-          ctx.fillStyle = fg; ctx.fillRect(x, y + th - 70, tw, 70);
-          ctx.restore();
-          ctx.strokeStyle = AC + "55"; ctx.lineWidth = 2; roundRect(ctx, x + 1, y + 1, tw - 2, th - 2, 17); ctx.stroke();
-          ctx.fillStyle = i === 0 ? "#E8A93C" : AC; roundRect(ctx, x + tw - 42, y + 10, 32, 32, 9); ctx.fill();
-          ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.direction = "ltr"; ctx.font = "900 18px Arial"; ctx.fillText(String(i + 1), x + tw - 26, y + 32);
-          ctx.fillStyle = "rgba(255,255,255,.88)"; ctx.font = "700 21px Cairo, Arial"; ctx.direction = "rtl";
-          ctx.fillText(cbTrim(ctx, mlTitleOf(w), tw + 10), x + tw / 2, y + th + 34);
-          ctx.direction = "ltr";
-        } else {
-          ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.16)"; ctx.lineWidth = 2; ctx.setLineDash([9, 8]);
-          roundRect(ctx, x + 1, y + 1, tw - 2, th - 2, 18); ctx.stroke(); ctx.setLineDash([]);
-          ctx.fillStyle = "rgba(255,255,255,.04)"; roundRect(ctx, x + 1, y + 1, tw - 2, th - 2, 18); ctx.fill();
-          ctx.fillStyle = "rgba(255,255,255,.28)"; ctx.textAlign = "center"; ctx.font = "300 44px Arial";
-          ctx.fillText("+", x + tw / 2, y + th / 2 + 15); ctx.restore();
-        }
-      }
-      posterDownload(cv, "lorefy-list-" + (slug(list.name || "") || "list") + ".png");
-    });
+    toastSafe(uiText("تعذر تجهيز الصورة", "Could not prepare the image"));
   }
 
   /* ── lists hub + editor ── */
@@ -2507,9 +2316,10 @@
     var shareChars = global.LorefyShareStudio && global.LorefyShareStudio.characterShareItems
       ? global.LorefyShareStudio.characterShareItems(chars, clCastCache[list.mid], characterImageUrl)
       : chars.map(function (ch) { return { name: ch.name || "", img: characterImageUrl(ch) }; });
-    if(global.LorefyShareComposer)return global.LorefyShareComposer.open({kind:'top',title:list.title||'أفضل الشخصيات',profile:global.LorefyShareComposer.currentProfile(),items:shareChars});
+    var work = mlWorkBy(list.mid), subtitle = work ? mlTitleOf(work) : "";
+    if(global.LorefyShareComposer)return global.LorefyShareComposer.open({kind:'top',subject:'characters',title:list.title||uiText('أفضل الشخصيات','Top characters'),subtitle:subtitle,profile:global.LorefyShareComposer.currentProfile(),items:shareChars});
     if (global.LorefyShareStudio) {
-      var studioCard = shareStudioCard("أفضل 10 شخصيات · " + (list.title || ""), shareChars);
+      var studioCard = shareStudioCard(list.title || uiText("أفضل الشخصيات", "Top characters"), shareChars, "top-characters", subtitle);
       toastSafe("جاري تجهيز صورة الرف…");
       return global.LorefyShareStudio.buildShelfStoryFile(studioCard).then(function (file) {
         return global.LorefyShareStudio.nativeFileShare(file, "أفضل 10 شخصيات · " + (list.title || ""), "قائمة شخصيات من Lorefy");
@@ -2521,416 +2331,102 @@
         return false;
       });
     }
-    var W = 1080, H = 1350, cv = doc.createElement("canvas"); cv.width = W; cv.height = H;
-    var ctx = cv.getContext("2d"), AC = list.accent || ML_ACCENTS[0];
-    toastSafe("جارٍ تجهيز الصورة…");
-    Promise.all(shareChars.map(function (ch) { return mlLoadImg(ch.img); })).then(function (imgs) {
-      auroraBg(ctx, W, H, AC);
-      auroraChrome(ctx, W, H, AC, "أفضل ١٠ شخصيات", (list.title || "") + " \u00b7 " + cbUserName());
-      function drawFace(i, x, y, w, h, rad) {
-        var ch = i < chars.length ? chars[i] : null;
-        if (!ch) {
-          ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.15)"; ctx.lineWidth = 2; ctx.setLineDash([9, 8]);
-          roundRect(ctx, x + 1, y + 1, w - 2, h - 2, rad); ctx.stroke(); ctx.setLineDash([]);
-          ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.textAlign = "center"; ctx.direction = "ltr"; ctx.font = "300 40px Arial";
-          ctx.fillText("+", x + w / 2, y + h / 2 + 14); ctx.restore();
-          return;
-        }
-        ctx.save(); ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 22; ctx.shadowOffsetY = 9;
-        ctx.fillStyle = "#171221"; roundRect(ctx, x, y, w, h, rad); ctx.fill(); ctx.restore();
-        ctx.save(); roundRect(ctx, x, y, w, h, rad); ctx.clip();
-        if (imgs[i]) {
-          var iw = imgs[i].width, ih = imgs[i].height, s = Math.max(w / iw, h / ih);
-          ctx.drawImage(imgs[i], x + (w - iw * s) / 2, y + (h - ih * s) / 2, iw * s, ih * s);
-        } else {
-          var hs = 0, nm = ch.name || "?";
-          for (var c2 = 0; c2 < nm.length; c2++) hs = (hs * 31 + nm.charCodeAt(c2)) >>> 0;
-          var ha = hs % 360, gg = ctx.createLinearGradient(x, y, x + w, y + h);
-          gg.addColorStop(0, "hsl(" + ha + " 58% 46%)"); gg.addColorStop(1, "hsl(" + ((ha + 44) % 360) + " 55% 28%)");
-          ctx.fillStyle = gg; ctx.fillRect(x, y, w, h);
-          ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.textAlign = "center"; ctx.direction = "ltr";
-          ctx.font = "800 " + Math.round(h * 0.32) + "px Arial";
-          ctx.fillText(nm.slice(0, 1).toUpperCase(), x + w / 2, y + h / 2 + h * 0.11);
-        }
-        ctx.restore();
-        /* number tag */
-        var ts = Math.max(34, Math.round(w * 0.16));
-        ctx.fillStyle = i === 0 ? "#E8A93C" : AC;
-        roundRect(ctx, x + w - ts - 10, y + 10, ts, ts, Math.round(ts * 0.28)); ctx.fill();
-        ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.direction = "ltr";
-        ctx.font = "900 " + Math.round(ts * 0.52) + "px Arial";
-        ctx.fillText(String(i + 1), x + w - ts / 2 - 10, y + 10 + ts * 0.68);
-      }
-      /* ghost numeral behind hero */
-      var hw = 424, hh = 520, hx = W - 84 - hw, hy = 380;
-      ctx.fillStyle = AC + "22"; ctx.textAlign = "left"; ctx.direction = "ltr"; ctx.font = "950 330px Arial";
-      ctx.fillText("1", hx - 96, hy + 296);
-      drawFace(0, hx, hy, hw, hh, 28);
-      /* crown + name under hero */
-      if (chars[0]) {
-        ctx.fillStyle = "#E8A93C"; ctx.textAlign = "center"; ctx.direction = "ltr"; ctx.font = "900 30px Arial";
-        ctx.fillText("\u265B", hx + hw / 2, hy + hh + 46);
-        ctx.fillStyle = "#fff"; ctx.direction = "rtl"; ctx.font = "900 36px Cairo, Arial";
-        ctx.fillText(cbTrim(ctx, chars[0].name, hw), hx + hw / 2, hy + hh + 96);
-      }
-      /* ranks 2–5: rows on the left */
-      var rx = 84, rw = hx - 84 - 48, ry = 380, rh = 126;
-      for (var i = 1; i <= 4; i++) {
-        var y = ry + (i - 1) * rh;
-        var fx = rx + rw - 96;
-        drawFace(i, fx, y, 96, 96, 20);
-        if (i < chars.length && chars[i]) {
-          ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.textAlign = "right"; ctx.direction = "rtl"; ctx.font = "700 27px Cairo, Arial";
-          ctx.fillText(cbTrim(ctx, chars[i].name, rw - 120), fx - 18, y + 58);
-        }
-        if (i < 4) { ctx.fillStyle = "rgba(255,255,255,.08)"; ctx.fillRect(rx, y + rh - 16, rw, 1); }
-      }
-      /* ranks 6–10: bottom strip */
-      var bw = Math.floor((W - 168 - 4 * 26) / 5), by = 1046;
-      for (var k = 5; k < 10; k++) {
-        var bx = W - 84 - bw - (k - 5) * (bw + 26);
-        drawFace(k, bx, by, bw, bw, 22);
-        if (k < chars.length && chars[k]) {
-          ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.textAlign = "center"; ctx.direction = "rtl"; ctx.font = "700 22px Cairo, Arial";
-          ctx.fillText(cbTrim(ctx, chars[k].name, bw + 18), bx + bw / 2, by + bw + 34);
-        }
-      }
-      posterDownload(cv, "lorefy-top10-chars.png");
-    });
+    toastSafe(uiText("تعذر تجهيز الصورة", "Could not prepare the image"));
   }
 
   /* ── yearly wrap ── */
-  function wrStats() {
-    var year = new Date().getFullYear();
-    var lib = read("lorefy.user.library.v2", {}) || {};
-    var mids = Object.keys(lib);
-    function statusOf(v) { return typeof v === "string" ? v : (v && (v.st || v.status)) || ""; }
-    var done = 0, reading = 0;
-    mids.forEach(function (k) {
-      var s = statusOf(lib[k]);
-      if (s.indexOf("تم") === 0) done++;
-      else if (s.indexOf("أقرأ") === 0) reading++;
-    });
-    var rl = read("lorefy.user.readLog.v1", {}) || {};
-    var chYear = 0;
-    Object.keys(rl).forEach(function (d) { if (d.indexOf(year + "-") === 0) chYear += Number(rl[d]) || 0; });
-    var streak = 0, dt = new Date();
-    for (var i = 0; i < 366; i++) {
-      var key = dt.getFullYear() + "-" + (dt.getMonth() + 1) + "-" + dt.getDate();
-      if (Number(rl[key]) > 0) streak++;
-      else if (i > 0 && !frozenDay(dt)) break;
-      dt.setDate(dt.getDate() - 1);
-    }
-    var revs = (read("lorefy.user.privateReviews.v2", []) || []).filter(function (r) { return r && r.userId === "me"; });
-    var avg = revs.length ? revs.reduce(function (a, r) { return a + (Number(r.r) || 0); }, 0) / revs.length : 0;
-    var favs = (read("lorefy.user.favorites.v2", []) || []).length;
-    var cr = read(K_SCORES, {}) || {}, charCount = 0;
-    Object.keys(cr).forEach(function (k) { charCount += Object.keys(cr[k] || {}).length; });
-    var g = {}, t = {};
-    mids.forEach(function (k) {
-      var w = mlWorkBy(k); if (!w) return;
-      (w.genres || []).forEach(function (x) { g[x] = (g[x] || 0) + 1; });
-      if (w.type) t[w.type] = (t[w.type] || 0) + 1;
-    });
-    var topG = Object.keys(g).sort(function (a, b) { return g[b] - g[a]; })[0] || "—";
-    var topT = Object.keys(t).sort(function (a, b) { return t[b] - t[a]; })[0] || "—";
-    var topWorks = revs.slice().sort(function (a, b) { return (b.r || 0) - (a.r || 0); }).slice(0, 3)
-      .map(function (r) { return mlWorkBy(r.mid); }).filter(Boolean);
-    return {
-      year: year, total: mids.length, done: done, reading: reading,
-      chapters: chYear, hours: Math.round(chYear * 12 / 60), streak: streak,
-      reviews: revs.length, avg: avg, favs: favs, chars: charCount,
-      topGenre: topG, topType: topT, topWorks: topWorks, lists: mlLists().length
-    };
-  }
-  function wrRow(num, label) {
-    return el("div", { class: "lf-wr-row" }, [
-      el("span", { class: "lf-wr-row-label", text: label }),
-      el("span", { class: "lf-wr-row-dots", "aria-hidden": "true" }),
-      el("strong", { class: "lf-wr-row-num", text: String(num) })
-    ]);
-  }
-  function openWrapped() {
-    var s = wrStats();
-    var ov = ovOpen("lf-wr-page", "ملخّص " + s.year);
-    var eyebrow = el("div", { class: "lf-wr-hero-eyebrow" }, [
-      el("i", { "aria-hidden": "true" }),
-      el("span", { text: "LOREFY — سنتك القرائية" })
-    ]);
-    ov.body.appendChild(el("div", { class: "lf-wr-hero" }, [
-      el("span", { class: "lf-wr-hero-ghost", "aria-hidden": "true", text: String(s.year).slice(2) }),
-      eyebrow,
-      el("strong", { class: "lf-wr-hero-num", text: String(s.chapters) }),
-      el("span", { class: "lf-wr-hero-unit", text: "فصلاً قرأتها هذه السنة" }),
-      el("div", { class: "lf-wr-hero-meta" }, [
-        el("span", { text: "≈ " + s.hours + " ساعات تقديرية" }),
-        el("span", { text: s.streak + " يوم قراءة متواصل" })
-      ])
-    ]));
-    ov.body.appendChild(el("div", { class: "lf-wr-ledger" }, [
-      el("p", { class: "lf-wr-sec", text: "دفتر السنة" }),
-      wrRow(s.total, "عمل في مكتبتك"),
-      wrRow(s.done, "أكملتها حتى النهاية"),
-      wrRow(s.reviews, "مراجعة كتبتها"),
-      wrRow(s.avg ? s.avg.toFixed(1) + " / 5" : "—", "متوسط تقييمك"),
-      wrRow(s.chars, "شخصية قيّمتها"),
-      wrRow(s.favs, "في مفضّلتك"),
-      wrRow(s.lists, "قائمة أنشأتها")
-    ]));
-    ov.body.appendChild(el("div", { class: "lf-wr-taste" }, [
-      el("p", { class: "lf-wr-sec", text: "ذوقك هذه السنة" }),
-      el("div", { class: "lf-wr-taste-chips" }, [
-        el("span", { class: "lf-wr-chip is-accent", text: s.topGenre }),
-        el("span", { class: "lf-wr-chip", text: s.topType })
-      ]),
-      el("em", { class: "lf-wr-taste-note", text: "أكثر تصنيف ونوع حضورًا في مكتبتك" })
-    ]));
-    if (s.topWorks.length) {
-      ov.body.appendChild(el("p", { class: "lf-wr-sec lf-wr-sec-solo", text: "أعلى تقييماتك" }));
-      var strip = el("div", { class: "lf-wr-topworks" });
-      s.topWorks.forEach(function (w, ix) {
-        var src = mlCoverOf(w);
-        var cell = el("span", { class: "lf-wr-topcover" });
-        if (src) {
-          var im = doc.createElement("img"); im.src = src; im.alt = ""; im.loading = "lazy";
-          im.addEventListener("error", function () { im.remove(); cell.textContent = mlTitleOf(w).slice(0, 1); });
-          cell.appendChild(im);
-        } else cell.textContent = mlTitleOf(w).slice(0, 1);
-        cell.appendChild(el("b", { class: "lf-wr-toprank" + (ix === 0 ? " is-gold" : ""), text: String(ix + 1) }));
-        strip.appendChild(el("span", { class: "lf-wr-topitem" }, [cell, el("span", { class: "lf-wr-topname", text: mlTitleOf(w) })]));
-      });
-      ov.body.appendChild(strip);
-    }
-    var share = el("button", { type: "button", class: "lf-wr-share", text: "مشاركة ملخّصي كصورة" });
-    share.addEventListener("click", function () { wrSharePoster(share, s); });
-    ov.body.appendChild(wrStylePicker(share));
-    ov.body.appendChild(share);
-  }
 
-  // Recap share image (story 9:16): a warm reading-nook poster with the year's number, the
-  // top three rated covers as pinned prints and a map of the months. Covers load through the
-  // share studio's CORS fallbacks; a cover that cannot load becomes a lettered print.
-  function wrPosterRect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return; }
-    var n = Math.min(r, w / 2, h / 2);
-    ctx.moveTo(x + n, y); ctx.arcTo(x + w, y, x + w, y + h, n); ctx.arcTo(x + w, y + h, x, y + h, n);
-    ctx.arcTo(x, y + h, x, y, n); ctx.arcTo(x, y, x + w, y, n); ctx.closePath();
-  }
-  function wrPosterFit(ctx, value, max) {
-    value = String(value || "");
-    if (ctx.measureText(value).width <= max) return value;
-    while (value.length > 1 && ctx.measureText(value + "…").width > max) value = value.slice(0, -1);
-    return value + "…";
-  }
-  // Recap designs. Classic is drawn in code; the others sit on a painting from launch/share/<id>.webp.
-  // frame: how the top three covers are held (paper print when unset, a gilded arch, or glass).
-  var WR_STYLES = {
-    classic: { ar: "كلاسيكي", en: "Classic" },
-    moon: { ar: "مكتبة القمر", en: "Moon library", cream: "#FBF3FF", amber: "#E0B45C", violet: "#B79CFF", tone: "251,243,255", veil: "23,12,48", glow: "rgba(224,180,92,.42)", frame: "arch", badgeInk: "#1C1030" },
-    ink: { ar: "حبر", en: "Ink wash", cream: "#1C1030", amber: "#5B2A9E", violet: "#8E6AD6", tone: "28,16,48", veil: "247,241,230", glow: "rgba(91,42,158,.22)", paper: "#FFFDF8", tape: "rgba(91,42,158,.32)", badgeInk: "#FFFDF8" },
-    nebula: { ar: "سديم", en: "Nebula", cream: "#F6F0FF", amber: "#FF8BD8", violet: "#9B5CFF", tone: "246,240,255", veil: "14,7,24", glow: "rgba(255,139,216,.5)", frame: "glass", paper: "rgba(255,255,255,.09)", badgeInk: "#1C1030" }
-  };
-  function wrPaintArt(ctx, img, W, H, veil) {
-    var scale = Math.max(W / img.width, H / img.height), dw = img.width * scale, dh = img.height * scale;
-    ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
-    var wash = ctx.createLinearGradient(0, 0, 0, H);
-    wash.addColorStop(0, "rgba(" + veil + ",.2)"); wash.addColorStop(.5, "rgba(" + veil + ",.5)"); wash.addColorStop(1, "rgba(" + veil + ",.62)");
-    ctx.fillStyle = wash; ctx.fillRect(0, 0, W, H);
-  }
-  function wrArch(ctx, x, y, w, h) { var r = w / 2; ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x, y + r); ctx.arc(x + r, y + r, r, Math.PI, 0); ctx.lineTo(x + w, y + h); ctx.closePath(); }
-  // The share button reads the chosen design from its data attribute when pressed.
-  function wrStylePicker(button) {
+  var wrStats, openWrapped;
+  var WR_STYLES = [
+    { id: "editorial", colors: ["#f6edd8", "#9b352b"] },
+    { id: "ticket", colors: ["#ebce8f", "#65391e"] },
+    { id: "night", colors: ["#151b21", "#d2ad82"] }
+  ];
+  function wrStylePicker(onSelect) {
     var group = el("div", { class: "lf-wr-styles", role: "group", "aria-label": uiText("تصميم الصورة", "Image design") });
-    button.dataset.recapStyle = "classic";
-    Object.keys(WR_STYLES).forEach(function (id) {
-      var swatch = el("i", { "aria-hidden": "true" }), choice = el("button", { type: "button", "aria-pressed": String(id === "classic") }, [swatch, el("span", { text: uiText(WR_STYLES[id].ar, WR_STYLES[id].en) })]);
-      swatch.style.backgroundImage = id === "classic" ? "linear-gradient(160deg,#150a2c,#2a1257 55%,#3b1631)" : "url(launch/share/" + id + ".webp)";
+    var templates = global.LorefyShareComposer?.templates || [];
+    WR_STYLES.forEach(function (style, index) {
+      var template = templates.find(function (t) { return t.id === style.id; });
+      if (!template) return;
+      var swatch = el("i", { "aria-hidden": "true" });
+      var choice = el("button", { type: "button", "aria-pressed": String(index === 0) }, [
+        swatch, el("span", { text: uiText(template.ar, template.en) })
+      ]);
+      swatch.style.backgroundImage = "linear-gradient(120deg," + style.colors[0] + " 0 65%," + style.colors[1] + " 65%)";
       choice.addEventListener("click", function () {
-        button.dataset.recapStyle = id;
+        onSelect(style.id);
         group.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b === choice)); });
       });
       group.appendChild(choice);
     });
     return group;
   }
-  function wrRecapPoster(s, images, art) {
-    var W = 1080, H = 1920, en = doc.documentElement.lang === "en", rtl = !en, now = new Date();
-    var cv = doc.createElement("canvas"); cv.width = W; cv.height = H;
-    var ctx = cv.getContext("2d");
-    var FONT = '-apple-system, BlinkMacSystemFont, "SF Arabic", "Segoe UI", "Noto Sans Arabic", Tahoma, Arial, sans-serif';
-    var look = art && WR_STYLES[art.style] || {}, TONE = look.tone || "255,244,226";
-    function soft(a) { return "rgba(" + TONE + "," + a + ")"; }
-    var CREAM = look.cream || "#FFF4E2", AMBER = look.amber || "#FBBF24", VIOLET = look.violet || "#A78BFA", MUTED = soft(.66), INK = "#2B1A12";
-    var START = rtl ? W - 84 : 84, END = rtl ? 84 : W - 84, AL_START = rtl ? "right" : "left", AL_END = rtl ? "left" : "right";
-    function font(weight, size) { ctx.font = weight + " " + size + "px " + FONT; }
-    function put(value, x, y, align, dir) { ctx.textAlign = align || "center"; ctx.direction = dir || (rtl ? "rtl" : "ltr"); ctx.fillText(value, x, y); }
-    function monthLabel(index) {
-      if (!en) return String(index + 1);
-      try { return new Intl.DateTimeFormat("en", { month: "narrow" }).format(new Date(s.year, index, 1)); } catch (e) { return String(index + 1); }
-    }
 
-    // A night sky warmed by a reading lamp: violet depth, an amber glow, soft bokeh and grain.
-    if (art && art.image) wrPaintArt(ctx, art.image, W, H, look.veil);
-    else {
-    var bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, "#150a2c"); bg.addColorStop(.48, "#2a1257"); bg.addColorStop(1, "#3b1631");
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    [[W * .86, 210, 760, "rgba(251,191,36,.24)"], [W * .08, 1160, 780, "rgba(124,58,237,.40)"], [W * .92, 1760, 640, "rgba(244,114,182,.16)"]].forEach(function (g) {
-      var r = ctx.createRadialGradient(g[0], g[1], 0, g[0], g[1], g[2]);
-      r.addColorStop(0, g[3]); r.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = r; ctx.fillRect(0, 0, W, H);
-    });
-    var seed = 2026; function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
-    for (var b = 0; b < 18; b++) {
-      ctx.beginPath(); ctx.arc(rnd() * W, rnd() * H, 10 + rnd() * 48, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(255,236,200," + (.02 + rnd() * .05).toFixed(3) + ")"; ctx.fill();
-    }
-    for (var g = 0; g < 6000; g++) { ctx.fillStyle = rnd() > .5 ? "rgba(255,255,255,.035)" : "rgba(0,0,0,.05)"; ctx.fillRect(rnd() * W, rnd() * H, 2, 2); }
-    }
-
-    // Header: the brand on the reading side, the recap year opposite, the reader under it.
-    font("800", 34); ctx.fillStyle = CREAM; put("✦ LOREFY", START, 140, AL_START, "ltr");
-    font("700", 32); ctx.fillStyle = MUTED; put(uiText("ملخّص ", "Recap ") + s.year, END, 140, AL_END);
-    font("600", 28); ctx.fillStyle = soft(.5); put(wrPosterFit(ctx, cbUserName(), 520), START, 188, AL_START);
-
-    // The year's number, lit by the lamp.
-    font("700", 36); ctx.fillStyle = AMBER; put(uiText("سنتي في القراءة", "My year in reading"), W / 2, 318);
-    font("900", 228); ctx.fillStyle = CREAM; ctx.shadowColor = look.glow || "rgba(251,191,36,.38)"; ctx.shadowBlur = 70;
-    put(wrNumber(s.chapters), W / 2, 540, "center", "ltr");
-    ctx.shadowBlur = 0; ctx.shadowColor = "transparent";
-    font("700", 42); ctx.fillStyle = CREAM; put(uiText("فصلًا قرأتها في ", "chapters read in ") + s.year, W / 2, 618);
-    if (s.goal) {
-      var pct = Math.min(100, Math.round(s.chapters / s.goal * 100)), bw = 560, bx = (W - bw) / 2, fw = Math.max(16, bw * pct / 100);
-      wrPosterRect(ctx, bx, 664, bw, 16, 8); ctx.fillStyle = soft(.14); ctx.fill();
-      var fill = ctx.createLinearGradient(rtl ? bx + bw : bx, 0, rtl ? bx : bx + bw, 0);
-      fill.addColorStop(0, VIOLET); fill.addColorStop(1, AMBER);
-      wrPosterRect(ctx, rtl ? bx + bw - fw : bx, 664, fw, 16, 8); ctx.fillStyle = fill; ctx.fill();
-      font("600", 30); ctx.fillStyle = MUTED; put(wrPercent(pct) + uiText(" من هدفي · ", " of my goal · ") + wrNumber(s.goal), W / 2, 728);
-    }
-
-    // Three quiet facts on a frosted strip.
-    wrPosterRect(ctx, 70, 782, W - 140, 156, 38); ctx.fillStyle = soft(.07); ctx.fill();
-    ctx.strokeStyle = soft(.13); ctx.lineWidth = 2; ctx.stroke();
-    var facts = [["≈ " + wrNumber(s.hours), uiText("ساعة قراءة", "hours reading")], [wrNumber(s.daysActive), uiText("يوم قراءة", "reading days")], [wrNumber(s.streak), uiText("أيام متواصلة", "day streak")]];
-    var colW = (W - 140) / 3;
-    facts.forEach(function (fact, i) {
-      var cx = rtl ? W - 70 - colW * (i + .5) : 70 + colW * (i + .5);
-      font("800", 56); ctx.fillStyle = CREAM; put(fact[0], cx, 866, "center", "ltr");
-      font("600", 27); ctx.fillStyle = MUTED; put(fact[1], cx, 910);
-      if (i) { ctx.fillStyle = soft(.13); ctx.fillRect(rtl ? W - 70 - colW * i : 70 + colW * i, 812, 2, 96); }
-    });
-
-    // The top three as pinned prints: first in the middle, second on the reading side.
-    var works = (s.topWorks || []).slice(0, 3);
-    if (works.length) {
-      font("700", 32); ctx.fillStyle = AMBER; put(uiText("أعلى تقييماتي", "My highest rated"), W / 2, 1006);
-      var side = rtl ? 1 : -1, spots = [[W / 2, 1036, 262, 0], [W / 2 + side * 328, 1078, 222, side * -.07], [W / 2 - side * 328, 1078, 222, side * .07]];
-      works.forEach(function (work, rank) {
-        var spot = spots[rank], cx = spot[0], top = spot[1], w = spot[2], h = Math.round(w * 1.5), pad = 16, fw = w + pad * 2, fh = h + pad + 74, img = images && images[rank];
-        ctx.save(); ctx.translate(cx, top + fh / 2); ctx.rotate(look.frame ? 0 : spot[3]);
-        ctx.shadowColor = "rgba(8,3,20,.55)"; ctx.shadowBlur = 44; ctx.shadowOffsetY = 22;
-        var ix = -w / 2, iy = -fh / 2 + pad;
-        if (look.frame === "arch") { wrArch(ctx, ix, iy, w, h); ctx.fillStyle = "rgba(23,12,48,.6)"; }
-        else { wrPosterRect(ctx, -fw / 2, -fh / 2, fw, fh, look.frame ? 28 : 12); ctx.fillStyle = look.paper || "#FFF8EC"; }
-        ctx.fill(); ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-        if (look.frame === "glass") { ctx.strokeStyle = "rgba(155,92,255,.75)"; ctx.lineWidth = 2; ctx.stroke(); }
-        ctx.save(); if (look.frame === "arch") wrArch(ctx, ix, iy, w, h); else wrPosterRect(ctx, ix, iy, w, h, look.frame ? 18 : 6); ctx.clip();
-        if (img && img.width && img.height) {
-          var scale = Math.max(w / img.width, h / img.height), dw = img.width * scale, dh = img.height * scale;
-          ctx.drawImage(img, ix + (w - dw) / 2, iy + (h - dh) / 2, dw, dh);
-        } else {
-          var tint = ctx.createLinearGradient(0, iy, 0, iy + h); tint.addColorStop(0, "#5b21b6"); tint.addColorStop(1, "#2a1257");
-          ctx.fillStyle = tint; ctx.fillRect(ix, iy, w, h);
-          font("800", Math.round(w * .42)); ctx.fillStyle = soft(.85); ctx.textBaseline = "middle";
-          put(mlTitleOf(work).slice(0, 1), 0, iy + h / 2, "center", "ltr"); ctx.textBaseline = "alphabetic";
-        }
-        ctx.restore();
-        if (look.frame === "arch") { wrArch(ctx, ix, iy, w, h); ctx.strokeStyle = AMBER; ctx.lineWidth = 4; ctx.stroke(); }
-        font("600", rank ? 24 : 26); ctx.fillStyle = look.frame ? CREAM : INK;
-        put(wrPosterFit(ctx, mlTitleOf(work), w - 8), 0, iy + h + 46, "center", "ltr");
-        ctx.save(); ctx.translate(0, -fh / 2 + 2); ctx.rotate(-spot[3] * 1.6 - .04);
-        if (!look.frame) { ctx.fillStyle = look.tape || "rgba(251,191,36,.62)"; ctx.fillRect(-58, -18, 116, 36); }
-        ctx.restore();
-        ctx.beginPath(); ctx.arc(ix + 30, iy + 30, 26, 0, Math.PI * 2); ctx.fillStyle = rank ? "#2a1257" : AMBER; ctx.fill();
-        ctx.strokeStyle = "#FFF8EC"; ctx.lineWidth = 4; ctx.stroke();
-        font("800", 26); ctx.fillStyle = rank ? "#FFF4E2" : look.badgeInk || INK; ctx.textBaseline = "middle"; put(String(rank + 1), ix + 30, iy + 31, "center", "ltr"); ctx.textBaseline = "alphabetic";
-        ctx.restore();
-      });
-    } else {
-      font("700", 32); ctx.fillStyle = AMBER; put(uiText("ذوقي هذه السنة", "My taste this year"), W / 2, 1200);
-      font("900", 96); ctx.fillStyle = CREAM; put(wrPosterFit(ctx, s.topGenre, W - 200), W / 2, 1320, "center", "ltr");
-    }
-
-    // The month map: twelve tiles that fill like lamplight; the busiest month glows amber.
-    var monthly = s.monthly || [], thisYear = s.year === now.getFullYear(), max = 0, best = -1;
-    monthly.forEach(function (v, i) { if (!(thisYear && i > now.getMonth()) && v > max) { max = v; best = i; } });
-    font("700", 30); ctx.fillStyle = CREAM; put(uiText("سنتي شهرًا بشهر", "My year, month by month"), START, 1626, AL_START);
-    if (best >= 0) {
-      var bestName = best + 1;
-      try { bestName = new Intl.DateTimeFormat(en ? "en" : "ar", { month: "long" }).format(new Date(s.year, best, 1)); } catch (e) {}
-      font("600", 26); ctx.fillStyle = MUTED; put(uiText("الأنشط: ", "Busiest: ") + bestName, END, 1626, AL_END);
-    }
-    var gap = 10, tw = (W - 168 - gap * 11) / 12, th = 92, ty = 1656;
-    for (var m = 0; m < 12; m++) {
-      var tx = rtl ? W - 84 - (m + 1) * tw - m * gap : 84 + m * (tw + gap), future = thisYear && m > now.getMonth(), value = monthly[m] || 0;
-      wrPosterRect(ctx, tx, ty, tw, th, 16);
-      if (future) { ctx.setLineDash([6, 6]); ctx.strokeStyle = soft(.22); ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]); }
-      else {
-        ctx.fillStyle = soft(.08); ctx.fill();
-        var lh = max ? Math.max(value ? 10 : 0, Math.round(th * value / max)) : 0;
-        if (lh) {
-          ctx.save(); wrPosterRect(ctx, tx, ty, tw, th, 16); ctx.clip();
-          var glowFill = ctx.createLinearGradient(0, ty + th, 0, ty);
-          if (m === best) { glowFill.addColorStop(0, "#F59E0B"); glowFill.addColorStop(1, AMBER); }
-          else { glowFill.addColorStop(0, "rgba(167,139,250,.95)"); glowFill.addColorStop(1, "rgba(167,139,250,.45)"); }
-          ctx.fillStyle = glowFill; ctx.fillRect(tx, ty + th - lh, tw, lh); ctx.restore();
-        }
-      }
-      font(m === best ? "800" : "600", 24); ctx.fillStyle = m === best ? AMBER : MUTED; put(monthLabel(m), tx + tw / 2, ty + th + 36, "center", "ltr");
-    }
-
-    // Taste and sign-off.
-    var taste = s.topGenre && s.topGenre !== "—" ? s.topGenre : "";
-    var type = s.topType && s.topType !== "—" ? (en && global.LorefyI18n && global.LorefyI18n.translate ? global.LorefyI18n.translate(s.topType, "en") : s.topType) : "";
-    if (taste || type) { font("700", 30); ctx.fillStyle = CREAM; put(uiText("ذوقي: ", "My taste: ") + [taste, type].filter(Boolean).join(" · "), W / 2, 1838); }
-    font("600", 24); ctx.fillStyle = soft(.45); put(uiText("سنة من الحكايات · Lorefy", "A year of stories · Lorefy"), W / 2, 1886);
-    return cv;
+  function wrRecapCard(summary, month, now, profile) {
+    var data = month || summary;
+    var stats = [
+      { value: data.chapters, label: uiText("فصول قرأتها", "Chapters read") },
+      { value: data.daysActive, label: uiText("أيام القراءة", "Reading days") }
+    ];
+    if (month) stats.push({ value: month.bestDayValue, label: uiText("أكثر فصول في يوم", "Most chapters in a day") });
+    else stats.push({ value: summary.total, label: uiText("أعمال في مكتبتك", "Works in your library") },
+      { value: summary.streak, label: uiText("أيام متواصلة", "Day streak") });
+    return {
+      kind: "recap", subject: month ? "month" : "year", profile: profile,
+      title: month ? month.title : wrNumber(summary.year), stats: stats,
+      activity: month ? month.activity : summary.monthly.map(function (value, index) { return index > now.getMonth() ? null : value; }),
+      activityLabel: month ? uiText("الفصول حسب اليوم", "Chapters by day") : uiText("الفصول حسب الشهر", "Chapters by month"),
+      items: month ? [] : summary.topWorks.map(function (work) { return { name: mlTitleOf(work), image: mlCoverOf(work) }; })
+    };
   }
 
-  async function wrSharePoster(button, summary) {
-    if (button && button.disabled) return;
-    var original = button ? button.textContent : "", studio = global.LorefyShareStudio, name = "lorefy-recap-" + summary.year + ".png";
-    var style = button && WR_STYLES[button.dataset.recapStyle] ? button.dataset.recapStyle : "classic";
-    if (button) { button.disabled = true; button.setAttribute("aria-busy", "true"); button.textContent = uiText("جاري تجهيز الصورة…", "Preparing image…"); }
+  async function wrSharePoster(button, summary, month, now, style) {
+    var composer = global.LorefyShareComposer, studio = global.LorefyShareStudio;
+    if (button.disabled || !composer || !studio) return;
+    var original = button.textContent, owner = profileRatedCharacterOwner();
+    var card = wrRecapCard(summary, month, now, composer.currentProfile());
+    var name = "lorefy-recap-" + (month ? month.key : summary.year) + ".png";
+    var images = new Map(), shared = false;
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    button.textContent = uiText("جاري تجهيز الصورة…", "Preparing image…");
     try {
-      var images = await Promise.all((summary.topWorks || []).slice(0, 3).map(function (work) {
-        var src = mlCoverOf(work);
-        return src && studio && studio.loadImage ? studio.loadImage(src) : null;
+      await Promise.all(card.items.map(async function (item) {
+        if (!item.image) return;
+        var img = await studio.loadImage(item.image);
+        if (img) images.set(item.image, img);
+        else item.image = "";
       }));
-      // Without its painting a design falls back to classic, so text never sits on the wrong background.
-      var painting = style !== "classic" && studio && studio.loadImage ? await studio.loadImage("launch/share/" + style + ".webp") : null;
-      var art = painting ? { style: style, image: painting } : null;
-      var cv = wrRecapPoster(summary, images, art);
-      // A cover served without CORS taints the canvas; redraw with lettered prints instead.
-      try { cv.getContext("2d").getImageData(0, 0, 1, 1); } catch (e) { cv = wrRecapPoster(summary, [], art); }
-      if (!studio || !studio.nativeFileShare) { posterDownload(cv, name); return; }
-      var blob = await new Promise(function (resolve) { cv.toBlob(resolve, "image/png"); });
-      if (!blob) throw new Error("recap-image-unavailable");
+      if (!button.isConnected || owner !== profileRatedCharacterOwner()) return;
+      var options = { template: style, format: "story" };
+      var file;
       try {
-        await studio.nativeFileShare(new File([blob], name, { type: "image/png" }), "Lorefy", uiText("ملخّص سنتي في القراءة على Lorefy", "My year in reading on Lorefy"));
+        file = await composer.buildFile(card, options, function (src, item) {
+          return item ? images.get(src) || null : studio.loadImage(src);
+        }, name);
       } catch (error) {
-        if (error && error.name === "AbortError") return;
-        posterDownload(cv, name); // e.g. the web share sheet refused once the tap had expired
+        if (error.name !== "SecurityError") throw error;
+        card.items.forEach(function (item) { item.image = ""; });
+        card.profile.avatar = "";
+        file = await composer.buildFile(card, options, function () { return null; }, name);
       }
-      if (button) button.textContent = uiText("الصورة جاهزة", "Image ready");
+      if (!button.isConnected || owner !== profileRatedCharacterOwner()) return;
+      try {
+        await studio.nativeFileShare(file, "Lorefy", uiText("ملخص القراءة على Lorefy", "My reading recap on Lorefy"));
+      } catch (error) {
+        if (error.name === "AbortError") return;
+        await studio.saveFile(file);
+      }
+      shared = true;
+      button.textContent = uiText("الصورة جاهزة", "Image ready");
     } catch (error) {
-      toastSafe(uiText("تعذّر تجهيز الصورة", "Couldn't prepare the image"));
+      toastSafe(uiText("تعذر تجهيز الصورة", "Could not prepare the image"));
     } finally {
-      if (button) {
-        button.disabled = false; button.removeAttribute("aria-busy");
-        setTimeout(function () { button.textContent = original; }, 2500);
-      }
+      button.disabled = false;
+      button.removeAttribute("aria-busy");
+      if (shared) {
+        setTimeout(function () { if (!button.disabled) button.textContent = original; }, 2500);
+      } else button.textContent = original;
     }
   }
 
@@ -2963,6 +2459,22 @@
   }
   function wrDayValue(log, d) {
     return wrEntryValue(log[wrDateKey(d, false)]) || wrEntryValue(log[wrDateKey(d, true)]);
+  }
+  function wrMonthStats(log, now) {
+    var year = now.getFullYear(), month = now.getMonth(), today = now.getDate();
+    var length = new Date(year, month + 1, 0).getDate();
+    var activity = Array.from({ length: length }, function (_, index) {
+      if (index >= today) return null;
+      var value = wrDayValue(log, new Date(year, month, index + 1));
+      return Number.isFinite(value) ? Math.max(0, value) : 0;
+    });
+    return {
+      key: year + "-" + wrPad(month + 1),
+      title: new Intl.DateTimeFormat(doc.documentElement.lang === "en" ? "en" : "ar-u-ca-gregory-nu-arab", { month: "long", year: "numeric" }).format(now),
+      chapters: activity.reduce(function (total, value) { return total + value; }, 0),
+      daysActive: activity.filter(function (value) { return value > 0; }).length,
+      bestDayValue: Math.max.apply(null, activity), activity: activity
+    };
   }
   function wrTopKey(map) {
     return Object.keys(map).sort(function (a, b) { return (map[b] || 0) - (map[a] || 0); })[0] || "—";
@@ -3233,9 +2745,16 @@
       el("p", { class: "lf-wr-note", text: uiText("الفصول والنشاط من سجل القراءة لهذه السنة. أعداد الأعمال وحالاتها من المكتبة الحالية؛ قد يضم السجل أعمالًا أزلتها من المكتبة. الساعات تقديرية بمعدل 12 دقيقة للفصل. التوقع يمد إيقاعك منذ بداية السنة حتى نهايتها.", "Chapters and activity come from this year's reading history. Work counts and statuses reflect the current library; history may include removed works. Hours are estimated at 12 minutes per chapter. The projection extends your pace since January to the end of the year.") })
     ]));
     var share = el("button", { type: "button", class: "lf-wr-share lf-rc-share", text: uiText("مشاركة الملخص كصورة", "Share recap image") });
-    share.addEventListener("click", function () { wrSharePoster(share, s); });
-    dashboard.appendChild(wrStylePicker(share));
+    var recapStyle = "editorial";
+    share.addEventListener("click", function () { wrSharePoster(share, s, null, now, recapStyle); });
+    dashboard.appendChild(wrStylePicker(function (style) { recapStyle = style; }));
     dashboard.appendChild(share);
+    var month = wrMonthStats(read("lorefy.user.readLog.v1", {}) || {}, now);
+    if (month.daysActive) {
+      var shareMonth = el("button", { type: "button", class: "lf-wr-share lf-rc-share", text: uiText("مشاركة ملخص هذا الشهر", "Share this month's recap") });
+      shareMonth.addEventListener("click", function () { wrSharePoster(shareMonth, s, month, now, recapStyle); });
+      dashboard.appendChild(shareMonth);
+    }
     ov.body.appendChild(dashboard);
   };
 
@@ -6706,7 +6225,7 @@
   }
   function createCommunityReviewSharePreview(card) {
     var item = reviewDetailSnapshot(card, communityCardKey(card));
-    var cover = el("div", { class: "lf-work-share-cover" });
+    var cover = el("div", { class: "lf-work-share-cover", "data-share-src": item.cover || "" });
     var coverFallback = el("span", { class: "lf-work-share-cover-fallback", text: String(item.work || "ل").trim().slice(0, 2) || "ل", "aria-hidden": "true" });
     cover.appendChild(coverFallback);
     if (item.cover) {

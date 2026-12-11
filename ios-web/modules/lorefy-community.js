@@ -1116,15 +1116,15 @@
   }
 
   async function sharePost(post) {
-    if(global.LorefyShareComposer&&post.kind!=='text'&&post.attachment){var attachment=post.attachment;return global.LorefyShareComposer.open({kind:post.kind==='top'?'top':'list',title:attachment.title,text:post.body,items:attachment.items||[],profile:post.profile||{}});}
+    if(global.LorefyShareComposer&&post.kind!=='text'&&post.attachment){var attachment=post.attachment;return global.LorefyShareComposer.open({kind:post.kind==='top'?'top':'list',subject:post.kind==='top'?'characters':'works',title:attachment.title,text:attachment.spoilerBody===true?'':post.body,items:attachment.items||[],profile:post.profile||{}});}
     // Posts and quotes share as an image card too: a quote carries its work cover, a post its words.
     if(global.LorefyShareComposer){
       var shared=quoteAttachment(post.attachment),hidden=!!(post.attachment&&post.attachment.spoilerBody===true);
-      if(shared)return global.LorefyShareComposer.open({kind:'work',label:uiText('اقتباس','QUOTE'),heading:uiText('مشاركة الاقتباس','Share quote'),title:shared.title,text:'«'+shared.quote+'»',items:[{name:shared.title,image:shared.image}],profile:post.profile||{}});
-      return global.LorefyShareComposer.open({kind:'review',label:uiText('منشور','POST'),heading:uiText('مشاركة المنشور','Share post'),title:uiText('من مجتمع Lorefy','From the Lorefy community'),text:hidden?uiText('يحتوي على حرق · افتحه في Lorefy','Contains spoilers · Open it in Lorefy'):post.body,items:[],profile:post.profile||{}});
+      if(shared)return global.LorefyShareComposer.open({kind:'quote',title:shared.title,text:'«'+shared.quote+'»',items:[{name:shared.title,image:shared.image}],profile:post.profile||{}});
+      return global.LorefyShareComposer.open({kind:'post',title:uiText('من مجتمع Lorefy','From the Lorefy community'),text:hidden?uiText('يحتوي على حرق · افتحه في Lorefy','Contains spoilers · Open it in Lorefy'):post.body,items:[],profile:post.profile||{}});
     }
     var quote = quoteAttachment(post.attachment);
-    var text = (post.body ? post.body + "\n" : "") + (quote ? "«" + quote.quote + "»\n" + quote.title + " · " + { chapter:"الفصل", page:"الصفحة", volume:"المجلد" }[quote.anchorType] + " " + quote.anchorValue + "\n" : post.attachment && post.attachment.title ? post.attachment.title + "\n" : "") + "#Lorefy";
+    var text = (post.body && !(post.attachment && post.attachment.spoilerBody === true) ? post.body + "\n" : "") + (quote ? "«" + quote.quote + "»\n" + quote.title + " · " + { chapter:"الفصل", page:"الصفحة", volume:"المجلد" }[quote.anchorType] + " " + quote.anchorValue + "\n" : post.attachment && post.attachment.title ? post.attachment.title + "\n" : "") + "#Lorefy";
     var studio = global.LorefyShareStudio;
     if (post.kind !== "text" && studio && studio.buildCommunityPostFile && studio.nativeFileShare) {
       try {

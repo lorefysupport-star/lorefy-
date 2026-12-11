@@ -101,148 +101,17 @@ const PROFILE_BOARD_SLOT_COUNT=10;
 const PROFILE_BOARD_STORAGE_KEY="lorefy.profile.preferenceBoards.v1";
 const PROFILE_BOARD_COVER_CACHE_KEY="lorefy.profile.preferenceBoardCovers.v1";
 const PROFILE_BOARD_SHARE_IMAGE_NAME="lorefy-preference-board.png";
-const PROFILE_BOARD_SHARE_COVER_TIMEOUT_MS=2800;
-const lfCanvasRoundRect=(ctx,x,y,w,h,r)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()};
-const lfCanvasText=(ctx,text,x,y,maxWidth)=>{const raw=String(text||"");let out=raw;while(out.length>1&&ctx.measureText(out+"\u2026").width>maxWidth)out=out.slice(0,-1);ctx.fillText(out===raw?out:out+"\u2026",x,y)};
 const unsupportedWorkTitleScript=value=>/[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]/.test(String(value||""));
 const supportedWorkTitle=work=>{if(!work)return"";const values=[work.ar,work.title,work.titleEnglish,work.englishTitle,work.searchTitle].map(value=>String(value||"").replace(/\s+/g," ").trim()).filter(Boolean),arabic=values.find(value=>/[\u0600-\u06ff]/.test(value)&&!unsupportedWorkTitleScript(value)),english=values.find(value=>/[A-Za-z]/.test(value)&&!unsupportedWorkTitleScript(value));return arabic||english||"Lorefy"};
-const createProfileBoardShareImage=({selected,userName,selectedSlots})=>new Promise(resolve=>{const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d"),w=1080,h=1350,accent=selected&&selected.accent||"#7C3AED";canvas.width=w;canvas.height=h;ctx.direction="rtl";ctx.textBaseline="alphabetic";const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,"#0B0816");bg.addColorStop(.5,"#151026");bg.addColorStop(1,"#050713");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);const card=ctx.createLinearGradient(70,70,1010,1270);card.addColorStop(0,accent);card.addColorStop(.36,"#111827");card.addColorStop(1,"#060914");ctx.fillStyle=card;lfCanvasRoundRect(ctx,58,58,964,1234,48);ctx.fill();ctx.fillStyle="rgba(255,255,255,.08)";lfCanvasRoundRect(ctx,92,94,896,1160,38);ctx.fill();ctx.textAlign="right";ctx.fillStyle="#FFFFFF";ctx.font="900 58px Cairo, Arial, sans-serif";lfCanvasText(ctx,selected&&selected.label||"مراكز التفضيلات",948,176,760);ctx.fillStyle="rgba(255,255,255,.72)";ctx.font="700 30px Cairo, Arial, sans-serif";lfCanvasText(ctx,userName||"Lorefy Reader",948,226,600);ctx.textAlign="left";ctx.fillStyle="rgba(255,255,255,.9)";ctx.font="900 34px Arial, sans-serif";ctx.fillText("#Lorefy",112,226);const slots=Array.from({length:PROFILE_BOARD_SLOT_COUNT}).map((_,index)=>String((selectedSlots||[])[index]||"")),cols=2,slotW=420,slotH=164,gapX=34,gapY=28,startX=112,startY=302;slots.forEach((id,index)=>{const x=startX+(index%cols)*(slotW+gapX),y=startY+Math.floor(index/cols)*(slotH+gapY),work=workById(id),filled=!!work,tone=filled?ctx.createLinearGradient(x,y,x+slotW,y+slotH):null;if(tone){tone.addColorStop(0,accent);tone.addColorStop(1,"#101827")}ctx.fillStyle=filled?tone:"rgba(255,255,255,.08)";lfCanvasRoundRect(ctx,x,y,slotW,slotH,26);ctx.fill();ctx.strokeStyle=filled?"rgba(255,255,255,.16)":"rgba(255,255,255,.12)";ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=filled?"rgba(255,255,255,.96)":"rgba(255,255,255,.56)";ctx.textAlign="right";ctx.font="900 28px Cairo, Arial, sans-serif";lfCanvasText(ctx,filled?supportedWorkTitle(work):"خانة فارغة",x+slotW-28,y+76,slotW-112);ctx.fillStyle=filled?"rgba(255,255,255,.7)":"rgba(255,255,255,.36)";ctx.font="800 22px Cairo, Arial, sans-serif";lfCanvasText(ctx,filled?typeLabel(work.type,"ar"):"أضف عملك هنا",x+slotW-28,y+114,slotW-112);ctx.textAlign="left";ctx.fillStyle=filled?"rgba(255,255,255,.9)":"rgba(255,255,255,.42)";ctx.font="900 24px Arial, sans-serif";ctx.fillText(String(index+1).padStart(2,"0"),x+26,y+48)});ctx.textAlign="center";ctx.fillStyle="rgba(255,255,255,.7)";ctx.font="800 26px Cairo, Arial, sans-serif";ctx.fillText("لوحة قابلة للمشاركة كصورة من تطبيق Lorefy",540,1230);canvas.toBlob(blob=>resolve(new File([blob||new Blob([],{type:"image/png"})],PROFILE_BOARD_SHARE_IMAGE_NAME,{type:"image/png"})),"image/png",.92)});
 const isProfileBoardRealCover=src=>typeof src=="string"&&/^https?:\/\//i.test(src.trim());
-const profileBoardCanvasCoverSources=src=>{const value=String(src||"").trim();if(!value)return[];if(/^data:/i.test(value))return[value];if(isProfileBoardRealCover(value)){const clean=value.replace(/^https?:\/\//i,""),capacitor=typeof window!=="undefined"&&window.Capacitor,native=!!(capacitor&&typeof capacitor.isNativePlatform==="function"&&capacitor.isNativePlatform());return native?[value]:[`/api/media?url=${encodeURIComponent(value)}`,`https://images.weserv.nl/?url=${encodeURIComponent(clean)}&w=420&h=630&fit=cover&output=jpg`,`https://wsrv.nl/?url=${encodeURIComponent(clean)}&w=420&h=630&fit=cover&output=jpg`,value]}return[value]};
 const resolveProfileBoardExternalCover=async work=>{if(!work)return"";const direct=sourceCoverOf(work);if(isProfileBoardRealCover(direct))return direct;try{const api=typeof window<"u"&&window.LorefyCoverAPI;if(api&&typeof api.alternates=="function"){const urls=await api.alternates(work),real=(Array.isArray(urls)?urls:[]).find(isProfileBoardRealCover);if(real)return real}}catch{}return direct||""};
 const profileBoardCoverSrc=(work,coverMap={})=>work?(coverMap[String(work.id)]||sourceCoverOf(work)||legalCoverOf(work)):"";
 const isProfileBoardNativeSharePreferred=()=>{try{return/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent||"")}catch{return false}};
-const profileBoardCoverCandidates=async(work,coverMap={})=>{if(!work)return[];const mapped=coverMap[String(work.id)]||"",direct=sourceCoverOf(work)||"",external=await resolveProfileBoardExternalCover(work),alternates=[];try{const api=typeof window<"u"&&window.LorefyCoverAPI;if(api&&typeof api.alternates=="function"){const urls=await api.alternates(work);(Array.isArray(urls)?urls:[]).forEach(src=>alternates.push(src))}}catch{};const real=[mapped,direct,external,...alternates].filter(isProfileBoardRealCover),fallback=[mapped,direct,legalCoverOf(work)].filter(src=>src&&!isProfileBoardRealCover(src));return[...real,...fallback]};
-const loadProfileBoardShareCover=(work,preferredSrc="",coverMap={})=>new Promise(async resolve=>{const candidates=await profileBoardCoverCandidates(work,coverMap),sources=[...candidates.flatMap(profileBoardCanvasCoverSources),...profileBoardCanvasCoverSources(preferredSrc)].filter(Boolean),seen=new Set;let cursor=0,done=false;const finish=img=>{if(done)return;done=true;resolve(img)};const loadNext=()=>{if(done)return;const src=sources[cursor++];if(!src||seen.has(src))return src?loadNext():finish(null);seen.add(src);const img=new Image;if(!/^data:/i.test(src))img.crossOrigin="anonymous";const timer=setTimeout(()=>{img.onload=null;img.onerror=null;loadNext()},PROFILE_BOARD_SHARE_COVER_TIMEOUT_MS);img.onload=()=>{clearTimeout(timer);finish(img)};img.onerror=()=>{clearTimeout(timer);loadNext()};img.src=src};loadNext()});
-const lfCanvasDrawCover=(ctx,img,x,y,w,h,r)=>{ctx.save();lfCanvasRoundRect(ctx,x,y,w,h,r);ctx.clip();if(img){const scale=Math.max(w/img.naturalWidth,h/img.naturalHeight),dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh)}else{const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,"#312e81");g.addColorStop(1,"#111827");ctx.fillStyle=g;ctx.fillRect(x,y,w,h)}ctx.restore()};
-const createProfileBoardShareImageWithCovers=({selected,userName,selectedSlots,coverMap})=>new Promise(async resolve=>{
-const W=1080,H=1350,canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
-canvas.width=W;canvas.height=H;
-const accent=selected&&selected.accent||"#7C3AED";
-const slots=Array.from({length:PROFILE_BOARD_SLOT_COUNT}).map((_,ix)=>String((selectedSlots||[])[ix]||""));
-const works=slots.map(id=>workById(id));
-const covers=await Promise.all(works.map(work=>loadProfileBoardShareCover(work,profileBoardCoverSrc(work,coverMap),coverMap)));
-const filled=works.filter(Boolean).length;
-/* â€” background: deep ink + accent aurora â€” */
-ctx.fillStyle="#0B0810";ctx.fillRect(0,0,W,H);
-const az=(x,y,r,c1,c2)=>{const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H)};
-az(W*0.10,-80,W*0.62,accent+"2b",accent+"00");
-az(W*1.02,H*1.05,W*0.62,accent+"1c",accent+"00");
-/* â€” film grain â€” */
-ctx.save();ctx.globalAlpha=0.045;ctx.fillStyle="#ffffff";
-let lfSd=48271;for(let gi=0;gi<1100;gi++){lfSd=(lfSd*16807)%2147483647;const gx=lfSd%W;lfSd=(lfSd*16807)%2147483647;const gy=lfSd%H;ctx.fillRect(gx,gy,1,1);}
-ctx.restore();
-/* â€” accent spine â€” */
-ctx.fillStyle=accent;ctx.fillRect(W-10,0,10,H);
-ctx.fillStyle=accent+"40";ctx.fillRect(W-22,0,5,H);
-ctx.direction="rtl";ctx.textBaseline="alphabetic";
-/* â€” header â€” */
-ctx.textAlign="right";
-ctx.fillStyle=accent;ctx.fillRect(W-84-16,88,16,16);
-ctx.fillStyle="rgba(255,255,255,.85)";ctx.direction="ltr";ctx.font="900 25px Arial, sans-serif";
-ctx.fillText("L O R E F Y",W-84-30,104);
-ctx.fillStyle="rgba(255,255,255,.35)";ctx.textAlign="left";ctx.font="700 22px Arial, sans-serif";
-ctx.fillText(String(new Date().getFullYear()),84,104);
-ctx.textAlign="right";ctx.direction="rtl";
-ctx.fillStyle="#ffffff";ctx.font="950 82px Cairo, Arial, sans-serif";
-lfCanvasText(ctx,selected&&selected.label||"\u0645\u0631\u0643\u0632 \u0627\u0644\u062a\u0641\u0636\u064a\u0644\u0627\u062a",W-84,240,W-320);
-ctx.fillStyle=accent;ctx.font="800 30px Cairo, Arial, sans-serif";
-lfCanvasText(ctx,"\u0642\u0627\u0626\u0645\u062a\u064a \u0627\u0644\u0645\u0641\u0636\u0651\u0644\u0629 \u00b7 "+filled+" \u0645\u0646 "+PROFILE_BOARD_SLOT_COUNT,W-84,294,W-340);;
-/* â€” user chip (left side of header) â€” */
-ctx.textAlign="left";ctx.direction="ltr";
-const un=String(userName||"Lorefy Reader");
-ctx.font="800 26px Arial, sans-serif";
-const unW=Math.min(ctx.measureText(un).width,300);
-ctx.fillStyle="rgba(255,255,255,.09)";
-lfCanvasRoundRect(ctx,84,246,unW+74,52,26);ctx.fill();
-ctx.fillStyle=accent;ctx.beginPath();ctx.arc(84+30,272,17,0,Math.PI*2);ctx.fill();
-ctx.fillStyle="#fff";ctx.font="900 19px Arial, sans-serif";ctx.textAlign="center";
-ctx.fillText(un.slice(0,1).toUpperCase(),84+30,279);
-ctx.textAlign="left";ctx.font="800 24px Arial, sans-serif";ctx.fillStyle="rgba(255,255,255,.92)";
-ctx.fillText(un.length>22?un.slice(0,21)+"\u2026":un,84+58,281);
-/* â€” divider â€” */
-const dv="rgba(255,255,255,.13)";
-ctx.fillStyle=dv;ctx.fillRect(84,344,W-168,2);
-/* â€” cover grid 5أ—2 â€” */
-const cols=5,gap=26,sx=84,sy=402,tw=(W-168-gap*(cols-1))/cols,th=tw*1.42;
-slots.forEach((id,ix)=>{
-  const x=sx+(ix%cols)*(tw+gap),y=sy+Math.floor(ix/cols)*(th+gap+58),work=works[ix],cover=covers[ix];
-  if(work){
-    ctx.save();
-    ctx.shadowColor="rgba(0,0,0,0.55)";ctx.shadowBlur=26;ctx.shadowOffsetY=12;
-    ctx.fillStyle="#181322";lfCanvasRoundRect(ctx,x,y,tw,th,18);ctx.fill();
-    ctx.restore();
-    lfCanvasDrawCover(ctx,cover,x,y,tw,th,18);
-    /* soft bottom fade inside cover */
-    ctx.save();lfCanvasRoundRect(ctx,x,y,tw,th,18);ctx.clip();
-    const fg=ctx.createLinearGradient(0,y+th-70,0,y+th);fg.addColorStop(0,"rgba(0,0,0,0)");fg.addColorStop(1,"rgba(0,0,0,.55)");
-    ctx.fillStyle=fg;ctx.fillRect(x,y+th-70,tw,70);ctx.restore();
-    /* accent ring */
-    ctx.strokeStyle=accent+"55";ctx.lineWidth=2;lfCanvasRoundRect(ctx,x+1,y+1,tw-2,th-2,17);ctx.stroke();
-    /* rank badge */
-    ctx.fillStyle=ix===0?"#E8A93C":accent;lfCanvasRoundRect(ctx,x+tw-42,y+10,32,32,9);ctx.fill();
-    ctx.fillStyle="#fff";ctx.textAlign="center";ctx.direction="ltr";ctx.font="900 18px Arial, sans-serif";ctx.fillText(String(ix+1),x+tw-26,y+32);
-    /* title under card */
-    ctx.fillStyle="rgba(255,255,255,.88)";ctx.font="700 21px Cairo, Arial, sans-serif";ctx.direction="rtl";
-    const tt=supportedWorkTitle(work);
-    lfCanvasText(ctx,tt.length>14?tt.slice(0,13)+"\u2026":tt,x+tw/2+ctx.measureText(tt.length>14?tt.slice(0,13)+"\u2026":tt).width/2,y+th+34,tw+10);
-    ctx.direction="ltr";
-  }else{
-    ctx.save();
-    ctx.strokeStyle="rgba(255,255,255,.16)";ctx.lineWidth=2;ctx.setLineDash([9,8]);
-    lfCanvasRoundRect(ctx,x+1,y+1,tw-2,th-2,18);ctx.stroke();ctx.setLineDash([]);
-    ctx.fillStyle="rgba(255,255,255,.04)";lfCanvasRoundRect(ctx,x+1,y+1,tw-2,th-2,18);ctx.fill();
-    ctx.fillStyle="rgba(255,255,255,.28)";ctx.textAlign="center";ctx.font="300 44px Arial, sans-serif";
-    ctx.fillText("+",x+tw/2,y+th/2+15);
-    ctx.restore();
-  }
-});
-/* â€” footer â€” */
-ctx.textAlign="left";ctx.direction="ltr";
-ctx.fillStyle="rgba(255,255,255,.4)";ctx.font="700 23px Arial, sans-serif";
-ctx.fillText("lorefy \u00b7 on the app",84,H-78);
-ctx.textAlign="right";
-ctx.fillStyle=accent;ctx.font="900 34px Arial, sans-serif";
-ctx.fillText("#Lorefy",W-84,H-74);
-canvas.toBlob(blob=>resolve(new File([blob||new Blob([],{type:"image/png"})],PROFILE_BOARD_SHARE_IMAGE_NAME,{type:"image/png"})),"image/png",.92)});
-const createProfileBoardShelfStoryImage=({selected,userName,selectedSlots,coverMap})=>new Promise(async resolve=>{
-const W=1080,H=1920,canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
-canvas.width=W;canvas.height=H;
-const accent="#007AFF";
-const slots=Array.from({length:PROFILE_BOARD_SLOT_COUNT}).map((_,ix)=>String((selectedSlots||[])[ix]||""));
-const works=slots.map(id=>workById(id));
-const covers=await Promise.all(works.map(work=>loadProfileBoardShareCover(work,profileBoardCoverSrc(work,coverMap),coverMap)));
-const filled=works.filter(Boolean).length;
-const background=ctx.createLinearGradient(0,0,0,H);background.addColorStop(0,"#FFFFFF");background.addColorStop(1,"#F0F0F5");ctx.fillStyle=background;ctx.fillRect(0,0,W,H);
-ctx.fillStyle=accent;ctx.fillRect(W-18,0,18,H);
-ctx.direction="ltr";ctx.textBaseline="alphabetic";ctx.textAlign="left";ctx.fillStyle="#1C1C1E";ctx.font="900 25px Arial";ctx.fillText("LOREFY",74,100);
-ctx.fillStyle=accent;ctx.fillRect(74,126,84,8);
-ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle="#1C1C1E";ctx.font="900 74px Cairo, Arial";
-lfCanvasText(ctx,selected&&selected.label||"رفي المفضل",W-74,226,820);
-ctx.fillStyle="#6E6E73";ctx.font="700 30px Cairo, Arial";
-lfCanvasText(ctx,(userName||"قارئ Lorefy")+" · "+filled+" من "+PROFILE_BOARD_SLOT_COUNT,W-74,286,820);
-const drawShelf=y=>{ctx.fillStyle="#D1D1D6";lfCanvasRoundRect(ctx,72,y,W-144,18,9);ctx.fill();ctx.fillStyle="rgba(28,28,30,.08)";lfCanvasRoundRect(ctx,96,y+18,W-192,14,7);ctx.fill()};
-const cols=5,gap=10,tw=180,th=270,sx=(W-(tw*cols+gap*(cols-1)))/2,rows=[430,1030];
-slots.forEach((id,ix)=>{
-  const row=Math.floor(ix/cols),x=sx+(ix%cols)*(tw+gap),y=rows[row],work=works[ix],cover=covers[ix];
-  ctx.save();ctx.shadowColor="rgba(0,0,0,.16)";ctx.shadowBlur=24;ctx.shadowOffsetY=14;ctx.fillStyle="#E9E9EE";lfCanvasRoundRect(ctx,x,y,tw,th,14);ctx.fill();ctx.restore();
-  lfCanvasDrawCover(ctx,cover,x,y,tw,th,14);
-  ctx.strokeStyle="rgba(28,28,30,.12)";ctx.lineWidth=2;lfCanvasRoundRect(ctx,x,y,tw,th,14);ctx.stroke();
-  ctx.fillStyle=ix===0?"#FF9F0A":accent;lfCanvasRoundRect(ctx,x+tw-38,y+10,28,28,8);ctx.fill();
-  ctx.direction="ltr";ctx.textAlign="center";ctx.fillStyle="#FFF";ctx.font="900 17px Arial";ctx.fillText(String(ix+1),x+tw-24,y+30);
-  ctx.direction="rtl";ctx.fillStyle="#3A3A3C";ctx.font="700 17px Cairo, Arial";
-  const label=work?supportedWorkTitle(work):"خانة فارغة";lfCanvasText(ctx,label,x+tw/2+ctx.measureText(label).width/2,y+th+36,tw);
-});
-drawShelf(rows[0]+th+58);drawShelf(rows[1]+th+58);
-ctx.direction="rtl";ctx.textAlign="right";ctx.fillStyle="#6E6E73";ctx.font="700 27px Cairo, Arial";ctx.fillText("اكتشف · قيّم · شارك",W-74,H-126);
-ctx.direction="ltr";ctx.textAlign="left";ctx.fillStyle=accent;ctx.font="900 30px Arial";ctx.fillText("#Lorefy",74,H-126);
-canvas.toBlob(blob=>resolve(new File([blob||new Blob([],{type:"image/png"})],PROFILE_BOARD_SHARE_IMAGE_NAME,{type:"image/png"})),"image/png",.94)});
 const ProfilePreferenceBoards=({library,favoriteIds,userName,onOpenWork,toast})=>{
   const boards=buildProfilePreferenceBoards({library,favoriteIds});
   const [profileBoard,setProfileBoard]=useState(()=>{try{return new URLSearchParams(location.search).get("profileBoard")||""}catch{return""}});
   const [boardSlots,setBoardSlots]=useState(()=>{try{const stored=JSON.parse(localStorage.getItem(PROFILE_BOARD_STORAGE_KEY)||"{}");return stored&&typeof stored=="object"&&!Array.isArray(stored)?stored:{}}catch{return{}}});
   const [coverMap,setCoverMap]=useState(()=>{try{const stored=JSON.parse(localStorage.getItem(PROFILE_BOARD_COVER_CACHE_KEY)||"{}");return stored&&typeof stored=="object"&&!Array.isArray(stored)?stored:{}}catch{return{}}});
-  const [preparedShareFile,setPreparedShareFile]=useState(null);
   const [shareBusy,setShareBusy]=useState(false);
   const [shareSheetBoardKey,setShareSheetBoardKey]=useState("");
   const [shareFile,setShareFile]=useState(null);
@@ -270,9 +139,7 @@ const ProfilePreferenceBoards=({library,favoriteIds,userName,onOpenWork,toast})=
   const editingSlotIds=new Set(editingSlots.filter(Boolean));
   const pickerCandidates=MANGA.filter(work=>work.type===editingBoard.type&&(!pickerQuery.trim()||window.LorefyCatalogData.matchesCatalogQuery(work,pickerQuery))&&(!editingSlotIds.has(String(work.id))||String(work.id)===String(editingWorkId||""))).sort((a,b)=>Number(hasExternalCover(b))-Number(hasExternalCover(a))||(Number(b.r)||0)-(Number(a.r)||0)||(Number(b.pop)||0)-(Number(a.pop)||0)||String(a.title||"").localeCompare(String(b.title||""))).slice(0,pickerLimit);
   const filledWorks=selectedSlots.map(id=>workById(id)).filter(Boolean);
-  const selectedCoverSignature=selectedSlots.map(id=>coverMap[String(id)]||"").join("|");
   useEffect(()=>{let active=true;const works=[...selectedSlots.map(id=>workById(id)),...selectedCandidates.slice(0,24)].filter(Boolean),missing=works.filter(work=>!coverMap[String(work.id)]&&!isProfileBoardRealCover(sourceCoverOf(work))).slice(0,24);if(!missing.length)return()=>{active=false};Promise.all(missing.map(async work=>{const url=await resolveProfileBoardExternalCover(work);return isProfileBoardRealCover(url)?[String(work.id),url]:null})).then(entries=>{if(!active)return;const resolved=entries.filter(Boolean);if(!resolved.length)return;setCoverMap(current=>{const next={...current};resolved.forEach(([id,url])=>{next[id]=url});try{localStorage.setItem(PROFILE_BOARD_COVER_CACHE_KEY,JSON.stringify(next))}catch{}return next})});return()=>{active=false}},[selected.key,selectedSlots.join("|")]);
-  useEffect(()=>{let active=true;setPreparedShareFile(null);createProfileBoardShareImageWithCovers({selected,userName,selectedSlots,coverMap}).then(file=>{if(active)setPreparedShareFile(file)}).catch(error=>{try{console.warn("profile-board-share-prep-failed",error)}catch{}});return()=>{active=false}},[selected.key,selectedSlots.join("|"),selectedCoverSignature,userName]);
   const openBoard=key=>{setHubOpen(true);setProfileBoard(key);setEditingSlot(null);setEditingBoardKey("");try{const url=new URL(location.href);url.searchParams.set("route","profile");url.searchParams.set("profileBoard",key);history.replaceState(null,"",url)}catch{}};
   const closeHub=()=>{setHubOpen(false);setEditingSlot(null);setEditingBoardKey("");try{const url=new URL(location.href);url.searchParams.set("route","profile");url.searchParams.delete("profileBoard");history.replaceState(null,"",url)}catch{}};
   const scrollBoardTabs=direction=>{try{const tabs=document.querySelector(".lf-pref-board-tabs");if(!tabs)return;const distance=Math.max(154,Math.round(tabs.clientWidth*.72));tabs.scrollBy({left:direction*distance,behavior:window.LorefyInterfacePreferences.scrollBehavior()})}catch{}};
@@ -282,8 +149,13 @@ const ProfilePreferenceBoards=({library,favoriteIds,userName,onOpenWork,toast})=
   const copyBoard=(board=selected)=>navigator.clipboard&&navigator.clipboard.writeText(boardShareText(board)).then(()=>toast&&toast("\u062A\u0645 \u0646\u0633\u062E \u0646\u0635 \u0627\u0644\u0644\u0648\u062D\u0629"));
   const downloadProfileBoardShareFile=file=>{const url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download=PROFILE_BOARD_SHARE_IMAGE_NAME;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1600)};
   const fileToDataUrl=file=>new Promise((resolve,reject)=>{const reader=new FileReader;reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(reader.error||new Error("share-image-read-failed"));reader.readAsDataURL(file)});
-  const buildShareImageFile=async board=>{const targetSlots=slotsForBoard(board.key);return await createProfileBoardShelfStoryImage({selected:board,userName,selectedSlots:targetSlots,coverMap})};
-  const exportBoard=board=>window.LorefyShareComposer.open({kind:"top",title:board.label,profile:window.LorefyShareComposer.currentProfile(),items:slotsForBoard(board.key).map((id,index)=>{const work=workById(id);return work?{id,name:work.title,image:profileBoardCoverSrc(work,coverMap),rank:index+1}:null}).filter(Boolean)});
+  const boardShareModel=board=>({kind:"top",subject:"works",title:board.label,profile:{name:userName,...window.LorefyShareComposer.currentProfile()},items:slotsForBoard(board.key).map((id,index)=>{const work=workById(id);return work?{id,name:work.title||supportedWorkTitle(work),image:profileBoardCoverSrc(work,coverMap),rank:index+1}:null}).filter(Boolean)});
+  const buildShareImageFile=board=>{
+    const composer=window.LorefyShareComposer,studio=window.LorefyShareStudio;
+    if(!composer||!studio)return Promise.reject(new Error("Share renderer unavailable"));
+    return composer.buildFile(boardShareModel(board),{template:"shelf",format:"story"},studio.loadImage,PROFILE_BOARD_SHARE_IMAGE_NAME);
+  };
+  const exportBoard=board=>window.LorefyShareComposer.open(boardShareModel(board));
   const openShareSheet=async board=>{if(shareBusy)return;if(window.LorefyShareComposer)return exportBoard(board);setShareSheetBoardKey(board.key);setShareFile(null);setShareImageUrl("");setShareSaveMessage("");setShareBusy(!0);try{const file=await buildShareImageFile(board),dataUrl=await fileToDataUrl(file);setShareFile(file);setShareImageUrl(dataUrl);setShareSaveMessage("\u0627\u0644\u0635\u0648\u0631\u0629 \u062C\u0627\u0647\u0632\u0629 \u0644\u0644\u062D\u0641\u0638 \u0623\u0648 \u0627\u0644\u0645\u0634\u0627\u0631\u0643\u0629.");toast&&toast("\u062A\u0645 \u062A\u062C\u0647\u064A\u0632 \u0627\u0644\u0635\u0648\u0631\u0629 \u0644\u0644\u062D\u0641\u0638")}catch(error){try{console.error("profile-board-share-sheet-failed",error)}catch{}copyBoard(board);setShareSaveMessage("\u062A\u0639\u0630\u0631 \u062A\u062C\u0647\u064A\u0632 \u0627\u0644\u0635\u0648\u0631\u0629\u060C \u062A\u0645 \u062A\u062C\u0647\u064A\u0632 \u0646\u0635 \u0627\u0644\u0644\u0648\u062D\u0629 \u0628\u062F\u0644\u0627\u064B.");toast&&toast("\u062A\u0639\u0630\u0631 \u062A\u062C\u0647\u064A\u0632 \u0627\u0644\u0635\u0648\u0631\u0629\u060C \u062A\u0645 \u0646\u0633\u062E \u0627\u0644\u0646\u0635")}finally{setShareBusy(!1)}};
   const closeShareSheet=()=>{setShareSheetBoardKey("");setShareFile(null);setShareImageUrl("");setShareSaveMessage("")};
   const saveShareImage=event=>{if(!shareFile)return;event&&event.preventDefault&&event.preventDefault();downloadProfileBoardShareFile(shareFile);setShareSaveMessage("\u062A\u0645 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0635\u0648\u0631\u0629 \u0644\u0644\u062D\u0641\u0638. \u0625\u0630\u0627 \u0644\u0645 \u064A\u0638\u0647\u0631 \u0627\u0644\u062A\u0646\u0632\u064A\u0644\u060C \u0627\u0636\u063A\u0637 \u0641\u062A\u062D \u0627\u0644\u0635\u0648\u0631\u0629 \u0648\u0627\u062D\u0641\u0638\u0647\u0627.");toast&&toast("\u062A\u0645 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0635\u0648\u0631\u0629 \u0644\u0644\u062D\u0641\u0638")};

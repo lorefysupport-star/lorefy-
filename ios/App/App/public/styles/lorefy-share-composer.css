@@ -124,7 +124,7 @@
 .lf-export-templates [aria-pressed=true]{color:var(--ui-ink)!important;box-shadow:none!important}
 .lf-export-templates [aria-pressed=true] .lf-export-template-art{box-shadow:0 0 0 2px var(--ui-bg),0 0 0 4px var(--ui-action)!important}
 .lf-export-template-art{
-  display:grid!important;grid-template:minmax(0,1fr)/minmax(0,1fr)!important;place-items:center!important;width:100%!important;height:72px!important;height:clamp(56px,11cqh,96px)!important;
+  display:grid!important;grid-template:minmax(0,1fr)/minmax(0,1fr)!important;place-items:center!important;width:100%!important;height:62px!important;height:clamp(48px,8cqh,72px)!important;
   overflow:hidden!important;border-radius:var(--radius-m)!important;background:var(--export-raised)!important;padding:6px!important
 }
 .lf-export-template-art>*{grid-area:1/1;min-height:0}
@@ -143,7 +143,7 @@
 }
 .lf-export-formats bdi{font-variant-numeric:tabular-nums;font-size:var(--type-caption);opacity:.72}
 .lf-export-formats [aria-pressed=true]{background:var(--ui-selected)!important;color:var(--ui-action)!important;box-shadow:0 1px 4px rgb(0 0 0 / .17)!important}
-.lf-export-themes{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;padding-bottom:6px!important}
+.lf-export-themes{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important;padding-bottom:6px!important}
 .lf-export-themes button{min-height:84px!important;gap:6px!important}
 .lf-export-themes i{display:block;width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--export-line)}
 .lf-export-label{margin:10px 3px 6px!important;color:var(--ui-secondary)!important;font-size:var(--type-footnote)!important;font-weight:600!important}
@@ -199,7 +199,10 @@
 @container (min-width:480px) and (max-height:540px){
   .lf-export-body{display:grid!important;grid-template-columns:1fr 1.1fr;grid-template-rows:auto minmax(0,1fr);gap:8px}
   .lf-export-workspace{grid-row:span 2;display:flex!important;flex-direction:column;min-height:0}
-  .lf-export-stage{flex:1;height:auto!important;min-height:0!important}
+  .lf-export-stage{flex:1;height:auto!important;min-height:0!important;padding:6px!important}
+  .lf-export-stage:has(.lf-export-pages:not([hidden])){padding-bottom:44px!important}
+  .lf-export-formats{margin-top:4px!important}
+  .lf-export-info{min-height:24px!important;padding-block:0!important}
 }
 @container (max-width:479px) and (max-height:580px){
   .lf-export-stage{height:clamp(92px,calc(100cqh - 360px),220px)!important}

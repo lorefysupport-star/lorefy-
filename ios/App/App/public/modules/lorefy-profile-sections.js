@@ -343,6 +343,16 @@
           if (folder.legacyId) root.LorefyLegacyLists.open(folder);
           else editFolder(state,folder);
         }),
+        folder.kind==='authors' && folder.items.length>0 && root.LorefyShareComposer?.open &&
+          button(doc.documentElement.lang==='en'?'Share image':'مشاركة كصورة','share-2',() => {
+            if (!current(state)) return;
+            options.open=false;
+            trigger.focus();
+            root.LorefyShareComposer.open({
+              kind:'top', subject:'authors', title:folder.name, text:folder.description,
+              profile:root.LorefyShareComposer.currentProfile(), items:folder.items
+            });
+          }),
         button(t.remove,'trash-2',() => {
           options.open=false;
           confirmDelete(state,folder,trigger);

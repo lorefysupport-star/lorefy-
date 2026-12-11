@@ -4,8 +4,6 @@
   var doc = global.document;
   if (!doc || global.LorefyShareStudio) return;
 
-  var SHARE_W = 1080;
-  var SHARE_H = 1920;
   var scheduled = false;
 
   function ratingColor() {
@@ -29,62 +27,10 @@
     svg.style.borderRadius = '4px';
     return svg;
   }
-  function drawRatingFeather(ctx, x, y, size) {
-    var app = doc.querySelector('.lf-app');
-    ctx.save(); ctx.fillStyle = app ? getComputedStyle(app).getPropertyValue('--ui-selected').trim() : '#e1f1ee';
-    roundRect(ctx, x - 4, y - 4, size + 8, size + 8, 6); ctx.fill(); ctx.restore();
-    ctx.save(); ctx.translate(x, y); ctx.scale(size / 24, size / 24);
-    ctx.strokeStyle = ratingColor(); ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    global.lucide.icons.Feather[2].forEach(function (node) { ctx.stroke(new Path2D(node[1].d)); });
-    ctx.restore();
-  }
-
-
   function sanitizeUrl() {
     var url = new URL(global.location.href);
     url.searchParams.delete("fresh");
     return url.href;
-  }
-
-  function roundRect(ctx, x, y, w, h, r) {
-    r = Math.min(r, w / 2, h / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  }
-
-  function trimText(ctx, text, maxWidth) {
-    var raw = String(text || "");
-    var value = raw;
-    while (value.length > 1 && ctx.measureText(value + "…").width > maxWidth) value = value.slice(0, -1);
-    return value === raw ? value : value + "…";
-  }
-
-  function fitHeading(ctx, text, maxWidth, maxSize) {
-    var size = maxSize || 74;
-    do {
-      ctx.font = "900 " + size + "px Cairo, Arial";
-      if (ctx.measureText(text).width <= maxWidth) break;
-      size -= 2;
-    } while (size >= 32);
-  }
-
-  function shelfHeadingLines(title, isShelf) {
-    var split = String(title || "").indexOf(" · ");
-    return isShelf && split > 0 ? [title.slice(0, split), title.slice(split + 3)] : [title];
-  }
-
-  function canvasFile(canvas, name) {
-    return new Promise(function (resolve, reject) {
-      canvas.toBlob(function (blob) {
-        if (!blob) return reject(new Error("share-image-empty"));
-        resolve(new File([blob], name || "lorefy-story.png", { type: "image/png" }));
-      }, "image/png", 0.94);
-    });
   }
 
   function sourceToFile(src, name) {
@@ -217,57 +163,6 @@
     });
   }
 
-  function requireShareImages(sources, images, labels) {
-    var missing = sources.filter(function (source, index) { return (!!source || !!(labels && labels[index])) && !images[index]; }).length;
-    if (!missing) return;
-    var error = new Error("تعذر تحميل بعض الصور. تحقق من اتصالك ثم أعد المشاركة.");
-    error.code = "LOREFY_SHARE_MEDIA_UNAVAILABLE";
-    error.missingImages = missing;
-    throw error;
-  }
-
-  function drawCover(ctx, image, x, y, w, h, radius, seed) {
-    ctx.save();
-    roundRect(ctx, x, y, w, h, radius);
-    ctx.clip();
-    if (image) {
-      var scale = Math.max(w / image.naturalWidth, h / image.naturalHeight);
-      var dw = image.naturalWidth * scale;
-      var dh = image.naturalHeight * scale;
-      ctx.drawImage(image, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
-    } else {
-      var hue = Math.abs(String(seed || "Lorefy").split("").reduce(function (sum, char) { return sum * 31 + char.charCodeAt(0); }, 7)) % 360;
-      var fill = ctx.createLinearGradient(x, y, x + w, y + h);
-      fill.addColorStop(0, "hsl(" + hue + " 34% 50%)");
-      fill.addColorStop(1, "hsl(" + ((hue + 28) % 360) + " 28% 28%)");
-      ctx.fillStyle = fill;
-      ctx.fillRect(x, y, w, h);
-      ctx.fillStyle = "rgba(255,255,255,.9)";
-      ctx.textAlign = "center";
-      ctx.font = "800 56px Arial";
-      ctx.fillText(String(seed || "L").trim().slice(0, 1).toUpperCase(), x + w / 2, y + h / 2 + 18);
-    }
-    ctx.restore();
-    ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,.16)";
-    ctx.shadowBlur = 24;
-    ctx.shadowOffsetY = 14;
-    ctx.strokeStyle = "rgba(28,28,30,.14)";
-    ctx.lineWidth = 2;
-    roundRect(ctx, x, y, w, h, radius);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawShelf(ctx, y) {
-    ctx.fillStyle = "#d1d1d6";
-    roundRect(ctx, 72, y, SHARE_W - 144, 18, 9);
-    ctx.fill();
-    ctx.fillStyle = "rgba(28,28,30,.08)";
-    roundRect(ctx, 96, y + 18, SHARE_W - 192, 14, 7);
-    ctx.fill();
-  }
-
   function cardTitle(card) {
     var preferred = card.querySelector(".lf-work-share-card-new h3, .lf-cb-poster h3, .lf-pref-share-sheet-head strong, h2, h3");
     if (preferred && preferred.textContent.trim()) return preferred.textContent.trim();
@@ -324,7 +219,8 @@
         var image = row.querySelector("img");
         var label = row.querySelector(".lf-cb-poster-name");
         return {
-          src: imageSource(image),
+          src: row.getAttribute?.("data-share-src") || imageSource(image),
+          rank: Number(row.getAttribute?.("data-share-rank") || row.querySelector("b")?.textContent) || undefined,
           label: label ? label.textContent.replace(/\s+/g, " ").trim() : ""
         };
       });
@@ -334,274 +230,54 @@
     return images.map(function (src, index) { return { src: src, label: labels[index] || "" }; });
   }
 
-  function sharePalette(theme) {
-    theme = theme || (doc.documentElement && doc.documentElement.getAttribute('data-lorefy-theme'));
-    if (theme === 'dark') return {background:'#0b0b0c',bottom:'#171719',ink:'#f5f5f7',muted:'#a8a8b0',fill:'#242426',accent:'#f0f0f3',onAccent:'#171719'};
-    if (theme === 'pink') return {background:'#fff7fa',bottom:'#f8eaf0',ink:'#30232b',muted:'#806576',fill:'#f4dfe8',accent:'#a53662',onAccent:'#ffffff'};
-    var design = typeof global !== 'undefined' && global.LorefyDesignSystem;
-    if (design && design.isPreset(theme)) {
-      var p = design.palette(theme);
-      return {background:p.bg,bottom:p.fill2,ink:p.text,muted:p.sub,fill:p.fill,accent:p.accent,onAccent:p.onAccent};
-    }
-    return {background:'#f7f9f9',bottom:'#eef3f3',ink:'#17282b',muted:'#566c70',fill:'#eef3f3',accent:'#006f6b',onAccent:'#ffffff'};
-  }
 
-  function shareCopy() {
-    var english = doc.documentElement && doc.documentElement.lang === 'en';
-    return {
-      direction:english ? 'ltr' : 'rtl',
-      readerPicks:english ? "A Lorefy reader's picks" : 'اختيارات قارئ Lorefy',
-      readerName:english ? 'Lorefy reader' : 'قارئ Lorefy',
-      tagline:english ? 'Discover · Rate · Share' : 'اكتشف · قيّم · شارك',
-      characterTitle:english ? 'Character ranking' : 'ترتيب الشخصيات',
-      listTitle:english ? 'Reader list' : 'قائمة قارئ',
-      characterByline:english ? 'Character picks from the Lorefy community' : 'اختيارات شخصيات من مجتمع Lorefy',
-      listByline:english ? 'A list from the Lorefy community' : 'قائمة من مجتمع Lorefy'
-    };
+  function buildPrintFile(model, template, name) {
+    var composer = global.LorefyShareComposer;
+    if (!composer) return Promise.reject(new Error('Share renderer unavailable'));
+    return composer.buildFile(model, { template: template, format: 'story' }, loadImage, name);
   }
 
   function buildShelfStoryFile(card) {
-    var copy = shareCopy();
-    var colors = sharePalette();
-    var canvas = doc.createElement("canvas");
-    canvas.width = SHARE_W;
-    canvas.height = SHARE_H;
-    var ctx = canvas.getContext("2d");
+    var kind = card.getAttribute('data-lf-share-kind');
+    var subject = 'works';
+    if (card.querySelector('.lf-cb-poster-tile') || kind === 'ranking' || kind === 'top-characters') {
+      subject = 'characters';
+      kind = kind === 'top-characters' ? 'top' : 'ranking';
+    } else if (card.querySelector('.lf-community-review-share-preview')) kind = 'review';
+    else if (card.querySelector('.lf-work-share-card-new')) kind = 'work';
+    else kind = 'list';
+
     var title = cardTitle(card);
-    var isCharacterBoard = !!card.querySelector(".lf-cb-poster-tile");
-    var isShelfShare = isCharacterBoard || card.getAttribute("data-lf-share-layout") === "shelf";
-    var shelfItems = isShelfShare ? collectShelfItems(card).filter(function (item) { return item.src || item.label; }) : [];
-    var sources = shelfItems.length ? shelfItems.map(function (item) { return item.src; }) : collectImages(card);
-    var profileAvatar = card.querySelector(".lf-work-share-user img");
-    var profileName = card.querySelector(".lf-work-share-user strong");
-    var profileHandle = card.querySelector(".lf-work-share-user small");
-    var profileRating = card.querySelector(".lf-work-share-rating");
-    return Promise.all([Promise.all(sources.map(loadImage)), loadImage(profileAvatar && profileAvatar.src)]).then(function (result) {
-      var images = result[0], avatarImage = result[1];
-      requireShareImages(sources, images, shelfItems.map(function (item) { return item.label; }));
-      var background = ctx.createLinearGradient(0, 0, 0, SHARE_H);
-      background.addColorStop(0, colors.background);
-      background.addColorStop(1, colors.bottom);
-      ctx.fillStyle = background;
-      ctx.fillRect(0, 0, SHARE_W, SHARE_H);
-      ctx.fillStyle = colors.accent;
-      ctx.fillRect(SHARE_W - 18, 0, 18, SHARE_H);
-      ctx.textBaseline = "alphabetic";
-      ctx.fillStyle = colors.ink;
-      ctx.textAlign = "right";
-      ctx.direction = copy.direction;
-      var headingLines = shelfHeadingLines(title, isShelfShare);
-      headingLines.forEach(function (line, index) {
-        fitHeading(ctx, line, 930, headingLines.length > 1 ? 56 : 74);
-        ctx.fillText(trimText(ctx, line, 930), SHARE_W - 74, 226 + index * 66);
-      });
-      ctx.fillStyle = colors.muted;
-      ctx.font = "700 30px Cairo, Arial";
-      ctx.fillText(copy.readerPicks, SHARE_W - 74, headingLines.length > 1 ? 352 : 286);
-      ctx.direction = "ltr";
-      ctx.textAlign = "left";
-      ctx.fillStyle = colors.ink;
-      ctx.font = "900 25px Arial";
-      ctx.fillText("LOREFY", 74, 100);
-      ctx.fillStyle = colors.accent;
-      ctx.fillRect(74, 126, 84, 8);
-
-      if (profileName || profileRating) {
-        ctx.fillStyle = colors.fill;
-        roundRect(ctx, 74, 330, SHARE_W - 148, 96, 24);
-        ctx.fill();
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(SHARE_W - 126, 378, 32, 0, Math.PI * 2);
-        ctx.clip();
-        if (avatarImage) ctx.drawImage(avatarImage, SHARE_W - 158, 346, 64, 64);
-        else { ctx.fillStyle = colors.accent; ctx.fillRect(SHARE_W - 158, 346, 64, 64); }
-        ctx.restore();
-        ctx.direction = "rtl";
-        ctx.textAlign = "right";
-        ctx.fillStyle = colors.ink;
-        ctx.font = "900 27px Cairo, Arial";
-        ctx.fillText((profileName && profileName.textContent.trim()) || copy.readerName, SHARE_W - 178, 374);
-        ctx.fillStyle = colors.muted;
-        ctx.font = "700 20px Arial";
-        ctx.fillText((profileHandle && profileHandle.textContent.trim()) || "@lorefy_reader", SHARE_W - 178, 404);
-        ctx.direction = "ltr";
-        ctx.textAlign = "left";
-        ctx.fillStyle = colors.ink;
-        ctx.font = "900 31px Arial";
-        drawRatingFeather(ctx, 110, 361, 32);
-        ctx.fillText(((profileRating && profileRating.textContent.replace(/[^0-9.—]/g, "")) || "—"), 154, 389);
-      }
-
-      var useSingle = images.length === 1;
-      var labels = shelfItems.length
-        ? shelfItems.map(function (item) { return item.label; })
-        : collectLabels(card, isShelfShare ? 10 : Math.max(1, images.length));
-      if (useSingle) {
-        var coverW = 430;
-        var coverH = 650;
-        var coverX = (SHARE_W - coverW) / 2;
-        var coverY = 520;
-        drawCover(ctx, images[0], coverX, coverY, coverW, coverH, 24, labels[0]);
-        drawShelf(ctx, coverY + coverH + 34);
-        ctx.direction = "rtl";
-        ctx.textAlign = "center";
-        ctx.fillStyle = colors.ink;
-        ctx.font = "900 50px Cairo, Arial";
-        ctx.fillText(trimText(ctx, labels[0], 760), SHARE_W / 2, coverY + coverH + 130);
-      } else {
-        var cols = Math.max(1, Math.min(5, images.length));
-        var gap = 24;
-        var coverWidth = 166;
-        var coverHeight = 250;
-        var startX = (SHARE_W - (coverWidth * cols + gap * (cols - 1))) / 2;
-        var rowsY = [520, 1120];
-        for (var i = 0; i < images.length; i++) {
-          var row = Math.floor(i / cols);
-          var x = startX + (i % cols) * (coverWidth + gap);
-          var y = rowsY[row];
-          drawCover(ctx, images[i], x, y, coverWidth, coverHeight, 14, labels[i] || String(i + 1));
-          ctx.fillStyle = colors.accent;
-          roundRect(ctx, x + coverWidth - 38, y + 10, 28, 28, 8);
-          ctx.fill();
-          ctx.fillStyle = colors.onAccent;
-          ctx.textAlign = "center";
-          ctx.font = "900 17px Arial";
-          ctx.fillText(String(i + 1), x + coverWidth - 24, y + 30);
-          ctx.direction = "rtl";
-          ctx.fillStyle = colors.ink;
-          ctx.font = "700 17px Cairo, Arial";
-          ctx.fillText(trimText(ctx, labels[i] || "", coverWidth), x + coverWidth / 2, y + coverHeight + 36);
-          ctx.direction = "ltr";
-        }
-        for (var shelfRow = 0; shelfRow < Math.ceil(images.length / cols); shelfRow++) drawShelf(ctx, rowsY[shelfRow] + coverHeight + 58);
-      }
-
-      ctx.direction = copy.direction;
-      ctx.textAlign = "right";
-      ctx.fillStyle = colors.muted;
-      ctx.font = "700 27px Cairo, Arial";
-      ctx.fillText(copy.tagline, SHARE_W - 74, SHARE_H - 126);
-      ctx.direction = "ltr";
-      ctx.textAlign = "left";
-      ctx.fillStyle = colors.accent;
-      ctx.font = "900 30px Arial";
-      ctx.fillText("#Lorefy", 74, SHARE_H - 126);
-      return canvasFile(canvas, "lorefy-story.png");
-    });
-  }
-
-  function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
-    var words = String(text || "").trim().split(/\s+/).filter(Boolean);
-    var lines = [], line = "";
-    words.forEach(function (word) {
-      var next = line ? line + " " + word : word;
-      if (line && ctx.measureText(next).width > maxWidth) { lines.push(line); line = word; }
-      else line = next;
-    });
-    if (line) lines.push(line);
-    lines = lines.slice(0, maxLines || 4);
-    if (lines.length === (maxLines || 4) && words.join(" ") !== lines.join(" ")) lines[lines.length - 1] = trimText(ctx, lines[lines.length - 1] + "…", maxWidth);
-    lines.forEach(function (value, index) { ctx.fillText(value, x, y + index * lineHeight); });
+    function caption(selector) { return card.querySelector(selector)?.textContent.trim() || ''; }
+    var profile = {name:caption('.lf-work-share-user strong'),handle:caption('.lf-work-share-user small'),
+      avatar:imageSource(card.querySelector('.lf-work-share-user img'))};
+    if (kind !== 'review' && !profile.name && !profile.handle && !profile.avatar && global.LorefyShareComposer?.currentProfile) {
+      profile = global.LorefyShareComposer.currentProfile();
+    }
+    var rows = collectShelfItems(card).filter(function (item) { return item.src || item.label; });
+    var input = {kind:kind,subject:subject,title:title,subtitle:caption('.lf-share-source-subtitle'),profile:profile,items:rows.map(function (item) {
+      return {name:item.label,image:item.src,rank:item.rank};
+    })};
+    if (kind === 'work' || kind === 'review') {
+      input.items = [{name:title,image:card.querySelector('.lf-work-share-cover')?.getAttribute('data-share-src') || imageSource(card.querySelector('.lf-work-share-cover img'))}];
+      var rating = caption('.lf-work-share-rating span');
+      input.rating = rating ? Number(rating) : null;
+      var copy = caption('.lf-work-share-card-new p');
+      if (kind === 'review') input.text = copy;
+      else input.subtitle = copy;
+    }
+    var template = kind === 'review' ? 'ticket' : kind === 'list' ? 'shelf' : 'poster';
+    return buildPrintFile(input, template, 'lorefy-story.png');
   }
 
   function buildCommunityPostFile(post) {
-    var copy = shareCopy();
-    var colors = sharePalette();
-    post = post || {};
-    var attachment = post.attachment || {};
-    var items = Array.isArray(attachment.items) ? attachment.items.slice(0, 10) : [];
-    var profile = post.profile || {};
-    var accent = colors.accent;
-    var canvas = doc.createElement("canvas");
-    canvas.width = SHARE_W;
-    canvas.height = SHARE_H;
-    var ctx = canvas.getContext("2d");
-    return Promise.all([Promise.all(items.map(function (item) { return loadImage(item.image || item.src); })), loadImage(profile.avatar)]).then(function (loaded) {
-      requireShareImages(items.map(function (item) { return item.image || item.src; }), loaded[0], items.map(function (item) { return item.name || item.id || "selected"; }));
-      var background = ctx.createLinearGradient(0, 0, 0, SHARE_H);
-      background.addColorStop(0, colors.background);
-      background.addColorStop(1, colors.bottom);
-      ctx.fillStyle = background;
-      ctx.fillRect(0, 0, SHARE_W, SHARE_H);
-      ctx.fillStyle = accent;
-      ctx.fillRect(SHARE_W - 18, 0, 18, SHARE_H);
-
-      ctx.direction = "ltr";
-      ctx.textAlign = "left";
-      ctx.fillStyle = colors.ink;
-      ctx.font = "900 27px Arial";
-      ctx.fillText("LOREFY", 74, 102);
-      ctx.fillStyle = accent;
-      ctx.fillRect(74, 128, 90, 8);
-
-      ctx.direction = copy.direction;
-      ctx.textAlign = "right";
-      ctx.fillStyle = colors.ink;
-      ctx.font = "900 70px Cairo, Arial";
-      ctx.fillText(trimText(ctx, attachment.title || (post.kind === "top" ? copy.characterTitle : copy.listTitle), 920), SHARE_W - 74, 260);
-      ctx.fillStyle = colors.muted;
-      ctx.font = "700 30px Cairo, Arial";
-      ctx.fillText(post.kind === "top" ? copy.characterByline : copy.listByline, SHARE_W - 74, 320);
-
-      ctx.fillStyle = colors.fill;
-      roundRect(ctx, 74, 374, SHARE_W - 148, 118, 30);
-      ctx.fill();
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(SHARE_W - 140, 433, 39, 0, Math.PI * 2);
-      ctx.clip();
-      if (loaded[1]) ctx.drawImage(loaded[1], SHARE_W - 179, 394, 78, 78);
-      else { ctx.fillStyle = accent; ctx.fillRect(SHARE_W - 179, 394, 78, 78); }
-      ctx.restore();
-      ctx.fillStyle = colors.ink;
-      ctx.font = "900 29px Cairo, Arial";
-      ctx.fillText(profile.name || profile.username || copy.readerName, SHARE_W - 198, 430);
-      ctx.fillStyle = colors.muted;
-      ctx.font = "700 22px Arial";
-      ctx.fillText("@" + String(profile.username || "lorefy_reader").replace(/^@/, ""), SHARE_W - 198, 466);
-
-      if (post.body) {
-        ctx.fillStyle = colors.ink;
-        ctx.font = "700 34px Cairo, Arial";
-        drawWrappedText(ctx, post.body, SHARE_W - 74, 570, SHARE_W - 148, 56, 4);
-      }
-
-      var cols = items.length > 4 ? 5 : 4;
-      var gap = 24, width = cols === 5 ? 166 : 215, height = cols === 5 ? 250 : post.kind === "top" ? 286 : 326;
-      var startX = (SHARE_W - (width * cols + gap * (cols - 1))) / 2;
-      var firstY = 870;
-      items.forEach(function (item, index) {
-        var x = startX + (index % cols) * (width + gap);
-        var y = firstY + Math.floor(index / cols) * 430;
-        drawCover(ctx, loaded[0][index], x, y, width, height, 22, item.name || String(index + 1));
-        ctx.fillStyle = accent;
-        roundRect(ctx, x + width - 50, y + 14, 36, 36, 10);
-        ctx.fill();
-        ctx.direction = "ltr";
-        ctx.textAlign = "center";
-        ctx.fillStyle = colors.onAccent;
-        ctx.font = "900 20px Arial";
-        ctx.fillText(String(index + 1), x + width - 32, y + 40);
-        ctx.direction = "rtl";
-        ctx.fillStyle = colors.ink;
-        ctx.font = "700 20px Cairo, Arial";
-        ctx.fillText(trimText(ctx, item.name || "", width), x + width / 2, y + height + 42);
-      });
-      for (var row = 0; row < Math.ceil(items.length / cols); row++) drawShelf(ctx, firstY + row * 430 + height + 70);
-
-      ctx.direction = copy.direction;
-      ctx.textAlign = "right";
-      ctx.fillStyle = colors.muted;
-      ctx.font = "700 27px Cairo, Arial";
-      ctx.fillText(copy.tagline, SHARE_W - 74, SHARE_H - 126);
-      ctx.direction = "ltr";
-      ctx.textAlign = "left";
-      ctx.fillStyle = accent;
-      ctx.font = "900 30px Arial";
-      ctx.fillText("#Lorefy", 74, SHARE_H - 126);
-      return canvasFile(canvas, "lorefy-community.png");
-    });
+    var attachment = post.attachment || {}, top = post.kind === 'top';
+    var subject = top ? attachment.subject || 'characters' : 'works';
+    return buildPrintFile({
+      kind:top ? 'top' : 'list', subject:subject, title:attachment.title,
+      text:attachment.spoilerBody === true ? '' : post.body, profile:post.profile,
+      items:Array.isArray(attachment.items) ? attachment.items.slice(0,10) : []
+    }, 'poster', 'lorefy-community.png');
   }
 
   function previewFile(card) {
