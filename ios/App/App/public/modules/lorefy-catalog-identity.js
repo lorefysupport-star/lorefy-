@@ -81,6 +81,17 @@
     return !!work && !/^ol(?:-|_)/i.test(id);
   }
 
+  // The catalog outgrows the text cache, so each work keeps its title key until its title changes.
+  var WORK_KEYS = new WeakMap();
+  function workKeys(work) {
+    var keys = WORK_KEYS.get(work);
+    if (!keys || keys.title !== work.title || keys.id !== work.id) {
+      keys = { title: work.title, id: work.id, valid: validWorkTitle(work.title, work), key: canonicalWorkKey(work.title) };
+      WORK_KEYS.set(work, keys);
+    }
+    return keys;
+  }
+
   function normalizeType(value) {
     var key = normalizeText(value);
     var aliases = {
@@ -116,16 +127,32 @@
     return source || "local";
   }
 
-  function canonicalAuthor(value) {
+  // Works that share a title are compared again after every loaded part; their authors and covers rarely change.
+  function remembered(compute) {
+    var known = new Map();
+    return function (value) {
+      value = String(value || "");
+      if (value.length > 2048) return compute(value);
+      var result = known.get(value);
+      if (result === undefined) {
+        if (known.size >= TEXT_CACHE_LIMIT) known.clear();
+        result = compute(value);
+        known.set(value, result);
+      }
+      return result;
+    };
+  }
+
+  var canonicalAuthor = remembered(function (value) {
     // "(Mangaka)", "(펭키)" and similar notes are not part of the name.
-    return normalizeText(String(value || "").slice(0, 2048).replace(/[(\[][^)\]]*[)\]]/g, " ")
+    return normalizeText(value.slice(0, 2048).replace(/[(\[][^)\]]*[)\]]/g, " ")
       .replace(/[\u064b-\u065f\u0670\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي"))
       .split(" ")
       .filter(function (token) { return token && token !== "unknown" && token !== "various"; })
       .map(function (token) { return token.replace(/ou$/g, "o").replace(/([aeiou])\1/g, "$1"); })
       .sort()
       .join(" ");
-  }
+  });
 
   function authorsMatch(a, b) {
     var left = canonicalAuthor(a);
@@ -162,8 +189,8 @@
     return full >= 1;
   }
 
-  function canonicalCover(value) {
-    var cover = String(value || "").trim();
+  var canonicalCover = remembered(function (value) {
+    var cover = value.trim();
     if (!/^https?:\/\//i.test(cover)) return "";
     try {
       var url = new URL(cover);
@@ -174,7 +201,7 @@
     } catch (error) {
       return cover.replace(/[?#].*$/, "").replace(/-[LMS](?=\.[a-z]+$)/i, "-SIZE").toLowerCase();
     }
-  }
+  });
 
   function coverKey(work) {
     var fields = [work && work.sourceCoverUrl, work && work.cover, work && work.coverImage, work && work.sourceCover];
@@ -257,7 +284,7 @@
     if(a.catalogLevel==='edition'&&b.catalogLevel==='edition'&&sourceFamily(a)===sourceFamily(b))return false;
     if (hasSharedExternalId(a, b)) return true;
     if (normalizeType(a.type) !== normalizeType(b.type)) return false;
-    if (!canonicalWorkKey(a.title) || canonicalWorkKey(a.title) !== canonicalWorkKey(b.title)) return false;
+    if (!workKeys(a).key || workKeys(a).key !== workKeys(b).key) return false;
     // Editorial Arabic novel anchors describe a work, while providers may
     // date a later print edition. Require an exact author and title here.
     var arabicAnchor = /^lorefy-ar-curated-/.test(leftId) || /^lorefy-ar-curated-/.test(rightId);
@@ -406,7 +433,7 @@
     var aliases = options.aliases && typeof options.aliases === "object" ? options.aliases : {};
     ALIAS_CACHE.delete(aliases);
     var before = items.length;
-    var valid = items.filter(function (work) { return work && work.id && validWorkTitle(work.title, work); });
+    var valid = items.filter(function (work) { return work && work.id && workKeys(work).valid; });
     var invalidRemoved = before - valid.length;
     var parent = valid.map(function (_, index) { return index; });
 
@@ -441,7 +468,7 @@
 
     var byTitle = new Map();
     valid.forEach(function (work, index) {
-      var key = normalizeType(work.type) + "|" + canonicalWorkKey(work.title);
+      var key = normalizeType(work.type) + "|" + workKeys(work).key;
       if (!byTitle.has(key)) byTitle.set(key, []);
       byTitle.get(key).push(index);
     });
@@ -602,7 +629,8 @@
         duplicatesRemoved += 1;
       }
       if (group.length > 1) primary._catalogMergedIds = uniqueValues(mergedIds);
-      primary._catalogIdentityKey = normalizeType(primary.type) + "|" + canonicalWorkKey(primary.title);
+      if (group.length > 1 && options.onMerge) options.onMerge(primary);
+      primary._catalogIdentityKey = normalizeType(primary.type) + "|" + workKeys(primary).key;
       organized.push(primary);
     });
 
@@ -645,6 +673,7 @@
     relatedWorks: relatedWorks,
     mergeRecord: mergeRecord,
     organizeCatalog: organizeCatalog,
+    workKey: function (work) { return workKeys(work).key; },
     uniqueWorks: uniqueWorks,
     sourceFamily: sourceFamily,
     isRiskyCover: function (url) { return RISKY_COVER.test(String(url || "")); }

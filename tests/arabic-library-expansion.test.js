@@ -70,5 +70,5 @@ test('the Arabic library and quality pass load before catalog identity and the R
   assert.ok(qualityAt > arabicAt && qualityAt < identityAt);
   assert.ok(identityAt < appAt);
   const loader = fs.readFileSync(path.join(root, 'modules', 'lorefy-catalog-loader.js'), 'utf8');
-  assert.match(loader, /LorefyCatalogQuality\.apply\(global\.LorefyMangaData\)/);
+  assert.match(loader, /quality = global\.LorefyCatalogQuality[\s\S]+quality\.apply\(kept\)/);
 });

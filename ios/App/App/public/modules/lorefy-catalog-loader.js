@@ -10,13 +10,14 @@
   var loading = new Map();
   var activeQueue = Promise.resolve();
   var version = "20261203-catalog-gcd-v1";
-  var workerVersion = "20261206-speed-v1";
+  var workerVersion = "20261212-smooth-01";
   var searchIndexVersion = "20261203-catalog-gcd-v1";
   var refreshTimer = 0;
   var pendingProgressPart = 0;
   var REFRESH_DEBOUNCE_MS = 700;
   var PART_LOAD_GAP_MS = 1600;
   var WORKER_BATCH_ACK_DELAY_MS = 12;
+  var CHECK_SLICE_MS = 8;
   var backgroundLoadInFlight = false;
   var deferredRefresh = false;
   var catalogWorker = null;
@@ -79,16 +80,61 @@
     };
   }
 
-  // Each step walks the whole catalog; yielding between them keeps taps answered while parts arrive.
+  // Works present at startup are checked by the quality script itself when index.html loads it.
+  var checkedWorks = new WeakSet((global.LorefyMangaData || []).filter(Boolean));
+  function inSlices(items, size, work) {
+    var next = 0;
+    return (function slice() {
+      var until = Date.now() + CHECK_SLICE_MS;
+      while (next < items.length && Date.now() < until) work(items.slice(next, next += size));
+      // A timed gap, not only a yield: back-to-back slices would still hold the next frame back.
+      return next < items.length ? new Promise(function (resolve) { global.setTimeout(resolve, CHECK_SLICE_MS); }).then(slice) : Promise.resolve();
+    })();
+  }
+  // A search can add ten thousand works at once. Re-checking the whole catalog for them froze the
+  // screen for a second, so only new works are checked, in slices short enough to answer a tap.
+  function checkNewWorks() {
+    var quality = global.LorefyCatalogQuality, identity = global.LorefyCatalogIdentity, taxonomy = global.LorefyComicsTaxonomy;
+    if (workerCatalogReady || !quality || typeof quality.apply !== "function") return;
+    var catalog = global.LorefyMangaData || [], dropped = new Set(), originals = new Set();
+    function graphicEdition(work) { return /graphic novel/i.test(work.title); }
+    function check(batch) {
+      var kept = batch.slice();
+      try { quality.apply(kept); } catch (error) {}
+      batch.forEach(function (work) {
+        checkedWorks.add(work);
+        if (kept.indexOf(work) < 0) dropped.add(work);
+      });
+    }
+    var fresh = catalog.filter(function (work) { return work && typeof work === "object" && !checkedWorks.has(work); });
+    // A graphic edition tells the rules that its original is a novel: check it first, then the original again.
+    var editions = fresh.filter(graphicEdition);
+    if (identity && taxonomy) editions.forEach(function (work) { originals.add(identity.canonicalWorkKey(taxonomy.originalTitle(work.title))); });
+    return inSlices(editions.concat(fresh.filter(function (work) { return !graphicEdition(work); })), 40, check).then(function () {
+      // Preparing title keys and search text here keeps the next two steps and the search results short.
+      return identity && inSlices(catalog.filter(Boolean), 40, function (batch) {
+        var again = batch.filter(function (work) {
+          if (global.LorefyCatalogData) global.LorefyCatalogData.getCatalogQueryIndex(work);
+          return originals.has(identity.workKey(work)) && !dropped.has(work);
+        });
+        if (again.length) check(again);
+      });
+    }).then(function () {
+      if (!dropped.size) return;
+      var size = 0;
+      for (var index = 0; index < catalog.length; index += 1) if (!dropped.has(catalog[index])) catalog[size++] = catalog[index];
+      catalog.length = size;
+    });
+  }
+
+  // Yielding between the steps keeps taps answered while parts arrive.
   function notify(part) {
-    var steps = [function () {
-      if (!workerCatalogReady && global.LorefyCatalogQuality && typeof global.LorefyCatalogQuality.apply === "function") {
-        global.LorefyCatalogQuality.apply(global.LorefyMangaData);
-      }
-    }, function () {
+    var steps = [checkNewWorks, function () {
       if (!workerCatalogReady && global.LorefyCatalogIdentity && typeof global.LorefyCatalogIdentity.organizeCatalog === "function") {
         global.LorefyCatalogIdentity.organizeCatalog(global.LorefyMangaData, {
-          aliases: global.LorefyCatalogAliases || (global.LorefyCatalogAliases = {})
+          aliases: global.LorefyCatalogAliases || (global.LorefyCatalogAliases = {}),
+          // The duplicate may bring a rating or a tag that still has to be checked.
+          onMerge: function (work) { checkedWorks.delete(work); }
         });
       }
     }, function () {
@@ -103,8 +149,9 @@
       } catch (error) {}
     }];
     (function run(index) {
-      try { steps[index](); } catch (error) {}
-      if (index + 1 < steps.length) idle(function () { run(index + 1); });
+      Promise.resolve().then(steps[index]).catch(function () {}).then(function () {
+        if (index + 1 < steps.length) idle(function () { run(index + 1); });
+      });
     })(0);
   }
 

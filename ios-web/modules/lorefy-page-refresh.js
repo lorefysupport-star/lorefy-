@@ -135,14 +135,27 @@
       return backend.refreshAccount(context);
     });
     root.LorefyPageRefresh = {register:runner.register, refresh:function () { return refresh(visiblePage()); }};
+    // A listener that may cancel a swipe makes every swipe wait for the script to be free. Pulling to
+    // refresh only works at the top of a page, so it listens there and leaves the rest of the page alone.
+    var scrolled = null;
+    function listenForPull(on) {
+      if (on) { scrolled = null; doc.addEventListener('touchmove', pull, {passive:false}); }
+      else doc.removeEventListener('touchmove', pull, {passive:false});
+    }
+    doc.addEventListener('scroll', function (event) {
+      var node = event.target;
+      if (node.scrollTop > 1) { if (!scrolled) listenForPull(false); scrolled = node; }
+      else if (node === scrolled) listenForPull(true);
+    }, {capture:true,passive:true});
     doc.addEventListener('touchstart', function (event) {
       if (event.touches.length !== 1 || busy || blocked()) { gesture.cancel(); return; }
       var node = event.target;
       page = visiblePage();
       if (!page || !page.contains(node) || node.closest('button,a,input,textarea,select,[contenteditable="true"],.lf-friend-rail') || !atTop(node)) { gesture.cancel(); page = null; return; }
       var touch = event.touches[0]; gesture.start({x:touch.clientX,y:touch.clientY,id:touch.identifier});
+      listenForPull(true);
     }, {passive:true});
-    doc.addEventListener('touchmove', function (event) {
+    function pull(event) {
       if (!page || busy) return;
       if (event.touches.length !== 1 || blocked() || page !== visiblePage()) { gesture.cancel(); page = null; paint('idle'); return; }
       var touch = event.touches[0];
@@ -150,7 +163,8 @@
       if (distance > 10 && event.cancelable) {
         event.preventDefault(); paint(distance >= 80 ? 'armed' : 'pulling', distance);
       } else if (distance === 0) paint('idle');
-    }, {passive:false});
+    }
+    listenForPull(true);
     doc.addEventListener('touchend', function () {
       var target = page; page = null;
       if (gesture.end()) refresh(target); else if (!busy) paint('idle');
@@ -166,6 +180,7 @@
       var button = control(); if (button) button.hidden = !visiblePage();
       if (button) paint('idle');
       gesture.cancel(); page = null;
+      listenForPull(true);
     }
     function schedule() { if (!scheduled) { scheduled = true; root.requestAnimationFrame(sync); } }
     root.addEventListener('lorefy:routechange', schedule);

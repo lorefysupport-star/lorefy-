@@ -5,11 +5,17 @@
   var MANGA = '\u0645\u0627\u0646\u062c\u0627';
   var NOVEL = '\u0631\u0648\u0627\u064a\u0629';
   var BOOK = '\u0643\u062a\u0627\u0628';
+  // Kept between calls: works arrive in batches, and an original may come after its graphic edition.
   var adaptationYears = Object.create(null);
 
   function titleKey(title, author) {
     return String(title || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + '|' +
       String(author || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  }
+
+  // "Artemis Fowl: The Graphic Novel" -> "Artemis Fowl"; any other title comes back unchanged.
+  function originalTitle(title) {
+    return String(title || '').replace(/\s*[-.(]?\s*(?:the\s+)?graphic novel\b.*$/i, '').trim();
   }
 
   function openLibrarySource(work) {
@@ -203,11 +209,10 @@
 
   function apply(records) {
     var output = { classified: 0, reclassified: 0, Marvel: 0, DC: 0, Other: 0 };
-    adaptationYears = Object.create(null);
     (Array.isArray(records) ? records : []).forEach(function (work) {
       if (!work || !openLibrarySource(work)) return;
       var title = String(work.title || '');
-      var original = title.replace(/\s*[-.(]?\s*(?:the\s+)?graphic novel\b.*$/i, '').trim();
+      var original = originalTitle(title);
       var year = Number(work.yr || work.year) || 0;
       if (original && original !== title && year) {
         var key = titleKey(original, work.auth || work.author);
@@ -240,5 +245,5 @@
   }
 
   var initial = apply(global.LorefyMangaData);
-  global.LorefyComicsTaxonomy = { schema: 1, version: '2026-09-01-comics-v3', classify: classify, apply: apply, partition: partition, report: report, publisherFor: publisherFor, initial: initial };
+  global.LorefyComicsTaxonomy = { schema: 1, version: '2026-09-01-comics-v3', classify: classify, apply: apply, originalTitle: originalTitle, partition: partition, report: report, publisherFor: publisherFor, initial: initial };
 })(window);

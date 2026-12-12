@@ -582,3 +582,13 @@ approved a mockup plus a gaming-app reference (upcoming, new releases, friends, 
 - Live check after the deploy: twelve book covers 3.5 s the first time (no better than before), then 0.3 s and 0.2 s; AniList, MangaDex, ranobedb and MyAnimeList images, the book list and AniList lists answer 200; an unapproved image host still gets 400; the five public pages are byte-identical. The function runs in the region nearest the caller (eu-central-2 in this test); the database is in ap-south-1. The old Singapore project qsroxmltioxqozmykens is still active and was not touched.
 - Limits: the complete cast of a huge work still takes 20-40 s in the background (AniList page pacing and 429s). Works whose only good source is a wiki (Watchmen) still need about 5 s for the full list. The first visit to Home has no saved list to show. Not verified: Android/iOS, a live account.
 - Versions: the six edited modules are `20261212-speed-01`, sw CACHE `lorefy-v726-speed-01`.
+
+## 2026-12-12 — Freezes while works load (smooth-01)
+
+- Owner report: the app "sticks", which is not slow loading. Profiled at 4x slower CPU: searching in Explore loads about ten thousand works, and the loader then ran the quality pass and the duplicate pass over the whole catalog in two blocks of 1194 ms and 1137 ms.
+- `lorefy-catalog-loader.js`: `checkNewWorks` checks only works not seen before, in 8 ms slices with an equal gap. A work that absorbed a duplicate (`onMerge`) and the original of a newly arrived graphic edition are checked again. Title keys and search text are prepared in the same slices.
+- `lorefy-catalog-identity.js`: title keys are kept per work (the 8192-entry text cache is smaller than the catalog); author and cover comparisons are remembered. `lorefy-comics-taxonomy.js`: graphic edition years now persist between batches.
+- `lorefy-api-catalog.js` `saveCache` writes the cache as text once instead of three times. Explore tests the search text before the slower content rules.
+- `lorefy-page-refresh.js`: the touch listener that can cancel a swipe exists only while a page is at its top.
+- Check: old and new code gave identical works, order and aliases over all 243 parts (141,182 works), in two loading orders. At 4x CPU the longest frame was 206 ms searching "one piece" and 562 ms searching "berserk" (the duplicate pass is still one block, 438 ms there). Old and new code side by side at full computer speed, total blocked time per search: 5098 -> 672, 5069 -> 208, 3392 -> 283 ms. Scroll and pull-to-refresh were tried with emulated touch.
+- Not checked: a real iPhone or Android phone, or a signed-in account with a large library.

@@ -204,9 +204,10 @@
     var seen = new Set(), aliases = root.LorefyCatalogAliases || {}, requestedFormat=formatKey(type), allFormats=!type||/^(all|الكل)$/i.test(type), normalizedQuery=normalized(query);
     var rows = (catalog || []).filter(function (work) {
       if (!work || !work.id || !allFormats && formatKey(work.type) !== requestedFormat) return false;
-      if (policy && (policy.isExcludedWork(work) || policy.isExplicitWork(work) || policy.isAiGeneratedWork(work))) return false;
+      // The text match rejects almost every work, so the slower content checks run only on what is left.
       if (query && !(data && data.matchesCatalogQuery ? data.matchesCatalogQuery(work, query) :
         normalized([work.title, work.ar, work.auth].join(' ')).includes(normalizedQuery))) return false;
+      if (policy && (policy.isExcludedWork(work) || policy.isExplicitWork(work) || policy.isAiGeneratedWork(work))) return false;
       var id = String(work.id), visited = new Set();
       while (aliases[id] && !visited.has(id)) { visited.add(id); id = String(aliases[id]); }
       if (seen.has(id)) return false;

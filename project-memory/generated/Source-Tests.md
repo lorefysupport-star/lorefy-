@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-11T22:59:10.431Z
-Source commit: b463f40467194941785594f1d78608101ffda3e6
+Observed: 2026-12-12T02:40:02.347Z
+Source commit: 6d1437099652631ea88be6467a7eada7cc98f35c
 
 # Tests Source Inventory
 
@@ -96,7 +96,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/apple-symbols.test.js](../../tests/apple-symbols.test.js) (1014 bytes)
 - [tests/apple-ui-surfaces.test.js](../../tests/apple-ui-surfaces.test.js) (4134 bytes)
 - [tests/arabic-enrichment-demand.test.js](../../tests/arabic-enrichment-demand.test.js) (11058 bytes)
-- [tests/arabic-library-expansion.test.js](../../tests/arabic-library-expansion.test.js) (4328 bytes)
+- [tests/arabic-library-expansion.test.js](../../tests/arabic-library-expansion.test.js) (4267 bytes)
 - [tests/arabic-library-repair.test.js](../../tests/arabic-library-repair.test.js) (17003 bytes)
 - [tests/arabic-open-catalog.test.js](../../tests/arabic-open-catalog.test.js) (8666 bytes)
 - [tests/audit-library-safety.test.js](../../tests/audit-library-safety.test.js) (3455 bytes)
@@ -137,7 +137,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/catalog-local-search-efficiency.test.js](../../tests/catalog-local-search-efficiency.test.js) (8665 bytes)
 - [tests/catalog-map-loading.test.js](../../tests/catalog-map-loading.test.js) (6962 bytes)
 - [tests/catalog-metadata-audit.test.js](../../tests/catalog-metadata-audit.test.js) (1221 bytes)
-- [tests/catalog-notify-yield.test.js](../../tests/catalog-notify-yield.test.js) (1067 bytes)
+- [tests/catalog-notify-yield.test.js](../../tests/catalog-notify-yield.test.js) (4119 bytes)
 - [tests/catalog-online-all-types.test.js](../../tests/catalog-online-all-types.test.js) (2389 bytes)
 - [tests/catalog-open-routing.test.js](../../tests/catalog-open-routing.test.js) (6963 bytes)
 - [tests/catalog-organization.test.js](../../tests/catalog-organization.test.js) (9089 bytes)
@@ -336,7 +336,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/onboarding-work-titles.test.js](../../tests/onboarding-work-titles.test.js) (2083 bytes)
 - [tests/open-catalog-providers.test.js](../../tests/open-catalog-providers.test.js) (5101 bytes)
 - [tests/page-refresh-surfaces.test.js](../../tests/page-refresh-surfaces.test.js) (1062 bytes)
-- [tests/page-refresh.test.js](../../tests/page-refresh.test.js) (2562 bytes)
+- [tests/page-refresh.test.js](../../tests/page-refresh.test.js) (3448 bytes)
 - [tests/paid-collections.test.js](../../tests/paid-collections.test.js) (11158 bytes)
 - [tests/phone-preview.test.js](../../tests/phone-preview.test.js) (773 bytes)
 - [tests/photo-framer.test.js](../../tests/photo-framer.test.js) (4208 bytes)
@@ -481,7 +481,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/ui-finish-pass.test.js](../../tests/ui-finish-pass.test.js) (2389 bytes)
 - [tests/ui-placement.test.js](../../tests/ui-placement.test.js) (24537 bytes)
 - [tests/ui-profile-discover-polish.test.js](../../tests/ui-profile-discover-polish.test.js) (3647 bytes)
-- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5655 bytes)
+- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5656 bytes)
 - [tests/updates.test.js](../../tests/updates.test.js) (7930 bytes)
 - [tests/user-discovery.test.js](../../tests/user-discovery.test.js) (5208 bytes)
 - [tests/user-reported-fixes.test.js](../../tests/user-reported-fixes.test.js) (4739 bytes)

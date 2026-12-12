@@ -602,7 +602,9 @@
     cached.updatedAt = nowIso();
     var keys=Object.keys(cached.batches||{}).filter(function(key){var batch=cached.batches[key];return batch&&typeof batch==="object"&&Array.isArray(batch.ids);}).sort(function(a,b){return Date.parse(cached.batches[b].at||0)-Date.parse(cached.batches[a].at||0);}).slice(0,128);
     var batches={};keys.forEach(function(key){batches[key]=cached.batches[key];});cached.batches=batches;
-    while(JSON.stringify(cached).length>MAX_CACHE_CHARS && cached.works.length){
+    // Writing half a megabyte as text is the slow part, so it runs again only after something was dropped.
+    var serialized = JSON.stringify(cached);
+    while(serialized.length>MAX_CACHE_CHARS && cached.works.length){
       cached.works=cached.works.slice(Math.max(1,Math.ceil(cached.works.length/4)));
       var retained=new Set(cached.works.map(function(work){return String(work.id);}));
       Object.keys(cached.batches).forEach(function(key){
@@ -610,9 +612,12 @@
         if (batch.ids.length !== count) batch.incomplete = true;
         if(!batch.ids.length)delete cached.batches[key];
       });
+      serialized = JSON.stringify(cached);
     }
-    while(JSON.stringify(cached).length>MAX_CACHE_CHARS && Object.keys(cached.batches).length)delete cached.batches[Object.keys(cached.batches).pop()];
-    var serialized = JSON.stringify(cached);
+    while(serialized.length>MAX_CACHE_CHARS && Object.keys(cached.batches).length){
+      delete cached.batches[Object.keys(cached.batches).pop()];
+      serialized = JSON.stringify(cached);
+    }
     try { if (global.localStorage) global.localStorage.setItem(CACHE_KEY, serialized); } catch (e) {}
     cachedRaw = serialized;
     cachedValue = cached;

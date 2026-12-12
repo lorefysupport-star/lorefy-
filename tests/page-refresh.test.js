@@ -30,3 +30,14 @@ test('stale unregister cannot remove a replacement and missing handlers fail exp
  const r=createRunner(),stop=r.register('page',async()=>1);r.register('page',async()=>2);stop();assert.equal(await r.run('page'),2);
  await assert.rejects(r.run('missing'),/unavailable/);
 });
+test('swipes wait for the script only while a page is at its top',()=>{
+ const {install}=require('../modules/lorefy-page-refresh');
+ const on=new Map(),node=()=>({scrollTop:0}),doc={readyState:'loading',documentElement:{lang:'ar'},querySelector:()=>null,
+  addEventListener:(name,fn,options)=>on.set(name,{fn,options}),removeEventListener:name=>on.delete(name)};
+ install({document:doc,addEventListener(){},requestAnimationFrame(){},clearTimeout(){},setTimeout(){},MutationObserver:class{observe(){}}});
+ const page=node(),rail=node(),scroll=(target,top)=>{target.scrollTop=top;on.get('scroll').fn({target});};
+ assert.equal(on.get('touchmove').options.passive,false);
+ scroll(page,300);assert.equal(on.has('touchmove'),false);
+ scroll(rail,0);assert.equal(on.has('touchmove'),false,'a sideways rail does not bring it back');
+ scroll(page,0);assert.equal(on.has('touchmove'),true);
+});
