@@ -1,8 +1,11 @@
 /* Author page, author search rows and the profile's Top authors (modules/lorefy-author-page.js).
-   Shared tokens only; system font; zero letter spacing. Pushes in from the trailing edge and leaves the same way. */
+   Apple Books / Apple Music Artist Page + iOS 26 Liquid Glass:
+   Shared --ui-* tokens only (full Dark, Light, Pink, and Soft/Custom theme fidelity);
+   system font; zero letter spacing; pushes in from the trailing edge and leaves symmetrically. */
 html .lf-author-page {
   position: fixed; inset: 0; z-index: 1200; display: flex; flex-direction: column;
-  background: var(--ui-bg); color: var(--ui-ink); font-family: var(--ui-font, system-ui); letter-spacing: 0;
+  background: var(--ui-bg); background-image: var(--ui-page-wash, none); color: var(--ui-ink); font-family: var(--ui-font, system-ui); letter-spacing: 0;
+  outline: none;
   animation: lf-author-in .34s var(--lf-spring, cubic-bezier(.22,1,.36,1)) both;
 }
 html .lf-author-page.is-leaving { animation: lf-author-out .24s cubic-bezier(.4,0,1,1) both; pointer-events: none; }
@@ -10,114 +13,352 @@ html[dir='rtl'] .lf-author-page { --lf-author-from: -100%; }
 @keyframes lf-author-in { from { transform: translateX(var(--lf-author-from, 100%)); } }
 @keyframes lf-author-out { to { transform: translateX(var(--lf-author-from, 100%)); } }
 
-/* Bar: clear over the hero, a translucent material once content scrolls under it. */
+/* Floating Liquid Glass Navigation Bar + Scroll Edge Effect */
 html .lf-author-page .lf-author-bar {
-  position: absolute; inset: 0 0 auto; z-index: 3; display: grid; grid-template-columns: 44px minmax(0,1fr) 44px; align-items: center; gap: 8px;
-  padding: calc(var(--nc-top, 0px) + 6px) 8px 6px; border-bottom: 1px solid transparent;
-  transition: background-color .2s ease, border-color .2s ease;
+  position: absolute; inset: 0 0 auto; z-index: 4; display: grid; grid-template-columns: 44px minmax(0,1fr) 44px; align-items: center; gap: 8px;
+  padding: calc(var(--nc-top, 0px) + 6px) 12px 8px; border-bottom: 1px solid transparent;
+  transition: background-color .22s ease, border-color .22s ease;
+}
+html .lf-author-page .lf-author-bar::after {
+  content: ''; position: absolute; inset: 100% 0 auto; height: 22px; pointer-events: none; opacity: 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ui-bg) 76%, transparent), transparent);
+  transition: opacity .22s ease;
 }
 html .lf-author-page .lf-author-bar.is-scrolled {
-  background: color-mix(in srgb, var(--ui-bg) 78%, transparent); border-bottom-color: var(--ui-line);
-  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  background: color-mix(in srgb, var(--ui-bg) 74%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--ui-line) 70%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
 }
-html .lf-author-page .lf-author-back {
-  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px;
-  background: color-mix(in srgb, var(--ui-bg) 70%, transparent); color: var(--ui-ink); cursor: pointer;
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+html .lf-author-page .lf-author-bar.is-scrolled::after { opacity: 1; }
+html .lf-author-page :is(.lf-author-back, .lf-author-share) {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid color-mix(in srgb, var(--ui-ink) 12%, transparent);
+  border-radius: 999px; background: color-mix(in srgb, var(--ui-surface) 64%, transparent); color: var(--ui-ink); cursor: pointer;
+  -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 4px 16px -8px rgba(0,0,0,.35), inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent);
+  transition: transform 80ms ease-out, background-color .18s ease;
 }
+html .lf-author-page :is(.lf-author-back, .lf-author-share):active { transform: scale(.94); transition-duration: 180ms; }
 html .lf-author-page .lf-author-back svg { width: 22px; height: 22px; }
+html .lf-author-page .lf-author-share svg { width: 19px; height: 19px; }
 html .lf-author-page .lf-author-bar-title {
-  overflow: hidden; text-align: center; white-space: nowrap; text-overflow: ellipsis; font-size: var(--type-body); font-weight: 650;
-  opacity: 0; transition: opacity .2s ease;
+  overflow: hidden; text-align: center; white-space: nowrap; text-overflow: ellipsis; font-size: var(--type-body); font-weight: 700;
+  opacity: 0; transform: translateY(4px); transition: opacity .2s ease, transform .24s var(--lf-spring, cubic-bezier(.22,1,.36,1));
 }
 html .lf-author-page .lf-author-bar.is-scrolled .lf-author-bar-title,
-html .lf-author-page.is-picker .lf-author-bar-title { opacity: 1; }
+html .lf-author-page.is-picker .lf-author-bar-title { opacity: 1; transform: translateY(0); }
 html .lf-author-page .lf-author-body {
-  flex: 1; overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(var(--nc-bottom, 0px) + 32px);
+  flex: 1; overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(var(--nc-bottom, 0px) + 40px);
 }
-html .lf-author-page.is-picker .lf-author-body { padding-top: calc(var(--nc-top, 0px) + 60px); }
+html .lf-author-page.is-picker .lf-author-body { padding-top: calc(var(--nc-top, 0px) + 64px); }
 
-/* Hero: the portrait, its colors washed behind it. */
+/* 1. Compact Editorial Hero (~34% of viewport — brings Signature Work & Works above the fold) */
 html .lf-author-page .lf-author-hero {
   position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; isolation: isolate; overflow: hidden;
-  padding: calc(var(--nc-top, 0px) + 64px) 24px 22px; text-align: center;
+  padding: calc(var(--nc-top, 0px) + 52px) 20px 18px; text-align: center;
 }
 html .lf-author-page .lf-author-wash {
-  position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, var(--ui-accent-soft, var(--ui-fill)), transparent 85%);
-  background-size: cover; background-position: center 30%;
+  position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(circle at 50% 24%, color-mix(in srgb, var(--ui-action) 16%, transparent), transparent 72%);
+  background-size: cover; background-position: center 25%;
 }
 html .lf-author-page .lf-author-hero.has-image .lf-author-wash {
-  filter: blur(36px) saturate(1.3); opacity: .5; transform: scale(1.3);
-  -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent);
+  filter: blur(40px) saturate(1.35); opacity: .42; transform: scale(1.35);
+  -webkit-mask-image: linear-gradient(#000 28%, transparent 94%); mask-image: linear-gradient(#000 28%, transparent 94%);
 }
+html .lf-author-page.is-light .lf-author-hero.has-image .lf-author-wash { opacity: .24; }
 html .lf-author-page .lf-author-hero h1 {
-  margin: 8px 0 0; font-size: var(--type-large); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere;
+  margin: 6px 0 0; font-size: clamp(24px, 6.4vw, 30px); font-weight: 800; line-height: 1.18; overflow-wrap: anywhere;
 }
-html .lf-author-page .lf-author-original { margin: 0; color: var(--ui-secondary); font-size: var(--type-subhead); }
-html .lf-author-page .lf-author-subtitle { margin: 0; max-width: 32ch; color: var(--ui-secondary); font-size: var(--type-subhead); line-height: 1.4; }
+html .lf-author-page .lf-author-subtitle {
+  margin: 0; max-width: 36ch; color: var(--ui-secondary); font-size: var(--type-footnote); line-height: 1.45;
+}
 
 html .lf-author-portrait {
   position: relative; display: grid; place-items: center; flex: none; overflow: hidden; width: 64px; height: 64px; border-radius: 50%;
   background: var(--ui-fill); color: var(--ui-secondary); font-weight: 700; font-size: var(--type-title3);
 }
-html .lf-author-portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
-html .lf-author-portrait.is-hero { width: 124px; height: 124px; font-size: var(--type-large); box-shadow: 0 16px 36px -18px rgba(0,0,0,.55), 0 0 0 4px var(--ui-bg); }
-html .lf-author-portrait.is-small { width: 44px; height: 44px; font-size: var(--type-footnote); }
-
-/* Hero actions: two capsules under the name. Follow is the filled one until you follow. */
-html .lf-author-page .lf-author-hero-actions { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
-html .lf-author-page .lf-author-top-toggle {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px;
-  background: color-mix(in srgb, var(--ui-action) 14%, transparent); color: var(--ui-action);
-  font: inherit; font-size: var(--type-subhead); font-weight: 650; white-space: nowrap; cursor: pointer;
-  transition: transform .12s ease-out, background-color .2s ease, color .2s ease;
+html .lf-author-portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
+html .lf-author-portrait.is-hero {
+  width: 96px; height: 96px; font-size: var(--type-title1);
+  box-shadow: 0 18px 36px -18px rgba(0,0,0,.52), 0 0 0 1px color-mix(in srgb, var(--ui-ink) 16%, transparent), 0 0 0 4px color-mix(in srgb, var(--ui-bg) 82%, transparent);
 }
-html .lf-author-page .lf-author-follow[aria-pressed='false'] { background: var(--ui-action); color: var(--ui-on-action); }
-html .lf-author-page .lf-author-top-toggle svg { width: 18px; height: 18px; }
-html .lf-author-page .lf-author-top-toggle:active { transform: scale(.96); }
+html .lf-author-portrait.is-small { width: 44px; height: 44px; font-size: var(--type-footnote); }
+html .lf-author-portrait.is-peer {
+  width: 72px; height: 72px; font-size: var(--type-headline);
+  box-shadow: 0 10px 22px -14px rgba(0,0,0,.45), 0 0 0 1px var(--ui-line);
+}
 
-/* At a glance: a sideways strip with hairline dividers, like the App Store's info row. */
+/* Twin Equal-Width Hero Capsule Actions (Apple HIG buttons.md > Style) */
+html .lf-author-page .lf-author-hero-actions {
+  display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px;
+  width: 100%; max-width: 340px; margin-top: 12px;
+}
+html .lf-author-page .lf-author-hero-actions.is-single { grid-template-columns: minmax(0, 220px); justify-content: center; }
+html .lf-author-page .lf-author-top-toggle {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--ui-ink) 12%, transparent); border-radius: 999px;
+  background: color-mix(in srgb, var(--ui-surface) 76%, var(--ui-fill)); color: var(--ui-ink);
+  font: inherit; font-size: var(--type-subhead); font-weight: 650; white-space: nowrap; cursor: pointer;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 12%, transparent);
+  transition: transform 80ms ease-out, background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+html .lf-author-page .lf-author-top-toggle[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--ui-action) 14%, var(--ui-surface));
+  border-color: color-mix(in srgb, var(--ui-action) 34%, transparent);
+  color: var(--ui-action);
+}
+html .lf-author-page .lf-author-follow[aria-pressed='false'] {
+  background: var(--ui-action); border-color: transparent; color: var(--ui-on-action);
+  box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--ui-action) 60%, transparent);
+}
+html .lf-author-page .lf-author-top-toggle svg { width: 17px; height: 17px; flex: none; }
+html .lf-author-page .lf-author-top-toggle:active { transform: scale(.97); transition-duration: 180ms; }
+
+/* 2. Balanced 3-Column Metric Strip (Zero clipping in RTL) */
 html .lf-author-page .lf-author-strip {
-  display: flex; overflow-x: auto; scrollbar-width: none; margin: 6px 0 0; padding: 10px 8px; scroll-snap-type: inline proximity;
+  display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); align-items: center;
+  margin: 0 16px; padding: 11px 0;
   border-block: 1px solid var(--ui-line);
 }
-html .lf-author-page .lf-author-strip::-webkit-scrollbar { display: none; }
-html .lf-author-page .lf-author-stat { flex: none; display: grid; justify-items: center; gap: 2px; min-width: 88px; padding: 2px 12px; text-align: center; scroll-snap-align: start; }
-html .lf-author-page .lf-author-stat + .lf-author-stat { border-inline-start: 1px solid var(--ui-line); }
-html .lf-author-page .lf-author-stat strong { font-size: var(--type-title3); font-weight: 750; line-height: 1.25; white-space: nowrap; font-variant-numeric: tabular-nums; }
-html .lf-author-page .lf-author-stat span { color: var(--ui-secondary); font-size: var(--type-caption); line-height: 1.3; white-space: nowrap; }
-
-/* Readers' verdict: like and dislike with shared counts, the split, then your stars. */
-html .lf-author-page .lf-author-verdict {
-  display: grid; gap: 12px; margin: 20px 16px 0; padding: 16px; border-radius: 22px; background: var(--ui-surface); border: 1px solid var(--ui-line);
+html .lf-author-page .lf-author-stat {
+  display: grid; justify-items: center; gap: 2px; min-width: 0; padding: 0 6px; text-align: center;
 }
-html .lf-author-page .lf-author-verdict-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; }
-html .lf-author-page .lf-author-verdict-head h2 { margin: 0; font-size: var(--type-headline); font-weight: 700; }
+html .lf-author-page .lf-author-stat + .lf-author-stat { border-inline-start: 1px solid var(--ui-line); }
+html .lf-author-page .lf-author-stat strong {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  font-size: var(--type-headline); font-weight: 750; line-height: 1.25; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+html .lf-author-page .lf-author-stat strong svg { width: 14px; height: 14px; color: var(--ui-rating, var(--ui-gold)); }
+html .lf-author-page .lf-author-stat span {
+  color: var(--ui-secondary); font-size: var(--type-caption); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+
+/* Shared Section Rhythm */
+html .lf-author-page :is(.lf-author-section, .lf-author-about) { margin: 20px 16px 0; }
+html .lf-author-page .lf-author-section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+html .lf-author-page .lf-author-section-title { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+html .lf-author-page .lf-author-section-head h2 { margin: 0; font-size: var(--type-title3); font-weight: 750; }
+html .lf-author-page .lf-author-count-pill {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 22px; padding: 0 8px; border-radius: 999px;
+  background: var(--ui-fill); color: var(--ui-secondary); font-size: var(--type-caption); font-weight: 700; font-variant-numeric: tabular-nums;
+}
+html .lf-author-page .lf-author-count-pill[hidden] { display: none; }
+
+/* 3. Signature / Essential Work Highlight Card ("أبرز أعماله") */
+html .lf-author-page .lf-author-signature-card {
+  display: grid; grid-template-columns: 58px minmax(0,1fr) auto; align-items: center; gap: 12px;
+  width: 100%; padding: 10px 12px; border: 1px solid var(--ui-line); border-radius: 20px;
+  background: var(--ui-surface); color: var(--ui-ink); font: inherit; text-align: start; cursor: pointer;
+  box-shadow: 0 12px 28px -22px rgba(0,0,0,.45);
+  transition: transform 80ms ease-out, border-color .2s ease;
+}
+html .lf-author-page .lf-author-signature-card:active { transform: scale(.98); transition-duration: 180ms; }
+html .lf-author-page .lf-author-signature-card .lf-author-cover { width: 58px; border-radius: 10px; }
+html .lf-author-page .lf-author-signature-card .lf-author-cover-score { display: none; }
+html .lf-author-page .lf-author-signature-copy { display: grid; gap: 3px; min-width: 0; }
+html .lf-author-page .lf-author-signature-copy strong {
+  font-size: var(--type-body); font-weight: 750; line-height: 1.3; text-align: start;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden;
+}
+html[dir='rtl'] .lf-author-page .lf-author-signature-copy strong,
+html[dir='rtl'] .lf-author-page .lf-author-work-tile strong { text-align: right; }
+html .lf-author-page .lf-author-signature-copy small {
+  color: var(--ui-secondary); font-size: var(--type-caption); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html .lf-author-page .lf-author-signature-score {
+  display: inline-flex; align-items: center; gap: 4px; width: fit-content; margin-top: 2px; padding: 2px 8px; border-radius: 999px;
+  background: color-mix(in srgb, var(--ui-rating, var(--ui-gold)) 14%, transparent);
+  color: var(--ui-rating, var(--ui-gold)); font-size: var(--type-caption); font-weight: 700; font-variant-numeric: tabular-nums;
+}
+html .lf-author-page .lf-author-signature-score svg { width: 12px; height: 12px; }
+html .lf-author-page .lf-author-signature-cta {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 14px; border-radius: 999px;
+  background: color-mix(in srgb, var(--ui-action) 12%, var(--ui-fill)); color: var(--ui-ink);
+  border: 1px solid color-mix(in srgb, var(--ui-ink) 10%, transparent);
+  font-size: var(--type-footnote); font-weight: 650; white-space: nowrap;
+}
+
+/* 4. Works Section: Sort Chip + Sliding Liquid Glass Segmented Control + 3-Col Grid */
+html .lf-author-page .lf-author-sort-btn {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 12px;
+  border: 1px solid var(--ui-line); border-radius: 999px; background: var(--ui-surface); color: var(--ui-ink);
+  font: inherit; font-size: var(--type-caption); font-weight: 650; cursor: pointer;
+  transition: transform 80ms ease-out, background-color .18s ease;
+}
+html .lf-author-page .lf-author-sort-btn svg { width: 14px; height: 14px; color: var(--ui-secondary); }
+html .lf-author-page .lf-author-sort-btn:active { transform: scale(.96); transition-duration: 180ms; }
+html .lf-author-page .lf-author-sort-btn[hidden] { display: none; }
+
+html .lf-author-page .lf-author-filter {
+  position: relative; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none;
+  margin-bottom: 14px; padding: 3px; border-radius: 14px; background: var(--ui-fill);
+  border: 1px solid color-mix(in srgb, var(--ui-line) 70%, transparent);
+}
+html .lf-author-page .lf-author-filter::-webkit-scrollbar { display: none; }
+html .lf-author-page .lf-author-filter[hidden] { display: none; }
+html .lf-author-page .lf-author-filter-thumb {
+  position: absolute; top: 3px; bottom: 3px; left: 0; z-index: 0; border-radius: 11px;
+  background: var(--ui-surface); border: 1px solid color-mix(in srgb, var(--ui-ink) 8%, transparent);
+  box-shadow: 0 2px 8px -3px rgba(0,0,0,.22); pointer-events: none; opacity: 0;
+  transition: transform .26s var(--lf-spring, cubic-bezier(.22,1,.36,1)), width .26s var(--lf-spring, cubic-bezier(.22,1,.36,1)), opacity .16s ease;
+}
+html .lf-author-page .lf-author-filter button {
+  position: relative; z-index: 1; flex: 1 0 auto; min-height: 36px; padding: 0 14px; border: 0; border-radius: 11px;
+  background: transparent; color: var(--ui-secondary); font: inherit; font-size: var(--type-footnote); font-weight: 600; cursor: pointer;
+  transition: color .2s ease;
+}
+html .lf-author-page .lf-author-filter button[aria-pressed='true'] { color: var(--ui-ink); font-weight: 700; }
+
+html .lf-author-page .lf-author-grid-works { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px 10px; }
+html .lf-author-page .lf-author-rail {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 108px; gap: 12px;
+  overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px 4px;
+  scroll-padding-inline: 16px; scroll-snap-type: inline proximity;
+}
+html .lf-author-page .lf-author-rail::-webkit-scrollbar { display: none; }
+html .lf-author-page .lf-author-rail > * { scroll-snap-align: start; }
+
+html .lf-author-page .lf-author-work-tile {
+  display: grid; align-content: start; gap: 6px; min-width: 0; padding: 0; border: 0; background: none; color: var(--ui-ink);
+  font: inherit; text-align: start; cursor: pointer; transition: transform 80ms ease-out;
+}
+html .lf-author-page .lf-author-work-tile:active { transform: scale(.97); transition-duration: 180ms; }
+html .lf-author-page .lf-author-cover {
+  position: relative; display: grid; place-items: center; overflow: hidden; aspect-ratio: 2/3; border-radius: 12px;
+  background: var(--ui-fill); border: 1px solid color-mix(in srgb, var(--ui-ink) 8%, transparent);
+  box-shadow: 0 10px 22px -14px rgba(0,0,0,.48);
+}
+html .lf-author-page .lf-author-cover img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; }
+
+/* Typographic Book-Spine Cover Fallback (when cover image is missing/broken) */
+html .lf-author-page .lf-author-cover-fallback {
+  position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 12px 10px 10px;
+  background: linear-gradient(155deg, hsla(var(--cover-hue, 220), 28%, 34%, .32), color-mix(in srgb, var(--ui-surface) 88%, var(--ui-fill)));
+  text-align: start;
+}
+html .lf-author-page .lf-author-cover-spine {
+  position: absolute; inset: 0 auto 0 0; width: 5px;
+  background: hsla(var(--cover-hue, 220), 42%, 52%, .45);
+}
+html[dir='rtl'] .lf-author-page .lf-author-cover-spine { inset: 0 0 0 auto; }
+html .lf-author-page .lf-author-cover-title {
+  font-size: var(--type-caption); font-weight: 750; line-height: 1.3; color: var(--ui-ink);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere;
+}
+html .lf-author-page .lf-author-cover-type {
+  font-size: 10px; font-weight: 600; color: var(--ui-secondary); opacity: .9;
+}
+
+html .lf-author-page .lf-author-cover-score {
+  position: absolute; inset: auto 6px 6px auto; z-index: 2;
+  display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 999px;
+  background: rgba(12, 12, 16, .74); color: #f6d57a;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+html .lf-author-page .lf-author-cover-score svg { width: 10px; height: 10px; }
+html .lf-author-page .lf-author-cover-owned {
+  position: absolute; inset: 6px auto auto 6px; z-index: 2;
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 999px;
+  background: var(--ui-action); color: var(--ui-on-action); box-shadow: 0 4px 10px rgba(0,0,0,.35);
+}
+html .lf-author-page .lf-author-cover-owned svg { width: 12px; height: 12px; stroke-width: 3; }
+
+html .lf-author-page .lf-author-work-tile strong {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  font-size: var(--type-footnote); font-weight: 650; line-height: 1.35; text-align: start; overflow-wrap: anywhere;
+}
+html .lf-author-page .lf-author-work-tile small { color: var(--ui-secondary); font-size: var(--type-caption); }
+html .lf-author-page .lf-author-more {
+  display: block; width: 100%; min-height: 44px; margin-top: 14px; border: 1px solid var(--ui-line); border-radius: 14px;
+  background: var(--ui-surface); color: var(--ui-action); font: inherit; font-size: var(--type-subhead); font-weight: 650; cursor: pointer;
+}
+html .lf-author-page .lf-author-more[hidden] { display: none; }
+html .lf-author-status { margin: 12px 0 0; color: var(--ui-secondary); font-size: var(--type-footnote); text-align: center; }
+html .lf-author-status:empty { display: none; }
+
+/* 5. About Card (Arabic-first Wikipedia bio + life chips) */
+html .lf-author-page .lf-author-about-card {
+  padding: 14px 16px 8px; border-radius: 22px; background: var(--ui-surface); border: 1px solid var(--ui-line);
+}
+html .lf-author-page .lf-author-about-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+html .lf-author-page .lf-author-chip {
+  display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+  background: var(--ui-fill); color: var(--ui-secondary); font-size: var(--type-caption); font-weight: 600;
+}
+html .lf-author-page .lf-author-about-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+html .lf-author-page .lf-author-bio-note { margin: 0 0 6px; color: var(--ui-secondary); font-size: var(--type-caption); }
+html .lf-author-page .lf-author-bio {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; margin: 0;
+  font-size: var(--type-subhead); line-height: 1.6; text-align: start;
+}
+html .lf-author-page .lf-author-bio.is-open { display: block; }
+html .lf-author-page .lf-author-bio-more {
+  min-height: 44px; padding: 0; border: 0; background: none; color: var(--ui-action);
+  font: inherit; font-size: var(--type-subhead); font-weight: 650; cursor: pointer;
+}
+html .lf-author-page .lf-author-source { display: inline-block; color: var(--ui-secondary); font-size: var(--type-caption); text-decoration: none; }
+
+/* 6. Compact Unified Rating (5 Feathers) + Readers' Verdict Card */
+html .lf-author-page .lf-author-verdict {
+  display: grid; gap: 10px; margin: 14px 16px 0; padding: 14px 16px; border-radius: 22px;
+  background: var(--ui-surface); border: 1px solid var(--ui-line);
+}
+html .lf-author-page .lf-author-rate { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+html .lf-author-page .lf-author-rate-head { display: inline-flex; align-items: center; gap: 8px; }
+html .lf-author-page .lf-author-rate-label { font-size: var(--type-subhead); font-weight: 700; }
+html .lf-author-page .lf-author-rate-tag {
+  padding: 2px 8px; border-radius: 999px; font-size: var(--type-caption); font-weight: 700;
+  background: color-mix(in srgb, var(--ui-rating, var(--ui-gold)) 16%, transparent);
+  color: var(--ui-rating, var(--ui-gold));
+}
+html .lf-author-page .lf-author-rate-tag[hidden] { display: none; }
+html .lf-author-stars { display: flex; gap: 2px; }
+html .lf-author-stars .lf-author-star {
+  display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 12px; background: transparent;
+  color: var(--ui-muted, var(--ui-secondary)); cursor: pointer; transition: transform 80ms ease-out, color .15s ease;
+}
+html .lf-author-stars .lf-author-star svg { width: 22px; height: 22px; fill: none; }
+html .lf-author-stars .lf-author-star.is-on { color: var(--ui-rating, var(--ui-gold)); }
+html .lf-author-stars .lf-author-star.is-on svg { fill: currentColor; fill-opacity: .22; }
+html .lf-author-stars .lf-author-star:active { transform: scale(.86); transition-duration: 180ms; }
+
+html .lf-author-page .lf-author-verdict-divider { height: 1px; background: var(--ui-line); }
+html .lf-author-page .lf-author-verdict-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+html .lf-author-page .lf-author-verdict-head h2 { margin: 0; font-size: var(--type-subhead); font-weight: 700; color: var(--ui-secondary); }
 html .lf-author-page .lf-author-controversy {
-  display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
   background: color-mix(in srgb, var(--ui-danger) 15%, transparent); color: var(--ui-danger);
   font-size: var(--type-caption); font-weight: 700; animation: lf-author-badge-in .42s var(--lf-spring-bounce, cubic-bezier(.34,1.4,.64,1)) both;
 }
 html .lf-author-page .lf-author-controversy[hidden] { display: none; }
-html .lf-author-page .lf-author-controversy svg { width: 14px; height: 14px; }
+html .lf-author-page .lf-author-controversy svg { width: 13px; height: 13px; }
 @keyframes lf-author-badge-in { from { opacity: 0; transform: scale(.8); } }
 html .lf-author-page .lf-author-votes { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
 html .lf-author-page .lf-author-vote {
-  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 12px; border: 0; border-radius: 14px;
-  background: var(--ui-fill); color: var(--ui-ink); font: inherit; font-size: var(--type-subhead); font-weight: 650; cursor: pointer;
-  transition: transform .12s ease-out, background-color .2s ease, color .2s ease;
+  display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 12px;
+  border: 1px solid transparent; border-radius: 14px;
+  background: var(--ui-fill); color: var(--ui-ink); font: inherit; font-size: var(--type-footnote); font-weight: 650; cursor: pointer;
+  transition: transform 80ms ease-out, background-color .2s ease, color .2s ease, border-color .2s ease;
 }
-html .lf-author-page .lf-author-vote svg { width: 20px; height: 20px; }
+html .lf-author-page .lf-author-vote svg { width: 18px; height: 18px; }
 html .lf-author-page .lf-author-vote strong { font-weight: 750; font-variant-numeric: tabular-nums; }
-/* Your vote: a tint of its own color, so both sides read as equal choices. */
-html .lf-author-page .lf-author-vote.is-like[aria-pressed='true'] { background: color-mix(in srgb, var(--ui-action) 18%, transparent); color: var(--ui-action); }
-html .lf-author-page .lf-author-vote.is-dislike[aria-pressed='true'] { background: color-mix(in srgb, var(--ui-danger) 18%, transparent); color: var(--ui-danger); }
-html .lf-author-page .lf-author-vote[aria-pressed='true'] svg { fill: currentColor; fill-opacity: .25; }
-html .lf-author-page .lf-author-vote:active { transform: scale(.96); }
+html .lf-author-page .lf-author-vote.is-like[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--ui-action) 16%, transparent);
+  border-color: color-mix(in srgb, var(--ui-action) 32%, transparent);
+  color: var(--ui-action);
+}
+html .lf-author-page .lf-author-vote.is-dislike[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--ui-danger) 16%, transparent);
+  border-color: color-mix(in srgb, var(--ui-danger) 32%, transparent);
+  color: var(--ui-danger);
+}
+html .lf-author-page .lf-author-vote[aria-pressed='true'] svg { fill: currentColor; fill-opacity: .22; }
+html .lf-author-page .lf-author-vote:active { transform: scale(.97); transition-duration: 180ms; }
 html .lf-author-page .lf-author-vote.is-pop svg { animation: lf-author-vote-pop .42s var(--lf-spring-bounce, cubic-bezier(.34,1.4,.64,1)); }
-@keyframes lf-author-vote-pop { 40% { transform: scale(1.3) rotate(-8deg); } }
+@keyframes lf-author-vote-pop { 40% { transform: scale(1.28) rotate(-8deg); } }
 html .lf-author-page .lf-author-vote-meter {
-  height: 6px; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--ui-danger) 55%, var(--ui-fill));
+  height: 5px; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--ui-danger) 50%, var(--ui-fill));
 }
 html .lf-author-page .lf-author-vote-meter[hidden] { display: none; }
 html .lf-author-page .lf-author-vote-fill {
@@ -125,78 +366,35 @@ html .lf-author-page .lf-author-vote-fill {
   transform: scaleX(var(--share, 0)); transform-origin: left; transition: transform .5s var(--lf-spring, cubic-bezier(.22,1,.36,1));
 }
 html[dir='rtl'] .lf-author-page .lf-author-vote-fill { transform-origin: right; }
-html .lf-author-page .lf-author-vote-note { margin: -4px 0 0; color: var(--ui-secondary); font-size: var(--type-footnote); }
+html .lf-author-page .lf-author-vote-note { margin: -2px 0 0; color: var(--ui-secondary); font-size: var(--type-caption); }
 html .lf-author-page .lf-author-vote-note:empty { display: none; }
-html .lf-author-page .lf-author-rate { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid var(--ui-line); }
-html .lf-author-page .lf-author-rate-label { font-size: var(--type-subhead); font-weight: 650; }
-html .lf-author-stars { display: flex; gap: 2px; }
-html .lf-author-stars .lf-author-star {
-  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent;
-  color: var(--ui-muted, var(--ui-secondary)); cursor: pointer; transition: transform .12s ease-out, color .15s ease;
-}
-html .lf-author-stars .lf-author-star svg { width: 24px; height: 24px; fill: none; }
-html .lf-author-stars .lf-author-star.is-on { color: var(--ui-rating, var(--ui-gold)); }
-html .lf-author-stars .lf-author-star.is-on svg { fill: currentColor; }
-html .lf-author-stars .lf-author-star:active { transform: scale(.86); }
 
-/* Sections. */
-html .lf-author-page :is(.lf-author-section,.lf-author-about) { margin: 28px 16px 0; }
-html .lf-author-page .lf-author-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-html .lf-author-page .lf-author-section-head h2 { margin: 0; font-size: var(--type-title2); font-weight: 750; }
-html .lf-author-page .lf-author-about-card { padding: 14px 16px 6px; border-radius: 22px; background: var(--ui-surface); border: 1px solid var(--ui-line); }
-html .lf-author-page .lf-author-about-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
-html .lf-author-page .lf-author-bio-note { margin: 0 0 4px; color: var(--ui-secondary); font-size: var(--type-caption); }
-html .lf-author-page .lf-author-bio {
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; margin: 0;
-  font-size: var(--type-body); line-height: 1.55; text-align: start;
+/* 7. Similar Authors Horizontal Rail (Apple Music / Apple Books discovery) */
+html .lf-author-page .lf-author-similar-rail {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 92px; gap: 12px;
+  overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 6px;
+  scroll-padding-inline: 16px; scroll-snap-type: inline proximity;
 }
-html .lf-author-page .lf-author-bio.is-open { display: block; }
-html .lf-author-page .lf-author-bio-more { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ui-action); font: inherit; font-size: var(--type-subhead); font-weight: 600; cursor: pointer; }
-html .lf-author-page .lf-author-source { display: inline-block; color: var(--ui-secondary); font-size: var(--type-caption); text-decoration: none; }
-
-/* Works: a format filter, a three-column grid; the library rail scrolls sideways. */
-html .lf-author-page .lf-author-filter {
-  display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; margin-bottom: 14px; padding: 2px; border-radius: 12px; background: var(--ui-fill);
+html .lf-author-page .lf-author-similar-rail::-webkit-scrollbar { display: none; }
+html .lf-author-page .lf-author-peer {
+  display: grid; justify-items: center; align-content: start; gap: 6px; min-width: 0; padding: 4px 0;
+  border: 0; background: none; color: var(--ui-ink); font: inherit; cursor: pointer; scroll-snap-align: start;
+  transition: transform 80ms ease-out;
 }
-html .lf-author-page .lf-author-filter[hidden] { display: none; }
-html .lf-author-page .lf-author-filter button {
-  flex: 1 0 auto; min-height: 36px; padding: 0 14px; border: 0; border-radius: 10px; background: transparent; color: var(--ui-ink);
-  font: inherit; font-size: var(--type-footnote); font-weight: 600; cursor: pointer; transition: background-color .2s ease;
+html .lf-author-page .lf-author-peer:active { transform: scale(.96); transition-duration: 180ms; }
+html .lf-author-page .lf-author-peer strong {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 100%;
+  font-size: var(--type-caption); font-weight: 650; line-height: 1.3; text-align: center; overflow-wrap: anywhere;
 }
-html .lf-author-page .lf-author-filter button[aria-pressed='true'] { background: var(--ui-surface); box-shadow: 0 1px 3px rgba(0,0,0,.14); }
-html .lf-author-page .lf-author-grid-works { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(30%,140px),1fr)); gap: 18px 12px; }
-html .lf-author-page .lf-author-rail { display: grid; grid-auto-flow: column; grid-auto-columns: 112px; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px 4px; scroll-padding-inline: 16px; scroll-snap-type: inline proximity; }
-html .lf-author-page .lf-author-rail > * { scroll-snap-align: start; }
-html .lf-author-page .lf-author-work-tile {
-  display: grid; align-content: start; gap: 6px; min-width: 0; padding: 0; border: 0; background: none; color: var(--ui-ink);
-  font: inherit; text-align: start; cursor: pointer; transition: transform .12s ease-out;
-}
-html .lf-author-page .lf-author-work-tile:active { transform: scale(.97); }
-html .lf-author-page .lf-author-cover {
-  position: relative; display: grid; place-items: center; overflow: hidden; aspect-ratio: 2/3; border-radius: 10px; background: var(--ui-fill);
-  box-shadow: 0 8px 18px -12px rgba(0,0,0,.5);
-}
-html .lf-author-page .lf-author-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-html .lf-author-page .lf-author-cover-initial { color: var(--ui-secondary); font-size: var(--type-title1); font-weight: 700; }
-html .lf-author-page .lf-author-work-tile strong {
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: var(--type-footnote); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere;
-}
-html .lf-author-page .lf-author-work-tile small { color: var(--ui-secondary); font-size: var(--type-caption); }
-html .lf-author-page .lf-author-more {
-  display: block; width: 100%; min-height: 44px; margin-top: 16px; border: 0; border-radius: 12px; background: var(--ui-fill); color: var(--ui-action);
-  font: inherit; font-size: var(--type-subhead); font-weight: 600; cursor: pointer;
-}
-html .lf-author-page .lf-author-more[hidden] { display: none; }
-html .lf-author-status { margin: 12px 0 0; color: var(--ui-secondary); font-size: var(--type-footnote); text-align: center; }
-html .lf-author-status:empty { display: none; }
+html .lf-author-page .lf-author-peer small { color: var(--ui-secondary); font-size: 11px; }
 
 /* Search: author rows above the matching works. */
 html .lf-author-search { display: grid; gap: 8px; margin: 4px 0 8px; }
 html .lf-author-search-row, html .lf-author-page .lf-author-picker-row {
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 12px; border: 1px solid var(--ui-line); border-radius: 16px;
-  background: var(--ui-surface); color: var(--ui-ink); font: inherit; text-align: start; cursor: pointer; transition: transform .12s ease-out;
+  background: var(--ui-surface); color: var(--ui-ink); font: inherit; text-align: start; cursor: pointer; transition: transform 80ms ease-out;
 }
-html .lf-author-search-row:active, html .lf-author-page .lf-author-picker-row:active { transform: scale(.98); }
+html .lf-author-search-row:active, html .lf-author-page .lf-author-picker-row:active { transform: scale(.98); transition-duration: 180ms; }
 html .lf-author-search-copy { display: grid; flex: 1; gap: 2px; min-width: 0; }
 html .lf-author-search-copy strong { overflow: hidden; font-size: var(--type-body); font-weight: 650; white-space: nowrap; text-overflow: ellipsis; }
 html .lf-author-search-copy small { color: var(--ui-secondary); font-size: var(--type-footnote); }
@@ -205,8 +403,8 @@ html .lf-author-search-chevron { color: var(--ui-secondary); font-size: var(--ty
 /* Picker. */
 html .lf-author-page .lf-author-picker-head { display: grid; gap: 8px; margin: 0 16px 14px; }
 html .lf-author-page .lf-author-picker-search {
-  width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 12px; background: var(--ui-fill); color: var(--ui-ink);
-  font: inherit; font-size: var(--type-body);
+  width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 14px; border: 1px solid var(--ui-line); border-radius: 14px;
+  background: var(--ui-surface); color: var(--ui-ink); font: inherit; font-size: var(--type-body);
 }
 html .lf-author-page .lf-author-picker-note { margin: 0; color: var(--ui-secondary); font-size: var(--type-footnote); }
 html .lf-author-page .lf-author-picker-list { display: grid; gap: 8px; margin: 0 16px; }
@@ -225,9 +423,9 @@ html .lf-profile-top-authors-edit {
 html .lf-profile-top-authors-row { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
 html .lf-profile-top-author {
   display: grid; justify-items: center; align-content: start; gap: 6px; min-width: 0; padding: 0; border: 0; background: none; color: var(--ui-ink);
-  font: inherit; cursor: pointer; transition: transform .12s ease-out;
+  font: inherit; cursor: pointer; transition: transform 80ms ease-out;
 }
-html .lf-profile-top-author:active { transform: scale(.96); }
+html .lf-profile-top-author:active { transform: scale(.96); transition-duration: 180ms; }
 html .lf-profile-top-author .lf-author-portrait { width: 100%; max-width: 76px; height: auto; aspect-ratio: 1; }
 html .lf-profile-top-author strong {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 100%;
@@ -248,10 +446,11 @@ html .lf-profile-top-authors-empty svg { width: 20px; height: 20px; }
   @keyframes lf-author-fade { from { opacity: 0; } }
   html :is(.lf-author-page,.lf-profile-top-authors,.lf-author-search) :is(button,.lf-author-star):active { transform: none; }
   html .lf-author-page :is(.lf-author-vote.is-pop svg, .lf-author-controversy) { animation: none; }
-  html .lf-author-page .lf-author-vote-fill { transition: none; }
+  html .lf-author-page :is(.lf-author-vote-fill, .lf-author-filter-thumb, .lf-author-bar-title) { transition: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  html .lf-author-page .lf-author-bar.is-scrolled, html .lf-author-page .lf-author-back { background: var(--ui-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html .lf-author-page .lf-author-bar.is-scrolled,
+  html .lf-author-page :is(.lf-author-back, .lf-author-share) { background: var(--ui-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* Author lists in the profile's Lists tab: round portraits, and each name opens the author page. */

@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v727-smooth-01';
+const CACHE = 'lorefy-v728-author-apple-01';
 const freshAssetPaths = [
   '/launch/decorations/crafted/',
   '/launch/decorations/halloween/',
@@ -56,7 +56,7 @@ const CORE = [
  './styles/lorefy-custom-glass.css?v=20261211-spot-title-v2',
  './styles/lorefy-profile-apple.css?v=20261201-profile-folders-v1',
  './styles/lorefy-profile-styles.css?v=20261205-studio-v5',
- './styles/lorefy-author-page.css?v=20261204-author-votes-v1',
+ './styles/lorefy-author-page.css?v=20261212-author-apple-v2',
  './styles/lorefy-updates.css?v=20261204-updates-v1',
   './styles/lorefy-reading-recap.css?v=20261204-ink-wallet-v1',
  './styles/lorefy-library-views.css?v=20261205-profile-views-v1',
@@ -142,7 +142,7 @@ const CORE = [
   './modules/lorefy-product-core.js?v=20261204-updates-v1',
   './modules/lorefy-catalog-requests.js?v=20261025-open-catalog',
   './modules/lorefy-product-tools.js?v=20261204-authors-v1',
-  './modules/lorefy-author-page.js?v=20261206-authors-v5',
+  './modules/lorefy-author-page.js?v=20261212-authors-v6',
   './modules/lorefy-updates.js?v=20261204-updates-v1',
   './modules/lorefy-user-discovery.js?v=20261203-catalog-gcd-v1',
   './modules/lorefy-preview-cleanup.js?v=20261001-prebuild-v1',

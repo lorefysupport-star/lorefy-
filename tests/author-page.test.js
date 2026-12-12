@@ -75,8 +75,8 @@ test('search, work detail and the page are wired in and cache-pinned', () => {
   assert.match(read('modules/lorefy-product-tools.js'), /global\.LorefyAuthorPage && global\.LorefyAuthorPage\.open\(author\)\) return;/);
   for (const file of ['index.html', 'sw.js']) {
     const text = read(file);
-    assert.ok(text.includes('modules/lorefy-author-page.js?v=20261206-authors-v5'), file);
-    assert.ok(text.includes('styles/lorefy-author-page.css?v=20261204-author-votes-v1'), file);
+    assert.ok(text.includes('modules/lorefy-author-page.js?v=20261212-authors-v6'), file);
+    assert.ok(text.includes('styles/lorefy-author-page.css?v=20261212-author-apple-v2'), file);
   }
   const css = read('styles/lorefy-author-page.css');
   assert.doesNotMatch(css, /letter-spacing:\s*[^0\s]/);
@@ -191,4 +191,29 @@ test('other photo sources start once the article has no photo, not after Wikidat
   assert.match(source, /if \(!page \|\| !page\.thumbnail\) otherPortrait\(\);/);
   assert.match(source, /return otherPortrait\(\)\.then/);
   assert.ok(read('modules/lorefy-storage-budget.js').includes("'lorefy.authorImages.v1'"), 'a full storage can reclaim the photo cache');
+});
+
+test('Apple redesign helpers: signature work, sorting, average rating, and similar authors', () => {
+  const sample = [
+    { id: '1', title: 'Berserk', auth: 'Kentarou Miura', type: 'مانجا', yr: 1989, r: 4.9, pop: 200000, genres: ['Fantasy', 'Action'] },
+    { id: '2', title: 'Giganto Maxia', auth: 'Kentarou Miura', type: 'مانجا', yr: 2013, r: 4.1, pop: 6500, genres: ['Fantasy', 'Sci-Fi'] },
+    { id: '3', title: 'New Saga', auth: 'Kentarou Miura', type: 'مانجا', yr: 2014, r: 3.9, pop: 8000, genres: ['Fantasy'] }
+  ];
+  assert.equal(api.workScore({ r: 9.2 }), 4.6);
+  assert.equal(api.averageRating(sample), 4.3);
+  assert.equal(api.signatureWork(sample).id, '1');
+  assert.equal(api.signatureWork([sample[0]]), null, 'single-work authors skip duplicate signature card');
+  assert.deepEqual(api.sortWorks(sample, 'newest').map(w => w.id), ['3', '2', '1']);
+  assert.deepEqual(api.sortWorks(sample, 'top').map(w => w.id), ['1', '2', '3']);
+  const catalog = sample.concat([
+    { id: '4', title: 'Vagabond', auth: 'Takehiko Inoue', type: 'مانجا', yr: 1998, r: 4.8, genres: ['Action', 'Drama'] },
+    { id: '5', title: 'Vinland Saga', auth: 'Makoto Yukimura', type: 'مانجا', yr: 2005, r: 4.7, genres: ['Action', 'Fantasy'] }
+  ]);
+  const peers = api.similarAuthors('Kentarou Miura', sample, catalog, 4);
+  assert.equal(peers[0].key, 'makoto yukimura');
+  assert.equal(peers.some(p => p.key === 'kentaro miura'), false);
+  const source = read('modules/lorefy-author-page.js');
+  assert.match(source, /sitelinks\.arwiki/);
+  assert.match(source, /syncTheme\(page\)/);
+  assert.match(source, /page\.focus\(\{ preventScroll: true \}\)/);
 });
