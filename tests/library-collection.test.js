@@ -161,3 +161,30 @@ test('the actual Library renderer mounts only the batch while the summary retain
   const filtered=nodes(app.render());assert.equal(filtered.find(node=>node.type===app.root.LorefyLibraryCinema.Summary).props.count,500);
   assert.equal(filtered.filter(node=>node.props.className==='lf-library-card').length,42);
 });
+
+test('pins persist per owner, filter with status, and ignore stale callbacks',()=>{
+  const app=harness(6),values=new Map();
+  app.root.localStorage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
+  let m=app.render();app.flush();m.onPin('work-0');m=app.render();app.flush();
+  m.onPin('work-1');m=app.remount();assert.equal(m.pinCount,2);
+  m.onOnly(true);app.props.status='reading';m=app.render();app.flush();
+  assert.deepEqual(Array.from(m.results,row=>row.id),['work-0']);
+  const stale=m.onPin;app.props.owner='other';m=app.render();app.flush();
+  stale('work-2');assert.equal(app.render().pinCount,0);
+  app.props.owner='library-owner';app.props.status='all';assert.equal(app.remount().pinCount,2);
+});
+test('shelves sort by author or latest year, keeping missing metadata last',()=>{
+  const app=harness(3);
+  Object.assign(app.catalog[0],{auth:'Zoe',yr:2025});
+  Object.assign(app.catalog[2],{auth:'Alex',yr:2021});
+  const sorted=order=>{app.props.order=order;return Array.from(app.render().results,row=>row.id)};
+  assert.deepEqual(sorted('author'),['work-2','work-0','work-1']);
+  assert.deepEqual(sorted('year'),['work-0','work-2','work-1']);
+});
+
+test('continue reading prioritizes pinned and started works and skips completed ones',()=>{
+  const app=harness(4),rows=app.render().rows;
+  app.catalog.forEach(w=>w.ch=10);
+  const queue=app.root.LorefyLibraryCinema.readingQueue(rows,{'work-1':{ch:7},'work-2':{chapter:10}},new Set(['work-3']));
+  assert.deepEqual(Array.from(queue,r=>r.id),['work-3','work-1','work-0']);
+});

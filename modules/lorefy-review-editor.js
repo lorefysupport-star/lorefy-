@@ -107,7 +107,7 @@
     var thumbsDown=root.NenIcons && root.NenIcons.ThumbsDown;
     var R=root.React,tabState=R.useState('story'),activeTab=tabState[0],setTab=tabState[1],host=R.useRef(null);
     var chapterState=R.useState(false),hasChapters=chapterState[0],setHasChapters=chapterState[1],lastReaderFilter=R.useRef('friends');
-    var revealSection=R.useRef(false),nav=R.useRef(null);
+    var revealSection=R.useRef(false),nav=R.useRef(null),jacket=R.useRef(null);
     var tabs=[['story',english?'Overview':'نظرة عامة'],['reviews',english?'Reviews':'المراجعات'],['related',english?'Related':'ذات صلة']];
     if(hasChapters)tabs.splice(1,0,['chapters',english?'Chapters':'الفصول']);
     R.useEffect(function(){
@@ -125,6 +125,7 @@
       var content=host.current&&host.current.parentElement;
       if(!content)return;
       content.dataset.workTab=activeTab;
+      if(activeTab==='chapters')root.LorefyWorkGuide?.center(content);
       if(!revealSection.current||!nav.current)return;
       revealSection.current=false;
       var page=content.closest('.lf-detail-page');
@@ -132,9 +133,12 @@
       if(page&&panel){
         var bounds=page.getBoundingClientRect(),navBounds=nav.current.getBoundingClientRect();
         var panelTop=panel.getBoundingClientRect().top;
-        if(panelTop<navBounds.bottom || bounds.bottom-panelTop<Math.min(300,bounds.height*.62)){
+        if(panel){
           var safeTop=parseFloat(root.getComputedStyle(nav.current).top)||0;
-          page.scrollTop+=panelTop-bounds.top-safeTop-navBounds.height-24;
+          var toolbar=page.querySelector('.lf-work-sticky-bar');
+          var inset=toolbar?Math.max(safeTop,toolbar.offsetHeight):safeTop;
+          var dest=page.scrollTop+panelTop-bounds.top-inset-navBounds.height-14;
+          page.scrollTop=Math.max(0,dest);
         }
       }
     },[activeTab,w.id]);
@@ -162,10 +166,14 @@
     }
     return h(R.Fragment,null,h('header',{className:'lf-work-identity',ref:host},
       root.LorefyCoverMedia?h(root.LorefyCoverMedia,{className:'lf-work-poster',src:p.cover,fallback:p.fallback,alt:w.title,workId:w.id,language:p.language}):h('img',{className:'lf-work-poster',src:p.cover,alt:w.title,decoding:'async',onError:p.onError,'data-fallback':p.fallback}),
+      h('button',{type:'button',className:'lf-jacket-zoom','aria-label':english?'View full cover':'عرض الغلاف كاملًا',onClick:function(){jacket.current.showModal();}}),
+      h('dialog',{className:'lf-jacket-dialog',ref:jacket,'aria-label':w.title,onClick:function(){jacket.current.close();}},
+        h('img',{alt:w.title,src:p.cover||p.fallback,loading:'lazy',onError:p.onError,'data-fallback':p.fallback}),
+        h('button',{type:'button','aria-label':english?'Close':'إغلاق'},'×')),
       h('div',{className:'lf-work-copy'},
         h('p',{className:'lf-work-format'},[formatLabel(w.type,p.language),w.yr].filter(Boolean).join(' · ')),
         h('div',{className:'lf-work-title-line'},h('h1',{dir:'auto','data-no-translate':'1'},w.title)),
-        p.subtitle && h('p',{className:'lf-work-subtitle',dir:'auto',title:p.subtitle,'data-no-translate':'1'},p.subtitle),
+        p.subtitle && String(p.subtitle).toLowerCase().replace(/[\s×x]/g,'')!==String(w.title).toLowerCase().replace(/[\s×x]/g,'') && h('p',{className:'lf-work-subtitle',dir:'auto',title:p.subtitle,'data-no-translate':'1'},p.subtitle),
         p.creator && (root.LorefyProductCore && root.LorefyProductCore.authorWorks([w],p.creator).length
           ? h('button',{type:'button',className:'lf-work-creator lf-work-author-button',title:p.creator,'data-no-translate':'1',onClick:function(){ root.LorefyProductTools.openAuthor(p.creator); },'aria-label':(english?'Works by ':'أعمال ')+p.creator},h('span',{className:'lf-work-author-name',dir:'auto','data-no-translate':'1'},p.creator),root.NenIcons && h(english?root.NenIcons.ChevronRight:root.NenIcons.ChevronLeft,{size:14,'aria-hidden':true}))
           : h('p',{className:'lf-work-creator',dir:'auto',title:p.creator,'data-no-translate':'1'},p.creator)),
@@ -177,14 +185,15 @@
               h('strong',{dir:'ltr'},String(dislikeTotal)),
               h('span',null,english?(dislikeTotal===1?'dislike':'dislikes'):'دس لايك'))),
           h(root.LorefyWorkVotes,{workId:w.id,language:p.language}))),
-      h('div',{className:'lf-work-facts'},w.st && h('span',null,w.st),p.metadata && h('span',null,p.metadata),w.pl && h('span',{dir:'auto'},w.pl)),
-      h('section',{className:'lf-work-log','aria-label':english?'Your reading':'سجلك القرائي'},
+      h('div',{className:'lf-work-facts'},h('b',null,[formatLabel(w.type,p.language),w.yr].filter(Boolean).join(' · ')),w.st && h('span',null,w.st),p.metadata && h('span',null,p.metadata),w.pl && h('span',{dir:'auto'},w.pl)),
+      h('section',{className:'lf-work-log','data-has-rating':personal?'yes':'no','aria-label':english?'Your reading':'سجلك القرائي'},
         h('div',{className:'lf-work-action-slot'}),
         h('div',{className:'lf-work-log-heading'},h('h2',null,english?'Your reading':'سجلك القرائي'),
           h('div',{className:'lf-work-personal-rating'},h('span',null,english?'Your rating':'تقييمك'),
             h('strong',{dir:'auto'},personal?Number(personal.rating).toFixed(2)+' / 5':english?'Not rated yet':'لم تقيّم بعد'),
             personal&&personal.disliked&&h('small',null,english?'Dislike':'عدم إعجاب'))),
         p.readingStatus&&h('div',{className:'lf-work-log-checkpoint'},
+          hasChapters&&h('button',{type:'button',className:'lf-log-jump',onClick:function(){activate('chapters');},'aria-label':english?'Open chapter guide':'فتح دليل الفصول'},english?'Chapters':'الفصول',root.NenIcons&&h(english?root.NenIcons.ChevronRight:root.NenIcons.ChevronLeft,{size:15,'aria-hidden':true})),
           h('div',null,h('strong',null,english?'Reading progress':'تقدم القراءة'),h('span',null,p.readingProgress)),
         p.readingKnown&&Number.isFinite(p.readingPercent)&&h('progress',{max:100,value:Math.max(0,Math.min(100,p.readingPercent)),'aria-label':english?'Reading progress':'تقدم القراءة'})))),
       h('nav',{className:'lf-work-section-nav',ref:nav,role:'tablist','aria-label':english?'Work content':'محتوى العمل',onKeyDown:moveTab},

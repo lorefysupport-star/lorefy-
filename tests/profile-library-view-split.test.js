@@ -67,3 +67,32 @@ test('favorites stay on the overview tab and the shelf shows only real books', (
   assert.match(layer, /\.lf-profile-page\[data-profile-section\]:not\(\[data-profile-section='overview'\]\) > \.lf-profile-favorites:not\(\.lf-profile-top-characters-grid\),\s*\.lf-profile-page > \.lf-profile-favorites\.is-spine-view > \.is-empty-spine \{ display: none !important; \}/);
   assert.match(layer, /:is\(\.lf-library-grid, \.lf-profile-page > \.lf-profile-favorites\)\.is-showcase-view \.lf-showcase-caption::after \{ content: none !important; \}/);
 });
+
+test('new libraries default to Flow and keep all fourteen layouts private to the page',()=>{
+  const store=storage({});
+  assert.equal(views.savedPageMode(store),'flow');
+  views.setMode('stack',store);
+  assert.equal(views.savedPageMode(store),'flow');
+  const layouts=views.pageOptions('en').map(x=>x.mode);
+  assert.equal(new Set(layouts).size,14);
+  assert.deepEqual(views.pageOptions('ar').map(x=>x.mode),layouts);
+  for(const name of layouts){
+    assert.equal(views.setPageMode(name,store),true);
+    assert.equal(views.savedPageMode(store),name);
+    assert.equal(views.savedMode(store),'stack');
+  }
+  for(const name of ['deck','fan','gallery','film','orbit','cinema','wood']){
+    assert.equal(views.normalizeMode(name),'grid');
+    assert.ok(!views.options('en').some(o=>o.mode===name));
+  }
+});
+test('cover navigation uses the measured offset in either reading direction',()=>{
+  for(const direction of [-1,1]){
+    let target;
+    const grid={scrollLeft:direction*100,scrollTo:o=>target=o.left,
+      getBoundingClientRect:()=>({left:20,width:400}),
+      children:[{getBoundingClientRect:()=>({left:140+direction*80,width:160})}]};
+    views.stepTo(grid,0,true);
+    assert.equal(target,direction*180);
+  }
+});

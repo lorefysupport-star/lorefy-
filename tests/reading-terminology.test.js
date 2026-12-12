@@ -53,7 +53,7 @@ test('visitor library status also uses the shared reading formatter',()=>{
   assert.match(src,/root\.LorefyI18n\.readingStatusLabel\(status,/);
 });
 test('reading vocabulary consumers use current runtime cache keys',()=>{
-  for(const entry of ['index.html','sw.js'])for(const asset of ['uploads/files/lorefy-app.js','modules/lorefy-i18n.js','modules/lorefy-work-panels.js','modules/lorefy-growth-features.js','modules/lorefy-public-profile.js'])assert.ok(fs.readFileSync(entry,'utf8').includes(asset+'?v='+(asset==='modules/lorefy-work-panels.js'?'20261204-apple-motion-v1':asset==='modules/lorefy-growth-features.js'?'20261212-speed-01':asset==='uploads/files/lorefy-app.js'?'20261211-share-v3':asset==='modules/lorefy-public-profile.js'?'20261211-reader-search-focus-v1':'20261203-catalog-gcd-v1')),asset);
+  for(const entry of ['index.html','sw.js'])for(const asset of ['uploads/files/lorefy-app.js','modules/lorefy-i18n.js','modules/lorefy-work-panels.js','modules/lorefy-growth-features.js','modules/lorefy-public-profile.js'])assert.ok(fs.readFileSync(entry,'utf8').includes(asset+'?v='+(asset==='modules/lorefy-work-panels.js'?'20261212-detail-02':asset==='modules/lorefy-growth-features.js'?'20261212-speed-01':asset==='uploads/files/lorefy-app.js'?'20261213-portrait-01':asset==='modules/lorefy-public-profile.js'?'20261213-portrait-02':'20261203-catalog-gcd-v1')),asset);
   assert.match(fs.readFileSync('sw.js','utf8'),/const CACHE = 'lorefy-v\d+-/);
 });
 test('profile reading results are named keyboard buttons rather than unnamed clickable containers',()=>{
@@ -65,5 +65,5 @@ for(const lang of ['ar','en'])test(`empty library filters share the profile mean
   global.LorefyI18n=i18n;global.NenIcons={};global.React={createElement:(tag,props,...children)=>({tag,props,children})};
   const library=require('../modules/lorefy-library-cinema');
   for(const status of stored){const tree=library.Empty({language:lang,filtered:true,status});assert.equal(tree.children.find(n=>n?.tag==='strong').children[0],i18n.readingStatusEmpty(status,lang));}
-  assert.ok(source.includes('filtered:q!=="all"||!!libraryModel.format,format:libraryModel.format,status:q,'));
+  assert.ok(source.includes('filtered:!!groups?.group||q!=="all"||!!libraryModel.format,format:libraryModel.format,status:q,'));
 });

@@ -130,3 +130,24 @@ The review composer was redesigned around a large score, draggable feathers, ver
 Push notifications were rebuilt: alerts in each device's language with the comment text and grouping, per-kind switches, an invite before the iOS prompt, and badge clearing: [[sessions/2026-12-05-Push-Notifications]].
 The notifications inbox was redesigned: day sections, grouped likes and follows, reader photos with kind badges, filter capsules, and English text for the app's own alerts: [[sessions/2026-12-05-Inbox-Redesign]].
 An app audit led to a privacy policy that covers AdMob ads, push and purchases, a matching iOS privacy manifest, the export-encryption key, and an English fallback reader name: [[sessions/2026-12-05-Audit-Privacy-Fixes]].
+
+## 2026-12-12 · Reading surfaces
+
+The shared reading layer in `styles/lorefy-reading.css` follows the reset and
+precedes per-screen skins in the important cascade. It replaces competing dock,
+segment and book-card treatments. Keep material and text colors theme-relative
+except for the contrast scrim on artwork. Both operating-system and app motion
+preferences constrain transitions. The continuity engine owns cover movement.
+
+- `modules/lorefy-home-rails.js` keeps snap scrolling with manual paging and
+  presents local picks under a separate label when new releases fail.
+- `modules/lorefy-explore-studio.js` keeps paging controls outside the keyed slide.
+- `modules/lorefy-library-cinema.js` distinguishes a first shelf from empty search.
+- `modules/lorefy-author-page.js` uses work art behind the original portrait.
+- `modules/lorefy-interface-continuity.js` matches visible decoded covers on navigation.
+
+Chrome preview checks covered Arabic dark at 390px, English light at 350px and
+Arabic custom light at 320px. Paging, discovery selection, feed, library and
+profile passed with external requests blocked. Live cover art, work detail,
+author and settings were separately inspected in demo mode. Native gesture
+timing, hardware performance and signed-in writes remain unverified. No release.

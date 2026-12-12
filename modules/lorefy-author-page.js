@@ -96,6 +96,7 @@
       var scA = workScore(a), scB = workScore(b);
       var yrA = Number(a && (a.yr || a.year)) || 0;
       var yrB = Number(b && (b.yr || b.year)) || 0;
+      if (mode === 'oldest') return (!yrA) - (!yrB) || yrA - yrB;
       if (mode === 'newest') return (yrB - yrA) || (popB - popA) || (scB - scA);
       if (mode === 'top') return (scB - scA) || (popB - popA) || (yrB - yrA);
       return (popB - popA) || (scB - scA) || (yrB - yrA);
@@ -271,7 +272,7 @@
   function refreshIcons(node) { try { if (global.lucide && global.lucide.createIcons) global.lucide.createIcons({ root: node }); } catch (e) {} }
   function toast(text) { if (global.LorefyUI && global.LorefyUI.toast) global.LorefyUI.toast(text); }  // product-tools' toast
   function initials(name) {
-    var parts = String(name || '?').replace(/[.,]/g, ' ').trim().split(/\s+/).filter(Boolean);
+    var parts = String(name || '?').replace(/[.,-]/g, ' ').trim().split(/\s+/).filter(Boolean);
     return (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : String(parts[0] || '?').slice(0, 2)).toUpperCase();
   }
   function portrait(name, image, className) {
@@ -636,6 +637,16 @@
     /* ── 1. Compact Editorial Hero ── */
     var hero = el('header', { class: 'lf-author-hero' });
     var wash = el('span', { class: 'lf-author-wash', 'aria-hidden': 'true' });
+    // Keep the author's identity distinct from decorative artwork.
+    var collection = el('div', { class:'lf-author-art', 'aria-hidden':'true' });
+    works.slice(0, 3).forEach(function (work) {
+      var src = coverOf(work);
+      if (!src) return;
+      var image = el('img', { alt:'', src:src, decoding:'async', referrerpolicy:'no-referrer' });
+      image.addEventListener('error', function () { image.remove(); });
+      collection.appendChild(image);
+    });
+    hero.appendChild(collection);
     var face = portrait(shownName, '', 'is-hero');
     var heading = el('h1', { dir: 'auto', 'data-no-translate': '', text: shownName });
     var subtitle = el('p', { class: 'lf-author-subtitle', text: t('مؤلف', 'Author') });
@@ -723,42 +734,40 @@
       refreshIcons(signatureSection);
     }
 
-    /* ── 4. In Your Library Rail ── */
-    var owned = el('section', { class: 'lf-author-section lf-author-owned', hidden: true });
-    function paintOwned() {
-      var libMap = library(), mine = works.filter(function (w) { return libMap[String(w.id)]; });
-      owned.hidden = !mine.length;
-      if (!mine.length) return;
-      owned.replaceChildren(
-        el('header', { class: 'lf-author-section-head' }, [
-          el('h2', { text: t('في مكتبتك', 'In your library') }),
-          el('span', { class: 'lf-author-count-pill', text: number(mine.length) })
-        ]),
-        el('div', { class: 'lf-author-rail' }, mine.slice(0, 20).map(function (w) { return workTile(w, openWork, libMap); }))
-      );
-      refreshIcons(owned);
-    }
-
-    /* ── 5. Works Section (Immediately Visible + Sliding Segmented Control + Sort) ── */
-    var SORT_MODES = ['popular', 'newest', 'top'];
-    function sortLabel(mode) {
-      if (mode === 'newest') return t('الأحدث', 'Newest');
-      if (mode === 'top') return t('الأعلى تقييماً', 'Top rated');
-      return t('الأشهر', 'Popular');
-    }
+    /* ── 4. Author catalog ── */
     var worksCountPill = el('span', { class: 'lf-author-count-pill' });
-    var sortButton = el('button', { type: 'button', class: 'lf-author-sort-btn', 'aria-label': t('ترتيب الأعمال', 'Sort works') });
-    function paintSort() {
-      sortButton.hidden = works.length < 2;
-      sortButton.replaceChildren(icon('arrow-up-down'), el('span', { text: sortLabel(sortMode) }));
-      refreshIcons(sortButton);
-    }
-    sortButton.addEventListener('click', function () {
-      sortMode = SORT_MODES[(SORT_MODES.indexOf(sortMode) + 1) % SORT_MODES.length];
-      paintSort();
+    var searchLabel = t('ابحث في أعمال المؤلف', 'Search this author’s works');
+    var findWorks = el('input', { class: 'lf-author-find', type: 'search', placeholder: searchLabel, 'aria-label': searchLabel });
+    var order = el('select', { class: 'lf-author-order', 'aria-label': t('ترتيب الأعمال', 'Sort works') }, [
+      el('option', {value: 'popular', text: t('الأشهر', 'Popular')}),
+      el('option', {value: 'top', text: t('الأعلى تقييماً', 'Top rated')}),
+      el('option', {value: 'newest', text: t('الأحدث', 'Newest')}),
+      el('option', {value: 'oldest', text: t('الأقدم', 'Oldest')}),
+      el('option', {value: 'owned', text: t('في مكتبتي', 'In library')})
+    ]);
+    var discovery = el('div', { class: 'lf-author-catalog-tools' }, [findWorks, order]);
+    var found = el('p', { class: 'lf-author-found', role: 'status', hidden: true });
+    var chronicle = el('button', { type: 'button', class: 'lf-author-chronicle', text: t('خط زمني', 'Timeline'), 'aria-pressed': 'false' });
+    var timeline = false;
+    function refreshList() {
+      shown = 24;
       paintWorks();
+    }
+    function setTimeline(active) {
+      timeline = active;
+      chronicle.setAttribute('aria-pressed', String(active));
+      grid.classList.toggle('is-chronicle', active);
+    }
+    chronicle.addEventListener('click', function () {
+      setTimeline(!timeline);
+      refreshList();
     });
-
+    findWorks.addEventListener('input', refreshList);
+    order.addEventListener('change', function () {
+      sortMode = order.value;
+      if (sortMode === 'popular' || sortMode === 'top') setTimeline(false);
+      refreshList();
+    });
     var segment = el('div', { class: 'lf-author-filter', role: 'group', 'aria-label': t('الصيغة', 'Format') });
     var segThumb = el('span', { class: 'lf-author-filter-thumb', 'aria-hidden': 'true' });
     var grid = el('div', { class: 'lf-author-grid-works' });
@@ -767,9 +776,9 @@
     var worksSection = el('section', { class: 'lf-author-section lf-author-works-section' }, [
       el('header', { class: 'lf-author-section-head' }, [
         el('div', { class: 'lf-author-section-title' }, [el('h2', { text: t('الأعمال', 'Works') }), worksCountPill]),
-        sortButton
+        chronicle
       ]),
-      segment, grid, more, status
+      segment, discovery, found, grid, more, status
     ]);
     more.addEventListener('click', function () { shown += 24; paintWorks(); });
 
@@ -799,10 +808,26 @@
     function paintWorks() {
       var libMap = library();
       var base = filter ? works.filter(function (w) { return w.type === filter; }) : works;
-      var list = sortWorks(base, sortMode);
-      worksCountPill.textContent = list.length ? number(list.length) : '';
+      var query = findWorks.value.trim().toLowerCase();
+      if (sortMode === 'owned') base = base.filter(function (work) { return libMap[String(work.id)]; });
+      if (query) base = base.filter(function (work) {
+        return [work.title, work.en, work.ar, work.yr || work.year].join(' ').toLowerCase().includes(query);
+      });
+      var list = sortWorks(base, timeline && sortMode !== 'newest' ? 'oldest' : sortMode);
+      worksCountPill.textContent = number(list.length);
       worksCountPill.hidden = !list.length;
-      grid.replaceChildren.apply(grid, list.slice(0, shown).map(function (w) { return workTile(w, openWork, libMap); }));
+      found.hidden = !works.length || !!list.length;
+      found.textContent = t('لا توجد أعمال مطابقة', 'No matching works');
+      var entries = [], year;
+      list.slice(0, shown).forEach(function (work) {
+        var currentYear = String(work.yr || work.year || '');
+        if (timeline && year !== currentYear) {
+          year = currentYear;
+          entries.push(el('h3', {class: 'lf-author-era', text: year || t('بلا تاريخ', 'Undated')}));
+        }
+        entries.push(workTile(work, openWork, libMap));
+      });
+      grid.replaceChildren.apply(grid, entries);
       more.hidden = shown >= list.length;
       refreshIcons(grid);
     }
@@ -901,10 +926,12 @@
       );
     }
 
-    function paintAll() { paintStats(); paintSignature(); paintOwned(); paintSort(); paintFilter(); paintWorks(); paintSimilar(); }
+    function paintAll() { paintStats(); paintSignature(); paintFilter(); paintWorks(); paintSimilar(); }
 
-    // Apple Books / Apple Music order: Hero → 3-Stat Strip → Essential Work → Owned → Works → About → Compact Rating/Verdict → Similar Authors
-    body.append(hero, strip, signatureSection, owned, worksSection, about, verdict, similarSection);
+    var community = el('details', {class: 'lf-author-community'}, [
+      el('summary', {text: t('رأي القرّاء وتقييمك', 'Reader votes and your rating')}), verdict
+    ]);
+    body.append(hero, strip, signatureSection, worksSection, about, community, similarSection);
     paintAll();
     refreshIcons(body);
 

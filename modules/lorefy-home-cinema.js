@@ -58,13 +58,19 @@
     var summary=props.summary(work,progress);
     if(library&&!ongoing)summary=library.checkpoint(work,progress,props.language,summary);
     if(props.compact){
+      var next=works[(works.indexOf(work)+1)%works.length];
       var coverImage=h('img',{src:cover,alt:'',loading:'lazy',decoding:'async',onError:props.onError,'data-fallback':props.fallback(work)});
       return h('section',{className:'lf-home-reading-strip','aria-label':en?'Continue reading':'تابع القراءة','data-work-id':String(work.id)},
         h('button',{type:'button',className:'lf-home-reading-open',onClick:()=>props.onOpen(work)},
-          coverImage,h('span',{className:'lf-home-reading-copy'},
+          h('img',{className:'lf-reading-glow',src:cover,alt:'','aria-hidden':true}),
+          coverImage,h('span',{className:'lf-home-reading-copy','aria-live':'polite'},
             h('small',null,en?'Continue reading':'تابع القراءة'),
             h('strong',{dir:'auto',title:work.title,'data-no-translate':'1'},work.title),
-            summary&&h('bdi',{dir:'ltr','data-no-translate':'1'},summary))),
+            summary&&h('bdi',{dir:'ltr','data-no-translate':'1'},summary),
+            percent!=null&&Number.isFinite(percent)&&h('progress',{max:100,value:percent,'aria-label':en?'Reading progress':'تقدّم القراءة'}))),
+        works.length>1&&h('button',{type:'button',className:'lf-reading-next','aria-label':(en?'Switch to ':'انتقل إلى ')+next.title,onClick:()=>select(String(next.id))},
+          h('img',{src:props.cover(next),alt:'',onError:props.onError,'data-fallback':props.fallback(next)}),
+          h('span',{dir:'ltr'},(works.indexOf(work)+1)+' / '+works.length)),
         props.onEditProgress&&h('button',{type:'button',className:'lf-home-reading-edit',
           title:en?'Update progress':'تحديث التقدّم','aria-label':en?'Update progress':'تحديث التقدّم',
           onClick:()=>props.onEditProgress(work)},icons.Pencil?h(icons.Pencil,{size:18,'aria-hidden':true}):h(icons.BookOpen,{size:18,'aria-hidden':true})));

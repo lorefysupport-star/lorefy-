@@ -63,7 +63,7 @@ function homeFixture(lang, fetchRail) {
     while (frames.length) frames.shift()();
   }
   return {
-    document, screen, enhance, flush,
+    document, screen, enhance, flush, window,
     advanceHour() { now += 3600001; },
     async paint() {
       enhance();
@@ -187,5 +187,34 @@ test('each failed Home rail offers its own retry while a successful empty rail s
     assert.ok(work);
     assert.equal(fixture.document.activeElement === work, true);
     assert.equal(fixture.screen.querySelector('.lf-hr-retry'), null);
+  }
+});
+
+test('a failed releases request labels catalog picks honestly and keeps retry available', async () => {
+  const fixture = homeFixture('en', async kind => {
+    if (kind === 'fresh') throw Error('offline');
+    return [];
+  });
+  fixture.window.LorefyMangaData = [{id:'local',title:'Local book',type:'رواية',sourceCoverUrl:'cover.jpg'}];
+  await fixture.paint();
+  assert.ok(fixture.screen.querySelector('.lf-hr-retry'));
+  assert.match(fixture.screen.querySelector('.lf-hr-recovery').textContent, /From the catalog/);
+  assert.equal(fixture.screen.querySelector('.lf-hr-spot').getAttribute('aria-label'), 'Open Local book');
+  assert.equal(fixture.screen.querySelector('.lf-release-controls'), null);
+});
+
+test('trending can expand and collapse without replacing the ranked works', async () => {
+  const rows = Array.from({length:6}, (_,i) => ({work:{id:i+1,title:'Book '+i}, genres:[]}));
+  const fixture = homeFixture('en', async kind => kind === 'trending' ? rows : []);
+  await fixture.paint();
+  const toggle = fixture.screen.querySelector('.lf-ranking-toggle');
+  const rail = fixture.screen.querySelector('.lf-hr-chart');
+  const first = rail.querySelector('.lf-hr-chart-row');
+  for (const open of [true,false]) {
+    toggle.click();
+    assert.equal(toggle.getAttribute('aria-expanded'),String(open));
+    assert.equal(rail.classList.contains('is-full'),open);
+    assert.equal(rail.querySelector('.lf-hr-chart-row'),first);
+    assert.equal(rail.querySelectorAll('.lf-hr-chart-row').length,6);
   }
 });

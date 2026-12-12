@@ -251,7 +251,7 @@
       props.onSummary
         ?h('button',{type:'button',className:'lf-pj-hero','data-recap-open':'1',onClick:props.onSummary},...hero)
         :h('div',{className:'lf-pj-hero'},...hero),
-      h('div',{className:'lf-pj-calendar',role:'img','aria-label':text(lang,n(s.total)+' فصلًا في '+n(s.active)+' يومًا خلال آخر 16 أسبوعًا',n(s.total)+' chapters over '+n(s.active)+' days in the last 16 weeks')},
+      s.active>0&&h('div',{className:'lf-pj-calendar',role:'img','aria-label':text(lang,n(s.total)+' فصلًا في '+n(s.active)+' يومًا خلال آخر 16 أسبوعًا',n(s.total)+' chapters over '+n(s.active)+' days in the last 16 weeks')},
         s.cells.map((cell,index)=>h('i',{key:index,'data-level':cell.level,className:index===s.cells.length-1?'is-today':undefined,
           title:label(cell.date)+' · '+n(cell.value)+text(lang,' فصل',' chapters')}))),
       month.chapters>0&&h('section',{className:'lf-pj-month','aria-label':monthTitle},
@@ -264,7 +264,7 @@
       inkOn&&h(InkCard,{language:lang,readLog:props.readLog,now:props.now}),
       h('footer',{className:'lf-pj-foot'},
         h('span',null,s.bestDay>=0?text(lang,'يومك الأنشط: ','Most active on ')+dayName(s.bestDay):text(lang,'كل فصل تسجّله يملأ هذا التقويم','Every chapter you log fills this calendar')),
-        h('span',{className:'lf-pj-scale','aria-hidden':true},text(lang,'أقل','Less'),[0,1,2,3,4].map(level=>h('i',{key:level,'data-level':level})),text(lang,'أكثر','More'))));
+        s.active>0&&h('span',{className:'lf-pj-scale','aria-hidden':true},text(lang,'أقل','Less'),[0,1,2,3,4].map(level=>h('i',{key:level,'data-level':level})),text(lang,'أكثر','More'))));
   }
   // A short checklist for new profiles; it disappears when done or dismissed.
   function ProfileChecklist(props) {
@@ -277,7 +277,7 @@
         h('span',null,text(lang,done+' من '+items.length+' مكتملة',done+' of '+items.length+' done'))),
         h('button',{type:'button',className:'lf-checklist-dismiss','aria-label':text(lang,'إخفاء','Hide'),onClick:dismiss},glyph('X',18))),
       h('progress',{value:done,max:items.length,'aria-hidden':true}),
-      h('ul',null,items.map(item=>h('li',{key:item.id},h('button',{type:'button',disabled:item.done,'aria-label':item.label+(item.done?text(lang,'، مكتمل',', done'):''),onClick:item.action},
+      h('ul',null,items.filter(item=>!item.done).map(item=>h('li',{key:item.id},h('button',{type:'button',disabled:item.done,'aria-label':item.label+(item.done?text(lang,'، مكتمل',', done'):''),onClick:item.action},
         h('span',{className:'lf-checklist-mark'+(item.done?' is-done':''),'aria-hidden':true},item.done?glyph('Check',14):glyph(item.icon,16)),
         h('span',null,item.label),!item.done&&glyph(lang==='en'?'ChevronRight':'ChevronLeft',16))))));
   }

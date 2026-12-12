@@ -5,6 +5,14 @@ date: 2026-10-14
 aliases: ["استكشاف", "تفاصيل", "أعمال", "شخصيات", "مشابه", "explore", "relations", "characters"]
 ---
 
+Explore uses modules/lorefy-explore-studio.js and styles/lorefy-discover.css.
+The three spotlight works are excluded from the recommendation preview. Short means
+up to 250 known pages or 40 known chapters. The 4+ filter requires a sourced score.
+Switching filters or refreshing a batch does not modify reading preferences.
+Format results can render from the local catalogue while the remote ranking loads.
+2026-12-12 — Format and publisher cards omit work totals. Search result counts remain.
+121 focused source tests passed locally. No native device check.
+
 [[sessions/2026-12-04-Taste-Recency]] confirms one per-account taste engine for
 Home and Explore, built on onboarding choices, and makes recent reading (from the
 diary) outweigh old reading. Home now applies recommendation feedback too.

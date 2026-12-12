@@ -1,0 +1,152 @@
+@layer lorefy-reading {
+
+
+  /* A single stage shared by all three books. The controls stay put on a swipe. */
+  .lf-app .lf-explore-studio {
+    --x-line:color-mix(in srgb,var(--ui-ink) 11%,transparent);
+    --x-soft:color-mix(in srgb,var(--ui-ink) 6%,var(--ui-bg));
+    --x-pad:clamp(16px,5vw,24px);
+    --x-size:clamp(108px,31vw,152px);
+  }
+  .lf-app .lf-explore-studio:not(.is-searching,.is-format) .lf-explore-header {padding:0 var(--x-pad) 6px !important;margin-bottom:0 !important;min-height:54px !important;height:auto !important}
+  .lf-app .lf-explore-studio .lf-explore-icon {background:var(--x-soft) !important;border:0 !important;box-shadow:none !important}
+  .lf-app .lf-explore-studio .lf-design-inline-search {border-radius:19px !important;margin-block:2px 6px !important;min-height:44px !important;box-shadow:none !important}
+  .lf-app .lf-explore-studio .lf-explore-tabs {
+    display:flex !important;justify-content:start;gap:25px !important;background:none !important;
+    padding:0 !important;border-radius:0 !important;border:0 !important;box-shadow:none !important;margin:0 var(--x-pad) 6px !important;height:46px !important
+  }
+  .lf-app .lf-explore-studio .lf-explore-tabs button {width:auto !important;flex:none !important;background:none !important;padding:0 2px !important;color:var(--ui-muted) !important;font-size:16px !important;font-weight:600 !important;position:relative;box-shadow:none !important;border-radius:0 !important;border:none !important}
+  .lf-app .lf-explore-studio .lf-explore-tabs button[aria-selected=true] {color:var(--ui-ink) !important;font-weight:750 !important}
+  .lf-app .lf-explore-studio .lf-explore-tabs button[aria-selected=true]::after {content:"";position:absolute;inset:auto 3px 1px;height:3px;border-radius:8px;background:currentColor}
+  .lf-app .lf-explore-studio .lf-explore-tabs::before,.lf-app .lf-explore-studio .lf-explore-tabs .lf-continuity-pill {display:none !important}
+  .lf-app .lf-explore-studio .lf-explore-feature {position:relative !important;isolation:isolate;overflow:hidden !important;
+    width:calc(100% - 32px) !important;margin:10px auto 16px !important;height:auto !important;min-height:0 !important;
+    display:flex !important;flex-direction:column !important;align-items:center !important;padding:0 0 14px !important;
+    border:0 !important;background:#202028 !important;border-radius:29px !important;box-shadow:0 8px 28px #0002 !important
+  }
+  .lf-app .lf-explore-studio .lf-explore-immersive-art {position:absolute !important;inset:0 !important;z-index:-1 !important;opacity:1 !important}
+  .lf-app .lf-explore-studio .lf-explore-immersive-art img {width:100% !important;height:100% !important;transform:scale(1.3) !important;filter:blur(25px) saturate(1.9) brightness(.84) !important}
+  .lf-app .lf-explore-studio .lf-explore-immersive-art::after {background:linear-gradient(180deg,#08091255,#0b091222 37%,#0d0c15bf 68%,#0b0a12ed) !important}
+  .lf-app .lf-explore-studio .lf-spot-books {width:100%;position:relative;height:calc(var(--x-size)*1.5);margin:50px 0 12px;perspective:900px;isolation:isolate}
+  .lf-spot-book {position:absolute;width:var(--x-size);height:100%;left:calc(50% - var(--x-size)/2);top:0;--x-shift:1;transform-origin:50% 90%;transform:translateX(calc(73% * var(--x-shift))) scale(.83) rotate(calc(10deg * var(--x-shift)));filter:brightness(.8);z-index:1}
+  .lf-spot-book[data-pos=previous] {--x-shift:-1}
+  [dir=rtl] .lf-spot-book[data-pos=next] {--x-shift:-1}
+  [dir=rtl] .lf-spot-book[data-pos=previous] {--x-shift:1}
+  .lf-spot-book[data-pos=front] {z-index:2;transform:translateX(0) scale(1) rotate(0);filter:none}
+  .lf-app .lf-explore-studio .lf-spot-book>:is(button,.lf-explore-feature-poster) {position:relative !important;inset:auto !important;width:100% !important;max-width:none !important;height:100% !important;display:block !important;
+    border:0 !important;border-radius:5px 10px 10px 5px !important;padding:0 !important;margin:0 !important;overflow:hidden !important;box-shadow:0 12px 26px #0006,0 2px 4px #0005 !important;transform:none !important;cursor:pointer}
+  .lf-app .lf-explore-studio .lf-spot-book img {height:100% !important;width:100% !important;object-fit:cover !important;border-radius:0 !important}
+  .lf-spot-book::after {content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px #ffffff26;border-radius:5px 10px 10px 5px;background:linear-gradient(90deg,#fffa,transparent 2%,#0003 4%,#fff2 6%,transparent 10%);z-index:3}
+  .lf-app .lf-explore-studio .lf-explore-feature-card {display:block !important;width:100% !important;inset:auto !important;height:auto !important;min-height:0 !important;position:static !important;padding:0 16px !important;background:none !important;animation:none !important;transform:none !important}
+  .lf-app .lf-explore-studio .lf-explore-feature-card .lf-design-feature-copy {display:flex !important;position:static !important;align-items:center !important;flex-direction:column !important;gap:4px !important;width:100% !important;max-width:none !important;text-align:center !important;transform:none !important}
+  .lf-app .lf-explore-studio .lf-explore-feature-label,.lf-app .lf-explore-studio .lf-explore-feature-meta {position:absolute !important;top:13px !important;inset-inline:18px auto !important;display:flex !important;align-items:center;gap:7px;font-weight:650 !important;font-size:13px !important;line-height:22px !important;background:none !important;backdrop-filter:none !important;padding:0 !important;box-shadow:none !important;color:white !important;text-shadow:0 1px 5px #0006}
+  .lf-app .lf-explore-studio .lf-explore-feature-meta {inset-inline:auto 18px !important}
+  .lf-app .lf-explore-studio .lf-explore-feature-open {width:100%;display:flex !important;justify-content:center !important;min-height:0 !important;margin:0 !important;color:white !important;text-align:center !important}
+  .lf-app .lf-explore-studio .lf-explore-feature-open strong {font-size:clamp(20px,5.65vw,26px) !important;font-weight:740 !important;line-height:1.27 !important;text-align:center !important;letter-spacing:normal !important;overflow-wrap:anywhere;-webkit-line-clamp:2 !important}
+  .lf-spot-byline {font-size:14px;color:#fffd;margin:0;line-height:20px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lf-app .lf-explore-studio .lf-explore-feature-action-row {margin:10px 0 0 !important;display:flex !important;align-items:center !important;justify-content:center !important;gap:10px !important}
+  .lf-app .lf-explore-studio .lf-exp-feature-cta {background:#fafafd !important;color:#121218 !important;border-radius:28px !important;padding:0 24px !important;min-width:130px !important;min-height:44px !important;font-size:15px !important;box-shadow:none !important}
+  .lf-app .lf-explore-studio .lf-explore-feature-controls {position:static !important;order:1;height:34px !important;margin-top:6px !important;z-index:4 !important}
+  .lf-app .lf-explore-studio .lf-explore-feature-controls button.lf-explore-feature-dot {width:32px !important}
+  .lf-app .lf-explore-studio .lf-explore-feature-controls button.lf-explore-feature-rotation {position:absolute !important;inset-inline-end:12px !important;bottom:8px !important}
+  .lf-app .lf-explore-studio .lf-explore-feature-controls button:not([class*=lf-explore-feature]) {position:absolute !important;bottom:8px !important;inset-inline-start:8px !important}
+  .lf-app .lf-explore-studio .lf-explore-feature-controls button.lf-explore-feature-dot+button:not([class*=lf-explore-feature]) {inset-inline-start:50px !important}
+  @media(prefers-reduced-motion:no-preference){
+    html:not([data-lorefy-motion=reduced]) .lf-spot-book {transition:transform .46s cubic-bezier(.22,.85,.25,1),filter .4s ease}
+    html:not([data-lorefy-motion=reduced]) :is(.lf-spot-byline,.lf-explore-feature-open,.lf-curated .lf-explore-picks) {animation:read-reveal .3s ease both}
+  }
+
+
+
+  .lf-app .lf-explore-studio .lf-explore-feature-label {border:none !important;letter-spacing:normal !important}
+  .lf-app .lf-explore-studio .lf-spot-byline {font-size:14px !important;color:#fffd !important;margin:0 !important;line-height:21px !important}
+  .lf-app .lf-explore-studio .lf-explore-feature-controls {position:relative !important;inset:auto !important}
+  .lf-app .lf-explore-studio .lf-explore-feature-controls button:not(.lf-explore-feature-dot) {bottom:-5px !important}
+  .lf-app .lf-explore-studio .lf-explore-section-head {margin:0 !important;padding:0 var(--x-pad) 6px !important;align-items:center !important}
+  .lf-app .lf-explore-studio .lf-explore-section-head h2 {font-size:22px !important;font-weight:715 !important;text-align:start !important}
+  .lf-app .lf-explore-studio .lf-explore-section-head button {font-size:14px !important;font-weight:570 !important;min-height:44px !important;color:var(--ui-secondary) !important}
+  .lf-app .lf-explore-studio .lf-explore-shelf {margin-block:0 24px !important;padding:0 !important}
+  .lf-pick-lenses {display:flex;align-items:center;gap:6px;padding:0 var(--x-pad) 13px;overflow-x:auto;scrollbar-width:none}
+  .lf-app .lf-explore-studio .lf-pick-lenses button {min-height:44px !important;padding:0 14px !important;flex:none;font-size:14px !important;font-weight:580 !important;border-radius:25px !important;background:var(--x-soft) !important;color:var(--ui-secondary) !important}
+  .lf-app .lf-explore-studio .lf-pick-lenses button[aria-pressed=true] {background:var(--ui-action) !important;color:var(--ui-on-action) !important}
+  .lf-app .lf-explore-studio .lf-pick-lenses .lf-pick-refresh {margin-inline-start:auto !important;display:grid;place-items:center;min-width:44px;padding:0 !important;background:none !important;color:var(--ui-ink) !important}
+  .lf-app .lf-explore-studio .lf-curated .lf-explore-picks {display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:12px !important;margin:0 !important;padding:0 var(--x-pad) !important;overflow:visible !important;background:none !important;box-shadow:none !important}
+  .lf-app .lf-explore-studio .lf-curated .lf-explore-pick {display:block !important;min-width:0 !important;width:100% !important;margin:0 !important;height:auto !important;padding:0 !important;overflow:visible !important;background:none !important;box-shadow:none !important;border:0 !important}
+  .lf-app .lf-explore-studio .lf-curated .lf-explore-pick .lf-explore-pick-open {display:flex !important;flex-direction:column !important;align-items:stretch !important;justify-content:start !important;gap:9px !important;padding:0 !important;width:100% !important;min-width:0 !important;background:none !important;text-align:start !important}
+  .lf-app .lf-explore-studio .lf-curated .lf-explore-pick :is(img,.lf-cover-surface) {display:block !important;width:100% !important;min-width:0 !important;height:auto !important;aspect-ratio:2/3 !important;max-width:none !important;object-fit:cover !important;border-radius:11px !important;box-shadow:0 5px 12px #0002 !important}
+  .lf-app .lf-explore-studio .lf-curated .lf-explore-pick-copy {display:flex !important;flex-direction:column;gap:4px !important;align-items:stretch !important;text-align:start !important}
+  .lf-app .lf-explore-studio .lf-curated .lf-explore-pick-copy strong {font-size:14px !important;line-height:1.34 !important;font-weight:670 !important;color:var(--ui-ink) !important;display:-webkit-box !important;-webkit-line-clamp:2 !important;-webkit-box-orient:vertical !important;overflow:hidden !important;white-space:normal !important;overflow-wrap:anywhere}
+  .lf-app .lf-explore-studio .lf-curated .lf-explore-pick-copy small {display:none !important}
+  .lf-app .lf-explore-studio .lf-curated .lf-explore-pick-meta {display:flex !important;align-items:flex-start !important;flex-direction:column;gap:2px !important}
+  .lf-app .lf-explore-studio .lf-curated :is(.lf-explore-pick-why,.lf-explore-pick-facts) {background:none !important;border:0 !important;font-style:normal !important;font-size:12px !important;line-height:1.5 !important;padding:0 !important;color:var(--ui-secondary) !important;white-space:normal !important;overflow-wrap:anywhere;display:block !important}
+  .lf-app .lf-explore-studio .lf-curated .lf-explore-pick-why {color:var(--ui-muted) !important;font-weight:450 !important}
+  .lf-app .lf-explore-studio .lf-mix-empty {padding:18px 24px 40px;color:var(--ui-secondary);font-size:15px}
+  .lf-app .lf-explore-studio .lf-explore-section-eyebrow {display:none !important}
+  .lf-app .lf-explore-studio .lf-explore-mood-grid {display:grid !important;grid-template-rows:repeat(2,94px) !important;grid-template-columns:none !important;grid-auto-columns:44% !important;grid-auto-flow:column;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--x-pad);scrollbar-width:none;padding:0 var(--x-pad) !important;gap:10px !important}
+  .lf-app .lf-explore-studio .lf-explore-mood-grid .lf-explore-mood {scroll-snap-align:start;position:relative;isolation:isolate;overflow:hidden;width:100% !important;height:100% !important;display:flex !important;align-items:start !important;justify-content:space-between !important;flex-direction:column;gap:0 !important;padding:13px !important;border-radius:19px !important;box-shadow:none !important;border:none !important;background:var(--x-soft) !important;text-align:start !important}
+  .lf-mood-cover,.lf-mood-cover::after {position:absolute;inset:0;z-index:-1}
+  .lf-mood-cover::after {content:"";z-index:0;background:linear-gradient(0deg,#0b0b12eb,transparent 115%),#100f2029}
+  .lf-mood-cover img {width:100%;height:100%;object-fit:cover;object-position:50% 33%}
+  .lf-app .lf-explore-studio .lf-explore-mood-grid .lf-explore-mood-icon {padding:0 !important;width:24px !important;height:24px !important;background:none !important;box-shadow:none !important;border:none !important}
+  .lf-app .lf-explore-studio .lf-explore-mood-grid .lf-explore-mood:has(.lf-mood-cover) :is(strong,svg,.lf-explore-mood-icon) {color:white !important;text-shadow:0 1px 6px #0004}
+  .lf-app .lf-explore-studio .lf-explore-mood strong {font-size:15px !important;font-weight:650 !important;line-height:1.25 !important}
+  .lf-app .lf-explore-studio .lf-explore-category-grid {padding:0 var(--x-pad) !important;gap:12px !important}
+  .lf-app .lf-explore-studio .lf-explore-browse .lf-explore-category {position:relative !important;overflow:hidden !important;border-radius:19px !important;box-shadow:none !important;border:0 !important;height:108px !important;min-height:0 !important;display:flex !important;align-items:center !important;justify-content:start !important;isolation:isolate;background:var(--x-soft) !important;padding:13px !important}
+  .lf-app .lf-explore-studio .lf-explore-browse .lf-explore-category-art {position:absolute !important;inset:auto auto -12px !important;inset-inline-end:-5px !important;width:42% !important;height:auto !important;aspect-ratio:2/3;transform:rotate(11deg);border-radius:7px !important;box-shadow:0 5px 16px #0004 !important;overflow:hidden;z-index:-1}
+  .lf-app .lf-explore-studio[dir=rtl] .lf-explore-category-art {transform:rotate(-11deg)}
+  .lf-app .lf-explore-studio .lf-explore-category-art :is(img,.lf-cover-surface) {width:100% !important;height:100% !important;object-fit:cover !important}
+  .lf-app .lf-explore-studio .lf-explore-category-copy {display:block !important;max-width:63% !important;text-align:start !important;overflow-wrap:anywhere}
+  .lf-app .lf-explore-studio .lf-explore-category-copy strong {font-size:16px !important;line-height:1.4 !important;white-space:normal !important}
+  .lf-app .lf-explore-studio .lf-explore-category-copy svg {display:none !important}
+  .lf-app .lf-explore-studio .lf-exp-collection-tile {background:var(--x-soft) !important;box-shadow:none !important;border:0 !important;border-radius:18px !important}
+  .lf-app .lf-explore-studio .lf-exp-collection-copy strong {white-space:normal !important;line-height:1.4}
+  .lf-app .lf-explore-studio .lf-exp-collection-copy small {display:none !important}
+  .lf-app .lf-explore-studio .lf-explore-catalog-status {padding-inline:var(--x-pad);text-align:start !important;color:var(--ui-muted) !important;font-size:13px !important}
+  .lf-app .lf-explore-studio :is(.lf-exp-genre-chip,.lf-exp-quick-chip,.lf-exp-genre-strip button):not([aria-pressed=true]) {background:var(--x-soft) !important;border:0 !important;box-shadow:none !important}
+  @media(max-width:380px){
+    .lf-app .lf-explore-studio .lf-pick-lenses button {font-size:13px !important;padding-inline:9px !important}
+    .lf-app .lf-explore-studio .lf-explore-feature {margin-top:4px !important}
+    .lf-app .lf-explore-studio .lf-explore-browse .lf-explore-category {height:94px !important;padding:10px !important}
+    .lf-app .lf-explore-studio .lf-explore-category-copy strong {font-size:14px !important}
+  }
+
+
+
+  html[dir] .lf-app.lf-app .lf-explore-studio .lf-explore-tabs [role=tab][aria-selected=true] {background:transparent !important;box-shadow:none !important}
+  html[dir] .lf-app.lf-app .lf-explore-studio .lf-explore-tabs [role=tab][aria-selected=true]::after {display:block !important;content:"" !important;position:absolute !important;inset:auto 1px 3px !important;height:3px !important;width:auto !important;background:currentColor !important}
+  .lf-app .lf-explore-studio.is-types .lf-explore-header {margin-top:0 !important}
+  .lf-app .lf-explore-studio .lf-explore-browse {margin:0 !important;padding:8px 0 22px !important;width:100% !important}
+  .lf-app .lf-explore-studio .lf-explore-browse>.lf-explore-category-grid {display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:12px !important;width:100% !important;margin:0 !important}
+  .lf-app .lf-explore-studio .lf-explore-category .lf-cover-message span {display:none !important}
+  .lf-app .lf-explore-studio .lf-explore-category .lf-cover-message {display:grid !important;place-items:center}
+  .lf-app .lf-explore-studio .lf-explore-category .lf-explore-category-art {transform:rotate(10deg) !important;inset-inline-end:-2% !important}
+  .lf-app .lf-explore-studio[dir=rtl] .lf-explore-category .lf-explore-category-art {transform:rotate(-10deg) !important}
+  .lf-app .lf-explore-studio .lf-explore-work .lf-exp-card-rating {top:auto !important;bottom:auto !important;inset-inline:6px auto !important;top:7px !important;max-width:54%}
+  .lf-app .lf-explore-studio .lf-explore-work .lf-exp-card-quick-add {inset-inline:auto 4px !important;top:4px !important;width:31px !important;height:31px !important;display:grid !important;place-items:center !important;padding:0 !important}
+  .lf-app .lf-explore-studio .is-list .lf-explore-work .lf-exp-card-quick-add {top:50% !important;inset-inline-end:12px !important}
+  .lf-app .lf-explore-studio .lf-explore-work .lf-exp-card-quick-add svg {width:17px !important;height:17px !important}
+  .lf-app .lf-explore-studio .lf-curated .lf-explore-pick {position:relative !important}
+  .lf-app .lf-explore-studio .lf-pick-feedback {position:absolute;top:0;inset-inline-end:0;width:44px;height:44px;padding:0;display:grid;place-items:center;isolation:isolate;color:white;z-index:3}
+  .lf-pick-feedback::before {content:"";position:absolute;inset:7px;border-radius:50%;background:#101014ad;backdrop-filter:blur(12px);z-index:-1}
+  .lf-app .lf-explore-studio .lf-pick-feedback svg {color:white !important;stroke:white !important}
+  @media(max-width:360px){
+    .lf-app .lf-explore-studio .lf-explore-work .lf-exp-card-rating {font-size:10px !important;padding-inline:4px !important}
+    .lf-app .lf-explore-studio .lf-curated .lf-explore-picks {gap:9px !important}
+    .lf-app .lf-explore-studio .lf-explore-mood-grid {grid-auto-columns:48% !important}
+  }
+
+
+
+  .lf-app .lf-explore-studio[dir=rtl] .lf-explore-work .lf-exp-card-rating {left:auto !important;right:6px !important}
+  .lf-app .lf-explore-studio[dir=rtl] .lf-explore-work .lf-exp-card-quick-add {right:auto !important;left:4px !important}
+  .lf-app .lf-explore-studio .lf-explore-work .lf-exp-card-inlib {inset-inline:auto 4px !important}
+  .lf-app .lf-explore-studio .lf-design-inline-search:focus-within {box-shadow:0 0 0 2px var(--ui-action) !important;outline:none !important}
+  html .lf-app .lf-explore-studio .lf-design-inline-search input:focus {box-shadow:none !important;outline:none !important}
+  .lf-app .lf-explore-studio .lf-explore-search-tools :is(button,select) {border:0 !important;border-radius:16px !important;box-shadow:none !important;background:var(--x-soft) !important;min-height:44px !important}
+  .lf-app .lf-explore-studio .lf-explore-quick-types button,.lf-app .lf-explore-studio .lf-exp-quick-rail .lf-exp-pill:not(.is-active) {border:0 !important;box-shadow:none !important;background:var(--x-soft) !important}
+  .lf-app .lf-explore-studio .lf-explore-quick-types h2,.lf-app .lf-explore-studio .lf-explore-search-idle h2 {font-size:21px !important}
+  .lf-app .lf-explore-studio .lf-explore-search-idle .lf-explore-quick-types>div {display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:8px !important;padding:0 var(--x-pad) !important}
+  .lf-app .lf-explore-studio .lf-explore-search-idle .lf-explore-quick-types button {width:100% !important;min-height:44px !important;justify-content:start !important;border-radius:15px !important}
+  .lf-app .lf-explore-studio .lf-explore-dialog header {background:var(--ui-bg) !important}
+
+}

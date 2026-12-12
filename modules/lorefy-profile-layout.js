@@ -11,7 +11,10 @@
     {value:'reader', base:'reader', ar:'القارئ', en:'Reader'},
     {value:'card', base:'normal', ar:'بطاقة', en:'Card'},
     {value:'cinema', base:'immersive', ar:'سينمائي', en:'Cinema'},
-    {value:'minimal', base:'normal', ar:'بسيط', en:'Minimal'}
+    {value:'minimal', base:'normal', ar:'بسيط', en:'Minimal'},
+    {value:'halo', base:'normal', ar:'هالة', en:'Halo'},
+    {value:'signature', base:'normal', ar:'توقيع', en:'Signature'},
+    {value:'folio', base:'normal', ar:'غلاف', en:'Folio'}
   ];
   const find = value => LAYOUTS.find(layout => layout.value === value) || LAYOUTS[0];
   const normalize = value => find(value).value;

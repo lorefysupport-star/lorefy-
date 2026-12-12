@@ -128,6 +128,7 @@
     return h('div',{className:'lf-library-cinema-heading',dir:en?'ltr':'rtl',style:{direction:en?'ltr':'rtl'}},
       h('div',{className:'lf-library-cinema-title'},h('h1',null,en?'My Library':'مكتبتي'),
         props.total>0&&h('p',{className:'lf-library-cinema-count'},shelfCount(props.total,en))),
+      ...(props.groups?[h('button',{type:'button',className:'lf-groups-trigger','aria-label':en?'Manage shelves':'إدارة الرفوف',onClick:function(){props.groups.show();}},glyph('Folder',22)||glyph('Library',22)||(en?'Shelves':'رفوف'))]:[]),
       props.onExplore&&h('button',{type:'button',className:'lf-library-add','aria-label':en?'Add work':'إضافة عمل',title:en?'Add work':'إضافة عمل',onClick:props.onExplore},Plus&&h(Plus,{size:20,'aria-hidden':true})));
   }
   function Search(props){
@@ -146,12 +147,16 @@
     var h=root.React.createElement,en=props.language==='en',icons=root.NenIcons||{},options=props.formats||[];
     if(props.format&&!options.some(function(option){return option.value===props.format;}))options=options.concat({value:props.format,label:props.typeLabel?props.typeLabel(props.format):props.format,count:0});
     var label=en?'Browse options':'خيارات العرض',Icon=icons.SlidersHorizontal||icons.Settings;
-    var scope=props.order==='title'?(en?'Title order':'حسب العنوان'):props.order==='progress'?(en?'Reading progress':'تقدم القراءة'):'';
+    var scope=props.order==='title'?(en?'Title order':'حسب العنوان'):props.order==='progress'?(en?'Reading progress':'تقدم القراءة'):props.order==='author'?(en?'Author':'المؤلف'):props.order==='year'?(en?'Publication year':'سنة النشر'):'';
     return h(root.React.Fragment,null,
       h('label',{className:'lf-library-format-field'},icons.BookOpen&&h(icons.BookOpen,{size:17,'aria-hidden':true}),
         h('select',{value:props.format||'','aria-label':en?'Work type':'نوع العمل',onChange:function(event){props.onFormat(event.target.value);}},h('option',{value:''},en?'All formats':'كل الأنواع'),options.map(function(option){return h('option',{key:option.value,value:option.value},option.label+' · '+option.count);}))),
       h('button',{type:'button',id:'lf-library-browse-toggle',className:'lf-library-browse-toggle',title:label,'aria-label':scope?label+': '+scope:label,
-        'data-active':scope?'true':'false','aria-expanded':!!props.open,'aria-controls':'lf-library-browse-panel',onClick:function(){props.onOpen(!props.open);}},
+        'data-active':scope?'true':'false','aria-expanded':!!props.open,'aria-controls':'lf-library-browse-panel',onClick:function(e){
+          var page=e?.currentTarget?.closest?.('.lf-library-cinema');
+          if(page&&!props.open)page.scrollTop=0;
+          props.onOpen(!props.open);
+        }},
         Icon?h(Icon,{size:20,'aria-hidden':true}):label),
       h('div',{className:'lf-library-options lf-library-options-content',id:'lf-library-browse-panel',dir:en?'ltr':'rtl',hidden:!props.open,onKeyDown:function(e){
         if(e.key==='Escape'){props.onOpen(false);e.currentTarget.ownerDocument.getElementById('lf-library-browse-toggle').focus();e.stopPropagation();}
@@ -165,8 +170,9 @@
             h('span',null,compact?(en?'Compact':'مكثّف'):(en?'Large':'كبير')));
         })),
       h('div',{className:'lf-library-filter-tools',dir:en?'ltr':'rtl',style:{direction:en?'ltr':'rtl'}},
+      h('button',{type:'button',className:'lf-shelf-apply',onClick:function(e){props.onOpen(false);e.currentTarget.ownerDocument.getElementById('lf-library-browse-toggle')?.focus();}},en?'Done':'تم'),
       h('label',{className:'lf-library-order-field'},icons.ArrowDownWideNarrow&&h(icons.ArrowDownWideNarrow,{size:17,'aria-hidden':true}),
-        h('select',{value:props.order,'aria-label':en?'Sort library':'ترتيب المكتبة',onChange:function(event){props.onOrder(event.target.value);}},[['added',en?'Added order':'ترتيب الإضافة'],['title',en?'Title':'العنوان'],['progress',en?'Reading progress':'تقدم القراءة']].map(function(option){return h('option',{key:option[0],value:option[0]},option[1]);}))))));
+        h('select',{value:props.order,'aria-label':en?'Sort library':'ترتيب المكتبة',onChange:function(event){props.onOrder(event.target.value);}},[['added',en?'Added order':'ترتيب الإضافة'],['title',en?'Title':'العنوان'],['progress',en?'Reading progress':'تقدم القراءة'],['author',en?'Author':'المؤلف'],['year',en?'Publication year':'سنة النشر']].map(function(option){return h('option',{key:option[0],value:option[0]},option[1]);}))))));
   }
   var BATCH=42,views=new Map(),densityKey='lorefy.library.coverDensity.v1',returnTarget=null;
   function remember(owner,value){
@@ -180,10 +186,105 @@
     });
     return {rows:rows,counts:counts,formats:Array.from(formats.values()),pending:entries.length-rows.length};
   }
+  // Pins are a local view preference, never a reading status or a public favorite.
+  function readPins(owner){
+    try {
+      var value=JSON.parse(root.localStorage.getItem('lorefy.library.pins.v1:'+owner)||'[]');
+      return new Set(Array.isArray(value)?value.filter(function(id){return typeof id==='string';}):[]);
+    } catch(_){return new Set();}
+  }
+  function glyph(name,size){
+    var I=(root.NenIcons||{})[name];
+    return I&&root.React.createElement(I,{size:size||20,'aria-hidden':true});
+  }
+  function Pin(props){
+    var h=root.React.createElement,en=props.language==='en';
+    var label=props.active?(en?'Unpin':'إلغاء تثبيت'):(en?'Pin':'تثبيت');
+    return h('button',{type:'button',className:'lf-shelf-pin','aria-label':label+': '+props.work.title,
+      'aria-pressed':props.active,title:label,onClick:function(e){e.stopPropagation();props.change(String(props.work.id));}},
+      glyph('Pin',17)||glyph('Bookmark',17)||label);
+  }
+  function readingQueue(rows,progress,pins){
+    var active=[],started=[],waiting=[];
+    rows.forEach(function(row){
+      var saved=savedUnit(row.m,progress&&progress[row.id]);
+      if(saved&&saved.total&&saved.current>=saved.total)return;
+      (pins.has(row.id)?active:saved?started:waiting).push(row);
+    });
+    return active.concat(started,waiting).slice(0,10);
+  }
+  function Desk(props){
+    var React=root.React,h=React.createElement,en=props.language==='en',model=props.model;
+    var queue=React.useMemo(function(){
+      return readingQueue(model.results.filter(function(row){return row.st===props.reading;}),props.progress,model.pins);
+    },[model.results,props.progress,model.pins,props.reading]);
+    if(!queue.length)return null;
+    return h('section',{className:'lf-shelf-desk',dir:en?'ltr':'rtl','aria-label':en?'Continue reading':'تابع القراءة'},
+      h('header',null,h('h2',null,en?'Continue reading':'تابع القراءة'),
+        model.counts[props.reading]>1&&h('button',{type:'button',onClick:props.onAll},en?'See all':'عرض الكل',glyph(en?'ChevronRight':'ChevronLeft',15))),
+      h('div',{className:'lf-shelf-rail'},queue.map(function(row){
+        var w=row.m,s=savedUnit(w,props.progress&&props.progress[row.id]),src=props.cover(w);
+        var label=s?(s.total?stepLabel(s,props.language,true):en?s.current+' '+s.unit.en:'ال'+s.unit.ar+' '+s.current):(en?'Just started':'بداية القراءة');
+        var pct=s&&s.total?Math.floor(100*s.current/s.total):null;
+        return h('article',{key:row.id,className:'lf-shelf-now','data-work-id':row.id,'data-work-title':w.title},
+          src&&h('img',{className:'lf-shelf-wash',alt:'',src:src,loading:'lazy',decoding:'async',onError:function(e){e.currentTarget.hidden=true;}}),
+          h('button',{type:'button',className:'lf-shelf-book','aria-label':(en?'Open ':'فتح ')+w.title,onClick:function(){props.onOpen(w);}},
+            h('span',{'aria-hidden':true},Array.from(w.title||'')[0]),
+            src&&h('img',{className:'lf-shelf-artwork',alt:'',src:src,loading:'lazy',decoding:'async','data-fallback':props.fallback(w),onError:props.onCoverError})),
+          h('div',{className:'lf-shelf-detail'},
+            h('button',{type:'button',className:'lf-shelf-name',onClick:function(){props.onOpen(w);}},h('strong',{dir:'auto','data-no-translate':'1'},w.title),
+              w.auth&&h('small',{dir:'auto','data-no-translate':'1'},w.auth)),
+            h('span',{className:'lf-shelf-place'},label,pct!==null&&h('b',{dir:'ltr'},pct+'%')),
+            pct!==null&&h('progress',{value:pct,max:100,'aria-label':label}),
+            h('button',{type:'button',className:'lf-shelf-update','aria-label':(en?'Update progress: ':'تحديث التقدم: ')+w.title,
+              onClick:function(){props.onEdit(w);}},glyph('BookOpen',16),en?'Update progress':'تحديث التقدّم')));
+      })));
+  }
+  function Navigator(props){
+    var React=root.React,h=React.createElement,en=props.language==='en',ref=React.useRef(null);
+    var position=React.useState(0),index=Math.min(position[0],props.rows.length-1),row=props.rows[index];
+    React.useEffect(function(){
+      var grid=ref.current.previousElementSibling;
+      function sync(){position[1](Number(grid.dataset.index)||0);}
+      sync();grid.addEventListener('shelf-focus',sync);
+      return function(){grid.removeEventListener('shelf-focus',sync);};
+    },[]);
+    function move(value){root.LorefyLibraryView.stepTo(ref.current.previousElementSibling,value);}
+    function arrow(delta){
+      var forward=delta>0,label=forward?(en?'Next':'التالي'):(en?'Previous':'السابق');
+      return h('button',{type:'button',disabled:forward?index>=props.rows.length-1:index===0,'aria-label':label,onClick:function(){move(index+delta);}},
+        glyph(forward===en?'ChevronRight':'ChevronLeft',22)||label);
+    }
+    return h('div',{ref:ref,className:'lf-scene-nav',dir:en?'ltr':'rtl'},row&&h(React.Fragment,null,
+      h('div',{className:'lf-scene-tools'},arrow(-1),
+        props.model.shelves&&h('button',{type:'button','aria-label':en?'Work actions':'خيارات العمل',onClick:function(){props.model.shelves.show(row.id);}},glyph('Ellipsis',22)||'•••'),
+        h(Pin,{work:row.m,language:props.language,active:props.model.pins.has(String(row.id)),change:props.model.onPin}),
+        h('button',{type:'button',className:'lf-scene-edit',onClick:function(){props.edit(row.m);},'aria-label':(en?'Edit: ':'تعديل ')+row.m.title},
+          glyph('Pencil',17)||glyph('BookOpen',17),en?'Edit':'تعديل'),arrow(1)),
+      h('label',{className:'lf-scene-scrub'},
+        h('input',{type:'range',min:0,max:Math.max(0,props.rows.length-1),value:index,disabled:props.rows.length===1,
+          'aria-label':en?'Browse works':'تصفّح الأعمال','aria-valuetext':row.m.title,
+          onChange:function(e){root.LorefyLibraryView.stepTo(ref.current.previousElementSibling,Number(e.target.value),true);}}),
+        h('span',{dir:'ltr'},(index+1)+' / '+props.rows.length))));
+  }
+  function ShelfTitle(props){
+    var h=root.React.createElement,en=props.language==='en';
+    return h('div',{className:'lf-shelf-title'},h('h2',null,props.label),
+      root.LorefyLibraryView?.pageOptions&&h('label',{className:'lf-scene-picker'},
+        h('select',{'aria-label':en?'Layout':'طريقة العرض',onChange:function(e){root.LorefyLibraryView.setPageMode(e.target.value);}},
+          root.LorefyLibraryView.pageOptions(props.language).map(function(item){return h('option',{key:item.mode,value:item.mode},item.label);})),
+        glyph('ChevronDown',14)),
+      h('button',{type:'button','aria-pressed':props.only,onClick:props.onOnly,title:en?'Pins are saved on this device':'التثبيت محفوظ على هذا الجهاز'},
+        glyph('Pin',16)||glyph('Bookmark',16),en?'Pinned':'المثبّتة',h('b',null,props.count)));
+  }
   function selectRows(rows,props){
     var query=String(props.query||'').trim();
     var results=rows.filter(function(row){return (props.status==='all'||row.st===props.status)&&(!query||props.matches(row.m,query));});
-    if(props.order==='title')results.sort(function(a,b){return a.m.title.localeCompare(b.m.title);});
+    if(props.order==='title'||props.order==='author'){
+      var field=props.order==='title'?'title':'auth',collator=new Intl.Collator(props.language==='en'?'en':'ar',{numeric:true,sensitivity:'base'});
+      results.sort(function(a,b){return (!a.m[field])-(!b.m[field])||collator.compare(a.m[field]||'',b.m[field]||'');});
+    }
+    if(props.order==='year')results.sort(function(a,b){return (Number(b.m.yr)||0)-(Number(a.m.yr)||0);});
     if(props.order==='progress')results=results.map(function(row,index){return {row:row,index:index,value:Number(props.percentage(row.m,props.getProgress(row.m)))||0};}).sort(function(a,b){return b.value-a.value||a.index-b.index;}).map(function(entry){return entry.row;});
     return results;
   }
@@ -204,7 +305,26 @@
     var typeKey=props.typeKey||function(value){return String(value||'').trim().toLowerCase();};
     var formatState=React.useState(function(){return {owner:owner,value:saved&&saved.format||''};}),formatValue=formatState[0],setFormat=formatState[1];
     var format=formatValue.owner===owner?formatValue.value:saved&&saved.format||'';
-    var context=JSON.stringify([owner,props.status,format,query,props.order]);
+    var pinState=React.useState(function(){return {owner:owner,ids:readPins(owner),only:!!saved?.only};});
+    var state=React.useMemo(function(){
+      return pinState[0].owner===owner?pinState[0]:{owner:owner,ids:readPins(owner),only:false};
+    },[owner,pinState[0]]);
+    var pins=state.ids,only=state.only;
+    var account=React.useRef(owner);account.current=owner;
+    var shelves=root.LorefyShelves?.useShelves(owner,saved,props,account),group=shelves?.group;
+    var context=JSON.stringify([owner,props.status,format,query,props.order,only,group?.id]);
+    function togglePin(id){
+      if(active.current!==context||!Object.prototype.hasOwnProperty.call(props.library,id))return;
+      var next=new Set(pins);
+      if(next.has(id))next.delete(id);else next.add(id);
+      try{root.localStorage.setItem('lorefy.library.pins.v1:'+owner,JSON.stringify(Array.from(next)));}
+      catch(error){root.LorefyUI?.toast?.(props.language==='en'?'Could not save pin':'تعذّر حفظ التثبيت');return;}
+      root.LorefyShelves?.feedback();
+      pinState[1]({owner:owner,ids:next,only:only});
+    }
+    function filterPins(value){
+      if(active.current===context)pinState[1]({owner:owner,ids:pins,only:!!value});
+    }
     var initial=saved&&saved.context===context?saved:{context:context,limit:BATCH,scroll:0};
     var paging=React.useState(function(){return initial;}),page=paging[0],setPage=paging[1];
     var limit=page.context===context?page.limit:initial.limit,node=React.useRef(null),active=React.useRef(null),restored=React.useRef(null);
@@ -217,24 +337,37 @@
     },[owner]);
     var data=React.useMemo(function(){return snapshot(props.library,props.getWork,typeKey,props.typeLabel);},[owner,props.library,revision,props.language]);
     var scoped=React.useMemo(function(){
-      if(!format)return {rows:data.rows,counts:data.counts};
-      var rows=[],counts=Object.create(null);data.rows.forEach(function(row){if(row.format!==format)return;rows.push(row);counts[row.st]=(counts[row.st]||0)+1;});return {rows:rows,counts:counts};
-    },[data,format]);
-    var results=React.useMemo(function(){return selectRows(scoped.rows,Object.assign({},props,{query:query}));},[scoped,props.status,query,props.order,props.progress]);
+      if(!format&&!group)return {rows:data.rows,counts:data.counts};
+      var rows=[],counts=Object.create(null);data.rows.forEach(function(row){if((format&&row.format!==format)||(group&&!shelves.test(row,group)))return;rows.push(row);counts[row.st]=(counts[row.st]||0)+1;});return {rows:rows,counts:counts};
+    },[data,format,group,group?.smart?props.progress:null]);
+    var sorted=React.useMemo(function(){
+      var ordered=group&&!group.smart&&props.order==='added'?root.LorefyShelves.ordered(scoped.rows,group.ids):scoped.rows;
+      return selectRows(ordered,Object.assign({},props,{query:query}));
+    },[scoped,props.status,query,props.order,props.progress]);
+    var pinned=React.useMemo(function(){return sorted.filter(function(row){return pins.has(row.id);});},[sorted,pins]);
+    var results=only?pinned:sorted;
     var checkpointPick=React.useMemo(function(){
-      if(!props.readingStatus||query.trim())return null;
+      if(!props.readingStatus||only||query.trim())return null;
       if(props.status===props.readingStatus)return closestToFinish(results,props.progress);
       return props.status==='all'?closestToFinish(results.filter(function(row){return row.st===props.readingStatus;}),props.progress):null;
-    },[results,props.progress,props.status,props.readingStatus,query]);
+    },[results,props.progress,props.status,props.readingStatus,query,only]);
     React.useLayoutEffect(function(){
       if(!node.current)return;
+      var target=returnTarget;returnTarget=null;
+      if(target&&target.context===context){
+        var grid=node.current.querySelector?.('.lf-library-grid');
+        // Size the restored shelf before the transition measures the return cover.
+        if(grid){
+          grid.dataset.restoreWork=target.id;
+          root.LorefyLibraryView?.mount(root.document,root.localStorage);
+        }
+      }
       if(initial.scroll>0||restored.current===node.current){
         if(node.current.scrollTo)node.current.scrollTo({top:initial.scroll,behavior:'instant'});
         else node.current.scrollTop=initial.scroll;
       }
       restored.current=node.current;
-      var target=returnTarget;returnTarget=null;
-      if(!target||target.context!==context)return;
+      if(!target||target.context!==context||!target.keyboard)return;
       var frame=root.requestAnimationFrame(function(){
         if(!node.current||root.document.activeElement!==root.document.body)return;
         var cards=node.current.querySelectorAll('.lf-library-card[data-work-id]');
@@ -245,27 +378,36 @@
       return function(){root.cancelAnimationFrame(frame);};
     },[context]);
     React.useEffect(function(){
-      var previous=views.get(owner);remember(owner,{context:context,query:query,format:format,externalQuery:props.query,limit:limit,scroll:previous&&previous.context===context?previous.scroll:0});
+      var previous=views.get(owner);remember(owner,{context:context,group:group?.id,only:only,query:query,format:format,externalQuery:props.query,limit:limit,scroll:previous&&previous.context===context?previous.scroll:0});
     },[owner,context,limit]);
-    return props.render({browseOpen:browse[0],onBrowse:browse[1],density:densityState[0],onDensity:onDensity,checkpointPick:checkpointPick,rows:scoped.rows,counts:scoped.counts,total:data.rows.length,formats:data.formats,format:format,pending:data.pending,results:results,visible:results.slice(0,limit),empty:!results.length&&!data.pending,hasMore:results.length>limit,query:query,
+    return props.render({shelves:shelves,allRows:data.rows,onlyPins:only,onOnly:filterPins,pins:pins,pinCount:pinned.length,onPin:togglePin,browseOpen:browse[0],onBrowse:browse[1],density:densityState[0],onDensity:onDensity,checkpointPick:checkpointPick,rows:scoped.rows,counts:scoped.counts,total:data.rows.length,formats:data.formats,format:format,pending:data.pending,results:results,visible:results.slice(0,limit),empty:!results.length&&!data.pending,hasMore:results.length>limit,query:query,
       onQuery:function(value){if(active.current!==context)return;setQuery({owner:owner,external:props.query,value:String(value)});},
       onFormat:function(value){if(active.current!==context)return;setFormat({owner:owner,value:value?typeKey(value):''});},
       onMore:function(){if(active.current!==context)return;setPage(function(previous){return {context:context,limit:Math.min(results.length,(previous.context===context?previous.limit:limit)+BATCH)};});},
       pageProps:{'data-cover-density':densityState[0],ref:node,onClickCapture:function(event){
         returnTarget=null;
-        if(event.detail!==0||!event.target.closest)return;
+        if(!event.target.closest)return;
         var open=event.target.closest('.lf-cover-open'),card=open&&open.closest('.lf-library-card[data-work-id]');
-        if(card)returnTarget={context:context,id:card.dataset.workId};
-      },onScroll:function(event){if(active.current!==context)return;remember(owner,{context:context,query:query,format:format,externalQuery:props.query,limit:limit,scroll:event.currentTarget.scrollTop});}}});
+        if(card)returnTarget={context:context,id:card.dataset.workId,keyboard:event.detail===0};
+      },onScroll:function(event){if(active.current!==context)return;remember(owner,{context:context,group:group?.id,only:only,query:query,format:format,externalQuery:props.query,limit:limit,scroll:event.currentTarget.scrollTop});}}});
   }
   function Empty(props){
     var h=root.React.createElement,en=props.language==='en',search=!!String(props.query||'').trim(),icons=root.NenIcons||{},Icon=search?icons.Search:icons.BookOpen;
+    if(props.onlyPins)return h('div',{className:'lf-empty-state lf-library-empty',role:'status'},
+      glyph('Pin',32)||glyph('Bookmark',32),h('strong',null,en?'No pins here':'ما فيه أعمال مثبّتة هنا'),
+      h('p',null,en?'Use the pin on a cover to keep it here on this device.':'اضغط على دبوس الغلاف لتثبيت العمل هنا على هذا الجهاز.'),
+      h('button',{type:'button',onClick:props.onReset},en?'Show all works':'عرض كل الأعمال'));
     return h('div',{className:'lf-empty-state lf-library-empty',role:'status'},
-      Icon&&h(Icon,{size:32,'aria-hidden':true}),
+      !search&&!props.filtered&&!props.format
+        ? h('div',{className:'lf-shelf-art','aria-hidden':true},['moon','sun','star'].map(function(mark){
+            var Symbol=icons[mark==='moon'?'Moon':mark==='sun'?'Sun':'Star'];
+            return h('span',{key:mark},Symbol&&h(Symbol,{size:26}));
+          }))
+        : Icon&&h(Icon,{size:32,'aria-hidden':true}),
       h('strong',null,search||props.format?(en?'No matching works':'لا توجد أعمال مطابقة'):(props.filtered?(props.status&&root.LorefyI18n?root.LorefyI18n.readingStatusEmpty(props.status,props.language):(en?'No works in this collection':'لا توجد أعمال بهذه الحالة')):(en?'Your library starts here':'مكتبتك تبدأ هنا'))),
       h('p',null,search?(en?'Try a different title or author.':'جرّب عنوانًا أو مؤلفًا آخر.'):props.filtered?(en?'Try another format or reading status.':'جرّب نوعًا أو حالة قراءة أخرى.'):(en?'Keep the stories you want to return to.':'احتفظ بالأعمال التي تود العودة إليها.')),
       h('button',{type:'button',onClick:search?props.onClear:props.filtered&&props.onReset?props.onReset:props.onExplore},en?(search?'Clear search':props.filtered&&props.onReset?'Show all works':'Explore works'):(search?'مسح البحث':props.filtered&&props.onReset?'عرض كل الأعمال':'استكشف الأعمال')));
   }
-  var api={shelfCount:shelfCount,libraryStats:libraryStats,formatShares:formatShares,Insights:Insights,NextPick:NextPick,CheckpointLink:CheckpointLink,closestToFinish:closestToFinish,hasTotal:hasTotal,checkpoint:checkpoint,percentage:percentage,Heading:Heading,Search:Search,Summary:Summary,Tools:Tools,Empty:Empty,Collection:Collection};
+  var api={Navigator:Navigator,Desk:Desk,ShelfTitle:ShelfTitle,Pin:Pin,readingQueue:readingQueue,shelfCount:shelfCount,libraryStats:libraryStats,formatShares:formatShares,Insights:Insights,NextPick:NextPick,CheckpointLink:CheckpointLink,closestToFinish:closestToFinish,hasTotal:hasTotal,checkpoint:checkpoint,percentage:percentage,Heading:Heading,Search:Search,Summary:Summary,Tools:Tools,Empty:Empty,Collection:Collection};
   root.LorefyLibraryCinema=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

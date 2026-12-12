@@ -259,6 +259,7 @@
       const source = custom || (root.LorefyCoverAPI && root.LorefyCoverAPI.primary ? root.LorefyCoverAPI.primary(work) : work.cover || work.sourceCoverUrl || work.sourceCover || work.coverImage || work.image || work.img || '');
       return safeImage(root.LorefyCoverAPI && root.LorefyCoverAPI.displayUrl ? root.LorefyCoverAPI.displayUrl(source) : source);
     };
+    const favoriteView = ['podium','prints','index'].includes(appearance.library_view) ? ' is-' + appearance.library_view + '-view' : tileView;
     const spineHeight = work => root.LorefyLibraryView ? root.LorefyLibraryView.spineHeight(work.title) : 188;
     const profileSpineHeight = work => root.LorefyLibraryView && root.LorefyLibraryView.profileSpineHeight ? root.LorefyLibraryView.profileSpineHeight(work.title) : 188;
     const spineCover = work => h('span', {className:'lf-library-cover'}, image(ownerCover(work),work.title), h('span',{className:'lf-library-spine-title','data-no-translate':true,dir:'auto'},work.title));
@@ -292,7 +293,7 @@
     function shelf(kind, items) {
       return h('section', { className:'lf-reader-shelf', 'data-profile-shelf':kind, 'aria-label':kind === 'works' ? 'الأعمال المفضلة' : 'الشخصيات المفضلة' },
         h('header', { className:'lf-reader-shelf-head' }, h('h2', null, kind === 'works' ? 'الأعمال المفضلة' : 'الشخصيات المفضلة')),
-        items.length ? h('div', { className:'lf-reader-shelf-rail' + (kind==='works' && spine ? ' is-spine-view' : kind==='works' && showcase ? ' is-showcase-view' : kind==='works' && appearance.library_view==='shelf' ? ' is-favorite-list' : kind==='works' ? tileView : ''),
+        items.length ? h('div', { className:'lf-reader-shelf-rail' + (kind==='works' && spine ? ' is-spine-view' : kind==='works' && showcase ? ' is-showcase-view' : kind==='works' && appearance.library_view==='shelf' ? ' is-favorite-list' : kind==='works' ? favoriteView : ''),
           'data-library-view':kind==='works' ? appearance.library_view : undefined,
           style:kind==='works' && spine ? {'--profile-spine-count':Math.min(items.length,7)} : undefined }, ...items)
           : ready && h('p', {className:'lf-reader-empty', 'data-visitor-shelf-empty':kind}, root.document?.documentElement?.lang==='en'

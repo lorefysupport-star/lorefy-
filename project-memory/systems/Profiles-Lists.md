@@ -6,6 +6,33 @@ aliases: ["بروفايل", "شخص", "لست", "قوائم", "مفضلة", "pro
 ---
 # البروفايلات والمفضلة واللستات
 
+2026-12-13 — Portrait 02 supersedes the six-style and seven-view counts below.
+[Layout](../../modules/lorefy-profile-layout.js) adds Halo, Signature and Folio. [Views](../../modules/lorefy-library-view.js)
+keeps Podium, Prints and Index separate from the Library page. [CSS](../../styles/lorefy-portrait.css) isolates
+Flow from the tab bar and sizes banner art independently of handles and nameplates. [Public appearance](../../modules/lorefy-public-appearance.js),
+[reader cards](../../modules/lorefy-user-discovery.js) and [visitor profile](../../modules/lorefy-public-profile.js)
+accept the new choices. The [projection migration](../../supabase/migrations/20261213010000_profile_portrait_options.sql)
+is pending review and deployment. Existing servers can fall back to Normal and Covers.
+
+Verified 808 focused Node tests, matching copies in both iOS web asset trees, and 180 Chrome demo
+cases with page border, avatar frame and studio nameplate (9 styles × 10 displays at Arabic light
+390px and English dark 320px). Checked Flow tap-to-center, End key and opening the centered work.
+Live visitor sync, migration execution and native devices remain unverified.
+
+2026-12-13 — [Portrait](../../styles/lorefy-portrait.css) now finishes the six existing profile styles
+and seven favorites views. It supersedes the earlier single-stylesheet note below.
+[App](../../uploads/files/lorefy-app.js) uses favorite covers for an eligible default owner banner
+and supplies saved works for the [picker](../../modules/lorefy-interface-settings.js).
+[Sections](../../modules/lorefy-profile-sections.js) builds a swipe and keyboard gallery from displayed
+works and searches only lists available to that viewer. [Reader layout](../../modules/lorefy-reader-layout.js)
+omits completed checklist items and empty history grids. No new storage contract.
+
+701 focused Node tests passed. Local Chrome demo exercised 42 style/view combinations each at
+390 px Arabic dark and 320 px English light. After saving, each applied the selected style and
+view with no horizontal page overflow. Also checked gallery to work detail as owner and visitor,
+and Arabic and English list search on local fixtures. Matched the changed assets in both iOS web
+copies. Physical device, live account sync and production service behavior remain unverified.
+
 [[sessions/2026-12-11-Codex-UI-UX-Round-2]] checks owner profile control names and reader library focus
 using local fixtures. Work share editor keyboard checks leave native export open.
 

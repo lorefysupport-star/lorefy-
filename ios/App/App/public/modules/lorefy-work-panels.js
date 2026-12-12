@@ -122,7 +122,22 @@
   var h=root.React.createElement,en=p.language==='en',labels=(p.choices||[]).map(function(value){return root.LorefyI18n.readingStatusLabel(value,p.language);});
   var icons=['BookOpen','Check','Bookmark','Pause','Archive'],current=function(){return alive.current&&(!p.isCurrent||p.isCurrent());};
   var options=p.choices||[],progress=p.progress||{};
-  function field(key,label){return h('label',{className:'lf-studio-field',key:key},h('span',null,label),h('input',{type:'number',min:0,step:1,inputMode:'numeric','data-progress-field':key,value:progress[key]||'',onChange:function(e){if(current())p.onProgress(key,e.target.value);}}));}
+  function field(key,label){
+    var stepper=key===(p.isText?'page':'chapter');
+    function change(delta){
+      if(current())p.onProgress(key,String(Math.max(0,(parseInt(progress[key],10)||0)+delta)));
+    }
+    function step(delta){
+      var add=delta>0;
+      return h('button',{type:'button',className:'lf-place-step',disabled:!add&&!Number(progress[key]),
+        'aria-label':(add?(en?'Increase ':'زيادة '):(en?'Decrease ':'إنقاص '))+label,onClick:function(){change(delta);}},add?'+':'−');
+    }
+    return h('div',{className:'lf-studio-field'+(stepper?' lf-place-main':''),key:key},
+      h('label',{htmlFor:'lf-place-'+key},label),
+      h('div',{className:'lf-place-value'},stepper&&step(-1),
+        h('input',{id:'lf-place-'+key,type:'number',min:0,step:1,inputMode:'numeric','data-progress-field':key,value:progress[key]||'',onChange:function(e){if(current())p.onProgress(key,e.target.value);}}),
+        stepper&&step(1)));
+  }
   return Panel({language:p.language,isCurrent:p.isCurrent,onClose:p.onClose,title:en?'Reading status':'حالة القراءة',className:'lf-work-status-sheet lf-status-studio',compactHeader:true,
    body:h(root.React.Fragment,null,
     h('div',{className:'lf-studio-work'},h('img',{src:p.cover,alt:'',decoding:'async'}),h('div',null,h('h3',{dir:'auto',title:p.work.title},p.work.title),h('small',null,p.typeLabel||p.work.type))),

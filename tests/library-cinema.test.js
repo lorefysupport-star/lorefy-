@@ -50,7 +50,7 @@ test('Library cinema is isolated and preserves the four original view modes and 
  assert.match(css,/\.lf-library-cinema/);assert.doesNotMatch(css,/\.lf-profile-page|\.lf-explore-studio/);
  assert.match(css,/not\(\.is-shelf-view\):not\(\.is-spine-view\):not\(\.is-showcase-view\)/);
  assert.ok(index.indexOf('modules/lorefy-library-cinema.js')<index.indexOf('src="uploads/files/lorefy-app.js'));
- const view=require('../modules/lorefy-library-view.js');assert.deepEqual(view.options('en').map(x=>x.mode),['grid','spines','showcase','shelf','flow','stack','mosaic']);
+ const view=require('../modules/lorefy-library-view.js');assert.deepEqual(view.options('en').map(x=>x.mode),['grid','spines','showcase','shelf','flow','stack','mosaic','podium','prints','index']);
 });
 test('Library header cancels legacy title padding and absolute layout controls',()=>{
  const css=fs.readFileSync('styles/lorefy-library-cinema.css','utf8');

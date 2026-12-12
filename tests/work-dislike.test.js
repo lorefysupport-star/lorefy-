@@ -106,7 +106,7 @@ test('work votes: a tap moves the count at once, the server total wins, and a fa
  assert.deepEqual(h.states.at(-1).votes,{likes:9,dislikes:4,mine:1},'restored to the state before the tap');assert.match(h.toasts.at(-1),/Could not save/);
 });
 test('work votes live behind two guarded functions with the reaction rate limit',()=>{
- const sql=fs.readFileSync('supabase/migrations/20261204210000_work_votes.sql','utf8');
+ const sql=fs.readFileSync('supabase/migrations/20261204210000_work_votes.sql','utf8').replace(/\r\n/g,'\n');
  for(const guard of ['primary key (work_id, user_id)','alter table public.work_votes enable row level security;\nrevoke all on table public.work_votes from public, anon, authenticated;',
   'perform private.consume_reaction_quota();','grant execute on function public.set_work_vote(text, integer) to authenticated;',
   'where auth.uid() is not null and work_id ='])assert.ok(sql.includes(guard),guard);

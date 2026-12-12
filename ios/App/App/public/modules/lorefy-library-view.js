@@ -10,7 +10,9 @@
   var PAGE_KEY = 'lorefy.library.page.view.v1';
   var activeMode = null, activePageMode = null;
 
+  var profileOnly = ['podium','prints','index'];
   function normalizeMode(value) {
+    if (profileOnly.includes(value)) return value;
     return ['spines', 'shelf', 'showcase', 'flow', 'stack', 'mosaic'].indexOf(value) >= 0 ? value : 'grid';
   }
 
@@ -23,8 +25,75 @@
       { mode:'shelf', icon:'list', label:english ? 'List' : 'قائمة' },
       { mode:'flow', icon:'gallery-horizontal', label:english ? 'Flow' : 'انسيابي' },
       { mode:'stack', icon:'layers', label:english ? 'Stack' : 'مكدّس' },
-      { mode:'mosaic', icon:'layout-dashboard', label:english ? 'Mosaic' : 'فسيفساء' }
+      { mode:'mosaic', icon:'layout-dashboard', label:english ? 'Mosaic' : 'فسيفساء' },
+      { mode:'podium', icon:'trophy', label:english ? 'Podium' : 'المنصّة' },
+      { mode:'prints', icon:'images', label:english ? 'Prints' : 'لقطات' },
+      { mode:'index', icon:'list-ordered', label:english ? 'Index' : 'فهرس' }
     ];
+  }
+
+  // The immersive layouts belong to the private Library, never to public profile data.
+  var scenes=['flow','fan','deck','orbit','gallery','film','cinema'];
+  function pageModeOf(value){if(profileOnly.includes(value))return 'flow';return scenes.includes(value)||value==='wood'?value:normalizeMode(value);}
+  function pageOptions(language){
+    var list=options(language),en=language==='en';
+    return [list[4],
+      {mode:'cinema',icon:'clapperboard',label:en?'Cinema':'سينمائي'},
+      {mode:'wood',icon:'library',label:en?'Bookcase':'مكتبة 3D'},
+      {mode:'fan',icon:'gallery-thumbnails',label:en?'Fan':'مروحة'},
+      {mode:'deck',icon:'layers',label:en?'Deck':'بطاقات'},
+      {mode:'orbit',icon:'orbit',label:en?'Orbit':'مدار'},
+      {mode:'gallery',icon:'panels-top-left',label:en?'Gallery':'معرض'},
+      {mode:'film',icon:'film',label:en?'Film':'شريط'}
+    ].concat(list.filter(function(item){return item.mode!=='flow'&&!profileOnly.includes(item.mode);}));
+  }
+  function reduced(){return root.document?.documentElement?.dataset.lorefyMotion==='reduced'||root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;}
+  function stepTo(grid,index,instant){
+    var card=grid.children[index];
+    if(!card)return;
+    var a=card.getBoundingClientRect(),b=grid.getBoundingClientRect();
+    grid.scrollTo({left:grid.scrollLeft+a.left+a.width/2-b.left-b.width/2,behavior:instant||reduced()?'instant':'smooth'});
+  }
+  function bindScene(grid,profile=false){
+    if(grid.dataset.boundScene)return;
+    grid.dataset.boundScene='true';
+    var drag=null,blocked=false;
+    function enabled(){return grid.classList.contains('is-flow-view');}
+    grid.addEventListener('pointerdown',function(e){
+      blocked=false;
+      if(enabled()&&!e.target.closest('.lf-cover-retry')&&e.pointerType==='mouse'&&e.button===0)drag={x:e.clientX,start:grid.scrollLeft,id:e.pointerId};
+    });
+    grid.addEventListener('dragstart',function(e){if(enabled())e.preventDefault();});
+    grid.addEventListener('pointermove',function(e){
+      if(!drag||drag.id!==e.pointerId||!e.buttons)return;
+      var dx=e.clientX-drag.x;
+      if(!blocked&&Math.abs(dx)<5)return;
+      if(!blocked){grid.setPointerCapture(e.pointerId);grid.classList.add('is-dragging');blocked=true;}
+      grid.scrollLeft=drag.start-dx;
+    });
+    function release(){
+      if(drag&&blocked)grid.classList.remove('is-dragging');
+      drag=null;
+    }
+    ['pointerup','pointercancel','lostpointercapture'].forEach(function(name){grid.addEventListener(name,release);});
+    grid.addEventListener('click',function(e){
+      if(!enabled())return;
+      var card=e.target.closest(profile?'[data-work-title],.lf-reader-cover.is-work':'.lf-library-card');
+      if(blocked&&e.detail){blocked=false;e.stopPropagation();e.preventDefault();return;}
+      if(!card||(profile && !e.detail)||card.dataset.center==='true'||e.target.closest('.lf-cover-retry'))return;
+      e.stopPropagation();e.preventDefault();stepTo(grid,Array.prototype.indexOf.call(grid.children,card));
+    },true);
+    grid.addEventListener('keydown',function(e){
+      if(!enabled()||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+      e.preventDefault();
+      var delta=(e.key==='ArrowRight'?1:-1)*(root.getComputedStyle(grid).direction==='rtl'?-1:1);
+      var visible=profile?Array.from(grid.children).filter(card=>card.offsetWidth):grid.children;
+      var index=e.key==='Home'?0:e.key==='End'?visible.length-1:Number(grid.dataset.index)+delta;
+      if(!visible[index])return;
+      var item=visible[index];
+      stepTo(grid,profile?Array.prototype.indexOf.call(grid.children,item):index);
+      (item.querySelector('.lf-cover-open')||item).focus({preventScroll:true});
+    });
   }
 
   function spineHeight(title) {
@@ -38,6 +107,7 @@
   }
 
   function favoriteLimit(mode) {
+    if (profileOnly.includes(mode)) return mode === 'podium' ? 3 : mode === 'index' ? 6 : 7;
     return mode === 'showcase' ? 3 : mode === 'spines' ? 7 : mode === 'flow' || mode === 'mosaic' ? 5 : 4;
   }
 
@@ -45,7 +115,7 @@
     var mode = normalizeMode(value), store = storage || root.localStorage;
     try {
       // Freeze the Library page's pre-split choice before the profile key moves on.
-      if (store.getItem(PAGE_KEY) == null) store.setItem(PAGE_KEY, savedMode(store));
+      if (store.getItem(PAGE_KEY) == null) store.setItem(PAGE_KEY, savedPageMode(store));
       store.setItem(KEY, mode);
     } catch (error) { return false; }
     activeMode = mode;
@@ -54,7 +124,7 @@
   }
 
   function setPageMode(value, storage) {
-    var mode = normalizeMode(value);
+    var mode = pageModeOf(value);
     try { (storage || root.localStorage).setItem(PAGE_KEY, mode); } catch (error) { return false; }
     activePageMode = mode;
     if (root.dispatchEvent && root.CustomEvent) root.dispatchEvent(new root.CustomEvent('lorefy:library-page-view-change', { detail:{mode:mode} }));
@@ -62,11 +132,13 @@
   }
 
   function applyMode(grid, buttons, mode) {
-    mode = normalizeMode(mode);
+    mode = pageModeOf(mode);
+    if(grid.dataset)grid.dataset.scene=mode;
+    grid.classList.toggle('is-wood-view',mode==='wood');
     grid.classList.toggle('is-shelf-view', mode === 'shelf');
     grid.classList.toggle('is-spine-view', mode === 'spines');
     grid.classList.toggle('is-showcase-view', mode === 'showcase');
-    grid.classList.toggle('is-flow-view', mode === 'flow');
+    grid.classList.toggle('is-flow-view', scenes.includes(mode));
     grid.classList.toggle('is-stack-view', mode === 'stack');
     grid.classList.toggle('is-mosaic-view', mode === 'mosaic');
     buttons.forEach(function (button) {
@@ -103,6 +175,12 @@
   function flowTilt(grid) {
     var cards = Array.prototype.slice.call(grid.children), box = grid.getBoundingClientRect();
     if (cards.length < 1) return;
+    // Measure the untransformed tile, not the rotated artwork inside it.
+    var profile = grid.matches?.('.lf-profile-favorites,.lf-reader-shelf-rail,.lf-reader-library-grid');
+    if(profile) {
+      cards = cards.filter(card=>card.offsetWidth>0);
+      if(!cards.length || !box.width)return;
+    }
     var center = box.left + box.width / 2;
     var step = cards.length > 1 ? Math.abs(cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left) : 0;
     step = step || cards[0].getBoundingClientRect().width || 1;
@@ -111,23 +189,49 @@
       var rect = card.getBoundingClientRect();
       return (rect.left + rect.width / 2 - center) / step;
     });
+    var scene=grid.dataset?.scene;
+    if(scene&&!scenes.includes(scene))return;
+    var nearest=distances.reduce(function(best,d,i){return Math.abs(d)<Math.abs(distances[best])?i:best;},0);
+    if(profile && grid.dataset.index!==String(nearest))grid.dataset.index=String(nearest);
+    if(scene&&grid.dataset.index!==String(nearest)){
+      grid.dataset.index=String(nearest);
+      grid.dispatchEvent(new root.Event('shelf-focus'));
+    }
     cards.forEach(function (card, index) {
       var distance = distances[index], d = Math.max(-1, Math.min(1, distance)) || 0;
+      if(profile && card.dataset.center!==String(index===nearest))card.dataset.center=String(index===nearest);
+      if(scene){
+        // Distant cards keep their clamped transform until they approach the viewport.
+        var bucket=distance>4?'right':distance< -4?'left':'';
+        if(bucket&&card.dataset.distant===bucket)return;
+        if(card.dataset.distant!==bucket)card.dataset.distant=bucket;
+        var focused=index===nearest;
+        if(card.dataset.center!==String(focused)){
+          card.dataset.center=String(focused);
+          var open=card.querySelector('.lf-cover-open');
+          if(open)open.tabIndex=focused?0:-1;
+        }
+        card.style.setProperty('--distance',Math.max(-4,Math.min(4,distance)).toFixed(3));
+        card.style.setProperty('--depth',Math.min(4,Math.abs(distance)).toFixed(3));
+      }
       card.style.setProperty('--fd', d.toFixed(3));
       card.style.setProperty('--fa', Math.abs(d).toFixed(3));
       card.style.setProperty('--fz', String(Math.max(1, 100 - Math.round(Math.abs(distance)))));
     });
   }
 
-  // Profile shelves (your favorites, a visitor's favorites and library) reuse the three newer views.
+  // Profile shelves (your favorites, a visitor's favorites and library) share the tile renderer.
   function decorateTiles(container, mode) {
-    ['flow', 'stack', 'mosaic'].forEach(function (name) { container.classList.toggle('is-' + name + '-view', mode === name); });
+    ['flow', 'stack', 'mosaic'].concat(profileOnly).forEach(function (name) { container.classList.toggle('is-' + name + '-view', mode === name); });
     if (mode !== 'flow' && mode !== 'stack' && mode !== 'mosaic') return;
     Array.prototype.forEach.call(container.children, function (tile) {
       var image = tile.querySelector('img'), cover = coverUrl(image && image.src);
       if (tile.style.getPropertyValue('--cover') !== cover) tile.style.setProperty('--cover', cover);
     });
-    if (mode === 'flow') flowTilt(container);
+    if (mode === 'flow') {
+      if(container.matches?.('.lf-profile-favorites,.lf-reader-shelf-rail'))bindScene(container,true);
+      flowTilt(container);
+    }
   }
 
   function savedMode(storage) {
@@ -136,7 +240,7 @@
 
   // Before the split both used KEY, so a Library page that was never set keeps the old choice.
   function savedPageMode(storage) {
-    try { var page = storage.getItem(PAGE_KEY); return page == null ? savedMode(storage) : normalizeMode(page); } catch (error) { return 'grid'; }
+    try { var page = storage.getItem(PAGE_KEY); return page == null ? (storage.getItem(KEY)==null?'flow':pageModeOf(savedMode(storage))) : pageModeOf(page); } catch (error) { return 'flow'; }
   }
 
   function progressLabel(isComplete, label) {
@@ -235,7 +339,8 @@
       syncShowcaseCards(doc,container,Array.from(container.children),true);
     });
     doc.querySelectorAll('.lf-reader-shelf-rail[data-library-view], .lf-reader-library-grid[data-library-view]').forEach(function(container) {
-      decorateTiles(container, normalizeMode(container.getAttribute('data-library-view')));
+      var view=normalizeMode(container.getAttribute('data-library-view'));
+      decorateTiles(container,profileOnly.includes(view)&&container.classList.contains('lf-reader-library-grid')?'grid':view);
     });
     var page = doc.querySelector('.lf-library-page');
     if (!page) return;
@@ -272,7 +377,7 @@
       switcher.className = 'lf-library-view-switch';
       switcher.setAttribute('role', 'group');
       switcher.setAttribute('data-no-translate', '1');
-      options(doc.documentElement.lang).forEach(function (option) {
+      pageOptions(doc.documentElement.lang).forEach(function (option) {
         var button = doc.createElement('button');
         button.type = 'button';
         button.dataset.view = option.mode;
@@ -297,7 +402,7 @@
     }
     var english = doc.documentElement.lang === 'en';
     switcher.setAttribute('aria-label', english ? 'Library layout' : 'طريقة عرض المكتبة');
-    options(doc.documentElement.lang).forEach(function (option) {
+    pageOptions(doc.documentElement.lang).forEach(function (option) {
       var button = switcher.querySelector('[data-view="' + option.mode + '"]');
       if (!button) return;
       var label = (english ? 'View: ' : 'عرض: ') + option.label;
@@ -306,10 +411,55 @@
       if (text && text.textContent !== option.label) text.textContent = option.label;
     });
     var pageMode = activePageMode || savedPageMode(storage);
+    var previous=grid.dataset?.scene,selected=grid.querySelector('[data-center="true"]');
+    var quick=page.querySelector('.lf-scene-picker select');
+    if(quick&&quick.value!==pageMode)quick.value=pageMode;
+    var moving=previous&&previous!==pageMode&&!reduced();
+    var origins=moving?Array.from(grid.querySelectorAll('.lf-library-cover')).map(function(el){
+      return [el,el.getBoundingClientRect()];
+    }):[];
     applyMode(grid, Array.from(switcher.querySelectorAll('button')), pageMode);
     syncShowcaseCards(doc,grid,Array.from(grid.querySelectorAll('.lf-library-card')),normalizeMode(pageMode)==='showcase');
     decorateCards(Array.from(grid.querySelectorAll('.lf-library-card')));
-    if (grid.classList.contains('is-flow-view')) flowTilt(grid);
+    if(grid.dataset){
+      var immersive=scenes.includes(pageMode)&&!!grid.querySelector('.lf-library-card');
+      if(!immersive){grid.classList.remove('is-flow-view');delete grid.dataset.restoreWork;}
+      page.classList.toggle('has-scene',immersive);
+      if(immersive){
+        bindScene(grid);
+        if(grid.dataset.restoreWork){
+          var position=Array.from(grid.children).findIndex(function(el){return el.dataset.workId===grid.dataset.restoreWork;});
+          if(position>=0){stepTo(grid,position,true);delete grid.dataset.restoreWork;}
+        }
+        if(previous!==pageMode&&selected){
+          var restore=function(){
+            if(grid.dataset.scene===pageMode&&selected.parentElement===grid){
+              stepTo(grid,Array.prototype.indexOf.call(grid.children,selected),true);
+              flowTilt(grid);
+            }
+          };
+          root.requestAnimationFrame(restore);
+
+        }
+        flowTilt(grid);
+      }else if(selected){
+        grid.querySelectorAll('[data-center]').forEach(function(card){
+          delete card.dataset.center; delete card.dataset.distant;
+          card.querySelector('.lf-cover-open')?.removeAttribute('tabindex');
+        });
+      }
+      if(moving)root.requestAnimationFrame(function(){
+        if(!grid.isConnected||grid.dataset.scene!==pageMode)return;
+        origins.forEach(function(item){
+          var el=item[0],from=item[1],to=el.getBoundingClientRect();
+          if(!from.width||!to.width||to.top>root.innerHeight||to.bottom<0||to.right<0||to.left>root.innerWidth)return;
+          var x=from.left+from.width/2-to.left-to.width/2,y=from.top+from.height/2-to.top-to.height/2;
+          if(Math.abs(x)>root.innerWidth||Math.abs(y)>root.innerHeight)return;
+          el.animate?.([{translate:x+'px '+y+'px',scale:String(Math.min(1.4,Math.max(.6,from.width/to.width)))},{translate:'0 0',scale:'1'}],
+            {duration:360,easing:'cubic-bezier(.18,.8,.26,1)'});
+        });
+      });
+    }
   }
 
   if (root.document) {
@@ -356,5 +506,5 @@
     else start();
   }
 
-  return Object.freeze({ normalizeMode: normalizeMode, applyMode: applyMode, progressLabel: progressLabel, mount: mount, savedMode:savedMode, setMode:setMode, savedPageMode:savedPageMode, setPageMode:setPageMode, PAGE_KEY:PAGE_KEY, options:options, spineHeight:spineHeight, profileSpineHeight:profileSpineHeight, favoriteLimit:favoriteLimit, syncProfileFavorites:syncProfileFavorites, showcasePlacement:showcasePlacement, syncShowcaseCards:syncShowcaseCards, cardFacts:cardFacts, decorateCards:decorateCards, flowTilt:flowTilt, decorateTiles:decorateTiles });
+  return Object.freeze({ normalizeMode: normalizeMode, applyMode: applyMode, progressLabel: progressLabel, mount: mount, savedMode:savedMode, setMode:setMode, savedPageMode:savedPageMode, setPageMode:setPageMode, PAGE_KEY:PAGE_KEY, options:options, pageOptions:pageOptions, stepTo:stepTo, spineHeight:spineHeight, profileSpineHeight:profileSpineHeight, favoriteLimit:favoriteLimit, syncProfileFavorites:syncProfileFavorites, showcasePlacement:showcasePlacement, syncShowcaseCards:syncShowcaseCards, cardFacts:cardFacts, decorateCards:decorateCards, flowTilt:flowTilt, decorateTiles:decorateTiles });
 });

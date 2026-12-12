@@ -6,6 +6,25 @@ aliases: ["فصول", "الفصول", "ساعات", "الساعات", "قراء�
 ---
 # المكتبة والتقدم ومقاييس القراءة
 
+Work details use styles/lorefy-detail-studio.css. modules/lorefy-work-guide.js shares
+the chapter editor with the list and rankings. The grouped index opens a range without editing progress. Reader scores use up to 1,000
+recent positive ratings for the work when signed in. Private notes stay local.
+The session and notes shortcuts have been removed from the work footer. The reading diary stays available.
+The author catalogue can filter by title, year and library membership and group works by year.
+The work header uses the existing cast portraits when available. Its resume shortcut opens
+the next chapter editor without changing progress. The chapter scrubber moves in groups of ten.
+
+The library overview uses Desk in modules/lorefy-library-cinema.js and styles/lorefy-shelves.css.
+Continue reading uses the existing status editor and saved units. Pins are local to the owner
+on this device (lorefy.library.pins.v1:). They never change favorites or remote library rows.
+The pin filter intersects status, query and format. The private page defaults to Flow on fresh installs. Its six extra scenes
+(fan, deck, orbit, gallery, film and cinema) share flowTilt, native scroll snap and one Navigator
+for the centered work. The wood bookcase uses CSS perspective and shelves. Keep pageOptions
+separate from the public profile allowlist. Library return restores the focused work before
+the cover animation reads the grid. The folder and long-press actions in modules/lorefy-library-studio.js
+manage manual and smart groups stored on this device under lorefy.library.groups.v1: plus owner.
+The default Added sort follows the manual shelf order. Deleting a shelf preserves all works.
+
 [[sessions/2026-12-11-Codex-UI-UX-Round-2]] verifies that clearing either library search restores focus
 to the field. Chapter navigation keeps focus on the selected control.
 

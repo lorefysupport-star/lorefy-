@@ -46,6 +46,7 @@
     var raw = String(work && (work.sourceCoverUrl || work.cover || work.coverImage) || "");
     try { return global.LorefyCoverAPI && global.LorefyCoverAPI.displayUrl ? global.LorefyCoverAPI.displayUrl(raw) || raw : raw; } catch (_) { return raw; }
   }
+  function formatName(work) { return en() ? ({"ويب تون":"Webtoon","رواية خفيفة":"Light novel","مانجا":"Manga","مانهوا":"Manhwa","مانها":"Manhua","رواية":"Novel","كتاب":"Book","كوميكس":"Comics"}[work.type] || work.type) : work.type; }
   function genres(list) {
     return (list || []).map(function (name) { return en() ? (GENRES[name] ? name : "") : GENRES[name] || ""; }).filter(Boolean).slice(0, 2).join(" · ");
   }
@@ -56,29 +57,84 @@
     else global.dispatchEvent(new global.CustomEvent("lorefy:toast", { detail:{ message:message } }));
   }
   function image(src, className) {
-    return el("img", { class:className, src:src || null, alt:"", loading:"lazy", decoding:"async", referrerpolicy:"no-referrer" });
+    var img = el("img", { class:className, src:src || null, alt:"", loading:"lazy", decoding:"async", referrerpolicy:"no-referrer" });
+    img.addEventListener("error", function () {
+      img.style.visibility = "hidden";
+      if (className === "lf-hr-spot-cover") img.parentElement?.classList.add("is-coverless");
+    });
+    return img;
   }
 
   function header(text, note, action) {
     return el("header", { class:"lf-hr-head" }, [el("div", null, [el("h2", { text:text }), note && el("small", { text:note })]), action]);
   }
 
-  // New releases: wide spotlight cards over a blurred copy of their own cover.
+  // Keep native scroll snapping and provide the same navigation without a swipe.
+  function releases(rows, fromCatalog) {
+    var cards = rows.slice(0, 8).map(spotCard), rail = track(cards);
+    var count = el("span", { class:"lf-release-count", dir:"ltr", "aria-live":"polite", "aria-atomic":"true", text:"1 / " + cards.length });
+    var position = 0;
+    function step(delta) {
+      var next = (position + delta + cards.length) % cards.length;
+      var reduced = doc.documentElement.dataset.lorefyMotion === "reduced" || global.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      rail.scrollTo({left:cards[next].offsetLeft - cards[0].offsetLeft, behavior:reduced ? "instant" : "smooth"});
+      position = next;
+    }
+    function arrow(delta, label) {
+      var control = el("button", { type:"button", "aria-label":label, class:"lf-release-step" });
+      control.addEventListener("click", function () { step(delta); });
+      return control;
+    }
+    var controls = cards.length > 1 && el("div", { class:"lf-release-controls" }, [
+      arrow(-1, t("العمل السابق", "Previous work")), count, arrow(1, t("العمل التالي", "Next work"))
+    ]);
+    if (controls) {
+      var timer;
+      rail.addEventListener("scroll", function () {
+        global.clearTimeout(timer);
+        timer = global.setTimeout(function () {
+          var stride = Math.abs(cards[1].offsetLeft - cards[0].offsetLeft);
+          if (!stride) return;
+          position = Math.min(cards.length - 1, Math.round(Math.abs(rail.scrollLeft) / stride));
+          count.textContent = (position + 1) + " / " + cards.length;
+        }, 70);
+      }, {passive:true});
+    }
+    return [header(fromCatalog ? t("من الكتالوج", "From the catalog") : t("إصدارات جديدة", "New releases"), null, controls), rail];
+  }
+
+  function catalogPicks() {
+    var items = global.LorefyMangaData || [], picked = global.LorefyTasteMix?.saved(), rows = [];
+    for (var i = 0; i < items.length && rows.length < 8; i++) {
+      var work = items[i];
+      if (!work?.id || !title(work) || (picked?.size && !picked.has(work.type))) continue;
+      if (work.sourceCoverUrl || work.cover || work.coverImage) rows.push({work:work, genres:Array.isArray(work.genres) ? work.genres : []});
+    }
+    return rows;
+  }
+
+  // The foreground cover keeps its aspect ratio over a crop of the same art.
   function spotCard(row, index) {
     var work = row.work, start = row.start || {};
     var since = start.month ? MONTHS[en() ? "en" : "ar"][start.month - 1] + " " + start.year : start.year || "";
     var meta = [since && t("بدأت ", "Started ") + since, work.ch ? work.ch + t(" فصل", " ch.") : ""].filter(Boolean).join(" · ");
-    var card = el("button", { type:"button", class:"lf-hr-spot", "aria-label":t("فتح ", "Open ") + title(work) }, [
-      image(cover(work), "lf-hr-spot-wash"),
-      el("span", { class:"lf-hr-spot-index", "aria-hidden":"true", dir:"ltr", text:String(index + 1).padStart(2, "0") }),
-      image(cover(work), "lf-hr-spot-cover"),
+    var type = formatName(work);
+    var artwork = cover(work);
+    var card = el("button", { type:"button", class:"lf-hr-spot" + (artwork ? "" : " is-coverless"), "aria-label":t("فتح ", "Open ") + title(work) }, [
+      image(artwork, "lf-hr-spot-wash"),
+      el("span", { class:"lf-hr-spot-index", "aria-hidden":"true", dir:"auto", text:Array.from(title(work))[0] || "" }),
+      image(artwork, "lf-hr-spot-cover"),
       el("span", { class:"lf-hr-spot-text" }, [
-        el("span", { class:"lf-hr-type", text:work.type || "" }),
+        el("span", { class:"lf-hr-type", text:type || "" }),
         el("strong", { dir:"auto", "data-no-translate":"1", text:title(work) }),
         genres(row.genres) && el("span", { class:"lf-hr-genres", text:genres(row.genres) }),
         meta && el("span", { class:"lf-hr-meta", text:meta })
       ])
     ]);
+    if (!index) {
+      var coverImage = card.querySelector(".lf-hr-spot-cover");
+      if (coverImage) { coverImage.loading = "eager"; coverImage.fetchPriority = "high"; }
+    }
     card.addEventListener("click", function () { openWork(work); });
     return card;
   }
@@ -106,7 +162,7 @@
 
   // Trending: a numbered chart, three rows per column, swiped sideways.
   function chartRow(row, index) {
-    var work = row.work, info = [work.type, genres(row.genres)].filter(Boolean).join(" · ");
+    var work = row.work, info = [formatName(work), genres(row.genres)].filter(Boolean).join(" · ");
     var badge = moveBadge(moves[String(work.id)]);
     var label = (index + 1) + ". " + (badge ? badge.label + ". " : "") + t("فتح ", "Open ") + title(work);
     var card = el("button", { type:"button", class:"lf-hr-chart-row", "aria-label":label }, [
@@ -123,6 +179,19 @@
     card.addEventListener("click", function () { openWork(work); });
     return card;
   }
+  function rankings(rows) {
+    var rail = chart(rows.slice(0, 12));
+    var toggle = el("button",{type:"button",class:"lf-ranking-toggle","aria-expanded":"false",text:t("عرض الكل","See all")});
+    toggle.addEventListener("click",function(){
+      var open = !rail.classList.contains("is-full");
+      rail.classList.toggle("is-full",open);
+      toggle.setAttribute("aria-expanded",String(open));
+      toggle.textContent = open ? t("اختصار","Show less") : t("عرض الكل","See all");
+      rail.scrollLeft=0;
+    });
+    return [header(t("رائج الآن","Trending now"), null, rows.length>3 && toggle), rail];
+  }
+
   function chart(rows) {
     var columns = [];
     for (var i = 0; i < rows.length; i += 3) {
@@ -200,9 +269,11 @@
     if (!head) {
       head = el("div", { class:"lf-hr-rails" });
       head.addEventListener("focusout", schedule);
-      var anchor = screen.querySelector(":scope > .lf-home-community-heading") || screen.querySelector(":scope > .lf-social-header");
+      var anchor = screen.querySelector(":scope > .lf-home-reading-strip") || screen.querySelector(":scope > .lf-home-community-heading") || screen.querySelector(":scope > .lf-social-header");
       anchor.insertAdjacentElement("afterend", head);
     }
+    var resume = screen.querySelector(":scope > .lf-home-reading-strip");
+    if (resume && resume.nextElementSibling !== head) resume.insertAdjacentElement("afterend", head);
     // One slot per rail, so a rail that arrives late never redraws (and re-animates) the one above it.
     ["fresh", "trending"].forEach(function (kind, index) {
       var rows = rails[kind], slot = head.children[index];
@@ -231,10 +302,16 @@
           waits[kind] = 0;
           enhance();
         });
+        var picks = kind === "fresh" && catalogPicks();
+        if (picks && picks.length) {
+          next = el("div", { class:"lf-hr-recovery" }, [
+            next, el("section", { class:"lf-hr-section", "data-rail":"fresh" }, releases(picks, true))
+          ]);
+        }
       } else if (rows.length) {
         next = el("section", { class:"lf-hr-section", "data-rail":kind }, kind === "fresh"
-          ? [header(t("إصدارات جديدة", "New releases"), t("بدأت خلال الأشهر الماضية", "Started in recent months")), track(rows.slice(0, 8).map(spotCard))]
-          : [header(t("رائج الآن", "Trending now"), t("الأكثر قراءة وحديثًا هذه الأيام", "What readers are on right now")), chart(rows.slice(0, 12))]);
+          ? releases(rows)
+          : rankings(rows));
       }
       if (current && next) current.replaceWith(next);
       else if (current) current.remove();
@@ -303,11 +380,38 @@
     });
   }
 
+  function paintShield(screen,page) {
+    var heading=screen.querySelector(".lf-home-community-heading");
+    if(!heading)return;
+    var button=heading.querySelector(".lf-feed-shield");
+    if(!button){
+      button=el("button",{type:"button",class:"lf-feed-shield"});
+      button.addEventListener("click",function(){
+        screen.toggleAttribute("data-hide-spoilers");
+        paintShield(screen,screen.querySelector(".lf-community-page"));
+      });
+      heading.appendChild(button);
+    }
+    var active=screen.hasAttribute("data-hide-spoilers");
+    var filter=page && page.dataset.contentFilter;
+    var count=active && page ? Array.from(page.querySelectorAll("article.lf-community-post-card:has(.lf-post-spoiler-wrap)")).filter(function(card){
+      var kind=card.dataset.communityPostKind;
+      return !filter || filter==="all" || kind===filter || (filter==="list" && kind==="top");
+    }).length : 0;
+    var label=active ? (count ? t("مخفي","Hidden")+" · "+count : t("الحماية مفعّلة","Filter on")) : t("إخفاء الحرق","Hide spoilers");
+    button.setAttribute("aria-pressed",String(active));
+    button.setAttribute("aria-label",active?t("عرض المنشورات المخفية","Show hidden posts")+" · "+count:t("إخفاء المنشورات المعلّمة بالحرق","Hide posts marked as spoilers"));
+    if(button.textContent!==label)button.textContent=label;
+  }
+
   function setView(screen, view) {
+    var old=currentView();
+    var offsets=screen.__viewOffsets || (screen.__viewOffsets={});
+    offsets[old]=screen.scrollTop;
     explicitView = view;
     try { global.localStorage.setItem(VIEW_KEY, view); } catch (_) {}
-    screen.scrollTo({ top:0 });
     enhance();
+    screen.scrollTo({ top:old===view ? 0 : offsets[view]||0, behavior:"instant" });
   }
 
   function enhance() {
@@ -318,6 +422,7 @@
     var view = currentView();
     if (screen.dataset.homeView !== view) screen.dataset.homeView = view;
     paintSwitch(screen);
+    if(view==="community") paintShield(screen,page);
     if (view === "home") { load("fresh"); load("trending"); }
     paintRails(screen, page);
   }

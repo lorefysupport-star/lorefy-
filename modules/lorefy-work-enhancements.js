@@ -428,6 +428,11 @@
   function enhanceWorkMoods(page, ctx) {
     var storyPanel = page.querySelector('.lf-work-story-panel');
     if (storyPanel && ctx.workId) {
+      var copy=storyPanel.querySelector('.lf-story-copy');
+      if(copy){
+        var empty=/^(?:الوصف غير متوفر من المصدر|No source synopsis(?: is)? available)[.؟… ]*$/.test(copy.textContent.replace(/[\u200b-\u200f\u2066-\u2069]/g,'').trim());
+        copy.closest('.lf-work-story')?.classList.toggle('no-synopsis',empty);
+      }
       var selected = readWorkMoods(ctx.workId);
       var sig = ctx.workId + ':' + selected.join(',') + ':' + (isEn() ? 'en' : 'ar');
       var box = storyPanel.querySelector('.lf-work-moods');
@@ -706,10 +711,30 @@
     return (parts.length > 1 ? parts[0][0] + parts[1][0] : base.slice(0, 2)).toUpperCase();
   }
 
+  // The same artwork as the cast rail, with the cover wash underneath while it loads.
+  function castBackdrop(page, cast) {
+    var hero=page.querySelector('.lf-detail-hero');
+    if(!hero)return;
+    hero.querySelector('.lf-ensemble')?.remove();
+    if(!cast || global.LorefyRightsSafeMedia?.enabled())return;
+    var urls=cast.map(function(c){return c.image||c.img;}).filter(Boolean).slice(0,4);
+    if(urls.length<3)return;
+    var strip=el('span',{class:'lf-ensemble','aria-hidden':'true'});
+    urls.forEach(function(src){
+      var img=el('img',{alt:'',decoding:'async',referrerpolicy:'no-referrer'});
+      img.onload=function(){img.classList.add('loaded');};
+      var panel=el('span',{},[img]);
+      img.onerror=function(){panel.remove();if(strip.children.length<3)strip.remove();};
+      strip.appendChild(panel);img.src=src;
+    });
+    hero.querySelector('.lf-work-hero-scrim')?.before(strip);
+  }
+
   function renderCastRail(storyPanel, page, cast) {
     var rail = storyPanel.querySelector('.lf-work-cast-rail');
     if (!Array.isArray(cast) || !cast.length) {
       if (rail) rail.remove();
+      castBackdrop(page,null);
       return;
     }
     var sig = cast.length + ':' + cast.slice(0, 8).map(function (c) { return c.id || c.name; }).join(',') + ':' + (isEn() ? 'en' : 'ar');
@@ -720,6 +745,7 @@
       if (anchor && anchor.nextSibling) storyPanel.insertBefore(rail, anchor.nextSibling);
       else storyPanel.appendChild(rail);
     }
+    castBackdrop(page,cast);
     rail.setAttribute('data-cast-sig', sig);
     rail.textContent = '';
 
@@ -972,6 +998,12 @@
         var trigger = page.querySelector('.lf-chapter-quick-review, [data-lorefy-action="write-review"]');
         if (trigger && typeof trigger.click === 'function') trigger.click();
       });
+      var intro=el('div',{class:'lf-review-invite'},[
+        icon('feather',30),
+        el('strong',{text:uiText('كيف كانت تجربتك؟','How was it?')}),
+        el('span',{text:uiText('قيّم العمل أو شارك أكثر ما علق ببالك.','Rate this work or share what stayed with you.')})
+      ]);
+      bar.appendChild(intro);
       bar.appendChild(writeBtn);
       var modes = [
         { key: 'all', label: uiText('الكل', 'All') },
@@ -1003,6 +1035,7 @@
       hydrate(bar);
     }
     var hasReviews = !!(list && cards.length >= 1);
+    bar.classList.toggle('is-inviting',!!list&&!hasReviews);
     Array.prototype.forEach.call(bar.querySelectorAll('.lf-work-review-chip, .lf-work-review-count'), function (node) {
       node.hidden = !hasReviews;
     });

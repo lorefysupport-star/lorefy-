@@ -256,7 +256,11 @@
         else if(doc.documentElement.dir==='rtl')sign=-sign;
         if(state.cover) {
           var target=screen.querySelector('.lf-work-poster img');
-          if(state.back)target=Array.from(screen.querySelectorAll('.lf-managed-cover-card img.lf-cover-image,button img.lf-cover-image')).find(function(n){return visible(n)&&(n.currentSrc||n.src)===state.cover.src;});
+          if(state.back)target=Array.from(screen.querySelectorAll('.lf-managed-cover-card img.lf-cover-image,button img.lf-cover-image,.lf-hr-spot-cover,.lf-hr-chart-cover,.lf-author-cover img')).find(function(n){return visible(n)&&(n.currentSrc||n.src)===state.cover.src;});
+          if(state.back){
+            var focused=screen.querySelector('.lf-library-card[data-center="true"] img.lf-cover-image');
+            if(focused&&visible(focused)&&(focused.currentSrc||focused.src)===state.cover.src)target=focused;
+          }
           fly(state.cover,target);
         }
         motion.play(screen,[{opacity:.65,translate:(sign*12)+'px 0'},{opacity:1,translate:'0 0'}],spring(.28,1));
@@ -310,7 +314,9 @@
       if(pill && group && pill.node.parentElement===group){oldRect=rect(pill.node);paint=pill.paint;}
       motion.clear();
       var back=!!(control && (control.matches('.lf-navigation-back') || /^(Back|رجوع)$/.test(control.getAttribute('aria-label')||'')));
-      var coverHost=target.closest('.lf-cover-open')?.parentElement || target.closest('[data-work-title],.lf-work-poster') || control?.querySelector('img.lf-cover-image');
+      var coverHost=target.closest('.lf-cover-open')?.parentElement || target.closest('[data-work-title],.lf-work-poster') ||
+        control?.querySelector('img.lf-cover-image,.lf-hr-spot-cover,.lf-hr-chart-cover,.lf-author-cover img') ||
+        control?.closest('.lf-explore-feature-open,.lf-exp-feature-cta')?.closest('.lf-explore-feature-card')?.querySelector('.lf-explore-feature-poster img');
       var nav=control?.closest('.lf-nav-item'),active=selected(doc.querySelector('.lf-bottom-nav'));
       var knob=control?.matches('[role="switch"]')&&control.firstElementChild;
       var toggle=control&&!control.matches('[role="tab"]')&&pressedState(control)!==null?{node:control,label:control.getAttribute('aria-label'),was:pressedState(control),knob:knob,rect:knob&&rect(knob)}:null;

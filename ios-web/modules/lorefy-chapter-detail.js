@@ -237,7 +237,20 @@
     return host;
   }
 
+  function updateSummary(copy, review) {
+    copy.querySelector('.lf-chapter-summary')?.remove();
+    var summary = el('span', 'lf-chapter-summary');
+    // Only say something when there is something: a rating or a note. An unrated row opens the editor on tap.
+    if (review && review.rating) { summary.appendChild(icon('feather', 14)); summary.appendChild(el('span', '', text('تقييمك ', 'You rated ') + review.rating + '/5')); }
+    if (review && review.comment) { summary.appendChild(icon('message-circle', 14)); if (!review.rating) summary.appendChild(el('span', '', text('علّقت', 'Noted'))); }
+    if (summary.childNodes.length) copy.appendChild(summary);
+  }
   function editor(section, info, chapter) {
+    function reflectRating(){
+      global.LorefyWorkGuide?.rated(section,chapter,score);
+      var copy=form.parentElement?.querySelector('.lf-chapter-copy');
+      if(copy)updateSummary(copy,{rating:score,comment:textarea.value.trim()});
+    }
     var previous = (readPreview()[info.id] || {})[String(chapter)] || reviewFor(info.id, chapter) || {};
     var score = Number(previous.rating) || 0;
     var form = el('form', 'lf-chapter-editor');
@@ -278,6 +291,7 @@
     var privateSave = button(text('حفظ خاص', 'Save privately'), 'lf-chapter-private-save', 'lock-keyhole', function () {
       var updated = core.save(read(), info.id, chapter, score, textarea.value, spoiler.checked, Date.now(), info.total);
       if (!updated || !write(updated)) { feedback(text('تعذر الحفظ؛ اختر تقييمًا أو اكتب تعليقًا.', 'Choose a rating or write a comment to save.'), true); return; }
+      reflectRating();
       feedback(text('حُفظت ملاحظتك الخاصة ولم تُنشر.', 'Saved privately. Not published.'));
     });
     privateSave.appendChild(el('span', '', text('حفظ خاص', 'Save privately'))); actions.appendChild(privateSave);
@@ -314,6 +328,7 @@
           write(updated);
         }
         if (!form.isConnected) return;
+        if(backend.mode!=='demo')reflectRating();
         var discussion = form.parentElement.querySelector('.lf-chapter-discussion');
         if (discussion) await discussion.reload();
         feedback(backend.mode === 'demo' ? text('أُضيف للنقاش محليًا في المعاينة فقط.', 'Added locally to the chapter preview only.') : text('أُضيف تعليقك إلى نقاش الفصل فقط.', 'Added to this chapter discussion only.'));
@@ -333,11 +348,11 @@
     header.appendChild(title);
     var recent = core.latestReviewChapter(reviews, info.total);
     if (recent) {
-      var resume = button('العودة إلى آخر فصل قيّمته، الفصل ' + recent, 'lf-chapter-resume', 'bookmark', function () {
-        selected = recent; expanded = recent; render(section, info);
+      var resume = button(text('العودة إلى آخر فصل قيّمته، الفصل ','Last rated chapter ')+recent, 'lf-chapter-resume', 'bookmark', function () {
+        global.LorefyWorkGuide?.reset(section);selected = recent; expanded = recent; render(section, info);
         section.querySelector('.lf-chapter-editor input[type="range"]')?.focus();
       });
-      resume.appendChild(el('span', '', 'آخر تقييم · الفصل ' + recent)); header.appendChild(resume);
+      resume.appendChild(el('span', '', text('آخر تقييم · الفصل ','Last rated · ')+recent)); header.appendChild(resume);
     }
     section.appendChild(header);
     if (info.total) {
@@ -357,7 +372,7 @@
           var latest;
           try { latest=core.nextUnread(readingState().progress[info.id],info.total); } catch (_) { return; }
           if (!latest) { refreshReading(section,info); return; }
-          selected=latest; expanded=latest; render(section,info);
+          global.LorefyWorkGuide?.reset(section);selected=latest; expanded=latest; render(section,info);
           var target=section.querySelector('.lf-chapter-item.is-expanded'); if(target) target.scrollIntoView({block:'start'});
         });
         continueButton.dataset.readingAction='continue'; continueButton.hidden=!next;
@@ -449,6 +464,7 @@
         chapterImage.onload = function () { this.style.display = ''; };
         chapterImage.alt = text('غلاف العمل', 'Work cover');
         chapterImage.onerror = function () {
+          this.parentElement?.classList.remove('has-chapter-image');
           if (this.dataset.chapterImage && info.cover && this.getAttribute('src') !== info.cover) {
             this.dataset.chapterImage = ''; this.src = info.cover; this.alt = text('غلاف العمل', 'Work cover');
             art.classList.remove('has-chapter-image');
@@ -469,11 +485,7 @@
         copy.appendChild(el('span', 'lf-chapter-date', '')); row.appendChild(copy);
         updateChapterTitle(row, info.chapterDetails[number] && info.chapterDetails[number].title, !!(metadata && metadata.sourceFor(info.id)));
         var review = reviews[String(number)] || null;
-        var summary = el('span', 'lf-chapter-summary');
-        // Only say something when there is something: a rating or a note. An unrated row opens the editor on tap.
-        if (review && review.rating) { summary.appendChild(icon('feather', 14)); summary.appendChild(el('span', '', text('تقييمك ', 'You rated ') + review.rating + '/5')); }
-        if (review && review.comment) { summary.appendChild(icon('message-circle', 14)); if (!review.rating) summary.appendChild(el('span', '', text('علّقت', 'Noted'))); }
-        if (summary.childNodes.length) copy.appendChild(summary);
+        updateSummary(copy,review);
         item.appendChild(row);
         if (info.total) {
           // A round check beside the row: filled once read, one tap marks everything up to here.
@@ -486,16 +498,26 @@
       })(chapter);
     });
     section.appendChild(list);
+    global.LorefyWorkGuide?.attach(section,info,reviews,readCount,selected,function(n,browseOnly){
+      selected=n;expanded=browseOnly?0:n;render(section,info);
+      if(browseOnly){
+        var target=section.querySelector('.lf-chapter-row[data-chapter="'+n+'"]')||section.querySelector('.lf-chapter-row');
+        if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'center'});}
+        return;
+      }
+      var row=section.querySelector('.lf-chapter-item.is-expanded .lf-chapter-row');
+      if(row){row.focus({preventScroll:true});row.scrollIntoView({block:'center'});}
+    });
     if (info.catalogState === 'error') {
       var retry = button('إعادة تحميل الفصول', 'lf-chapter-retry', 'rotate-cw', function () { resolveCatalog(section, info, true); });
       retry.appendChild(el('span', '', 'إعادة المحاولة')); section.appendChild(retry);
     }
     enrichRows(section, info, chapters);
     var footer = el('div', 'lf-chapter-footer');
-    var diary = button('عرض سجل القراءة لهذا العمل', '', 'notebook-pen', function () {
+    var diary = button(text('عرض سجل القراءة لهذا العمل','Open reading log'), '', 'notebook-pen', function () {
       if (global.LorefyReadingDiary) global.LorefyReadingDiary.open({ workId: info.id });
     });
-    diary.appendChild(el('span', '', 'سجل القراءة')); footer.appendChild(diary);
+    diary.appendChild(el('span', '', text('سجل القراءة','Reading log'))); footer.appendChild(diary);
     var source = metadata && metadata.sourceFor(info.id);
     if (source) {
       var credit = el('a', 'lf-chapter-credit', text('عناوين وأغلفة الفصول: ', 'Chapter titles and art: ') + source.label);
@@ -707,6 +729,7 @@
     try { state=readingState(); } catch (_) { return; }
     var next=core.nextUnread(state.progress[info.id],info.total), count=next?next-1:info.total;
     var copy=reading.querySelector('.lf-chapter-reading-copy > span'), meter=reading.querySelector('progress');
+    global.LorefyWorkGuide?.sync(section,count);
     var label=count+' / '+info.total;
     if (copy && copy.textContent!==label) copy.textContent=label;
     if (meter && meter.value!==count) meter.value=count;
@@ -754,7 +777,10 @@
     if (section && section.dataset.workId === info.id && Number(section.dataset.total) === info.total && section.dataset.owner === info.owner) {
       refreshReading(section,info); return;
     }
-    if (activeWork !== info.id) { activeWork = info.id; selected = 1; expanded = 0; }
+    if (activeWork !== info.id || section && section.dataset.owner !== info.owner) {
+      activeWork = info.id; selected = 1; expanded = 0;
+      if(info.total)try{selected=core.nextUnread(readingState().progress[info.id],info.total)||info.total;}catch(_){}
+    }
     if (section) section.remove();
     section = el('section', 'lf-chapter-section'); section.dataset.workId = info.id;
     section.dataset.owner = info.owner;

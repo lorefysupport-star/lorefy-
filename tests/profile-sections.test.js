@@ -159,3 +159,9 @@ test('public lists project the authors kind with the same guards and grants', ()
     "folder->'isPublic'='true'::jsonb", 'revoke all on function public.get_public_profile_lists(uuid) from public, anon',
     'grant execute on function public.get_public_profile_lists(uuid) to authenticated']) assert.ok(sql.includes(guard), guard);
 });
+
+test('list search covers names, description and saved titles without changing folder data', () => {
+  const row=Object.freeze({name:'أعمال مُفضّلة',description:'Sci-Fi',items:[{name:'Émile Zola'}]});
+  for(const q of ['اعمال','مفضلة','SCI-fi',' emile ',''])assert.equal(api.matchesFolder(row,q),true);
+  assert.equal(api.matchesFolder(row,'missing'),false);
+});

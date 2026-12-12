@@ -1,6 +1,6 @@
 /* Component layer precedes legacy skin layers for shared control geometry. */
-/* Declared first: later layers outrank the reset, and important rules in lorefy-screens outrank everything else. */
-@layer lorefy-reset, lorefy-screens;
+/* Declared first: the reset stays weakest. Shared reading controls precede individual screen skins for important rules. */
+@layer lorefy-reset, lorefy-reading, lorefy-screens;
 
 @layer lorefy-ios-controls {
 /* Tab roots share one large title; pushed screens share one inline title and back button. */

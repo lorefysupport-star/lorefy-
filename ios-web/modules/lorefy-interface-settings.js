@@ -122,9 +122,10 @@
     var entries = h(R.Fragment,null,entry,root.LorefyProfileShop && h(root.LorefyProfileShop.Entry,{language:p.language}));
     if (!open) return entries;
 
-    var books = (p.books || []).slice(0,layout === 'shelf' || layout === 'showcase' ? 3 : layout === 'spines' ? 7 : 8);
+    var hasFavorites = p.favoriteBooks && p.favoriteBooks.length > 0;
+    var books = (hasFavorites ? p.favoriteBooks : p.books || []).slice(0,views.favoriteLimit(layout));
     var scene = h('section',{className:'lf-interface-preview','aria-label':text('معاينة عرض البروفايل','Profile shelf preview')},
-      h('div',{className:'lf-interface-preview-head'},h('strong',null,text('مفضلتك في البروفايل','Your profile favorites')),h('span',null,text('معاينة','Preview'))),
+      h('div',{className:'lf-interface-preview-head'},h('strong',null,hasFavorites?text('مفضلاتك','Your favorites'):text('أغلفة تجريبية','Sample covers')),h('span',null,text('معاينة','Preview'))),
       h('div',{className:'lf-interface-preview-books'+(layout==='showcase'?' is-showcase-view':''),'data-mode':layout},books.map(function (book,index) {
         return h('div',{key:book.id,className:'lf-interface-preview-book'+(layout==='showcase'?' lf-showcase-book':''),title:book.title,
           'data-showcase-position':layout==='showcase'?views.showcasePlacement(index).position:undefined,
@@ -135,11 +136,13 @@
           }}),layout==='showcase'?h('span',{className:'lf-showcase-caption','data-no-translate':'1'},h('span',{className:'lf-showcase-rank','aria-hidden':true},index+1),h('span',{className:'lf-showcase-title',dir:'auto'},book.title)):h('span',{dir:'auto'},book.title));
       })));
     var content = h('div',{className:'lf-interface-body'},scene,h('section',{className:'lf-interface-section','aria-labelledby':'lf-interface-layout-title'},
-            h('h3',{id:'lf-interface-layout-title'},text('عرض البروفايل','Profile shelf')),
+            h('h3',{id:'lf-interface-layout-title'},text('طريقة عرض المفضلة','Favorites display')),
             h('div',{className:'lf-interface-layouts',role:'group','aria-label':text('عرض البروفايل','Profile shelf')},options.map(function (option) {
               return h('button',{key:option.mode,type:'button','data-layout':option.mode,'aria-pressed':layout===option.mode,onClick:function () { chooseLayout(option.mode); }},
-                icon({grid:'LayoutGrid',spines:'LibraryBig',showcase:'GalleryHorizontalEnd',shelf:'List',flow:'GalleryHorizontal',stack:'Layers',mosaic:'LayoutDashboard'}[option.mode],20),option.label);
+                icon({grid:'LayoutGrid',spines:'LibraryBig',showcase:'GalleryHorizontalEnd',shelf:'List',flow:'GalleryHorizontal',stack:'Layers',mosaic:'LayoutDashboard',podium:'Trophy',prints:'Images',index:'ListOrdered'}[option.mode],20),option.label);
             }))),
+          h('small',{className:'lf-portrait-hint'},text('يتغيّر عرض المفضلة فورًا. اضغط حفظ لاعتماد تخطيط الملف.','Shelf changes apply immediately. Save to apply your profile layout.')),
+          p.extra || null,
           h('section',{className:'lf-interface-section lf-theme-studio','aria-labelledby':'lf-interface-theme-title'},
             h('div',{className:'lf-theme-head'},
               h('h3',{id:'lf-interface-theme-title'},text('ثيم التطبيق','App theme')),
@@ -180,7 +183,7 @@
               h('button',{type:'button',className:'lf-interface-color-apply','data-custom-apply':true,disabled:!draftMode || p.appearance===draftMode,
                 onClick:applyColor},icon('Check',18),text(p.appearance===draftMode?'مطبّق':'تطبيق اللون',p.appearance===draftMode?'Applied':'Apply color'))))),
 
-          p.extra || null,h('section',{className:'lf-interface-section lf-interface-motion'},
+          h('section',{className:'lf-interface-section lf-interface-motion'},
             h('span',null,text('تقليل الحركة','Reduce motion')),
             h('button',{type:'button',role:'switch','aria-label':text('تقليل الحركة','Reduce motion'),'aria-checked':motion==='reduced',onClick:function () { chooseMotion(motion==='reduced' ? 'system' : 'reduced'); }},h('span',{'aria-hidden':true}))),
           error && draftMode && h('p',{className:'lf-interface-error',role:'alert',id:'lf-interface-color-error'},error));

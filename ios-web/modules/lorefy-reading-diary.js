@@ -615,27 +615,10 @@
     var back = page.querySelector('.lf-diary-header button');
     if (back) back.focus();
   }
-  function enhanceDetail() {
-    var actions = doc.querySelector('.lf-detail-page .lf-detail-actions');
-    if (!actions || doc.querySelector('.lf-detail-page .lf-diary-detail-entrypoint')) return;
-    var workId = new URLSearchParams(global.location.search).get('novel') || '';
-    if (!workId) return;
-    var entry = button('lf-diary-detail-entrypoint', text('فتح ملاحظات واقتباسات هذا العمل', 'Open notes and quotes for this work'), null, function () { open({ workId: workId, compose: true }); });
-    entry.appendChild(icon('notebook-pen', 19));
-    var copy = node('span'); copy.appendChild(node('strong', '', text('ملاحظات واقتباسات', 'Notes and quotes')));
-    copy.appendChild(node('small', '', text('عند فصل أو صفحة محددة', 'At a specific chapter or page'))); entry.appendChild(copy);
-    entry.appendChild(icon(language() === 'en' ? 'chevron-right' : 'chevron-left', 17));
-    actions.parentNode.insertBefore(entry, actions.nextSibling);
-    refreshIcons(entry);
-    var sessionEntry = button('lf-diary-detail-session', text('بدء جلسة لهذا العمل', 'Start a session for this work'), 'timer', function () { open({ workId: workId, session: true }); });
-    sessionEntry.appendChild(node('span', '', text('ابدأ جلسة قراءة', 'Start reading session')));
-    entry.parentNode.insertBefore(sessionEntry, entry.nextSibling);
-    refreshIcons(sessionEntry);
-  }
   function schedule() {
     if (scheduled) return;
     scheduled = true;
-    global.setTimeout(function () { scheduled = false; sync(); enhanceDetail(); }, 120);
+    global.setTimeout(function () { scheduled = false; sync(); }, 120);
   }
   function start() {
     var screen = doc.getElementById('screen');

@@ -11,7 +11,7 @@ function harness(options={}) {
   const scope={window:{...clock,LorefyBackend:backend,LorefyProfileLayout:{normalize:v=>v,Picker(){}},LorefyProfileShop:{Entry(){}},LorefyCustomizeCamera(){},LorefyInterfaceSettings(){},LorefyPhotoFramer:{open(config){scope.crop=config;if(!options.manualCrop)config.onApply('data:image/webp;base64,prepared-'+canvases.indexOf(config.source));return()=>config.onCancel();}},
     localStorage:{getItem:k=>values.get(k)||null,setItem(k,v){writes.push(['storage',k]);values.set(k,v);}},dispatchEvent(){writes.push(['event']);}},localStorage:null,
     React,profileEditor:{current:null},profileSaveBusy:{current:false},profileSaving:false,yn:false,
-    profileLayout:'normal',profileLayoutDraft:'normal',J:'Reader A',Y:'reader_a',_e:'bio',Z:'avatar-original',mt:'banner-original',So:50,mn:50,bt:{},me:{},
+    Ie:[],profileLayout:'normal',profileLayoutDraft:'normal',J:'Reader A',Y:'reader_a',_e:'bio',Z:'avatar-original',mt:'banner-original',So:50,mn:50,bt:{},me:{},
     mo:'',xo:'',vt:'',xt:'',wt:'',Ct:50,zt:50,W:options.language||'en',C:new Proxy({},{get:()=> '#111'}),customizeTab:'profile',appearance:{},b:{},SOCIAL_LIST:[],
     currentUILang:()=>options.language||'en',uiText:(lang,ar,en)=>lang==='en'?en:ar,A:(message,kind)=>toasts.push({message,kind}),
     svgAvatar:s=>'avatar:'+s,svgBanner:s=>'banner:'+s,Yo:()=>()=>{},SocialGlyph(){},workById:()=>null,I:()=>'',legalCoverOf:()=>'',setCustomizeTab(){},setAppearance(){},CustomEvent:class{},

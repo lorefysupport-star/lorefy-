@@ -291,3 +291,5 @@ takes optional `label` and `heading` for these. Quote posts were not checked in 
 
 2026-12-05: [[sessions/2026-12-05-Push-Notifications]] rebuilds lock-screen alerts. The server writes them in each device's language, quotes the comment, groups likes and follows, and skips muted kinds and dislikes. Readers get per-kind switches and an invite before the iOS prompt. The migration and the function have been live in production since 2026-12-05.
 2026-12-05: [[sessions/2026-12-05-Inbox-Redesign]] redesigns the in-app inbox: day sections, grouped likes and follows that mark every merged alert read, and filter capsules.
+
+2026-12-13 — Local Home and Community update. modules/lorefy-home-cinema.js cycles up to four current works. modules/lorefy-home-rails.js places progress before releases, expands rankings, restores each feed position while mounted and toggles marked post visibility in Community. styles/lorefy-today.css covers both views, composer and thread sizing. 338 focused tests passed. Local Chrome demo AR dark and EN light, including 320px. No device test or live publishing.

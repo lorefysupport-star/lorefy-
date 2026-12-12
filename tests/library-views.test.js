@@ -14,7 +14,7 @@ const fakeCard=({width='0%',done=false,known='true',src='https://img.test/a.jpg'
 test('the three new library views are saved modes; unknown values fall back to covers',()=>{
  for(const mode of ['flow','stack','mosaic'])assert.equal(view.normalizeMode(mode),mode);
  assert.equal(view.normalizeMode('carousel'),'grid');
- assert.deepEqual(view.options('ar').slice(4).map(x=>x.label),['انسيابي','مكدّس','فسيفساء']);
+ assert.deepEqual(view.options('ar').slice(4).map(x=>x.label),['انسيابي','مكدّس','فسيفساء','المنصّة','لقطات','فهرس']);
 });
 
 test('card facts read progress, completion and only safe cover URLs',()=>{
@@ -74,8 +74,20 @@ test('visitors see the owner\'s new view; unknown values still fall back to cove
  const appearance=require('../modules/lorefy-public-appearance.js');
  for(const mode of ['flow','stack','mosaic'])assert.equal(appearance.normalize({library_view:mode}).library_view,mode);
  assert.equal(appearance.normalize({library_view:'carousel'}).library_view,'grid');
- assert.match(fs.readFileSync('modules/lorefy-user-discovery.js','utf8'),/\['spines','shelf','showcase','flow','stack','mosaic'\]\.includes\(reader\.library_view\)/);
+ assert.match(fs.readFileSync('modules/lorefy-user-discovery.js','utf8'),/\['spines','shelf','showcase','flow','stack','mosaic','podium','prints','index'\]\.includes\(reader\.library_view\)/);
  const sql=fs.readFileSync('supabase/migrations/20261202180000_public_library_views.sql','utf8');
  for(const guard of ['auth.uid() is not null','p.id=auth.uid()','not p.is_private','private.author_has_blocked_viewer','private.reader_has_blocked_author'])assert.ok(sql.includes(guard),guard);
  assert.match(sql,/library_view in \('spines','shelf','showcase','flow','stack','mosaic'\)/);
+});
+
+test('profile-only views survive public projection and cannot replace a private library layout',()=>{
+ const appearance=require('../modules/lorefy-public-appearance.js');
+ const sql=fs.readFileSync('supabase/migrations/20261213010000_profile_portrait_options.sql','utf8');
+ for (const [mode,limit] of [['podium',3],['prints',7],['index',6]]) {
+   assert.equal(view.favoriteLimit(mode),limit);
+   assert.equal(appearance.normalize({library_view:mode}).library_view,mode);
+   assert.equal(view.pageOptions('ar').some(option=>option.mode===mode),false);
+   assert.equal(view.savedPageMode({getItem:()=>mode}),'flow');
+   assert.ok(sql.includes("'"+mode+"'"));
+ }
 });
