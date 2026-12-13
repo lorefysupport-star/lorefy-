@@ -3,11 +3,10 @@
   .lf-detail-page,.lf-author-page,.lf-rating-sheet {
     --folio-fill:color-mix(in srgb,var(--ui-ink) 6%,var(--ui-bg));
     --folio-line:color-mix(in srgb,var(--ui-ink) 12%,transparent);
-    --folio-accent:#599fff;
+    --folio-accent:var(--ui-action);
     --folio-wash:color-mix(in srgb,var(--folio-accent) 15%,var(--ui-bg));
     --folio-shadow:0 5px 18px #0001,inset 0 0 0 1px var(--folio-line);
   }
-  .is-light :is(.lf-detail-page,.lf-author-page,.lf-rating-sheet),html[data-lorefy-theme=light] .lf-author-page {--folio-accent:#0063c8}
   .lf-app .lf-detail-page .lf-detail-hero {
     height:calc(var(--nc-top,48px) + 275px) !important;min-height:0 !important;isolation:isolate;overflow:hidden !important;background:var(--ui-bg) !important;
   }
@@ -276,12 +275,12 @@
   .lf-detail-page .lf-work-identity .lf-work-public-metrics:not(:has(.lf-work-rating:not([data-empty]),.has-dislikes,.lf-work-votes:not([hidden]) [aria-pressed=true])) {display:none !important}
   .lf-app .lf-detail-page .lf-work-log:has(.lf-resume) .lf-work-log-checkpoint {display:none !important}
   .lf-app .lf-detail-page .lf-work-identity .lf-work-log .lf-chapter-quick-actions:has(.lf-resume) {display:flex !important;align-items:center;gap:8px !important;padding-bottom:0 !important}
-  .lf-app .lf-detail-page .lf-work-log .lf-chapter-quick-actions:has(.lf-resume) > button:not(.lf-resume) {
+  .lf-app .lf-detail-page .lf-work-log .lf-chapter-quick-actions > .lf-resume ~ button {
     display:grid !important;place-items:center;min-width:44px !important;width:clamp(44px,12vw,52px) !important;height:clamp(44px,12vw,52px) !important;min-height:44px !important;
     aspect-ratio:1;flex:none !important;background:var(--folio-fill) !important;color:var(--ui-ink) !important;box-shadow:inset 0 0 0 1px var(--folio-line) !important;padding:0 !important
   }
-  .lf-app .lf-detail-page .lf-work-log .lf-chapter-quick-actions:has(.lf-resume) > button:not(.lf-resume) span {display:none !important}
-  .lf-app .lf-detail-page .lf-work-log .lf-chapter-quick-actions:has(.lf-resume) > button svg {display:block !important;width:19px !important;height:19px !important}
+  .lf-app .lf-detail-page .lf-work-log .lf-chapter-quick-actions > .lf-resume ~ button span {display:none !important}
+  .lf-app .lf-detail-page .lf-work-log .lf-chapter-quick-actions > :is(.lf-resume,.lf-resume ~ button) svg {display:block !important;width:19px !important;height:19px !important}
   .lf-app .lf-detail-page .lf-work-log button.lf-resume {display:flex !important;align-items:center;justify-content:center;gap:11px;flex:1;min-width:0;min-height:56px !important;border-radius:40px !important;background:var(--ui-action) !important;color:var(--ui-on-action) !important;padding:6px 10px !important;box-shadow:0 6px 20px #0001;border:none !important;font:inherit;cursor:pointer}
   .lf-resume span {text-align:start;font-size:16px;font-weight:720;line-height:1.3;color:inherit !important}
   .lf-resume .lf-resume-label {display:flex;flex-flow:column;align-items:start;gap:2px}

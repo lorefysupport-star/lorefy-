@@ -283,3 +283,135 @@ html :is(.lf-community-compose-sheet .lf-community-compose-submit,.lf-interface-
   color: var(--ui-muted) !important;
 }
 }
+
+/* One look for page heads, sheet heads, filled buttons, search fields and empty states.
+   It sits in the reset layer because an !important there outranks every older page style. */
+@layer lorefy-reset {
+  .lf-ov-page > .lf-ov-head {display:grid !important;grid-template-columns:44px minmax(0,1fr) 44px !important;align-items:center !important;gap:8px !important}
+  .lf-ov-page > .lf-ov-head > .lf-ov-title {text-align:center !important;font-size:var(--type-body) !important;font-weight:700 !important}
+  .lf-sheet-head,.lf-explore-dialog > header,.lf-work-panel .lf-studio-header,.lf-export-header,.lf-ns-head {
+    display:grid !important;grid-template-columns:44px minmax(0,1fr) 44px !important;align-items:center !important;gap:8px !important
+  }
+  .lf-sheet-head {min-height:44px;margin-bottom:12px}
+  .lf-ns-head {grid-template-columns:52px minmax(0,1fr) 52px !important}
+  :is(.lf-sheet-head,.lf-explore-dialog > header,.lf-work-panel .lf-studio-header,.lf-export-header,.lf-ns-head) h2 {
+    grid-area:1/2 !important;margin:0 !important;text-align:center !important;color:var(--ui-ink) !important;font-size:var(--type-body) !important;font-weight:700 !important;line-height:1.35 !important
+  }
+  .lf-work-panel .lf-studio-header > div {grid-area:1/2 !important}
+  .lf-sheet-close,.lf-explore-dialog > header > [aria-label]:last-child,.lf-work-panel .lf-studio-header > .lf-studio-close,.lf-export-header > button {
+    grid-area:1/1 !important;display:grid !important;place-items:center !important;width:44px !important;height:44px !important;min-width:44px !important;min-height:44px !important;
+    margin:0 !important;padding:0 !important;border:0 !important;border-radius:50% !important;background:var(--ui-fill) !important;color:var(--ui-ink) !important;cursor:pointer
+  }
+  .lf-explore-dialog > header > .lf-explore-view-toggle {grid-area:1/3 !important;width:44px !important;height:44px !important;margin:0 !important}
+  .lf-ns-head > .lf-ns-done {grid-area:1/3 !important;justify-self:end}
+  .lf-ns-head > button:not(.lf-ns-done) {grid-area:1/1 !important}
+
+  :is(.lf-im-go,.lf-im-file,.lf-im-chip,.lf-product-primary,.lf-product-secondary,.lf-product-danger,.lf-top-characters-editor-save,.lf-wr-share,.lf-interface-color-apply,.lf-profile-owner-connection-action),
+  :is(.lf-wr-goal-controls,.lf-interface-color-base,.lf-work-relations-status,.lf-reader-error) > button {border-radius:999px !important}
+
+  .lf-top-works-editor-search,.lf-author-picker-search,.lf-character-atlas-search,.lf-top-characters-editor-search-box,.lf-sheet-search {border-radius:999px !important}
+  :is(.lf-character-atlas-search,.lf-sheet-search,.lf-top-characters-editor-search-box) input {border:0 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;outline:0 !important}
+  .lf-im-page :is(.lf-ml-search,.lf-im-paste),.lf-interface-color-field input,.lf-product-form-row :is(select,textarea,input) {border-radius:14px !important}
+
+  .lf-character-picker-modes,.lf-character-atlas-modes {gap:0 !important;padding:4px !important;border:0 !important;border-radius:999px !important;background:var(--ui-fill-soft) !important}
+  :is(.lf-character-picker-modes,.lf-character-atlas-modes) > button {border-radius:999px !important;background:transparent !important;color:var(--ui-secondary) !important;font-size:var(--type-footnote) !important;font-weight:600 !important;box-shadow:none !important}
+  :is(.lf-character-picker-modes,.lf-character-atlas-modes) > button[aria-selected=true] {background:var(--ui-selected) !important;color:var(--ui-action) !important}
+  .lf-export-formats > button {align-items:center !important;min-height:44px !important}
+
+  .lf-notifications-page .lf-inbox-filters > button[aria-selected=true] {background:var(--ui-ink) !important;color:var(--ui-bg) !important}
+  .lf-notifications-page .lf-inbox-filters > button {min-height:44px !important}
+
+  .lf-empty,.lf-home-replies-empty,.lf-reader-error {
+    display:grid !important;justify-items:center !important;align-content:center;gap:6px !important;box-sizing:border-box;width:100%;margin:0 !important;padding:56px 24px !important;text-align:center !important;
+    color:var(--ui-secondary) !important;font-size:var(--type-subhead) !important;line-height:1.5 !important
+  }
+  :is(.lf-empty,.lf-home-replies-empty) strong {color:var(--ui-ink) !important;font-size:var(--type-body) !important;font-weight:600 !important}
+  :is(.lf-empty,.lf-home-replies-empty) p {max-width:30ch;margin:0 !important;color:var(--ui-secondary) !important;font-size:var(--type-subhead) !important}
+  .lf-empty > i {display:grid;place-items:center;width:64px;height:64px;margin-bottom:10px;border-radius:50%;background:var(--ui-fill);color:var(--ui-secondary)}
+  .lf-empty > i svg {width:28px;height:28px;stroke-width:1.7}
+  .lf-reader-error > button {min-height:44px !important;margin-top:10px !important;padding:0 20px !important;border:0 !important;background:var(--ui-fill) !important;color:var(--ui-ink) !important;font-size:var(--type-subhead) !important;font-weight:600 !important}
+
+  .lf-list-page :is(.lf-type-badge,.lf-status-badge) {padding:2px 8px !important;border:0 !important;border-radius:999px !important;background:var(--ui-fill) !important;color:var(--ui-secondary) !important;font-size:var(--type-caption) !important;font-weight:600 !important}
+
+  .lf-ov-page > .lf-ov-head > .lf-ov-back {border:0 !important;background:var(--ui-fill) !important}
+  .lf-followers-dialog {position:relative !important}
+  .lf-rv,.lf-rv :is(.lf-rv-body,.lf-rv-scroll) {background:var(--ui-bg) !important}
+  .lf-work-sticky-bar > .lf-work-sticky-id {margin-inline-start:10px !important}
+
+  /* Every settings row: a 30px tinted icon tile and the same label size. */
+  .lf-settings-sheet :is(.lf-interface-entry,.lf-product-action) strong,.lf-settings-sheet .lf-settings-row > span:nth-child(2),.lf-ns-copy strong {font-size:16px !important;font-weight:500 !important}
+  .lf-settings-sheet .lf-product-action-icon,.lf-ns-icon {display:grid !important;place-items:center !important;flex:0 0 30px !important;width:30px !important;height:30px !important;border-radius:9px !important;background:var(--ui-selected) !important;color:var(--ui-ink) !important}
+  .lf-settings-sheet .lf-interface-entry > svg:first-child {box-sizing:border-box !important;flex:0 0 30px !important;width:30px !important;height:30px !important;padding:6px !important;border-radius:9px !important;background:var(--ui-selected) !important}
+
+  /* Every switch: action colour when on, and the knob rests at the reading end. */
+  .lf-ns-switch[aria-checked=true] {background:var(--ui-action) !important}
+  .lf-ns-switch[aria-checked=true]::after,.lf-rv-spoiler input:checked + .lf-rv-switch::after {background:var(--ui-on-action) !important}
+  .lf-settings-switch[aria-checked=true] > div {background:var(--ui-on-action) !important}
+
+  .lf-status-studio .lf-status-choices > button > svg,.lf-status-studio .lf-status-symbol,.lf-status-studio .lf-status-symbol svg {color:var(--ui-ink) !important;stroke:currentColor !important}
+
+  :is(.lf-profile-activity-filters,.lf-author-filter) {padding:4px !important;border:0 !important;border-radius:999px !important;background:var(--ui-fill-soft) !important}
+  :is(.lf-profile-activity-filters,.lf-author-filter) > button {border:0 !important;border-radius:999px !important}
+  :is(.lf-profile-activity-filters,.lf-author-filter) > button:is([aria-pressed=true],[aria-selected=true]) {background:var(--ui-selected) !important;color:var(--ui-action) !important}
+
+  .lf-export-templates {padding:3px !important}
+  .lf-im-page .lf-im-row {align-items:end !important}
+  .lf-im-page .lf-im-row > .lf-im-go {margin:0 !important;min-height:48px !important}
+  html[dir=rtl] .lf-im-page .lf-ml-search:placeholder-shown {direction:rtl !important}
+  .lf-community-topic .lf-community-thread-head {grid-template-columns:minmax(44px,1fr) auto minmax(44px,1fr) !important}
+  .lf-topic-count {justify-self:end !important;max-width:100%;white-space:nowrap !important}
+  .lf-review-detail .lf-type-badge {padding:0 !important;border:0 !important;background:transparent !important;color:var(--ui-secondary) !important;font-weight:400 !important}
+  .lf-plain-details summary {display:flex !important;align-items:center;justify-content:space-between;min-height:44px;list-style:none}
+  .lf-plain-details summary::-webkit-details-marker {display:none}
+  .lf-plain-details summary::after {content:"";flex:none;width:8px;height:8px;margin-inline:8px;border:solid var(--ui-secondary);border-width:0 2px 2px 0;rotate:45deg;transition:rotate .2s}
+  .lf-plain-details[open] summary::after {rotate:225deg}
+
+  .lf-list-page > .lf-page-header > div {text-align:center !important}
+  .lf-list-page > .lf-page-header {display:grid !important;grid-template-columns:44px minmax(0,1fr) 44px !important;gap:8px !important;text-align:center !important}
+  .lf-ns-sheet::before {content:"";position:absolute;top:8px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:999px;background:var(--ui-separator);z-index:2}
+  .lf-ns-head > .lf-ns-done {min-width:60px !important;border-radius:999px !important;background:var(--ui-fill) !important}
+  .lf-ns-head {grid-template-columns:60px minmax(0,1fr) 60px !important}
+
+  /* Sheets touch the screen edges and share one corner. */
+  .lf-export-overlay,.lf-product-overlay {padding-inline:0 !important;padding-bottom:0 !important}
+  .lf-app .nc-sheet,.lf-export-sheet,.lf-product-sheet,.lf-ns-sheet,.lf-explore-overlay:not(.is-fullscreen) .lf-explore-dialog,.lf-community-compose-sheet > section {border-radius:28px 28px 0 0 !important}
+  .lf-product-sheet,.lf-export-sheet {width:100% !important;margin-inline:auto !important}
+  .lf-export-sheet {padding-bottom:max(8px,var(--nc-bottom,0px)) !important}
+
+  .lf-character-filter-row {padding:4px !important;border:0 !important;border-radius:999px !important;background:var(--ui-fill-soft) !important}
+  .lf-character-filter-row > button {border:0 !important;border-radius:999px !important;background:transparent !important}
+  .lf-character-filter-row > button:is(.is-active,[aria-pressed=true],[aria-selected=true]) {background:var(--ui-selected) !important;color:var(--ui-action) !important}
+  .lf-character-search input {font-weight:400 !important}
+
+  /* Segmented controls in light looks: grey track, white thumb, like the Home switch. */
+  html[data-lorefy-theme=light] :is(.lf-character-picker-modes,.lf-character-atlas-modes,.lf-profile-activity-filters,.lf-author-filter,.lf-character-filter-row,.lf-export-formats,.lf-export-tabs,.lf-customize-tabs,.lf-shop-tabs) {background:var(--ui-fill) !important;border-color:transparent !important;box-shadow:none !important}
+  html[data-lorefy-theme=light] :is(.lf-character-picker-modes,.lf-character-atlas-modes,.lf-profile-activity-filters,.lf-author-filter,.lf-character-filter-row,.lf-export-formats,.lf-export-tabs,.lf-customize-tabs,.lf-shop-tabs) > button:not(:is(.is-active,[aria-pressed=true],[aria-selected=true])) {background:transparent !important;box-shadow:none !important}
+  html[data-lorefy-theme=light] :is(.lf-character-picker-modes,.lf-character-atlas-modes,.lf-profile-activity-filters,.lf-author-filter,.lf-character-filter-row,.lf-export-formats,.lf-export-tabs,.lf-customize-tabs,.lf-shop-tabs) > button:is(.is-active,[aria-pressed=true],[aria-selected=true]) {background:#fff !important;box-shadow:0 1px 4px rgb(0 0 0 / .14) !important}
+
+  /* Main actions share the theme's filled colour; tinted themes have a vivid one. */
+  :is(.lf-studio-primary,.lf-chapter-quick-add,.lf-work-sticky-cta,.lf-explore-save,.lf-im-go,.lf-im-chip.is-on,.lf-product-primary,.lf-top-works-editor-save,.lf-top-characters-editor-save,.lf-export-share,.lf-author-follow:not([aria-pressed=true]),.lf-work-reviews-write-btn,.lf-chapter-save,.lf-cr-review-save,.lf-topic-compose,.lf-interface-color-apply,.lf-rv .lf-rating-footer > button,.lf-resume,.lf-work-primary-cta,.lf-profile-primary-edit,.is-profile-create,.lf-community-compose-fab,.lf-library-add,.lf-ns-primary):not(:disabled),
+  :is(.lf-wr-goal-controls,.lf-character-add-row) > button:not(:disabled) {
+    background:var(--ui-action-fill,var(--ui-action)) !important;color:var(--ui-on-action-fill,var(--ui-on-action)) !important
+  }
+
+  /* Rating feathers: one colour per theme (--ui-rating), solid when earned, faint outline when not. */
+  :is(.lf-rating-star > span,.lf-rating-pick-glyph > span,.lf-character-score-button.is-active,.lf-cr-star.is-on,.lf-profile-rated-character-star-fill,.lf-review-composer-overall-star.is-on,.lf-author-star.is-on,.lf-composer-rate-star.is-filled,.lf-rv-fill .lf-rv-feathers,.lf-friend-score,.lf-hr-score,.lf-score,.lf-cinema-rating,.lf-work-rating,.lf-author-stat strong,.lf-author-signature-score,.lf-author-cover-score,.lf-author-rate-tag,.lf-profile-top-author-score,.lf-character-rating-badge,.lf-work-tag-rating,.lf-character-score-row:not([data-score="0"])) > :is([data-icon=Feather],[data-lucide=feather],.lucide-feather) {
+    stroke:currentColor !important;fill:currentColor !important;fill-opacity:1 !important;
+    & > path:nth-child(2) {stroke:color-mix(in srgb,currentColor 30%,var(--ui-bg)) !important}
+  }
+  .lf-rating-star,.lf-profile-rated-character-star-fill,.lf-rv-fill {color:var(--ui-rating) !important}
+  :is(.lf-rating-star:not(button *),.lf-rating-pick-glyph,.lf-profile-rated-character-star) > svg:first-child,.lf-rv-feathers:not(.is-on) > svg,.lf-author-star:not(.is-on) > svg {stroke:color-mix(in srgb,var(--ui-rating) 42%,transparent) !important;fill:none !important}
+  @media (max-width:360px) {.lf-review-detail-author > :nth-last-child(2),.lf-review-detail-author > :nth-last-child(2) * {min-width:0 !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important} html[dir=rtl] .lf-review-detail-author > :nth-last-child(2) * {direction:ltr !important;text-align:right !important} .lf-author-signature-card {gap:8px !important} .lf-author-signature-cta {padding:0 10px !important}}
+
+  :is(.lf-top-works-editor-save,.lf-top-characters-editor-save) {box-shadow:none !important}
+  /* Plain one-line empty texts sit centred like every other empty page. */
+  .lf-profile-rated-characters-empty:not(:empty) {padding:40px 24px !important;border:0 !important;text-align:center !important;color:var(--ui-secondary) !important;font-size:var(--type-subhead) !important}
+
+  /* Small text buttons keep their look but take a finger-sized tap. */
+  :is(.lf-hr-more,.lf-story-toggle,.lf-work-cast-all-btn,.lf-top-works-editor-more,.lf-composer-flair-btn,.lf-community-compose-audience,.lf-compose-thread-add,.lf-composer-inline-spoiler-btn,.lf-composer-preview-toggle,.lf-work-review-chip,.lf-community-reply-reference) {position:relative;overflow:visible !important}
+  :is(.lf-hr-more,.lf-story-toggle,.lf-work-cast-all-btn,.lf-top-works-editor-more,.lf-composer-flair-btn,.lf-community-compose-audience,.lf-compose-thread-add,.lf-composer-inline-spoiler-btn,.lf-composer-preview-toggle,.lf-work-review-chip,.lf-community-reply-reference)::after {content:"";position:absolute;inset:-8px 0}
+
+  /* Reader text keeps its own direction inside either interface language. */
+  :is(.lf-review-card p,.lf-review-detail-copy,.lf-review-detail [data-share-copy],.lf-composer-quick-assist button) {unicode-bidi:plaintext}
+  .lf-profile-top-authors-empty > span {color:var(--ui-ink) !important}
+}

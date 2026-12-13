@@ -34,6 +34,6 @@ test('community Apple redesign covers sub-screens (review detail, topic, reader 
 test('home Apple redesign stylesheet is loaded by index.html and precached in sw.js', () => {
   const index = read('index.html');
   const sw = read('sw.js');
-  assert.ok(index.includes('styles/lorefy-home-apple.css?v=20261211-home-apple-v3'));
-  assert.ok(sw.includes("'./styles/lorefy-home-apple.css?v=20261211-home-apple-v3'"));
+  assert.ok(index.includes('styles/lorefy-home-apple.css?v=20261213-feather-01'));
+  assert.ok(sw.includes("'./styles/lorefy-home-apple.css?v=20261213-feather-01'"));
 });

@@ -304,8 +304,8 @@
       & :is(.lf-hr-section,.lf-author-hero h1,.lf-author-strip,.lf-shelf-art,.lf-settings-group) { animation:read-reveal 320ms var(--read-ease) backwards }
       & .lf-author-strip { animation-delay:55ms }
       & .lf-shelf-art span { transition:transform 360ms var(--read-ease) }
-      & .lf-library-empty:has(button:active) .lf-shelf-art span:first-child { transform:translate(24px,2px) rotate(-8deg) }
-      & .lf-library-empty:has(button:active) .lf-shelf-art span:last-child { transform:translate(-24px,2px) rotate(8deg) }
+      & .lf-library-empty:active .lf-shelf-art span:first-child { transform:translate(24px,2px) rotate(-8deg) }
+      & .lf-library-empty:active .lf-shelf-art span:last-child { transform:translate(-24px,2px) rotate(8deg) }
     }
   }
   @media (prefers-reduced-motion:reduce) {

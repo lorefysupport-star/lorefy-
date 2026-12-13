@@ -317,15 +317,15 @@ html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-score {
   gap: 4px !important;
   padding: 3px 9px !important;
   border-radius: 999px !important;
-  background: var(--lf-gold-bg, rgba(226, 174, 70, 0.14)) !important;
-  border: 1px solid var(--lf-gold-border, rgba(232, 184, 86, 0.32)) !important;
-  color: var(--lf-gold-ink, #e8b856) !important;
+  background: color-mix(in srgb, var(--ui-rating) 13%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--ui-rating) 30%, transparent) !important;
+  color: var(--ui-rating) !important;
   font-weight: 700 !important;
   font-variant-numeric: tabular-nums !important;
 }
 
 html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-score :is(span, svg) {
-  color: var(--lf-gold-ink, #e8b856) !important;
+  color: var(--ui-rating) !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -376,13 +376,21 @@ html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-quote-cover {
 }
 
 html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-score {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
   border-radius: 999px !important;
   padding: 4px 10px !important;
   font-weight: 700 !important;
   font-variant-numeric: tabular-nums !important;
-  background: var(--lf-gold-bg, rgba(226, 174, 70, 0.14)) !important;
-  border: 1px solid var(--lf-gold-border, rgba(232, 184, 86, 0.32)) !important;
-  color: var(--lf-gold-ink, #e8b856) !important;
+  background: color-mix(in srgb, var(--ui-rating) 13%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--ui-rating) 30%, transparent) !important;
+  color: var(--ui-rating) !important;
+}
+
+html .lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-hr-score > svg {
+  width: 11px !important;
+  height: 11px !important;
 }
 
 /* --------------------------------------------------------------------------

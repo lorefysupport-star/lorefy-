@@ -147,6 +147,8 @@
   .lf-app .lf-explore-studio .lf-explore-quick-types h2,.lf-app .lf-explore-studio .lf-explore-search-idle h2 {font-size:21px !important}
   .lf-app .lf-explore-studio .lf-explore-search-idle .lf-explore-quick-types>div {display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:8px !important;padding:0 var(--x-pad) !important}
   .lf-app .lf-explore-studio .lf-explore-search-idle .lf-explore-quick-types button {width:100% !important;min-height:44px !important;justify-content:start !important;border-radius:15px !important}
-  .lf-app .lf-explore-studio .lf-explore-dialog header {background:var(--ui-bg) !important}
+  /* A full page keeps the page's own ground; a sheet's title sits on the sheet. */
+  .lf-app .lf-explore-studio .lf-explore-dialog header {background:transparent !important}
+  .lf-app .lf-explore-studio .is-fullscreen :is(.lf-explore-dialog,.lf-explore-dialog > header) {background:var(--ui-bg) !important}
 
 }

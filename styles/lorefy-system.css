@@ -72,13 +72,13 @@ body {
 
 .lf-app.is-dark {
   color-scheme: dark;
-  --lf-paper: #121016;
-  --lf-surface: #1b1720;
-  --lf-surface-subtle: #231e2a;
-  --lf-ink: #f8f5fb;
-  --lf-ink-secondary: #d0c8d8;
-  --lf-ink-muted: #aaa1b4;
-  --lf-line: rgba(240, 232, 247, 0.14);
+  --lf-paper: #0b0b0c;
+  --lf-surface: #171719;
+  --lf-surface-subtle: #242426;
+  --lf-ink: #f5f5f7;
+  --lf-ink-secondary: #d8d8dc;
+  --lf-ink-muted: #a8a8b0;
+  --lf-line: rgba(255, 255, 255, 0.14);
   --lf-purple: #b77af4;
   --lf-purple-strong: #c594f7;
   --lf-purple-soft: rgba(183, 122, 244, 0.16);

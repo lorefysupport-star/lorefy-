@@ -816,12 +816,12 @@
 }
 
 [data-lorefy-theme="dark"] {
-  --lf-review-bg: #121016;
-  --lf-review-surface: #1a1720;
-  --lf-review-surface-2: #24202b;
-  --lf-review-text: #f8f6fb;
-  --lf-review-muted: #a9a4b1;
-  --lf-review-border: rgba(236, 230, 242, .12);
+  --lf-review-bg: #0b0b0c;
+  --lf-review-surface: #171719;
+  --lf-review-surface-2: #242426;
+  --lf-review-text: #f5f5f7;
+  --lf-review-muted: #a8a8b0;
+  --lf-review-border: rgba(255, 255, 255, .12);
   --lf-review-blue: #5aa2ff;
   --lf-review-green: #43ce8b;
   --lf-review-amber: #ffb64d;
@@ -1153,9 +1153,9 @@
   .lf-growth-import-panel,
   .lf-pref-board-hub
 ) {
-  color: #f8f6fb !important;
-  background-color: #121016 !important;
-  border-color: rgba(236, 230, 242, .12) !important;
+  color: #f5f5f7 !important;
+  background-color: #0b0b0c !important;
+  border-color: rgba(255, 255, 255, .12) !important;
 }
 
 [data-lorefy-theme="dark"] :is(
@@ -1167,9 +1167,9 @@
   .lf-growth-import-panel,
   .lf-pref-board-hub
 ) :is(input, textarea, select) {
-  color: #f8f6fb !important;
-  background: #211d29 !important;
-  border-color: rgba(236, 230, 242, .14) !important;
+  color: #f5f5f7 !important;
+  background: #242426 !important;
+  border-color: rgba(255, 255, 255, .14) !important;
 }
 
 [data-lorefy-theme="dark"] :is(
@@ -1180,20 +1180,20 @@
   .lf-pref-board-card,
   .lf-image-choice-card
 ) {
-  color: #f8f6fb !important;
-  background: #1a1720 !important;
-  border-color: rgba(236, 230, 242, .12) !important;
+  color: #f5f5f7 !important;
+  background: #171719 !important;
+  border-color: rgba(255, 255, 255, .12) !important;
 }
 
 /* The profile uses a merged banner/body composition, so its dark surfaces must
    move together. This also prevents white text from landing on legacy light layers. */
 .lf-app.is-dark .lf-profile-page {
-  --lf-profile-bg: #121016;
-  --lf-profile-surface: #1c1822;
-  --lf-profile-surface-2: #25202c;
-  --lf-profile-line: rgba(236, 230, 242, .12);
-  --lf-profile-muted: #a39eae;
-  color: #f8f6fb !important;
+  --lf-profile-bg: #0b0b0c;
+  --lf-profile-surface: #171719;
+  --lf-profile-surface-2: #242426;
+  --lf-profile-line: rgba(255, 255, 255, .12);
+  --lf-profile-muted: #a8a8b0;
+  color: #f5f5f7 !important;
   background: var(--lf-profile-bg) !important;
 }
 
@@ -1211,7 +1211,7 @@
 
 [data-lorefy-theme="dark"] .lf-profile-identity,
 .lf-app.is-dark .lf-profile-identity {
-  color: #f8f6fb !important;
+  color: #f5f5f7 !important;
   background: var(--lf-profile-bg) !important;
   box-shadow: 0 -1px 0 rgba(255, 255, 255, .06) !important;
 }
@@ -1228,7 +1228,7 @@
 
 [data-lorefy-theme="dark"] .lf-profile-favorites,
 .lf-app.is-dark .lf-profile-favorites {
-  color: #f8f6fb !important;
+  color: #f5f5f7 !important;
   background: var(--lf-profile-bg) !important;
 }
 
@@ -1240,7 +1240,7 @@
 
 [data-lorefy-theme="dark"] .lf-profile-preference-boards,
 .lf-app.is-dark .lf-profile-preference-boards {
-  color: #f8f6fb !important;
+  color: #f5f5f7 !important;
   background: var(--lf-profile-bg) !important;
   border-color: var(--lf-profile-line) !important;
 }
@@ -1277,24 +1277,24 @@
 
 /* Overlay pages are mounted outside .lf-app and must inherit the active theme. */
 [data-lorefy-theme="dark"] .lf-ov-page {
-  --apple-bg: #121016;
-  --apple-label: #f8f6fb;
-  --apple-label-2: #c8c2d0;
-  --apple-label-3: #a9a4b1;
-  --apple-surface: #1a1720;
-  --lf-paper: #121016;
-  --lf-surface: #1a1720;
-  --lf-ink: #f8f6fb;
-  --lf-ink-secondary: #c8c2d0;
-  --lf-ink-muted: #a9a4b1;
-  --lf-line: rgba(236, 230, 242, .18);
+  --apple-bg: #0b0b0c;
+  --apple-label: #f5f5f7;
+  --apple-label-2: #d8d8dc;
+  --apple-label-3: #a8a8b0;
+  --apple-surface: #171719;
+  --lf-paper: #0b0b0c;
+  --lf-surface: #171719;
+  --lf-ink: #f5f5f7;
+  --lf-ink-secondary: #d8d8dc;
+  --lf-ink-muted: #a8a8b0;
+  --lf-line: rgba(255, 255, 255, .18);
 }
 [data-lorefy-theme="dark"] .lf-ov-page .lf-ov-head {
-  background: #1a1720 !important;
-  color: #f8f6fb !important;
+  background: #171719 !important;
+  color: #f5f5f7 !important;
 }
 [data-lorefy-theme="dark"] .lf-ov-page input::placeholder {
-  color: #a9a4b1 !important;
+  color: #a8a8b0 !important;
   opacity: 1;
 }
 .lf-top-works-editor-slot strong {

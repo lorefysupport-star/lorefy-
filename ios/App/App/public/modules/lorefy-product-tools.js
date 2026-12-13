@@ -633,7 +633,7 @@
     return el("button", { class: "lf-product-action", type: "button", onclick: handler }, [
       el("span", { class: "lf-product-action-icon" }, icon(iconName, 17)),
       el("span", { class: "lf-product-action-copy" }, [el("strong", { text: title }), el("small", { text: subtitle })]),
-      el("span", { class: "lf-product-chevron", "aria-hidden": "true", text: doc.documentElement.lang === "en" ? "›" : "‹" })
+      el("span", { class: "lf-product-chevron", "aria-hidden": "true" }, icon(ICONS.chevron, 18))
     ]);
   }
 

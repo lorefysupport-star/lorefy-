@@ -1550,7 +1550,7 @@
         return;
       }
       renderDraftsTray();
-      flashHeaderConfirm(uiText("تم حفظ المسودة ✓", "Draft saved ✓"));
+      flashHeaderConfirm(uiText("تم حفظ المسودة", "Draft saved"));
     }
 
     var audienceBtn = el("button", { type:"button", class:"lf-community-compose-audience", "aria-expanded":"false" });
@@ -2086,6 +2086,7 @@
         renderPostFeed();
         closeComposerSheet(true);
         global.dispatchEvent(new global.CustomEvent('lorefy:community-post-changed'));
+        global.LorefyAlive?.runtime?.sent();
         toast("تم نشر المنشور");
       } catch (error) {
         if(!available())return;

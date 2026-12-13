@@ -4,7 +4,8 @@
   else root.LorefyInterfacePreferences = api;
 })(typeof window !== 'undefined' ? window : this, function (root) {
   'use strict';
-  var MOTION_KEY = 'lorefy.ui.motion.v1';
+  var MOTION_KEY = 'lorefy.ui.motion.v1', HAPTICS_KEY = 'lorefy.ui.haptics.v1';
+  function hapticsOn() { try { return root.localStorage.getItem(HAPTICS_KEY) !== 'off'; } catch (error) { return true; } }
   function getMotion(storage) {
     try { return (storage || root.localStorage).getItem(MOTION_KEY) === 'reduced' ? 'reduced' : 'system'; }
     catch (error) { return 'system'; }
@@ -74,6 +75,8 @@
     var openState = R.useState(!!p.embedded), open = openState[0], setOpen = openState[1];
     var layoutState = R.useState(views.savedMode(root.localStorage)), layout = layoutState[0], setLayout = layoutState[1];
     var motionState = R.useState(getMotion()), motion = motionState[0], updateMotion = motionState[1];
+    var hapticsState = R.useState(hapticsOn()), haptics = hapticsState[0], updateHaptics = hapticsState[1];
+    var soundsState = R.useState(root.LorefySound ? root.LorefySound.on() : false), sounds = soundsState[0], updateSounds = soundsState[1];
     var errorState = R.useState(''), error = errorState[0], setError = errorState[1];
     var design=root.LorefyDesignSystem, current=design.customSettings(p.appearance);
     var colorState=R.useState(current.color),color=colorState[0],setColor=colorState[1];
@@ -116,8 +119,18 @@
       if (!setMotion(mode)) return fail();
       updateMotion(mode); setError('');
     }
+    function chooseHaptics(on) {
+      try { root.localStorage.setItem(HAPTICS_KEY, on ? 'on' : 'off'); } catch (e) { return fail(); }
+      updateHaptics(on); setError('');
+    }
+    function chooseSounds(on) {
+      if (!root.LorefySound.setOn(on)) return fail();
+      updateSounds(on); setError(''); if (on) root.LorefySound.play('done');
+    }
     function reset() {
       var layoutSaved = views.setMode('grid'), motionSaved = setMotion('system');
+      chooseHaptics(true);
+      if (root.LorefySound && !sounds) chooseSounds(true);
       setLayout(views.savedMode(root.localStorage)); updateMotion(getMotion());
       if (!layoutSaved || !motionSaved) return fail();
       chooseAppearance('dark');
@@ -233,6 +246,13 @@
           h('section',{className:'lf-interface-section lf-interface-motion'},
             h('span',null,text('تقليل الحركة','Reduce motion')),
             h('button',{type:'button',role:'switch','aria-label':text('تقليل الحركة','Reduce motion'),'aria-checked':motion==='reduced',onClick:function () { chooseMotion(motion==='reduced' ? 'system' : 'reduced'); }},h('span',{'aria-hidden':true}))),
+          root.LorefySound && h('section',{className:'lf-interface-section lf-interface-motion'},
+            h('span',null,text('أصوات التطبيق','App sounds')),
+            h('button',{type:'button',role:'switch','aria-label':text('أصوات التطبيق','App sounds'),'aria-checked':sounds,onClick:function () { chooseSounds(!sounds); }},h('span',{'aria-hidden':true}))),
+          // Only the phone apps can vibrate.
+          root.Capacitor?.isNativePlatform?.() && h('section',{className:'lf-interface-section lf-interface-motion'},
+            h('span',null,text('الاهتزاز عند اللمس','Haptic feedback')),
+            h('button',{type:'button',role:'switch','aria-label':text('الاهتزاز عند اللمس','Haptic feedback'),'aria-checked':haptics,onClick:function () { chooseHaptics(!haptics); }},h('span',{'aria-hidden':true}))),
           error && draftMode && h('p',{className:'lf-interface-error',role:'alert',id:'lf-interface-color-error'},error));
     if(p.embedded)return content;
     var panel = h('div',{className:'lf-interface-overlay','data-no-translate':'1',dir:english ? 'ltr' : 'rtl'},

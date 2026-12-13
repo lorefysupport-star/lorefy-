@@ -90,15 +90,12 @@
     var border = C.border || "#e9e6ef";
     var accent = C.accent || "#8A2BE2";
     var accentSoft = C.accentSoft || "rgba(138,43,226,0.10)";
-    var green = C.green || "#1F9E5B";
-    var blue = C.blue || "#0A6CDF";
-    var gold = C.gold || "#FF9500";
 
     var metrics = [
-      { label: "\u0633\u0627\u0639\u0627\u062A \u062A\u0642\u062F\u064A\u0631\u064A\u0629", value: ctx.readHours, Icon: Icons.Clock, color: accent },
-      { label: "\u0639\u0645\u0644 \u0645\u0643\u062A\u0645\u0644", value: totals.totalRead, Icon: Icons.BookMarked, color: green },
-      { label: "\u0641\u0635\u0644 \u0645\u0642\u0631\u0648\u0621", value: totals.totalChRead, Icon: Icons.BookOpen, color: blue },
-      { label: "\u0645\u0631\u0627\u062C\u0639\u0627\u062A", value: totals.reviewCount, Icon: Icons.MessageCircle, color: gold }
+      { label: "\u0633\u0627\u0639\u0627\u062A \u062A\u0642\u062F\u064A\u0631\u064A\u0629", value: ctx.readHours, Icon: Icons.Clock },
+      { label: "\u0639\u0645\u0644 \u0645\u0643\u062A\u0645\u0644", value: totals.totalRead, Icon: Icons.BookMarked },
+      { label: "\u0641\u0635\u0644 \u0645\u0642\u0631\u0648\u0621", value: totals.totalChRead, Icon: Icons.BookOpen },
+      { label: "\u0645\u0631\u0627\u062C\u0639\u0627\u062A", value: totals.reviewCount, Icon: Icons.MessageCircle }
     ];
 
     return h("main", {
@@ -140,14 +137,14 @@
         ),
         h("div", { style: { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 9 } }, metrics.map(function (metric) {
           return h("div", { key: metric.label, style: { minWidth: 0, background: surfaceAlt, borderRadius: 8, padding: "12px 11px", display: "grid", gridTemplateColumns: "34px minmax(0, 1fr)", alignItems: "center", gap: 9 } },
-            h("span", { style: { width: 34, height: 34, borderRadius: "50%", background: metric.color + "18", display: "grid", placeItems: "center" } }, icon(metric.Icon, metric.color, 16)),
+            h("span", { style: { width: 34, height: 34, borderRadius: "50%", background: accentSoft, display: "grid", placeItems: "center" } }, icon(metric.Icon, accent, 16)),
             h("span", { style: { minWidth: 0 } },
               h("strong", { style: { display: "block", fontSize: 17, lineHeight: 1, fontVariantNumeric: "tabular-nums" } }, format(metric.value)),
               h("small", { style: { display: "block", color: sub, fontSize: 11, lineHeight: 1.4, marginTop: 5, whiteSpace: "normal", overflowWrap: "anywhere" } }, t(metric.label))
             )
           );
         })),
-        h("details", { "data-reading-estimate": true, dir: "auto", style: { marginTop: 12, color: sub, fontSize: 13, lineHeight: 1.7 } },
+        h("details", { className: "lf-plain-details", "data-reading-estimate": true, dir: "auto", style: { marginTop: 12, color: sub, fontSize: 13, lineHeight: 1.7 } },
           h("summary", { style: { minHeight: 44, padding: "10px 0", cursor: "pointer", color: text, fontWeight: 700 } }, t("\u0643\u064A\u0641 \u064A\u064F\u062D\u0633\u0628 \u0627\u0644\u062A\u0642\u062F\u064A\u0631\u061F")),
           h("p", { style: { margin: "0 0 4px", overflowWrap: "anywhere" } }, t("\u062A\u0642\u062F\u064A\u0631 \u062A\u0631\u0627\u0643\u0645\u064A \u0645\u0646 \u0627\u0644\u062A\u0642\u062F\u0645 \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u060C \u0648\u0644\u064A\u0633 \u0645\u0624\u0642\u0651\u062A \u0642\u0631\u0627\u0621\u0629. \u0644\u0643\u0644 \u0639\u0645\u0644: \u0627\u0644\u0641\u0635\u0644 \u00D7 12 \u062F\u0642\u064A\u0642\u0629\u061B \u0648\u0625\u0644\u0627 \u0627\u0644\u0635\u0641\u062D\u0629 \u00D7 1.5 \u062F\u0642\u064A\u0642\u0629\u061B \u0648\u0625\u0644\u0627 \u0627\u0644\u0645\u062C\u0644\u062F \u00D7 90 \u062F\u0642\u064A\u0642\u0629. \u0644\u0627 \u062A\u064F\u062C\u0645\u0639 \u0627\u0644\u0648\u062D\u062F\u0627\u062A \u0644\u0646\u0641\u0633 \u0627\u0644\u0639\u0645\u0644\u060C \u0648\u064A\u064F\u0642\u0631\u0651\u0628 \u0627\u0644\u0648\u0642\u062A \u0627\u0644\u0645\u0648\u062C\u0628 \u0625\u0644\u0649 \u0633\u0627\u0639\u0627\u062A \u0643\u0627\u0645\u0644\u0629 \u0628\u062D\u062F \u0623\u062F\u0646\u0649 \u0633\u0627\u0639\u0629."))
         )

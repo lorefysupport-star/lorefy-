@@ -338,7 +338,7 @@
               h('span', { className:'lf-author-initials' }, pages.initials(name)),
               safeImage(author.image) && h('img', { src:safeImage(author.image), alt:'', loading:'lazy', decoding:'async' })),
             h('strong', { dir:'auto', 'data-no-translate':'1' }, name),
-            score > 0 && h('span', { className:'lf-profile-top-author-score', 'aria-hidden':true }, '★'.repeat(score)));
+            score > 0 && h('span', { className:'lf-profile-top-author-score', 'aria-hidden':true }, ...Array.from({ length:score }, (_, i) => h(root.NenIcons.Feather, { key:i, size:12, 'aria-hidden':true }))));
         })));
     }
     const tasteTitle = en ? 'Taste match' : 'التوافق بينكما';
@@ -358,7 +358,7 @@
       }
       const detail = match.genreScore === null
         ? (en ? 'Based on shared titles. Too few titles have genre data.' : 'حسبنا النسبة من الأعمال المشتركة لقلّة بيانات التصنيفات.')
-        : (en ? '55% shared titles and 45% genre similarity.' : 'الأعمال المشتركة لها وزن ٥٥٪ وتشابه التصنيفات ٤٥٪.');
+        : (en ? '55% shared titles and 45% genre similarity.' : 'الأعمال المشتركة لها وزن 55% وتشابه التصنيفات 45%.');
       return h('div', {className:'lf-reader-modal',role:'dialog',ref:modalHost,'aria-modal':true,
         'aria-label':tasteTitle,'data-no-translate':'1',onClick:close},
         h('section',{className:'lf-pair-sheet',onClick:event=>event.stopPropagation()},
@@ -432,7 +432,7 @@
                 })),
               followError && h('p', {role:'alert', className:'lf-reader-follow-error'}, followError)),
           loading && h('p', { role:'status', className:'lf-reader-loading' }, loadingLabel),
-          error && h('div', { role:'alert', className:'lf-reader-error' }, error, h('button', { type:'button', onClick:() => setAttempt(attempt + 1) }, 'إعادة المحاولة')),
+          error && h('div', { role:'alert', className:'lf-reader-error' }, error, h('button', { type:'button', onClick:() => setAttempt(attempt + 1) }, en ? 'Try again' : 'إعادة المحاولة')),
           h('div', { className:'lf-reader-metrics' }, ...[
             ['MessageCircle', profile.review_count == null ? ownReviews.length : Number(profile.review_count) || 0, 'مراجعة'],
             ['MessagesSquare', Number(profile.post_count) || 0, 'منشور'],

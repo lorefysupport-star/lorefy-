@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-13T09:58:30.981Z
-Source commit: e93ee7ea3706009750fa82a561c479d112e886b2
+Observed: 2026-12-13T20:13:30.597Z
+Source commit: 2fe82785b4111b74002d8ccb4d4b2bd03b923455
 
 # Tooling Source Inventory
 
@@ -112,7 +112,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/prepare-frame-restoration.ps1](../../tools/prepare-frame-restoration.ps1) (5883 bytes)
 - [tools/prepare-ios-local-profile.mjs](../../tools/prepare-ios-local-profile.mjs) (655 bytes)
 - [tools/prepare-ios-web.mjs](../../tools/prepare-ios-web.mjs) (6213 bytes)
-- [tools/prepare-xtool.mjs](../../tools/prepare-xtool.mjs) (7678 bytes)
+- [tools/prepare-xtool.mjs](../../tools/prepare-xtool.mjs) (7725 bytes)
 - [tools/project-memory.mjs](../../tools/project-memory.mjs) (18664 bytes)
 - [tools/reclassify-bulk-library.js](../../tools/reclassify-bulk-library.js) (1167 bytes)
 - [tools/refresh-category-board-assets.mjs](../../tools/refresh-category-board-assets.mjs) (740 bytes)

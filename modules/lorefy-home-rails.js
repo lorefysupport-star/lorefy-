@@ -96,7 +96,9 @@
           var stride = Math.abs(cards[1].offsetLeft - cards[0].offsetLeft);
           if (!stride) return;
           position = Math.min(cards.length - 1, Math.round(Math.abs(rail.scrollLeft) / stride));
-          count.textContent = (position + 1) + " / " + cards.length;
+          var label = (position + 1) + " / " + cards.length;
+          // Rewriting the same text still restyles the whole page (:has rules on the app root).
+          if (count.textContent !== label) count.textContent = label;
         }, 70);
       }, {passive:true});
     }
@@ -205,7 +207,7 @@
     return Array.prototype.slice.call(page.querySelectorAll("article.lf-community-review-post[data-review-id]"), 0, 10).map(function (review) {
       var copy = review.querySelector(".lf-community-review-copy"), author = review.querySelector(".lf-community-author-row > span");
       var workCard = review.querySelector(".lf-community-work-card"), workName = workCard && (workCard.getAttribute("data-work-title") || ""), art = review.querySelector(".lf-community-work-card img");
-      var score = Number(review.getAttribute("data-review-rating"));
+      var score = Number(review.getAttribute("data-review-rating")), mark = review.querySelector(".lf-cinema-rating svg");
       if (!copy || !copy.textContent.trim()) return null;
       var card = el("button", { type:"button", class:"lf-hr-quote", "data-tier":Number.isFinite(score) ? tier(score) : null }, [
         el("span", { class:"lf-hr-quote-mark", "aria-hidden":"true", text:"”" }),
@@ -214,7 +216,7 @@
           image(art && art.getAttribute("src"), "lf-hr-quote-cover"),
           el("span", { class:"lf-hr-quote-who" }, [el("b", { dir:"auto", text:author ? author.textContent : "" }),
             el("small", { dir:"auto", "data-no-translate":"1", text:workName || "" })]),
-          Number.isFinite(score) && el("span", { class:"lf-hr-score", dir:"ltr", text:String(score) })
+          Number.isFinite(score) && el("span", { class:"lf-hr-score", dir:"ltr", text:String(score) }, [mark && mark.cloneNode(true)])
         ])
       ]);
       card.addEventListener("click", function () {

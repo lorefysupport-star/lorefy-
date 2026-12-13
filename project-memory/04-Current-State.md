@@ -5,12 +5,12 @@ status: generated
 <!-- project-memory:generated -->
 # Current Source Snapshot
 
-Observed: 2026-12-13T09:58:30.981Z
-Source commit: e93ee7ea3706009750fa82a561c479d112e886b2
+Observed: 2026-12-13T20:13:30.597Z
+Source commit: 2fe82785b4111b74002d8ccb4d4b2bd03b923455
 Branch: merge/gemini-ui
 
 This is a source fingerprint, not proof of a successful test run, deployment or device certification.
-Indexed source files: 1042. Freshness includes untracked source additions, edits and removals within the allowlist.
+Indexed source files: 1047. Freshness includes untracked source additions, edits and removals within the allowlist.
 Bulk catalogs, media, secrets, vendor packages, frozen archives and generated native web copies are not indexed. Verify them separately.
 
 ## Current Capacitor Packages
@@ -19,6 +19,7 @@ Bulk catalogs, media, secrets, vendor packages, frozen archives and generated na
 - @capacitor/camera: 8.2.4
 - @capacitor/core: 8.4.3
 - @capacitor/filesystem: 8.1.3
+- @capacitor/haptics: 8.0.2
 - @capacitor/push-notifications: 8.1.2
 - @capacitor/share: 8.0.1
 - @capacitor/android: 8.4.3

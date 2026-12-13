@@ -208,7 +208,7 @@
         h('button',{type:'button',disabled:!!busy||Number(ink.balance)<30,onClick:()=>act('freeze',()=>backend.spendInk('freeze',offer),message=>
           /enough/i.test(message)?text(lang,'تحتاج 30 حبرًا','You need 30 Ink'):offline())},text(lang,'جمّد · 30','Freeze · 30'))),
       note&&h('p',{className:'lf-pj-ink-note',role:'status'},note),
-      !props.wallet&&h('small',null,text(lang,'٥ حبر لأول مراجعة من ٢٠ حرفًا على الأقل لكل عمل، حتى ٣ أعمال في اليوم.','5 Ink per work for a review of at least 20 characters, up to 3 works daily.')));
+      !props.wallet&&h('small',null,text(lang,'5 حبر لأول مراجعة من 20 حرفًا على الأقل لكل عمل، حتى 3 أعمال في اليوم.','5 Ink per work for a review of at least 20 characters, up to 3 works daily.')));
   }
   // Three rings, outer to inner: the yearly goal, this week's chapters against the goal's weekly pace
   // (or last week without a goal), and reading days this week. Shared with the year summary page.

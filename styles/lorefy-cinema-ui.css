@@ -37,7 +37,7 @@
   --apple-nav: var(--cinema-dock);
   --apple-bar: rgba(13, 13, 15, 0.9);
   --apple-sheet: #171519;
-  --apple-field: #211e22;
+  --apple-field: #1d1d1f;
   --apple-fill: #272328;
   --apple-fill-2: #302b31;
   --apple-shadow: var(--cinema-shadow);
@@ -124,7 +124,7 @@
 }
 
 .lf-app.is-dark :where(input, textarea, select) {
-  background: #211e22 !important;
+  background: #1d1d1f !important;
   border-color: var(--cinema-line) !important;
   color: var(--cinema-ink) !important;
   border-radius: var(--radius-l) !important;

@@ -368,5 +368,5 @@
     env.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change',clear);
     return {clear:clear,active:motion.size,watching:function(){return !!pending;}};
   }
-  return {flip:flip,spring:spring,animator:animator,mount:mount,segments:segments,segmentState:segmentState,screenSheets:screenSheets};
+  return {flip:flip,spring:spring,reduced:reduced,animator:animator,mount:mount,segments:segments,segmentState:segmentState,screenSheets:screenSheets};
 });

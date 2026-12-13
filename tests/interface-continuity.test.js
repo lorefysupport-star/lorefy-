@@ -130,8 +130,8 @@ test('the sheet drag projects a flick, rubber-bands at the top and hands its spe
 test('entry and offline cache ship the shared engine and suppress duplicate route motion', () => {
   for(const name of ['index.html','sw.js']){
     const src=fs.readFileSync(path.join(__dirname,'..',name),'utf8');
-    assert.ok(src.includes('modules/lorefy-interface-continuity.js?v=20261212-studio-03'));
-    assert.ok(src.includes('styles/lorefy-interface-continuity.css?v=20261204-apple-motion-v1'));
+    assert.ok(src.includes('modules/lorefy-interface-continuity.js?v=20261213-alive-01'));
+    assert.ok(src.includes('styles/lorefy-interface-continuity.css?v=20261213-alive-01'));
   }
   const css=fs.readFileSync(path.join(__dirname,'../styles/lorefy-interface-continuity.css'),'utf8');
   assert.match(css,/data-lf-continuity.*\.nc-screen/);

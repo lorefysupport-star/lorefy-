@@ -14,7 +14,7 @@
     var nodes = global.lucide.icons.Feather[2];
     var svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
     ['viewBox', 'fill', 'stroke', 'stroke-width'].forEach(function (key, index) {
-      svg.setAttribute(key, ['0 0 24 24', 'none', 'currentColor', '1.8'][index]);
+      svg.setAttribute(key, ['0 0 24 24', 'currentColor', 'currentColor', '1.8'][index]);
     });
     svg.setAttribute('width', '16'); svg.setAttribute('height', '16'); svg.setAttribute('aria-hidden', 'true');
     nodes.forEach(function (node) {
@@ -25,6 +25,7 @@
     var app = doc.querySelector('.lf-app');
     svg.style.background = app ? getComputedStyle(app).getPropertyValue('--ui-selected') : 'transparent';
     svg.style.borderRadius = '4px';
+    svg.children[1].style.stroke = 'color-mix(in srgb,currentColor 30%,var(--ui-bg))';
     return svg;
   }
   function sanitizeUrl() {

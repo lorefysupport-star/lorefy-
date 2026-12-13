@@ -149,7 +149,7 @@ html .lf-app.lf-app :is(.lf-profile-page, .lf-reader-full) .lf-profile-rated-cha
 }
 
 html .lf-app.lf-app :is(.lf-profile-page, .lf-reader-full) .lf-profile-rated-character-stars {
-  color: var(--lf-gold-ink, var(--ui-gold)) !important;
+  color: var(--ui-rating) !important;
 }
 
 /* ==========================================================================
@@ -214,7 +214,7 @@ html .lf-app.lf-app :is(.lf-rating-work, .lf-rv-metric, .lf-rv-write, .lf-rv-ver
 
 html .lf-app.lf-app .lf-rv-score,
 html .lf-app.lf-app .lf-rating-number {
-  color: var(--lf-gold-ink, var(--ui-gold)) !important;
+  color: var(--ui-rating) !important;
   font-variant-numeric: tabular-nums !important;
 }
 
@@ -344,9 +344,9 @@ html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-dot[aria-pressed="tru
 html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-score {
   padding: 4px 11px !important;
   border-radius: 999px !important;
-  background: var(--lf-gold-bg, rgba(226, 174, 70, 0.14)) !important;
-  border: 1px solid var(--lf-gold-border, rgba(232, 184, 86, 0.32)) !important;
-  color: var(--lf-gold-ink, #e8b856) !important;
+  background: color-mix(in srgb, var(--ui-rating) 13%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--ui-rating) 30%, transparent) !important;
+  color: var(--ui-rating-art, #f4b65e) !important;
   font-weight: 700 !important;
 }
 

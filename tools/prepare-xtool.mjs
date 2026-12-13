@@ -27,6 +27,7 @@ const plugins = [
   ['@capacitor-community/apple-sign-in', 'CapacitorCommunityAppleSignIn'],
   ['@capacitor/app', 'CapacitorApp'], ['@capacitor/browser', 'CapacitorBrowser'],
   ['@capacitor/camera', 'CapacitorCamera'], ['@capacitor/filesystem', 'CapacitorFilesystem'],
+  ['@capacitor/haptics', 'CapacitorHaptics'],
   ['@capacitor/push-notifications', 'CapacitorPushNotifications'], ['@capacitor/share', 'CapacitorShare'],
 ];
 for (const [npmName] of plugins) {

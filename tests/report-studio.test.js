@@ -91,6 +91,6 @@ test('concurrent report receipts merge with current records rather than overwrit
 });
 
 test('report behavior and sheet styles have fresh offline asset keys', () => {
-  for (const file of ['index.html', 'sw.js']) for (const asset of ['modules/lorefy-product-core.js', 'modules/lorefy-product-tools.js', 'styles/lorefy-trust-studio.css']) assert.ok(fs.readFileSync(file, 'utf8').includes(asset + (asset.endsWith('.js') ? (asset === 'modules/lorefy-product-core.js' ? '?v=20261213-visitor-01' : '?v=20261213-settings-01') : '?v=20261028-report-studio-v1')), asset);
+  for (const file of ['index.html', 'sw.js']) for (const asset of ['modules/lorefy-product-core.js', 'modules/lorefy-product-tools.js', 'styles/lorefy-trust-studio.css']) assert.ok(fs.readFileSync(file, 'utf8').includes(asset + (asset.endsWith('.js') ? (asset === 'modules/lorefy-product-core.js' ? '?v=20261213-visitor-01' : '?v=20261213-unity-01') : '?v=20261028-report-studio-v1')), asset);
   assert.match(fs.readFileSync('sw.js', 'utf8'), /const CACHE = 'lorefy-v\d+-/);
 });

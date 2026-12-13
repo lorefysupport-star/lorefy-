@@ -600,3 +600,55 @@ approved a mockup plus a gaming-app reference (upcoming, new releases, friends, 
 - Local iPhone copies were regenerated: five untracked generated files were stale after the pull and failed the bundle sync test.
 - Check: full suite 3957 of 3958 before regenerating; the one failure (bundle sync) passed afterwards in a focused run.
 - Not checked: a real Google or Apple sign-in, or the visitor profile between two real accounts.
+
+## 2026-12-13: motion on every section
+
+- New `modules/lorefy-alive.js` (`alive-01`, cache `lorefy-v749-alive-01`), on top of the springs in `lorefy-interface-continuity.js`. Controls sink on touch and spring back, big cards lean toward the finger, items arrive one by one on first view, rows step back at their edges, bars fill, profile numbers count up, covers fade in, tab icons make their own gesture, and a spark marks a like, save, follow, vote or pin that turned on. Nothing loops. All of it is off with reduced motion (system or app setting).
+- Idea from the owner's link (designbookmark.com/motion); no code was copied and no library was added.
+- `lorefy-home-rails.js`: the release counter no longer rewrites an unchanged label. That write restyled the whole page (`:has` rules on the app root) and cost 80 to 100 ms at 4x CPU.
+- Row cards scale from their leading edge, and a row's snapping is off while one of its cards is held; otherwise the row rested 14 px off or crept under the finger.
+- Check: emulated phone, demo data, 4x CPU, module on and off. Longest frame is normally 17 ms on home, discover, profile, community and detail in both; single frames of 50 to 83 ms appeared in some runs, and up to 50 ms in some runs without the module. A library of 133 works scrolled at 17 ms. Arabic and English, dark and light, reduced motion, back, quick tab changes, store, settings and author page were tried.
+- Not checked: a real iPhone or Android phone. Look first at row snapping while a card is held.
+- Second pass, same version: a new light, dark or color theme opens as a circle from the finger (View Transitions; `lorefy-app.js` is now `alive-01` and wraps its one appearance setter; older iPhones switch at once as before). Rating feathers hop up to the chosen value, a field gives a small pulse on focus, and replies, polls, characters, the review editor, reading status, share, edit profile, appearance, settings and empty pages arrive item by item. Saving a post also sparks.
+- Check: those pages opened on an emulated phone with nothing left hidden. Theme switch at 4x CPU: longest frame about 270 ms, about 180 ms before. Opening replies takes 850 to 1030 ms at 4x CPU with or without this module (older cost, not touched).
+- Not checked: the reader profile's library rail (no data for it in the demo).
+- Third pass, same version, after looking at 60fps.design, transitions.dev, interfaces.rauno.me, designspells.com and Apple's motion guidance (few strong moments, not more motion on frequent actions): feathers drift down when one work is marked finished right after a touch (never on reload or sync); the work page artwork scrolls slower than the page (CSS scroll timeline, vertical only, still where unsupported); the bell swings when the unread count is higher than the last ring; a button's new label comes into focus.
+- Idea not started: haptics. It needs a native plugin (`@capacitor/haptics`) and a new build, so it needs the owner's yes.
+- Not checked: the bell with real notifications (the badge was simulated).
+- Fourth pass, same version (the owner said yes to preparing haptics, without a build or upload): `@capacitor/haptics` 8.0.2 is installed and registered for iOS and Android. `LorefyAlive.runtime.buzz(kind)` is the one place that uses it: light for a like, save, follow, switch, rating, chapter marked read and library reordering; success when a work is finished; error with an error message. It does nothing in the web and in builds without the plugin. A switch beside "Reduce motion" (`lorefy.ui.haptics.v1`, shown only in the phone apps) turns it off; reduced motion no longer silences it. The old web vibration in `lorefy-library-studio.js` is gone.
+- Each button symbol now has a gesture that fits its meaning, matched on the Lucide name (`data-icon` on React icons, the class on the others). Chapters just marked as read turn over in order, the progress bar and the reading dial move to their new value, short messages drop in (an error shakes), and the books of the empty library fan out.
+- `ios/App/App/capacitor.config.json` now lists `HapticsPlugin`. Until this is committed, the documented `git checkout HEAD --` step removes that line; add it again (a test checks it).
+- Check: emulated phone with a stand-in plugin; normal and reduced motion. Thirteen pages opened with nothing left hidden; scrolling at 4x CPU stayed at 17 to 33 ms with and without the module.
+- Not checked: real vibration, and a native build with the new plugin.
+- Fifth pass, same version (the owner asked for sound on posting, rating and adding to the library, and more motion): new `modules/lorefy-sound.js` draws seven short sounds with Web Audio, no files: one rising note per feather, a book on a shelf, a sent feather, a page, a like, a finished work and a low error. `runtime.feel(touch, sound, step)` replaces `buzz`. Own switch "App sounds" (`lorefy.ui.sounds.v1`). Audio is prepared on the first tap, rests after 2 s, and asks for the `ambient` session so it mixes with music and follows the iPhone silent switch.
+- New motion: the cover of an added work flies to the library tab and lands with the sound (on the work page, where the tab is hidden, the poster lands instead); a feather leaves the hand when a post or review is published; dragging the rating gives a note, a tap and a hop per feather; a hidden spoiler opens as a circle from the finger.
+- Sources read: userinterface.wiki (sounds), Apple's "Playing audio", Material sound, 60fps.design, emilkowal.ski. Shared rule: few, short, quiet, with an off switch, never the only signal. No code or audio was copied.
+- Check: emulated phone, normal and reduced motion; peak level of every sound under 0.3 of full scale; thirteen pages with nothing left hidden. Saving a work to the library blocks one frame for about 550 to 600 ms at 4x CPU without these modules and 630 to 670 ms with them (older cost, not touched). The first tap costs about 50 ms once at 4x CPU to prepare audio.
+- Not checked: how the sounds feel by ear, sound and the silent switch on a real iPhone or Android phone, publishing from a signed-in account.
+
+## 2026-12-13: saving a work to the library no longer blocks for half a second
+
+- Cause 1: `.lf-library-cinema:has(.is-wood-view) > *` in `lorefy-shelves.css`. A `:has()` rule that ends in `*` made changes on any page restyle the whole page (five times during one save, now once). The library view now sets `data-wood` on the page instead. Three smaller `:has()` rules (empty shelf press, resume button) were rewritten the same way. A test forbids `:has(...) *` in `styles/`.
+- Cause 2: Explore worked out its suggestions before the sheet could close. `lorefy-explore-studio.js` now reads the library and the ranking through `React.useDeferredValue`, so the sheet closes first.
+- Check, emulated phone at 4x CPU, saving from Explore: longest frame 600 to 667 ms before, 300 to 333 ms after. Suggestions after a save equal those of a fresh load. Library layout identical in wood, grid and shelf views, full and empty, and the work page buttons identical at 0, 112 and 384 chapters.
+- What remains is the sheet leaving and the page behind it becoming usable again (`inert`).
+- Not checked: a real phone, or a signed-in account with a big library.
+
+## 2026-12-13: one design across the whole app (local, not pushed)
+
+- Scope: every reachable screen, sheet, field and button was opened by a script (509 Arabic taps, 414 English) and photographed in dark, light and pink, plus 320px width.
+- Shared rules live at the end of `styles/lorefy-ios-controls.css` in `@layer lorefy-reset` (important rules in an early layer win): page and sheet heads, close side, buttons, search fields, segmented controls, switches, empty states, settings icon tiles, filled-button colour, small-tap areas, text direction.
+- Ratings are feathers everywhere; star, thumb and arrow characters are gone from the UI modules. Unearned feathers are faint in every theme.
+- Broken things fixed: review options button was under the reader avatar in Arabic (physical `right`), classics collection was empty, review detail classes were shifted by the options button, row arrows pointed the wrong way in English (`ChevronNext`), English review date missed its style, Arabic review text lost its punctuation side in English, six untranslated phrases, two unnamed buttons.
+- Left on purpose: «دس لايك» wording, share images, recap and decoration store art, ranking marks, source name on metadata-only works.
+- Cache `lorefy-v750-unity-01`, assets `20261213-unity-01`. Test: `tests/one-system-design.test.js`. Full suite 3973 pass.
+- Gold text now uses `--ui-gold`, which is readable in tinted dark themes too (checked: lagoon dark, olive light, a custom dark colour).
+- Not checked: a real phone, a signed-in account with a big library, and the remaining colour themes.
+
+## 2026-12-13: rating feather, one shape and one colour per theme
+
+- The feather is drawn once in `index.html` (`lookup('Feather')` paths replaced in place); `modules/lorefy-alive.js` `FEATHER` repeats only the vane. `tests/rating-feather.test.js` keeps them equal.
+- Ratings use `--ui-rating` everywhere: gold in the classic dark/light themes, the accent in preset and custom themes. Scores printed on covers use the new `--ui-rating-art` (light shade, readable on the dark chip). `--lf-gold-*` / `--ui-gold` stay for spoilers, dislike and ranks.
+- Earned feathers are solid, unearned ones a faint outline; the rule is at the end of `styles/lorefy-ios-controls.css`.
+- The review publish button now uses the same fill as the other primary buttons. Home quote scores got the feather.
+- Local only: not committed, pushed or built; not checked on a real phone.

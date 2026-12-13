@@ -169,6 +169,7 @@
       if(key==='awards')return (work.awards||[]).length>0;
       if(key==='comic-series')return work.comicSeriesFirst===true;
       if(key==='free-classics')return work.gutenberg>0&&work.type==='رواية';
+      if(key==='classics')return work.type==='رواية'&&(work.gutenberg>0||Number(work.yr)>0&&Number(work.yr)<1950);
       if(key==='finished')return /^(مكتمل|مكتملة|completed|finished)$/i.test(work.st||work.status||'');
       if(key==='new-voices')return !!work.auth&&!authors.has(normalized(work.auth));
       if(key==='beyond')return !(preferences.genres||[]).some(function(g){return genreMatches(work,g);});
@@ -412,6 +413,8 @@
       var component = root.NenIcons && root.NenIcons[name];
       return component ? h(component, {size:size || 19, 'aria-hidden':true}) : null;
     };
+    // A rating is always the feather and its number.
+    var Score = function (value) { return h('span', {className:'lf-score', dir:'ltr'}, Icon('Feather', 12), value); };
     var view = readView();
     // One button steps through the views; its icon and label name the view it switches to.
     function viewToggle() {
@@ -493,14 +496,16 @@
     var needsRanked = !props.getCatalog || !format && (searchActive?searchMode==='media'&&!searchQuery.trim():mode==='you');
     var needsShelves = !format && !searchActive && mode==='you';
     var rankingType = searchActive && searchMode==='media' ? activeSearchType : props.allType;
-    var ranked = React.useMemo(function () { if(!needsRanked)return [];return root.LorefyPerformanceProbe?root.LorefyPerformanceProbe.measure("explore.ranking",function(){return props.getRanked(rankingType);}):props.getRanked(rankingType); }, [needsRanked,props.getRanked,rankingType,dataRevision.current]);
+    // A save closes its sheet first; the suggestions it changes are worked out right after, without blocking.
+    var settled=React.useDeferredValue?React.useDeferredValue(props):props,library=settled.library,getRanked=settled.getRanked;
+    var ranked = React.useMemo(function () { if(!needsRanked)return [];return root.LorefyPerformanceProbe?root.LorefyPerformanceProbe.measure("explore.ranking",function(){return getRanked(rankingType);}):getRanked(rankingType); }, [needsRanked,getRanked,rankingType,dataRevision.current]);
     var idleResults = React.useMemo(function(){
       if(!searchActive||searchMode!=='media'||searchQuery.trim())return [];
       var rows=ranked.filter(function(work){return (formatKey(activeSearchType)===formatKey(props.allType)||formatKey(work.type)===formatKey(activeSearchType))&&matchesFilters(work,searchFilters);});
       return searchFilters.sort==='relevance'?rows:catalogResults(rows,activeSearchType,'',searchFilters.sort,props.ratingScore);
     },[searchActive,searchMode,searchQuery,ranked,activeSearchType,props.allType,searchFilters,props.ratingScore]);
-    var seeds = needsShelves ? (props.favorites || []).concat(props.preferences.seedWorkIds || [], Object.keys(props.library).filter(function (id) {
-      return !/متوقف|متروك|paused|dropped/i.test(props.library[id]);
+    var seeds = needsShelves ? (props.favorites || []).concat(props.preferences.seedWorkIds || [], Object.keys(library).filter(function (id) {
+      return !/متوقف|متروك|paused|dropped/i.test(library[id]);
     })).slice(0, 24).map(props.getWork).filter(Boolean) : [];
     var shelfPreferences = props.preferences;
     if (needsShelves && !(shelfPreferences.genres || []).length) {
@@ -508,12 +513,12 @@
       seeds.forEach(function (work) { (work.genres || []).forEach(function (genre) { genreCounts.set(genre, (genreCounts.get(genre) || 0) + 1); }); });
       shelfPreferences = Object.assign({}, props.preferences, {genres:Array.from(genreCounts).sort(function (a,b) { return b[1]-a[1]; }).slice(0,3).map(function (entry) { return entry[0]; })});
     }
-    var shelves = React.useMemo(function(){if(!needsShelves)return [];return root.LorefyPerformanceProbe?root.LorefyPerformanceProbe.measure("explore.shelves",function(){return buildShelves(ranked, shelfPreferences, props.library, seeds, props.language, props.allType);}):buildShelves(ranked, shelfPreferences, props.library, seeds, props.language, props.allType);},[needsShelves,ranked,props.preferences,props.library,props.favorites,props.language]);
+    var shelves = React.useMemo(function(){if(!needsShelves)return [];return root.LorefyPerformanceProbe?root.LorefyPerformanceProbe.measure("explore.shelves",function(){return buildShelves(ranked, shelfPreferences, library, seeds, props.language, props.allType);}):buildShelves(ranked, shelfPreferences, library, seeds, props.language, props.allType);},[needsShelves,ranked,props.preferences,library,props.favorites,props.language]);
     // Bring account recommendations forward, without changing their ranking or deduplication.
     shelves.sort(function (a, b) { return Number(b.key === 'for-you') - Number(a.key === 'for-you'); });
     var eligible=React.useMemo(function(){
-      return needsShelves?sectionWorks('for-you',ranked,shelfPreferences,props.library,seeds):[];
-    },[needsShelves,ranked,props.library,props.preferences,revision]);
+      return needsShelves?sectionWorks('for-you',ranked,shelfPreferences,library,seeds):[];
+    },[needsShelves,ranked,library,props.preferences,revision]);
     var features=React.useMemo(function(){return featuredWorks(eligible);},[eligible]),selected=features[slide % (features.length || 1)];
     var catalog = props.getCatalog ? props.getCatalog() : ranked;
     var mix=React.useMemo(function(){
@@ -522,7 +527,7 @@
       // Rare filters need more than the initial recommendation sample.
       if(lens==='all'||picks.length>=6||catalog===ranked)return picks;
       var extra=discoveryPool(catalog.filter(function(w){return w&&w.id&&realCover(w);}),features,lens);
-      return sectionWorks('for-you',picks.concat(extra),shelfPreferences,props.library,seeds);
+      return sectionWorks('for-you',picks.concat(extra),shelfPreferences,library,seeds);
     },[eligible,features,lens,needsShelves,catalog,dataRevision.current]);
     var moodCovers=React.useMemo(function(){
       var used=new Set(features.map(function(w){return w.id;})),covers=new Map();
@@ -784,14 +789,14 @@
       // Type, year and rating: shown only by the list view.
       var rating=Number(work.r),rated=!!(work.rSrc&&Number.isFinite(rating)&&rating>0&&rating<=5);
       var inLibrary=!!(props.library&&props.library[work.id]);
-      var facts=[props.typeLabel?props.typeLabel(work.type):work.type,Number(work.yr)||'',rated?'★ '+rating.toFixed(1):''].filter(Boolean).join(' · ');
+      var facts=[props.typeLabel?props.typeLabel(work.type):work.type,Number(work.yr)||''].filter(Boolean).join(' · ');
       var byline=work.metadataOnly?work.source||work._apiSource:work.auth;
       function renderCard(surface, retry) {return h('article', {key:work.id, className:'lf-explore-work lf-cover-card'+(inLibrary?' is-in-library':'')},
         h('button', {type:'button', className:'lf-explore-work-open','data-no-translate':'1',onClick:function () { openWork(work); }, 'aria-label':[work.title,byline,edition&&editionDescription(work)].filter(Boolean).join(' · '), title:work.title},
           surface,
-          !edition && rated && h('span',{className:'lf-exp-card-rating',dir:'ltr','aria-hidden':true},'★ '+rating.toFixed(1)),
+          !edition && rated && h('span',{className:'lf-exp-card-rating',dir:'ltr','aria-hidden':true},Score(rating.toFixed(1))),
           !edition && inLibrary && h('span',{className:'lf-exp-card-inlib','aria-hidden':true},Icon('Check',11)),
-          h('strong',{className:'lf-explore-work-caption lf-catalog-work-title',dir:'auto',title:work.title,'data-no-translate':'1'},work.title),h('small',{className:'lf-explore-work-author',dir:'auto',title:byline,'data-no-translate':'1'},byline),!edition&&h('small',{className:'lf-explore-work-meta',dir:'auto','aria-hidden':true},facts),edition&&h('small',{className:'lf-search-edition-meta',dir:'auto',title:editionDescription(work),'data-no-translate':'1'},editionDescription(work)||t('بيانات الطبعة غير متاحة','Edition details unavailable'))),retry,
+          h('strong',{className:'lf-explore-work-caption lf-catalog-work-title',dir:'auto',title:work.title,'data-no-translate':'1'},work.title),h('small',{className:'lf-explore-work-author',dir:'auto',title:byline,'data-no-translate':'1'},byline),!edition&&h('small',{className:'lf-explore-work-meta',dir:'auto','aria-hidden':true},facts,rated&&h(React.Fragment,null,' · ',Score(rating.toFixed(1)))),edition&&h('small',{className:'lf-search-edition-meta',dir:'auto',title:editionDescription(work),'data-no-translate':'1'},editionDescription(work)||t('بيانات الطبعة غير متاحة','Edition details unavailable'))),retry,
         !edition && props.onEditProgress && !inLibrary && h('button', {type:'button', className:'lf-exp-card-quick-add', 'aria-label':t('إضافة إلى مكتبتي: ','Add to my library: ')+work.title, title:t('إضافة إلى مكتبتي','Add to my library'), onClick:function (e) { e.stopPropagation(); remember(); props.onEditProgress(work); }}, Icon('Plus', 14)),
         feedback && h('button', {type:'button', className:'lf-explore-work-options', 'aria-label':t('خيارات اقتراح ', 'Recommendation options for ') + work.title,
           onClick:function () { open({kind:'feedback', work:work, title:work.title}); }}, Icon('Ellipsis', 16)));}
@@ -874,7 +879,7 @@
       }
       (active.genres||[]).forEach(function(g){chip('genre:'+g,genreLabel(g,props.language),{genres:active.genres.filter(function(value){return value!==g;})});});
       if(active.status!=='all')chip('status',active.status==='completed'?t('مكتمل','Completed'):t('مستمر','Ongoing'),{status:'all'});
-      if(Number(active.rating)>0)chip('rating','★ '+Number(active.rating).toFixed(1)+'+',{rating:0});
+      if(Number(active.rating)>0)chip('rating',Score(Number(active.rating).toFixed(1)+'+'),{rating:0});
       if(active.short)chip('short',t('قراءة قصيرة','Short read'),{short:false});
       if(searching&&active.sort!=='relevance')chip('sort',active.sort==='rating'?t('الأعلى تقييماً','Top rated'):active.sort==='newest'?t('الأحدث','Newest'):t('الشائع','Popular'),{sort:'relevance'});
       return tags.length?h('div',{className:'lf-explore-applied',role:'group','aria-label':t('الفلاتر المطبّقة','Applied filters')},tags):null;
@@ -886,7 +891,7 @@
         searching&&h('label',{className:'lf-explore-filter-field'},t('نوع العمل','Format'),h('select',{value:draft.format||'',onChange:function(event){patchDraft({format:event.target.value});}},h('option',{value:''},t('كل الأعمال','All formats')),props.types.filter(function(type){return type!==props.allType;}).map(function(type){return h('option',{key:type,value:type},props.typeLabel(type));}))),
         h('label',{className:'lf-explore-filter-field'},t('التصنيف','Genre'),h('select',{value:(draft.genres||[])[0]||'',onChange:function(event){patchDraft({genres:event.target.value?[event.target.value]:[]});}},h('option',{value:''},t('الكل','All genres')),props.genres.map(function(genre){return h('option',{key:genre,value:genre},genreLabel(genre,props.language));}))),
         enh&&enh.FilterPillSection&&h(enh.FilterPillSection,{label:t('الحالة','Status'),value:draft.status||'all',options:[{value:'all',label:t('الكل','All')},{value:'completed',label:t('مكتمل','Completed')},{value:'ongoing',label:t('مستمر','Ongoing')}],onChange:function(v){patchDraft({status:v});}}),
-        enh&&enh.FilterPillSection&&h(enh.FilterPillSection,{label:t('الحد الأدنى للتقييم','Minimum rating'),value:Number(draft.rating)||0,options:[{value:0,label:t('الكل','Any')},{value:3.5,label:'★ 3.5+'},{value:4,label:'★ 4.0+'},{value:4.5,label:'★ 4.5+'}],onChange:function(v){patchDraft({rating:v});}}),
+        enh&&enh.FilterPillSection&&h(enh.FilterPillSection,{label:t('الحد الأدنى للتقييم','Minimum rating'),value:Number(draft.rating)||0,options:[{value:0,label:t('الكل','Any')},{value:3.5,label:Score('3.5+')},{value:4,label:Score('4.0+')},{value:4.5,label:Score('4.5+')}],onChange:function(v){patchDraft({rating:v});}}),
         enh&&enh.FilterPillSection&&h(enh.FilterPillSection,{label:t('طول العمل','Length'),value:!!draft.short,options:[{value:false,label:t('أي طول','Any length')},{value:true,label:t('قراءة قصيرة','Short read')}],onChange:function(v){patchDraft({short:v});}}),
         enh&&enh.FilterPillSection&&h(enh.FilterPillSection,{label:t('الترتيب','Sort'),value:draft.sort||(searching?'relevance':'popular'),options:(searching?[{value:'relevance',label:t('الأكثر صلة','Relevant')}]:[]).concat([{value:'popular',label:t('الشائع','Popular')},{value:'rating',label:t('الأعلى تقييماً','Top rated')},{value:'newest',label:t('الأحدث','Newest')}]),onChange:function(v){patchDraft({sort:v});}}),
         !(enh&&enh.FilterPillSection)&&h('label',{className:'lf-explore-filter-field'},t('الحالة','Status'),h('select',{value:draft.status,onChange:function(event){patchDraft({status:event.target.value});}},[['all',t('الكل','All')],['completed',t('مكتمل','Completed')],['ongoing',t('مستمر','Ongoing')]].map(function(entry){return h('option',{key:entry[0],value:entry[0]},entry[1]);}))),
@@ -897,16 +902,16 @@
     function pickMeta(work) {
       var liked=(shelfPreferences.genres||[]).filter(function(g){return genreMatches(work,g);});
       var reason=liked.length?genreLabel(liked[Math.max(0,preview.indexOf(work))%liked.length],props.language):'';
-      var facts=[props.typeLabel(work.type)];
+      var facts=[props.typeLabel(work.type)],score=null;
       if(lens==='short'){
         var pages=first(work,['pages','pageCount']),chapters=first(work,['ch','chapters']);
         facts.push(pages&&pages<=250?pages+t(' صفحة',' pages'):chapters+t(' فصل',' chapters'));
-      }else if(work.rSrc&&Number(work.r)>0&&Number(work.r)<=5)facts.push('★ '+Number(work.r).toFixed(1));
+      }else if(work.rSrc&&Number(work.r)>0&&Number(work.r)<=5)score=Score(Number(work.r).toFixed(1));
       return h('span',{className:'lf-explore-pick-meta'},
-        h('span',{className:'lf-explore-pick-facts'},facts.join(' · ')),
+        h('span',{className:'lf-explore-pick-facts'},facts.join(' · '),score),
         reason&&h('em',{className:'lf-explore-pick-why'},t('لأنك تحب ','Because you like ')+reason));
     }
-    var lenses=[['all',t('لك','For you')],['finished',t('مكتمل','Finished')],['short',t('قصير','Short')],['rated',t('٤ فأعلى','4+ ★')]];
+    var lenses=[['all',t('لك','For you')],['finished',t('مكتمل','Finished')],['short',t('قصير','Short')],['rated',t('4 فأعلى','4 and up')]];
     function personalShelf(){
       if(!eligible.length||eligible.length===features.length)return null;
       var label=lenses.find(function(pair){return pair[0]===lens;})[1];
@@ -1035,7 +1040,7 @@
           !catalogReady&&h('p',{className:'lf-explore-catalog-status',role:'status'},t('جارٍ تحديث المكتبة…','Updating the library…')),
           eligible.length?personalShelf():h('div',{className:'lf-explore-empty'},h('h2',null,t('لا توجد اقتراحات بعد','No suggestions yet'))),
           moods(),
-          root.LorefyExploreEnhancements&&root.LorefyExploreEnhancements.TrendingCommunityShelf&&props.friendProps&&h(root.LorefyExploreEnhancements.TrendingCommunityShelf,{reviews:props.friendProps.reviews,getWork:props.getWork,library:props.library,language:props.language,cover:props.cover,fallback:props.fallback,onCoverError:props.onCoverError,onOpen:openWork,onSeeAll:function(title,items){setCollectionLimit(60);open({kind:'shelf',title:title,items:items});}}),
+          root.LorefyExploreEnhancements&&root.LorefyExploreEnhancements.TrendingCommunityShelf&&props.friendProps&&h(root.LorefyExploreEnhancements.TrendingCommunityShelf,{reviews:props.friendProps.reviews,getWork:props.getWork,library:library,language:props.language,cover:props.cover,fallback:props.fallback,onCoverError:props.onCoverError,onOpen:openWork,onSeeAll:function(title,items){setCollectionLimit(60);open({kind:'shelf',title:title,items:items});}}),
           root.LorefyFriendActivity&&props.friendProps&&h(root.LorefyFriendActivity.Rails,Object.assign({},props.friendProps,{compact:true,showRecent:false,onSeeAll:function(title,items){setCollectionLimit(60);open({kind:'shelf',title:title,items:items});}})),feed.map(section)):
           h('section',{className:'lf-explore-browse'},h('h2',null,t('أنواع الأعمال','Formats')),h('div',{className:'lf-explore-category-grid'},props.types.filter(function(type){return type!==props.allType;}).map(function(type){
             var category=categories.find(function(entry){return entry.type===type;})||{type:type};
@@ -1059,7 +1064,7 @@
       dialog&&h('div',{className:'lf-explore-overlay'+(dialog.kind==='shelf'?' is-fullscreen':''),onClick:function(event){if(event.target===event.currentTarget)close();},onKeyDown:trap},h('section',{className:'lf-explore-dialog'+(dialog.kind==='editions'?' lf-search-editions-dialog':''),ref:panel,role:'dialog','aria-modal':true,'aria-label':dialog.title},
         h('header',null,h('h2',{dir:'auto'},dialog.title),dialog.kind==='shelf'&&viewToggle(),h('button',{className:'lf-explore-icon','aria-label':t('إغلاق','Close'),onClick:close},Icon('X'))),
         dialog.kind==='editions'?h('div',{className:'lf-explore-dialog-grid lf-search-edition-grid'},dialog.items.map(function(work){return item(work,false,true);})):dialog.kind==='preferences'?preferencesBody():dialog.kind==='filters'||dialog.kind==='searchFilters'?filtersBody():dialog.kind==='feedback'?h('div',{className:'lf-explore-feedback'},[['more_like_this',t('المزيد مثل هذا','More like this'),'Sparkles'],['not_interested',t('غير مهتم','Not interested'),'EyeOff']].map(function(action){return h('button',{key:action[0],onClick:function(){props.onFeedback(dialog.work.id,action[0]);setRevision(function(n){return n+1;});close();}},Icon(action[2]),action[1]);})):
-          h('div',{className:gridClass('lf-explore-dialog-grid')},dialog.items.slice(0,collectionLimit).map(function(work){return item(work,false);}),dialog.loading&&h('p',{className:'lf-explore-collection-status',role:'status'},t('جارٍ تحميل الأعمال…','Loading works…')),(collectionLimit<dialog.items.length||dialog.liveMore||dialog.pager&&dialog.pager.hasMore()||dialog.error)&&h('button',{className:'lf-explore-collection-more',disabled:dialog.loading,onClick:moreCollection},dialog.error?t('إعادة المحاولة','Try again'):t('تحميل المزيد','Load more'))))));
+          h('div',{className:gridClass('lf-explore-dialog-grid')},dialog.items.slice(0,collectionLimit).map(function(work){return item(work,false);}),dialog.loading&&h('p',{className:'lf-explore-collection-status',role:'status'},t('جارٍ تحميل الأعمال…','Loading works…')),!dialog.loading&&!dialog.error&&!dialog.items.length&&h('div',{className:'lf-empty',role:'status'},h('i',{'aria-hidden':true},Icon('BookOpen')),h('strong',null,t('لا توجد أعمال هنا بعد','No works here yet'))),(collectionLimit<dialog.items.length||dialog.liveMore||dialog.pager&&dialog.pager.hasMore()||dialog.error)&&h('button',{className:'lf-explore-collection-more',disabled:dialog.loading,onClick:moreCollection},dialog.error?t('إعادة المحاولة','Try again'):t('تحميل المزيد','Load more'))))));
   }
   return {discoveryPool:discoveryPool,discoveryBatch:discoveryBatch,buildCategories:buildCategories,editionCountLabel:editionCountLabel,groupSearchEditions:groupSearchEditions,rankSearchResults:rankSearchResults,searchPhase:searchPhase,readSearchHistory:readSearchHistory,saveSearchHistory:saveSearchHistory,clearSearchHistory:clearSearchHistory,featureArtwork:featureArtwork,sectionWorks:sectionWorks,sectionType:sectionType,matchesFilters:matchesFilters,catalogResults:catalogResults, featuredWorks:featuredWorks, genreLabel: genreLabel, formatKey: formatKey, collections: COLLECTIONS, SearchSuggestions: SearchSuggestions, readingSnapshot: readingSnapshot, readingItems: readingItems, buildShelves: buildShelves, Explore: Explore};
 });

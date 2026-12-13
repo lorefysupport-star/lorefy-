@@ -95,7 +95,7 @@
     var label = btn.querySelector('span') || btn;
     var prev = label.textContent;
     btn.classList.add('is-lf-confirmed');
-    label.textContent = '✓ ' + doneLabel;
+    label.textContent = doneLabel;
     global.setTimeout(function () {
       if (!btn.isConnected) return;
       btn.classList.remove('is-lf-confirmed');
@@ -264,7 +264,7 @@
       pair.appendChild(badge);
     }
     badge.setAttribute('data-taste-sig', sig);
-    badge.textContent = uiText('✦ توافق ' + pct + '%', '✦ ' + pct + '% match');
+    badge.textContent = uiText('توافق ' + pct + '%', pct + '% match');
   }
 
   /* ------------------------------------------------------------------------
@@ -549,7 +549,7 @@
     if (!log) return;
     var strip = log.querySelector('.lf-work-reread-strip');
     var parts = [];
-    if (meta.rereads > 0) parts.push(uiText('↻ إعادة قراءة ×' + meta.rereads, '↻ Re-read ×' + meta.rereads));
+    if (meta.rereads > 0) parts.push(uiText('إعادة قراءة ×' + meta.rereads, 'Re-read ×' + meta.rereads));
     if (meta.startedAt) parts.push(uiText('بدأت ' + meta.startedAt, 'Started ' + meta.startedAt));
     if (meta.finishedAt) parts.push(uiText('أتممت ' + meta.finishedAt, 'Finished ' + meta.finishedAt));
     if (!parts.length) {
@@ -976,9 +976,10 @@
     box.appendChild(el('div', { class: 'lf-work-rating-big' }, [
       el('strong', { dir: 'ltr', text: hist.avg.toFixed(1) }),
       el('small', { text: subLabel }),
-      ctx.dislikes > 0 ? el('span', { class: 'lf-work-rating-dislikes', text: uiText('👎 ' + ctx.dislikes + ' دس لايك', '👎 ' + ctx.dislikes + ' dislikes') }) : null
+      ctx.dislikes > 0 ? el('span', { class: 'lf-work-rating-dislikes lf-score' }, [icon('thumbs-down'), uiText(ctx.dislikes + ' دس لايك', ctx.dislikes + ' dislikes')]) : null
     ]));
     box.appendChild(barsWrap);
+    hydrate(box);
   }
 
   function enhanceReviewsFilter(page) {

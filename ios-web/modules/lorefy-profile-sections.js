@@ -104,7 +104,7 @@
   }
   function activityGroups(entries, language) {
     const en=language==='en', days=new Map();
-    const display=new Intl.DateTimeFormat(en?'en':'ar',{month:'long',day:'numeric',year:'numeric'});
+    const display=new Intl.DateTimeFormat(en?'en':'ar-u-nu-latn',{month:'long',day:'numeric',year:'numeric'});
     for (const entry of entries) {
       const day=new Date(entry.ts);
       const valid=entry.ts>0 && Number.isFinite(day.getTime());
@@ -706,7 +706,7 @@
         if(filter===key)return;
         state.activityFilter=key;state.postLimit=24;renderPosts(state);
         state.panel.querySelector('[data-activity-filter="'+key+'"]')?.focus({preventScroll:true});
-      }},[icon({all:'layers',post:'message-circle',review:'star'}[key]),node('span',{text:label})])));
+      }},[icon({all:'layers',post:'message-circle',review:'feather'}[key]),node('span',{text:label})])));
     replacePanel(state,contentHeader(t.tabs[2],state.owner && community && button(t.write,'feather',() => community.openComposer(),'is-profile-create')),controls);
     if(focused)controls.querySelector('[data-activity-filter="'+focused+'"]')?.focus({preventScroll:true});
     const feed=node('div',{class:'lf-profile-post-feed'});

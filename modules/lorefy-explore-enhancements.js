@@ -87,6 +87,9 @@
     return comp ? h(comp, { size: size || 16, 'aria-hidden': true }) : null;
   }
 
+  // A rating is always the feather and its number.
+  function scoreEl(h, value) { return h('span', { className: 'lf-score', dir: 'ltr' }, iconEl(h, 'Feather', 12), value); }
+
   function QuickFilterRail(props) {
     var React = root.React, h = React.createElement;
     var en = props.language === 'en';
@@ -124,8 +127,8 @@
     }
 
     var presets = [
-      { key: 'r4', label: t('★ 4.0+', '★ 4.0+'), on: rating >= 4 && rating < 4.5, patch: { rating: rating >= 4 && rating < 4.5 ? 0 : 4 } },
-      { key: 'r45', label: t('★ 4.5+', '★ 4.5+'), on: rating >= 4.5, patch: { rating: rating >= 4.5 ? 0 : 4.5 } },
+      { key: 'r4', label: scoreEl(h, '4.0+'), on: rating >= 4 && rating < 4.5, patch: { rating: rating >= 4 && rating < 4.5 ? 0 : 4 } },
+      { key: 'r45', label: scoreEl(h, '4.5+'), on: rating >= 4.5, patch: { rating: rating >= 4.5 ? 0 : 4.5 } },
       { key: 'completed', label: t('مكتمل', 'Completed'), on: status === 'completed', patch: { status: status === 'completed' ? 'all' : 'completed' } },
       { key: 'ongoing', label: t('مستمر', 'Ongoing'), on: status === 'ongoing', patch: { status: status === 'ongoing' ? 'all' : 'ongoing' } },
       { key: 'short', label: t('قراءة قصيرة', 'Short read'), on: isShort, patch: { short: !isShort } }
@@ -188,7 +191,7 @@
           work.auth && h('small', { dir: 'auto', 'data-no-translate': '1' }, work.auth),
           h('div', { className: 'lf-exp-surprise-meta' },
             h('span', null, props.typeLabel ? props.typeLabel(work.type) : work.type),
-            rating > 0 && h('span', { className: 'lf-exp-gold-badge', dir: 'ltr' }, '★ ' + rating.toFixed(1)),
+            rating > 0 && h('span', { className: 'lf-exp-gold-badge', dir: 'ltr' }, scoreEl(h, rating.toFixed(1))),
             isShortWork(work) && h('span', null, t('قراءة قصيرة', 'Short'))
           ),
           h('div', { className: 'lf-exp-surprise-actions' },
@@ -248,13 +251,13 @@
             h('span', { className: 'lf-exp-cover-wrap' },
               h('img', { src: props.cover ? props.cover(work) : '', alt: '', loading: 'lazy', decoding: 'async', onError: props.onCoverError, 'data-fallback': props.fallback ? props.fallback(work) : '' }),
               h('span', { className: 'lf-exp-rank-badge', dir: 'ltr' }, '#' + (i + 1)),
-              row.avg > 0 && h('span', { className: 'lf-exp-card-rating', dir: 'ltr' }, '★ ' + row.avg.toFixed(1)),
+              row.avg > 0 && h('span', { className: 'lf-exp-card-rating', dir: 'ltr' }, scoreEl(h, row.avg.toFixed(1))),
               inLib && h('span', { className: 'lf-exp-card-inlib', 'aria-label': t('في مكتبتك', 'In library') }, iconEl(h, 'Check', 11))
             ),
             h('strong', { className: 'lf-explore-work-caption', dir: 'auto', 'data-no-translate': '1' }, work.title),
             h('small', { className: 'lf-explore-work-author lf-exp-trending-stats' },
               reviewCount(row.count, en),
-              row.dislikes > 0 ? ' · 👎 ' + row.dislikes : ''
+              row.dislikes > 0 && h(React.Fragment, null, ' · ', h('span', { className: 'lf-score', dir: 'ltr', 'aria-label': t('دس لايك ', 'Dislikes ') + row.dislikes }, iconEl(h, 'ThumbsDown', 12), row.dislikes))
             )
           )
         );
@@ -334,7 +337,7 @@
       { key: 'awards', title: t('حائزة على جوائز', 'Award winners'), sub: t('أعمال مختارة نالت تقديراً', 'Critically acclaimed picks'), icon: 'Award' },
       { key: 'series-start', title: t('بدايات السلاسل', 'Series starters'), sub: t('الجزء الأول لرحلات طويلة', 'Book one of great series'), icon: 'BookMarked' },
       { key: 'short', title: t('قراءات قصيرة', 'Short reads'), sub: t('تُنهيها في جلسة أو جلستين', 'Finish in a sitting or two'), icon: 'Hourglass' },
-      { key: 'free-classics', title: t('كلاسيكيات خالدة', 'Timeless classics'), sub: t('روايات تركت أثراً عبر الزمن', 'Enduring literary classics'), icon: 'Landmark' },
+      { key: 'classics', title: t('كلاسيكيات خالدة', 'Timeless classics'), sub: t('روايات تركت أثراً عبر الزمن', 'Enduring literary classics'), icon: 'Landmark' },
       { key: 'new-voices', title: t('أصوات جديدة لك', 'New voices for you'), sub: t('مؤلفون لم تقرأ لهم بعد', 'Authors beyond your shelf'), icon: 'Sparkles' }
     ];
     return h('div', { className: 'lf-exp-browse-section lf-exp-collections-block' },

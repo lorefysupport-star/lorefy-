@@ -73,7 +73,7 @@ test("the local auth fallback uses a fresh config asset version", () => {
   assert.ok(serviceWorker.includes(`./${appleBridgeAsset}`));
   assert.ok(index.includes(googleBridgeAsset));
   assert.ok(serviceWorker.includes(`./${googleBridgeAsset}`));
-  const authThemeAsset = "styles/lorefy-cinema-ui.css?v=20261003-appearance-feather-v2";
+  const authThemeAsset = "styles/lorefy-cinema-ui.css?v=20261213-unity-01";
   assert.ok(index.includes(authThemeAsset));
   assert.ok(serviceWorker.includes(`./${authThemeAsset}`));
 });

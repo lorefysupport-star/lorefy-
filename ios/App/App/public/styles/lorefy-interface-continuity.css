@@ -14,3 +14,43 @@ html[data-lf-continuity] .lf-app.lf-app.lf-app.lf-app [data-lf-pill-target] { ba
 /* A closed sheet's leaving copy: inert, untouchable, and it must not replay its own entrance. */
 .lf-continuity-exit { pointer-events: none !important; }
 .lf-continuity-exit, .lf-continuity-exit * { animation: none !important; transition: none !important; }
+/* The spark left by a like, save, follow or vote (modules/lorefy-alive.js). */
+.lf-alive-burst { position: fixed; z-index: 10021; width: 0; height: 0; pointer-events: none; }
+.lf-alive-burst > i { position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0; }
+.lf-alive-burst > .is-ring { left: -15px; top: -15px; width: 30px; height: 30px; background: none; border: 2px solid currentColor; }
+/* Light and dark: the new page opens over the old one (reveal() in modules/lorefy-alive.js). */
+.lf-alive-reveal::view-transition-old(root), .lf-alive-reveal::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+/* Feathers for a finished work (celebrate() in modules/lorefy-alive.js). */
+.lf-alive-feathers { position: fixed; inset: 0; z-index: 10021; overflow: hidden; pointer-events: none; }
+.lf-alive-feathers > svg { position: absolute; top: 0; }
+/* The work's artwork scrolls slower than the page. Vertical only, off the main thread; older phones keep it still. */
+@supports (animation-timeline: --lf-page) {
+  html:not([data-lorefy-motion="reduced"]) .lf-detail-page { scroll-timeline: --lf-page block; }
+  html:not([data-lorefy-motion="reduced"]) .lf-detail-hero > :is(.lf-work-hero-art, .lf-ensemble) { animation: lf-hero-depth linear both; animation-timeline: --lf-page; animation-range: 0px 320px; }
+  @keyframes lf-hero-depth { to { translate: 0 96px; } }
+}
+@media (prefers-reduced-motion: reduce) { .lf-detail-hero > :is(.lf-work-hero-art, .lf-ensemble) { animation: none !important; } }
+/* The short message drops in, leaves by itself before it is removed at 2.2 s, and shakes its head on an error. */
+.lf-toast { animation: lf-toast-in 420ms var(--lf-spring, cubic-bezier(.22, 1, .36, 1)), lf-toast-out 220ms 1.98s ease-in forwards; }
+.lf-toast[data-kind="err"] { animation: lf-toast-no 460ms ease-out, lf-toast-out 220ms 1.98s ease-in forwards; }
+@keyframes lf-toast-in { from { opacity: 0; translate: 0 -22px; scale: .9; } }
+@keyframes lf-toast-out { to { opacity: 0; translate: 0 -14px; scale: .96; } }
+@keyframes lf-toast-no { 0% { opacity: 0; translate: 0 -14px; } 25% { opacity: 1; translate: -7px 0; } 45% { translate: 6px 0; } 65% { translate: -4px 0; } 82% { translate: 2px 0; } }
+/* The reading dial turns to its new share instead of jumping. */
+@property --read { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
+.lf-dial { transition: --read 700ms cubic-bezier(.22, 1, .36, 1); }
+/* The share of chapters read grows to its new length. */
+.lf-chapter-reading progress::-webkit-progress-value { transition: width 600ms cubic-bezier(.22, 1, .36, 1); }
+/* The three books of an empty shelf fan out of one pile. */
+.lf-shelf-art span { animation: lf-shelf-fan 720ms 120ms var(--lf-spring, cubic-bezier(.22, 1, .36, 1)) backwards; }
+.lf-shelf-art span:first-child { --lf-fan: 42px; --lf-turn: 16deg; }
+.lf-shelf-art span:last-child { --lf-fan: -42px; --lf-turn: -16deg; }
+@keyframes lf-shelf-fan { from { opacity: 0; translate: var(--lf-fan, 0) 14px; rotate: var(--lf-turn, 0deg); } }
+html[data-lorefy-motion="reduced"] :is(.lf-toast, .lf-dial, .lf-shelf-art span) { animation: none; transition: none; }
+@media (prefers-reduced-motion: reduce) { .lf-toast, .lf-dial, .lf-shelf-art span { animation: none !important; transition: none !important; } .lf-chapter-reading progress::-webkit-progress-value { transition: none !important; } }
+html[data-lorefy-motion="reduced"] .lf-chapter-reading progress::-webkit-progress-value { transition: none; }
+/* A cover on its way to the library tab, and the feather of something just published. */
+.lf-alive-book, .lf-alive-sent { position: fixed; z-index: 10000; pointer-events: none; }
+.lf-alive-book img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; box-shadow: 0 14px 30px #0006; }
+.lf-alive-sent { width: 0; height: 0; color: var(--ui-accent, #7c9cff); }
+.lf-alive-sent svg { position: absolute; width: 34px; height: 34px; margin: -17px; }

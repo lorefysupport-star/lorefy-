@@ -62,7 +62,7 @@ html .lf-ml-page {
   /* Apple TV+ / Apple Books high-contrast monochrome primary pill (White in dark, Charcoal in light) */
   --lf-apple-cta-bg: var(--ui-ink);
   --lf-apple-cta-ink: var(--ui-bg);
-  --lf-apple-gold: var(--lf-gold-ink, #f5c469);
+  --lf-apple-gold: var(--ui-rating);
 }
 
 html .lf-app.lf-app .lf-detail-page {

@@ -8,12 +8,7 @@
     }catch(e){return [];}
   }
   function feedback(){
-    if(root.document?.documentElement.dataset.lorefyMotion==='reduced'||root.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
-    try{
-      var haptics=root.Capacitor?.Plugins?.Haptics;
-      if(haptics)haptics.impact({style:'LIGHT'}).catch(function(){});
-      else root.navigator?.vibrate?.(8);
-    }catch(e){}
+    root.LorefyAlive?.runtime?.feel('LIGHT');
   }
   function move(ids,from,to){
     if(from<0||to<0||from>=ids.length||to>=ids.length||from===to)return ids;

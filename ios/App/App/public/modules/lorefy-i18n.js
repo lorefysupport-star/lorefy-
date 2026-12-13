@@ -235,7 +235,7 @@
     'أحرف بلا حدود مع Premium':'Unlimited characters with Premium', 'لحظة مميزة':'Memorable moment',
     'أي لقطة أو فصل أثّر فيك؟':'Which scene or chapter stayed with you?', 'صور المراجعة':'Review images',
     'أرفق لقطات من العمل مع Premium':'Attach images with Premium', 'يحتوي على حرق أحداث':'Contains spoilers',
-    'أفضل ٤ شخصيات':'Top 4 characters', 'اختر الشخصيات الأربع الأقرب لقلبك — تظهر في مراجعتك.':'Choose up to four characters to feature in your review.',
+    'اختر الشخصيات الأربع الأقرب لقلبك — تظهر في مراجعتك.':'Choose up to four characters to feature in your review.',
     'إضافة شخصية':'Add character', 'قيّم العناصر الأربعة أولاً':'Rate all four categories first',
     'نشر المراجعة':'Publish review', 'غلاف العمل':'Work cover', 'رقم الفصل':'Chapter number',
     'تقييم الفصل من 5':'Chapter rating out of 5', 'تعليقك على الفصل':'Your chapter comment',
@@ -259,7 +259,8 @@
     'عرض الحسابات التي يتابعها':'View following accounts', 'عرض المتابعين':'View followers',
     'متابعة':'Follow', 'إلغاء المتابعة':'Unfollow', 'متابَع':'Following', 'المراجعات':'Reviews', 'خانة فارغة':'Empty slot',
     'عرض منشورات القارئ':'View reader posts', 'مكتبة القارئ':'Reader library',
-    'المكتبة':'Library', 'روابط التواصل':'Social links', 'أفضل 10 أعمال':'Top 10 works'
+    'المكتبة':'Library', 'روابط التواصل':'Social links', 'أفضل 10 أعمال':'Top 10 works',
+    'أعمالي المكتملة':'My completed works', 'ابحث عن عمل لإضافته...':'Search for a work to add...', 'لا توجد مراجعات محفوظة':'No saved reviews', 'اضغط علامة الحفظ في أي مراجعة لتجدها هنا.':'Tap the save mark on any review to find it here.', 'جاري تحميل الشخصيات الموثقة...':'Loading verified characters...', 'هذا الحساب غير متاح.':'Profile unavailable.'
   };
   var originalText = new WeakMap(), originalAttributes = new WeakMap();
   var protectedContent = '[data-no-translate], .lf-community-post-body, .lf-community-post-author strong, .lf-community-post-avatar, .lf-community-quote-passage, .lf-community-review-copy, .lf-chapter-comment-text';
@@ -283,6 +284,7 @@
       .replace(/^(\s*\d+)\s*ي(\s*)$/, '$1d$2')
       .replace(/( · \d+)د$/, '$1m').replace(/( · \d+)س$/, '$1h').replace(/( · \d+)ي$/, '$1d');
     return text.replace(/^الفصل (\d+)$/, 'Chapter $1')
+      .replace(/^حفظ اقتباس من الفصل (.+)$/, 'Save a quote from chapter $1')
       .replace(/^اختر غلاف (\d+)$/, 'Choose cover $1')
       .replace(/^غلاف (\d+)$/, 'Cover $1')
       .replace(/^غلاف (\d+) غير متاح$/, 'Cover $1 unavailable')

@@ -135,6 +135,7 @@
     mode = pageModeOf(mode);
     if(grid.dataset)grid.dataset.scene=mode;
     grid.classList.toggle('is-wood-view',mode==='wood');
+    grid.closest?.('.lf-library-cinema')?.toggleAttribute('data-wood',mode==='wood');
     grid.classList.toggle('is-shelf-view', mode === 'shelf');
     grid.classList.toggle('is-spine-view', mode === 'spines');
     grid.classList.toggle('is-showcase-view', mode === 'showcase');

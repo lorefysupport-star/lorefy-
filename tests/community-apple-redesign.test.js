@@ -34,8 +34,8 @@ test('community empty state uses editorial feather emblem asset and is precached
   assert.ok(fs.existsSync(path.join(root, 'assets/home/community-feather-empty.jpg')));
   assert.match(js, /assets\/home\/community-feather-empty\.jpg/);
   assert.match(js, /lf-community-empty-cta/);
-  assert.ok(index.includes('styles/lorefy-community-apple.css?v=20261212-gemini-02'));
-  assert.ok(sw.includes("'./styles/lorefy-community-apple.css?v=20261212-gemini-02'"));
+  assert.ok(index.includes('styles/lorefy-community-apple.css?v=20261213-feather-01'));
+  assert.ok(sw.includes("'./styles/lorefy-community-apple.css?v=20261213-feather-01'"));
   assert.ok(sw.includes("'./assets/home/community-feather-empty.jpg'"));
 });
 
@@ -48,7 +48,7 @@ test('post thread and review detail use unified grouped replies, curved connecto
   // Review detail hides bottom dock so reply bar never collides with it
   assert.match(css, /:has\(\.lf-review-detail\)\s*>\s*\.lf-bottom-nav[\s\S]*?display:\s*none\s*!important/);
   // Review detail overflow button aligns inside header inline-end slot
-  assert.match(css, /\.lf-review-detail\s*>\s*\.lf-product-review-menu[\s\S]*?inset-inline-end:\s*16px\s*!important/);
+  assert.match(css, /\.lf-review-detail\s*>\s*\.lf-product-review-menu[\s\S]*?inset-inline:\s*auto 16px\s*!important/);
   // Review detail reply input is borderless inside single rounded wrapper pill
   assert.match(css, /\.lf-review-detail\s+#rev-reply-input[\s\S]*?border:\s*0\s*!important/);
   // Unified Apple grouped thread replies with curved elbow connectors & home-indicator clearance

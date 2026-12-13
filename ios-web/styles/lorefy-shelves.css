@@ -222,18 +222,17 @@
   .lf-library-cinema,.lf-status-studio {
     --glass-edge:inset 0 1px 0 #ffffff24,inset 0 0 0 1px color-mix(in srgb,var(--ui-ink) 9%,transparent),0 4px 14px #0000000c;
     --glass-fill:color-mix(in srgb,var(--ui-surface) 80%,var(--ui-ink) 7%);
-    --scene-accent:#3985fa;
+    --scene-accent:var(--ui-action);
   }
-  .is-light :is(.lf-library-cinema,.lf-status-studio) { --scene-accent:#0067da }
   .lf-library-cinema .lf-library-header :is(.lf-library-search,.lf-library-add,.lf-library-format-field,.lf-library-browse-toggle),
   .lf-library-cinema .lf-library-order-field,.lf-library-cinema .lf-shelf-title button {
     border-radius:32px !important; box-shadow:var(--glass-edge) !important;
   }
   .lf-library-cinema .lf-library-header .lf-library-add,.lf-library-cinema .lf-library-header .lf-library-browse-toggle[aria-expanded=true],
   .lf-library-cinema .lf-library-options .lf-shelf-apply {
-    background:var(--scene-accent) !important; color:white !important; min-width:44px !important; font-weight:650 !important;
+    background:var(--scene-accent) !important; color:var(--ui-on-action) !important; min-width:44px !important; font-weight:650 !important;
   }
-  .lf-library-cinema .lf-library-header .lf-library-add svg {color:white !important; width:23px !important;height:23px !important}
+  .lf-library-cinema .lf-library-header .lf-library-add svg {color:var(--ui-on-action) !important; width:23px !important;height:23px !important}
   .lf-library-cinema .lf-library-header .lf-library-tabs button { font-weight:550 !important; border-radius:24px !important; min-width:max-content !important; }
   .lf-library-cinema .lf-library-header .lf-library-options { border-radius:28px !important; gap:10px !important; padding:14px !important; box-shadow:var(--glass-edge) !important; border:none !important }
   .lf-library-cinema .lf-library-header .lf-library-view-switch button { background:transparent !important; border-radius:17px !important; gap:6px !important; min-height:60px !important; color:var(--ui-ink) !important }
@@ -248,7 +247,7 @@
   .lf-library-cinema .lf-shelf-detail .lf-shelf-update {border-radius:24px !important; border:0 !important; box-shadow:inset 0 1px 0 #fff4,0 2px 12px #0001 !important; color:white !important; background:#ffffff29 !important; backdrop-filter:blur(18px) saturate(1.4);font-weight:650 !important}
   .lf-library-cinema .lf-shelf-detail .lf-shelf-update svg {color:inherit !important}
   .lf-library-cinema .lf-shelf-pin[aria-pressed=true]::before {background:var(--scene-accent)}
-  .lf-library-cinema .lf-shelf-pin[aria-pressed=true] {color:white !important}
+  .lf-library-cinema .lf-shelf-pin[aria-pressed=true] {color:var(--ui-on-action) !important}
   .lf-scene-nav {display:none}
   .lf-library-cinema.has-scene {display:flex !important;flex-direction:column !important;--book:clamp(138px,min(44vw,calc((100dvh - 602px)/1.5)),215px)}
   .lf-library-cinema.has-scene[data-cover-density=compact] {--book:clamp(122px,min(34vw,18vh),166px)}
@@ -369,7 +368,7 @@
   .lf-status-studio .lf-studio-field :is(input,textarea) {border-radius:16px !important;min-height:48px !important;background:var(--glass-fill) !important;box-shadow:var(--glass-edge) !important;font-size:17px !important;border:0 !important}
   .lf-status-studio .lf-studio-field :is(input,textarea):focus {outline:2px solid var(--scene-accent) !important}
   .lf-status-studio .lf-studio-footer {display:flex !important;align-items:center !important;gap:10px !important;flex-direction:row-reverse !important; background:color-mix(in srgb,var(--ui-surface) 88%,transparent) !important;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-top:0 !important}
-  .lf-status-studio .lf-studio-footer button.lf-studio-primary {flex:1 !important;border:0 !important;border-radius:28px !important;min-height:52px !important;color:white !important;font-size:17px !important;font-weight:650 !important; background:var(--scene-accent) !important;box-shadow:inset 0 1px 0 #fff4,0 3px 12px #005bba22 !important}
+  .lf-status-studio .lf-studio-footer button.lf-studio-primary {flex:1 !important;border:0 !important;border-radius:28px !important;min-height:52px !important;color:var(--ui-on-action) !important;font-size:17px !important;font-weight:650 !important; background:var(--scene-accent) !important;box-shadow:inset 0 1px 0 #fff4,0 3px 12px #005bba22 !important}
   .lf-status-studio .lf-studio-footer button.lf-studio-destructive {flex:none !important;width:52px !important;height:52px !important;min-width:52px !important;min-height:52px !important;border-radius:50% !important;background:#ff453a1a !important; color:#ff554d !important;display:grid !important;place-content:center !important;gap:0 !important;padding:0 !important;font-size:0 !important;border:0 !important}
   .lf-status-studio .lf-studio-footer button.lf-studio-destructive svg {width:21px !important;height:21px !important;stroke:currentColor !important}
   @media(prefers-reduced-motion:no-preference) {
@@ -420,7 +419,7 @@
   .lf-library-cinema .lf-shelf-sheet section :is(header button,.lf-group-pencil) {width:44px !important;height:44px !important;min-height:44px !important;flex:none;justify-content:center !important;padding:0 !important;border-radius:50% !important}
   .lf-library-cinema .lf-shelf-sheet section button[aria-pressed=true] {background:color-mix(in srgb,var(--scene-accent) 16%,transparent) !important}
   .lf-library-cinema .lf-shelf-sheet section button[aria-pressed=true] svg {color:var(--scene-accent) !important}
-  .lf-library-cinema .lf-shelf-sheet section button.is-primary {background:var(--scene-accent) !important;color:white !important;justify-content:center !important;border-radius:26px !important}
+  .lf-library-cinema .lf-shelf-sheet section button.is-primary {background:var(--scene-accent) !important;color:var(--ui-on-action) !important;justify-content:center !important;border-radius:26px !important}
   .lf-library-cinema .lf-shelf-sheet section button.is-danger {color:#ed504b !important;background:transparent !important;justify-content:center !important}
   .lf-library-cinema .lf-shelf-sheet button:disabled {opacity:.45;cursor:default}
   .lf-shelf-sheet .lf-group-row,.lf-shelf-sheet .lf-group-create {display:flex;align-items:center;gap:8px}
@@ -469,11 +468,12 @@
   }
   .lf-library-cinema .lf-library-grid.is-wood-view .lf-library-card {margin-bottom:12px !important}
   .lf-library-cinema:has(.is-wood-view .lf-library-card) {display:flex !important;flex-direction:column !important}
-  .lf-library-cinema:has(.is-wood-view) > * {flex:none !important;width:100%;box-sizing:border-box}
-  .lf-library-cinema:has(.is-wood-view) > .lf-shelf-desk {order:4;margin-top:24px}
-  .lf-library-cinema:has(.is-wood-view) > :is(.lf-shelf-title,.lf-shelf-stats){width:var(--shelf-width) !important}
-  .lf-library-cinema:has(.is-wood-view) > .lf-shelf-stats {order:5}
-  .lf-library-cinema:has(.is-wood-view) > .lf-shelf-title {margin:0 auto 14px !important}
+  /* An attribute, not :has(): ":has(...) > *" made every change on any page restyle the whole page. */
+  .lf-library-cinema[data-wood] > * {flex:none !important;width:100%;box-sizing:border-box}
+  .lf-library-cinema[data-wood] > .lf-shelf-desk {order:4;margin-top:24px}
+  .lf-library-cinema[data-wood] > :is(.lf-shelf-title,.lf-shelf-stats){width:var(--shelf-width) !important}
+  .lf-library-cinema[data-wood] > .lf-shelf-stats {order:5}
+  .lf-library-cinema[data-wood] > .lf-shelf-title {margin:0 auto 14px !important}
   @media(max-width:355px) {
     .lf-library-cinema .lf-scene-tools {gap:0}
     .lf-library-cinema .lf-scene-tools button.lf-scene-edit {padding-inline:13px !important}

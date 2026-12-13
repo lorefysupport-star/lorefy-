@@ -26,7 +26,7 @@ test('icon-only suggested-people search button has a specific accessible name', 
 test('updated UI assets use fresh cache keys', () => {
   const html = read('index.html');
   assert.match(html, /lorefy-apple-ui\.css\?v=20261204-apple-motion-v1/);
-  assert.match(html, /lorefy-cinema-ui\.css\?v=20261003-appearance-feather-v2/);
+  assert.match(html, /lorefy-cinema-ui\.css\?v=20261213-unity-01/);
   assert.match(html, /lorefy-community\.css\?v=20261211-composer-quiet-v1/);
   for (const asset of ['modules/lorefy-growth-features.js', 'modules/lorefy-i18n.js',
     'modules/lorefy-v2.js', 'modules/lorefy-public-profile.js', 'uploads/files/lorefy-app.js',
@@ -37,20 +37,20 @@ test('updated UI assets use fresh cache keys', () => {
     'backend/lorefy-native-runtime.js','modules/lorefy-reading-metrics.js','styles/lorefy-notification-center.css',
     'backend/lorefy-backend.js','modules/lorefy-home-cinema.js']) {
     const versions = {
-      'modules/lorefy-growth-features.js':'20261212-speed-01',
-      'modules/lorefy-community.js':'20261212-gemini-02',
+      'modules/lorefy-growth-features.js':'20261213-unity-01',
+      'modules/lorefy-community.js':'20261213-unity-01',
       'modules/lorefy-chapter-detail.js':'20261212-index-01',
       'styles/lorefy-work-studio.css':'20261204-work-votes-v1',
       'modules/lorefy-work-panels.js':'20261212-detail-02',
-      'modules/lorefy-review-editor.js':'20261212-detail-02',
+      'modules/lorefy-review-editor.js':'20261213-alive-01',
       'styles/lorefy-work-cinema.css':'20261208-android-touch-v1',
-      'styles/lorefy-ios-controls.css':'20261212-reading-01',
+      'styles/lorefy-ios-controls.css':'20261213-feather-01',
       'styles/lorefy-home-cinema.css':'20261211-composer-quiet-v1',
       'styles/lorefy-community.css':'20261211-composer-quiet-v1',
-      'modules/lorefy-public-profile.js':'20261213-visitor-02',
-      'modules/lorefy-i18n.js':'20261203-catalog-gcd-v1',
-      'modules/lorefy-v2.js':'20261016-statistics-activity-v1',
-      'uploads/files/lorefy-app.js':'20261213-settings-01',
+      'modules/lorefy-public-profile.js':'20261213-unity-01',
+      'modules/lorefy-i18n.js':'20261213-unity-01',
+      'modules/lorefy-v2.js':'20261213-unity-01',
+      'uploads/files/lorefy-app.js':'20261213-unity-01',
       'backend/lorefy-backend.js':'20261206-sign-batch-v1',
       'modules/lorefy-home-cinema.js':'20261212-home-01',
       'backend/lorefy-native-runtime.js':'20261208-android-platform-v3',
@@ -58,13 +58,13 @@ test('updated UI assets use fresh cache keys', () => {
       'styles/lorefy-notification-center.css':'20261211-inbox-refresh-focus-v1',
       'modules/lorefy-library-cinema.js':'20261212-studio-03',
       'styles/lorefy-library-cinema.css':'20261206-perf-v1',
-      'modules/lorefy-library-view.js':'20261213-portrait-02',
+      'modules/lorefy-library-view.js':'20261213-alive-01',
       'styles/lorefy-library-views.css':'20261205-profile-views-v1',
       'modules/lorefy-catalog-loader.js':'20261212-smooth-01',
       'modules/lorefy-catalog-map-loader.js':'20261113-comics-coverage-v717',
       'uploads/lorefy-catalog-summary.js':'20261113-comics-coverage-v717',
-      'modules/lorefy-explore-studio.js':'20261212-discover-02',
-      'styles/lorefy-explore-cinema.css':'20261206-perf-v1',
+      'modules/lorefy-explore-studio.js':'20261213-unity-01',
+      'styles/lorefy-explore-cinema.css':'20261213-feather-01',
       'styles/lorefy-explore-studio.css':'20261206-perf-v1'
     };
     const version = versions[asset];

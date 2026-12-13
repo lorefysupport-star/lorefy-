@@ -229,7 +229,7 @@
     var isCurrent = function () { return !p.isCurrent || p.isCurrent(); };
     var disliked=isDislike(p.rating,p.recommendation),valid=canPublish(p.rating,p.recommendation);
     var t=function(ar,en){return english?en:ar;};
-    function pickRating(value){if(!isCurrent())return;if(value>0&&p.recommendation==='no')p.onRecommend(null);p.onRating(value);}
+    function pickRating(value){if(!isCurrent())return;if(value>0&&p.recommendation==='no')p.onRecommend(null);root.LorefyAlive?.runtime?.rated(value,p.rating);p.onRating(value);}
     function pickRecommendation(value){
       if(!isCurrent()||busyRef.current)return;
       if(value==='no'){
@@ -330,7 +330,7 @@
               h('span', {id:'lf-rv-count', className:'lf-rv-count'+(near?' is-near':''), dir:'ltr'}, text.length+' / '+limit))),
           p.fields.length>0&&section('details', w.details, rated?t(rated+' من '+p.fields.length,rated+' of '+p.fields.length):w.optional,
             h('div', {className:'lf-rv-metrics'}, p.fields.map(function (field) {
-              return h('div', {key:field.k, className:'lf-rv-metric'}, h('div', null, h('span', null, label(field.l)), h('output', {dir:'ltr'}, p.ratings[field.k] ? Number(p.ratings[field.k]).toFixed(2) : '—')), feathers(p.ratings[field.k] || 0, function (value) { p.onMetric(field.k,value); },label(field.l)));
+              return h('div', {key:field.k, className:'lf-rv-metric'}, h('div', null, h('span', null, label(field.l)), h('output', {dir:'ltr'}, p.ratings[field.k] ? Number(p.ratings[field.k]).toFixed(2) : '—')), feathers(p.ratings[field.k] || 0, function (value) { root.LorefyAlive?.runtime?.rated(value,p.ratings[field.k]); p.onMetric(field.k,value); },label(field.l)));
             })), opened.details),
           section('moment', w.moment, moment?t('مكتوبة','Added'):w.optional,
             h('div',{className:'lf-rv-moment'},h('label', {htmlFor:'lf-rating-moment',className:'lf-rv-hidden'}, w.moment), h('textarea', {id:'lf-rating-moment', dir:'auto', rows:3, value:moment, maxLength:1000, placeholder:w.momentPlaceholder, onChange:function (event) { if (!isCurrent()) return; p.momentRef.current = event.target.value; setMoment(event.target.value); }})), opened.moment),

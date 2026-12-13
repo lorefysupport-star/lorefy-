@@ -15,6 +15,7 @@
       "@capacitor/browser",
       "@capacitor/camera",
       "@capacitor/filesystem",
+      "@capacitor/haptics",
       "@capacitor/share"
     ]
   },

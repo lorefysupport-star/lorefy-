@@ -23,14 +23,14 @@ html .lf-app.lf-app {
   --lf-frame-border: var(--ui-line);
   --lf-frame-border-strong: var(--ui-separator, var(--ui-line));
   --lf-frame-sheen: rgba(255, 255, 255, 0.55);
-  --lf-gold-ink: #9c6200;
+  --lf-gold-ink: var(--ui-gold);
   --lf-gold-bg: rgba(208, 146, 36, 0.12);
   --lf-gold-border: rgba(208, 146, 36, 0.28);
 }
 html .lf-app.lf-app.is-light:not(.is-custom),
 html:not([data-lorefy-theme]) .lf-app.lf-app:not(.is-dark):not(.is-pink):not(.is-sage):not(.is-sky):not(.is-sand):not(.is-lavender):not(.is-custom),
 html[data-lorefy-theme="light"] .lf-app.lf-app:not(.is-custom) {
-  --lf-community-tint: var(--ui-action, #007aff);
+  --lf-community-tint: #0067da;
   --lf-editorial-accent: var(--ui-action, #7c68ee);
   --lf-editorial-accent-soft: color-mix(in srgb, var(--ui-action, #7c68ee) 13%, transparent);
 }
@@ -39,19 +39,17 @@ html .lf-app.lf-app.is-custom {
   --lf-editorial-accent: var(--ui-action, #6e56cf);
   --lf-editorial-accent-soft: var(--ui-selected, color-mix(in srgb, var(--ui-action, #6e56cf) 15%, transparent));
 }
+html .lf-app.lf-app.is-dark.is-custom { --lf-frame-sheen: rgba(255, 255, 255, 0.08); }
 html[data-lorefy-theme="dark"] .lf-app.lf-app,
 html .lf-app.lf-app.is-dark:not(.is-custom) {
   --lf-community-tint: #409cff;
-  --lf-editorial-accent: #8b7cf6;
-  --lf-editorial-accent-soft: rgba(167, 155, 250, 0.18);
-  --lf-frame-surface: #15151a;
+  --lf-frame-surface: #151517;
   --lf-frame-inset: rgba(255, 255, 255, 0.04);
   --lf-frame-glass: rgba(255, 255, 255, 0.065);
   --lf-frame-glass-active: rgba(255, 255, 255, 0.145);
   --lf-frame-border: rgba(255, 255, 255, 0.115);
   --lf-frame-border-strong: rgba(255, 255, 255, 0.19);
   --lf-frame-sheen: rgba(255, 255, 255, 0.08);
-  --lf-gold-ink: #e8b856;
   --lf-gold-bg: rgba(226, 174, 70, 0.14);
   --lf-gold-border: rgba(232, 184, 86, 0.32);
 }
@@ -466,12 +464,12 @@ html .lf-app.lf-app .lf-home-screen[data-home-view="community"] article.lf-commu
   padding: 4px 12px !important;
   margin-inline-end: 36px !important;
   border-radius: 999px !important;
-  background: var(--lf-gold-bg) !important;
-  border: 1px solid var(--lf-gold-border) !important;
+  background: color-mix(in srgb, var(--ui-rating) 13%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--ui-rating) 30%, transparent) !important;
 }
 
 html .lf-app.lf-app .lf-home-screen[data-home-view="community"] article.lf-community-review-post .lf-cinema-review-score :is(b, span, svg) {
-  color: var(--lf-gold-ink) !important;
+  color: var(--ui-rating) !important;
   font-weight: 700 !important;
 }
 
@@ -1338,8 +1336,8 @@ html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-c
 /* Semantic Color-Coded Glass Pills (Design 2 Order: Work · Poll · Spoiler · Quote · List · Top) */
 html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-work {
   order: 1 !important;
-  background: rgba(139, 124, 246, 0.15) !important;
-  border-color: rgba(167, 139, 250, 0.32) !important;
+  background: var(--lf-editorial-accent-soft) !important;
+  border-color: color-mix(in srgb, var(--lf-editorial-accent) 32%, transparent) !important;
   color: #dcd4ff !important;
 }
 html .lf-app.lf-app .lf-community-compose-sheet.lf-community-compose-glass .lf-community-compose-tools .lf-community-compose-poll {
@@ -1792,10 +1790,7 @@ html .lf-app.lf-app .lf-review-detail .lf-review-detail-header > button:not(.lf-
 html .lf-app.lf-app .lf-review-detail > .lf-product-review-menu {
   position: absolute !important;
   top: calc(max(12px, var(--nc-top, 12px), env(safe-area-inset-top, 0px)) + 4px) !important;
-  inset-inline-end: 16px !important;
-  inset-inline-start: auto !important;
-  right: auto !important;
-  left: auto !important;
+  inset-inline: auto 16px !important;
   z-index: 14 !important;
   width: 40px !important;
   height: 40px !important;
@@ -1839,15 +1834,15 @@ html .lf-app.lf-app .lf-review-detail .lf-review-detail-author {
 html .lf-app.lf-app .lf-review-detail .lf-review-detail-author > div:last-child {
   padding: 5px 12px !important;
   border-radius: 999px !important;
-  background: var(--lf-gold-bg) !important;
-  border: 1px solid var(--lf-gold-border) !important;
-  color: var(--lf-gold-ink) !important;
+  background: color-mix(in srgb, var(--ui-rating) 13%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--ui-rating) 30%, transparent) !important;
+  color: var(--ui-rating) !important;
   gap: 5px !important;
   flex-shrink: 0 !important;
 }
 
 html .lf-app.lf-app .lf-review-detail .lf-review-detail-author > div:last-child :is(span, svg) {
-  color: var(--lf-gold-ink) !important;
+  color: var(--ui-rating) !important;
 }
 
 /* Editorial review text (targets both short and long reviews cleanly) */
@@ -3954,9 +3949,9 @@ html .lf-app.lf-app .lf-composer-rate-star {
   transition: transform var(--lf-dinggao-press-release), color 140ms ease, border-color 140ms ease, background-color 140ms ease !important;
 }
 html .lf-app.lf-app .lf-composer-rate-star.is-filled {
-  border-color: var(--lf-gold-border) !important;
-  background: var(--lf-gold-bg) !important;
-  color: var(--lf-gold-ink) !important;
+  border-color: color-mix(in srgb, var(--ui-rating) 30%, transparent) !important;
+  background: color-mix(in srgb, var(--ui-rating) 13%, transparent) !important;
+  color: var(--ui-rating) !important;
 }
 html .lf-app.lf-app .lf-composer-rate-star:active {
   transform: scale(0.94) !important;
@@ -3968,9 +3963,9 @@ html .lf-app.lf-app .lf-work-tag-rating {
   gap: 4px !important;
   padding: 3px 8px !important;
   border-radius: 999px !important;
-  border: 1px solid var(--lf-gold-border) !important;
-  background: var(--lf-gold-bg) !important;
-  color: var(--lf-gold-ink) !important;
+  border: 1px solid color-mix(in srgb, var(--ui-rating) 30%, transparent) !important;
+  background: color-mix(in srgb, var(--ui-rating) 13%, transparent) !important;
+  color: var(--ui-rating) !important;
   font-size: 11.5px !important;
   font-weight: 700 !important;
   font-variant-numeric: tabular-nums !important;

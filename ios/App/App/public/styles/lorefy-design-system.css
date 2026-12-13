@@ -113,7 +113,6 @@ html .lf-cb-poster { --lf-cb-accent:var(--ui-action) !important; }
 .lf-app.lf-app.lf-app .lf-library-grid.is-shelf-view .lf-library-card { width:100% !important; max-width:none !important; min-width:0; box-sizing:border-box; }
 .lf-library-controls input { flex:1; min-width:0; }
 .lf-library-controls :is(input,select) { min-height:44px; padding:8px 12px; border:1px solid var(--ui-line); border-radius:var(--radius-s); color:var(--ui-ink); background:var(--ui-surface); font:inherit; font-size:var(--type-footnote); }
-.lf-followers-close { display:grid; place-items:center; width:44px; height:44px; margin:0 0 10px; border:0; border-radius:50%; background:var(--ui-fill); color:var(--ui-ink); cursor:pointer; }
 .lf-cb-picker .lf-cb-picker-card { max-width:620px; margin-inline:auto; }
 .lf-cb-picker .lf-ml-results { flex:none; max-height:160px; overflow:auto; margin-inline:18px; }
 .lf-cb-picker .lf-cb-picker-status { flex:none; margin:0 18px 8px; font-size:12px; color:var(--ui-muted); }
@@ -154,7 +153,7 @@ html[dir='ltr'] :is(.lf-pref-board-cover-grid,.lf-cb-cover-grid) { direction:ltr
   --ui-danger: #b83240;
   --ui-success: #187a48;
   --ui-gold: #a85d00;
-  --ui-rating: #242426;
+  --ui-rating: #965300;
   --ui-nav: rgba(255, 255, 255, .96);
   --ui-bar: rgba(248, 248, 250, .97);
   --ui-shadow: 0 12px 32px rgba(25, 25, 27, .1);
@@ -188,7 +187,7 @@ html[dir='ltr'] :is(.lf-pref-board-cover-grid,.lf-cb-cover-grid) { direction:ltr
   --ui-action-pressed: #d8d8dc;
   --ui-on-action: #171719;
   --ui-selected: #29292c;
-  --ui-rating: #e7e7ec;
+  --ui-rating: #f4b65e;
   --ui-danger: #ff8c8c;
   --ui-success: #73d49a;
   --ui-gold: #f4b65e;
@@ -1092,3 +1091,9 @@ html .lf-app.lf-app.lf-app .lf-home-screen .lf-friend-activity .lf-friend-rail:n
   html .lf-app.lf-app.lf-app .lf-profile-section-tabs > button { flex-direction: column; gap: 3px; padding: 4px; }
 }
 /* End social and profile UI */
+
+/* A rating or a count beside its icon, drawn at the size of its text. */
+.lf-score { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.lf-score > svg { width: 1.05em; height: 1.05em; flex: none; stroke-width: 2.2; }
+.lf-profile-top-author-score { display: inline-flex; gap: 2px; direction: ltr; }
+.lf-profile-top-author-score > svg { width: 12px; height: 12px; }

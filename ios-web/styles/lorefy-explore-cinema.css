@@ -50,7 +50,7 @@
 .lf-explore-cinema .lf-explore-feature-selector>summary::-webkit-details-marker{display:none}
 .lf-explore-cinema .lf-explore-feature-selector[open]>.lf-explore-feature-controls{display:flex!important}
 .lf-explore-cinema .lf-explore-feature-selector:not([open])>.lf-explore-feature-controls{display:none!important}
-.lf-explore-cinema .lf-explore-feature-score{color:#f2da97!important;font-variant-numeric:tabular-nums}
+.lf-explore-cinema .lf-explore-feature-score{color:var(--ui-rating-art, #f4b65e)!important;font-variant-numeric:tabular-nums}
 .lf-explore-cinema .lf-explore-feature-score svg{fill:transparent!important}
 .lf-explore-cinema .lf-explore-feature-controls{position:absolute!important;inset-inline-start:0!important;bottom:calc(100% + 4px)!important;display:flex!important;align-items:center!important;justify-content:center!important;min-height:44px!important;width:max-content!important;max-width:calc(100vw - 72px)!important;overflow-x:auto;margin:0!important;padding:4px!important;gap:0!important;border:1px solid rgba(255,255,255,.25)!important;border-radius:var(--radius-l)!important;background:rgba(33,35,42,.93)!important;backdrop-filter:blur(20px)!important;-webkit-backdrop-filter:blur(20px)!important;z-index:5!important}
 .lf-explore-cinema .lf-explore-feature-controls>button{display:grid!important;place-items:center!important;width:36px!important;height:44px!important;min-height:44px!important;padding:0!important;border-radius:50%!important;color:#dce0e7!important;background:transparent!important;border:0!important}

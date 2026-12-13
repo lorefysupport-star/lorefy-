@@ -269,6 +269,7 @@
     return node;
   }
   function icon(name) { return el('i', { 'data-lucide': name, 'aria-hidden': 'true' }); }
+  function feathers(score) { return Array.from({ length: score }, function () { return icon('feather'); }); }
   function refreshIcons(node) { try { if (global.lucide && global.lucide.createIcons) global.lucide.createIcons({ root: node }); } catch (e) {} }
   function toast(text) { if (global.LorefyUI && global.LorefyUI.toast) global.LorefyUI.toast(text); }  // product-tools' toast
   function initials(name) {
@@ -670,7 +671,7 @@
     topButton.addEventListener('click', function () {
       var image = (face.querySelector('img') || {}).src || '';
       var result = toggleTop(name, image);
-      if (result === 'full') toast(t('اخترت ٤ مؤلفين. احذف واحدًا من ملفك أولًا.', 'You already have 4 Top authors. Remove one first.'));
+      if (result === 'full') toast(t('اخترت 4 مؤلفين. احذف واحدًا من ملفك أولًا.', 'You already have 4 Top authors. Remove one first.'));
       paintTop();
     });
     paintTop();
@@ -1042,9 +1043,10 @@
       if (!author.image) info(author.name).then(function (data) { if (data && data.image) { setPortrait(face, data.image); rememberImage(author.name, data.image); } });
       return el('button', { type: 'button', class: 'lf-profile-top-author', 'aria-label': displayName(author.name) + (score ? '، ' + t(score + ' من 5', score + ' of 5') : ''), onclick: function () { open(author.name); } }, [
         face, el('strong', { dir: 'auto', 'data-no-translate': '', text: displayName(author.name) }),
-        score ? el('span', { class: 'lf-profile-top-author-score', 'aria-hidden': 'true', text: '★'.repeat(score) }) : null
+        score ? el('span', { class: 'lf-profile-top-author-score', 'aria-hidden': 'true' }, feathers(score)) : null
       ]);
     }));
+    refreshIcons(row);
   }
   function syncProfile() {
     var page = doc.querySelector('.lf-profile-page:not(.lf-public-profile-page)');
@@ -1096,18 +1098,18 @@
     function paint() {
       if (faces) faces.disconnect();
       var chosen = topAuthors(), rows = candidates(input.value.trim());
-      note.textContent = t('اختر حتى ٤ مؤلفين · ', 'Pick up to 4 · ') + number(chosen.length) + '/4';
+      note.textContent = t('اختر حتى 4 مؤلفين · ', 'Pick up to 4 · ') + number(chosen.length) + '/4';
       list.replaceChildren.apply(list, rows.length ? rows.map(function (row) {
         var on = chosen.some(function (c) { return c.key === row.key; }), score = rating(row.name);
         var face = portrait(displayName(row.name), (chosen.filter(function (c) { return c.key === row.key; })[0] || {}).image || savedImage(row.name), 'is-small');
         if (faces && !face.querySelector('img')) { face.dataset.author = row.name; faces.observe(face); }
         var button = el('button', { type: 'button', class: 'lf-author-picker-row', 'aria-pressed': String(on), 'data-key': row.key }, [
           face,
-          el('span', { class: 'lf-author-search-copy' }, [el('strong', { dir: 'auto', 'data-no-translate': '', text: displayName(row.name) }), el('small', { text: score ? '★'.repeat(score) : t('بدون تقييم', 'Not rated') })]),
+          el('span', { class: 'lf-author-search-copy' }, [el('strong', { dir: 'auto', 'data-no-translate': '', text: displayName(row.name) }), score ? el('small', { class: 'lf-profile-top-author-score', 'aria-label': t(score + ' من 5', score + ' of 5') }, feathers(score)) : el('small', { text: t('بدون تقييم', 'Not rated') })]),
           el('span', { class: 'lf-author-picker-check', 'aria-hidden': 'true' }, [icon(on ? 'check-circle-2' : 'circle')])
         ]);
         button.addEventListener('click', function () {
-          if (toggleTop(row.name) === 'full') toast(t('اخترت ٤ مؤلفين بالفعل', 'You already picked 4'));
+          if (toggleTop(row.name) === 'full') toast(t('اخترت 4 مؤلفين بالفعل', 'You already picked 4'));
           paint();
           var again = Array.from(list.children).filter(function (b) { return b.dataset.key === row.key; })[0];
           if (again) again.focus({ preventScroll: true });

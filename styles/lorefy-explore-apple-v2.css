@@ -403,7 +403,7 @@ html .lf-app.lf-app .lf-explore-cinema .lf-explore-feature-score {
   border-radius: 999px !important;
   background: rgba(245, 196, 81, 0.16) !important;
   border: 0.5px solid rgba(245, 196, 81, 0.34) !important;
-  color: #f5c451 !important;
+  color: var(--ui-rating-art, #f4b65e) !important;
   font-size: 12px !important;
   font-weight: 700 !important;
 }
@@ -637,7 +637,7 @@ html .lf-app.lf-app .lf-explore-cinema .lf-explore-pick-facts {
 }
 
 html .lf-app.lf-app .lf-explore-cinema .lf-explore-pick-facts b {
-  color: var(--exp-gold) !important;
+  color: var(--ui-rating) !important;
   font-weight: 700 !important;
 }
 
@@ -977,7 +977,7 @@ html .lf-app.lf-app .lf-explore-cinema .lf-exp-card-rating {
   backdrop-filter: blur(8px) !important;
   -webkit-backdrop-filter: blur(8px) !important;
   border: 0.5px solid rgba(245, 196, 81, 0.34) !important;
-  color: #f5c451 !important;
+  color: var(--ui-rating-art, #f4b65e) !important;
   font-size: 10.5px !important;
   font-weight: 700 !important;
   line-height: 1.25 !important;

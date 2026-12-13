@@ -25,12 +25,12 @@
 }
 
 .lf-app.is-dark {
-  --lf-bg: #121016;
-  --lf-surface: #1a1720;
-  --lf-surface-soft: #211d29;
-  --lf-text: #f8f6fb;
-  --lf-muted: #a39eae;
-  --lf-border: rgba(231, 224, 240, 0.12);
+  --lf-bg: #0b0b0c;
+  --lf-surface: #171719;
+  --lf-surface-soft: #242426;
+  --lf-text: #f5f5f7;
+  --lf-muted: #a8a8b0;
+  --lf-border: rgba(255, 255, 255, 0.12);
   --lf-accent: #a34ef0;
   --lf-accent-soft: rgba(163, 78, 240, 0.16);
   --lf-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);

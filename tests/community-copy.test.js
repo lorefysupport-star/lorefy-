@@ -166,7 +166,7 @@ test('author and number typography retain natural text direction and scalable re
 });
 test('community copy changes use matching entry and offline asset versions', () => {
   const entry = fs.readFileSync('index.html', 'utf8'), sw = fs.readFileSync('sw.js', 'utf8');
-  for (const [file, version] of [['modules/lorefy-community.js', '20261212-gemini-02'], ['styles/lorefy-community.css', '20261211-composer-quiet-v1']]) {
+  for (const [file, version] of [['modules/lorefy-community.js', '20261213-unity-01'], ['styles/lorefy-community.css', '20261211-composer-quiet-v1']]) {
     assert.ok(entry.includes(file + '?v='+version));
     assert.ok(sw.includes(file + '?v='+version));
   }

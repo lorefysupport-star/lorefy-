@@ -223,12 +223,12 @@
     if (isTextCharacterWork(work) || isComicCharacterWork(work)) {
       return {
         href: "https://en.wikipedia.org/w/index.php?search=" + encodeURIComponent((work && work.title) || ""),
-        text: "Wikipedia ↗"
+        text: "Wikipedia"
       };
     }
     return {
       href: "https://myanimelist.net/manga/" + (work && work.mal || ""),
-      text: "MAL ↗"
+      text: "MAL"
     };
   }
 
@@ -317,7 +317,7 @@
       href: mudaeSearchUrl(c),
       target: "_blank",
       rel: "noopener",
-      text: "Mudae ↗"
+      text: "Mudae"
     });
     var choices = el("div", { class: "lf-image-choice-grid" });
     var status = el("p", { class: "lf-image-choice-status", role: "status", "aria-live": "polite", "aria-atomic": "true" });
@@ -816,7 +816,7 @@
             name: latin,
             latin: latin,
             role: /main/i.test(row.role || "") ? "رئيسية" : "مساعدة",
-            note: row.favorites ? ("★ " + row.favorites.toLocaleString("en")) : "",
+            note: row.favorites ? uiText(row.favorites.toLocaleString("en") + " يفضّلها", row.favorites.toLocaleString("en") + " favorites") : "",
             image: (ch.images && ((ch.images.webp && ch.images.webp.image_url) || (ch.images.jpg && ch.images.jpg.image_url))) || ""
           };
         });
@@ -1951,7 +1951,7 @@
       });
       var addCl = el("button", { type: "button", class: "lf-ml-add lf-ml-add-chars" }, [
         el("span", { class: "lf-ml-add-plus", text: "+" }),
-        el("span", { text: uiText("أفضل ١٠ شخصيات", "Top 10 characters") })
+        el("span", { text: uiText("أفضل 10 شخصيات", "Top 10 characters") })
       ]);
       addCl.addEventListener("click", function () {
         var lists = clLists();
@@ -2007,11 +2007,11 @@
       function persist() { clSave(lists); }
       releaseCharacterPortraits(ov.body);
       ov.body.textContent = "";
-      ov.setStep(uiText("أفضل ١٠ شخصيات", "Top 10 characters"), direct ? null : renderHub);
+      ov.setStep(uiText("أفضل 10 شخصيات", "Top 10 characters"), direct ? null : renderHub);
 
       /* step 1 — pick the work */
       if (!list.mid) {
-        ov.body.appendChild(el("p", { class: "lf-clx-step", text: uiText("اختر العمل الذي سترتّب أفضل ١٠ شخصياته", "Choose the work whose top 10 characters you’ll rank") }));
+        ov.body.appendChild(el("p", { class: "lf-clx-step", text: uiText("اختر العمل الذي سترتّب أفضل 10 شخصياته", "Choose the work whose top 10 characters you’ll rank") }));
         var search = el("input", { class: "lf-ml-search", type: "search", placeholder: uiText("ابحث عن عمل…", "Search works…"), "aria-label": uiText("ابحث عن عمل", "Search works") });
         var results = el("div", { class: "lf-ml-results" });
         search.addEventListener("input", function () {
@@ -2166,7 +2166,7 @@
           select.addEventListener("click", function () {
             var ix = inList(ch);
             if (ix >= 0) list.chars.splice(ix, 1);
-            else { if (list.chars.length >= 10) { toastSafe(uiText("الحد ١٠ شخصيات", "You can rank up to 10 characters")); return; } list.chars.push(ch); }
+            else { if (list.chars.length >= 10) { toastSafe(uiText("الحد 10 شخصيات", "You can rank up to 10 characters")); return; } list.chars.push(ch); }
             persist(); paintChosen(); updateCastSelection(); refreshHead();
           });
           castHost.appendChild(item);
@@ -2195,7 +2195,7 @@
       function addManual() {
         var nm = man.value.trim();
         if (nm.length < 2) return;
-        if (list.chars.length >= 10) { toastSafe(uiText("الحد ١٠ شخصيات", "You can rank up to 10 characters")); return; }
+        if (list.chars.length >= 10) { toastSafe(uiText("الحد 10 شخصيات", "You can rank up to 10 characters")); return; }
         list.chars.push({ id: "manual-" + Date.now(), name: nm, img: "" });
         man.value = ""; manAdd.disabled = true; persist(); paintChosen(); paintCast(); refreshHead();
       }
@@ -2740,7 +2740,7 @@
       tile(wrNumber(s.lists), uiText("قائمة خاصة", "private lists"))
     ])]));
 
-    dashboard.appendChild(el("details", { class: "lf-wr-summary-data lf-rc-data" }, [
+    dashboard.appendChild(el("details", { class: "lf-wr-summary-data lf-rc-data lf-plain-details" }, [
       el("summary", { text: uiText("كيف حُسب هذا الملخص؟", "How is this recap calculated?") }),
       el("div", { class: "lf-wr-accuracy" }, [
         wrAccuracyRow(uiText("المكتبة", "Library"), wrNumber(s.sources.library), uiText("الأعمال المحفوظة", "saved works")),
@@ -3271,7 +3271,7 @@
       }, function (message) { fail(message, attempt); });
       malFile.value = "";
     });
-    var malBtn = el("button", { type: "button", class: "lf-im-file", text: uiText("اختر ملف التصدير (.xml)", "Choose export file (.xml)") });
+    var malBtn = el("button", { type: "button", class: "lf-im-file", text: uiText("اختر ملف التصدير (\u200e.xml\u200e)", "Choose export file (.xml)") });
     malBtn.addEventListener("click", function () { malFile.click(); });
     ov.body.appendChild(el("section", { class: "lf-im-card" }, [
       el("header", { class: "lf-im-card-head" }, [el("strong", { text: "MyAnimeList" }), el("em", { text: uiText("ملف التصدير الرسمي", "Official library export") })]),
@@ -3288,7 +3288,7 @@
       }, function (message) { fail(message, attempt); });
       grFile.value = "";
     });
-    var grBtn = el("button", { type: "button", class: "lf-im-file", text: uiText("اختر ملف التصدير (.csv)", "Choose export file (.csv)") });
+    var grBtn = el("button", { type: "button", class: "lf-im-file", text: uiText("اختر ملف التصدير (\u200e.csv\u200e)", "Choose export file (.csv)") });
     grBtn.addEventListener("click", function () { grFile.click(); });
     ov.body.appendChild(el("section", { class: "lf-im-card" }, [
       el("header", { class: "lf-im-card-head" }, [el("strong", { text: "Goodreads" }), el("em", { text: uiText("للروايات والكتب", "Novels and books") })]),
@@ -3868,7 +3868,7 @@
       if (!force && signature === nextSignature) return;
       signature = nextSignature;
       overview.textContent = "";
-      [[data.total, uiText("شخصية", "Characters")], [data.workCount, uiText("أعمال", "Works")], [data.average.toFixed(2), uiText("متوسطك", "Your average")]].forEach(function (stat) {
+      [[data.total, uiText("شخصية", "Characters")], [data.workCount, uiText("أعمال", "Works")], [data.total ? data.average.toFixed(2) : "—", uiText("متوسطك", "Your average")]].forEach(function (stat) {
         overview.appendChild(el("div", { class: "lf-character-atlas-stat" }, [el("strong", { text: String(stat[0]), "data-no-translate": "" }), el("small", { text: stat[1] })]));
       });
       status.textContent = "";
@@ -4955,7 +4955,7 @@
     var inbound = item.kind === "incoming";
     var label = inbound ? uiText("رد جديد من ","New reply from ") + (item.author || uiText("قارئ Lorefy","Lorefy reader")) : uiText("رددت على ","You replied to ") + (item.author || uiText("مراجعة","a review"));
     var card = el("article", { class: "lf-home-reply-item " + (inbound ? "is-incoming" : "is-outgoing") }, [
-      el("span", { class: "lf-home-reply-mark", text: inbound ? "↩" : "↗", "aria-hidden": "true" }),
+      el("span", { class: "lf-home-reply-mark", "aria-hidden": "true" }, el("i", { "data-lucide": inbound ? "reply" : "send", width: "18", height: "18" })),
       el("div", { class: "lf-home-reply-copy" }, [
         el("div", { class: "lf-home-reply-line" }, [el("strong", { text: label }), el("time", { text: replyTimeLabel(item.createdAt) })]),
         el("p", { "data-no-translate":"", text: item.body || uiText("رد على مراجعة","Reply to a review") }),
@@ -4983,17 +4983,19 @@
         if (!latest.length) return;
         ov.body.textContent = "";
         latest.forEach(function (item) { ov.body.appendChild(replyShelfItem(item, function () { ov.close(); })); });
+        scheduleCharacterActionIcons();
         syncProfileCommunitySummary();
       }).catch(function () {});
     }
     if (!items.length) {
-      ov.body.appendChild(el("div", { class: "lf-home-replies-empty" }, [
+      ov.body.appendChild(el("div", { class: "lf-home-replies-empty lf-empty" }, [el("i", null, [extraIcon("message-circle")]),
         el("strong", { text: "لا توجد ردود بعد" }),
         el("p", { text: "ستظهر هنا ردود المجتمع والمراجعات." })
       ]));
       return;
     }
     items.forEach(function (item) { ov.body.appendChild(replyShelfItem(item, function () { ov.close(); })); });
+    scheduleCharacterActionIcons();
   }
   function refreshHomeRepliesFromCloud() {
     var backend = global.LorefyBackend;
@@ -5054,6 +5056,7 @@
         list.textContent = "";
         if (items.length) items.slice(0, 3).forEach(function (item) { list.appendChild(replyShelfItem(item)); });
         else list.appendChild(el("p", { class: "lf-home-reply-empty", text: "ستظهر هنا ردودك والردود الجديدة على مراجعاتك." }));
+        scheduleCharacterActionIcons();
       }
     }
     refreshHomeRepliesFromCloud();
@@ -5148,7 +5151,7 @@
   }
 
   function buildTop4Section(mid, language) {
-    var labels = {"المفضلة":"Favorites","أفضل ٤ شخصيات":"Favorite characters","اختياري":"Optional","اختر الشخصيات الأربع الأقرب لقلبك — تظهر في مراجعتك.":"Choose up to four characters for your review.","ابحث عن شخصية…":"Search characters…","تحميل الشخصيات…":"Loading characters…","إضافة شخصية":"Add character","إضافة":"Add","لا نتائج":"No results"};
+    var labels = {"المفضلة":"Favorites","الشخصيات المفضلة":"Favorite characters","اختياري":"Optional","اختر الشخصيات الأربع الأقرب لقلبك — تظهر في مراجعتك.":"Choose up to four characters for your review.","ابحث عن شخصية…":"Search characters…","تحميل الشخصيات…":"Loading characters…","إضافة شخصية":"Add character","إضافة":"Add","لا نتائج":"No results"};
     function top4el(tag, attributes, children) {
       var props = Object.assign({}, attributes);
       if (language === "en") ["text","aria-label","placeholder"].forEach(function (key) {
@@ -5161,7 +5164,7 @@
     var sec = top4el("section", { class: "lf-top4-section", "data-mid": mid, "aria-label": "المفضلة" });
     var head = top4el("div", { class: "lf-top4-head" }, [
       top4el("div", { class: "lf-top4-title" }, [
-        top4el("strong", { text: "أفضل ٤ شخصيات" }),
+        top4el("strong", { text: "الشخصيات المفضلة" }),
         top4el("span", { class: "lf-top4-optional", text: "اختياري" })
       ]),
       top4el("span", { class: "lf-top4-count", "data-top4-count": "", text: "0/4" })
@@ -6511,7 +6514,7 @@
       ov.body.appendChild(card);
     });
     if (!items.length && !posts.length) {
-      ov.body.appendChild(el("div", { class: "lf-saved-reviews-empty" }, [el("strong", { text: "لا توجد مراجعات محفوظة" }), el("p", { text: "اضغط علامة الحفظ في أي مراجعة لتجدها هنا." })]));
+      ov.body.appendChild(el("div", { class: "lf-saved-reviews-empty lf-empty" }, [el("i", null, [extraIcon("bookmark")]), el("strong", { text: "لا توجد مراجعات محفوظة" }), el("p", { text: "اضغط علامة الحفظ في أي مراجعة لتجدها هنا." })]));
       return;
     }
     items.forEach(function (item) {
@@ -6530,7 +6533,7 @@
         write(K_REVIEW_SAVED, saved);
         card.remove();
         syncProfileSavedCard();
-        if (!ov.body.querySelector(".lf-saved-review-card,.lf-community-post-card")) ov.body.appendChild(el("div", { class: "lf-saved-reviews-empty" }, [el("strong", { text: "لا توجد مراجعات محفوظة" }), el("p", { text: "اضغط علامة الحفظ في أي مراجعة لتجدها هنا." })]));
+        if (!ov.body.querySelector(".lf-saved-review-card,.lf-community-post-card")) ov.body.appendChild(el("div", { class: "lf-saved-reviews-empty lf-empty" }, [el("i", null, [extraIcon("bookmark")]), el("strong", { text: "لا توجد مراجعات محفوظة" }), el("p", { text: "اضغط علامة الحفظ في أي مراجعة لتجدها هنا." })]));
       });
       ov.body.appendChild(card);
     });
@@ -6576,8 +6579,11 @@
     var hasCommonArabicWord = /(^|[\s،.!؟:؛])(ال|في|من|على|عن|هذا|هذه|كان|كانت|قصة|القصة|شخصية|الشخصيات|عمل|رائع|جميل|سيئ|سيئة|أنصح|يوصي|أحداث|الرسم|النهاية|بداية|لا|نعم)(?=$|[\s،.!؟:؛])/.test(text);
     return !hasCommonArabicWord && mojibakeLetters.length / arabicLetters.length >= 0.18;
   }
-  function decorateReviewDetailBody(root) {
-    var body = root && root.children && root.children[1];
+  // Header, body and reply bar by position; the options button another module puts first is not one of them.
+  function reviewDetailParts(root) {
+    return Array.prototype.filter.call(root.children, function (node) { return !node.classList.contains("lf-product-review-menu"); });
+  }
+  function decorateReviewDetailBody(body) {
     if (!body) return;
     body.classList.add("lf-review-detail-body");
     if (body.children[0]) body.children[0].classList.add("lf-review-detail-author");
@@ -6591,7 +6597,7 @@
       }
       if (child.tagName === "P" && !/الردود/.test(text) && text.length > 25) child.classList.add("lf-review-detail-copy");
       if (child.tagName === "P" && /الردود/.test(text)) child.classList.add("lf-review-detail-replies-title");
-      if (child.tagName === "P" && /[0-9٠-٩].*(ص|م)|يوليو|يونيو|يناير|فبراير|مارس|أبريل|مايو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر/.test(text)) child.classList.add("lf-review-detail-time");
+      if (child.tagName === "P" && /[0-9٠-٩].*(ص|م)|يوليو|يونيو|يناير|فبراير|مارس|أبريل|مايو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر|^[A-Z][a-z]+ \d{1,2}, \d{4} · /.test(text)) child.classList.add("lf-review-detail-time");
       if (child.tagName === "DIV" && child.querySelector("img") && child.querySelectorAll("button").length === 0 && i > 0) child.classList.add("lf-review-detail-work-card");
       if (child.tagName === "DIV" && text.indexOf("كن أول من يرد") >= 0) child.classList.add("lf-review-detail-empty-replies");
     }
@@ -6603,9 +6609,10 @@
     var activeReviewId = read(K_ACTIVE_REVIEW_ID, "");
     if (activeReviewId && !root.getAttribute("data-review-id")) root.setAttribute("data-review-id", String(activeReviewId));
     normalizeReviewTop4Labels(root);
-    if (root.children && root.children[0]) root.children[0].classList.add("lf-review-detail-header");
-    if (root.children && root.children[2]) root.children[2].classList.add("lf-review-detail-replybar");
-    decorateReviewDetailBody(root);
+    var parts = reviewDetailParts(root);
+    if (parts[0]) parts[0].classList.add("lf-review-detail-header");
+    if (parts[2]) parts[2].classList.add("lf-review-detail-replybar");
+    decorateReviewDetailBody(parts[1]);
     var row = findReviewDetailActionRow(root);
     if (row) {
       row.classList.add("lf-review-detail-actions");

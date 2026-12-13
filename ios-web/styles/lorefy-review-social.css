@@ -1177,7 +1177,7 @@
 .lf-community-action-label { display: none !important; }
 .lf-community-like-button.is-active { color: var(--apple-red, #ff3b30) !important; background: color-mix(in srgb, var(--apple-red, #ff3b30) 10%, var(--apple-surface, white)) !important; }
 .lf-community-dislike-button.is-active { color: var(--apple-blue, #007aff) !important; background: var(--apple-blue-soft, rgba(0, 122, 255, 0.1)) !important; }
-.lf-community-save-button.is-active { color: var(--lf-purple, #7b2fd6) !important; background: color-mix(in srgb, var(--lf-purple, #7b2fd6) 11%, var(--apple-surface, white)) !important; }
+.lf-community-save-button.is-active { color: var(--ui-action) !important; background: var(--ui-selected) !important; }
 
 .lf-community-card > .lf-community-delete-button {
   position: absolute !important;

@@ -121,6 +121,8 @@
     var p=palette(mode),map={bg:'bg',surface:'card',fill:'fill','fill-soft':'fill2',ink:'text',secondary:'text2',muted:'sub',line:'border',separator:'hairline',
       action:'accent','on-action':'onAccent',selected:'accentSoft',rating:'rating',danger:'red',success:'green',gold:'gold',nav:'navBg',bar:'barBg',shadow:'shadow'};
     var result={};Object.keys(map).forEach(function(key){result['--ui-'+key]=p[map[key]];});
+    // Ratings printed on artwork sit on a dark chip in every theme, so they need the light shade.
+    result['--ui-rating-art']=readable(p.ramp?p.ramp[2]:isCustom(mode)?p.accent:'#F4B65E',['#3a3a3e'],true);
     result['--ui-action-pressed']=p.accentPressed || mix(p.accent,p.onAccent==='#FFFFFF'||p.onAccent==='#fff'?'#000000':'#ffffff',.12);
     // Keep literal palette aliases: cinema screens can override --ui-* locally.
     Object.keys(map).forEach(function(key){result['--custom-'+key]=p[map[key]];});
@@ -175,7 +177,7 @@
     return mode === 'dark' ? {
       bg: '#0B0B0C', card: '#171719', card2: '#171719', card3: '#242426',
       field: '#242426', elevated: '#242426', sheet: '#171719',
-      accent: '#F0F0F3', accentText: '#F0F0F3', accentSoft: '#29292C', onAccent: '#171719', rating: '#E7E7EC',
+      accent: '#F0F0F3', accentText: '#F0F0F3', accentSoft: '#29292C', onAccent: '#171719', rating: '#F4B65E',
       text: '#F5F5F7', text2: '#D8D8DC', sub: '#A8A8B0', sub2: '#A8A8B0', placeholder: '#A8A8B0',
       border: '#303033', hairline: '#45454A', fill: '#242426', fill2: '#1D1D1F',
       green: '#73D49A', gold: '#F4B65E', red: '#FF8C8C', blue: '#91BEF6',
@@ -185,7 +187,7 @@
     } : {
       bg: '#F8F8FA', card: '#FFFFFF', card2: '#FFFFFF', card3: '#EBEBEE',
       field: '#EBEBEE', elevated: '#FFFFFF', sheet: '#FFFFFF',
-      accent: '#242426', accentText: '#242426', accentSoft: '#E0E0E3', onAccent: '#FFFFFF', rating: '#242426',
+      accent: '#242426', accentText: '#242426', accentSoft: '#E0E0E3', onAccent: '#FFFFFF', rating: '#A85D00',
       text: '#19191B', text2: '#3B3B3E', sub: '#56565A', sub2: '#56565A', placeholder: '#56565A',
       border: '#DEDEE1', hairline: '#CACACD', fill: '#EBEBEE', fill2: '#F1F1F3',
       green: '#187A48', gold: '#A85D00', red: '#B83240', blue: '#2867AD',

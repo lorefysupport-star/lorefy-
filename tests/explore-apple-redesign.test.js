@@ -84,10 +84,10 @@ test('Explore Apple v2 CSS enforces 90/8/2 monochrome surfaces, auto-hides empty
   assert.match(css, /\.lf-exp-genre-chip/);
   assert.match(css, /grid-template-rows:\s*auto\s*!important/);
   assert.match(css, /grid-column:\s*2\s*!important/);
-  assert.match(html, /styles\/lorefy-explore-apple-v2\.css\?v=20261212-gemini-02/);
-  assert.match(html, /modules\/lorefy-explore-enhancements\.js\?v=20261212-gemini-02/);
-  assert.match(sw, /styles\/lorefy-explore-apple-v2\.css\?v=20261212-gemini-02/);
-  assert.match(sw, /modules\/lorefy-explore-enhancements\.js\?v=20261212-gemini-02/);
+  assert.match(html, /styles\/lorefy-explore-apple-v2\.css\?v=20261213-feather-01/);
+  assert.match(html, /modules\/lorefy-explore-enhancements\.js\?v=20261213-unity-01/);
+  assert.match(sw, /styles\/lorefy-explore-apple-v2\.css\?v=20261213-feather-01/);
+  assert.match(sw, /modules\/lorefy-explore-enhancements\.js\?v=20261213-unity-01/);
 });
 
 test('Explore hero auto-advance, Types browse upgrades, and API media server cover hosts are wired', () => {

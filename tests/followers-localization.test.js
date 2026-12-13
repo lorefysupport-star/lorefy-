@@ -24,7 +24,8 @@ test('followers render translated source strings without a post-render translati
 test('connection dialog action text contrasts with the selected theme',()=>{
   const source=fs.readFileSync(require('node:path').join(__dirname,'../uploads/files/lorefy-app.js'),'utf8');
   const section=source.slice(source.indexOf('mr=()=>{if(!Fo)'),source.indexOf(',vr=()=>'));
-  assert.match(section,/color:t===o\?C.onAccent:C.sub/);
+  // The dialog uses the shared segmented control, so its colours come from the theme tokens.
+  assert.match(section,/className:"lf-sort-control"/);assert.match(section,/"aria-pressed":t===o/);assert.doesNotMatch(section,/background:t===o/);
   const css=fs.readFileSync(require('node:path').join(__dirname,'../styles/lorefy-user-experience.css'),'utf8');
   assert.match(css,/\.lf-profile-owner-connection-action\s*\{[^}]*color:var\(--ui-on-action\); background:var\(--ui-action\)/);
   assert.match(css,/\.lf-profile-owner-connection-action\[data-following='true'\]\s*\{[^}]*color:var\(--ui-ink\); background:var\(--ui-fill\)/);
