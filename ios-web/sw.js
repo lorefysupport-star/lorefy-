@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v744-ink-01';
+const CACHE = 'lorefy-v747-wallet-02';
 const freshAssetPaths = [
   '/launch/decorations/crafted/',
   '/launch/decorations/halloween/',
@@ -25,6 +25,8 @@ const CORE = [
  './styles/lorefy-character-studio.css?v=20261202-studio-v1',
  './modules/lorefy-share-composer.js?v=20261212-apple-01',
  './modules/lorefy-image-upload.js?v=20261201-image-budget-v1',
+ './assets/ui-fonts/inter.woff2',
+ './assets/ui-fonts/noto-sans-arabic.woff2',
  './assets/share-fonts/cairo-ar.woff2',
  './assets/share-fonts/cairo.woff2',
  './assets/share-fonts/kufi-ar.woff2',
@@ -60,7 +62,7 @@ const CORE = [
  './styles/lorefy-updates.css?v=20261213-visitor-01',
   './styles/lorefy-reading-recap.css?v=20261204-ink-wallet-v1',
  './styles/lorefy-library-views.css?v=20261205-profile-views-v1',
-  './styles/lorefy-portrait.css?v=20261213-visitor-02',
+  './styles/lorefy-portrait.css?v=20261213-layout-01',
   './styles/lorefy-today.css?v=20261212-home-01',
   './styles/lorefy-discovery-cozy.css?v=20261203-explore-moods-v1',
   './styles/lorefy-explore-apple.css?v=20261204-apple-motion-v1',
@@ -128,7 +130,7 @@ const CORE = [
   './styles/lorefy-comics-search.css?v=20261201-theme-palette-v5',
   './styles/lorefy-auth-flow.css?v=20261206-smooth-v1',
   './styles/lorefy-page-refresh.css?v=20261027-ui-refinement-v1',
-  './styles/lorefy-design-system.css?v=20261211-composer-quiet-v1',
+  './styles/lorefy-design-system.css?v=20261213-type-01',
   './modules/lorefy-design-system.js?v=20261213-settings-01',
   './modules/lorefy-data-proxy.js?v=20261211-native-catalog-v1',
   './modules/lorefy-cover-api.js?v=20261211-royalroad-v1',
@@ -197,7 +199,7 @@ const CORE = [
   './modules/lorefy-library-view.js?v=20261213-portrait-02',
   './modules/lorefy-interface-settings.js?v=20261213-settings-01',
   './modules/lorefy-profile-shop.js?v=20261213-ink-01',
-  './styles/lorefy-decoration-store.css?v=20261213-ink-01',
+  './styles/lorefy-decoration-store.css?v=20261213-wallet-02',
   './styles/lorefy-profile-shop.css?v=20261013-all-profile-frames-v6',
   './modules/lorefy-halloween-art.js?v=20261102-halloween-v1',
   './modules/lorefy-halloween-motion.js?v=20261102-halloween-v1',

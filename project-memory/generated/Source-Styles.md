@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-13T08:52:20.242Z
-Source commit: 67af4c1f22e5a4cdea23a92dd07eb27f3eceb181
+Observed: 2026-12-13T09:26:44.760Z
+Source commit: 7728b6a20f4b1a0ce5070ffcc84b2f32d33e50c1
 
 # Styles Source Inventory
 
@@ -25,9 +25,9 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-custom-glass.css](../../styles/lorefy-custom-glass.css) (21147 bytes)
 - [styles/lorefy-customize.css](../../styles/lorefy-customize.css) (4886 bytes)
 - [styles/lorefy-data-studio.css](../../styles/lorefy-data-studio.css) (5923 bytes)
-- [styles/lorefy-decoration-store.css](../../styles/lorefy-decoration-store.css) (44216 bytes)
+- [styles/lorefy-decoration-store.css](../../styles/lorefy-decoration-store.css) (44229 bytes)
 - [styles/lorefy-decoration-studio.css](../../styles/lorefy-decoration-studio.css) (6676 bytes)
-- [styles/lorefy-design-system.css](../../styles/lorefy-design-system.css) (108312 bytes)
+- [styles/lorefy-design-system.css](../../styles/lorefy-design-system.css) (110106 bytes)
 - [styles/lorefy-detail-studio.css](../../styles/lorefy-detail-studio.css) (52318 bytes)
 - [styles/lorefy-discover.css](../../styles/lorefy-discover.css) (21623 bytes)
 - [styles/lorefy-discovery-cozy.css](../../styles/lorefy-discovery-cozy.css) (12610 bytes)
@@ -53,7 +53,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [styles/lorefy-notification-center.css](../../styles/lorefy-notification-center.css) (15387 bytes)
 - [styles/lorefy-notification-settings.css](../../styles/lorefy-notification-settings.css) (6698 bytes)
 - [styles/lorefy-page-refresh.css](../../styles/lorefy-page-refresh.css) (2136 bytes)
-- [styles/lorefy-portrait.css](../../styles/lorefy-portrait.css) (46662 bytes)
+- [styles/lorefy-portrait.css](../../styles/lorefy-portrait.css) (48060 bytes)
 - [styles/lorefy-product-tools.css](../../styles/lorefy-product-tools.css) (12663 bytes)
 - [styles/lorefy-profile-apple.css](../../styles/lorefy-profile-apple.css) (10588 bytes)
 - [styles/lorefy-profile-header.css](../../styles/lorefy-profile-header.css) (3973 bytes)

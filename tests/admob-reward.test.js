@@ -71,7 +71,8 @@ test('ads live only in the store Ink tab, behind a Watch tap, and never in the r
   const fs = require('node:fs');
   const shop = fs.readFileSync('modules/lorefy-profile-shop.js', 'utf8');
   assert.match(shop, /function InkPage[\s\S]*onClick:watch/);
-  assert.match(shop, /inkTabAvailable\(\)\?\[\['ink','الحبر','Ink'\]\]/, 'the Ink tab is its own store section');
-  assert.equal((shop.match(/ads\.watch\(\)/g) || []).length, 1, 'the only ad call is the Watch button handler');
+  assert.match(shop, /inkOn\|\|previewInk\?\[\['ink','الحبر','Ink'\]\]/, 'the Ink tab is its own store section');
+  assert.match(shop, /adsReady\(\) && !readOnly && limit>0/, 'demo previews cannot show ads');
+  assert.equal((shop.match(/\.watch\(\)/g) || []).length, 1, 'the only ad call is the Watch button handler');
   assert.doesNotMatch(fs.readFileSync('modules/lorefy-reader-layout.js', 'utf8'), /LorefyAds/);
 });

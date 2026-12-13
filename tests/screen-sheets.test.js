@@ -25,12 +25,18 @@ test('screen-only sheets are marked in index.html', () => {
 for (const { file, when } of deferred) test(file + ': every rule needs an element that switches the sheet on', () => {
   const css = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@(-webkit-)?keyframes[^{]*\{(?:[^{}]*\{[^}]*\})*[^}]*\}/g, '');
   assert.doesNotMatch(css, /@(property|font-face)\b/, 'registrations must load with the page');
-  const missing = [];
-  for (const m of css.matchAll(/([^{}@;]+)\{/g)) {
+  // Nested rules inherit their parent's required trigger, including through media queries.
+  const missing = [], stack = [false];
+  for (const m of css.matchAll(/([^{};]*)\{|\}/g)) {
+    if (m[0] === '}') { stack.pop(); continue; }
     const sel = m[1].trim();
-    if (!sel || /^(from|to|\d+%)/.test(sel) || /^(media|supports|container|layer)\b/.test(sel)) continue;
-    for (const part of sel.split(/,(?![^(]*\))/)) if (!partCovered(part, when)) missing.push(part.trim());
+    const inherited = stack.at(-1);
+    if (sel.startsWith('@')) { stack.push(inherited); continue; }
+    const uncovered = sel.split(/,(?![^(]*\))/).filter(part => !partCovered(part, when));
+    if (!inherited) missing.push(...uncovered.map(part => part.trim()));
+    stack.push(inherited || !uncovered.length);
   }
+  assert.equal(stack.length, 1, 'balanced stylesheet');
   assert.deepEqual(missing, []);
 });
 

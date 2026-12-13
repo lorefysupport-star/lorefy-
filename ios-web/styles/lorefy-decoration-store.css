@@ -397,7 +397,7 @@ html .lf-app .lf-store-v2 .lf-store-ink {
     & .lf-ink-wallet-balance {font-size:36px!important}
   }
 }
-html:not([data-lorefy-motion=reduced]) .lf-store-ink {
+html:not([data-lorefy-motion=reduced]) .lf-store-v2 .lf-store-ink {
   @media(prefers-reduced-motion:no-preference) {
     & .lf-ink-refresh:active svg {transform:rotate(-90deg)}
     & .lf-ink-refresh svg {transition:transform .22s ease-out}

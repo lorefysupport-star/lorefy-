@@ -273,11 +273,32 @@ html .lf-app .lf-profile-page[data-profile-style] {
   & .lf-profile-reading-metrics>div :is(p:last-child,span:last-child) {white-space:normal!important;overflow-wrap:anywhere;text-align:center!important;line-height:1.2!important;font-size:11px!important;color:var(--ui-muted)!important}
   & .lf-profile-reading-metrics>div[role=button]:active {background:var(--portrait-soft)!important;border-radius:12px!important}
   &[data-profile-style=card] {--hero:calc(var(--nc-top,0px) + 154px)}
-  &[data-profile-style=card].has-page-decoration {--hero:calc(var(--profile-frame-banner-top,108px) + 146px)}
+  &[data-profile-style=card] {
+    --align:left;--justify:flex-start;
+    &:dir(rtl) {--align:right}
+    & :is(.lf-profile-avatar,.lf-reader-identity > .lf-reader-avatar) {
+      inset-inline-start:calc(var(--edge) + 8px)!important;inset-inline-end:auto!important;transform:none!important
+    }
+    /* The heading sits inside the padded identity. The shelf is a page child. */
+    & .lf-profile-identity > .lf-profile-top-works-head {
+      width:calc(100% + 16px)!important;margin:0 -8px!important;box-sizing:border-box!important
+    }
+    & > .lf-profile-favorites:not(.lf-profile-top-characters-grid) {
+      width:auto!important;margin-inline:calc(var(--edge) - 8px)!important;
+      padding-inline:14px!important;box-sizing:border-box!important;border-radius:0 0 24px 24px!important
+    }
+  }
+  &[data-profile-style=card].has-page-decoration {--hero:calc(var(--profile-frame-banner-top,108px) + 130px)}
   &[data-profile-style=card] .lf-profile-avatar {border-radius:24px!important}
   &[data-profile-style=card] .lf-profile-avatar.has-decoration {border-radius:50%!important}
   &[data-profile-style=immersive] {--hero:calc(var(--nc-top,0px) + 200px);--avatar:96px}
-  &[data-profile-style=cinema] {--hero:calc(var(--nc-top,0px) + 244px);--drop:24px}
+  &[data-profile-style=cinema] {
+    --hero:calc(var(--nc-top,0px) + 244px);--drop:-24px;--head-gap:12px;--align:left;--justify:flex-start;
+    &:dir(rtl) {--align:right}
+    & :is(.lf-profile-avatar,.lf-reader-identity > .lf-reader-avatar) {
+      inset-inline-start:var(--edge)!important;inset-inline-end:auto!important;transform:none!important
+    }
+  }
   &[data-profile-style=reader] {--hero:calc(var(--nc-top,0px) + 144px);--avatar:80px}
   &[data-profile-style=minimal] {--hero:calc(var(--nc-top,0px) + 62px);--avatar:62px;--drop:73px}
   &[data-profile-style=minimal].has-page-decoration {--hero:calc(var(--profile-frame-banner-top,108px) + 24px)}
@@ -320,8 +341,13 @@ html .lf-app .lf-profile-page[data-profile-style] {
     & .lf-profile-name p,& .lf-reader-identity h1 {font-size:30px!important}
     & .lf-profile-banner > div:not(:has(button)){display:none!important}
   }
-  &:is([data-profile-style=signature],[data-profile-style=reader],[data-profile-style=immersive],[data-profile-style=cinema],[data-profile-style=halo],[data-profile-style=folio]).has-page-decoration {
-    --hero:calc(var(--profile-frame-banner-top,108px) + 164px)
+  &.has-page-decoration {
+    &[data-profile-style=signature] {--hero:calc(var(--profile-frame-banner-top,108px) + 112px)}
+    &[data-profile-style=reader] {--hero:calc(var(--profile-frame-banner-top,108px) + 136px)}
+    &[data-profile-style=immersive] {--hero:calc(var(--profile-frame-banner-top,108px) + 204px)}
+    &[data-profile-style=cinema] {--hero:calc(var(--profile-frame-banner-top,108px) + 252px)}
+    &[data-profile-style=halo] {--hero:calc(var(--profile-frame-banner-top,108px) + 178px)}
+    &[data-profile-style=folio] {--hero:calc(var(--profile-frame-banner-top,108px) + 164px)}
   }
   &[data-profile-style=folio].has-page-decoration > .lf-profile-banner::before {display:none!important}
   &[data-profile-style=folio].has-page-decoration > :is(.lf-profile-banner,.lf-reader-banner) > img {top:var(--profile-frame-banner-top,108px)!important;height:164px!important}

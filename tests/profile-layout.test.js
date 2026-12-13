@@ -123,3 +123,15 @@ test('each profile style carries its idea below the tabs, without touching the s
   assert.ok(index.includes('styles/lorefy-profile-styles.css?v=20261205-studio-v5'));
   assert.ok(read('sw.js').includes('styles/lorefy-profile-styles.css?v=20261205-studio-v5'));
 });
+
+test('Decorated profile styles keep their geometry and align both halves of card favorites',()=>{
+ const css=read('styles/lorefy-portrait.css');
+ const heights=['card','cinema','reader','immersive','signature','minimal','folio','halo'].map(style=>{
+   const rule=css.split('[data-profile-style='+style+']').slice(1).map(s=>s.split('}')[0]).find(s=>s.includes('--profile-frame-banner-top')&&s.includes('--hero:'));
+   assert.ok(rule,style);
+   return rule.split('--hero:')[1].split(')')[1];
+ });
+ assert.equal(new Set(heights).size,heights.length);
+ assert.ok(css.includes('margin-inline:calc(var(--edge) - 8px)!important'));
+ assert.ok(css.includes('width:calc(100% + 16px)!important;margin:0 -8px!important'));
+});

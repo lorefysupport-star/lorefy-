@@ -36,6 +36,16 @@ npm run memory:audit
 EAS بسبب قراءة هذه الخريطة. التوجيه الحالي: تطوير المصدر فقط، دون build
 جديد أو رفع إلى Apple. [اتفاق العمل](AGENTS.md) يحفظ بقية الحدود.
 
+## تخصيص الواجهة
+
+| المهمة | المصدر | اختبار مرتبط |
+| --- | --- | --- |
+| ضبط الخطوط وأوزان النصوص | [نظام التصميم](styles/lorefy-design-system.css) و[ملفات الخطوط](assets/ui-fonts/) | [الخطوط](tests/reading-typography.test.js) |
+| تعديل تخطيطات الحساب والزائر | [الخيارات](modules/lorefy-profile-layout.js) و[التنسيق](styles/lorefy-portrait.css) | [التخطيطات](tests/profile-layout.test.js) |
+| إدارة المتجر ومحفظة الحبر | [المتجر](modules/lorefy-profile-shop.js) و[التحديات](modules/lorefy-reader-layout.js) | [المحفظة](tests/ink-wallet.test.js) |
+
+عند تعديل أصل مخزّن مؤقتًا، طابق إصدار الرابط في `index.html` و`sw.js` قبل مزامنة نسختي iOS.
+
 ## خريطة الكتالوج الخفيفة
 
 - `uploads/lorefy-catalog-summary.js`: أنواع الأجزاء وأحجامها وخطة البداية فقط.

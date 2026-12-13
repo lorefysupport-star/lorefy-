@@ -1,3 +1,39 @@
+/* Native Apple UI first. Offline variable faces for other platforms. */
+@font-face {
+  font-family: "Lorefy Arabic";
+  src: url("../assets/ui-fonts/noto-sans-arabic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC;
+}
+@font-face {
+  font-family: "Lorefy Latin";
+  src: url("../assets/ui-fonts/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Keep heading and control weights consistent across legacy page styles. */
+@layer lorefy-type {
+  :is(.lf-app,.lf-auth) :is(h1,h2,h3,h4) {
+    font-weight: var(--weight-heading) !important;
+    line-height: 1.28 !important;
+  }
+  :is(.lf-app,.lf-auth) :is(h3,h4) { font-weight: var(--weight-section) !important; }
+  :is(.lf-app,.lf-auth) :is(h1,h2,h3,h4):lang(ar) { line-height: 1.48 !important; }
+  :is(.lf-app,.lf-auth) :is(button,[role="tab"],[type="submit"]) {
+    font-weight: var(--weight-control) !important;
+  }
+  .lf-app :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],.lf-nav-item.is-active) {
+    font-weight: var(--weight-section) !important;
+  }
+  .lf-app :is(.lf-nav-item:not(.is-active),small,time,.lf-profile-handle) { font-weight: 500 !important; }
+  .lf-app :is(.lf-ink-switch,.lf-shop-tabs,.lf-pj-ink,.lf-store-ink-card,.lf-profile-reading-metrics) :is(strong,b) { font-weight: var(--weight-section) !important; }
+  .lf-app :is(.lf-ink-wallet-balance,.lf-profile-name p,.lf-profile-identity strong,.lf-store-story strong) {
+    font-weight: var(--weight-heading) !important;
+  }
+}
+
 /* Shared visual contract. Legacy screen variables resolve to these tokens. */
 /* Custom themes own legacy chrome too; media and semantic status colors stay intact. */
 :root[data-lorefy-theme^='custom-'], :root[data-lorefy-theme$='-light'], :root[data-lorefy-theme$='-dark'], .lf-app.lf-app.lf-app.is-custom {
@@ -122,9 +158,12 @@ html[dir='ltr'] :is(.lf-pref-board-cover-grid,.lf-cb-cover-grid) { direction:ltr
   --ui-nav: rgba(255, 255, 255, .96);
   --ui-bar: rgba(248, 248, 250, .97);
   --ui-shadow: 0 12px 32px rgba(25, 25, 27, .1);
-  --ui-font: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif;
+  --ui-font: -apple-system, BlinkMacSystemFont, "Lorefy Arabic", "Lorefy Latin", system-ui, sans-serif;
+  --weight-heading: 700;
+  --weight-section: 620;
+  --weight-control: 550;
   /* iOS text styles in rem so the root text size scales every screen. */
-  --type-caption: .6875rem; --type-footnote: .8125rem; --type-subhead: .9375rem; --type-body: 1.0625rem;
+  --type-caption: .75rem; --type-footnote: .84375rem; --type-subhead: 1rem; --type-body: 1.0625rem;
   --type-title3: 1.25rem; --type-title2: 1.375rem; --type-title1: 1.75rem; --type-large: 2.125rem;
   --radius-s: 8px; --radius-m: 12px; --radius-l: 16px; --radius-xl: 22px;
   --ui-inline: 20px;
@@ -253,13 +292,15 @@ html[dir='ltr'] :is(.lf-pref-board-cover-grid,.lf-cb-cover-grid) { direction:ltr
   color: var(--ui-ink);
   font-family: var(--ui-font) !important;
   
-  line-height: 1.6;
+  line-height: 1.5;
+  font-optical-sizing: auto;
   background: var(--ui-bg) !important;
   -webkit-font-smoothing: antialiased;
   accent-color: var(--ui-action);
 }
 
 .lf-app.lf-app.lf-app, .lf-auth { font-size: var(--type-subhead); }
+:is(.lf-app.lf-app.lf-app,.lf-auth):lang(ar) { line-height: 1.65; }
 .lf-app.lf-app.lf-app *, .lf-auth * { box-sizing: border-box; letter-spacing: 0 !important; }
 .lf-app.lf-app.lf-app :is(button, input, textarea, select), .lf-auth :is(button, input, textarea, select) { font-family: var(--ui-font) !important; }
 .lf-app.lf-app.lf-app :is(h1, h2, h3), .lf-auth :is(h1, h2, h3, .lf-title) { font-family: var(--ui-font) !important; text-wrap: balance; }

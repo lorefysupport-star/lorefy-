@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<style>@layer lorefy-type;</style>
 <link rel="stylesheet" href="styles/lorefy-ios-controls.css?v=20261212-reading-01">
 <link rel="stylesheet" href="styles/lorefy-reading.css?v=20261212-reading-01">
-<link rel="stylesheet" href="styles/lorefy-portrait.css?v=20261213-visitor-02">
+<link rel="stylesheet" href="styles/lorefy-portrait.css?v=20261213-layout-01">
 <link rel="stylesheet" href="styles/lorefy-today.css?v=20261212-home-01">
 <link rel="stylesheet" href="styles/lorefy-discover.css?v=20261212-discover-02">
 <link rel="stylesheet" href="styles/lorefy-detail-studio.css?v=20261212-index-01">
@@ -30,7 +31,7 @@
   <link rel="stylesheet" href="styles/lorefy-comics-search.css?v=20261201-theme-palette-v5">
   <link rel="stylesheet" href="styles/lorefy-auth-flow.css?v=20261206-smooth-v1" media="not all" data-lf-when=".lf-auth,.lf-ob-format,.lf-ob-tag,.lf-ob-pick">
   <link rel="stylesheet" href="styles/lorefy-page-refresh.css?v=20261027-ui-refinement-v1">
-  <link rel="stylesheet" href="styles/lorefy-design-system.css?v=20261211-composer-quiet-v1">
+  <link rel="stylesheet" href="styles/lorefy-design-system.css?v=20261213-type-01">
   <link rel="stylesheet" href="styles/lorefy-chapter-detail.css?v=20261204-work-votes-v1" media="not all" data-lf-when="[class*=lf-chapter-],[class*=lf-detail-]">
 <!-- PWA / iOS web-app -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -43,7 +44,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="launch/icons/favicon-32.png">
 <style>
   html,body{margin:0;height:100%;background:#0b0f0e;
-    overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;}
+    overflow:hidden;font-family:var(--ui-font,system-ui),sans-serif;}
   #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;}
   /* ── iPhone device ── */
   #device{
@@ -99,7 +100,7 @@
     position:absolute;top:0;left:0;right:0;height:var(--nc-top);
     display:flex;align-items:flex-start;justify-content:space-between;
     padding:17px 30px 0;z-index:8999;pointer-events:none;
-    font-family:-apple-system,sans-serif;
+    font-family:var(--ui-font,system-ui),sans-serif;
     direction:ltr;color:#111;transition:color .3s ease;
   }
   #statusbar.dark{color:#fff;}
@@ -426,7 +427,7 @@
   <link rel="stylesheet" href="styles/lorefy-profile-header.css?v=20261111-profile-flow-v707">
   <script defer src="modules/lorefy-profile-header.js?v=20261206-perf-v1"></script>
   <link rel="stylesheet" href="styles/lorefy-profile-shop.css?v=20261013-all-profile-frames-v6">
-  <link rel="stylesheet" href="styles/lorefy-decoration-store.css?v=20261213-ink-01" media="not all" data-lf-when=".lf-store-v2,.lf-reader-banner,.lf-mini-frame,.lf-ink-mark">
+  <link rel="stylesheet" href="styles/lorefy-decoration-store.css?v=20261213-wallet-02" media="not all" data-lf-when=".lf-store-v2,.lf-reader-banner,.lf-mini-frame,.lf-ink-mark,.lf-pj-ink-balance">
   <link rel="stylesheet" href="styles/lorefy-frame-motion.css?v=20261205-studio-v5">
   <script defer src="modules/lorefy-frame-motion.js?v=20261213-store-01"></script>
   <script defer src="modules/lorefy-bitmap-rig.js?v=20261025-frame-unity-v2"></script>

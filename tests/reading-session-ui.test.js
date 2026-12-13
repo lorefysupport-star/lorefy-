@@ -19,7 +19,8 @@ test('reading-session controls persist their active state and completed events',
   assert.match(diary, /lf-diary-session-ready-art/);
   assert.match(diary, /select\.addEventListener\('change'/);
   assert.match(diary, /جلسة متوقفة مؤقتًا/);
-  assert.match(diary, /بدء جلسة لهذا العمل/);
+  assert.match(diary, /بدء جلسة القراءة[^\n]+startReadingSession\(select\.value\)/);
+  assert.doesNotMatch(diary, /بدء جلسة لهذا العمل/);
   assert.match(diary, /حذف جلسة القراءة/);
   assert.match(diary, /item\.type === 'session' && item\.id === event\.id && item\.at === event\.at/);
   assert.match(diary, /if \(options && options\.session && runningSession\) workId = runningSession\.id/);

@@ -208,7 +208,7 @@ test('public reader profiles expose the same social and favorite details as the 
   assert.match(app, /window\.LorefyPublicProfile/);
   assert.match(profileView, /backend\.getPublicProfile\(initial\.id\)/);
   assert.match(profileView, /backend\.listReviewCollection\(\{ userId:initial\.id/);
-  assert.match(profileView, /reviews\.filter\(review => review\.userId === profile\.id\)/);
+  assert.match(profileView, /reviews\.filter\(review => review\.userId === profile\.id && review\.is_public !== false && !review\.is_deleted && !review\.private\)/);
   assert.match(profileView, /favorite_work_ids/);
   assert.match(profileView, /favorite_character_ids/);
   assert.match(profileView, /social_links/);

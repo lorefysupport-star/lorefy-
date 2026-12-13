@@ -86,3 +86,16 @@ test('visitor cards share the readable two-line title rule and status text',()=>
  assert.match(css,/\.lf-reader-library-copy strong\s*\{[^}]*-webkit-line-clamp:2/);
  assert.match(css,/\.lf-reader-library-copy small\s*\{[^}]*font-size:var\(--type-footnote\)/);
 });
+
+test('Shared UI prefers Apple system text and serves licensed local script fallbacks offline',()=>{
+ const css=fs.readFileSync('styles/lorefy-design-system.css','utf8');
+ const html=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
+ assert.match(css,/--ui-font: -apple-system, BlinkMacSystemFont, "Lorefy Arabic", "Lorefy Latin", system-ui/);
+ assert.ok(html.includes('@layer lorefy-type;') && html.indexOf('@layer lorefy-type;')<html.indexOf('lorefy-ios-controls.css'));
+ for(const family of ['inter','noto-sans-arabic']){
+   const file='assets/ui-fonts/'+family+'.woff2';
+   assert.equal(fs.readFileSync(file).subarray(0,4).toString(),'wOF2');
+   assert.ok(css.includes('../'+file)&&sw.includes('./'+file));
+   assert.match(fs.readFileSync('assets/ui-fonts/'+family+'-OFL.txt','utf8'),/SIL OPEN FONT LICENSE/i);
+ }
+});
