@@ -119,3 +119,18 @@ test('the featured story is the running season, otherwise a weekly rotation that
   if(keys.length>2)assert.notEqual(next.key,monday.key,'a new story each Monday');
   assert.equal(api.featuredStory([],new Date(2026,9,21),null),null);
 });
+
+test('component filters combine with search and saved packs, and demo collection history never grants live Ink ownership',()=>{
+  const demo=localShop(), live=webShop();
+  const studio=require('../modules/lorefy-decoration-studio.js');
+  for(const api of [demo,live]){
+    api.installStudioCollections(studio);
+    const pack=studio.packs[0];
+    const options={component:'nameplate',view:'saved',wishlist:[pack.id],query:pack.names.en};
+    assert.deepEqual(Array.from(api.filterCatalog(options),p=>p.id),[pack.id]);
+    assert.equal(api.filterCatalog({...options,freeOnly:true}).length,0);
+    const history={view:'owned',collected:[pack.id]};
+    assert.equal(api.filterCatalog(history).length,api===demo?1:0);
+    assert.equal(api.filterCatalog({...history,owned:[pack.id]}).length,1);
+  }
+});

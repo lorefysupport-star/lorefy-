@@ -193,3 +193,17 @@ html .lf-app :is(.lf-theme-grid > button, .lf-pe-photo-actions > button, .lf-pe-
   html .lf-app :is(.lf-theme-grid > button, .lf-pe-photo-actions > button, .lf-pe-header > .lf-pe-save, .lf-pe-preset-avatars > div, .lf-pe-preset-banners > div):active { transform: none; opacity: .76; }
 }
 html[data-lorefy-motion='reduced'] .lf-app :is(.lf-theme-grid > button, .lf-pe-photo-actions > button, .lf-pe-header > .lf-pe-save, .lf-pe-preset-avatars > div, .lf-pe-preset-banners > div):active { transform: none; opacity: .76; }
+
+@layer lorefy-reading {
+html .lf-app .lf-theme-grid.lf-appearance-options {
+  gap:10px!important;
+  & >button {padding:10px 6px 8px!important;min-width:0;gap:6px!important;border-radius:16px!important;
+    background:var(--sample-bg)!important;border:1px solid var(--ui-line)!important;box-shadow:none!important}
+  & >button[aria-pressed=true] {border-color:var(--sample-accent)!important;box-shadow:0 0 0 2px var(--sample-accent)!important}
+  & .lf-theme-name {color:var(--sample-ink)!important;line-height:1.45!important;font-weight:600;max-width:100%}
+  & .lf-theme-ramp {width:88%;max-width:82px}
+  & .lf-theme-ramp i {height:12px;margin-top:-5px}
+  & .lf-theme-ramp i:first-child {margin-top:0}
+  & .lf-theme-check {background:var(--sample-accent)!important;color:var(--sample-on)!important;box-shadow:0 0 0 2px var(--sample-bg)!important}
+}
+}

@@ -256,7 +256,11 @@
     }
     resize();if(renderer){if(!lazy)loadRenderer();}else draw(0);
     if(root.IntersectionObserver){io=new root.IntersectionObserver(entries=>{const visible=entries.some(e=>e.isIntersecting);if(visible&&lazy)loadRenderer();handle.setVisible(visible&&!still);},{threshold:0});io.observe(element);}else handle.setVisible(!still);
-    if(root.ResizeObserver){ro=new root.ResizeObserver(resize);ro.observe(element);}
+    if(root.ResizeObserver){
+      // Assigning canvas.width clears its bitmap. Static cards have no next animation tick.
+      ro=new root.ResizeObserver(()=>{if(!disposed){resize();if(still||reduced())draw(0);}});
+      ro.observe(element);
+    }
     mounted.set(element,{signature,dispose});return dispose;
   }
   function sweep(){for(const [element,item]of mounted)if(!element.isConnected)item.dispose();}

@@ -213,9 +213,9 @@ test('visitor library exposes a dedicated view-all control and a compact preview
 
 test('an empty visitor profile uses quiet empty states instead of editable-looking slots', () => {
   const all = nodes(render({ id:'reader-b', username:'empty' }));
-  assert.equal(all.filter(n => n.props['data-profile-shelf']).length, 2);
+  assert.equal(all.filter(n => n.props['data-profile-shelf']).length, 0);
   assert.equal(all.filter(n => n.props['data-empty-slot']).length, 0);
-  assert.equal(all.filter(n => n.props['data-visitor-shelf-empty']).length, 2);
+  assert.equal(all.filter(n => n.props['data-visitor-shelf-empty']).length, 1);
 });
 
 test('visitor removes the legacy top ten without resolving or changing saved rankings', () => {

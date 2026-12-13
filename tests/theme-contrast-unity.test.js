@@ -5,7 +5,7 @@ function contrast(a,b){
  const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05);
 }
 const levels=['00','55','aa','ff'],grid=levels.flatMap(r=>levels.flatMap(g=>levels.map(b=>'#'+r+g+b)));
-const modes=[...new Set(['light','dark','pink',...['#df7134','#ffffff','#000000','#ffff00','#18a985','#0000ff','#ff00ff',...grid].flatMap(c=>['light','dark'].map(b=>design.customMode(c,b)))])];
+const modes=[...new Set(['light','dark','pink',...design.themes().flatMap(t=>[t.id+'-light',t.id+'-dark']),...['#df7134','#ffffff','#000000','#ffff00','#18a985','#0000ff','#ff00ff',...grid].flatMap(c=>['light','dark'].map(b=>design.customMode(c,b)))])];
 test('the stock Light theme has a neutral canvas, controls and glass tint',()=>{
  const p=design.palette('light'),tokens=design.tokens('light');
  for(const key of ['bg','card','field','fill2','accentSoft','accent','text','text2','sub','border']){

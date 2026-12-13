@@ -1,4 +1,4 @@
-/* The visitor profile owns its remote snapshot; it never reads the viewer's saved library. */
+/* The visitor profile owns its remote snapshot; only the comparison uses the viewer's in-memory collection. */
 (function (root) {
   'use strict';
   const React = root.React, h = React.createElement;
@@ -30,14 +30,15 @@
     const [busy, setBusy] = React.useState(false);
     const [followError, setFollowError] = React.useState('');
     const [connections, setConnections] = React.useState(null);
+    const [tasteOpen,setTasteOpen] = React.useState(false);
     const [libraryOpen, setLibraryOpen] = React.useState(false);
+    const [libraryFilter,setLibraryFilter] = React.useState('all');
     const [libraryQuery, setLibraryQuery] = React.useState('');
     const [libraryLimit, setLibraryLimit] = React.useState(LIBRARY_BATCH);
     const [catalogRevision, setCatalogRevision] = React.useState(0);
     const collectionCache = React.useRef(null);
     const [attempt, setAttempt] = React.useState(0);
     const [request, setRequest] = React.useState({ id:null, attempt:0, status:'loading' });
-    const profile = snapshot.id === initial.id ? snapshot : initial;
     const backend = root.LorefyBackend;
     const lifecycle = React.useRef(null);
     const modalHost = React.useRef(null);
@@ -47,11 +48,15 @@
       scope.backend === root.LorefyBackend && scope.viewer === (root.LorefyBackend?.user?.id || null);
     const preview = root.LorefyPreviewReaders && root.LorefyPreviewReaders.isActive();
     const remote = !!backend && (backend.mode === 'live' || !!preview);
-    const currentRequest = request.id === initial.id && request.attempt === attempt;
+    const currentRequest = request.id === initial.id && request.attempt === attempt && request.viewer === viewer && request.backend === backend;
     const loading = remote && (!currentRequest || request.status === 'loading');
-    const ready = !remote || currentRequest && request.status === 'ready';
+    const candidate = snapshot.id === initial.id ? snapshot : initial;
+    const ready = (!remote || currentRequest && request.status === 'ready') && (!candidate.is_private || candidate.id === viewer);
+    const profile = ready ? candidate : {id:initial.id};
+    const ownReviews = ready ? reviews.filter(review => review.userId === profile.id && review.is_public !== false && !review.is_deleted && !review.private) : [];
     const loadingLabel = root.document?.documentElement?.lang === 'en' ? 'Loading...' : 'جارٍ التحميل...';
     const en = root.document?.documentElement?.lang === 'en';
+    const workCount = n => en ? n + (n === 1 ? ' work' : ' works') : n + (n >= 3 && n <= 10 ? ' أعمال' : ' عمل');
     const moreLabel = en ? 'Show more' : 'عرض المزيد';
     React.useEffect(() => {
       if (!root.addEventListener) return;
@@ -63,7 +68,7 @@
         root.removeEventListener('lorefy:chapter-metadata', invalidate);
       };
     }, []);
-    const modalKind = libraryOpen ? 'library' : connections?.id === profile.id ? connections.kind : null;
+    const modalKind = !ready ? null : tasteOpen ? "taste" : libraryOpen ? 'library' : connections?.id === profile.id ? connections.kind : null;
     React.useEffect(() => {
       const host = modalHost.current, doc = root.document;
       if (!modalKind || !host || !doc) return;
@@ -79,7 +84,7 @@
       function keydown(event) {
         if (event.defaultPrevented) return;
         if (event.key === 'Escape') {
-          event.preventDefault(); event.stopPropagation(); closeConnections(); setLibraryOpen(false); return;
+          event.preventDefault(); event.stopPropagation(); closeConnections(); setTasteOpen(false); setLibraryOpen(false); return;
         }
         if (event.key !== 'Tab') return;
         const controls = Array.from(host.querySelectorAll('button,input,textarea,select,a[href],[tabindex="0"]'))
@@ -101,9 +106,10 @@
       if (!root.document) return;
       const page = root.document.querySelector('.lf-reader-full');
       if (!page) return;
-      page.__lorefyProfileSnapshot = profile;
-      root.dispatchEvent(new root.CustomEvent('lorefy:profile-snapshot', {detail:{profile}}));
-    }, [profile]);
+      if (!ready) { delete page.__lorefyProfileSnapshot; return; }
+      page.__lorefyProfileSnapshot = {...profile, publicReviews:ownReviews};
+      root.dispatchEvent(new root.CustomEvent('lorefy:profile-snapshot', {detail:{profile:page.__lorefyProfileSnapshot}}));
+    }, [candidate, ready, reviews]);
 
     React.useEffect(() => {
       const scope = {active:true, backend, viewer, following:false, followRevision:0, connection:null};
@@ -116,30 +122,29 @@
       let active = true;
       const scope = lifecycle.current;
       const current = () => active && isCurrent(scope);
-      setSnapshot(initial); setReviews(props.reviews || []); setConnections(null); setLibraryOpen(false); setLibraryQuery(''); setLibraryLimit(LIBRARY_BATCH); setError(''); setFollowError('');
+      setSnapshot(initial); setReviews(remote ? [] : props.reviews || []); setConnections(null); setTasteOpen(false); setLibraryOpen(false); setLibraryQuery(''); setLibraryLimit(LIBRARY_BATCH); setError(''); setFollowError('');
       if (!remote) return;
-      setRequest({ id:initial.id, attempt, status:'loading' });
+      setRequest({ id:initial.id, viewer, backend, attempt, status:'loading' });
       // The page shows as soon as the profile arrives; its images follow when they are signed.
       const onMedia = media => { if (current()) setSnapshot(value => value.id === initial.id ? { ...value, ...media } : value); };
       backend.getPublicProfile(initial.id, { onMedia }).then(value => {
         if (!current()) return;
-        if (!value || value.id !== initial.id) {
+        if (!value || value.id !== initial.id || (value.is_private && viewer !== initial.id)) {
           setSnapshot({ id:initial.id }); setError('هذا الحساب غير متاح.');
-          setRequest({ id:initial.id, attempt, status:'failed' }); return;
+          setRequest({ id:initial.id, viewer, backend, attempt, status:'failed' }); return;
         }
-        // Until then the avatar and banner the visitor already saw stay in place.
-        setSnapshot({ avatar:initial.avatar || initial.av || '', banner:initial.banner || '', ...value });
-        setRequest({ id:initial.id, attempt, status:'ready' });
+        setSnapshot({avatar:initial.avatar || initial.av || '', ...value});
+        setRequest({ id:initial.id, viewer, backend, attempt, status:'ready' });
       }).catch(() => {
         if (!current()) return;
         setError('تعذر تحميل الحساب. حاول مجدداً.');
-        setRequest({ id:initial.id, attempt, status:'failed' });
+        setRequest({ id:initial.id, viewer, backend, attempt, status:'failed' });
       });
       const collection = preview ? Promise.resolve((props.reviews || []).filter(row => row.userId === initial.id)) : null;
       if (preview) collection.then(rows => { if (current()) setReviews(rows); });
       else backend.listReviewCollection({ userId:initial.id }).then(rows => {
         if (!current()) return;
-        setReviews(rows.map(reviewRow));
+        setReviews(rows.filter(row => !row.is_deleted && !row.private && row.is_public !== false).map(reviewRow));
       }).catch(() => { if (current()) setError('تعذر تحميل بعض معلومات الحساب. حاول مجدداً.'); });
       return () => { active = false; };
     }, [initial.id, attempt, remote, backend, viewer]);
@@ -157,8 +162,12 @@
         const [value, rows] = await Promise.all([backend.getPublicProfile(initial.id),
           preview ? Promise.resolve(props.reviews || []) : backend.listReviewCollection({userId:initial.id})]);
         if (!current()) return false;
-        if (!value || value.id !== initial.id) throw new Error('Profile unavailable');
-        setSnapshot(value); setReviews(preview ? rows : rows.map(reviewRow)); setError('');
+        if (!value || value.id !== initial.id || (value.is_private && viewer !== initial.id)) {
+          setRequest({ id:initial.id, viewer, backend, attempt, status:'failed'});
+          setError(en ? 'Profile unavailable.' : 'هذا الحساب غير متاح.');
+          return false;
+        }
+        setSnapshot(value); setReviews(preview ? rows : rows.filter(row => !row.is_deleted && !row.private && row.is_public !== false).map(reviewRow)); setError('');
         return true;
       });
       return () => { mounted = false; stop(); };
@@ -177,7 +186,7 @@
       if (!root.document) return;
       const page=root.document.querySelector('.lf-reader-full');
       if(page)page.scrollTop=0;
-    },[profile.id]);
+    },[profile.id,ready]);
     React.useEffect(() => {
       if (!root.document) return;
       // The shared navigation is outside the profile DOM; theme it only while visiting.
@@ -186,11 +195,13 @@
       const previous={};
       Object.entries(ownerStyle).forEach(([key,value])=>{previous[key]=nav.style.getPropertyValue(key);nav.style.setProperty(key,value);});
       return ()=>Object.entries(previous).forEach(([key,value])=>value?nav.style.setProperty(key,value):nav.style.removeProperty(key));
-    },[profile.id,profile.theme]);
-    const ownReviews = reviews.filter(review => review.userId === profile.id);
+    },[profile.id,profile.theme,ready]);
+
     const favoriteLimit = root.LorefyLibraryView?.favoriteLimit(appearance.library_view) ?? (showcase ? 3 : spine ? 7 : 4);
     // Follow and dialog state must not rescan a reader's entire library.
-    const collectionKeys = [profile.id, profile.library_entries, profile.favorite_work_ids, profile.progress_by_id,
+    const canCompare = ready && !profile.is_private && !!(viewer || preview) && viewer !== profile.id &&
+      !!root.LorefyProductCore?.tasteMatch;
+    const collectionKeys = [props.viewerLibrary, props.viewerFavorites, canCompare, viewer, profile.id, profile.library_entries, profile.favorite_work_ids, profile.progress_by_id,
       profile.own_reviews, profile.favorite_type, favoriteLimit, props.workById, catalogRevision];
     if (!collectionCache.current || collectionKeys.some((value, index) => value !== collectionCache.current.keys[index])) {
       const works = (profile.favorite_work_ids || []).slice(0, favoriteLimit).map(props.workById).filter(Boolean);
@@ -199,12 +210,25 @@
       library.concat(works).forEach(work => { if (work.type) counts[work.type] = (counts[work.type] || 0) + 1; });
       const favoriteType = root.LorefyPublicAppearance ? root.LorefyPublicAppearance.favoriteType(profile, props.workById) || '—'
         : Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0] || '—';
-      collectionCache.current = { keys:collectionKeys, works, library, favoriteType };
+      const mine = {library:props.viewerLibrary || {}, favorites:props.viewerFavorites || []};
+      const match = canCompare ? root.LorefyProductCore.tasteMatch(mine, {
+        library:profile.library_entries, favorites:profile.favorite_work_ids
+      }, props.workById) : null;
+      const myIds = new Set([...Object.keys(mine.library), ...mine.favorites.map(String)]);
+      const shared = match?.shared.map(props.workById).filter(Boolean) || [];
+      const hasNew = library.some(work => !myIds.has(String(work.id)));
+      collectionCache.current = { keys:collectionKeys, works, library, favoriteType, match, myIds, shared, hasNew };
     }
     const {works, library, favoriteType} = collectionCache.current;
     const characters = (profile.favorite_character_ids || []).filter(Boolean).slice(0, 4);
+    const {match, shared, hasNew, myIds} = collectionCache.current;
+    const librarySource = libraryFilter === 'shared' ? shared : library;
     const query = libraryQuery.trim().toLocaleLowerCase();
-    const libraryRows = libraryOpen && query ? library.filter(work => [work.title, work.author, work.type].some(value => String(value || '').toLocaleLowerCase().includes(query))) : library;
+    const libraryRows = !libraryOpen ? library : librarySource.filter(work => {
+      const id = String(work.id);
+      if (libraryFilter === 'new' && myIds.has(id)) return false;
+      return !query || [work.title, work.author, work.type].some(value => String(value || '').toLocaleLowerCase().includes(query));
+    });
     const favoriteTypeLabel = {Manga:'مانجا',Manhwa:'مانهوا',Manhua:'مانها',Comics:'كوميكس',Book:'كتاب',Novel:'رواية','Light Novel':'لايت نوفل','Web Novel':'ويب نوفل'}[favoriteType] || favoriteType;
 
     async function follow() {
@@ -291,14 +315,12 @@
       }, h('span', { className:'lf-reader-character-image' }, image(safeImage(portrait), name)), h('strong', {dir:'auto','data-no-translate':'1',title:name}, name));
     };
     function shelf(kind, items) {
+      if (!items.length) return null;
       return h('section', { className:'lf-reader-shelf', 'data-profile-shelf':kind, 'aria-label':kind === 'works' ? 'الأعمال المفضلة' : 'الشخصيات المفضلة' },
         h('header', { className:'lf-reader-shelf-head' }, h('h2', null, kind === 'works' ? 'الأعمال المفضلة' : 'الشخصيات المفضلة')),
-        items.length ? h('div', { className:'lf-reader-shelf-rail' + (kind==='works' && spine ? ' is-spine-view' : kind==='works' && showcase ? ' is-showcase-view' : kind==='works' && appearance.library_view==='shelf' ? ' is-favorite-list' : kind==='works' ? favoriteView : ''),
+        h('div', { className:'lf-reader-shelf-rail' + (kind==='works' && spine ? ' is-spine-view' : kind==='works' && showcase ? ' is-showcase-view' : kind==='works' && appearance.library_view==='shelf' ? ' is-favorite-list' : kind==='works' ? favoriteView : ''),
           'data-library-view':kind==='works' ? appearance.library_view : undefined,
           style:kind==='works' && spine ? {'--profile-spine-count':Math.min(items.length,7)} : undefined }, ...items)
-          : ready && h('p', {className:'lf-reader-empty', 'data-visitor-shelf-empty':kind}, root.document?.documentElement?.lang==='en'
-            ? kind==='works' ? 'No favorite works yet.' : 'No favorite characters yet.'
-            : kind==='works' ? 'لا أعمال مفضلة بعد.' : 'لا شخصيات مفضلة بعد.')
       );
     }
     // The owner's Top authors (projected by get_public_profile_top_authors); hidden when there are none.
@@ -319,31 +341,50 @@
             score > 0 && h('span', { className:'lf-profile-top-author-score', 'aria-hidden':true }, '★'.repeat(score)));
         })));
     }
-    // The viewer's side comes from their own saved library on this device; nothing new is sent.
-    function tasteCard() {
-      const core = root.LorefyProductCore, viewerId = root.LorefyBackend?.user?.id;
-      if (!ready || !core?.tasteMatch || !viewerId || viewerId === profile.id) return null;
-      const saved = key => { try { return JSON.parse(root.localStorage.getItem(key) || 'null'); } catch (e) { return null; } };
-      const mine = saved('lorefy.user.library.v2'), myFavorites = saved('lorefy.user.favorites.v2');
-      const match = core.tasteMatch({ library:mine && typeof mine === 'object' ? mine : {}, favorites:Array.isArray(myFavorites) ? myFavorites : [] },
-        { library:profile.library_entries || {}, favorites:profile.favorite_work_ids || [] }, props.workById);
-      if (!match) return null;
-      const shared = match.shared.map(props.workById).filter(Boolean), count = match.shared.length;
-      const label = match.genre && root.LorefyExploreStudio?.genreLabel ? root.LorefyExploreStudio.genreLabel(match.genre, en ? 'en' : 'ar') : match.genre;
-      const genre = en || /[؀-ۿ]/.test(label || '') ? label : ''; // no Arabic name: leave the genre out
-      const summary = (count ? (en ? count + (count === 1 ? ' work' : ' works') + ' in common' : count + ' من الأعمال المشتركة') : (en ? 'No works in common yet' : 'لا أعمال مشتركة بعد'))
-        + (genre ? (en ? ' · You both love ' : ' · أكثر ما يجمعكما: ') + genre : '');
-      const radius = 26, length = 2 * Math.PI * radius;
-      return h('section', { className:'lf-taste-match', 'data-taste-score':match.score, 'aria-label':(en ? 'Taste match ' : 'توافق الذوق ') + match.score + '%' },
-        h('div', { className:'lf-taste-head' },
-          h('span', { className:'lf-taste-gauge', 'aria-hidden':true },
-            h('svg', { viewBox:'0 0 64 64' }, h('circle', { cx:32, cy:32, r:radius, className:'lf-taste-track' }),
-              h('circle', { cx:32, cy:32, r:radius, className:'lf-taste-value', style:{ strokeDasharray:length, strokeDashoffset:length * (1 - match.score / 100) } })),
-            h('strong', null, match.score + '%')),
-          h('div', { className:'lf-taste-copy' }, h('h2', null, en ? 'Taste match' : 'توافق الذوق'), h('p', null, summary))),
-        shared.length > 0 && h('div', { className:'lf-taste-rail' }, ...shared.slice(0, 8).map(work => h('button', {
-          key:work.id, type:'button', className:'lf-taste-work', onClick:() => props.onWork(work), 'aria-label':(en ? 'Open ' : 'فتح ') + work.title
-        }, image(ownerCover(work), work.title)))));
+    const tasteTitle = en ? 'Taste match' : 'التوافق بينكما';
+    function tasteDialog() {
+      const close = () => setTasteOpen(false);
+      const genreLabel = root.LorefyExploreStudio?.genreLabel;
+      const genre = match.genre && (genreLabel?.(match.genre, en ? 'en' : 'ar') || match.genre);
+      const subtitle = match.shared.length
+        ? (en ? match.shared.length + (match.shared.length === 1 ? ' shared title' : ' shared titles') :
+          match.shared.length === 1 ? 'عمل مشترك' : match.shared.length === 2 ? 'عملان مشتركان' :
+          match.shared.length + (match.shared.length <= 10 ? ' أعمال مشتركة' : ' عملًا مشتركًا'))
+        : (en ? 'No shared titles yet' : 'لا أعمال مشتركة حتى الآن');
+      function breakdown(label, value) {
+        return h('div', {className:'lf-pair-breakdown'},
+          h('span', null, label), h('meter', {min:0, max:100, value, 'aria-label':label}),
+          h('bdi', {dir:'ltr'}, value + '%'));
+      }
+      const detail = match.genreScore === null
+        ? (en ? 'Based on shared titles. Too few titles have genre data.' : 'حسبنا النسبة من الأعمال المشتركة لقلّة بيانات التصنيفات.')
+        : (en ? '55% shared titles and 45% genre similarity.' : 'الأعمال المشتركة لها وزن ٥٥٪ وتشابه التصنيفات ٤٥٪.');
+      return h('div', {className:'lf-reader-modal',role:'dialog',ref:modalHost,'aria-modal':true,
+        'aria-label':tasteTitle,'data-no-translate':'1',onClick:close},
+        h('section',{className:'lf-pair-sheet',onClick:event=>event.stopPropagation()},
+          h('header',null,
+            h('div',null,h('h2',null,tasteTitle,' ',h('bdi',{dir:'ltr'},match.score+'%')),
+              h('p',null,subtitle,genre && ' · ',genre && h('bdi',null,genre))),
+            h('button',{type:'button','aria-label':en?'Close':'إغلاق',onClick:close},icon('X'))),
+        h('div', {className:'lf-pair-body'},
+          breakdown(en ? 'Title overlap' : 'تشابه الأعمال', match.workScore),
+          match.genreScore !== null && breakdown(en ? 'Genre similarity' : 'تشابه التصنيفات', match.genreScore),
+          h('p', null, detail, ' ', en ? 'Compared ' + match.mine + ' of yours and ' + match.theirs + ' of theirs.' :
+            'شملت المقارنة ' + match.mine + ' من أعمالك و' + match.theirs + ' من أعمال ' + (profile.name || username) + '.'),
+          h('p',null,en ? 'Planned and dropped titles only count if favorited.' : 'نستبعد الرغبات والأعمال المتروكة إلا إذا كانت ضمن المفضلة.'),
+          shared.length > 0 && h('div', {className:'lf-pair-books'}, ...shared.slice(0, 10).map(work =>
+            h('button', {key:work.id, type:'button', 'aria-label':work.title, onClick:() => props.onWork(work)},
+              h('span',{className:'lf-pair-cover'},ownerCover(work) ? image(ownerCover(work), work.title) : icon('BookOpen',24)), h('span', {dir:'auto'}, work.title)))),
+          shared.length > 10 && h('button', {type:'button', className:'lf-pair-all', onClick:() => {close();showLibrary('shared');}},
+            en ? 'See shared library titles' : 'عرض المشترك في المكتبة'))));
+    }
+    function showLibrary(filter) {
+      if (!ready) return;
+      closeConnections();
+      setLibraryFilter(filter);
+      setLibraryQuery('');
+      setLibraryLimit(LIBRARY_BATCH);
+      setLibraryOpen(true);
     }
     function libraryCard(work, preview) {
       const status = (profile.library_entries || {})[work.id] || '';
@@ -359,7 +400,7 @@
       return root.LorefyLibraryMedia ? root.LorefyLibraryMedia.card(card,{lang:root.document.documentElement.lang,src:ownerCover(work),workId:work.id,title:work.title,fit:spine?'cover':'contain'}) : card;
     }
     const compose=root.LorefyReaderLayout?.composePublic || (page=>page);
-    return compose(h('div', { className:'lf-public-profile-page lf-profile-page lf-reader-full', 'data-profile-renderer':'full', 'aria-busy':loading,
+    return compose(h('div', { key:initial.id + ':' + ready, className:'lf-public-profile-page lf-profile-page lf-reader-full', 'data-visitor-ready':ready,'data-profile-renderer':'full', 'aria-busy':loading,
       style:ownerStyle, 'data-owner-theme':appearance.theme, 'data-owner-library-view':appearance.library_view,
       'data-profile-decoration':JSON.stringify(root.LorefyProfileShop ? root.LorefyProfileShop.normalizeDecoration(profile.profile_decoration) : {}),
       ...(root.LorefyProfileLayout ? root.LorefyProfileLayout.attrs(root.LorefyProfileLayout.forProfile(profile)) : {'data-profile-layout':profile.profile_layout === 'immersive' ? 'immersive' : 'normal'}), 'data-lf-public-profile-id':profile.id },
@@ -370,21 +411,26 @@
           h('div', { className:'lf-reader-avatar' }, image(avatar, profile.name || username)),
           h('h1', null, profile.name || username), h('p', { className:'lf-reader-handle', dir:'ltr' }, '@' + username),
           profile.bio && h('p', { className:'lf-reader-bio', dir:'auto' }, profile.bio),
-          h('div', { className:'lf-reader-social-summary', 'aria-label':'إحصاءات التواصل' },
-            h('button', { type:'button', className:'lf-reader-connection', 'data-connection':'following', disabled:!ready, onClick:() => openConnections('following'), 'aria-label':en ? 'View following' : 'عرض الحسابات التي يتابعها' }, h('strong', null, ready ? Number(profile.following_count) || 0 : '—'), h('span', null, 'يتابع')),
-            h('span', { className:'lf-reader-social-divider', 'aria-hidden':true }),
-            h('button', { type:'button', className:'lf-reader-connection', 'data-connection':'followers', disabled:!ready, onClick:() => openConnections('followers'), 'aria-label':en ? 'View followers' : 'عرض المتابعين' }, h('strong', null, ready ? Number(profile.follower_count) || 0 : '—'), h('span', null, 'متابع'))),
-          h('div', { className:'lf-reader-primary-actions' },
-            h('button', { type:'button', className:'lf-reader-follow' + (ready && profile.is_following ? ' is-following' : ''), 'data-follow-action':true, onClick:follow, disabled:!ready, 'aria-disabled':busy || undefined, 'aria-busy':busy, 'aria-pressed':ready ? !!profile.is_following : undefined },
-              h('span', {className:'lf-reader-follow-symbol','aria-hidden':true}, icon(ready && profile.is_following ? 'UserCheck' : 'UserPlus', 17)),
-              h('span', null, profile.is_following && ready ? (en ? 'Following' : 'متابَع') : (en ? 'Follow' : 'متابعة'))),
+          h('div',{className:'lf-visit-actions'},
+            h('div', { className:'lf-reader-social-summary', 'aria-label':'إحصاءات التواصل' },
+              h('button', { type:'button', className:'lf-reader-connection', 'data-connection':'following', disabled:!ready, onClick:() => openConnections('following'), 'aria-label':en ? 'View following' : 'عرض الحسابات التي يتابعها' }, h('strong', null, ready ? Number(profile.following_count) || 0 : '—'), h('span', null, 'يتابع')),
+              h('span', { className:'lf-reader-social-divider', 'aria-hidden':true }),
+              h('button', { type:'button', className:'lf-reader-connection', 'data-connection':'followers', disabled:!ready, onClick:() => openConnections('followers'), 'aria-label':en ? 'View followers' : 'عرض المتابعين' }, h('strong', null, ready ? Number(profile.follower_count) || 0 : '—'), h('span', null, 'متابع'))),
+            h('div', { className:'lf-reader-primary-actions' },
+              h('button', { type:'button', className:'lf-reader-follow' + (ready && profile.is_following ? ' is-following' : ''), 'data-follow-action':true, onClick:follow, disabled:!ready, 'aria-disabled':busy || undefined, 'aria-busy':busy, 'aria-pressed':ready ? !!profile.is_following : undefined },
+                h('span', {className:'lf-reader-follow-symbol','aria-hidden':true}, icon(ready && profile.is_following ? 'UserCheck' : 'UserPlus', 17)),
+                h('span', null, profile.is_following && ready ? (en ? 'Following' : 'متابَع') : (en ? 'Follow' : 'متابعة'))),
+              match && h('button',{type:'button',className:'lf-pair','data-taste-score':match.score,
+                'aria-label':tasteTitle+' '+match.score+'%', 'aria-haspopup':'dialog',
+                onClick:()=>setTasteOpen(true),style:{'--score':match.score+'%'}},
+                h('bdi',{dir:'ltr'},match.score+'%'))),
             h('div', { className:'lf-reader-socials', 'aria-label':'روابط التواصل' },
-              ...Object.entries(profile.social_links || {}).map(([kind, value]) => {
-                const href = socialUrl(kind, value);
-                return href ? h('a', { key:kind, href, target:'_blank', rel:'noopener noreferrer', 'aria-label':kind, title:kind },
-                  props.socialGlyph ? h(props.socialGlyph, { k:kind, size:19 }) : icon('Globe')) : null;
-              })),
-            followError && h('p', {role:'alert', className:'lf-reader-follow-error'}, followError)),
+                ...Object.entries(profile.social_links || {}).map(([kind, value]) => {
+                  const href = socialUrl(kind, value);
+                  return href ? h('a', { key:kind, href, target:'_blank', rel:'noopener noreferrer', 'aria-label':kind, title:kind },
+                    props.socialGlyph ? h(props.socialGlyph, { k:kind, size:19 }) : icon('Globe')) : null;
+                })),
+              followError && h('p', {role:'alert', className:'lf-reader-follow-error'}, followError)),
           loading && h('p', { role:'status', className:'lf-reader-loading' }, loadingLabel),
           error && h('div', { role:'alert', className:'lf-reader-error' }, error, h('button', { type:'button', onClick:() => setAttempt(attempt + 1) }, 'إعادة المحاولة')),
           h('div', { className:'lf-reader-metrics' }, ...[
@@ -410,25 +456,33 @@
               } : undefined
             }, icon(symbol), h('strong', null, ready ? value : '—'), h('span', null, label));
           }))),
-        tasteCard(),
+        ready && !works.length && !characters.length && !profile.profile_top_authors?.length && !library.length &&
+          h('p',{className:'lf-reader-empty','data-visitor-shelf-empty':'overview'},en ? 'No public picks yet.' : 'لم يشارك هذا القارئ أعمالًا بعد.'),
         shelf('works', works.map(work => workCard(work))),
         shelf('characters', characters.map(characterCard)),
         authorsShelf(),
         library.length > 0 && h('section', { className:'lf-reader-shelf lf-reader-library-preview', 'aria-label':'المكتبة' },
-          h('header', { className:'lf-reader-shelf-head' }, h('h2', null, 'المكتبة'), h('button', { type:'button', className:'lf-reader-view-all', 'data-library-view-all':true, disabled:!ready, onClick:() => { if(!ready)return;closeConnections(); setLibraryQuery(''); setLibraryLimit(LIBRARY_BATCH); setLibraryOpen(true); } }, 'عرض الكل', h('span', null, library.length), icon(root.document?.documentElement?.lang === 'en' ? 'ChevronRight' : 'ChevronLeft', 15))),
+          h('header', { className:'lf-reader-shelf-head' }, h('h2', null, 'المكتبة'), h('button', { type:'button', className:'lf-reader-view-all', 'data-library-view-all':true, disabled:!ready, onClick:() => showLibrary('all') }, 'عرض الكل', h('span', null, library.length), icon(root.document?.documentElement?.lang === 'en' ? 'ChevronRight' : 'ChevronLeft', 15))),
           h('div', { className:'lf-reader-library-grid' + (spine ? ' lf-library-grid is-spine-view' : showcase ? ' is-showcase-view' : appearance.library_view==='shelf' ? ' is-owner-list' : tileView), 'data-library-view':appearance.library_view }, ...library.slice(0, tileView ? 5 : 4).map(work => libraryCard(work, true)))),
         h('section', { className:'lf-public-profile-reviews' }, h('h2', null, 'المراجعات'), ownReviews.length ? ownReviews.map(props.renderReview) : ready && h('p', { className:'lf-reader-empty' }, 'لا مراجعات بعد'))),
-      libraryOpen && h('div', { className:'lf-reader-modal', ref:modalHost, role:'dialog', 'aria-modal':true, 'aria-label':en ? 'Reader library' : 'مكتبة القارئ', onClick:() => setLibraryOpen(false) },
+      match && tasteOpen && tasteDialog(),
+      ready && libraryOpen && h('div', { className:'lf-reader-modal', ref:modalHost, role:'dialog', 'aria-modal':true, 'aria-label':en ? 'Reader library' : 'مكتبة القارئ', onClick:() => setLibraryOpen(false) },
         h('section', { className:'lf-reader-library-dialog', onClick:event => event.stopPropagation() },
-          h('header', null, h('div', null, h('h2', null, en ? 'Library' : 'المكتبة'), h('p', null, library.length + (en ? ' works' : ' عمل'))), h('button', { type:'button', onClick:() => setLibraryOpen(false), 'aria-label':en ? 'Close' : 'إغلاق' }, icon('X'))),
+          h('header', null, h('div', null, h('h2', null, en ? 'Library' : 'المكتبة'), h('p', null, workCount(library.length))), h('button', { type:'button', onClick:() => setLibraryOpen(false), 'aria-label':en ? 'Close' : 'إغلاق' }, icon('X'))),
           h('label', {className:'lf-reader-library-search'}, icon('Search',18), h('input', {ref:librarySearch,type:'search',value:libraryQuery,'data-profile-library-search':true,
             'aria-label':en ? 'Search this library' : 'ابحث في مكتبة القارئ',placeholder:en ? 'Title or author' : 'اسم العمل أو المؤلف',
             onChange:event => {setLibraryQuery(event.target.value);setLibraryLimit(LIBRARY_BATCH);}})),
-          h('p', {className:'lf-reader-result-count',role:'status','aria-live':'polite'}, libraryRows.length + (en ? ' works' : ' عمل')),
+          canCompare && (shared.length > 0 || hasNew) && h('div',{className:'lf-visit-filters'},
+            ...[['all',en?'All':'الكل'],['shared',en?'Shared':'المشترك'],['new',en?'New to you':'جديد عليك']]
+              .filter(([key]) => key === 'all' || (key === 'shared' ? shared.length > 0 : hasNew))
+              .map(([key,label]) => h('button',{key,type:'button','aria-pressed':libraryFilter===key,onClick:()=>{
+                setLibraryFilter(key);setLibraryLimit(LIBRARY_BATCH);
+              }},label))),
+          h('p', {className:'lf-reader-result-count',role:'status','aria-live':'polite'}, workCount(libraryRows.length)),
           h('div', { className:'lf-reader-library-grid is-full' + (spine ? ' lf-library-grid is-spine-view' : showcase ? ' is-showcase-view' : appearance.library_view==='shelf' ? ' is-owner-list' : tileView), 'data-library-view':appearance.library_view }, ...libraryRows.slice(0,libraryLimit).map(work => libraryCard(work, false))),
-          !libraryRows.length && h('div',{className:'lf-reader-empty'},h('p',null,en ? 'No matching works. Try another title or author.' : 'لا أعمال مطابقة. جرّب عنوانًا أو مؤلفًا آخر.'),h('button',{type:'button','data-profile-library-clear':true,onClick:()=>{setLibraryQuery('');setLibraryLimit(LIBRARY_BATCH);librarySearch.current.focus();}},en ? 'Clear search' : 'مسح البحث')),
+          !libraryRows.length && h('div',{className:'lf-reader-empty'},h('p',null,en ? 'No matching works. Try another title or author.' : 'لا أعمال مطابقة. جرّب عنوانًا أو مؤلفًا آخر.'),h('button',{type:'button','data-profile-library-clear':true,onClick:()=>{setLibraryFilter('all');setLibraryQuery('');setLibraryLimit(LIBRARY_BATCH);librarySearch.current.focus();}},en ? 'Clear search' : 'مسح البحث')),
           libraryRows.length > libraryLimit && h('button',{type:'button',className:'lf-reader-load-more','data-profile-library-more':true,onClick:()=>setLibraryLimit(value=>value+LIBRARY_BATCH)},moreLabel))),
-      connections && connections.id === profile.id && h('div', { className:'lf-reader-modal', ref:modalHost, role:'dialog', 'aria-modal':true, 'aria-label':connections.kind === 'followers' ? (en ? 'Followers' : 'المتابعون') : (en ? 'Following' : 'يتابع'), onClick:event => { if (event.target === event.currentTarget) closeConnections(); } },
+      ready && connections && connections.id === profile.id && h('div', { className:'lf-reader-modal', ref:modalHost, role:'dialog', 'aria-modal':true, 'aria-label':connections.kind === 'followers' ? (en ? 'Followers' : 'المتابعون') : (en ? 'Following' : 'يتابع'), onClick:event => { if (event.target === event.currentTarget) closeConnections(); } },
         h('section', null, h('header', null, h('h2', null, connections.kind === 'followers' ? (en ? 'Followers' : 'المتابعون') : (en ? 'Following' : 'يتابع')), h('button', { type:'button', onClick:closeConnections, 'aria-label':en ? 'Close' : 'إغلاق' }, icon('X'))),
           ...connections.rows.map(reader => h('button', {
             key:reader.id, type:'button', className:'lf-reader-connection-row', onClick:() => { closeConnections(); root.dispatchEvent(new root.CustomEvent('lorefy:open-reader-profile', { detail:reader })); }

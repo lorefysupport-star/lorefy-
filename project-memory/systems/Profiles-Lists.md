@@ -412,3 +412,5 @@ Local profile workbench: owner and visitor use Overview, Lists and Activity. Act
 Favorite slot save investigation: bounded downloaded catalog cache, quota-only safe cache reclaim, and honest failed-save feedback; 82 focused checks plus save/reopen/reload in isolated demo. Device Hub storage pressure removed without changing saved favorites. [[sessions/2026-10-21-Favorite-Save-Quota]].
 
 2026-12-04: [[sessions/2026-12-04-Updates-Taste-Banners]] adds a taste match card to visitor profiles (computed on the device) and a Follow button on author pages.
+
+2026-12-13 (local) — Visitor profiles wait for a verified snapshot before showing shelves and public activity. Taste match uses in-memory viewer picks and public reader picks, with at least three unique titles per side. It combines title overlap (55%) and genre similarity (45%) when genre coverage is sufficient. Otherwise only overlap counts. Planned and dropped titles count only if favorited. The percentage circle beside Follow opens a detail sheet using the same titles as the Shared library filter. New to you excludes every saved title and favorite. No schema change.

@@ -38,7 +38,7 @@ test('settings studio is scoped to settings/customization and keeps semantic gla
  assert.match(css,/input\[aria-invalid='true'\][^}]*border-color:var\(--ui-danger\) !important/);
 });
 test('settings material asset is versioned and cached',()=>{
- const asset='styles/lorefy-settings-studio.css?v=20261205-soft-themes-v1';for(const path of ['index.html','sw.js'])assert.ok(fs.readFileSync(path,'utf8').includes(asset),path);
+ const asset='styles/lorefy-settings-studio.css?v=20261213-settings-01';for(const path of ['index.html','sw.js'])assert.ok(fs.readFileSync(path,'utf8').includes(asset),path);
 });
 
 function appearance(lang='en'){
@@ -62,4 +62,33 @@ test('applying a custom color returns focus to its field before the Apply action
  const h=appearance();let nodes=h.render();nodes.find(n=>n.props['aria-label']==='Hex color').props.onChange({target:{value:'#12abef'}});nodes=h.render();
  const input=nodes.find(n=>n.props['aria-label']==='Hex color');assert.ok(input.props.ref);let focused=false;input.props.ref.current={focus(){focused=true;}};
  nodes.find(n=>n.props['data-custom-apply']).props.onClick();assert.equal(focused,true);assert.deepEqual(h.changes,['custom-dark-12abef']);
+});
+
+test('account deletion waits for explicit confirmation and handles expired authentication without resubmitting',async()=>{
+  const state=[],refs=[];
+  let i=0,j=0,calls=0,cancelled=0,reject;
+  const root={React:{
+    createElement:(type,props,...children)=>({type,props:props||{},children}),
+    useState(initial){const k=i++;return [state[k]??initial,value=>state[k]=value];},
+    useRef(value){return refs[j++]??={current:value};},useEffect(){}
+  }};
+  vm.runInNewContext(fs.readFileSync('modules/lorefy-interface-settings.js','utf8'),{window:root});
+  const render=()=>{
+    i=j=0;
+    return root.LorefyDeleteDialog({language:'en',username:'demo',cancel:()=>cancelled++,
+      remove:()=>{calls++;return new Promise((_,fail)=>{reject=fail;});}});
+  };
+  const buttons=node=>node.children.filter(n=>n?.type==='button');
+  const first=render();
+  assert.equal(first.type,'dialog');
+  buttons(first)[0].props.onClick();
+  assert.equal(calls,0);assert.equal(cancelled,1);
+  const confirm=buttons(render())[1].props.onClick;
+  const pending=confirm();await confirm();
+  assert.equal(calls,1);
+  assert.ok(buttons(render()).every(n=>n.props.disabled));
+  reject({code:'LOREFY_REAUTH_REQUIRED'});await pending;
+  const result=render();
+  assert.match(result.children.find(n=>n?.props?.role==='alert').children[0],/Sign in again/);
+  assert.equal(buttons(result).length,1);
 });

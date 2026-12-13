@@ -68,3 +68,5 @@ an open legacy behavior, not a child-modal completion claim.
 
 [[09-Data-Contracts]] | [[systems/Accounts-Sync]] | [[systems/Profiles-Lists]] |
 [[08-Feature-Router]] | [[14-Feature-Coverage]]
+
+2026-12-13 — Settings groups legal and support pages together. Privacy & data contains account deletion, separate from Log out. The confirmation dialog keeps an in-flight lock and displays retry or sign-in guidance from the existing delete-account flow. QA uses a mocked backend and never deletes a live account.

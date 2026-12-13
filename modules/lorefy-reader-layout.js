@@ -147,10 +147,17 @@
     for(let i=1;i<=7;i++){if(logValue(log,day(i))>0||frozen.has(iso(day(i))))continue;return logValue(log,day(i+1))>0?iso(day(i)):null;}
     return null;
   }
+  // The server treats overlapping week starts in different languages as the same claim.
+  function challengeClaimed(claimed,key,week) {
+    const prefix='challenge:'+key+':';
+    return Array.isArray(claimed)&&claimed.some(ref=>typeof ref==='string'&&ref.startsWith(prefix)&&
+      Math.abs(Date.parse(ref.slice(prefix.length))-Date.parse(week))<7*86400000);
+  }
   // Ink: balance, this week's challenges and the streak freeze. Hidden until the server answers, so it never shows offline or in demo.
   function InkCard(props) {
     const h=root.React.createElement,R=root.React,lang=props.language,en=lang==='en',backend=root.LorefyBackend;
-    const [ink,setInk]=R.useState(null),[busy,setBusy]=R.useState(''),[note,setNote]=R.useState('');
+    const [localInk,setInk]=R.useState(null),[busy,setBusy]=R.useState(''),[note,setNote]=R.useState('');
+    const ink=props.wallet||localInk;
     const now=props.now||new Date();
     const apply=state=>{
       if(!state||typeof state!=='object')return;
@@ -160,18 +167,22 @@
     };
     // Ink comes from written work reviews (paid by the database when the review is saved), challenges and ads.
     R.useEffect(()=>{
-      let live=true;
-      backend.getInk().then(state=>{if(live)apply(state);}).catch(()=>{});
-      return ()=>{live=false;};
+      if(props.wallet)return;
+      let live=true,updated=false;
+      const owner=backend.user?.id;
+      const sync=event=>{if(live&&event.detail.owner===owner&&owner===backend.user?.id){updated=true;setInk(event.detail.ink);}};
+      root.addEventListener('lorefy:ink-updated',sync);
+      backend.getInk().then(state=>{if(live&&!updated&&owner===backend.user?.id)apply(state);}).catch(()=>{});
+      return ()=>{live=false;root.removeEventListener('lorefy:ink-updated',sync);};
     },[]);
     if(!ink)return null;
     const n=value=>new Intl.NumberFormat(en?'en':'ar-u-nu-latn').format(value);
-    const claimed=new Set(Array.isArray(ink.claimed)?ink.claimed:[]),week=weekChallenges(props.readLog,now,en?0:6);
+    const week=weekChallenges(props.readLog,now,en?0:6);
     const offer=freezeOffer(props.readLog,now,new Set(Array.isArray(ink.freezes)?ink.freezes:[]));
     const act=(key,run,failure)=>{
       if(busy)return;setBusy(key);setNote('');
       // "Already claimed" (a week start shifted by a language switch) is a success for the reader: just refresh.
-      const refresh=()=>backend.getInk().then(apply);
+      const refresh=()=>props.reload ? props.reload() : backend.getInk().then(apply);
       run().then(refresh).catch(error=>{const message=String(error&&error.message||'');return /already claimed/i.test(message)?refresh():setNote(failure(message));}).catch(()=>setNote(offline())).finally(()=>setBusy(''));
     };
     const offline=()=>text(lang,'تعذّر الاتصال، حاول بعد قليل','Could not connect. Try again shortly.');
@@ -179,23 +190,25 @@
     const dateLabel=new Intl.DateTimeFormat(en?'en':'ar-u-nu-latn',{weekday:'long'}).format(new Date((offer||'2026-01-01')+'T00:00'));
     return h('section',{className:'lf-pj-ink','aria-label':text(lang,'تحديات الأسبوع','Weekly challenges')},
       h('header',null,h('h3',null,text(lang,'تحديات الأسبوع','Weekly challenges')),
-        h('span',{className:'lf-pj-ink-balance'},root.LorefyInkMark?root.LorefyInkMark(14):glyph('Droplet',14),h('bdi',null,n(Number(ink.balance)||0)),h('span',null,text(lang,' حبر',' Ink')))),
+        props.wallet?h('bdi',{className:'lf-wallet-week-count'},week.items.filter(i=>challengeClaimed(ink.claimed,i.key,week.week)).length+' / '+week.items.length):h('button',{type:'button',className:'lf-pj-ink-balance','aria-haspopup':'dialog',title:text(lang,'فتح محفظة الحبر','Open Ink wallet'),onClick:()=>root.LorefyProfileShop?.open({ink:true})},root.LorefyInkMark?root.LorefyInkMark(14):glyph('Droplet',14),h('bdi',null,n(Number(ink.balance)||0)),h('span',null,text(lang,' حبر',' Ink')))),
       h('ul',null,week.items.map(item=>{
-        const ref=item.key+':'+week.week,done=claimed.has('challenge:'+ref),ready=item.value==null||item.value>=item.goal;
+        const ref=item.key+':'+week.week,done=challengeClaimed(ink.claimed,item.key,week.week),ready=item.value==null||item.value>=item.goal;
         return h('li',{key:item.key,className:done?'is-done':undefined},
+          props.wallet&&glyph({days3:'Calendar',chapters15:'BookOpen',review:'PenLine'}[item.key],18),
           h('span',{className:'lf-pj-ink-task'},h('strong',null,labels[item.key]),
-            item.value!=null&&h('progress',{value:Math.min(item.value,item.goal),max:item.goal,'aria-label':n(Math.min(item.value,item.goal))+' / '+n(item.goal)})),
+            props.wallet&&!done&&item.value!=null&&h('bdi',{dir:'ltr'},n(Math.min(item.value,item.goal))+' / '+n(item.goal)),
+            !done&&item.value!=null&&h('progress',{value:Math.min(item.value,item.goal),max:item.goal,'aria-label':n(Math.min(item.value,item.goal))+' / '+n(item.goal)})),
           done?h('span',{className:'lf-pj-ink-done'},glyph('Check',14),text(lang,'تم','Done'))
-            :h('button',{type:'button',disabled:!ready||!!busy,onClick:()=>act(item.key,()=>backend.claimInk('challenge',ref),message=>
+            :h('button',{type:'button',disabled:props.readOnly||!ready||!!busy,onClick:()=>act(item.key,()=>backend.claimInk('challenge',ref),message=>
               /review/i.test(message)?text(lang,'اكتب مراجعة هذا الأسبوع ثم استلم','Write a review this week, then claim'):offline())},
-              ready&&text(lang,'استلم ','Claim '),h('bdi',{dir:'ltr'},'+'+n(item.reward))));
+              busy===item.key?'… ':ready&&!props.readOnly&&(item.value===null?text(lang,'تحقّق ','Check '):text(lang,'استلم ','Claim ')),h('bdi',{dir:'ltr'},'+'+n(item.reward))));
       })),
-      offer&&h('div',{className:'lf-pj-ink-freeze'},
+      !props.wallet&&offer&&h('div',{className:'lf-pj-ink-freeze'},
         h('p',null,glyph('Snowflake',16),h('span',null,text(lang,'فاتتك القراءة يوم '+dateLabel+'. جمّده لتبقى سلسلتك.','You missed '+dateLabel+'. Freeze it to keep your streak.'))),
         h('button',{type:'button',disabled:!!busy||Number(ink.balance)<30,onClick:()=>act('freeze',()=>backend.spendInk('freeze',offer),message=>
           /enough/i.test(message)?text(lang,'تحتاج 30 حبرًا','You need 30 Ink'):offline())},text(lang,'جمّد · 30','Freeze · 30'))),
       note&&h('p',{className:'lf-pj-ink-note',role:'status'},note),
-      h('small',null,text(lang,'كل مراجعة تكتبها لعمل تعطيك 5 حبر، حتى 3 في اليوم.','Every work review you write earns 5 Ink, up to 3 a day.')));
+      !props.wallet&&h('small',null,text(lang,'٥ حبر لأول مراجعة من ٢٠ حرفًا على الأقل لكل عمل، حتى ٣ أعمال في اليوم.','5 Ink per work for a review of at least 20 characters, up to 3 works daily.')));
   }
   // Three rings, outer to inner: the yearly goal, this week's chapters against the goal's weekly pace
   // (or last week without a goal), and reading days this week. Shared with the year summary page.
@@ -322,5 +335,5 @@
         h(Statistics,{key:'reading-statistics',metrics,lang:props.lang}),first,...shelves),
       ...nodes.filter(node=>node!==banner&&node!==surface));
   }
-  return {composeOwner,composePublic,ReadingLately,RecentActivity,OverviewLibrary,Toolbar,Statistics,ReadingJourney,ProfileChecklist,journeyStats,journeyRings,monthStats,weekChallenges,freezeOffer};
+  return {composeOwner,composePublic,ReadingLately,RecentActivity,OverviewLibrary,Toolbar,Statistics,ReadingJourney,ProfileChecklist,journeyStats,journeyRings,monthStats,weekChallenges,freezeOffer,InkCard,challengeClaimed};
 });

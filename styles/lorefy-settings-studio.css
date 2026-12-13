@@ -81,3 +81,32 @@
   .lf-settings-sheet .lf-settings-row { gap:8px !important; }
 }
 }
+
+@layer lorefy-glass-materials {
+html .lf-app .lf-settings-sheet {
+  & .lf-settings-group {margin-bottom:18px!important}
+  & .lf-settings-group>p,& .lf-product-hub-title {font-size:var(--type-footnote)!important;color:var(--ui-muted)!important;text-align:start;margin:0 6px 6px!important}
+  & .lf-product-hub-subtitle {display:none}
+  & .lf-settings-row {min-height:52px!important;padding:9px 14px!important;gap:10px!important}
+  & .lf-settings-row>div:first-child {display:grid!important;place-items:center;width:30px!important;height:30px!important;border-radius:9px!important;color:var(--ui-action)!important;background:var(--ui-selected)!important}
+  & .lf-settings-row[data-danger] :is(span,div,svg) {color:var(--ui-danger)!important}
+  & .lf-settings-row[data-danger]>div:first-child {background:color-mix(in srgb,var(--ui-danger) 11%,transparent)!important}
+  & .lf-settings-row:active {background:var(--ui-fill)!important}
+  & .lf-settings-head>button {color:var(--ui-action)!important}
+}
+html .lf-app dialog.lf-delete-dialog {
+  position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(340px,90vw);
+  max-height:86dvh;overflow:auto;border:1px solid var(--ui-line);border-radius:26px;
+  background:var(--ui-surface);color:var(--ui-ink);padding:24px 20px 16px;text-align:center;font-family:inherit;
+  box-shadow:0 20px 65px #0003;
+  &::backdrop {background:#0007;backdrop-filter:blur(6px)}
+  & h2 {font-size:var(--type-title3);margin:0 0 5px;line-height:1.4}
+  & bdi {font-size:var(--type-footnote);color:var(--ui-muted);overflow-wrap:anywhere}
+  & p {font-size:var(--type-subhead);line-height:1.65;color:var(--ui-secondary);margin:14px 0}
+  & button {cursor:pointer;min-height:46px;width:100%;border-radius:16px;color:var(--ui-ink);background:var(--ui-fill);font:inherit;font-weight:600;border:none}
+  & .lf-delete-confirm {background:transparent;margin-top:5px}
+  & .lf-delete-confirm,& [role=alert] {color:var(--ui-danger)!important}
+  & button:disabled {opacity:.55}
+  & button:focus-visible {outline:2px solid var(--ui-action);outline-offset:2px}
+}
+}

@@ -94,10 +94,10 @@
       .sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
   }
   function profileEntries(posts, reviews, profile, owner) {
-    const entries=postsFor(posts,profile).map(post=>({id:'post:'+post.id,ts:Date.parse(post.created_at)||0,post}));
+    const entries=postsFor(posts,profile).filter(post => owner || (post.is_public !== false && !post.private)).map(post=>({id:'post:'+post.id,ts:Date.parse(post.created_at)||0,post}));
     const seen=new Set();
     (reviews||[]).forEach(review=>{
-      if (!review || seen.has(String(review.id)) || !(review.userId===profile.id || owner && review.userId==='me'))return;
+      if (!review || (!owner && (review.is_public === false || review.is_deleted || review.private === true)) || seen.has(String(review.id)) || !(review.userId===profile.id || owner && review.userId==='me'))return;
       seen.add(String(review.id));entries.push({id:'review:'+review.id,ts:Number(review.ts)||0,review});
     });
     return entries.sort((a,b)=>b.ts-a.ts);
@@ -711,7 +711,7 @@
     if(focused)controls.querySelector('[data-activity-filter="'+focused+'"]')?.focus({preventScroll:true});
     const feed=node('div',{class:'lf-profile-post-feed'});
     if(state.reviewRoots)state.reviewRoots.forEach(root=>root.unmount());state.reviewRoots=[];
-    const reviews=root.LorefyProfileReviews ? root.LorefyProfileReviews(state.profile,state.owner) : [];
+    const reviews=activityReviews(state.profile,state.owner);
     const entries=profileEntries(state.posts,reviews,state.profile,state.owner).filter(entry=>filter==='all'||entry[filter]);
     state.reviewStamp=JSON.stringify(reviews);
     const limit=state.postLimit || 24;
@@ -759,6 +759,10 @@
     page.scrollTop+=Math.ceil(step);
     if(previous==='overview')state.peek={start,end:page.scrollTop};
     else if(state.peek && Math.abs(start-state.peek.end)<=2)state.peek.end=page.scrollTop;
+  }
+  function activityReviews(profile, owner) {
+    if (!owner && Array.isArray(profile.publicReviews)) return profile.publicReviews;
+    return root.LorefyProfileReviews?.(profile, owner) || [];
   }
   function selectTab(state, tab, focus=false, activated=false) {
     const previous=state.tab;
@@ -916,7 +920,7 @@
       }
       state.profile=profile;
       galleryLink(state);
-      if(state.tab==='posts' && root.LorefyProfileReviews && state.reviewStamp!==JSON.stringify(root.LorefyProfileReviews(profile,owner)))renderPosts(state);
+      if(state.tab==='posts' && state.reviewStamp!==JSON.stringify(activityReviews(profile,owner)))renderPosts(state);
       const favoriteHead=owner && identityNode.querySelector('.lf-profile-top-works-head');
       if (favoriteHead && state.bar.nextSibling!==favoriteHead) identityNode.insertBefore(state.bar,favoriteHead);
       if (!state.bar.isConnected) {

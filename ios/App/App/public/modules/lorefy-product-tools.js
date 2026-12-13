@@ -643,15 +643,15 @@
     var settings = sheets.find(function (sheet) { return /الإعدادات|Settings/i.test(String(sheet.textContent || "")); });
     if (!settings || settings.querySelector(".lf-product-settings")) return;
     var content = settings.querySelector(":scope > div:last-child") || settings;
-    var hub = el("section", { class: "lf-product-settings", "aria-label": "الخصوصية والسلامة" });
+    var hub = el("section", { class: "lf-product-settings", "aria-label": uiText("الخصوصية والسلامة","Privacy & safety") });
     hub.appendChild(el("header", { class: "lf-product-hub-head" }, [
-      el("h2", { class: "lf-product-hub-title", text: "الخصوصية والسلامة" }),
-      el("p", { class: "lf-product-hub-subtitle", text: "تحكم ببياناتك وتصحيحاتك والمحتوى الذي يظهر لك." })
+      el("h2", { class: "lf-product-hub-title", text: uiText("الخصوصية والسلامة","Privacy & safety") }),
+      el("p", { class: "lf-product-hub-subtitle", text: uiText("تحكم ببياناتك وتصحيحاتك والمحتوى الذي يظهر لك.","Manage data, corrections and visible content.") })
     ]));
-    hub.appendChild(profileAction(ICONS.data, "البيانات وخصوصية القوائم", "تصدير بياناتك وتحديد من يرى قوائمك", openDataCenter));
-    hub.appendChild(profileAction(ICONS.correction, "مركز التصحيحات", "تابع أخطاء الأغلفة والشخصيات والبيانات", openCorrectionsCenter));
-    hub.appendChild(profileAction(ICONS.safety, "السلامة والمحتوى", "البلاغات والحسابات المحظورة والمكتومة", openSafetyCenter));
-    content.appendChild(hub);
+    hub.appendChild(profileAction(ICONS.data, uiText("البيانات وخصوصية القوائم","Data & list privacy"), uiText("تصدير بياناتك وتحديد من يرى قوائمك","Export your data and choose who sees your lists"), openDataCenter));
+    hub.appendChild(profileAction(ICONS.correction, uiText("مركز التصحيحات","Corrections"), uiText("تابع أخطاء الأغلفة والشخصيات والبيانات","Track cover, character and metadata issues"), openCorrectionsCenter));
+    hub.appendChild(profileAction(ICONS.safety, uiText("السلامة والمحتوى","Content & safety"), uiText("البلاغات والحسابات المحظورة والمكتومة","Reports, blocked and muted accounts"), openSafetyCenter));
+    (content.querySelector('[data-settings-hub]') || content).appendChild(hub);
     refreshIcons(hub);
   }
 

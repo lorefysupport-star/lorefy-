@@ -72,11 +72,23 @@
     return {key:pool[week%pool.length],season:false};
   }
   const searchKey=value=>String(value||'').normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f]/g,'').replace(/[أإآ]/g,'ا').toLowerCase().trim();
+  const components = [
+    ['all','الحزمة','Bundle'],['frame','إطار الصورة','Avatar frame'],['page','إطار الصفحة','Page frame'],
+    ['effect','التأثير','Effect'],['nameplate','لوحة الاسم','Nameplate'],['theme','الثيم','Theme']
+  ];
+  const componentDescriptions = {
+    frame:['إطار حول صورتك في الملف والمجتمع','Frames your photo on your profile and in the community'],
+    page:['زخرفة تحيط بصفحة ملفك','Decorates the edges of your profile'],
+    effect:['حركة تظهر عند فتح ملفك','Plays when your profile opens'],
+    nameplate:['لوحة خلف اسمك','Places a plate behind your name'],
+    theme:['ألوان خاصة بصفحة ملفك','Tints your profile with the collection colors']
+  };
+  const initialFilters = {collection:'all',query:'',sort:'newest',freeOnly:false,component:'all'};
   function filterCatalog(options={}){
-    const {items=offeredBundles(),collection='all',query='',view='collections',wishlist=[],owned=[],collected=[],freeOnly=false,sort='newest',lang='ar'}=options;
+    const {items=offeredBundles(),component='all',collection='all',query='',view='collections',wishlist=[],owned=[],collected=[],freeOnly=false,sort='newest',lang='ar'}=options;
     const terms=searchKey(query).split(/\s+/).filter(Boolean),rank={studio:-5,crochet:-4,'expressive-elves':-3,objects:-2,halloween:-1,elven:0,atelier:1,classic:2};
-    return items.filter(p=>visibleOffer(p,owned)&&(collection==='all'||collectionKey(p)===collection)&&(!freeOnly||p.free)&&
-      (view!=='saved'||wishlist.includes(p.id))&&(view!=='owned'||owned.includes(p.productId)||owned.includes(p.id)||(p.free&&collected.includes(p.id)))&&
+    return items.filter(p=>visibleOffer(p,owned)&&(component==='all'||p.parts.includes(component))&&(collection==='all'||collectionKey(p)===collection)&&(!freeOnly||p.free)&&
+      (view!=='saved'||wishlist.includes(p.id))&&(view!=='owned'||owned.includes(p.productId)||owned.includes(p.id)||((p.free||(p.inkPrice&&root.LorefyBackend?.mode==='demo'))&&collected.includes(p.id)))&&
       terms.every(term=>searchKey([p.names.ar,p.names.en,p.collection.ar,p.collection.en].join(' ')).includes(term)))
       .sort((a,b)=>sort==='name'?a.names[lang].localeCompare(b.names[lang],lang):rank[collectionKey(a)]-rank[collectionKey(b)]);
   }
@@ -183,7 +195,7 @@
     try {const record = JSON.parse(storage.getItem(DECORATION_KEY) || 'null'); return normalizeDecoration(owner && record && record.ownerId === owner ? record : null);}
     catch (_) {return normalizeDecoration(null);}
   }
-  async function applyDecoration(id, part, owner) {
+  async function applyDecoration(id, part, owner, removeBundle) {
     if (!owner || owner !== ownerId() || !isAvailable(root.LorefyBackend)) throw new Error('LOREFY_DECORATION_ACCOUNT_CHANGED');
     if (id !== null && !findBundle(id) || !['all',...PARTS].includes(part)) throw new Error('LOREFY_DECORATION_INVALID');
     if(id && ((offerIds&&!offerIds.includes(id)) || (part!=='all'&&!findBundle(id).parts.includes(part))))throw new Error('LOREFY_DECORATION_INVALID');
@@ -191,7 +203,11 @@
     if(id && findBundle(id).inkPrice && !await inkOwns(id))throw new Error('LOREFY_DECORATION_PURCHASE_REQUIRED');
     if(id && !findBundle(id).free && !findBundle(id).inkPrice && (!root.LorefyDecorationBilling || !await root.LorefyDecorationBilling.has(findBundle(id),owner)))throw new Error('LOREFY_DECORATION_PURCHASE_REQUIRED');
     if(owner!==ownerId())throw new Error('LOREFY_DECORATION_ACCOUNT_CHANGED');
-    const next = id === null ? normalizeDecoration(null) : part === 'all' ? previewParts(id,'all') : {...readDecoration(root.localStorage,owner),[part]:id};
+    const current = readDecoration(root.localStorage,owner);
+    const next = part !== 'all' ? {...current,[part]:id}
+      : id ? previewParts(id,'all')
+      : removeBundle ? Object.fromEntries(PARTS.map(key=>[key,current[key]===removeBundle?null:current[key]]))
+      : normalizeDecoration(null);
     root.localStorage.setItem(DECORATION_KEY,JSON.stringify({ownerId:owner,...next}));
     root.dispatchEvent(new root.CustomEvent('lorefy:decoration-change',{detail:{owner}}));
     let synced = root.LorefyBackend.mode === 'demo';
@@ -270,6 +286,7 @@
     // open() is also a click listener, so only a string id of an offered pack may preselect a product.
     const select = options && typeof options.select === 'string' && offeredBundles().some(p => p.id === options.select) ? options.select : null;
     const detail = {profile:profileSnapshot(), owner:ownerId(), select};
+    if(!select && options?.ink===true && inkTabAvailable())detail.ink=true;
     if (controllerReady) root.dispatchEvent(new root.CustomEvent('lorefy:profile-shop-open', {detail}));
     else pendingRequest = detail;
     return true;
@@ -353,27 +370,30 @@
     return h('div', {className:'lf-shop-effect', key:replay, 'data-effect':pack.id, 'aria-hidden':true},
       [0,1,2,3,4,5].map(index => h('span', {key:index, style:{'--i':index}}, icon(index % 2 ? pack.icon : 'Sparkles', index % 2 ? 22 : 14))));
   }
-  function ProfilePreview({pack, profile, part = 'all', replay = 0, compact = false,onRetry}) {
-    const parts = previewParts(pack.id, part);
+  function ProfilePreview({pack, profile, part = 'all', replay = 0, compact = false,onRetry,equipped}) {
+    const parts = equipped && pack.parts.includes(part)
+      ? {...equipped,[part]:pack.id} : previewParts(pack.id, part);
+    const resolve=id=>id===pack.id?pack:findBundle(id);
+    const page=resolve(parts.page), frame=resolve(parts.frame), effect=resolve(parts.effect);
+    const theme=resolve(parts.theme), rig=page||pack;
     const ref=root.React.useRef(null);
     root.React.useEffect(()=>{
       const node=ref.current;if(!node)return;
-      const renderer=root.LorefyOriginalRenderers?.[pack.motionRenderer||pack.renderer],id=pack.motionRenderer?pack.id:pack.artId;let alive=true,ready=!renderer?.load,failed=false;
+      const renderer=root.LorefyOriginalRenderers?.[rig.motionRenderer||rig.renderer],id=rig.motionRenderer?rig.id:rig.artId;let alive=true,ready=!renderer?.load,failed=false;
       const update=()=>{if(!alive||!ready)return;const layout=failed?null:renderer?.layout?.(id,node.clientWidth,node.clientHeight);node.style.setProperty('--store-preview-top',((layout?.line||64)+2)+'px');node.setAttribute?.('data-preview-ready','true');if(failed)node.setAttribute?.('data-preview-failed','true');};
       update();if(renderer?.load)renderer.load(id).then(()=>{ready=true;update();}).catch(()=>{ready=true;failed=true;update();});
       const observer=root.ResizeObserver?new root.ResizeObserver(update):null;observer?.observe(node);return ()=>{alive=false;observer?.disconnect();};
-    },[pack.id]);
-    const plateRef=root.React.useRef(null),plate=parts.nameplate&&pack;
-    root.React.useEffect(()=>{if(plateRef.current)nameplate(plateRef.current,plate||null);},[pack.id,!!plate]);
-    return h('section', {ref,className:'lf-shop-profile lf-store-profile' + (compact ? ' is-compact' : ''), style:packStyle(pack), 'data-preview-part':part,'data-studio-theme':parts.theme?pack.artId:undefined,
+    },[rig.id]);
+    const plateRef=root.React.useRef(null),plate=resolve(parts.nameplate);
+    root.React.useEffect(()=>{if(plateRef.current)nameplate(plateRef.current,plate||null);},[plate?.id]);
+    return h('section', {ref,className:'lf-shop-profile lf-store-profile' + (compact ? ' is-compact' : ''), style:packStyle(theme||pack), 'data-preview-part':part,'data-studio-theme':theme?.artId,
       'aria-label':text(root.document && root.document.documentElement.lang, 'معاينة البروفايل', 'Profile preview')},
       h('div',{className:'lf-store-preview-loading',role:'status'},icon('LoaderCircle',22),text(root.document?.documentElement.lang,'جاري تحميل المعاينة','Loading preview')),
       h('div',{className:'lf-store-preview-error',role:'status'},h('span',null,text(root.document?.documentElement.lang,'تعذّر تحميل الحركة','Animation unavailable')),h('button',{type:'button',onClick:onRetry,disabled:!onRetry},text(root.document?.documentElement.lang,'إعادة المحاولة','Retry'))),
-      h('div',{className:'lf-store-preview-toolbar','aria-hidden':true},icon('ChevronLeft',18),h('span',null,text(root.document?.documentElement.lang,'البروفايل','Profile')),icon('MoreHorizontal',18)),
       h(Art, {pack, className:'lf-shop-profile-banner', banner:profile.banner || ''}),
-      parts.page && h(FrameArt,{pack,kind:'page',className:'lf-decoration-page-border is-preview'}),
-      parts.effect && h(Effect, {pack, replay}),
-      h('div', {className:'lf-shop-profile-identity'}, h(Avatar, {profile, pack, decorated:!!parts.frame}),
+      page && h(FrameArt,{pack:page,kind:'page',className:'lf-decoration-page-border is-preview'}),
+      effect && h(Effect, {pack:effect, replay}),
+      h('div', {className:'lf-shop-profile-identity'}, h(Avatar, {profile, pack:frame||pack, decorated:!!frame}),
         h('h2', {dir:'auto',ref:plateRef}, profile.name || 'Lorefy'), h('p', {dir:'ltr'}, profile.handle || '@lorefy'),
         !compact && profile.bio && h('p', {className:'lf-shop-profile-bio', dir:'auto'}, profile.bio)));
   }
@@ -390,121 +410,191 @@
   const adsReady = () => !!(root.LorefyAds && root.LorefyAds.available());
   const INK_EVENTS = {reading:['BookOpen','قراءة فصل','Read a chapter'], review:['PenLine','مراجعة عمل','Work review'], challenge:['Trophy','تحدي الأسبوع','Weekly challenge'],
     ad:['Play','إعلان شاهدته','Watched an ad'], freeze:['Snowflake','تجميد يوم','Froze a day'], decoration:['Sparkles','زينة من الاستوديو','Studio decoration'], grant:['Gift','هدية من Lorefy','Gift from Lorefy']};
-  // The balance counts up when it first shows or changes (skipped with reduced motion).
-  function InkCount({value, lang}) {
-    const R = root.React, [shown, setShown] = R.useState(0), from = R.useRef(0);
-    R.useEffect(() => {
-      const start = from.current; from.current = value;
-      if (start === value || root.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { setShown(value); return; }
-      let frame, begin;
-      const step = time => { begin ??= time; const k = Math.min(1, (time - begin) / 700); setShown(Math.round(start + (value - start) * (1 - Math.pow(1 - k, 3)))); if (k < 1) frame = root.requestAnimationFrame(step); };
-      frame = root.requestAnimationFrame(step);
-      return () => root.cancelAnimationFrame(frame);
-    }, [value]);
-    return h('bdi', {'aria-hidden':true}, inkNumber(lang, shown));
+  // Show a bounded statement, never interpret a partial page as a lifetime total.
+  function inkStatement(rows, filter='all'){
+    if(!Array.isArray(rows))return null;
+    return rows.filter(row=>row && Number.isFinite(Number(row.amount)) &&
+      (filter==='earned'?row.amount>0:filter==='spent'?row.amount<0:Number(row.amount)!==0));
   }
-  // The store's Ink tab: a wallet card, today's ad quest (plays only on a tap; Google confirms the reward to the
-  // server, which pays the Ink), the ways to earn and spend, and the reader's latest Ink movements.
-  function InkPage({lang, ink, reload}) {
-    const R = root.React, ads = root.LorefyAds;
-    const [busy, setBusy] = R.useState(false), [note, setNote] = R.useState(''), live = R.useRef(true);
-    R.useEffect(() => () => {live.current = false;}, []);
-    const n = value => inkNumber(lang, value), en = lang === 'en';
-    if (!ink || ink.failed) return h('div', {className:'lf-store-ink', role:'status'},
-      h('p', {className:'lf-store-ink-wait'}, ink ? text(lang,'تعذّر الاتصال، حاول بعد قليل','Could not connect. Try again shortly.') : text(lang,'جارٍ التحميل…','Loading…')));
-    const balance = Math.max(0, Number(ink.balance) || 0), limit = Number(ink.ads_limit) || 0, today = Math.min(limit, Number(ink.ads_today) || 0), left = limit - today;
-    const history = Array.isArray(ink.history) ? ink.history.filter(row => row && INK_EVENTS[row.reason] && Number(row.amount)) : null;
-    const day = new Date().toDateString(), earnedToday = (history || []).filter(row => row.amount > 0 && new Date(row.created_at).toDateString() === day).reduce((sum, row) => sum + Number(row.amount), 0);
-    const freezes = Math.floor(balance / 30);
-    const days = k => en ? (k === 1 ? '1 day' : n(k) + ' days') : k === 1 ? 'يوم واحد' : k === 2 ? 'يومين' : k <= 10 ? n(k) + ' أيام' : n(k) + ' يومًا';
-    const ago = iso => {
-      const s = (Date.parse(iso) - Date.now()) / 1000, a = Math.abs(s);
-      if (!Number.isFinite(s)) return '';
-      const f = new Intl.RelativeTimeFormat(en ? 'en' : 'ar-u-nu-latn', {numeric:'auto'});
-      return a < 3600 ? f.format(Math.round(s / 60), 'minute') : a < 86400 ? f.format(Math.round(s / 3600), 'hour') : f.format(Math.round(s / 86400), 'day');
+  function InkPage({lang, ink, reload, goal, onReturn, onShop, readOnly}) {
+    const R=root.React, en=lang==='en', t=(ar,english)=>text(lang,ar,english), n=value=>inkNumber(lang,value);
+    const [panel,setPanel]=R.useState('earn'), [filter,setFilter]=R.useState('all');
+    const [busy,setBusy]=R.useState(''), [note,setNote]=R.useState(''), [confirm,setConfirm]=R.useState('');
+    const live=R.useRef(true), timers=R.useRef([]);
+    R.useEffect(()=>{live.current=true;return ()=>{
+      live.current=false;timers.current.forEach(id=>root.clearTimeout(id));
+    };},[]);
+    const refresh=async()=>{
+      if(busy||readOnly)return;
+      setBusy('refresh');setNote('');
+      await reload();
+      if(live.current)setBusy('');
     };
-    const watch = () => {
-      if (busy) return; setBusy(true); setNote('');
-      ads.watch().then(() => {
-        if (live.current) setNote(text(lang,'يصلك الحبر خلال لحظات','Your Ink arrives in a moment'));
-        // Google confirms the reward to the server a few seconds after the ad closes.
-        [4000,10000].forEach(ms => root.setTimeout(reload, ms));
-      }).catch(() => {if (live.current) setNote(text(lang,'لا يوجد إعلان الآن، جرّب بعد قليل','No ad right now. Try again shortly.'));})
-        .finally(() => {if (live.current) setBusy(false);});
+    const log=R.useMemo(()=>{try{return JSON.parse(root.localStorage.getItem('lorefy.user.readLog.v1')||'{}');}catch(_){return {};}},[ink?.updated]);
+    if (!ink || ink.failed) return h('div',{className:'lf-store-ink',role:'status'},
+      h('p',{className:'lf-store-ink-wait'},ink?t('تعذّر تحميل المحفظة','Wallet unavailable'):t('جارٍ تحميل المحفظة…','Loading wallet…')),
+      ink&&h('button',{type:'button',className:'lf-shop-replay',disabled:!!busy,onClick:refresh},t('إعادة المحاولة','Retry')));
+    const balance=Number(ink.balance), layout=root.LorefyReaderLayout;
+    const limit=Math.max(0,Number(ink.ads_limit)||0),today=Math.min(limit,Number(ink.ads_today)||0),left=limit-today;
+    const cap=Math.max(0,Number(ink.reviews_limit??3)), reviews=Math.min(cap,Math.max(0,Number(ink.reviews_today)||0));
+    const missed=layout?.freezeOffer(log,new Date(),new Set(ink.freezes||[]));
+    const canFreeze=missed && balance>=30 && !readOnly && !ink.stale;
+    const date=new Intl.DateTimeFormat(en?'en':'ar-u-nu-latn',{month:'short',day:'numeric',year:'numeric'});
+    const time=new Intl.DateTimeFormat(en?'en':'ar-u-nu-latn',{hour:'numeric',minute:'2-digit'});
+    const statement=inkStatement(ink.history,filter);
+    const watch=async()=>{
+      if(busy||readOnly||!left)return;
+      setBusy('ad');setNote('');
+      try {
+        await root.LorefyAds.watch();
+        if(!live.current)return;
+        setNote(t('بانتظار تأكيد المكافأة','Waiting for reward confirmation'));
+        for(const ms of [4000,10000])timers.current.push(root.setTimeout(async()=>{
+          const updated=await reload();
+          if(!live.current)return;
+          if(updated?.ads_today>today)setNote(t('أُضيفت المكافأة','Reward credited'));
+          else if(ms===10000)setNote(t('قد يتأخر التأكيد. حدّث الرصيد لاحقًا.','Confirmation may take longer. Refresh later.'));
+        },ms));
+      }catch(_){if(live.current)setNote(t('لا يوجد إعلان متاح الآن.','No ad available right now.'));}
+      finally{if(live.current)setBusy('');}
     };
-    const amount = (value, spend) => h('bdi', {dir:'ltr', className:'lf-store-ink-reward' + (spend ? ' is-spend' : '')}, value, inkMark(13));
-    const row = (name, title, detail, reward, spend) => h('li', {key:name}, h('span', {className:'lf-store-ink-icon'}, icon(name,18)),
-      h('span', null, h('strong', null, title), h('small', null, detail)), reward && amount(reward, spend));
-    return h('div', {className:'lf-store-ink'},
-      h('section', {className:'lf-ink-wallet', 'aria-label':text(lang,'رصيد الحبر','Ink balance')},
-        h('span', {className:'lf-ink-wallet-art'}, inkMark(150)),
-        h('div', {className:'lf-ink-wallet-head'}, h('span', null, inkMark(16), text(lang,'رصيد الحبر','Ink balance')),
-          earnedToday > 0 && h('span', {className:'lf-ink-wallet-today'}, h('bdi', {dir:'ltr'}, '+' + n(earnedToday)), text(lang,' اليوم',' today'))),
-        h('strong', {className:'lf-ink-wallet-balance', role:'text', 'aria-label':n(balance) + text(lang,' حبر',' Ink')}, h(InkCount, {value:balance, lang}), h('span', {'aria-hidden':true}, text(lang,'حبر','Ink'))),
-        h('p', null, freezes > 0 ? text(lang,'يكفي لتجميد ' + days(freezes) + ' من سلسلتك','Enough to freeze ' + days(freezes) + ' of your streak')
-          : text(lang,'باقي ' + n(30 - balance) + ' حبر لتجمّد يومًا يفوتك', n(30 - balance) + ' more Ink to freeze a missed day'))),
-      ink.ads_limit != null && adsReady() && h('section', {'aria-labelledby':'lf-store-ink-quest'},
-        h('h2', {id:'lf-store-ink-quest'}, text(lang,'مهمة اليوم','Today’s quest')),
-        h('div', {className:'lf-store-ink-card'},
-          h('div', {className:'lf-store-ink-card-head'}, h('span', {className:'lf-store-ink-icon'}, icon('Play',18)),
-            h('span', null, h('strong', null, text(lang,'شاهد إعلانًا قصيرًا','Watch a short ad')), h('small', null, text(lang,'باختيارك فقط، لا يظهر إلا إذا ضغطت «شاهد»','Your choice: it only plays when you tap Watch'))),
-            amount('+5')),
-          h('div', {className:'lf-store-ink-progress'}, h('progress', {value:today, max:limit || 1, 'aria-label':text(lang,'إعلانات اليوم','Ads today')}), h('small', null, h('bdi', null, n(today) + ' / ' + n(limit)))),
-          left > 0 ? h('button', {type:'button', disabled:busy, onClick:watch}, icon('Play',16), text(lang,'شاهد واكسب 5 حبر','Watch and earn 5 Ink'))
-            : h('p', {className:'lf-store-ink-done'}, icon('Check',16), text(lang,'أكملت مهمة اليوم، تتجدد غدًا','Done for today. It resets tomorrow.')),
-          note && h('p', {className:'lf-store-ink-note', role:'status'}, note))),
-      h('section', {'aria-labelledby':'lf-store-ink-earn'}, h('h2', {id:'lf-store-ink-earn'}, text(lang,'اكسب الحبر','Earn Ink')),
-        h('ul', {className:'lf-store-ink-list'},
-          row('PenLine', text(lang,'اكتب مراجعة لعمل','Review a work'), ink.reviews_limit != null ? text(lang,'مراجعة واحدة لكل عمل · اليوم ','One per work · today ') + n(Math.min(Number(ink.reviews_today) || 0, Number(ink.reviews_limit))) + ' / ' + n(ink.reviews_limit) : text(lang,'مراجعة واحدة لكل عمل، حتى 3 في اليوم','One per work, up to 3 a day'), '+5'),
-          row('Trophy', text(lang,'تحديات الأسبوع','Weekly challenges'), text(lang,'ثلاثة كل أسبوع، في رحلة القراءة بملفك','Three each week, in the reading journey on your profile'), '+50'))),
-      h('section', {'aria-labelledby':'lf-store-ink-spend'}, h('h2', {id:'lf-store-ink-spend'}, text(lang,'استخدم حبرك','Spend your Ink')),
-        h('ul', {className:'lf-store-ink-list'},
-          row('Snowflake', text(lang,'جمّد يومًا فاتك','Freeze a missed day'), text(lang,'لتبقى سلسلة قراءتك','To keep your reading streak'), '30', true),
-          root.LorefyDecorationStudio&&row('Sparkles', text(lang,'حزمة من الاستوديو','A Studio collection'), text(lang,'إطار وتأثير ولوحة اسم وثيم، تبقى لك','Frame, effect, nameplate and theme, yours to keep'), inkNumber(lang,root.LorefyDecorationStudio.INK_PRICE), true))),
-      history && h('section', {'aria-labelledby':'lf-store-ink-history'}, h('h2', {id:'lf-store-ink-history'}, text(lang,'آخر الحركات','Recent activity')),
-        history.length ? h('ul', {className:'lf-store-ink-list lf-ink-history'}, history.slice(0, 8).map((entry, index) => {
-          const [glyph, ar, english] = INK_EVENTS[entry.reason], value = Number(entry.amount);
-          return h('li', {key:index}, h('span', {className:'lf-store-ink-icon'}, icon(glyph,18)), h('span', null, h('strong', null, text(lang,ar,english)), h('small', null, ago(entry.created_at))),
-            amount((value > 0 ? '+' : '−') + n(Math.abs(value)), value < 0));
-        })) : h('p', {className:'lf-store-ink-empty'}, text(lang,'هنا تظهر كل حبرة تكسبها أو تستخدمها.','Every bit of Ink you earn or spend shows up here.'))));
+    const freeze=async()=>{
+      if(!canFreeze||busy)return;
+      if(confirm!==missed){setConfirm(missed);return;}
+      setBusy('freeze');setNote('');
+      try{
+        await root.LorefyBackend.spendInk('freeze',missed);
+        const state=await reload();
+        if(live.current)setNote(state?.freezes?.includes(missed)?t('تم تجميد اليوم','Day frozen'):t('حدّث الرصيد للتحقق من التجميد.','Refresh to verify this freeze.'));
+      }catch(_){if(live.current)setNote(t('تعذّر تأكيد التجميد. حدّث الرصيد.','Could not verify the freeze. Refresh your balance.'));}
+      finally{if(live.current){setConfirm('');setBusy('');}}
+    };
+    const pill=(value,spend=false)=>h('bdi',{dir:'ltr',className:'lf-store-ink-reward'+(spend?' is-spend':'')},value,inkMark(14));
+    const group=(choices,current,select,label)=>h('div',{className:'lf-ink-switch',role:'group','aria-label':label},
+      choices.map(([key,ar,english])=>h('button',{key,type:'button','aria-pressed':current===key,onClick:()=>select(key)},t(ar,english))));
+    const iconBox=name=>h('span',{className:'lf-store-ink-icon'},icon(name,18));
+    const reward=(name,title,detail,amount,count,max)=>h('div',{className:'lf-ink-earning'},
+      iconBox(name),h('div',null,h('strong',null,title),h('small',null,detail)),
+      count>=max?h('span',{className:'lf-ink-complete'},icon('Check',16),t('اكتمل','Done')):pill(amount),
+      h('div',{className:'lf-store-ink-progress'},h('progress',{max:max||1,value:count,'aria-label':title}),
+        h('bdi',{dir:'ltr'},n(count)+' / '+n(max))));
+    const earned=inkStatement(ink.history,'earned')||[],spent=inkStatement(ink.history,'spent')||[];
+    const sum=rows=>n(rows.reduce((total,row)=>total+Math.abs(Number(row.amount)),0));
+    const studio=root.LorefyDecorationStudio;
+    return h('div',{className:'lf-store-ink'},
+      h('section',{className:'lf-ink-wallet','aria-label':t('رصيد الحبر','Ink balance')},
+        h('span',{className:'lf-ink-wallet-art'},inkMark(154)),
+        h('div',{className:'lf-ink-wallet-head'},
+          h('span',null,inkMark(18),t('الرصيد المتاح','Available balance')),
+          readOnly ? h('span',{className:'lf-ink-wallet-today'},t('معاينة','Preview')) :
+          h('button',{type:'button',className:'lf-ink-refresh',disabled:!!busy,'aria-label':t('تحديث الرصيد','Refresh balance'),onClick:refresh},icon('RotateCcw',17))),
+        h('strong',{className:'lf-ink-wallet-balance','aria-live':'polite'},
+          h('bdi',{dir:'ltr'},n(balance)),h('span',null,t('حبر','Ink'))),
+        h('p',null,readOnly?t('المكافآت متاحة في الحساب الفعلي','Rewards are available on a live account'):
+          busy==='refresh'?t('جارٍ التحديث…','Refreshing…'):
+          ink.stale?t('تعذّر التحديث · آخر رصيد معروف','Refresh failed · last known balance'):
+          t('آخر تحديث ','Updated '),!readOnly&&!ink.stale&&busy!=='refresh'&&time.format(ink.updated))),
+      goal && h('button',{className:'lf-ink-goal',type:'button',onClick:onReturn},
+        h('strong',null,goal.names[lang]),
+        h('span',null,balance>=goal.inkPrice?t('رصيدك يكفي','Ready to redeem'):
+          t('باقي '+n(goal.inkPrice-balance)+' حبر',n(goal.inkPrice-balance)+' Ink to go')),
+        icon(en?'ChevronRight':'ChevronLeft',16),
+        h('progress',{max:goal.inkPrice,value:Math.min(goal.inkPrice,balance),'aria-label':goal.names[lang]})),
+      group([['earn','المكافآت','Earn'],['spend','الاستخدام','Spend'],['history','السجل','Activity']],panel,
+        key=>{setPanel(key);setConfirm('');setNote('');},t('أقسام الحبر','Wallet sections')),
+      note&&h('p',{className:'lf-store-ink-note',role:'status'},note),
+      panel==='earn'&&h(R.Fragment,null,
+        h('section',null,h('h2',null,t('مكافآت اليوم','Daily rewards')),
+          h('div',{className:'lf-store-ink-card'},
+            reward('PenLine',t('مراجعة عمل','Work review'),t('٢٠ حرفًا على الأقل · مرة لكل عمل','At least 20 characters · once per work'),'+5',reviews,cap),
+            ink.ads_limit != null && adsReady() && !readOnly && limit>0 && h('div',{className:'lf-ink-ad'},
+              reward('Play',t('إعلان اختياري','Optional ad'),t('تُضاف المكافأة بعد تأكيد المشاهدة','Credited after viewing is verified'),'+5',today,limit),
+              left>0&&h('button',{type:'button',disabled:!!busy,onClick:watch},icon('Play',16),t('شاهد واكسب ٥ حبر','Watch for 5 Ink'))))),
+        layout?.InkCard&&h(layout.InkCard,{wallet:ink,language:lang,readLog:log,reload,readOnly:readOnly||ink.stale})),
+      panel==='spend'&&h(R.Fragment,null,
+        studio&&h('section',null,h('h2',null,t('زينة الاستوديو','Studio decorations')),
+          h('button',{type:'button',className:'lf-ink-studio',onClick:onShop},
+            iconBox('Sparkles'),h('span',null,h('strong',null,t('استكشف الحزم','Browse bundles')),h('small',null,
+              t('الحزمة بـ '+n(studio.INK_PRICE)+' حبر · شراء مرة واحدة',n(studio.INK_PRICE)+' Ink per bundle · one-time purchase'))),icon(en?'ChevronRight':'ChevronLeft',18))),
+        h('section',null,h('h2',null,t('سلسلة القراءة','Reading streak')),
+          h('div',{className:'lf-store-ink-card'},
+            h('div',{className:'lf-store-ink-card-head'},iconBox('Snowflake'),
+              h('span',null,h('strong',null,t('تجميد يوم','Freeze a day')),h('small',null,
+                missed?date.format(new Date(missed+'T12:00')):t('ما عندك يوم فائت قابل للتجميد الآن.','No missed day is eligible right now.'))),pill('30',true)),
+            missed&&!readOnly&&h(R.Fragment,null,
+              h('small',null,balance<30?t('ينقصك '+n(30-balance)+' حبر',n(30-balance)+' more Ink needed'):
+                t('لحماية السلسلة · رصيدك بعد التجميد ','Keep your streak · balance after freezing ')+n(balance-30)),
+              h('button',{type:'button',disabled:!canFreeze||!!busy,onClick:freeze},confirm===missed?t('تأكيد خصم ٣٠ حبر','Confirm spending 30 Ink'):t('تجميد اليوم','Freeze day')),
+              confirm===missed&&h('button',{type:'button',className:'lf-ink-cancel',disabled:!!busy,onClick:()=>setConfirm('')},t('إلغاء','Cancel')))))),
+      panel==='history'&&h('section',{className:'lf-wallet-history'},
+        !statement?h('div',{className:'lf-store-ink-card'},h('p',null,t('تعذّر تحميل السجل','Could not load activity')),
+          h('button',{type:'button',onClick:refresh,disabled:!!busy},t('إعادة المحاولة','Retry'))):
+        !ink.history.length?h('p',{className:'lf-store-ink-empty'},t('ستظهر هنا مكافآتك ومشترياتك.','Your rewards and purchases will appear here.')):
+        h(R.Fragment,null,
+          h('h2',null,t('آخر العمليات · حتى ٥٠ عملية','Recent activity · up to 50 entries')),
+          h('div',{className:'lf-ink-totals'},
+            h('div',null,t('مكتسب','Earned'),h('strong',null,sum(earned),inkMark(17))),
+            h('div',null,t('مصروف','Spent'),h('strong',null,sum(spent),inkMark(17)))),
+          group([['all','الكل','All'],['earned','الوارد','Incoming'],['spent','الصادر','Outgoing']],filter,setFilter,t('فلترة السجل','Filter activity')),
+          !statement.length?h('p',{className:'lf-store-ink-empty'},t('لا توجد عمليات مطابقة.','No matching entries.')):
+          h('ul',{className:'lf-store-ink-list lf-ink-history'},statement.map((entry,index)=>{
+            const [glyph,ar,english]=Object.hasOwn(INK_EVENTS,entry.reason)?INK_EVENTS[entry.reason]:['Droplet','حركة حبر','Ink activity'];
+            const stamp=Date.parse(entry.created_at),value=Number(entry.amount);
+            return h('li',{key:index},iconBox(glyph),
+              h('span',null,h('strong',null,t(ar,english)),Number.isFinite(stamp)&&h('small',null,date.format(stamp),' · ',time.format(stamp))),
+              pill((value>0?'+':'−')+n(Math.abs(value)),value<0));
+          })))));
   }
   function Catalog({lang, profile, wishlist, onSelect, onWishlist, onlyWishlist=false,view='collections',owned=[],collected=[],prices={},equipped={},catalogState,onCatalogState,onBrowse}) {
-    const [local,setLocal]=root.React.useState({collection:'all',query:'',sort:'newest',freeOnly:false});
+    const [local,setLocal]=root.React.useState(initialFilters);
     const filters=catalogState||local,set=patch=>(onCatalogState||setLocal)({...filters,...patch});
     const currentView=onlyWishlist?'saved':view,offers=offeredBundles().filter(pack=>visibleOffer(pack,owned));
     const shown=filterCatalog({...filters,view:currentView,wishlist,owned,collected,lang}),newest=newestKey(offers);
     const families=[['all','الكل','All'],['studio','الاستوديو','Studio'],['crochet','الكروشيه','Crochet'],['expressive-elves','إلف حيّ','Expressive Elves'],['objects','حكايات متحركة','Objects'],['halloween','الهالوين','Halloween'],['elven','الإلف','Elven'],['atelier','المشغل','Atelier'],['classic','الكلاسيكيات','Classics']].filter(([key])=>key==='all'||offers.some(p=>collectionKey(p)===key));
     const latest=offers.filter(p=>p.renderer==='studio').length?offers.filter(p=>p.renderer==='studio'):offers.filter(p=>p.renderer==='crafted'),newPacks=(latest.length?latest:offers.filter(p=>p.renderer==='elven')).slice(0,6),equippedIds=[...new Set(Object.values(equipped).filter(Boolean))];
     const story=featuredStory(offers,new Date(),newPacks.length?collectionKey(newPacks[0]):null),storyPack=story&&offers.find(p=>collectionKey(p)===story.key);
-    const canReset=!!(filters.query||filters.collection!=='all'||filters.freeOnly)&&!(currentView==='saved'&&!offers.some(p=>wishlist.includes(p.id)));
-    const isOn=id=>Object.values(equipped).includes(id),title=text(lang,currentView==='saved'?'المحفوظات':currentView==='owned'?'مجموعتي':'كل الحزم',currentView==='saved'?'Saved':currentView==='owned'?'My collection':'All collections');
+    const canReset=!!(filters.query||filters.collection!=='all'||filters.freeOnly||(filters.component&&filters.component!=='all'));
+    const discover=currentView==='collections'&&!canReset;
+    function label(p){
+      if(isOn(p.id))return text(lang,'مستخدمة','Equipped');
+      if(!p.free && (owned.includes(p.id)||owned.includes(p.productId)))return text(lang,'تملكها','Owned');
+      if(p.inkPrice && root.LorefyBackend?.mode==='demo')return text(lang,'تجربة مجانية','Demo access');
+      return priceLabel(p,lang,prices);
+    }
+    const isOn=id=>equippedIds.includes(id),title=text(lang,currentView==='saved'?'المحفوظات':currentView==='owned'?'مجموعتي':'كل الحزم',currentView==='saved'?'Saved':currentView==='owned'?'My collection':'All collections');
     return h('div',{className:'lf-shop-catalog'},
+      h('div',{className:'lf-store-tools'},
       h('div',{className:'lf-store-search'},icon('Search',18),h('input',{type:'search',value:filters.query,'aria-label':text(lang,'ابحث عن حزمة','Search collections'),placeholder:text(lang,'ابحث عن حزمة','Search collections'),onChange:e=>set({query:e.target.value})}),
         filters.query&&h('button',{type:'button',onClick:()=>set({query:''}),'aria-label':text(lang,'مسح البحث','Clear search'),title:text(lang,'مسح البحث','Clear search')},icon('X',16))),
-      h('div',{className:'lf-store-families',role:'group','aria-label':text(lang,'مجموعات الزينة','Decoration collections')},families.map(([key,ar,en])=>h('button',{key,type:'button','aria-pressed':filters.collection===key,onClick:()=>set({collection:key})},text(lang,ar,en))),
-        // Every pack is free for now; the filter only earns its place once prices return.
-        storePurchasesEnabled()&&hasPaidOffers()&&h('button',{type:'button',className:'lf-store-free-filter','aria-pressed':filters.freeOnly,onClick:()=>set({freeOnly:!filters.freeOnly})},text(lang,'المجانية فقط','Free only'))),
-      currentView==='owned'&&equippedIds.length>0&&h('section',{className:'lf-store-equipped'},h('h2',null,text(lang,'مظهرك الحالي','Currently equipped')),h('div',null,equippedIds.map(id=>{const p=findBundle(id);return p&&h('button',{key:id,type:'button',onClick:()=>onSelect(id)},h(Avatar,{profile,pack:p,animated:false}),h('span',null,h('strong',null,p.names[lang]),h('small',null,p.collection[lang])),icon('Check',18));}))),
-      currentView==='collections'&&!filters.query&&filters.collection==='all'&&storyPack&&h('section',{className:'lf-store-story'+(story.season?' is-season':''),style:packStyle(storyPack)},
+      h('label',{className:'lf-store-kind','data-active':!!filters.component&&filters.component!=='all'},
+        icon('SlidersHorizontal',19),
+        h('select',{'aria-label':text(lang,'نوع الزينة','Decoration type'),value:filters.component||'all',onChange:e=>set({component:e.target.value})},
+          components.map(([key,ar,en])=>h('option',{key,value:key},key==='all'?text(lang,'كل القطع','All parts'):text(lang,ar,en)))))),
+      h('div',{className:'lf-store-families',role:'group','aria-label':text(lang,'مجموعات الزينة','Decoration collections')},families.map(([key,ar,en])=>h('button',{key,type:'button','aria-pressed':filters.collection===key,onClick:e=>{set({collection:key});e.currentTarget?.scrollIntoView?.({inline:'nearest',block:'nearest'});}},text(lang,ar,en))),
+        offers.some(p=>!p.free)&&offers.some(p=>p.free)&&h('button',{type:'button',className:'lf-store-free-filter','aria-pressed':filters.freeOnly,onClick:()=>set({freeOnly:!filters.freeOnly})},text(lang,'المجانية فقط','Free only'))),
+      currentView==='owned'&&!canReset&&equippedIds.length>0&&h('section',{className:'lf-store-equipped'},h('h2',null,text(lang,'مظهرك الحالي','Currently equipped')),h('div',null,equippedIds.map(id=>{const p=findBundle(id);return p&&h('button',{key:id,type:'button',onClick:()=>onSelect(id)},h(Avatar,{profile,pack:p,animated:false}),h('span',null,h('strong',null,p.names[lang]),h('small',null,p.collection[lang])),icon('Check',18));}))),
+      discover&&storyPack&&h('section',{className:'lf-store-story'+(story.season?' is-season':''),style:packStyle(storyPack)},
         h('button',{type:'button',className:'lf-store-story-art',onClick:()=>onSelect(storyPack.id),'aria-label':text(lang,'معاينة ','Preview ')+storyPack.names[lang]},h(Avatar,{profile,pack:storyPack,animated:false})),
         h('div',{className:'lf-store-story-copy'},
           h('span',null,story.season?text(lang,'الموسم الآن · حتى ','In season · until ')+new Intl.DateTimeFormat(lang,{day:'numeric',month:'long'}).format(story.ends):text(lang,'حكاية الأسبوع','Story of the week')),
           h('h2',null,storyPack.collection[lang]),h('p',null,text(lang,...STORIES[story.key])),
           h('button',{type:'button',onClick:()=>set({collection:story.key})},text(lang,'استكشف المجموعة','Explore collection'),icon(lang==='en'?'ChevronRight':'ChevronLeft',16)))),
-      currentView==='collections'&&!filters.query&&filters.collection==='all'&&newPacks.length>0&&h('section',{className:'lf-store-arrivals'},
+      discover&&newPacks.length>0&&h('section',{className:'lf-store-arrivals'},
         h('header',null,h('div',null,h('h2',null,text(lang,'وصل حديثًا','New arrivals')),h('span',null,newPacks[0].collection[lang])),h('button',{type:'button',onClick:()=>set({collection:collectionKey(newPacks[0])})},text(lang,'عرض الكل','See all'),icon(lang==='en'?'ChevronRight':'ChevronLeft',16))),
-        h('div',{className:'lf-store-arrival-art'},newPacks.map(p=>h('button',{key:p.id,type:'button',style:packStyle(p),onClick:()=>onSelect(p.id),'aria-label':text(lang,'معاينة ','Preview ')+p.names[lang]},h('span',{className:'lf-store-arrival-tile'},h(Avatar,{profile,pack:p,animated:false})),h('strong',null,p.names[lang]),h('small',null,isOn(p.id)?text(lang,'مستخدمة','Equipped'):priceLabel(p,lang,prices)))))),
-      h('header',{className:'lf-store-results'},h('div',null,h('h2',null,title),h('span',{role:'status'},new Intl.NumberFormat(lang).format(shown.length),' ',text(lang,'حزمة','collections'))),
+        h('div',{className:'lf-store-arrival-art'},newPacks.map(p=>h('button',{key:p.id,type:'button',style:packStyle(p),onClick:()=>onSelect(p.id),'aria-label':text(lang,'معاينة ','Preview ')+p.names[lang]},h('span',{className:'lf-store-arrival-tile'},h(Avatar,{profile,pack:p,animated:false})),h('strong',null,p.names[lang]),h('small',null,label(p)))))),
+      h('header',{className:'lf-store-results'},h('div',null,h('h2',null,title),h('span',{role:'status'},inkNumber(lang,shown.length),' ',text(lang,shown.length>=3&&shown.length<=10?'حزم':'حزمة',shown.length===1?'collection':'collections'))),
+        canReset&&h('button',{type:'button',className:'lf-store-reset',onClick:()=>set(initialFilters)},
+          text(lang,...(components.find(([key])=>key!=='all'&&key===filters.component)?.slice(1)||['مسح','Reset'])),icon('X',14)),
         h('label',{className:'lf-store-sort'},icon('ArrowUpDown',15),h('select',{value:filters.sort,'aria-label':text(lang,'ترتيب الحزم','Sort collections'),onChange:e=>set({sort:e.target.value})},h('option',{value:'newest'},text(lang,'الأحدث','Newest')),h('option',{value:'name'},text(lang,'الاسم','Name'))))),
       h('div',{className:'lf-shop-products'},shown.map(pack=>{const tag=badge(pack,newest);return h('article',{className:'lf-shop-product',key:pack.id,style:packStyle(pack),'data-store-pack':pack.id},
         h('button',{className:'lf-store-product-open',type:'button','data-store-open':pack.id,'aria-label':text(lang,'معاينة ','Preview ')+pack.names[lang],onClick:()=>onSelect(pack.id)},
           h('span',{className:'lf-shop-product-preview'},h(Avatar,{profile,pack,animated:false}),tag&&h('span',{className:'lf-store-product-badge'},text(lang,...tag))),
           h('span',{className:'lf-shop-product-copy'},h('strong',null,pack.names[lang]),h('span',{className:'lf-store-product-family'},pack.collection[lang]),
-            h('span',{className:'lf-store-product-meta'+(isOn(pack.id)?' is-equipped':'')},isOn(pack.id)?[icon('Check',14),text(lang,'مستخدمة','Equipped')]:priceLabel(pack,lang,prices)))),
+            h('span',{className:'lf-store-product-meta'+(isOn(pack.id)?' is-equipped':'')},isOn(pack.id)?[icon('Check',14),label(pack)]:label(pack)))),
         h('button',{type:'button',className:'lf-shop-wishlist','aria-pressed':wishlist.includes(pack.id),'aria-label':text(lang,'حفظ في المفضلة: ','Wishlist: ')+pack.names[lang],title:text(lang,'المحفوظات','Saved'),onClick:()=>onWishlist(pack.id)},icon('Bookmark',16)));})),
-      !shown.length&&h('div',{className:'lf-shop-empty',role:'status'},h('span',{className:'lf-store-empty-icon'},icon(currentView==='saved'?'Bookmark':currentView==='owned'?'Package':'Search',26)),h('h3',null,text(lang,currentView==='saved'?'لا توجد محفوظات هنا':currentView==='owned'?'لم تجمع أي حزمة بعد':'لا توجد نتائج',currentView==='saved'?'No saved collections here':currentView==='owned'?'Nothing collected yet':'No results')),
-        h('p',null,text(lang,currentView==='saved'?'احفظ الحزم التي تعجبك لتجدها هنا.':currentView==='owned'?'ما تطبّقه أو تشتريه يظهر هنا.':'جرّب كلمة أخرى أو مجموعة مختلفة.',currentView==='saved'?'Save collections you like to find them here.':currentView==='owned'?'What you apply or buy appears here.':'Try another word or collection.')),
-        h('button',{type:'button',onClick:()=>canReset?set({collection:'all',query:'',freeOnly:false}):onBrowse?.()},text(lang,canReset?'إعادة ضبط الفلاتر':'استكشاف الحزم',canReset?'Reset filters':'Explore collections'))));
+      !shown.length&&h('div',{className:'lf-shop-empty',role:'status'},h('span',{className:'lf-store-empty-icon'},icon(currentView==='saved'?'Bookmark':currentView==='owned'?'Package':'Search',26)),h('h3',null,text(lang,canReset?'لا توجد نتائج':currentView==='saved'?'لا توجد محفوظات هنا':currentView==='owned'?'لم تجمع أي حزمة بعد':'لا توجد نتائج',canReset?'No results':currentView==='saved'?'No saved collections here':currentView==='owned'?'Nothing collected yet':'No results')),
+        h('p',null,text(lang,canReset?'جرّب كلمة أخرى أو غيّر الفلاتر.':currentView==='saved'?'احفظ الحزم التي تعجبك لتجدها هنا.':currentView==='owned'?'ما تطبّقه أو تشتريه يظهر هنا.':'جرّب كلمة أخرى أو مجموعة مختلفة.',canReset?'Try another search or change filters.':currentView==='saved'?'Save collections you like to find them here.':currentView==='owned'?'What you apply or buy appears here.':'Try another word or collection.')),
+        h('button',{type:'button',onClick:()=>canReset?set(initialFilters):onBrowse?.()},text(lang,canReset?'إعادة ضبط الفلاتر':'استكشاف الحزم',canReset?'Reset filters':'Explore collections'))));
   }
   function priceLabel(pack,lang,prices={}){
     if(pack.free)return text(lang,'مجانية','Free');
@@ -532,11 +622,16 @@
     const [status,setStatus] = R.useState('');
     const [equipped,setEquipped] = R.useState(normalizeDecoration(null));
     const [owned,setOwned]=R.useState([]),[storePrices,setStorePrices]=R.useState({});
-    const [catalogState,setCatalogState]=R.useState({collection:'all',query:'',sort:'newest',freeOnly:false});
+    const [catalogState,setCatalogState]=R.useState(initialFilters);
     const [collected, setCollected] = R.useState([]);
     const [ink, setInk] = R.useState(null);
     const [inkOwned, setInkOwned] = R.useState([]), [confirmInk, setConfirmInk] = R.useState(false);
+    const [goal,setGoal]=R.useState(null);
+    const [ledger,setLedger]=R.useState('pending');
+    const [plain,setPlain]=R.useState(false);
     const lastProduct=R.useRef(null);
+    const navigation=R.useRef(null);
+    navigation.current={selection,saving};
     const browseScroll=R.useRef(0);
     const host = R.useRef(null), closeButton = R.useRef(null), previous = R.useRef(null), body = R.useRef(null);
     const lang = root.document.documentElement.lang === 'en' ? 'en' : 'ar';
@@ -545,13 +640,13 @@
       const show = event => {
         if (!isAvailable(root.LorefyBackend) || event.detail.owner !== ownerId()) return;
         previous.current = root.document.activeElement;
-        setRequest(event.detail); setSelection(event.detail.select || null); setPart('all'); setReplay(value => value + 1); setTab('collections'); setError('');
-        setCatalogState({collection:'all',query:'',sort:'newest',freeOnly:false});lastProduct.current=null;browseScroll.current=0;
+        setPlain(false);setGoal(null);setRequest(event.detail); setSelection(event.detail.select || null); setPart('all'); setReplay(value => value + 1); setTab(event.detail.ink?'ink':'collections'); setError('');
+        setCatalogState(initialFilters);lastProduct.current=null;browseScroll.current=0;
         setWishlist(readWishlist(root.localStorage, event.detail.owner));
         setCollected(readCollected(root.localStorage, event.detail.owner));
         setEquipped(readDecoration(root.localStorage,event.detail.owner));setSaving(false);setStatus('');
         setOwned([]);setStorePrices({});setInkOwned([]);setConfirmInk(false);
-        inkDecorations().then(rows=>{if(active&&ownerId()===event.detail.owner)setInkOwned(rows);}).catch(()=>{});
+        setLedger('pending');
         if(hasPaidOffers() && root.LorefyDecorationBilling && root.LorefyBackend.mode==='live'){
           root.LorefyDecorationBilling.owned(event.detail.owner).then(rows=>{if(active&&ownerId()===event.detail.owner)setOwned(rows);}).catch(()=>{});
           if(storePurchasesEnabled())root.LorefyDecorationBilling.availability(event.detail.owner).then(rows=>{if(active&&ownerId()===event.detail.owner)setStorePrices(Object.fromEntries(rows.map(r=>[r.id,r.displayPrice])));}).catch(()=>{});
@@ -575,7 +670,7 @@
       });
       closeButton.current.focus();
       function keyboard(event) {
-        if (event.key === 'Escape') { event.preventDefault(); setRequest(null); }
+        if (event.key === 'Escape') { event.preventDefault(); if(navigation.current.saving)return; if(navigation.current.selection){setSelection(null);setConfirmInk(false);setError('');setStatus('');}else setRequest(null);return; }
         if (event.key !== 'Tab') return;
         const controls = Array.from(host.current.querySelectorAll('button,a,input,select,[tabindex="0"]')).filter(node => !node.disabled && node.getClientRects().length);
         const first = controls[0], last = controls[controls.length - 1];
@@ -602,25 +697,63 @@
       if (!request || !hasPaidOffers() || !root.LorefyDecorationBilling || !root.LorefyDecorationBilling.watch || root.LorefyBackend.mode!=='live') return;
       return root.LorefyDecorationBilling.watch(request.owner, rows => {if(ownerId()===request.owner)setOwned(rows);});
     }, [request]);
-    // One Ink state for the header balance and the Ink tab; a refresh that fails keeps the last good numbers.
-    const loadInk = () => {
-      if (!inkTabAvailable()) return Promise.resolve();
-      const owner = ownerId(), backend = root.LorefyBackend;
-      return Promise.all([backend.getInk(), typeof backend.getInkHistory === 'function' ? backend.getInkHistory(20).catch(() => null) : null]).then(([state, history]) => {
-        if (ownerId() === owner && state && typeof state === 'object') setInk({...state, history:Array.isArray(history) ? history : null});
-      }).catch(() => setInk(current => current && !current.failed ? current : {failed:true}));
+    // Only the latest refresh from this account can replace the wallet.
+    const inkRevision = R.useRef(0);
+    const loadInk = async () => {
+      if (!inkTabAvailable() || request?.owner!==ownerId()) return;
+      const owner=request.owner, backend=root.LorefyBackend, revision=++inkRevision.current;
+      const current=()=>revision===inkRevision.current && backend===root.LorefyBackend && ownerId()===owner;
+      try {
+        const [state,history]=await Promise.all([backend.getInk(),
+          typeof backend.getInkHistory==='function'?backend.getInkHistory(50).catch(()=>null):null]);
+        if(!current())return;
+        if(state?.balance==null||!Number.isFinite(Number(state.balance)))throw Error('Missing Ink balance');
+        setInk({...state,updated:Date.now(),history:Array.isArray(history)?history:null});
+        if(Array.isArray(state.freezes)){
+          try{root.localStorage.setItem('lorefy.user.streakFreezes.v1',JSON.stringify(state.freezes));}catch(_){}
+          root.dispatchEvent(new root.CustomEvent('lorefy:streak-freezes'));
+        }
+        root.dispatchEvent(new root.CustomEvent('lorefy:ink-updated',{detail:{owner,ink:state}}));
+        return state;
+      }catch(_){
+        if(current())setInk(last=>last&&!last.failed?{...last,stale:true}:{failed:true});
+      }
     };
-    R.useEffect(() => {setInk(null); if (request) loadInk();}, [request]);
+    R.useEffect(()=>{
+      setInk(null);
+      if(request)loadInk();
+      return ()=>{inkRevision.current++;};
+    },[request]);
+    R.useEffect(()=>{
+      if(!request || ledger!=='pending')return;
+      let live=true;
+      inkDecorations().then(rows=>{
+        if(!live||ownerId()!==request.owner)return;
+        if(!Array.isArray(rows)){setLedger('failed');return;}
+        setInkOwned(rows);setLedger('ready');
+      }).catch(()=>{if(live)setLedger('failed');});
+      return ()=>{live=false;};
+    },[request,ledger]);
     if (!request) return null;
     const inkOn = inkTabAvailable(), balance = ink && !ink.failed ? Math.max(0, Number(ink.balance) || 0) : null;
+    const previewInk=root.LorefyBackend?.mode==='demo' && root.LorefyPreviewReaders?.isActive?.();
     const selectedPack = findBundle(selection);
     const pack = selectedPack && visibleOffer(selectedPack,owned) ? selectedPack : null;
-    const selected = id => {browseScroll.current=body.current?.scrollTop||0;lastProduct.current=id;setSelection(id); setPart('all');setConfirmInk(false); setReplay(value => value + 1); setError('');setStatus('');};
+    const selected = id => {browseScroll.current=body.current?.scrollTop||0;lastProduct.current=id;setPlain(false);setSelection(id); setPart(findBundle(id)?.parts.includes(catalogState.component)?catalogState.component:'all');setConfirmInk(false); setReplay(value => value + 1); setError('');setStatus('');};
+    function switchTab(next){
+      if(next==='ink'&&inkOn)loadInk();
+      if(next===tab){if(body.current)body.current.scrollTop=0;return;}
+      browseScroll.current=0;lastProduct.current=null;
+      if(next!=='ink')setGoal(null);
+      setCatalogState(initialFilters);setTab(next);setStatus('');setError('');setConfirmInk(false);
+    }
     const purchased=pack && (pack.free || owned.includes(pack.productId) || !!pack.inkPrice && (root.LorefyBackend.mode==='demo' || inkOwned.includes(pack.id)));
+    const checkInk=!!pack?.inkPrice && !purchased && inkOn && (ledger!=='ready'||balance===null||!!ink?.stale);
+    const waiting=checkInk && (ledger==='pending'||!ink);
     const inkShort=pack&&pack.inkPrice&&balance!=null?Math.max(0,pack.inkPrice-balance):0;
-    // Ink spends need a second tap: the first shows the price on the button, the second confirms.
+    // The first tap previews the remaining balance. Only the confirmation spends Ink.
     async function buyWithInk(){
-      if(saving)return;
+      if(saving||request.owner!==ownerId())return;
       if(!inkTabAvailable())return setError(text(lang,'سجّل الدخول لتشتري بالحبر.','Sign in to buy with Ink.'));
       if(inkShort>0)return setError(text(lang,'تحتاج '+inkNumber(lang,inkShort)+' حبر إضافي. اكسبه من القراءة والتحديات.','You need '+inkNumber(lang,inkShort)+' more Ink. Earn it by reading and challenges.'));
       if(!confirmInk){setConfirmInk(true);setError('');setStatus('');return;}
@@ -628,8 +761,9 @@
       try{
         await root.LorefyBackend.spendInk('decoration',pack.id);
         const rows=await inkDecorations();if(ownerId()!==request.owner){setRequest(null);return;}
+        if(!rows.includes(pack.id)){setLedger('failed');loadInk();setError(text(lang,'تعذّر التحقق من الملكية. أعد فتح المتجر قبل المحاولة.','Could not verify ownership. Reopen the store before retrying.'));return;}
         setInkOwned(rows);loadInk();setStatus(text(lang,'صارت الحزمة لك. طبّقها على بروفايلك.','The collection is yours. Apply it to your profile.'));
-      }catch(e){const short=/not enough ink/i.test(String(e&&e.message));setError(text(lang,short?'رصيدك من الحبر لا يكفي.':'تعذّر إتمام الشراء، حاول مجددًا.',short?'Not enough Ink.':'Could not complete the purchase. Try again.'));}
+      }catch(e){setLedger('failed');setConfirmInk(false);const short=/not enough ink/i.test(String(e&&e.message));setError(text(lang,short?'رصيدك من الحبر لا يكفي.':'تعذّر إتمام الشراء، حاول مجددًا.',short?'Not enough Ink.':'Could not complete the purchase. Try again.'));}
       finally{setSaving(false);setConfirmInk(false);}
     }
     async function purchase(restore=false){
@@ -648,9 +782,9 @@
     }
     async function apply(id, component) {
       if (saving) return;
-      setSaving(true);setError('');setStatus('');
+      setPlain(false);setSaving(true);setError('');setStatus('');
       try {
-        const result = await applyDecoration(id,component,request.owner);
+        const result = await applyDecoration(id,component,request.owner,pack?.id);
         if (!result.current) {setRequest(null);return;}
         setEquipped(result.decoration);
         if (id) {const next=[...new Set([...readCollected(root.localStorage,request.owner),id])];if(writeCollected(root.localStorage,request.owner,next))setCollected(next);}
@@ -665,49 +799,73 @@
       if (!writeWishlist(root.localStorage, request.owner, next)) return setError(text(lang,'تعذر حفظ المفضلة.','Could not save the wishlist.'));
       setWishlist(next); setError('');
     }
-    const detailTag = pack && badge(pack,newestKey(offeredBundles()));
-    const applyLabel = pack && (saving ? text(lang,'جارٍ التأكيد','Confirming') : !purchased ? (confirmInk ? text(lang,'تأكيد الشراء · ','Confirm · ') : text(lang,'شراء · ','Buy · '))+priceLabel(pack,lang,storePrices) : isEquipped ? text(lang,'مطبّقة','Applied') : text(lang,part === 'all' ? 'تطبيق الحزمة' : 'تطبيق هذا الجزء',part === 'all' ? 'Apply collection' : 'Apply this part'));
+    const summary = pack && (!purchased || pack.free ? priceLabel(pack,lang,storePrices)
+      : pack.inkPrice && root.LorefyBackend?.mode==='demo' ? text(lang,'تجربة مجانية','Demo access') : text(lang,'تملكها','Owned'));
+    const applyLabel = pack && (saving ? text(lang,'جارٍ التأكيد','Confirming') :
+      waiting ? text(lang,'جارٍ التحقق','Checking') : checkInk ? text(lang,'تحديث الرصيد','Refresh') : !purchased ? inkShort>0 ? text(lang,'اكسب الحبر','Earn Ink') : confirmInk ? text(lang,'تأكيد الشراء','Confirm purchase') : text(lang,'شراء الحزمة','Buy bundle') :
+      isEquipped ? text(lang,'مطبّقة','Applied') : text(lang,part === 'all' ? 'تطبيق الحزمة' : 'تطبيق القطعة',part === 'all' ? 'Apply bundle' : 'Apply part'));
+    const feedback = checkInk && !waiting && !error ? h('p',{className:'lf-shop-error',role:'alert'},text(lang,'حدّث الرصيد وتحقّق من ملكية الحزمة قبل الشراء.','Refresh balance and ownership before buying.')) : error ? h('p',{className:'lf-shop-error',role:'alert'},error) :
+      status && h('p',{className:'lf-shop-status',role:'status'},status);
     const content = h('div', {className:'lf-shop-overlay', 'data-no-translate':'1', dir:lang === 'en' ? 'ltr' : 'rtl'},
       h('section', {className:'lf-shop-dialog lf-store-v2', role:'dialog', 'aria-modal':true, 'aria-labelledby':'lf-shop-title', ref:host,'data-store-screen':pack?'detail':'catalog'},
         h('header', {className:'lf-shop-header'},
-          h('button', {type:'button', className:'lf-shop-icon-button', ref:closeButton, onClick:() => pack ? setSelection(null) : setRequest(null),
+          h('button', {type:'button', className:'lf-shop-icon-button', ref:closeButton, disabled:saving, onClick:() => {setError('');setStatus('');setConfirmInk(false);if(pack)setSelection(null);else setRequest(null);},
             'aria-label':text(lang,pack ? 'رجوع إلى الحزم' : 'إغلاق المتجر',pack ? 'Back to collections' : 'Close shop'), title:text(lang,pack?'رجوع':'إغلاق',pack?'Back':'Close')}, icon(pack?(lang === 'en' ? 'ChevronLeft' : 'ChevronRight'):'X',20)),
           h('h1', {id:'lf-shop-title'},pack?pack.collection[lang]:text(lang,'متجر الزينة','Decoration Store')),
-          !pack && inkOn ? h('button', {type:'button', className:'lf-store-balance', onClick:() => {browseScroll.current=0;setTab('ink');},
+          !pack && inkOn ? h('button', {type:'button', className:'lf-store-balance', onClick:() => {switchTab('ink');},
             'aria-label':balance == null ? text(lang,'رصيد الحبر','Ink balance') : text(lang,'رصيدك ','Your balance: ')+inkNumber(lang,balance)+text(lang,' حبر',' Ink')},
             inkMark(18), h('bdi', null, balance == null ? '—' : inkNumber(lang,balance))) :
-          h('button', {type:'button', className:'lf-shop-icon-button', onClick:() => pack?toggleWishlist(pack.id):setTab('saved'), 'aria-pressed':pack?wishlist.includes(pack.id):undefined,
+          h('button', {type:'button', className:'lf-shop-icon-button', onClick:() => pack?toggleWishlist(pack.id):switchTab('saved'), 'aria-pressed':pack?wishlist.includes(pack.id):undefined,
             'aria-label':pack?text(lang,'حفظ في المفضلة: ','Wishlist: ')+pack.names[lang]:text(lang,'المحفوظات','Saved collections'), title:text(lang,pack?'حفظ':'المحفوظات',pack?'Save':'Saved collections')}, icon('Bookmark',19))),
         h('div', {className:'lf-shop-body', ref:body}, pack ? h(R.Fragment,null,
           h('div',{className:'lf-shop-preview-stage',style:packStyle(pack)},
-            h(ProfilePreview, {key:pack.id+':'+replay,pack, profile:request.profile, part, replay,onRetry:()=>setReplay(value=>value+1)})),
+            h(ProfilePreview, {key:pack.id+':'+replay+':'+plain,pack,equipped, profile:request.profile, part:plain?'none':part, replay,onRetry:()=>setReplay(value=>value+1)})),
           h('div', {className:'lf-shop-detail'},
             h('div', {className:'lf-shop-detail-title'}, h('h2',null,pack.names[lang]),
-              detailTag&&h('span',{className:'lf-store-product-badge'},text(lang,...detailTag))),
+              h('div',{className:'lf-store-preview-actions'},
+                h('button',{type:'button','aria-pressed':plain,onClick:()=>{setPlain(value=>!value);setConfirmInk(false);}},
+                  icon('Eye',16),plain?text(lang,'عرض الزينة','Decorated'):text(lang,'بدون زينة','Original')),
+                pack.parts.includes('effect')&&(part==='effect'||part==='all')&&h('button',{type:'button','aria-label':text(lang,'إعادة المعاينة','Replay preview'),onClick:()=>{setPlain(false);setReplay(value=>value+1);}},icon('RotateCcw',18)))),
+            pack.story && h('p',{className:'lf-store-storyline'},text(lang,...pack.story)),
             h('div', {className:'lf-shop-parts',role:'group','aria-label':text(lang,'أجزاء الحزمة','Bundle components')},
-              [['all','الحزمة','Bundle'],['frame','إطار الصورة','Avatar frame'],['page','إطار الصفحة','Profile frame'],['effect','التأثير','Effect'],['nameplate','لوحة الاسم','Nameplate'],['theme','الثيم','Theme']].filter(([value])=>value==='all'||pack.parts.includes(value)).map(([value,ar,en]) =>
-                h('button',{key:value,type:'button','aria-pressed':part === value,onClick:() => {setPart(value); setReplay(count => count + 1);setStatus('');setError('');setConfirmInk(false);}},h('span',null,text(lang,ar,en))))),
-            h('ul', {className:'lf-shop-includes'},
-              h('li',null,icon('CircleUserRound',17),text(lang,'إطار متحرك لصورتك الشخصية','Animated avatar frame')),
-              pack.parts.includes('page')&&h('li',null,icon('PanelTop',17),text(lang,'إطار يحيط بصفحة بروفايلك','A frame around your profile page')),
-              pack.parts.includes('effect')&&pack.renderer==='studio'&&h('li',null,icon('Sparkles',17),text(lang,'تأثير يملأ البروفايل عند فتحه','An effect that fills your profile as it opens')),
-              pack.parts.includes('nameplate')&&h('li',null,icon('Type',17),text(lang,'لوحة متحركة خلف اسمك','An animated plate behind your name')),
-              pack.parts.includes('theme')&&h('li',null,icon('Palette',17),text(lang,'ثيم يلوّن صفحتك بألوان الحزمة','A theme that tints your page in its colours')),
-              h('li',null,icon('Eye',17),text(lang,'يراه زوار بروفايلك','Visible to profile visitors'))),
-            pack.parts.includes('effect')&&h('button',{className:'lf-shop-replay',type:'button',onClick:() => setReplay(value => value + 1)},icon('RotateCcw',16),text(lang,'إعادة المعاينة','Replay preview')))) :
+              components.filter(([value])=>value==='all'||pack.parts.includes(value)).map(([value,ar,en]) =>
+                h('button',{key:value,type:'button',disabled:saving,'aria-pressed':part === value,onClick:() => {setPlain(false);setPart(value); setReplay(count => count + 1);setStatus('');setError('');setConfirmInk(false);}},h('span',null,text(lang,ar,en))))),
+            h('p',{className:'lf-store-caption'},part==='all'
+              ? text(lang,'تطبيق الحزمة يستبدل الزينة الحالية.','Applying a bundle replaces your current decorations.')
+              : text(lang,'تطبيق هذه القطعة يحافظ على بقية زينتك.','Applying this part keeps your other decorations.')),
+            h('details',{className:'lf-store-info'},
+              h('summary',null,text(lang,'كيف تظهر الزينة؟','How decorations appear')),
+              h('ul',{className:'lf-shop-includes'},
+                components.slice(1).filter(([key])=>pack.parts.includes(key)).map(([key])=>
+                  h('li',{key},icon('Check',16),text(lang,...componentDescriptions[key]))),
+                h('li',null,icon('Eye',17),text(lang,'يراها زوار بروفايلك','Visible to profile visitors')))))) :
           h(R.Fragment,null,
             h('div', {className:'lf-shop-tabs',role:'group','aria-label':text(lang,'عرض المتجر','Shop view')},
-              [['collections','المتجر','Store'],['owned','مجموعتي','My collection'],['saved','المحفوظات','Saved'],...(inkTabAvailable()?[['ink','الحبر','Ink']]:[])].map(([value,ar,en]) => h('button',{key:value,type:'button','aria-pressed':tab === value,onClick:() => {browseScroll.current=0;setTab(value);}},value==='ink'&&inkMark(15),text(lang,ar,en),value === 'saved' && wishlist.length>0 && h('span',null,wishlist.length)))),
-            tab==='ink'&&inkTabAvailable()?h(InkPage,{lang,ink,reload:loadInk}):h(Catalog, {lang, profile:request.profile, wishlist, onSelect:selected, onWishlist:toggleWishlist,view:tab==='ink'?'collections':tab,owned:[...owned,...inkOwned],collected:[...new Set([...collected,...Object.values(equipped).filter(Boolean)])],prices:storePrices,equipped,catalogState,onCatalogState:setCatalogState,onBrowse:()=>{browseScroll.current=0;setCatalogState({collection:'all',query:'',sort:'newest',freeOnly:false});setTab('collections');}})),
+              [['collections','المتجر','Store'],['owned','مجموعتي','Mine'],['saved','المحفوظات','Saved'],...(inkOn||previewInk?[['ink','الحبر','Ink']]:[])].map(([value,ar,en]) => h('button',{key:value,type:'button','aria-pressed':tab === value,onClick:() => {switchTab(value);}},text(lang,ar,en),value === 'saved' && wishlist.length>0 && h('span',null,wishlist.length)))),
+            tab==='ink'&&(inkOn||previewInk)?h(InkPage,{lang,ink:previewInk?{balance:0,history:[]}:ink,readOnly:previewInk,reload:loadInk,goal,
+              onShop:()=>{switchTab('collections');setCatalogState({...initialFilters,collection:'studio'});},onReturn:()=>{switchTab('collections');setSelection(goal.id);setPart('all');setPlain(false);setGoal(null);}}):h(Catalog, {lang, profile:request.profile, wishlist, onSelect:selected, onWishlist:toggleWishlist,view:tab==='ink'?'collections':tab,owned:[...owned,...inkOwned],collected:[...new Set([...collected,...Object.values(equipped).filter(Boolean)])],prices:storePrices,equipped,catalogState,onCatalogState:setCatalogState,onBrowse:()=>{browseScroll.current=0;setCatalogState(initialFilters);setTab('collections');}})),
           !pack && tab!=='ink' && storePurchasesEnabled() && hasPaidOffers() && h('button',{type:'button',className:'lf-shop-replay lf-store-restore',disabled:saving,onClick:()=>purchase(true)},icon('RotateCcw',16),text(lang,'استعادة المشتريات','Restore purchases')),
-          error && h('p',{className:'lf-shop-error',role:'alert'},error),status && h('p',{className:'lf-shop-status',role:'status'},status)),
+          !pack && feedback),
         pack && h('footer', {className:'lf-shop-footer'},
+          feedback,
+          !purchased && pack.inkPrice && balance!==null && h('div',{className:'lf-store-cost'},
+            h('span',null,inkMark(16),text(lang,'رصيدك ','Balance '),inkNumber(lang,balance)),
+            inkShort>0 ? h('strong',null,text(lang,'ينقصك ','Short by '),inkNumber(lang,inkShort))
+              : confirmInk && h('span',null,text(lang,'بعد الشراء ','After purchase '),inkNumber(lang,balance-pack.inkPrice))),
           h('div',{className:'lf-shop-order-summary'},
-            h('div',null,h('strong',null,priceLabel(pack,lang,storePrices)),
-              h('small',null,text(lang,part==='all'?'الحزمة الكاملة':'القطعة المختارة',part==='all'?'Complete collection':'Selected part'),' · ',pack.free?text(lang,'مجانية حاليًا','Free for now'):pack.inkPrice?text(lang,'بالحبر · مرة واحدة','With Ink · once'):storePurchasesEnabled()?text(lang,'شراء مرة واحدة','One-time purchase'):text(lang,'من مجموعتك','In your collection'))),
-            h('button',{type:'button',className:'lf-shop-apply',disabled:saving || (purchased&&isEquipped),onClick:() => purchased?apply(pack.id,part):purchase()},
-              icon(isEquipped&&purchased ? 'Check' : purchased?'Sparkles':'ShoppingBag',17),applyLabel)),
-          Object.values(equipped).some(Boolean) && h('button',{type:'button',className:'lf-shop-remove',disabled:saving,onClick:() => apply(null,'all')},text(lang,'إزالة الزينة من بروفايلي','Remove decorations from my profile')))));
+            h('div',null,h('strong',null,summary),
+              h('small',null,!purchased ? text(lang,'شراء الحزمة كاملة','Buy full bundle') :
+                text(lang,...components.find(([key])=>key===part).slice(1)))),
+            h('button',{type:'button',className:'lf-shop-apply',disabled:saving || waiting || (purchased&&isEquipped),
+              onClick:() => {
+                if(purchased)return apply(pack.id,part);
+                if(checkInk){setLedger('pending');setError('');loadInk();return;}
+                if(inkShort>0){setGoal(pack);setSelection(null);switchTab('ink');return;}
+                purchase();
+              }},icon(isEquipped&&purchased?'Check':purchased?'Sparkles':inkShort>0?'BookOpen':'ShoppingBag',17),applyLabel)),
+          confirmInk && h('button',{type:'button',className:'lf-shop-remove',disabled:saving,onClick:()=>setConfirmInk(false)},text(lang,'إلغاء','Cancel')),
+          (isEquipped || (part==='all' && Object.values(equipped).includes(pack.id))) && h('button',{type:'button',className:'lf-shop-remove',disabled:saving,onClick:()=>apply(null,part)},
+            part==='all'?text(lang,'إزالة قطع هذه الحزمة','Remove this bundle’s parts'):text(lang,'إزالة هذه القطعة','Remove this part')))));
     return root.ReactDOM.createPortal(content, root.document.querySelector('.lf-app'));
   }
   function start() {
@@ -875,5 +1033,5 @@
     };
     if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded',boot,{once:true}); else boot();
   }
-  return Object.freeze({get bundles(){return bundles;},get offered(){return offeredBundles();},collectionKey,filterCatalog,featuredStory,avatarFrame,installShopCatalog,installRestoration,installCraftedCollections,installStudioCollections,nameplate,installHalloweenCollections,installAtelierCollections,installElvenCollections,installLocalCollections,installBetaCollections,isLocalLab,findBundle,isAvailable,DECORATION_KEY,normalizeDecoration,readDecoration,applyDecoration,frameGeometry,avatarSize,connectionInset,previewParts,readWishlist,writeWishlist,readCollected,writeCollected,priceLabel,Catalog,ProfilePreview,Entry,Shop,open,start});
+  return Object.freeze({get bundles(){return bundles;},get offered(){return offeredBundles();},collectionKey,filterCatalog,inkStatement,featuredStory,avatarFrame,installShopCatalog,installRestoration,installCraftedCollections,installStudioCollections,nameplate,installHalloweenCollections,installAtelierCollections,installElvenCollections,installLocalCollections,installBetaCollections,isLocalLab,findBundle,isAvailable,DECORATION_KEY,normalizeDecoration,readDecoration,applyDecoration,frameGeometry,avatarSize,connectionInset,previewParts,readWishlist,writeWishlist,readCollected,writeCollected,priceLabel,Catalog,ProfilePreview,Entry,Shop,open,start});
 });

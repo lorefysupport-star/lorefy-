@@ -238,3 +238,9 @@ frames with actual body deformation and independent bitmap ornaments. Only these
 six bypass reduced-motion freezing at owner request. Shared offscreen/background
 pause and older preferences remain. Browser coverage:36 public-fixture cases,
 not a physical-device or production certificate.
+
+2026-12-13 — Fourteen built-in color families plus Classic and Custom. The picker previews each light or dark ramp. Public projection for the nine additional families requires migration 20261213120000_extended_preset_themes.sql. Verified locally with PGlite, including repeated application.
+
+2026-12-13 — Storefront now filters by component, displays compact featured art, and previews selected parts with the reader's other equipped items. A single piece can be removed without clearing the rest. A blank static Studio thumbnail came from ResizeObserver clearing the bitmap after its first render. The frame renderer repaints still and reduced-motion art on resize. Ink details check the ledger before offering checkout, preview the remaining balance on confirmation, and link to wallet progress when short. Live entitlements still come from the existing backend.
+
+Ink wallet (2026-12-13): owner-scoped balance, shared weekly InkCard, Studio and confirmed freeze, filtered totals for up to 50 latest ledger entries. Local demo is read-only. Existing server rewards and prices unchanged.

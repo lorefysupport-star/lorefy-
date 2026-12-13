@@ -4,12 +4,12 @@ const fs = require('node:fs');
 const { PGlite } = require('@electric-sql/pglite');
 const design = require('../modules/lorefy-design-system.js');
 
-const names = ['teal', 'violet', 'blue', 'orange', 'pink'];
+const names = ['teal', 'violet', 'blue', 'orange', 'pink', 'ruby', 'coral', 'honey', 'olive', 'pine', 'lagoon', 'indigo', 'mocha', 'slate'];
 const modes = names.flatMap(name => [name + '-light', name + '-dark']);
 const lum = hex => { const c = hex.slice(1).match(/../g).map(v => parseInt(v, 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
 const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
 
-test('five preset themes each have light and dark, and keep their name across mode switches', () => {
+test('all preset themes each have light and dark, and keep their name across mode switches', () => {
   assert.deepEqual(design.themes().map(t => t.id), names);
   for (const mode of modes) {
     assert.equal(design.normalizeMode(mode), mode);
@@ -40,7 +40,7 @@ test('profile editor validates the username next to the field', () => {
   assert.match(app, /id:"lf-pe-username-help",className:"lf-pe-help"\+\(peHandleOk\?"":" is-error"\)/);
   const css = fs.readFileSync('styles/lorefy-soft-themes.css', 'utf8');
   assert.match(css, /prefers-reduced-motion: reduce/);
-  for (const file of ['index.html', 'sw.js']) assert.ok(fs.readFileSync(file, 'utf8').includes('styles/lorefy-soft-themes.css?v=20261205-soft-themes-v1'), file);
+  for (const file of ['index.html', 'sw.js']) assert.ok(fs.readFileSync(file, 'utf8').includes('styles/lorefy-soft-themes.css?v=20261213-settings-01'), file);
 });
 
 test('visitors see preset themes; unknown values still fall back to dark', async () => {
@@ -61,11 +61,14 @@ test('visitors see preset themes; unknown values still fall back to dark', async
     const migration = fs.readFileSync('supabase/migrations/20261205180000_preset_themes.sql', 'utf8');
     await db.exec(migration);
     await db.exec(migration);
+    const extension=fs.readFileSync('supabase/migrations/20261213120000_extended_preset_themes.sql','utf8');
+    await db.exec(extension);
+    await db.exec(extension);
     const theme = async value => {
       await db.query('insert into public.user_state values($1,$2::jsonb) on conflict (user_id) do update set data=excluded.data', [owner, JSON.stringify({ 'lorefy.ui.theme.v1': value })]);
       return (await db.query('select public.get_public_profile_appearance($1)->>\'theme\' as t', [owner])).rows[0].t;
     };
-    assert.equal(await theme('teal-dark'), 'teal-dark');
+    for(const mode of modes)assert.equal(await theme(mode),mode);
     assert.equal(await theme('pink-light'), 'pink-light');
     assert.equal(await theme('pink'), 'pink');
     assert.equal(await theme('teal-dusk'), 'dark');

@@ -11,10 +11,18 @@
     violet:['#B79AFF','#C9AEFF','#D9C5FF','#E6D9FF','#F2ECFF','#FAF7FF'],
     blue:['#78C6FF','#9DD7FF','#BCE7FF','#D6F0FF','#EAF7FF','#F5FBFF'],
     orange:['#FFB347','#FFC76B','#FFD895','#FFE4B3','#FFF2D9','#FFF9ED'],
-    pink:['#FF5CA8','#FF7DB9','#FFA6D0','#FFC7E4','#FFE3F1','#FFF5FA']
+    pink:['#FF5CA8','#FF7DB9','#FFA6D0','#FFC7E4','#FFE3F1','#FFF5FA'],
+    ruby:['#D52D54','#ED5573','#F8879B','#FFB6C2','#FFDFE5','#FFF5F6'],
+    coral:['#FA6341','#FF8464','#FFA48C','#FFC7B7','#FFE2D8','#FFF6F1'],
+    honey:['#D59808','#F5BB21','#FFD950','#FFE98C','#FFF4C6','#FFFBE9'],
+    olive:['#758932','#95AD48','#B3C86A','#D4E497','#EBF2CA','#F8FAEF'],
+    pine:['#277144','#389959','#68C481','#9FDFB2','#D3F0DB','#F1FAF3'],
+    lagoon:['#03879E','#10AEC3','#42D0DC','#91E7EC','#CCF6F7','#EEFCFD'],
+    indigo:['#4652CD','#6879F0','#939FFF','#BEC6FF','#E2E6FF','#F4F5FF'],
+    mocha:['#895338','#B47650','#CF9B76','#E7C1A4','#F5E2D1','#FCF7F1'],
+    slate:['#50647D','#7087A3','#97ACC3','#BCCDDD','#DFE8F1','#F4F7FA']
   };
-  var PRESET_MODE = /^(teal|violet|blue|orange|pink)-(light|dark)$/;
-
+  var PRESET_MODE = new RegExp('^('+Object.keys(PRESETS).join('|')+')-(light|dark)$');
   // React and the imperative screens use the same semantic palette.
   function normalizeMode(value) {
     if (value === false || value === 'light') return 'light';
@@ -89,8 +97,8 @@
     var vivid=r.slice().sort(function(a,b){var x=rgb(a),y=rgb(b);return (Math.max.apply(0,y)-Math.min.apply(0,y))-(Math.max.apply(0,x)-Math.min.apply(0,x));})[0];
     var p=Object.assign({},base,{preset:name,ramp:r.slice()});
     if(dark){
-      p.bg=mix('#000000',vivid,.09);p.card=p.card2=p.sheet=mix('#000000',vivid,.15);
-      p.card3=p.field=p.fill=p.elevated=mix('#000000',vivid,.23);p.fill2=mix('#000000',vivid,.12);
+      p.bg=mix('#0C0C10',vivid,.075);p.card=p.card2=p.sheet=mix('#15151B',vivid,.13);
+      p.card3=p.field=p.fill=p.elevated=mix('#1A1A20',vivid,.19);p.fill2=mix('#111116',vivid,.11);
       p.accent=p.accentText=p.rating=vivid;p.accentSoft=mix(p.bg,vivid,.24);
       p.text=mix(r[5],'#ffffff',.4);p.text2=mix(r[4],'#ffffff',.25);p.sub=p.sub2=p.placeholder=mix(r[3],p.bg,.3);
       p.border=mix(p.bg,vivid,.2);p.hairline=mix(p.bg,vivid,.32);
@@ -100,10 +108,10 @@
       p.card3=p.field=p.fill=mix(r[5],r[4],.55);p.fill2=mix(r[5],r[4],.25);
       p.accent=p.accentText=p.rating=r[0];p.accentSoft=mix(r[4],r[3],.35);
       p.text=mix('#000000',r[0],.22);p.text2=mix('#000000',r[0],.36);p.sub=p.sub2=p.placeholder=mix('#000000',r[0],.5);
-      p.border=mix(r[5],r[3],.45);p.hairline=mix(r[4],r[3],.5);
+      p.border=mix(p.bg,p.text,.12);p.hairline=mix(p.bg,p.text,.18);
       p.shadow='0 14px 34px '+rgba(vivid,.2);p.scrim=rgba(mix('#000000',r[0],.3),.4);
     }
-    p.trackOff=p.hairline;p.toggleBg=p.border;
+    p.trackOff=mix(p.bg,p.text,dark?.32:.27);p.toggleBg=p.trackOff;
     p.blue=p.green=p.accent; // supplementary accents follow the theme, as the old pink theme did
     p.navBg=rgba(p.card,.96);p.barBg=rgba(p.bg,.97);
     return p;

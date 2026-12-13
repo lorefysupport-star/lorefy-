@@ -40,7 +40,7 @@ function harness(options = {}) {
     render(id = 'reader-a') {
       cursor = 0;
       renderedReviews.length = 0;
-      const tree = window.LorefyPublicProfile({ profile: { ...options.profile, id, username: id }, workById: options.workById || (() => null),
+      const tree = window.LorefyPublicProfile({ profile: { ...options.profile, id, username: id }, viewerLibrary:options.viewerLibrary, workById: options.workById || (() => null),
         renderReview: row => { renderedReviews.push(row); return React.createElement('article', {id:row.id}); } });
       for (const node of nodes(tree)) if (node.props.ref && node.props.className === 'lf-reader-modal') node.props.ref.current = options.dialog || null;
       for (const effect of effects) {
@@ -74,8 +74,9 @@ async function collectionFixture(size=1000) {
 test('a cached library cannot open while its reader snapshot is still being verified',()=>{
  const app=harness({profile:{library_entries:{work:'Read'}},workById:id=>({id,title:'Cached'})});
  app.window.document={documentElement:{lang:'ar'},querySelector:()=>null};app.window.dispatchEvent=()=>{};app.window.CustomEvent=class{};app.window.LorefyI18n={readingStatusLabel:v=>v};
- const open=nodes(app.render()).find(n=>n.props['data-library-view-all']);assert.equal(open.props.disabled,true);
- open.props.onClick();assert.equal(dialog(app.render()),undefined);
+ const tree=app.render();
+ assert.equal(nodes(tree).some(n=>n.props['data-library-view-all']||n.props.className?.startsWith('lf-reader-library-card')),false);
+ assert.equal(dialog(tree),undefined);
 });
 test('visitor library renders bounded batches and searches the entire collection',async()=>{
  const {app}=await collectionFixture();
@@ -327,4 +328,43 @@ test('the profile shows before its images are signed, keeping the avatar already
   const tree = app.render();
   assert.ok(srcs(tree).includes('https://storage.test/signed-avatar'));
   assert.ok(!srcs(tree).includes('https://feed.test/avatar.jpg'));
+});
+
+test('a private response cannot display cached profile data or reviews',async()=>{
+  const app=harness({profile:{name:'Cached reader',bio:'Cached bio'},rows:[{id:'r',user_id:'reader-a',is_public:true}]});
+  app.render();
+  app.requests[0].resolve({id:'reader-a',name:'Private reader',is_private:true});
+  await settle();
+  const tree=app.render();
+  assert.equal(tree.props['data-visitor-ready'],false);
+  assert.ok(!JSON.stringify(tree).includes('Cached bio'));
+  assert.ok(!JSON.stringify(tree).includes('Private reader'));
+  assert.equal(app.renderedReviews.length,0);
+});
+
+test('shared filter uses the same eligible titles as the score and new picks omit all saved works',async()=>{
+  const app=harness({viewerLibrary:{a:1,b:1,c:1,d:'wish'},workById:id=>({id,title:id})});
+  app.window.document={documentElement:{lang:'en'},querySelector:()=>null};
+  app.window.LorefyProductCore=require('../modules/lorefy-product-core');
+  app.window.LorefyI18n={readingStatusLabel:v=>v};
+  app.render();
+  app.requests[0].resolve({id:'reader-a',library_entries:{a:1,b:1,d:1,e:1}});
+  await settle();
+  const tree=app.render();
+  const actions=nodes(tree).find(n=>n.props.className==='lf-reader-primary-actions');
+  const ring=nodes(actions).find(n=>n.props.className==='lf-pair');
+  assert.equal(ring.props['data-taste-score'],57);
+  assert.equal(dialog(tree),undefined);
+  ring.props.onClick();
+  const sheet=dialog(app.render());
+  assert.ok(nodes(sheet).some(n=>n.props.className==='lf-pair-body'));
+  sheet.props.onClick();
+  assert.equal(dialog(app.render()),undefined);
+  nodes(tree).find(n=>n.props['data-library-view-all']).props.onClick();
+  const filter=i=>{
+    nodes(dialog(app.render())).find(n=>n.props.className==='lf-visit-filters').children[i].props.onClick();
+    return nodes(dialog(app.render())).filter(n=>n.props.className?.startsWith('lf-reader-library-card')).map(n=>n.props.key);
+  };
+  assert.deepEqual(filter(1),['a','b']);
+  assert.deepEqual(filter(2),['e']);
 });

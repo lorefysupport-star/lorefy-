@@ -165,3 +165,8 @@ test('list search covers names, description and saved titles without changing fo
   for(const q of ['اعمال','مفضلة','SCI-fi',' emile ',''])assert.equal(api.matchesFolder(row,q),true);
   assert.equal(api.matchesFolder(row,'missing'),false);
 });
+
+test('visitor activity omits private and deleted reviews and nonpublic posts',()=>{
+  const reviews=[{id:'1',is_public:false},{id:'2',private:true},{id:'3',is_deleted:true},{id:'4'}].map(r=>({...r,userId:'a'}));
+  assert.deepEqual(api.profileEntries([{id:'p',user_id:'a',is_public:false}],reviews,{id:'a'},false).map(e=>e.id),['review:4']);
+});

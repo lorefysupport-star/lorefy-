@@ -155,3 +155,18 @@ test('new bundle and part previews clear stale success messages',()=>{
   detail.nodes.find(node=>node.type==='button'&&node.children.some(child=>child&&child.children&&child.children.includes('Avatar frame'))).props.onClick();
   assert.ok(detail.changes.some(change=>change.index===9&&change.value===''));
 });
+
+test('removing a specific piece or bundle preserves pieces from other designs',async()=>{
+  const s=setup();
+  await s.api.applyDecoration('observatory','all','a');
+  await s.api.applyDecoration('blossom','frame','a');
+  await s.api.applyDecoration(null,'page','a');
+  const first=s.api.readDecoration(s.storage,'a');
+  assert.equal(first.page,null);
+  assert.equal(first.frame,'blossom');
+  assert.equal(first.effect,'observatory');
+  await s.api.applyDecoration(null,'all','a','observatory');
+  const next=s.api.readDecoration(s.storage,'a');
+  assert.equal(next.effect,null);
+  assert.equal(next.frame,'blossom');
+});

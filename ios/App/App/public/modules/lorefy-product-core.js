@@ -316,25 +316,58 @@
     }
     return attributed.sort(function (a,b) { return (Number(a.yr || a.year) || 9999) - (Number(b.yr || b.year) || 9999); });
   }
-  // Two readers' taste: shared works (library or favorites) and how alike their genre mix is.
-  // Each side needs 3+ works; the score is 0-100, favorites shared by both lead the list.
+  // Compare reading histories, never the order or layout of a public shelf.
   function tasteMatch(mine, theirs, workById) {
-    function ids(side) { return new Set(Object.keys(side && side.library || {}).concat(side && side.favorites || []).map(String)); }
-    var a = ids(mine), b = ids(theirs);
-    if (a.size < 3 || b.size < 3) return null;
-    function genres(set) {
-      var counts = {};
-      set.forEach(function (id) { var w = workById(id); (w && w.genres || []).forEach(function (g) { counts[g] = (counts[g] || 0) + 1; }); });
-      return counts;
+    function history(side) {
+      const favorites = new Set((Array.isArray(side?.favorites) ? side.favorites : [])
+        .filter(id => typeof id === 'string' || typeof id === 'number').map(id => String(id).trim()).filter(Boolean));
+      const ids = new Set(favorites);
+      for (const [id, status] of Object.entries(side?.library || {})) {
+        if (id.trim() && status && !/^(قائمة الأمنيات|أرغب بالقراءة|توقف نهائي|توقفت نهائيًا|wish|planned|dropped|want to read)$/i.test(String(status).trim())) {
+          ids.add(id.trim());
+        }
+      }
+      return { ids, favorites };
     }
-    var ga = genres(a), gb = genres(b), dot = 0, na = 0, nb = 0, genre = '', best = 0;
-    Object.keys(ga).forEach(function (g) { na += ga[g] * ga[g]; if (gb[g]) { dot += ga[g] * gb[g]; if (Math.min(ga[g], gb[g]) > best) { best = Math.min(ga[g], gb[g]); genre = g; } } });
-    Object.keys(gb).forEach(function (g) { nb += gb[g] * gb[g]; });
-    var shared = Array.from(a).filter(function (id) { return b.has(id); });
-    var favA = new Set((mine.favorites || []).map(String)), favB = new Set((theirs.favorites || []).map(String));
-    shared.sort(function (x, y) { return (favA.has(y) && favB.has(y)) - (favA.has(x) && favB.has(x)); });
-    var overlap = shared.length / Math.min(a.size, b.size), cosine = na && nb ? dot / Math.sqrt(na * nb) : 0;
-    return { score: Math.round(100 * Math.min(1, 0.55 * Math.sqrt(overlap) + 0.45 * cosine)), shared: shared, genre: genre };
+    const a = history(mine), b = history(theirs);
+    if (Math.min(a.ids.size, b.ids.size) < 3) return null;
+
+    function distribution(ids) {
+      const counts = new Map();
+      let covered = 0;
+      for (const id of ids) {
+        const genres = workById(id)?.genres;
+        if (!Array.isArray(genres)) continue;
+        const tags = new Set(genres.filter(g => typeof g === 'string' && g.trim() &&
+          !/^(award:|الأكثر شيوع|الأكثر مبيع|جديد الإصدارات|popular$|best sellers?$|general$)|[0-9]{4}|award winner/i.test(g.trim())).map(g => g.trim()));
+        if (tags.size) covered++;
+        for (const tag of tags) counts.set(tag, (counts.get(tag) || 0) + 1 / tags.size);
+      }
+      const norm = Math.sqrt([...counts.values()].reduce((sum, n) => sum + n * n, 0));
+      return { counts, norm, enough:covered >= 3 && covered >= ids.size / 2 };
+    }
+    const left = distribution(a.ids), right = distribution(b.ids);
+    let dot = 0, best = 0, genre = '';
+    for (const [tag, weight] of left.counts) {
+      const other = right.counts.get(tag) || 0;
+      dot += weight * other;
+      const common = Math.min(weight, other);
+      if (common > best || (common === best && tag < genre)) {
+        best = common;
+        genre = tag;
+      }
+    }
+    const shared = [...a.ids].filter(id => b.ids.has(id));
+    const mutual = id => a.favorites.has(id) && b.favorites.has(id);
+    shared.sort((x, y) => Number(mutual(y)) - Number(mutual(x)));
+    const overlap = 2 * shared.length / (a.ids.size + b.ids.size);
+    const similarity = left.enough && right.enough ? Math.min(1, dot / (left.norm * right.norm)) : null;
+    const score = similarity === null ? overlap : 0.55 * overlap + 0.45 * similarity;
+    return {
+      score: Math.round(score * 100), shared, genre:similarity === null ? '' : genre,
+      workScore:Math.round(overlap * 100), genreScore:similarity === null ? null : Math.round(similarity * 100),
+      mine:a.ids.size, theirs:b.ids.size
+    };
   }
   return {
     tasteMatch: tasteMatch,

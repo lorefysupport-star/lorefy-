@@ -115,3 +115,16 @@ test('a failed chapter check still records its time, so the next works get their
   await sandbox.module.exports.checkChapters(1e9);
   assert.deepEqual(JSON.parse(store.get('lorefy.user.chapterWatch.v1'))['md-a1c7c817-4e59-43b7-9365-09675a149a6f'], { last: 7, at: 1e9 });
 });
+
+test('taste match is symmetric, ignores abandoned and planned titles, and falls back to overlap for sparse genres',()=>{
+  const a={library:{a:'تم القراءة',b:'reading',c:'قائمة الأمنيات',d:'توقف نهائي'},favorites:['a','a']};
+  const b={library:{a:1,b:1,c:1,d:1}};
+  const byId=id=>({genres:id==='a'?['Drama']:['الأكثر شيوعا']});
+  assert.equal(core.tasteMatch(a,b,byId),null);
+  a.favorites.push('c');
+  const match=core.tasteMatch(a,b,byId);
+  assert.deepEqual(match.shared,['a','c','b']);
+  assert.equal(match.genreScore,null);
+  assert.equal(match.score,86);
+  assert.equal(core.tasteMatch(b,a,byId).score,match.score);
+});

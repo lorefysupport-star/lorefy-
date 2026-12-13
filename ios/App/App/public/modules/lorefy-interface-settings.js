@@ -30,6 +30,43 @@
     if (event.key === MOTION_KEY) applyMotion();
   });
 
+  root.LorefyDeleteDialog = function DeleteDialog(p) {
+    const R=root.React, h=R.createElement, dialog=R.useRef(null), started=R.useRef(false);
+    const [state,setState]=R.useState('ready');
+    const t=(ar,en)=>p.language==='en'?en:ar;
+    const busy=state==='pending';
+    R.useEffect(()=>{
+      const node=dialog.current;
+      node.showModal();
+      return ()=>node.close();
+    },[]);
+    async function submit(){
+      if(started.current)return;
+      started.current=true;
+      setState('pending');
+      try { await p.remove(); }
+      catch(error){
+        started.current=false;
+        setState(['LOREFY_REAUTH_REQUIRED','LOREFY_SESSION_INVALID'].includes(error?.code)?'reauth':'failed');
+      }
+    }
+    return h('dialog',{ref:dialog,className:'lf-delete-dialog',dir:p.language==='en'?'ltr':'rtl',
+      'aria-labelledby':'lf-delete-title','aria-describedby':'lf-delete-impact','data-no-translate':'1',
+      onCancel:event=>{event.preventDefault();if(!busy)p.cancel();}},
+      h('h2',{id:'lf-delete-title'},t('حذف الحساب نهائيًا؟','Permanently delete account?')),
+      p.username && h('bdi',{dir:'ltr'},'@'+p.username),
+      h('p',{id:'lf-delete-impact'},p.demo
+        ? t('هذا حساب تجريبي. سيُمسح التقدم المحلي فقط.','This is a demo account. Only local progress will be cleared.')
+        : t('ستفقد ملفك ومكتبتك وتقدّمك ومراجعاتك ومنشوراتك وصورك. لا يمكن التراجع عن الحذف.',
+            'Your profile, library, reading progress, reviews, posts and images will be removed. This cannot be undone.')),
+      busy && h('p',{role:'status'},t('جارٍ حذف الحساب…','Deleting account…')),
+      state==='reauth' && h('p',{role:'alert'},t('سجّل الدخول مجددًا، ثم ارجع إلى الإعدادات وأكّد الحذف.','Sign in again, then return to Settings to confirm deletion.')),
+      state==='failed' && h('p',{role:'alert'},t('تعذّر تأكيد الحذف. تحقّق من اتصالك وحاول مجددًا.','Could not confirm deletion. Check your connection and try again.')),
+      h('button',{type:'button',disabled:busy,onClick:p.cancel},state==='reauth'?t('إغلاق','Close'):t('إلغاء','Cancel')),
+      state!=='reauth' && h('button',{type:'button',className:'lf-delete-confirm',disabled:busy,onClick:submit},
+        state==='failed'?t('إعادة المحاولة','Try again'):t('حذف الحساب','Delete account')));
+  };
+
   root.LorefyInterfaceSettings = function InterfaceSettings(p) {
     var R = root.React, h = R.createElement, english = p.language === 'en';
     var text = function (ar, en) { return english ? en : ar; };
@@ -47,7 +84,15 @@
     var options = views.options(p.language);
     var title = text('المظهر والتخصيص', 'Appearance & personalization');
     var themeLabels = {light:text('فاتح','Light'),dark:text('داكن','Dark')};
-    var themeNames = {classic:text('كلاسيكي','Classic'),teal:text('نعناعي','Mint'),violet:text('لافندر','Lavender'),blue:text('سماوي','Sky'),orange:text('مشمشي','Apricot'),pink:text('وردي','Rose'),custom:text('مخصص','Custom')};
+    var themeNames = {classic:text('كلاسيكي','Classic'),teal:text('نعناعي','Mint'),violet:text('لافندر','Lavender'),blue:text('سماوي','Sky'),orange:text('مشمشي','Apricot'),pink:text('وردي','Rose'),ruby:text('ياقوت','Ruby'),
+      coral:text('مرجان','Coral'),
+      honey:text('عسل','Honey'),
+      olive:text('زيتون','Olive'),
+      pine:text('صنوبر','Pine'),
+      lagoon:text('فيروز','Lagoon'),
+      indigo:text('نيلي','Indigo'),
+      mocha:text('موكا','Mocha'),
+      slate:text('صخر','Slate'),custom:text('مخصص','Custom')};
     var activeTheme = design.isPreset(p.appearance) ? design.presetName(p.appearance) : design.isCustom(p.appearance) ? 'custom' : 'classic';
     var activeBase = design.baseMode(p.appearance) === 'light' ? 'light' : 'dark';
     var themeCards = [{id:'classic',ramp:['#242426','#56565A','#9A9AA0','#CACACD','#EBEBEE','#F8F8FA']}].concat(design.themes());
@@ -153,8 +198,10 @@
             // Each card is the theme's own tonal ramp as stacked capsules.
             h('div',{className:'lf-theme-grid lf-appearance-options',role:'group','aria-label':text('ثيم التطبيق','App theme')},themeCards.map(function (theme) {
               var on = activeTheme===theme.id;
-              return h('button',{key:theme.id,type:'button','data-theme':theme.id,'aria-pressed':on,'aria-label':themeNames[theme.id],onClick:function () { chooseTheme(theme.id); }},
-                h('span',{className:'lf-theme-ramp','aria-hidden':true},theme.ramp.map(function (color,index) { return h('i',{key:index,style:{background:color}}); })),
+              var sample = design.palette(theme.id==='classic' ? activeBase : theme.id+'-'+activeBase);
+              var steps = activeBase==='dark' ? [sample.text,sample.sub,sample.accent,sample.field,sample.card,sample.bg] : theme.ramp;
+              return h('button',{key:theme.id,type:'button','data-theme':theme.id,style:{'--sample-bg':sample.bg,'--sample-ink':sample.text,'--sample-accent':sample.accent,'--sample-on':sample.onAccent},'aria-pressed':on,'aria-label':themeNames[theme.id],onClick:function () { chooseTheme(theme.id); }},
+                h('span',{className:'lf-theme-ramp','aria-hidden':true},steps.map(function (color,index) { return h('i',{key:index,style:{background:color}}); })),
                 h('span',{className:'lf-theme-name'},themeNames[theme.id]),
                 on && h('span',{className:'lf-theme-check','aria-hidden':true},icon('Check',13)));
             })),
