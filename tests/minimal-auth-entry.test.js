@@ -28,3 +28,14 @@ test('bootstrap keeps the selected feather signature without old loading artwork
 test('entry focus uses its own contrasting token after the shared stylesheet',()=>{
   assert.match(read('styles/lorefy-auth-flow.css'),/html \.lf-auth :is\(button,input\):focus-visible\s*\{[^}]*outline:\s*2px solid var\(--auth-action\)\s*!important/);
 });
+
+test('blocked web navigation releases provider buttons and cleans up on return',()=>{
+  const source=read('auth/lorefy-auth.js');
+  const effect=source.slice(source.indexOf('React.useEffect',source.indexOf('// A browser can decline')),source.indexOf('async function v(b){m(!0)'));
+  let cleanup,timeout,restore,busy=true,error='';
+  const d={LorefyBackend:{mode:'live'},setTimeout(fn,ms){assert.equal(ms,10000);timeout=fn;return 1;},clearTimeout(){timeout=null;},addEventListener(type,fn){assert.equal(type,'pageshow');restore=fn;},removeEventListener(){restore=null;}};
+  const run=()=>require('node:vm').runInNewContext(effect,{d,React:{useEffect(fn){cleanup=fn();}},p:true,x:'ar',m:v=>busy=v,y:v=>error=v});
+  run();timeout();assert.equal(busy,false);assert.match(error,/لم تفتح/);cleanup();
+  busy=true;error='';run();restore();cleanup();assert.equal(busy,false);assert.equal(error,'');assert.equal(timeout,null);
+  d.Capacitor={isNativePlatform:()=>true};run();assert.equal(timeout,null);
+});
