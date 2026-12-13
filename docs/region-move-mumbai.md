@@ -1,5 +1,7 @@
 # Moving Supabase from Singapore to Mumbai (2026-12-07)
 
+**Verified on 2026-12-13** — The active release configuration and both iOS web bundles target lorefy-mumbai (tutbvvpklyqtykqoacbz). The steps below are historical. The live notification trigger already targets Mumbai. The earlier SQL file 20260830083000_push_dispatch_webhook.sql contains the legacy host. Confirm the target before restoring any database from old migrations.
+
 Why: connection time from the owner's network is 51 ms to ap-south-1 (Mumbai) versus 169 ms to
 ap-southeast-1 (Singapore, current). Supabase offers no Gulf region. "Restore to a new project" keeps
 the same region, so the move is manual.

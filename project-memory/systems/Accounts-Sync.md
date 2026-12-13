@@ -123,3 +123,9 @@ is superseded by [[sessions/2026-10-29-Jikan-Retirement]], and its separate sear
 latency follow-up has source/browser evidence in [[sessions/2026-10-29-Search-Performance]].
 Apple server configuration, physical-device acceptance and installed-client
 release delivery remain open. Applied SQL history is preserved, not replayed.
+
+## Mumbai parity check, 2026-12-13
+
+Release configuration and both web bundles point at lorefy-mumbai. Verified against Git e93ee7ea and the live project. All 68 migration names and 35 literal RPC calls resolved. All six active functions matched the repository after trimming line whitespace. Compared 27 application tables, 70 indexes, 129 constraints, 53 policies and 20 triggers to Singapore. The legacy write freeze is absent and the webhook host is Mumbai. Do not replay the two local 20261205180000 migrations based on timestamp alone. The notification settings migration was recorded as 20261205132504.
+
+All three supabase/tests SQL files passed with rollback. Synthetic voting, community, inbox, push queue, ledger rewards, Studio purchase deduplication and freeze checks passed with rollback. Verified private buckets, media path fingerprints and publication membership. No real device delivery, Apple transaction, account deletion, ad payout, authentication login or secret values tested. Never merge legacy users based on count differences alone.

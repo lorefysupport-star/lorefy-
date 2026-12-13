@@ -592,3 +592,11 @@ approved a mockup plus a gaming-app reference (upcoming, new releases, friends, 
 - `lorefy-page-refresh.js`: the touch listener that can cancel a swipe exists only while a page is at its top.
 - Check: old and new code gave identical works, order and aliases over all 243 parts (141,182 works), in two loading orders. At 4x CPU the longest frame was 206 ms searching "one piece" and 562 ms searching "berserk" (the duplicate pass is still one block, 438 ms there). Old and new code side by side at full computer speed, total blocked time per search: 5098 -> 672, 5069 -> 208, 3392 -> 283 ms. Scroll and pull-to-refresh were tried with emulated touch.
 - Not checked: a real iPhone or Android phone, or a signed-in account with a large library.
+
+## 2026-12-13: blocked sign-in navigation, carried over from the Codex workspace
+
+- `auth/lorefy-auth.js` (`auth-01`, cache `lorefy-v748-auth-01`): on the web, if the Google or Apple page does not open within 10 seconds, the buttons work again and a clear message appears (AR and EN). Native apps are unaffected.
+- `AGENTS.md`, the region-move guide and the system notes now name Mumbai as the active project.
+- Local iPhone copies were regenerated: five untracked generated files were stale after the pull and failed the bundle sync test.
+- Check: full suite 3957 of 3958 before regenerating; the one failure (bundle sync) passed afterwards in a focused run.
+- Not checked: a real Google or Apple sign-in, or the visitor profile between two real accounts.
