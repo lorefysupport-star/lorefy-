@@ -66,6 +66,30 @@ function harness({local, remote, base = local, pending = {}, version = 2}) {
     offline: value => { offline = value; }, beforeRead: fn => { beforeRead = fn; }};
 }
 
+test('a rejected read-only write survives a same-owner upgrade and retries against the new region', async () => {
+  const base = {[library]: 'original', [lists]: 'old'};
+  const h = harness({local: {...base, [library]: 'edited'}, base, pending: {[library]: 'edited'},
+    remote: {...base, [lists]: 'new'}, version: 17});
+  const rpc = h.api.client.rpc;
+  h.api._stateBase = base;
+  h.api._stateVersion = 1;
+  h.api.client.rpc = async () => ({error: {code: '25006', message: 'read-only transaction'}});
+  await assert.rejects(h.api.push(), {code: '25006'});
+  assert.equal(h.api._syncStatus, 'pending');
+  assert.deepEqual(h.journal(), {[library]: 'edited'});
+
+  h.api.client.rpc = rpc;
+  assert.equal(await h.api.pull(owner), true);
+  assert.equal(h.storage.getItem(library), 'edited');
+  assert.equal(h.storage.getItem(lists), 'new');
+  assert.equal(await h.api.push(), true);
+  assert.equal(h.calls[0].expected_version, 17);
+  assert.deepEqual(h.calls[0].state_patch, {[library]: 'edited'});
+  assert.deepEqual(h.cloud(), {[library]: 'edited', [lists]: 'new'});
+  assert.deepEqual(h.journal(), {});
+  assert.equal(h.api._syncStatus, 'synced');
+});
+
 test('remote list deletion is adopted alongside an unrelated offline library edit', async () => {
   const h = harness({local: {[library]: 'offline-edit', [lists]: 'old-lists'},
     base: {[library]: 'old-library', [lists]: 'old-lists'},

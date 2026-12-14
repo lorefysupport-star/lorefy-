@@ -4,6 +4,11 @@
     "appVersionSource": "local"
   },
   "build": {
+    "internal": {
+      "extends": "production",
+      "distribution": "internal",
+      "environment": "production"
+    },
     "production": {
       "distribution": "store",
       "node": "22.14.0",

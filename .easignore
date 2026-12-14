@@ -1,4 +1,12 @@
 node_modules/
+.codex/
+.agents/
+supabase/.temp/
+credentials.json
+*.jks
+*.keystore
+key.properties
+keystore.properties
 ios-web/
 ios/App/App/public/
 output/*

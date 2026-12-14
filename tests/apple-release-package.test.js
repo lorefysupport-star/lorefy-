@@ -99,6 +99,10 @@ test("builds TestFlight from the complete Capacitor app instead of the Expo demo
   assert.equal(eas.cli.appVersionSource, "local");
   assert.equal(eas.build.production.ios.image, "latest");
   assert.equal(eas.build.production.ios.scheme, "App");
+  assert.equal(eas.build.production.distribution, "store");
+  assert.equal(eas.build.internal.extends, "production");
+  assert.equal(eas.build.internal.distribution, "internal");
+  assert.equal(eas.submit.internal, undefined);
   assert.match(eas.build.production.node, /^22\./);
   assert.equal(pkg.scripts["eas-build-post-install"], "npm run ios:sync");
 
@@ -226,7 +230,11 @@ test("includes Apple privacy, deletion, and review artifacts", () => {
     "tools/prepare-ios-web.mjs"
   ].forEach((relativePath) => assert.equal(exists(relativePath), true, relativePath));
 
-  assert.match(read("apple/PrivacyInfo.xcprivacy"), /NSPrivacyTracking/);
+  const manifest = read("apple/PrivacyInfo.xcprivacy");
+  assert.equal(read("ios/App/App/PrivacyInfo.xcprivacy"), manifest);
+  assert.match(manifest, /NSPrivacyTracking/);
+  assert.match(manifest, /NSPrivacyCollectedDataTypeProductInteraction/);
+  assert.match(manifest, /NSPrivacyCollectedDataTypePurchaseHistory/);
   assert.match(read("supabase/functions/delete-account/index.ts"), /auth\.admin\.deleteUser/);
 });
 

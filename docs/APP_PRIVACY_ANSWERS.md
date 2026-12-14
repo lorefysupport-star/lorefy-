@@ -1,6 +1,10 @@
 # Lorefy App Privacy Answers
 
-Use these answers in App Store Connect for the current beta build. Entered and published in App Store Connect on 2026-12-04 (12 data types, no tracking). Recheck them whenever an SDK or backend field changes.
+Read-only comparison on 2026-12-14 against [Lorefy in App Store Connect](https://appstoreconnect.apple.com/apps/6799704077/distribution/privacy). The published label lists 13 data types and no tracking. Recheck whenever an SDK or backend field changes.
+
+## Build 40 review
+
+The app manifest declares seven linked types including Product Interaction and Purchase History. The store label combines app and SDK uses. It also marks Advertising Data and Performance Data as linked. Verify those two flags and the advertising purposes against the signed build's SDK privacy report and the reward verification flow before certifying the label. The comparison did not change the published answers.
 
 ## Tracking
 
@@ -32,14 +36,18 @@ Use these answers in App Store Connect for the current beta build. Entered and p
 - Product Interaction: library state, favorites, reading progress, ratings, selected characters, and reading log are synchronized to the user's account.
 - Purpose: App Functionality and Analytics shown to that user.
 
-## Data collected by the Google Mobile Ads SDK (not linked to the user, not used for tracking)
+### Purchases
+
+- Purchase History is linked for App Functionality. Verified purchase and restoration records determine ownership.
+
+## Published answers covering Google Mobile Ads
 
 Source: Google's AdMob guide to Apple's App Store data disclosure. Recheck when the SDK or its settings change.
 
 - Location: Coarse Location (derived from the IP address). Purposes: Third-Party Advertising, Analytics.
 - Identifiers: Device ID (the identifier for vendor; no IDFA without the ATT prompt). Purposes: Third-Party Advertising, Analytics.
-- Usage Data: Advertising Data (not linked). Purposes: Third-Party Advertising, Analytics. Product Interaction stays in the linked section above, with Third-Party Advertising and Analytics added to its purposes (App Store Connect keeps one linked answer per data type).
-- Diagnostics: Crash Data, Performance Data, Other Diagnostic Data. Purpose: Analytics.
+- Advertising Data is marked linked for Third-Party Advertising and Analytics. Product Interaction also includes Third-Party Advertising alongside App Functionality and Analytics.
+- Performance Data is marked linked. Crash Data and Other Diagnostic Data are unlinked. All three list Third-Party Advertising and Analytics.
 
 ## Data not collected by Lorefy
 
@@ -53,7 +61,7 @@ Source: Google's AdMob guide to Apple's App Store data disclosure. Recheck when 
 
 - Account data remains until the user deletes the account or requests deletion.
 - Account deletion removes Supabase Auth, profile, synchronized state, community content covered by cascades, and private media.
-- For Sign in with Apple, the Apple refresh token is revoked before account deletion, then removed from encrypted Supabase Vault storage.
+- When an Apple refresh token is stored, deletion attempts to revoke it first. Confirm the token exchange and revocation on a disposable account in the release region before claiming end-to-end coverage.
 
 ## Public links
 
