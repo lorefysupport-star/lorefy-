@@ -68,7 +68,7 @@
             h('strong',{dir:'auto',title:work.title,'data-no-translate':'1'},work.title),
             summary&&h('bdi',{dir:'ltr','data-no-translate':'1'},summary),
             percent!=null&&Number.isFinite(percent)&&h('progress',{max:100,value:percent,'aria-label':en?'Reading progress':'تقدّم القراءة'}))),
-        works.length>1&&h('button',{type:'button',className:'lf-reading-next','aria-label':(en?'Switch to ':'انتقل إلى ')+next.title,onClick:()=>select(String(next.id))},
+        works.length>1&&h('button',{type:'button',className:'lf-reading-next','aria-label':(works.indexOf(work)+1)+' / '+works.length+' · '+(en?'Switch to ':'انتقل إلى ')+next.title,onClick:()=>select(String(next.id))},
           h('img',{src:props.cover(next),alt:'',onError:props.onError,'data-fallback':props.fallback(next)}),
           h('span',{dir:'ltr'},(works.indexOf(work)+1)+' / '+works.length)),
         props.onEditProgress&&h('button',{type:'button',className:'lf-home-reading-edit',

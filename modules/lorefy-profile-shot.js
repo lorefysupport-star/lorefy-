@@ -189,6 +189,7 @@
     const preview=node('img',{className:'lf-shot-preview',alt:text('صورة ملفك كاملًا','Your full profile picture')}),status=node('p',{className:'lf-export-status'});
     status.setAttribute('role','status');
     const save=node('button',{type:'button',className:iphone?'':'lf-export-share',hidden:iphone},glyph('download'),node('span',{textContent:text('حفظ الصورة','Save image')}));
+    const post=node('button',{type:'button',className:'lf-export-post','aria-label':text('غرّد في لورفاي','Post on Lorefy')},glyph('feather'),node('span',{textContent:text('غرّد','Post')}));
     const share=node('button',{type:'button',className:iphone?'lf-export-share':''},glyph('share-2'),node('span',{textContent:iphone?text('حفظ أو مشاركة','Save or share'):text('مشاركة','Share')}));
     const retry=node('button',{type:'button',className:'lf-export-retry',hidden:true,textContent:text('إعادة المحاولة','Try again')});
     // The reader chooses the size: a ready shape, or any edge pulled by hand.
@@ -255,38 +256,40 @@
       return root.LorefyShareComposer.pngFile(canvas,'lorefy-profile.png');
     }
     const dialog=node('section',{className:'lf-export-sheet lf-shot-sheet',tabIndex:-1,dir:text('rtl','ltr')},
-      node('header',{className:'lf-export-header'},node('h2',{textContent:text('صورة الملف كامل','Full profile picture')}),close),stage,info,sizes,node('footer',{className:'lf-export-footer'},share,save));
+      node('header',{className:'lf-export-header'},node('h2',{textContent:text('صورة الملف كامل','Full profile picture')}),close),stage,info,sizes,node('footer',{className:'lf-export-footer'},share,post,save));
     for(const [key,value] of Object.entries({role:'dialog','aria-modal':'true','aria-label':text('صورة الملف كامل','Full profile picture')}))dialog.setAttribute(key,value);
     const overlay=node('div',{className:'lf-export-overlay'},dialog),host=doc.querySelector('.lf-app')||doc.body;
     const behind=[...host.children].map(element=>({element,inert:element.inert}));
-    let file=null,url='',closed=false,busy=false;
+    let file=null,url='',closed=false,busy=false,stopAuth;
     const current=()=>!closed&&overlay.isConnected&&root.LorefyBackend?.user?.id===owner;
     function shut(){
-      if(closed)return;closed=true;active=null;doc.removeEventListener('keydown',keys,true);if(url)root.URL.revokeObjectURL(url);overlay.remove();behind.forEach(({element,inert})=>{element.inert=inert;});
+      if(closed)return;closed=true;stopAuth?.();active=null;doc.removeEventListener('keydown',keys,true);if(url)root.URL.revokeObjectURL(url);overlay.remove();behind.forEach(({element,inert})=>{element.inert=inert;});
       if(previous?.isConnected)previous.focus();
     }
     async function make(){
-      file=null;retry.hidden=true;canvasArea.hidden=info.hidden=sizes.hidden=true;save.disabled=share.disabled=true;status.textContent=text('جارٍ تجهيز صورة ملفك كامل…','Preparing your full profile…');
+      file=null;retry.hidden=true;canvasArea.hidden=info.hidden=sizes.hidden=true;post.disabled=save.disabled=share.disabled=true;status.textContent=text('جارٍ تجهيز صورة ملفك كامل…','Preparing your full profile…');
       try{
         file=await draw(page,current);
         if(!current()||!file)return shut();
         url=root.URL.createObjectURL(file);preview.src=url;await preview.decode();if(!current())return shut();
-        tall=preview.naturalHeight/preview.naturalWidth;canvasArea.hidden=info.hidden=sizes.hidden=false;choose('full');save.disabled=share.disabled=false;
+        tall=preview.naturalHeight/preview.naturalWidth;canvasArea.hidden=info.hidden=sizes.hidden=false;choose('full');post.disabled=save.disabled=share.disabled=false;
       }catch(_){if(current()){status.textContent=text('تعذر تجهيز الصورة.','Could not prepare the picture.');retry.hidden=false;}}
     }
     async function deliver(action,done){
       if(!file||busy)return;if(!current())return shut();
-      busy=true;save.disabled=share.disabled=true;status.textContent='';
+      busy=true;post.disabled=save.disabled=share.disabled=true;status.textContent='';
       try{await action(cropped());if(current())status.textContent=done;}
       catch(error){if(current()&&error?.name!=='AbortError'&&!/cancel/i.test(String(error?.message)))status.textContent=text('تعذر حفظ الصورة. أعد المحاولة.','Could not save the picture. Try again.');}
-      finally{busy=false;save.disabled=share.disabled=false;}
+      finally{busy=false;post.disabled=save.disabled=share.disabled=false;}
     }
     close.addEventListener('click',shut);retry.addEventListener('click',make);
     overlay.addEventListener('click',event=>{if(event.target===overlay)shut();});
     save.addEventListener('click',()=>deliver(picture=>studio.saveFile(picture),text('حُفظت الصورة.','Picture saved.')));
+    post.addEventListener('click',()=>deliver(picture=>root.LorefyCommunity.composeImage(picture,text('ملفي في Lorefy','My Lorefy profile'),current,false,post),''));
     share.addEventListener('click',()=>deliver(picture=>studio.nativeFileShare(picture,text('ملفي في Lorefy','My Lorefy profile'),'#Lorefy'),''));
     // On the document: a button that turns off while saving drops the focus outside the dialog.
     function keys(event){
+      if(overlay.inert)return;
       if(event.key==='Escape'){event.preventDefault();event.stopPropagation();shut();}
       if(event.key!=='Tab')return;
       const list=[...dialog.querySelectorAll('button,[tabindex="0"]')].filter(element=>!element.disabled&&element.getClientRects().length),at=list.indexOf(doc.activeElement);
@@ -295,6 +298,7 @@
     doc.addEventListener('keydown',keys,true);
     active=shut;behind.forEach(({element})=>{element.inert=true;});host.appendChild(overlay);
     if(root.lucide)root.lucide.createIcons({nodes:[overlay]});
+    stopAuth=root.LorefyBackend?.onAuth?.(()=>{if(!current())shut();});
     dialog.focus();return make();
   }
   return Object.freeze({open,settle,scaleFor,fit,drag});

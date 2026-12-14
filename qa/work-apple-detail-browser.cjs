@@ -23,28 +23,8 @@ function contrast(colorA,colorB) {
   return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
 }
 
-async function assertSegment(track,index,lang,reducedMotion) {
-  const geometry=await track.evaluate(async n=>{
-    await Promise.all(n.getAnimations({subtree:true}).map(animation=>animation.finished.catch(()=>{})));
-    const thumb=getComputedStyle(n,'::before'),bar=getComputedStyle(n);
-    const buttons=[...n.querySelectorAll(':scope > button')];
-    return {
-      content:thumb.content, width:parseFloat(thumb.width), translate:thumb.translate,
-      motion:thumb.transitionProperty, pointer:thumb.pointerEvents,
-      reflection:bar.backgroundImage, trackShadow:bar.boxShadow,
-      widths:buttons.map(b=>b.getBoundingClientRect().width),
-      backgrounds:buttons.map(b=>getComputedStyle(b).backgroundColor)
-    };
-  });
-  assert.notEqual(geometry.content,'none');
-  assert.equal(geometry.pointer,'none');
-  assert.equal(geometry.reflection,'none');
-  assert.equal(geometry.trackShadow,'none');
-  assert.equal(geometry.motion,reducedMotion==='reduce'?'none':'translate');
-  assert.ok(geometry.widths.every(w=>Math.abs(w-geometry.width)<1),JSON.stringify(geometry));
-  assert.ok(geometry.backgrounds.every(bg=>bg==='rgba(0, 0, 0, 0)'),JSON.stringify(geometry));
-  assert.equal(parseFloat(geometry.translate),index===0?0:index*100*(lang==='ar'?-1:1));
-}
+const checkChoice=require('./check-choice.cjs');
+const assertSegment=(track,index,lang,motion)=>checkChoice(track,index,motion);
 
 async function assertRows(container,role,expected,iconAtEnd) {
   const items=container.getByRole(role);
@@ -72,7 +52,8 @@ async function assertRows(container,role,expected,iconAtEnd) {
       const context = await browser.newContext({viewport:{width,height},serviceWorkers:'block',reducedMotion});
       await context.route('**/*',route => {
         const url = new URL(route.request().url());
-        if (url.hostname==='cdn.myanimelist.net' && url.pathname==='/images/manga/1/157897l.jpg') {
+        if ((url.hostname==='cdn.myanimelist.net' && url.pathname==='/images/manga/1/157897l.jpg') ||
+            (url.hostname==='s4.anilist.co' && url.pathname.endsWith('/bx30002-Cul4OeN7bYtn.jpg'))) {
           return route.fulfill({path:path.join(__dirname,'../assets/home/berserk-home-v1.webp'),contentType:'image/webp'});
         }
         return url.origin === base ? route.continue() : route.abort();
@@ -136,11 +117,11 @@ async function assertRows(container,role,expected,iconAtEnd) {
         });
       });
       await primaryColors(work.locator('.lf-chapter-quick-add'));
-      assert.ok(parseFloat(controls[0][1])>=controls[0][2]/2 && controls[1][0]==='rgba(0, 0, 0, 0)',JSON.stringify(controls));
+      assert.ok(controls.every(([,radius,height])=>parseFloat(radius)>=height/2) && controls[1][0]===controls[2][0] && controls[1][0]!==controls[0][0],JSON.stringify(controls));
       await shot('overview');
       if(width===390){
         await work.getByRole('button',{name:'مشاركة العمل',exact:true}).click();
-        const share=page.getByRole('dialog',{name:'مشاركة كصورة',exact:true});
+        const share=page.locator('.lf-export-sheet[role=dialog]');
         await share.waitFor();
         await share.getByRole('button',{name:'إغلاق',exact:true}).click();
         await share.waitFor({state:'hidden'});
@@ -153,6 +134,12 @@ async function assertRows(container,role,expected,iconAtEnd) {
       assert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true');
       await assertSegment(sectionTrack,1,lang,reducedMotion);
       assert.equal(await work.locator('.lf-work-story-panel').isVisible(),false);
+      await page.waitForFunction(()=>{
+        const nav=document.querySelector('.lf-work-section-nav')?.getBoundingClientRect();
+        const heading=document.querySelector('.lf-chapter-heading')?.getBoundingClientRect();
+        return nav && heading && heading.top>=nav.bottom && heading.bottom<=innerHeight;
+      });
+      if(reducedMotion==='reduce')assert.equal(await work.evaluate(n=>getComputedStyle(n).scrollBehavior),'auto');
       const geography=await work.evaluate(el=>({
         tabs:el.querySelector('.lf-work-section-nav').getBoundingClientRect().bottom,
         heading:el.querySelector('.lf-chapter-heading').getBoundingClientRect().top
@@ -184,7 +171,7 @@ async function assertRows(container,role,expected,iconAtEnd) {
       await more.click();
       const workMenu=work.getByRole('menu');
       await workMenu.waitFor();
-      await assertRows(workMenu,'menuitem',3,true);
+      await assertRows(workMenu,'menuitem',6,true);
       assert.equal(await workMenu.evaluate(n=>getComputedStyle(n).backgroundImage),'none');
       await shot('work-menu');
       await page.keyboard.press('ArrowDown');
@@ -222,11 +209,15 @@ async function assertRows(container,role,expected,iconAtEnd) {
       await work.locator('.lf-chapter-quick-review').click();
       const rating = page.locator('.lf-rating-sheet');
       await rating.waitFor();
-      const ratingTrack=rating.getByRole('tablist');
-      await assertSegment(ratingTrack,0,lang,reducedMotion);
-      await ratingTrack.getByRole('tab').nth(2).click();
-      await assertSegment(ratingTrack,2,lang,reducedMotion);
-      await ratingTrack.getByRole('tab').first().click();
+      const moreReview=rating.locator('[data-review-more="moment"] summary');
+      await moreReview.click();
+      await rating.locator('#lf-rating-moment').fill('A memorable scene');
+      await moreReview.click();
+      await rating.locator('#lf-rating-moment').waitFor({state:'hidden'});
+      await moreReview.click();
+      assert.equal(await rating.locator('#lf-rating-moment').inputValue(),'A memorable scene');
+      await moreReview.click();
+      await rating.getByRole('switch').first().click();
       await rating.locator('[data-review-dislike]').click();
       assert.equal(await rating.locator('[data-review-dislike]').getAttribute('aria-pressed'),'true');
       assert.ok(await rating.locator('.lf-rating-footer>button').evaluate(n=>parseFloat(getComputedStyle(n).borderTopLeftRadius)>=n.offsetHeight/2));

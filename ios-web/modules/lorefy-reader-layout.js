@@ -327,13 +327,14 @@
     if(!enabled(page))return page;
     const R=root.React,h=R.createElement,nodes=children(page),banner=pick(nodes,'lf-reader-banner'),surface=pick(nodes,'lf-reader-surface');
     if(!surface)return page;
+    const pinned=pick(nodes,'lf-reader-pinned-actions');
     const art=banner&&R.cloneElement(banner,{},...children(banner).filter(node=>!has(node,'lf-reader-back')));
     const items=children(surface),identity=pick(items,'lf-reader-identity'),parts=children(identity),metrics=pick(parts,'lf-reader-metrics');
     const shelves=items.filter(node=>node!==identity),first=shelves.shift();
-    return R.cloneElement(page,{key:'reader-public-layout'},h(Toolbar,{key:'reader-toolbar',lang:props.lang,onBack:props.onBack,visitor:true}),art,
+    return R.cloneElement(page,{key:'reader-public-layout'},pinned||h(Toolbar,{key:'reader-toolbar',lang:props.lang,onBack:props.onBack,visitor:true}),art,
       R.cloneElement(surface,{},R.cloneElement(identity,{},...parts.filter(node=>node!==metrics)),
         h(Statistics,{key:'reading-statistics',metrics,lang:props.lang}),first,...shelves),
-      ...nodes.filter(node=>node!==banner&&node!==surface));
+      ...nodes.filter(node=>node!==banner&&node!==surface&&node!==pinned));
   }
   return {composeOwner,composePublic,ReadingLately,RecentActivity,OverviewLibrary,Toolbar,Statistics,ReadingJourney,ProfileChecklist,journeyStats,journeyRings,monthStats,weekChallenges,freezeOffer,InkCard,challengeClaimed};
 });

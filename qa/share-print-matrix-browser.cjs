@@ -148,8 +148,8 @@ async function renderSheets(page, lang) {
     }))};
     const edge = createSheet(1668,848);
     for (const [i, fixture] of [
-      {label:'1 item, no cover', input:{...cases.list,items:[{name:long}]},template:'editorial',format:'story',page:0},
-      ...[0,1,2].map(n=>({label:'24 items, page '+(n+1),input:longList,template:'poster',format:'story',page:n,
+      {label:'1 item, no cover', input:{...cases.list,items:[{name:long}]},template:'light',format:'story',page:0},
+      ...[0,1,2].map(n=>({label:'24 items, page '+(n+1),input:longList,template:'artwork',format:'story',page:n,
         range:local(['١–١٠ من ٢٤','١١–٢٠ من ٢٤','٢١–٢٤ من ٢٤'][n],['1–10 of 24','11–20 of 24','21–24 of 24'][n])}))
     ].entries()) {
       const layout = await drawCard(fixture.input,fixture.template,fixture.format,fixture.page,fixture.range);
@@ -159,6 +159,36 @@ async function renderSheets(page, lang) {
       edge.ctx.drawImage(card,x,48,392,Math.round(392*1920/1080));
       edgeCards++;
     }
+    let framePages=0;
+    const listFrames=window.LorefyShareFrames.forKind('list');
+    if (!listFrames.length) throw Error('Missing list frames');
+    const model=composer.normalize({...longList,profile});
+    for (const {id} of listFrames) {
+      for (const format of formats) {
+        const settings=composer.settings({template:id,format});
+        for (let page=0;page<3;page++) {
+          const loaded=await composer.loadPage(model,settings,page,load);
+          const layout=loaded.plan;
+          if (layout.pages!==3||layout.height!==dimensions[format]||settings.template!==id)
+            throw Error('Incorrect frame geometry for '+id+' / '+format);
+          card.width=layout.width;
+          card.height=layout.height;
+          const ctx=card.getContext('2d'), nativeText=ctx.fillText;
+          const range=local(['١–١٠ من ٢٤','١١–٢٠ من ٢٤','٢١–٢٤ من ٢٤'][page],
+            ['1–10 of 24','11–20 of 24','21–24 of 24'][page]);
+          const hits=[];
+          ctx.fillText=function(value,x,y,...args) {
+            if (value===range) hits.push(new DOMPoint(x,y).matrixTransform(this.getTransform()));
+            return nativeText.call(this,value,x,y,...args);
+          };
+          try { composer.draw(ctx,model,settings,loaded,composer.palette(settings),lang); }
+          finally { ctx.fillText=nativeText; }
+          if (hits.length!==1||Math.abs(hits[0].x-card.width/2)>1||hits[0].y<card.height-68||hits[0].y>=card.height)
+            throw Error('Missing or misplaced range: '+range+' in '+id+' / '+format);
+          framePages++;
+        }
+      }
+    }
     const missing = composer.normalize({kind:'work',items:[{name:'Unavailable',image:'/missing-cover.webp'}]});
     try {
       await composer.loadPage(missing,composer.settings(),0,load);
@@ -167,7 +197,7 @@ async function renderSheets(page, lang) {
       if (error.code!=='LOREFY_SHARE_MEDIA_UNAVAILABLE') throw error;
     }
     sheets.edges=edge.sheet.toDataURL('image/png');
-    return {sheets,matrix,edgeCards};
+    return {sheets,matrix,edgeCards,framePages};
   }, lang);
 }
 
@@ -192,12 +222,49 @@ async function verifyEntryPoints(page) {
   await owner.getByRole('button',{name:'Share image',exact:true}).click();
   await page.waitForFunction(()=>document.querySelector('.lf-export-preview')?.naturalWidth===1080);
   assert.equal(await page.locator('.lf-export-header h2').textContent(),'Share picks');
+  await page.locator('.lf-export-tabs [role=tab]').last().click();
+  await page.getByRole('switch',{name:'Reader identity',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('.lf-export-preview')?.naturalWidth===1080 && !document.querySelector('.lf-export-save').disabled);
   await page.keyboard.press('Escape');
-  await page.evaluate(()=>LorefyGrowth.openWrapped());
+  await page.evaluate(()=>{
+    // Watch the text actually drawn into both the recap picker and the full PNGs.
+    LorefyShareComposer.currentProfile=()=>({name:'HiddenReader',handle:'hidden_reader'});
+    window.recapWords=[];
+    const original=CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText=function(value,...args){
+      if([216,1080].includes(this.canvas.width)) window.recapWords.push(String(value));
+      return original.call(this,value,...args);
+    };
+    LorefyGrowth.openWrapped();
+  });
+  await page.locator('.lf-wr-styles button').nth(2).click();
+  for (const period of ['yearly','monthly']) {
+    const edit=page.getByRole('button',{name:'Edit '+period+' recap',exact:true});
+    await edit.click();
+    await page.waitForFunction(()=>document.querySelector('.lf-export-preview')?.naturalWidth===1080);
+    assert.equal(await page.locator('.lf-export-templates [aria-pressed=true]').getAttribute('data-export-template'),'recap-spatial');
+    await page.locator('.lf-export-expand').click();
+    await page.keyboard.press('Escape');
+    assert.ok(await page.locator('.lf-export-controls').isVisible());
+    await page.keyboard.press('Escape');
+    assert.ok(await edit.isVisible());
+  }
   await page.getByRole('button',{name:'Share recap image',exact:true}).click();
   await page.getByRole('button',{name:"Share this month's recap",exact:true}).click();
   await page.waitForFunction(()=>window.imageShares.length===2);
+  const words=await page.evaluate(()=>window.recapWords.join(' '));
+  assert.match(words,/chapters/i);
+  assert.doesNotMatch(words,/HiddenReader|hidden_reader/i);
   assert.deepEqual(await page.evaluate(()=>window.imageShares.map(entry=>entry.slice(1))),[[1080,1920],[1080,1920]]);
+  // Returning from an identity edit must replace thumbnails without losing the chosen frame.
+  const picker=await page.locator('.lf-wr-styles').elementHandle();
+  await page.getByRole('button',{name:'Edit yearly recap',exact:true}).click();
+  await page.locator('.lf-export-tabs [role=tab]').last().click();
+  await page.getByRole('switch',{name:'Reader identity',exact:true}).click();
+  await page.waitForFunction(()=>window.recapWords.some(w=>/HiddenReader/i.test(w)));
+  await page.keyboard.press('Escape');
+  assert.ok(await picker.evaluate(n=>!n.isConnected));
+  assert.equal(await page.locator('.lf-wr-styles button').nth(2).getAttribute('aria-pressed'),'true');
 }
 
 (async () => {
@@ -215,15 +282,15 @@ async function verifyEntryPoints(page) {
       page.on('pageerror',error=>errors.push(error.message));
       await page.goto(base+'/index.html?preview=demo&demo=ready&adaptive=1&route=profile',{waitUntil:'domcontentloaded'});
       await page.waitForFunction(lang=>window.LorefyBackend?.mode==='demo'&&window.LorefyShareComposer&&document.documentElement.lang===lang,lang);
-      const {matrix,edgeCards,sheets}=await renderSheets(page,lang);
-      assert.equal(matrix,198);
+      const {matrix,edgeCards,sheets,framePages}=await renderSheets(page,lang);
+      assert.equal(matrix,11*4*3); // eleven content fixtures, four print templates, three formats
       assert.equal(edgeCards,4);
       for (const [name,data] of Object.entries(sheets)) {
         fs.writeFileSync(path.join(output,lang+'-'+name+'.png'),Buffer.from(data.split(',')[1],'base64'));
       }
       if (lang==='en') await verifyEntryPoints(page);
       assert.deepEqual(errors,[]);
-      console.log(lang+': '+matrix+' combinations, '+edgeCards+' edge cards, '+Object.keys(sheets).length+' contact sheets');
+      console.log(lang+': '+matrix+' combinations, '+edgeCards+' edge cards, '+framePages+' frame pages, '+Object.keys(sheets).length+' contact sheets');
       await context.close();
     }
   } finally {

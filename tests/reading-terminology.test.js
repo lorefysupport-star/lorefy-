@@ -31,7 +31,7 @@ test('empty reading collections use the same meaning without changing publicatio
 });
 function panel(language,choices=stored){
   global.LorefyI18n=i18n;
-  global.React={createElement:(tag,props,...children)=>({tag,props:props||{},children:children.flat(Infinity).filter(n=>n!=null&&n!==false)}),useRef:v=>({current:v}),useEffect(){}};
+  global.React={createElement:(tag,props,...children)=>({tag,props:props||{},children:children.flat(Infinity).filter(n=>n!=null&&n!==false)}),useRef:v=>({current:v}),useState:v=>[v,()=>{}],useEffect(){}};
   const events=[],api=require('../modules/lorefy-work-panels');
   function nodes(n){return n&&typeof n==='object'?[n,...(n.children||[]).flatMap(nodes)]:[];}
   function text(n){return typeof n==='string'?n:(n.children||[]).map(text).join('');}
@@ -53,7 +53,7 @@ test('visitor library status also uses the shared reading formatter',()=>{
   assert.match(src,/root\.LorefyI18n\.readingStatusLabel\(status,/);
 });
 test('reading vocabulary consumers use current runtime cache keys',()=>{
-  for(const entry of ['index.html','sw.js'])for(const asset of ['uploads/files/lorefy-app.js','modules/lorefy-i18n.js','modules/lorefy-work-panels.js','modules/lorefy-growth-features.js','modules/lorefy-public-profile.js'])assert.ok(fs.readFileSync(entry,'utf8').includes(asset+'?v='+(asset==='modules/lorefy-work-panels.js'?'20261212-detail-02':asset==='modules/lorefy-growth-features.js'?'20261214-frames-01':asset==='uploads/files/lorefy-app.js'?'20261214-shot-10':asset==='modules/lorefy-public-profile.js'?'20261213-unity-01':'20261213-unity-01')),asset);
+  for(const entry of ['index.html','sw.js'])for(const asset of ['uploads/files/lorefy-app.js','modules/lorefy-i18n.js','modules/lorefy-work-panels.js','modules/lorefy-growth-features.js','modules/lorefy-public-profile.js'])assert.ok(fs.readFileSync(entry,'utf8').includes(asset+'?v='+(asset==='modules/lorefy-i18n.js'?'20261213-unity-01':asset==='modules/lorefy-growth-features.js'?'20261214-share-03':'20261214-interface-01')),asset);
   assert.match(fs.readFileSync('sw.js','utf8'),/const CACHE = 'lorefy-v\d+-/);
 });
 test('profile reading results are named keyboard buttons rather than unnamed clickable containers',()=>{

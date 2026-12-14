@@ -679,7 +679,7 @@ approved a mockup plus a gaming-app reference (upcoming, new releases, friends, 
 - The store sells only the fourteen packs of `modules/lorefy-decoration-studio.js` (300 to 900 Ink). `crafted-garden`, `crafted-patchwork`, `crafted-dawn` and `crafted-dusk` were free and are sold now.
 - Removed: the six older Studio packs, crafted objects, Halloween, elven, atelier, the twelve `original-*`, pfpvibes and the first three, with their art, renderers, App Store purchase screen code, QA pages and tests. A saved old id normalizes to nothing, so the profile simply has no frame.
 - Kept: `LorefyPurchases.swift`, the `decoration-purchases` function and the purchase tables.
-- `supabase/migrations/20261214120000_studio_ink_packs.sql` is NOT applied. It sets the fourteen prices, hides unbought packs from visitors, and takes an unbought once-free pack off quietly so that installed older apps can still sync. Apply it together with the release; until then buying the new packs is refused without charging.
+- Applied in Mumbai as `supabase/migrations/20261214053524_studio_ink_packs.sql`. Verified all fourteen prices and seven existing wearers with no balance changes.
 - Read-only check on both projects: nobody had bought an old pack with money; on Mumbai nobody had bought one with Ink.
 - Store columns now follow the store width (`@container lf-store`), so a phone preview in a wide window keeps two columns and the New badge no longer covers the price. Cache `lorefy-v755-ink-02`.
 

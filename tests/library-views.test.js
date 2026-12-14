@@ -43,6 +43,31 @@ test('flow tilts covers by their distance from the center, clamped, with the cen
  assert.deepEqual(cards.map(c=>Number(c.props['--fz'])),[99,100,99,98]);
 });
 
+test('flow starts with the first book and retains the chosen card when its viewport changes',()=>{
+ const context={window:{Event}};
+ require('node:vm').runInNewContext(fs.readFileSync(require.resolve('../modules/lorefy-library-view.js'),'utf8'),context);
+ const view=context.window.LorefyLibraryView;
+ const grid={
+   dataset:{scene:'flow'},dir:'ltr',scrollLeft:200,clientWidth:320,dispatchEvent(){},
+   getBoundingClientRect(){return {left:0,width:this.clientWidth};},
+   scrollTo({left,behavior}){assert.equal(behavior,'instant');this.scrollLeft=left;}
+ };
+ grid.children=[0,1,2].map(i=>Object.assign(fakeCard(),{
+   offsetWidth:100,dataset:{},
+   getBoundingClientRect:()=>({left:110+100*i-grid.scrollLeft,width:100})
+ }));
+ view.flowTilt(grid);
+ assert.equal(grid.dataset.index,'0');
+ grid.scrollLeft=100;
+ view.flowTilt(grid);
+ assert.equal(grid.dataset.index,'1');
+ grid.clientWidth=520;
+ view.flowTilt(grid);
+ assert.equal(grid.dataset.index,'1');
+ assert.equal(grid.children[1].props['--distance'],'0.000');
+ assert.equal(grid.children[1].dataset.center,'true');
+});
+
 test('new views ship in their own stylesheet in every bundle, after the profile styles',()=>{
  for(const root of ['','ios-web/','ios/App/App/public/']){
   const css=fs.readFileSync(root+'styles/lorefy-library-views.css','utf8');

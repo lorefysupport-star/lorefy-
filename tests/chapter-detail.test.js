@@ -11,6 +11,12 @@ test('uses verified chapter totals and never invents a count', () => {
   assert.equal(chapters.total({ chapters: 90 }, '100 فصل'), 100);
 });
 
+test('chapter jump reads Arabic, Persian and Latin digits without accepting exponents or decimals', () => {
+  for (const entry of ['٣١٧', '۳۱۷', ' 317 ', '٣1۷']) assert.equal(chapters.parseJump(entry, 420), 317);
+  for (const entry of ['٣١٧٫٥', '0', '٤٢١', '2e1', '+2', '0x10', '1.0', '1 1', '', '100001']) assert.equal(chapters.parseJump(entry, 420), 0);
+  assert.equal(chapters.parseJump('۱', 0), 1);
+});
+
 test('chapter ranges are bounded and jumping picks the containing group', () => {
   assert.deepEqual(chapters.range(207, 1), { start: 1, end: 10 });
   assert.deepEqual(chapters.range(207, 11), { start: 11, end: 20 });

@@ -25,13 +25,32 @@ function setup(backend){
     reviewFor:()=>null,text:(ar,en)=>en,english:()=>true,announce:(_,message)=>{section.message=message;},
     el:(tag,cls,text)=>new Node(tag,cls,text),icon:()=>new Node('i'),
     button:(label,cls,icon,action)=>{const node=new Node('button',cls);node.attrs['aria-label']=label;node.type='button';node.handlers.click=action;return node;},
-    global:{LorefyBackend:backend},render:()=>{},expanded:1};
+    readingOwner:()=>backend.user?.id || '',global:{LorefyBackend:backend},render:()=>{},expanded:1};
   vm.createContext(context);
   vm.runInContext(source.slice(source.indexOf('  function editor('),source.indexOf('  function render(')),context);
-  const form=context.editor(section,{id:'work',total:10,chapterDetails:{}},2);
+  const form=context.editor(section,{id:'work',owner:context.readingOwner(),total:10,chapterDetails:{}},2);
   section.appendChild(form);section.appendChild(discussion);
   return {form,submit:()=>form.handlers.submit({preventDefault(){}}),preview:()=>previewState,private:()=>privateState,reloads:()=>reloads};
 }
+test('a chapter editor cannot save or publish for a replacement reader',async()=>{
+  let calls=0;
+  const backend={mode:'live',user:{id:'a'},publishChapterReview:async()=>{calls++}};
+  const view=setup(backend);
+  view.form.querySelector('.lf-chapter-note').value='Private note';
+  backend.user={id:'b'};
+  view.form.querySelector('.lf-chapter-private-save').handlers.click();
+  await view.submit();
+  assert.deepEqual(view.private(),{});
+  assert.equal(calls,0);
+});
+test('an in-flight chapter publish cannot overwrite notes or refresh discussions after account change',async()=>{
+  const backend={mode:'live',user:{id:'a'},publishChapterReview:async()=>{backend.user={id:'b'}}};
+  const view=setup(backend);
+  view.form.querySelector('.lf-chapter-note').value='First reader';
+  await view.submit();
+  assert.deepEqual(view.private(),{});
+  assert.equal(view.reloads(),0);
+});
 test('chapter preview addition is local to the chapter and reports success beside the button',async()=>{
   const view=setup({mode:'demo'});
   view.form.querySelector('.lf-chapter-note').value='Chapter-only feedback';

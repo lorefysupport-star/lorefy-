@@ -6,6 +6,12 @@ aliases: ["كل المزايا", "التغطية", "الميزات", "feature co
 ---
 # مصفوفة تغطية التطبيق
 
+14 December 2026 · [[sessions/2026-12-14-Share-Plus]] · Isolated browser tests publish, reload, enlarge and gate a poster, and verify that removal and cancellation do not publish.
+
+14 December 2026 · [[sessions/2026-12-14-Share-Polish]] · Local share coverage includes four editor sizes, hidden identity, both recap periods and Arabic and English export matrices.
+
+[[sessions/2026-12-14-Interface-Audit]] connects the shared [interaction checks](../qa/interface-audit-browser.cjs) to the browser suites for both directions, narrow and landscape views, drafts, profiles, the store and sharing. Physical-device and production checks remain separate.
+
 [[sessions/2026-12-11-Codex-UI-UX-Round-2]] covers the sampled Explore, chapters, review characters,
 Library, public profile, Community, inbox, settings, sign-in and Home flows.
 

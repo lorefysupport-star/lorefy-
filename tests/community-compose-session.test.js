@@ -46,14 +46,46 @@ test('a live account is not offered polls or reply limits the server does not su
  const sheet=harness().open();
  assert.equal(sheet.querySelector('.lf-community-compose-poll'),null);assert.equal(sheet.__draft().replyPolicy,'everyone');
 });
+test('unfinished poll options survive dismissal, stay private and cannot become a text-only post',async()=>{
+ const h=harness();h.scope.isDemo=()=>true;
+ const first=h.open();first.querySelector('.lf-community-compose-poll').handlers.click();
+ const option=first.querySelector('.lf-community-poll-builder-row').querySelector('input');
+ option.value='One';option.handlers.input();
+ h.scope.closeComposerSheet();
+ const restored=h.open();
+ assert.deepEqual(Array.from(restored.__draft().pollOptions),['One','']);
+ h.input().value='Which one?';h.input().handlers.input();
+ assert.equal(restored.querySelector('.lf-community-compose-submit').disabled,true);
+ await h.submit(restored);assert.equal(h.pending.length,0);
+ const second=restored.querySelectorAll('.lf-community-poll-builder-row')[1].querySelector('input');
+ second.value='Two';second.handlers.input();
+ assert.equal(restored.querySelector('.lf-community-compose-submit').disabled,false);
+ const draft=restored.__draft();
+ assert.deepEqual(Array.from(draft.attachment.options,item=>item.text),['One','Two']);
+ h.scope.closeComposerSheet();h.scope.isDemo=()=>false;
+ assert.equal(h.open().__draft().attachment,null);
+});
+test('a thread with just its second part can be submitted as a single post',async()=>{
+ const h=harness(),sheet=h.open();sheet.querySelector('.lf-compose-thread-add').handlers.click();
+ const second=sheet.querySelector('.lf-compose-thread-part').querySelector('textarea');
+ second.value='My first non-empty paragraph';second.handlers.input();
+ assert.equal(sheet.querySelector('.lf-community-compose-submit').disabled,false);
+ const job=h.submit(sheet);assert.equal(h.pending[0].input.body,second.value);
+ assert.equal(h.pending[0].input.attachment.threadParts,undefined);
+ h.pending[0].resolve({id:'post'});await job;
+});
 test('same-session auth event does not discard the current draft',()=>{
  const h=harness(),sheet=h.open();h.input().value='Keep this';h.emit();assert.equal(sheet.isConnected,true);assert.equal(h.input().value,'Keep this');h.scope.closeComposerSheet();assert.equal(h.auth.length,0);
 });
 test('current publish retains single-flight dispatch and normal successful close',async()=>{
- const h=harness(),sheet=h.open();h.input().value='Current post';const a=h.submit(sheet),b=h.submit(sheet);assert.equal(h.pending.length,1);h.pending[0].resolve({id:'post'});await Promise.all([a,b]);assert.equal(sheet.isConnected,false);assert.equal(h.scope.state.posts.length,1);assert.equal(h.auth.length,0);
+ const h=harness(),sheet=h.open();h.input().value='Current post';const a=h.submit(sheet);
+ h.input().handlers.input();
+ assert.equal(sheet.querySelector('.lf-community-compose-submit').disabled,true);
+ assert.equal(sheet.querySelector('.lf-composer-editor-body').inert,true);
+ const b=h.submit(sheet);assert.equal(h.pending.length,1);h.pending[0].resolve({id:'post'});await Promise.all([a,b]);assert.equal(sheet.isConnected,false);assert.equal(h.scope.state.posts.length,1);assert.equal(h.auth.length,0);
 });
 test('current failed publish retains the draft and unlocks retry',async()=>{
- const h=harness(),sheet=h.open();h.input().value='Retry me';const job=h.submit(sheet);h.pending[0].reject(Error('Offline'));await job;assert.equal(sheet.isConnected,true);assert.equal(h.input().value,'Retry me');assert.equal(h.input().disabled,false);assert.equal(sheet.querySelector('.lf-community-compose-submit').disabled,false);
+ const h=harness(),sheet=h.open();h.input().value='Retry me';const job=h.submit(sheet);h.pending[0].reject(Error('Offline'));await job;assert.equal(sheet.isConnected,true);assert.equal(h.input().value,'Retry me');assert.equal(sheet.querySelector('.lf-composer-editor-body').inert,false);assert.equal(h.input().disabled,false);assert.equal(sheet.querySelector('.lf-community-compose-submit').disabled,false);
 });
 test('silent client replacement during publish closes only its obsolete busy editor',async()=>{
  const h=harness(),sheet=h.open();h.input().value='Pending original';const job=h.submit(sheet);h.global.LorefyBackend.client={};h.pending[0].resolve({id:'old'});await job;assert.equal(sheet.isConnected,false);assert.equal(h.auth.length,0);assert.equal(h.scope.state.posts.length,0);

@@ -41,7 +41,7 @@ function item(work){
 }
 test('search card exposes title and author together without truncating or changing the work callback',()=>{
  const work={id:'qa',title:'اسم عمل / Title',auth:'A Very Long Author Name'},r=item(work),button=r.nodes.find(n=>n.type==='button'),author=r.nodes.find(n=>n.props.className==='lf-explore-work-author');
- assert.equal(button.props['aria-label'],work.title+' · '+work.auth);
+ assert.equal(button.props['aria-label'],work.title+' '+work.auth);
  assert.equal(author.props.title,work.auth);assert.equal(author.props.dir,'auto');assert.equal(author.props['data-no-translate'],'1');
  assert.equal(author.children[0],work.auth);button.props.onClick();assert.equal(r.calls[0],work);assert.equal(r.before,r.after);
 });
@@ -49,7 +49,7 @@ test('metadata-only result describes its source, not an unsupported author attri
  const work={id:'source',title:'Imported title',metadataOnly:true,source:'Catalog source',auth:'Do not attribute'},r=item(work);
  const author=r.nodes.find(n=>n.props.className==='lf-explore-work-author'),button=r.nodes.find(n=>n.type==='button');
  assert.equal(author.props.title,'Catalog source');assert.equal(author.children[0],'Catalog source');
- assert.equal(button.props['aria-label'],'Imported title · Catalog source');
+ assert.equal(button.props['aria-label'],'Imported title Catalog source');
 });
 test('missing search byline does not add an undefined author or change source strings',()=>{
  const r=item({id:'empty',title:'Literal title'}),button=r.nodes.find(n=>n.type==='button');
@@ -76,7 +76,7 @@ test('search byline is readable and bounded to two font-relative lines; rails ke
 test('byline fixes have matching runtime/offline asset versions',()=>{
  const entry=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
  for(const file of ['modules/lorefy-review-editor.js','modules/lorefy-explore-studio.js','styles/lorefy-work-cinema.css','styles/lorefy-explore-cinema.css']){
-  const version=file==='modules/lorefy-explore-studio.js'?'20261213-unity-01':file==='styles/lorefy-explore-cinema.css'?'20261213-feather-01':file==='styles/lorefy-work-cinema.css'?'20261208-android-touch-v1':'20261213-alive-01';
+  const version=file==='modules/lorefy-explore-studio.js'?'20261214-interface-01':file==='styles/lorefy-explore-cinema.css'?'20261213-feather-01':file==='styles/lorefy-work-cinema.css'?'20261208-android-touch-v1':'20261214-interface-01';
   assert.ok(entry.includes(file+'?v='+version));
   assert.ok(sw.includes(file+'?v='+version));
  }
@@ -90,5 +90,5 @@ test('linked author tooltip cannot be translated as an interface command',()=>{
 test('search button source title and combined author label stay literal',()=>{
  const r=item({id:'literal',title:'توقف',auth:'المراجعة'}),button=r.nodes.find(n=>n.type==='button');
  assert.equal(button.props['data-no-translate'],'1');assert.equal(button.props.title,'توقف');
- assert.equal(button.props['aria-label'],'توقف · المراجعة');
+ assert.equal(button.props['aria-label'],'توقف المراجعة');
 });

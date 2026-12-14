@@ -374,7 +374,7 @@
           h('p',null,en ? 'Planned and dropped titles only count if favorited.' : 'نستبعد الرغبات والأعمال المتروكة إلا إذا كانت ضمن المفضلة.'),
           shared.length > 0 && h('div', {className:'lf-pair-books'}, ...shared.slice(0, 10).map(work =>
             h('button', {key:work.id, type:'button', 'aria-label':work.title, onClick:() => props.onWork(work)},
-              h('span',{className:'lf-pair-cover'},ownerCover(work) ? image(ownerCover(work), work.title) : icon('BookOpen',24)), h('span', {dir:'auto'}, work.title)))),
+              h('span',{className:'lf-pair-cover','aria-hidden':true},ownerCover(work) ? image(ownerCover(work), '') : icon('BookOpen',24)), h('span', {dir:'auto'}, work.title)))),
           shared.length > 10 && h('button', {type:'button', className:'lf-pair-all', onClick:() => {close();showLibrary('shared');}},
             en ? 'See shared library titles' : 'عرض المشترك في المكتبة'))));
     }
@@ -400,22 +400,27 @@
       return root.LorefyLibraryMedia ? root.LorefyLibraryMedia.card(card,{lang:root.document.documentElement.lang,src:ownerCover(work),workId:work.id,title:work.title,fit:spine?'cover':'contain'}) : card;
     }
     const compose=root.LorefyReaderLayout?.composePublic || (page=>page);
+    const decoration=root.LorefyProfileShop ? root.LorefyProfileShop.normalizeDecoration(profile.profile_decoration) : {};
+    const back=h('button', { type:'button', className:'lf-reader-back', onClick:props.onBack, 'aria-label':root.document?.documentElement?.lang === 'en' ? 'Back' : 'رجوع' }, icon(root.document?.documentElement?.lang === 'en' ? 'ChevronLeft' : 'ChevronRight'));
+    // The fixed decorative frame has room for controls above its scrolling artwork.
+    const pinned=decoration.page && h('div',{className:'lf-reader-pinned-actions',key:'visitor-actions'},back);
     return compose(h('div', { key:initial.id + ':' + ready, className:'lf-public-profile-page lf-profile-page lf-reader-full', 'data-visitor-ready':ready,'data-profile-renderer':'full', 'aria-busy':loading,
       style:ownerStyle, 'data-owner-theme':appearance.theme, 'data-owner-library-view':appearance.library_view,
-      'data-profile-decoration':JSON.stringify(root.LorefyProfileShop ? root.LorefyProfileShop.normalizeDecoration(profile.profile_decoration) : {}),
+      'data-profile-decoration':JSON.stringify(decoration),
       ...(root.LorefyProfileLayout ? root.LorefyProfileLayout.attrs(root.LorefyProfileLayout.forProfile(profile)) : {'data-profile-layout':profile.profile_layout === 'immersive' ? 'immersive' : 'normal'}), 'data-lf-public-profile-id':profile.id },
+      pinned,
       h('div', { className:'lf-reader-banner',style:{'--owner-banner-position':appearance.banner_position+'%'} }, image(banner, ''),
-        h('button', { type:'button', className:'lf-reader-back', onClick:props.onBack, 'aria-label':root.document?.documentElement?.lang === 'en' ? 'Back' : 'رجوع' }, icon(root.document?.documentElement?.lang === 'en' ? 'ChevronLeft' : 'ChevronRight'))),
+        !pinned && back),
       h('div', { className:'lf-reader-surface' },
         h('div', { className:'lf-reader-identity' },
           h('div', { className:'lf-reader-avatar' }, image(avatar, profile.name || username)),
-          h('h1', null, profile.name || username), h('p', { className:'lf-reader-handle', dir:'ltr' }, '@' + username),
+          h('h1', null, h('span', {className:'lf-reader-display-name',dir:'auto',title:profile.name || username}, profile.name || username)), h('p', { className:'lf-reader-handle', dir:'ltr' }, '@' + username),
           profile.bio && h('p', { className:'lf-reader-bio', dir:'auto' }, profile.bio),
           h('div',{className:'lf-visit-actions'},
             h('div', { className:'lf-reader-social-summary', 'aria-label':'إحصاءات التواصل' },
-              h('button', { type:'button', className:'lf-reader-connection', 'data-connection':'following', disabled:!ready, onClick:() => openConnections('following'), 'aria-label':en ? 'View following' : 'عرض الحسابات التي يتابعها' }, h('strong', null, ready ? Number(profile.following_count) || 0 : '—'), h('span', null, 'يتابع')),
+              h('button', { type:'button', className:'lf-reader-connection', 'data-connection':'following', disabled:!ready, onClick:() => openConnections('following') }, h('strong', null, ready ? Number(profile.following_count) || 0 : '—'), h('span', null, en ? 'Following' : 'يتابع')),
               h('span', { className:'lf-reader-social-divider', 'aria-hidden':true }),
-              h('button', { type:'button', className:'lf-reader-connection', 'data-connection':'followers', disabled:!ready, onClick:() => openConnections('followers'), 'aria-label':en ? 'View followers' : 'عرض المتابعين' }, h('strong', null, ready ? Number(profile.follower_count) || 0 : '—'), h('span', null, 'متابع'))),
+              h('button', { type:'button', className:'lf-reader-connection', 'data-connection':'followers', disabled:!ready, onClick:() => openConnections('followers') }, h('strong', null, ready ? Number(profile.follower_count) || 0 : '—'), h('span', null, en ? 'Followers' : 'متابع'))),
             h('div', { className:'lf-reader-primary-actions' },
               h('button', { type:'button', className:'lf-reader-follow' + (ready && profile.is_following ? ' is-following' : ''), 'data-follow-action':true, onClick:follow, disabled:!ready, 'aria-disabled':busy || undefined, 'aria-busy':busy, 'aria-pressed':ready ? !!profile.is_following : undefined },
                 h('span', {className:'lf-reader-follow-symbol','aria-hidden':true}, icon(ready && profile.is_following ? 'UserCheck' : 'UserPlus', 17)),

@@ -162,9 +162,9 @@
       else if(event.key===(english?'ArrowLeft':'ArrowRight'))next=(index+buttons.length-1)%buttons.length;
       else return;
       if(index<0)return;
-      event.preventDefault();activate(buttons[next].dataset.workTab);buttons[next].focus();
+      event.preventDefault();activate(buttons[next].dataset.workTab);buttons[next].focus({preventScroll:true});
     }
-    return h(R.Fragment,null,h('header',{className:'lf-work-identity',ref:host},
+    return h(R.Fragment,null,h('div',{className:'lf-work-identity',ref:host},
       root.LorefyCoverMedia?h(root.LorefyCoverMedia,{className:'lf-work-poster',src:p.cover,fallback:p.fallback,alt:w.title,workId:w.id,language:p.language}):h('img',{className:'lf-work-poster',src:p.cover,alt:w.title,decoding:'async',onError:p.onError,'data-fallback':p.fallback}),
       h('button',{type:'button',className:'lf-jacket-zoom','aria-label':english?'View full cover':'عرض الغلاف كاملًا',onClick:function(){jacket.current.showModal();}}),
       h('dialog',{className:'lf-jacket-dialog',ref:jacket,'aria-label':w.title,onClick:function(){jacket.current.close();}},
@@ -226,6 +226,7 @@
     var errorState = R.useState(''), error = errorState[0], setError = errorState[1];
     var host = R.useRef(null), closeButton = R.useRef(null), busyRef = R.useRef(false), dragging = R.useRef(null);
     var limit = p.premium ? 4000 : 750;
+    var demo = root.LorefyBackend?.mode==='demo';
     var isCurrent = function () { return !p.isCurrent || p.isCurrent(); };
     var disliked=isDislike(p.rating,p.recommendation),valid=canPublish(p.rating,p.recommendation);
     var t=function(ar,en){return english?en:ar;};
@@ -336,10 +337,12 @@
             h('div',{className:'lf-rv-moment'},h('label', {htmlFor:'lf-rating-moment',className:'lf-rv-hidden'}, w.moment), h('textarea', {id:'lf-rating-moment', dir:'auto', rows:3, value:moment, maxLength:1000, placeholder:w.momentPlaceholder, onChange:function (event) { if (!isCurrent()) return; p.momentRef.current = event.target.value; setMoment(event.target.value); }})), opened.moment),
           section('images', w.images, p.images.length?String(p.images.length):(p.premium?w.optional:'Premium'),
             h('div', {className:'lf-rating-images'}, p.images.map(function (url,index) { var name=(english?'Review image ':'صورة المراجعة ')+(index+1);return h('div', {key:index+':'+url,className:'lf-rating-attachment'}, h(root.LorefyCoverMedia,{className:'lf-review-attachment-media',src:url,alt:name,kind:'image',workId:p.work.id+':attachment:'+index,language:p.language}), h('button', {type:'button',className:'lf-rating-remove',title:w.remove+' '+(index+1), 'aria-label':w.remove+' '+(index+1), onClick:function () { p.onRemoveImage(index); }}, icon('X'))); }),
-              p.premium && p.images.length < 10 ? h('label', {className:'lf-rating-attach'}, icon('ImagePlus'), h('span', null, w.attach), h('input', {type:'file', accept:'image/*', onChange:p.onUpload})) : !p.premium && h('button', {type:'button', className:'lf-rv-premium', onClick:p.onPaywall}, icon('Lock'), w.premium)), opened.images),
+              p.premium && p.images.length < 10 ? h('label', {className:'lf-rating-attach'}, icon('ImagePlus'), h('span', null, w.attach), h('input', {type:'file', accept:'image/*', onChange:p.onUpload})) : !p.premium && h('button', {type:'button', className:'lf-rv-premium', 'aria-label':w.premium, onClick:p.onPaywall}, icon('Lock'), w.premium)), opened.images),
           h('div', {className:'lf-rating-ranking', 'data-lf-review-ranking':'', 'aria-label':w.characters})),
         h('footer', {className:'lf-rating-footer'}, error && h('p', {role:'alert'}, error),
-          !valid&&!error&&h('p', {className:'lf-rv-hint', id:'lf-rv-hint'}, t('قيّم العمل بالريش أو اضغط «دس لايك» (0) لتنشر.','Rate with the feathers or choose “Not for me” (0) to publish.')),
-          h('button', {type:'button', disabled:busy || !valid, 'aria-describedby':!valid?'lf-rv-hint':undefined, onClick:publish}, busy ? w.publishing : p.completeOnPublish ? w.publishComplete : w.publish))));
+          !valid&&!error&&h('p', {className:'lf-rv-hint', id:'lf-rv-hint'}, demo ? t('قيّم العمل لحفظ مراجعتك في المعاينة.','Rate the work to save your review locally.') : t('قيّم العمل بالريش أو اضغط «دس لايك» (0) لتنشر.','Rate with the feathers or choose “Not for me” (0) to publish.')),
+          h('button', {type:'button', disabled:busy || !valid, 'aria-describedby':!valid?'lf-rv-hint':undefined, onClick:publish}, demo
+            ? busy ? t('جارٍ الحفظ…','Saving…') : p.completeOnPublish ? t('حفظ محلي وإضافة للمكتملة','Save locally and mark completed') : t('حفظ في المعاينة','Save locally')
+            : busy ? w.publishing : p.completeOnPublish ? w.publishComplete : w.publish))));
   };
 })(typeof window !== 'undefined' ? window : this);

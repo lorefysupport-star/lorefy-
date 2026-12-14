@@ -998,34 +998,42 @@
     return runProviders("search", query, type, options);
   }
 
-  function fetchExpandedPage(type, page, limit) {
-    type = normalizeType(type);
+  function expandedPageReader(type) {
     var slug = EXPANSION_FILES[type];
-    if (slug) {
-      if (!bundledExpansion.has(slug)) {
-        bundledExpansion.set(slug, fetchJson("output/api-catalog/" + slug + ".json").then(function (payload) {
-          return Array.isArray(payload && payload.works) ? payload.works.filter(function (work) {
-            return !(global.LorefyCatalogPolicy && (global.LorefyCatalogPolicy.isExcludedWork(work) || global.LorefyCatalogPolicy.isExplicitWork(work) || global.LorefyCatalogPolicy.isAiGeneratedWork(work)));
-          }) : [];
-        }).catch(function () { return null; }));
-      }
-      return bundledExpansion.get(slug).then(function (works) {
-        if (works) {
-          var start = (Math.max(1, Number(page) || 1) - 1) * limit;
-          return { works: works.slice(start, start + limit), total: works.length, hasNext: start + limit < works.length, bundled: true };
-        }
-        return fetchExpandedRemotePage(type, page, limit);
-      });
+    if (!slug) return function (page, limit) { return fetchExpandedRemotePage(type, page, limit); };
+    if (!bundledExpansion.has(slug)) {
+      bundledExpansion.set(slug, fetchJson("output/api-catalog/" + slug + ".json").then(function (payload) {
+        if (!Array.isArray(payload && payload.works)) throw new Error("Invalid catalog bundle");
+        return payload.works.filter(function (work) {
+          return !(global.LorefyCatalogPolicy && (global.LorefyCatalogPolicy.isExcludedWork(work) || global.LorefyCatalogPolicy.isExplicitWork(work) || global.LorefyCatalogPolicy.isAiGeneratedWork(work)));
+        });
+      }).catch(function () {
+        bundledExpansion.delete(slug);
+        return null;
+      }));
     }
-    return fetchExpandedRemotePage(type, page, limit);
+    // Each batch keeps one source for all pages. A later load may retry a failed bundle.
+    var bundle = bundledExpansion.get(slug);
+    return function (page, limit) {
+      return bundle.then(function (works) {
+        if (!works) return fetchExpandedRemotePage(type, page, limit);
+        var start = (Math.max(1, Number(page) || 1) - 1) * limit;
+        return { works: works.slice(start, start + limit), total: works.length, hasNext: start + limit < works.length, bundled: true };
+      });
+    };
   }
 
   function fetchExpandedRemotePage(type, page, limit) {
+    var base = proxyBase();
+    // A Capacitor localhost serves the packaged assets and has no catalog API.
+    if (!base || (global.Capacitor?.isNativePlatform?.() && !/^https:\/\//i.test(base)) || global.document?.visibilityState === 'hidden') {
+      return Promise.reject(new Error("Catalog bundle unavailable"));
+    }
     var params = new URLSearchParams();
     params.set("type", normalizeType(type));
     params.set("page", String(page || 1));
     params.set("limit", String(limit || DEFAULT_EXPANSION_PAGE_SIZE));
-    return fetchJson(providerUrl("expanded", "output/api-catalog/" + encodeURIComponent(normalizeType(type)) + ".json", params));
+    return fetchJson(base + "/expanded?" + params.toString());
   }
 
   function expansionTarget(type, options) {
@@ -1060,12 +1068,13 @@
     var hasNext = true;
     var totalAvailable = 0;
     var chain = Promise.resolve();
+    var readPage = expandedPageReader(type);
     var maxPages = Math.ceil(target / pageSize) + 1;
     for (var index = 0; index < maxPages; index++) {
       chain = chain.then(function () {
         if (!hasNext || uniqueWorks(collected).length >= target) return null;
         var currentPage = page++;
-        return fetchExpandedPage(type, currentPage, pageSize).then(function (payload) {
+        return readPage(currentPage, pageSize).then(function (payload) {
           var rows = payload && payload.works || [];
           totalAvailable = Number(payload && payload.total) || totalAvailable;
           hasNext = Boolean(payload && payload.hasNext);

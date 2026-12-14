@@ -119,7 +119,12 @@ test('sounds wait for their switch, never repeat in one moment, and a new post a
   assert.deepEqual(played,[['page',undefined]],'a sound that missed its moment stays silent');
   now=15000;sound.play('rate',1);await new Promise(setImmediate);now=16000;sound.play('rate',5);await new Promise(setImmediate);
   assert.ok(played[1][0]==='rate'&&played[2][1]>played[1][1],'a higher rating sounds higher');
-  for(const file of ['index.html','sw.js']) assert.match(read(file),/modules\/lorefy-sound\.js\?v=20261214-kenney-01/);
+  now=17000;sound.play('like');sound.setOn(false);sound.setOn(true);await new Promise(setImmediate);
+  now=18000;sound.play('like');window.document.hidden=true;await new Promise(setImmediate);
+  assert.equal(played.length,3,'muting or leaving cancels queued sounds');
+  window.document.hidden=false;now=19000;sound.play('rate',3.5);await new Promise(setImmediate);
+  assert.ok(Number.isFinite(played.at(-1)[1]));
+  for(const file of ['index.html','sw.js']) assert.match(read(file),/modules\/lorefy-sound\.js\?v=20261214-studio-02/);
   for(const kind of ['rate','like','shelf','page','post','done','error']) assert.ok(read('sw.js').includes("'./assets/sounds/"+kind+".wav'"),kind);
 });
 

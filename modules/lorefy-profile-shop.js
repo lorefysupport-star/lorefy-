@@ -39,6 +39,7 @@
       (view!=='saved'||wishlist.includes(p.id))&&(view!=='owned'||owned.includes(p.id)||root.LorefyBackend?.mode==='demo'&&collected.includes(p.id))&&
       terms.every(term=>searchKey([p.names.ar,p.names.en,p.collection.ar,p.collection.en].join(' ')).includes(term)));
     // The packs already come newest first.
+    if(sort==='low'||sort==='high')return shown.sort((a,b)=>sort==='low'?a.inkPrice-b.inkPrice:b.inkPrice-a.inkPrice);
     return sort==='name'?shown.sort((a,b)=>a.names[lang].localeCompare(b.names[lang],lang)):shown;
   }
   const findBundle = id => bundles.find(pack => pack.id === id) || null;
@@ -178,7 +179,7 @@
   // A plate behind the name text, sized to the text itself so it hugs short and long names alike.
   function nameplate(heading,pack){
     let plate=heading.querySelector(':scope > .lf-studio-nameplate');
-    if(!pack){if(plate)plate.remove();heading.classList.remove('has-studio-nameplate');heading.removeAttribute('data-studio-nameplate');
+    if(!pack){if(plate)plate.remove();heading.classList.remove('has-studio-nameplate');heading.removeAttribute('data-studio-nameplate');heading.removeAttribute('data-long-name');
       const text=heading.querySelector(':scope > [data-plate-base]');if(text){text.style.setProperty('font-size',text.dataset.plateInline);delete text.dataset.plateBase;delete text.dataset.plateInline;}
       return;}
     if(!plate){plate=root.document.createElement('span');plate.className='lf-studio-nameplate';plate.setAttribute('aria-hidden','true');heading.prepend(plate);}
@@ -186,6 +187,8 @@
     // One line inside the plate: a name wider than its column shrinks (down to 14px) instead of wrapping into a tall oval.
     const text=heading.querySelector(':scope > :not(.lf-studio-nameplate)');
     if(text){
+      const isLong=Array.from(text.textContent.trim()).length>14;
+      if(heading.hasAttribute('data-long-name')!==isLong)heading.toggleAttribute('data-long-name',isLong);
       if(text.dataset.plateBase==null){text.dataset.plateBase=root.getComputedStyle(text).fontSize;text.dataset.plateInline=text.style.fontSize;}
       text.style.setProperty('font-size',text.dataset.plateBase,'important');
       const over=text.clientWidth?text.scrollWidth/text.clientWidth:1;
@@ -233,7 +236,7 @@
       page && h(FrameArt,{pack:page,kind:'page',className:'lf-decoration-page-border is-preview'}),
       effect && h(Effect, {pack:effect, replay}),
       h('div', {className:'lf-shop-profile-identity'}, h(Avatar, {profile, pack:frame||pack, decorated:!!frame}),
-        h('h2', {dir:'auto',ref:plateRef}, profile.name || 'Lorefy'), h('p', {dir:'ltr'}, profile.handle || '@lorefy'),
+        h('h2', {dir:'auto',ref:plateRef}, h('span',{className:'lf-store-name'},profile.name || 'Lorefy')), h('p', {dir:'ltr'}, profile.handle || '@lorefy'),
         !compact && profile.bio && h('p', {className:'lf-shop-profile-bio', dir:'auto'}, profile.bio)));
   }
   // Ink (حبر) is the reader's currency. Its mark: a drop of ink with a highlight and the brand's four-point
@@ -418,11 +421,11 @@
           h('button',{type:'button',onClick:()=>set({collection:story})},text(lang,'استكشف المجموعة','Explore collection'),icon(lang==='en'?'ChevronRight':'ChevronLeft',16)))),
       discover&&newPacks.length>0&&h('section',{className:'lf-store-arrivals'},
         h('header',null,h('div',null,h('h2',null,text(lang,'وصل حديثًا','New arrivals')),h('span',null,text(lang,'شخصيات مرسومة تتحرك حول صورتك','Drawn characters that move around your photo')))),
-        h('div',{className:'lf-store-arrival-art'},newPacks.map(p=>h('button',{key:p.id,type:'button',style:packStyle(p),onClick:()=>onSelect(p.id),'aria-label':text(lang,'معاينة ','Preview ')+p.names[lang]},h('span',{className:'lf-store-arrival-tile'},h(Avatar,{profile,pack:p,animated:false})),h('strong',null,p.names[lang]),h('small',null,label(p)))))),
+        h('div',{className:'lf-store-arrival-art'},newPacks.map(p=>h('button',{key:p.id,type:'button',style:packStyle(p),onClick:()=>onSelect(p.id),title:text(lang,'معاينة ','Preview ')+p.names[lang]},h('span',{className:'lf-store-arrival-tile','aria-hidden':true},h(Avatar,{profile,pack:p,animated:false})),h('strong',null,p.names[lang]),' ',h('small',null,label(p)))))),
       h('header',{className:'lf-store-results'},h('div',null,h('h2',null,title),h('span',{role:'status'},inkNumber(lang,shown.length),' ',text(lang,shown.length>=3&&shown.length<=10?'حزم':'حزمة',shown.length===1?'collection':'collections'))),
         canReset&&h('button',{type:'button',className:'lf-store-reset',onClick:()=>set(initialFilters)},
           text(lang,...(components.find(([key])=>key!=='all'&&key===filters.component)?.slice(1)||['مسح','Reset'])),icon('X',14)),
-        h('label',{className:'lf-store-sort'},icon('ArrowUpDown',15),h('select',{value:filters.sort,'aria-label':text(lang,'ترتيب الحزم','Sort collections'),onChange:e=>set({sort:e.target.value})},h('option',{value:'newest'},text(lang,'الأحدث','Newest')),h('option',{value:'name'},text(lang,'الاسم','Name'))))),
+        h('label',{className:'lf-store-sort'},icon('ArrowUpDown',15),h('select',{value:filters.sort,'aria-label':text(lang,'ترتيب الحزم','Sort collections'),onChange:e=>set({sort:e.target.value})},h('option',{value:'newest'},text(lang,'الأحدث','Newest')),h('option',{value:'low'},text(lang,'الأرخص','Lowest price')),h('option',{value:'high'},text(lang,'الأغلى','Highest price')),h('option',{value:'name'},text(lang,'الاسم','Name'))))),
       h('div',{className:'lf-shop-products'},shown.map(pack=>{return h('article',{className:'lf-shop-product',key:pack.id,style:packStyle(pack),'data-store-pack':pack.id},
         h('button',{className:'lf-store-product-open',type:'button','data-store-open':pack.id,'aria-label':text(lang,'معاينة ','Preview ')+pack.names[lang],onClick:()=>onSelect(pack.id)},
           h('span',{className:'lf-shop-product-preview'},h(Avatar,{profile,pack,animated:false})),
@@ -612,7 +615,7 @@
       status && h('p',{className:'lf-shop-status',role:'status'},status);
     const content = h('div', {className:'lf-shop-overlay', 'data-no-translate':'1', dir:lang === 'en' ? 'ltr' : 'rtl'},
       h('section', {className:'lf-shop-dialog lf-store-v2', role:'dialog', 'aria-modal':true, 'aria-labelledby':'lf-shop-title', ref:host,'data-store-screen':pack?'detail':'catalog'},
-        h('header', {className:'lf-shop-header'},
+        h('div', {className:'lf-shop-header'},
           h('button', {type:'button', className:'lf-shop-icon-button', ref:closeButton, disabled:saving, onClick:() => {setError('');setStatus('');setConfirmInk(false);if(pack)setSelection(null);else setRequest(null);},
             'aria-label':text(lang,pack ? 'رجوع إلى الحزم' : 'إغلاق المتجر',pack ? 'Back to collections' : 'Close shop'), title:text(lang,pack?'رجوع':'إغلاق',pack?'Back':'Close')}, icon(pack?(lang === 'en' ? 'ChevronLeft' : 'ChevronRight'):'X',20)),
           h('h1', {id:'lf-shop-title'},pack?pack.collection[lang]:text(lang,'متجر الزينة','Decoration Store')),
@@ -742,7 +745,7 @@
       }
       // A visitor who likes another reader's look opens that exact pack in the store.
       function tryOn(page,value) {
-        const banner = page.querySelector('.lf-reader-banner');
+        const banner = page.querySelector('.lf-reader-pinned-actions') || page.querySelector('.lf-reader-banner');
         if (!banner) return;
         const choice = normalizeDecoration(value), id = [choice.frame,choice.page,choice.effect,choice.nameplate,choice.theme].find(Boolean);
         let button = banner.querySelector(':scope > .lf-store-try');

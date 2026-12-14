@@ -35,6 +35,30 @@ test('nested character dialog restores the gallery before the original page', ()
   closeCharacter();assert.equal(gallery.page.inert,false);assert.equal(f.app.inert,true);assert.equal(f.doc.activeElement,gallery.last);
   closeGallery();assert.equal(f.app.inert,false);assert.equal(f.doc.activeElement,f.opener);
 });
+test('switching sheets keeps the replacement focused if the old cleanup runs second', () => {
+  const f=fixture(), settings=f.dialog('settings'), closeSettings=f.bind(settings.page,()=>{},settings.back);
+  const editor=f.dialog('profile-edit'), closeEditor=f.bind(editor.page,()=>{},editor.back);
+  settings.page.isConnected=settings.back.isConnected=false;
+  closeSettings();
+  assert.equal(f.app.inert,true);
+  assert.equal(f.doc.activeElement,editor.back);
+  closeEditor();
+  assert.equal(f.app.inert,false);
+  assert.equal(f.previous.inert,true);
+  assert.equal(f.doc.activeElement,f.opener);
+});
+test('Escape after a WebKit button tap with focus on body dismisses the active sheet only', () => {
+  const f=fixture(),d=f.dialog('profile-edit');let closed=0;
+  const release=f.bind(d.page,()=>closed++,d.back);
+  const event={key:'Escape',target:f.doc.body,preventDefault(){},stopPropagation(){}};
+  f.doc.activeElement=f.doc.body;
+  f.doc.body.handlers.keydown({...event,target:d.back});
+  f.doc.body.handlers.keydown({...event,defaultPrevented:true});
+  assert.equal(closed,0);
+  f.doc.body.handlers.keydown(event);
+  assert.equal(closed,1);
+  release();assert.equal(f.doc.body.handlers.keydown,undefined);
+});
 test('keyboard stays inside dialog and cleanup is idempotent', () => {
   const f=fixture(),d=f.dialog('gallery');let closed=0;
   const release=f.bind(d.page,()=>closed++,d.back),keys=d.page.handlers.keydown;

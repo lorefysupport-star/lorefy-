@@ -6,10 +6,13 @@ aliases: ["إطارات", "بنرات", "حزم", "مجانية", "ثيم", "ز�
 ---
 # المظهر والإطارات والحزم
 
-2026-12-14 (local, not committed): the store now sells only the fourteen drawn packs of
+[[sessions/2026-12-14-Interface-Audit]] confines [preview effects](../../styles/lorefy-decoration-store.css) to the banner and keeps the account details legible. [Demo checks](../../qa/reading-free-audit-browser.cjs) run through all fourteen current packs without spending real Ink.
+
+2026-12-14: the store now sells only the fourteen drawn packs of
 [decoration studio](../../modules/lorefy-decoration-studio.js) for 300 to 900 Ink. Every older frame, its renderer and the
-App Store purchase screen code are gone, so the older entries below are history. The server prices wait in
-[the unapplied migration](../../supabase/migrations/20261214120000_studio_ink_packs.sql).
+App Store purchase screen code are gone, so the older entries below are history. Mumbai applied [the price migration](../../supabase/migrations/20261214053524_studio_ink_packs.sql).
+Seven current wearers kept their formerly free packs through zero-cost receipts. Balances were unchanged.
+The store can sort by price. Both iOS bundles include the live art and recorded sounds.
 
 [[sessions/2026-12-11-Codex-UI-UX-Round-2]] verifies reduced-motion press feedback and selected Home tab
 contrast through theme changes. The existing custom-color flow passed in both languages.

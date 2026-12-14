@@ -173,6 +173,10 @@
   }
 
   // Flow: tilt each cover by its distance from the center. Done here because view() timelines miscount in RTL and Safari lacks them.
+  var flowGeometry = new WeakMap();
+  function geometryOf(grid, card) {
+    return [grid.clientWidth, card.offsetWidth, grid.dir || root.document?.documentElement.dir].join(':');
+  }
   function flowTilt(grid) {
     var cards = Array.prototype.slice.call(grid.children), box = grid.getBoundingClientRect();
     if (cards.length < 1) return;
@@ -181,6 +185,17 @@
     if(profile) {
       cards = cards.filter(card=>card.offsetWidth>0);
       if(!cards.length || !box.width)return;
+    }
+    // WebKit keeps a physical scroll offset across rotations, even if the book
+    // width or reading direction changes. Recenter the same card before measuring.
+    if (box.width && (profile || grid.dataset?.scene) && grid.scrollTo) {
+      var geometry = geometryOf(grid,cards[0]);
+      var previous = flowGeometry.get(grid);
+      if (previous !== geometry) {
+        flowGeometry.set(grid, geometry);
+        var active = cards.find(function (card) { return card.dataset.center === 'true'; });
+        if (active || !previous) stepTo(grid, active ? Array.prototype.indexOf.call(grid.children,active) : 0, true);
+      }
     }
     var center = box.left + box.width / 2;
     var step = cards.length > 1 ? Math.abs(cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left) : 0;
@@ -303,6 +318,11 @@
       Array.from(favorites.children).forEach(function(slot,index) {
         slot.classList.toggle('lf-favorite-overflow',index>=favoriteLimit(mode));
       });
+      if (mode === 'spines' && favorites.style?.setProperty) {
+        var columns = String(Math.max(1,Math.min(favorites.children.length, favoriteLimit(mode))));
+        if (favorites.style.getPropertyValue?.('--profile-spine-count') !== columns)
+          favorites.style.setProperty('--profile-spine-count',columns);
+      }
       var hasBooks=!!(favorites.querySelector('[data-lorefy-book-cover]')||favorites.querySelector('img'));
       favorites.classList.toggle('is-favorite-list', mode === 'shelf');
       favorites.classList.toggle('is-spine-view', normalizeMode(mode) === 'spines' && hasBooks);
@@ -430,7 +450,11 @@
         bindScene(grid);
         if(grid.dataset.restoreWork){
           var position=Array.from(grid.children).findIndex(function(el){return el.dataset.workId===grid.dataset.restoreWork;});
-          if(position>=0){stepTo(grid,position,true);delete grid.dataset.restoreWork;}
+          if(position>=0){
+            flowGeometry.set(grid,geometryOf(grid,grid.children[0]));
+            stepTo(grid,position,true);
+            delete grid.dataset.restoreWork;
+          }
         }
         if(previous!==pageMode&&selected){
           var restore=function(){

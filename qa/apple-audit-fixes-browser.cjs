@@ -21,8 +21,8 @@ const { chromium } = require(process.env.LOREFY_PLAYWRIGHT_MODULE || 'playwright
     browser = await chromium.launch();
     for (const [name, fn] of [
       ['thread to profile and back', async page => {
-        await demo(page, 'community&postDemo=1');
-        await page.getByRole('button', { name: 'قراءة التغريدة كاملة', exact: true }).first().click();
+        await demo(page, 'home&view=community&postDemo=1');
+        await page.locator('.lf-community-post-replies').first().click();
         const thread = page.getByRole('dialog', { name: 'محادثة المنشور' });
         await thread.getByRole('textbox').fill('مسودة اختبار');
         await thread.locator('.lf-community-thread-replies .lf-community-post-author').first().click();
@@ -33,13 +33,13 @@ const { chromium } = require(process.env.LOREFY_PLAYWRIGHT_MODULE || 'playwright
       ['reaction names on first render', async page => {
         await page.addInitScript(() => {
           new MutationObserver((_, observer) => {
-            const row = document.querySelector('.lf-review-card');
+            const row = document.querySelector('.lf-community-review-post.lf-review-card');
             if (!row) return;
-            window.__reviewNamesAtMount = [...row.querySelectorAll('button')].filter(b => ['0', '1'].includes(b.textContent.trim())).map(b => b.getAttribute('aria-label'));
+            window.__reviewNamesAtMount = [...row.querySelectorAll('.lf-community-like-button,.lf-community-dislike-button')].map(b => b.getAttribute('aria-label'));
             observer.disconnect();
           }).observe(document, { childList: true, subtree: true });
         });
-        await demo(page, 'home');
+        await demo(page, 'home&view=community');
         await page.waitForFunction(() => window.__reviewNamesAtMount);
         const names = await page.evaluate(() => window.__reviewNamesAtMount);
         assert.ok(names.length >= 2 && names.every(Boolean), JSON.stringify(names));
@@ -102,7 +102,7 @@ const { chromium } = require(process.env.LOREFY_PLAYWRIGHT_MODULE || 'playwright
       }],
       ['edit favorite cover touch target', async page => {
         await demo(page, 'profile');
-        await page.locator('.lf-profile-top-works-head[role="button"]').click();
+        await page.locator('.lf-profile-top-works-head button').click();
         const box = await page.locator('.lf-top-works-editor-cover-action').boundingBox();
         assert.ok(box && box.width >= 44 && box.height >= 44, JSON.stringify(box));
       }],

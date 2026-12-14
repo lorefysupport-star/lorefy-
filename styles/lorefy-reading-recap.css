@@ -207,11 +207,21 @@ html .lf-rc-meter { display: block; height: 6px; margin-top: 10px; border-radius
 html .lf-rc-meter b { display: block; height: 100%; border-radius: inherit; background: var(--pj-week); }
 
 html .lf-rc .lf-rc-data { margin: 0 !important; padding: 14px 16px !important; border: 1px solid var(--ui-line) !important; border-radius: 20px !important; background: none !important; }
-html .lf-rc > .lf-rc-share {
-  width: 100% !important; min-height: 54px; margin: 4px 0 0 !important; border: 0; border-radius: 18px !important;
-  background: linear-gradient(135deg, #7c3aed, #5b21b6) !important; color: #fff !important; font-size: var(--type-body); font-weight: 750;
-  box-shadow: 0 16px 30px -18px rgba(91, 33, 182, .9);
+html .lf-rc > .lf-rc-design-title { margin:12px 0 0; font-size:var(--type-title3,20px); color:var(--ui-ink) }
+html .lf-rc > .lf-wr-styles {
+  display:flex; min-width:0; max-width:100%; overflow-x:auto; overscroll-behavior-x:contain;
+  scroll-snap-type:x proximity; scrollbar-width:none; gap:6px; margin:0; padding:3px 0;
 }
+html .lf-rc > .lf-wr-styles button { flex:0 0 86px; scroll-snap-align:start; }
+html .lf-rc > .lf-wr-styles i { width:72px; height:128px; border-radius:10px; }
+html .lf-rc > .lf-rc-actions { display:flex; align-items:stretch; gap:8px; min-width:0; }
+html .lf-rc-actions > button {
+  min-height:50px; min-width:0; margin:0!important; padding:10px 14px; border:none; border-radius:999px!important;
+  font-family:inherit; font-size:var(--type-body); font-weight:600; line-height:1.35; cursor:pointer; box-shadow:none;
+}
+html .lf-rc-actions > .lf-rc-share { flex:1; background:var(--ui-action)!important; color:var(--ui-on-action)!important; }
+html .lf-rc-actions > .lf-rc-custom { background:var(--ui-fill)!important; color:var(--ui-ink)!important; }
+html .lf-rc-actions > button:active { opacity:.75; }
 
 @media (max-width: 350px) {
   html .lf-pj-hero, html .lf-rc-goal-body { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; }

@@ -49,7 +49,7 @@ test('Showcase captions can grow for enlarged text instead of clipping at 72 pix
 test('typography assets share current local cache keys',()=>{
  const assets=['uploads/files/lorefy-app.js','modules/lorefy-home-cinema.js','modules/lorefy-reader-layout.js','modules/lorefy-library-view.js','styles/lorefy-home-immersive.css','styles/lorefy-profile-refined.css','styles/lorefy-book-showcase.css'];
  for(const file of ['index.html','sw.js'])assert.ok(fs.readFileSync(file,'utf8').includes('styles/lorefy-library-refined.css?v=20261114-prebuild-v720'));
- for(const file of ['index.html','sw.js'])for(const asset of assets)assert.ok(fs.readFileSync(file,'utf8').includes(asset+'?v='+(asset==='styles/lorefy-book-showcase.css'?'20261115-profile-display-v721':asset==='styles/lorefy-profile-refined.css'?'20261214-shot-10':asset==='uploads/files/lorefy-app.js'?'20261214-shot-10':asset==='modules/lorefy-reader-layout.js'?'20261213-unity-01':asset==='modules/lorefy-home-cinema.js'?'20261212-home-01':asset==='modules/lorefy-library-view.js'?'20261213-alive-01':['uploads/files/lorefy-app.js','modules/lorefy-reader-layout.js','modules/lorefy-library-view.js'].includes(asset)?'20261114-library-format-v719':asset==='styles/lorefy-home-immersive.css'?'20261201-home-timeline-v7':'20261028-reading-type-v1')),asset);
+ for(const file of ['index.html','sw.js'])for(const asset of assets)assert.ok(fs.readFileSync(file,'utf8').includes(asset+'?v='+(asset==='styles/lorefy-home-immersive.css'?'20261201-home-timeline-v7':'20261214-interface-01')),asset);
  assert.match(fs.readFileSync('sw.js','utf8'),/const CACHE = 'lorefy-v\d+-/);
 });
 test('Showcase reservation follows the effective line height, including legacy important rules',()=>{

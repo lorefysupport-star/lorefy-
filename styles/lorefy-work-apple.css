@@ -287,7 +287,7 @@ html .lf-app.lf-app .lf-detail-page .lf-work-cast-title {
   gap: 7px !important;
 }
 
-html .lf-app.lf-app .lf-detail-page .lf-work-cast-title h3 {
+html .lf-app.lf-app .lf-detail-page .lf-work-cast-title h2 {
   margin: 0 !important;
   font-size: 16px !important;
   font-weight: 700 !important;
@@ -493,7 +493,7 @@ html .lf-app.lf-app .lf-detail-page .lf-chapter-bulk-read {
   justify-content: center !important;
   gap: 7px !important;
   width: 100% !important;
-  min-height: 38px !important;
+  min-height: 44px !important;
   margin: 0 0 12px !important;
   padding: 0 14px !important;
   border: 0 !important;

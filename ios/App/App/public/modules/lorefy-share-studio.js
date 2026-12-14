@@ -398,6 +398,20 @@
       '</div><button type="button" class="lf-share-save-image">حفظ الصورة</button><p class="lf-share-studio-status" aria-live="polite"></p>';
     card.insertBefore(section, beforeNode || null);
     var status = section.querySelector(".lf-share-studio-status");
+    var post=doc.createElement('button');
+    post.type='button';post.className='lf-share-to-lorefy';
+    post.textContent=doc.documentElement.lang==='en'?'Post on Lorefy':'غرّد في لورفاي';
+    section.insertBefore(post,status);
+    post.addEventListener('click',async function(){
+      var owner=global.LorefyBackend?.user?.id;
+      function valid(){return card.isConnected&&owner===global.LorefyBackend?.user?.id;}
+      post.disabled=true;
+      try{
+        var file=await freshStoryFile(card);
+        if(valid())await global.LorefyCommunity.composeImage(file,cardTitle(card),valid,false,post);
+      }catch(_){status.textContent=doc.documentElement.lang==='en'?'Could not attach the picture':'تعذر إرفاق الصورة';}
+      finally{post.disabled=false;}
+    });
     section.addEventListener("click", function (event) {
       var save = event.target.closest(".lf-share-save-image");
       if (save) {

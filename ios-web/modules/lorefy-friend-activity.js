@@ -128,7 +128,7 @@
         : !items.length ? h('p',{className:'lf-friend-empty'},en?'Your friends’ ratings will appear here.':'ستظهر هنا تقييمات الحسابات التي تتابعها.')
         : h('div',{className:'lf-friend-rail'+(expanded[kind]?' is-expanded':''),role:'list'},items.slice(0,expanded[kind]?80:12).map(function (item) {
           var row=item.row,w=item.work, profile=row.profile || {}, name=row.user || profile.name || profile.username || (en?'Reader':'قارئ'), avatar=row.av || profile.avatar;
-          return h('article',{key:kind==='recent'?row.userId+'|'+row.mid:row.mid,className:'lf-friend-item',role:'listitem'},
+          return h('div',{key:kind==='recent'?row.userId+'|'+row.mid:row.mid,className:'lf-friend-item',role:'listitem'},
             workCover(w),
             kind==='recent' ? h('button',{type:'button',className:'lf-friend-reader','aria-label':(en?'Open profile: ':'فتح حساب: ')+name,onClick:function () { p.onReader({id:row.userId,name:name,un:row.un || profile.username,av:avatar}); }},avatar ? h('img',{src:avatar,alt:'',loading:'lazy',onError:function (e) { e.currentTarget.style.visibility='hidden'; }}) : h('span',{className:'lf-friend-avatar','aria-hidden':true},name.slice(0,1)),h('span',{'data-no-translate':'1',dir:'auto'},name))
             : !p.compact && h('strong',{className:'lf-friend-title','data-no-translate':'1',dir:'auto'},w.title),

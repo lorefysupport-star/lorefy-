@@ -246,6 +246,11 @@
     if (summary.childNodes.length) copy.appendChild(summary);
   }
   function editor(section, info, chapter) {
+    function currentReader() {
+      if (info.owner === readingOwner()) return true;
+      feedback(text('تغيّر الحساب. أعد فتح الفصل للمتابعة.', 'Account changed. Reopen the chapter to continue.'), true);
+      return false;
+    }
     function reflectRating(){
       global.LorefyWorkGuide?.rated(section,chapter,score);
       var copy=form.parentElement?.querySelector('.lf-chapter-copy');
@@ -283,19 +288,20 @@
     var spoiler = el('input'); spoiler.type = 'checkbox'; spoiler.checked = !!previous.spoiler;
     spoilerLabel.appendChild(spoiler); spoilerLabel.appendChild(el('span', '', 'يحتوي على حرق'));
     options.appendChild(spoilerLabel); options.appendChild(el('small', '', text('التقييم المنشور يظهر في هذا الفصل فقط', 'Published reviews appear only in this chapter'))); form.appendChild(options);
-    var quote = button('حفظ اقتباس من الفصل ' + chapter, 'lf-chapter-quote-action', 'quote', function () {
+    var quote = button(text('احتفظ باقتباس من هذا الفصل','Save a quote from this chapter') + ' · ' + chapter, 'lf-chapter-quote-action', 'quote', function () {
       if (global.LorefyReadingDiary) global.LorefyReadingDiary.open({ workId: info.id, compose: 'quote', anchorType: 'chapter', anchorValue: chapter });
     });
-    quote.appendChild(el('span', '', 'احتفظ باقتباس من هذا الفصل')); form.appendChild(quote);
+    quote.appendChild(el('span', '', text('احتفظ باقتباس من هذا الفصل','Save a quote from this chapter'))); form.appendChild(quote);
     var actions = el('div', 'lf-chapter-editor-actions');
     var privateSave = button(text('حفظ خاص', 'Save privately'), 'lf-chapter-private-save', 'lock-keyhole', function () {
+      if (!currentReader()) return;
       var updated = core.save(read(), info.id, chapter, score, textarea.value, spoiler.checked, Date.now(), info.total);
       if (!updated || !write(updated)) { feedback(text('تعذر الحفظ؛ اختر تقييمًا أو اكتب تعليقًا.', 'Choose a rating or write a comment to save.'), true); return; }
       reflectRating();
       feedback(text('حُفظت ملاحظتك الخاصة ولم تُنشر.', 'Saved privately. Not published.'));
     });
     privateSave.appendChild(el('span', '', text('حفظ خاص', 'Save privately'))); actions.appendChild(privateSave);
-    var cancel = button(text('إغلاق تقييم الفصل', 'Close chapter review'), '', null, function () {
+    var cancel = button(text('إلغاء', 'Cancel'), '', null, function () {
       expanded = 0; render(section, info);
       section.querySelector('.lf-chapter-row[data-chapter="'+chapter+'"]')?.focus();
     });
@@ -310,7 +316,7 @@
     var publishing = false;
     form.addEventListener('submit', async function (event) {
       event.preventDefault();
-      if (publishing) return;
+      if (publishing || !currentReader()) return;
       var updated = core.save(read(), info.id, chapter, score, textarea.value, spoiler.checked, Date.now(), info.total);
       if (!updated) { feedback(text('اختر تقييمًا أو اكتب تعليقًا أولًا.', 'Choose a rating or write a comment first.'), true); return; }
       var backend = global.LorefyBackend;
@@ -325,7 +331,11 @@
           if (!preview || !writePreview(preview)) throw new Error('preview_save_failed');
         } else {
           await backend.publishChapterReview(info.id, chapter, score, textarea.value, spoiler.checked);
-          write(updated);
+          if (!currentReader()) return;
+          // Preserve other chapter edits made while the network request was pending.
+          var latest = read();
+          latest[info.id] = Object.assign({}, latest[info.id], { [chapter]: updated[info.id][chapter] });
+          write(latest);
         }
         if (!form.isConnected) return;
         if(backend.mode!=='demo')reflectRating();
@@ -338,6 +348,12 @@
     return form;
   }
 
+  function focusChapterEditor(section) {
+    var editor = section.querySelector('.lf-chapter-editor');
+    if (!editor) return;
+    editor.querySelector('input[type="range"]')?.focus({preventScroll:true});
+    editor.closest('.lf-chapter-item')?.scrollIntoView({block:'start',behavior:'instant'});
+  }
   function render(section, info) {
     section.textContent = '';
     var reviews = Object.assign({}, read()[info.id] || {}, readPreview()[info.id] || {});
@@ -350,9 +366,9 @@
     if (recent) {
       var resume = button(text('العودة إلى آخر فصل قيّمته، الفصل ','Last rated chapter ')+recent, 'lf-chapter-resume', 'bookmark', function () {
         global.LorefyWorkGuide?.reset(section);selected = recent; expanded = recent; render(section, info);
-        section.querySelector('.lf-chapter-editor input[type="range"]')?.focus();
+        focusChapterEditor(section);
       });
-      resume.appendChild(el('span', '', text('آخر تقييم · الفصل ','Last rated · ')+recent)); header.appendChild(resume);
+      resume.removeAttribute('aria-label'); resume.appendChild(el('span', '', text('آخر تقييم · الفصل ','Last rated · ')+recent)); header.appendChild(resume);
     }
     section.appendChild(header);
     if (info.total) {
@@ -375,10 +391,10 @@
           global.LorefyWorkGuide?.reset(section);selected=latest; expanded=latest; render(section,info);
           var target=section.querySelector('.lf-chapter-item.is-expanded'); if(target) target.scrollIntoView({block:'start'});
         });
-        continueButton.dataset.readingAction='continue'; continueButton.hidden=!next;
+        continueButton.removeAttribute('aria-label'); continueButton.dataset.readingAction='continue'; continueButton.hidden=!next;
         continueButton.appendChild(el('span','',text('الفصل التالي','Next chapter') + ' · ' + next)); readingActions.appendChild(continueButton);
         var allButton=button(text('قرأت كل الفصول المتاحة','Mark all available chapters read'),'','check-check',function () { saveReading(section,info,info.total); });
-        allButton.dataset.readingAction='all'; allButton.hidden=!next;
+        allButton.removeAttribute('aria-label'); allButton.dataset.readingAction='all'; allButton.hidden=!next;
         allButton.appendChild(el('span','',text('قرأت كل المتاح','Mark all read'))); readingActions.appendChild(allButton);
       }
       if(readingUndo && readingUndo.id===info.id && readingUndo.owner===readingOwner()) {
@@ -390,7 +406,7 @@
     }
     var controls = el('div', 'lf-chapter-controls');
     var jump = el('form', 'lf-chapter-jump'); jump.id = 'lf-chapter-jump';
-    var input = el('input'); input.type = 'number'; input.min = '1'; input.step = '1';
+    var input = el('input'); input.type = 'text'; input.inputMode = 'numeric'; input.enterKeyHint = 'go'; input.autocomplete = 'off';
     if (info.total) {
       // Ranges of ten as a sideways row of chips; the current one is centred and a read range is ticked.
       var ranges = el('div', 'lf-chapter-ranges'); ranges.setAttribute('role', 'group'); ranges.setAttribute('aria-label', text('نطاق الفصول', 'Chapter range'));
@@ -419,24 +435,28 @@
         jump.hidden = !jump.hidden;
         jumpToggle.setAttribute('aria-expanded', String(!jump.hidden));
         if (!jump.hidden) input.focus();
+        else if (jump.dataset.pendingCatalog) {
+          render(section, info);
+          section.querySelector('.lf-chapter-jump-toggle')?.focus({preventScroll:true});
+        }
       });
       jumpToggle.setAttribute('aria-controls', jump.id);
       jumpToggle.setAttribute('aria-expanded', 'false'); controls.appendChild(jumpToggle);
       jump.hidden = true;
     }
-    if (info.total) input.max = String(info.total);
     input.placeholder = text('رقم الفصل','Chapter number'); input.setAttribute('aria-label', input.placeholder);
     input.addEventListener('input',function(){input.removeAttribute('aria-invalid');});
     jump.appendChild(input);
     var go = el('button', '', text('انتقال','Go')); go.type = 'submit'; jump.appendChild(go);
     jump.addEventListener('submit', function (event) {
       event.preventDefault();
-      if (!core.validChapter(input.value, info.total)) {
+      var destination = core.parseJump(input.value, info.total);
+      if (!destination) {
         input.setAttribute('aria-invalid','true'); input.focus();
         announce(section,text('أدخل رقم فصل صحيحًا','Enter a valid chapter number.')); return;
       }
-      selected = Number(input.value); expanded = selected; render(section, info);
-      section.querySelector('.lf-chapter-editor input[type="range"]')?.focus();
+      selected = destination; expanded = selected; render(section, info);
+      focusChapterEditor(section);
     });
     controls.appendChild(jump); section.appendChild(controls);
     var list = el('div', 'lf-chapter-list');
@@ -453,12 +473,14 @@
         if (info.total) { item.classList.toggle('is-read', number <= readCount); item.classList.toggle('is-next', number === next); }
         var row = button(text('الفصل ','Chapter ') + number + (expanded === number ? text('، إغلاق التقييم',', close review') : text('، فتح التقييم والتعليق',', open review and discussion')), 'lf-chapter-row', null, function () {
           expanded = expanded === number ? 0 : number; selected = number; render(section, info);
-          if (expanded) section.querySelector('.lf-chapter-editor input[type="range"]')?.focus();
+          if (expanded) focusChapterEditor(section);
           else { var restored=section.querySelector('.lf-chapter-row[data-chapter="'+number+'"]'); if(restored)restored.focus({preventScroll:true}); }
         });
+        // Let the visible number, title and rating name the row. Hidden spoilers stay hidden.
+        row.removeAttribute('aria-label');
         row.dataset.chapter = String(number);
         row.setAttribute('aria-expanded', expanded === number ? 'true' : 'false');
-        var art = el('span', 'lf-chapter-art');
+        var art = el('span', 'lf-chapter-art'); art.setAttribute('aria-hidden', 'true');
         var chapterImage = el('img'); chapterImage.loading = 'lazy'; chapterImage.decoding = 'async';
         chapterImage.referrerPolicy = 'no-referrer';
         chapterImage.onload = function () { this.style.display = ''; };
@@ -486,6 +508,7 @@
         updateChapterTitle(row, info.chapterDetails[number] && info.chapterDetails[number].title, !!(metadata && metadata.sourceFor(info.id)));
         var review = reviews[String(number)] || null;
         updateSummary(copy,review);
+        row.appendChild(icon('chevron-down', 16));
         item.appendChild(row);
         if (info.total) {
           // A round check beside the row: filled once read, one tap marks everything up to here.
@@ -509,8 +532,8 @@
       if(row){row.focus({preventScroll:true});row.scrollIntoView({block:'center'});}
     });
     if (info.catalogState === 'error') {
-      var retry = button('إعادة تحميل الفصول', 'lf-chapter-retry', 'rotate-cw', function () { resolveCatalog(section, info, true); });
-      retry.appendChild(el('span', '', 'إعادة المحاولة')); section.appendChild(retry);
+      var retry = button(text('إعادة المحاولة','Try again'), 'lf-chapter-retry', 'rotate-cw', function () { resolveCatalog(section, info, true); });
+      retry.appendChild(el('span', '', text('إعادة المحاولة','Try again'))); section.appendChild(retry);
     }
     enrichRows(section, info, chapters);
     var footer = el('div', 'lf-chapter-footer');
@@ -533,6 +556,16 @@
     if (!metadata || !metadata.canLoadCatalog(info.id) || info.catalogState === 'loading') return;
     info.catalogState = 'loading'; section.setAttribute('aria-busy', 'true');
     if (!info.total || retry) render(section, info);
+    function refreshCatalog() {
+      if (section.querySelector('.lf-chapter-editor')) return;
+      // A late catalog must not replace the number field while a reader is typing.
+      var jump = section.querySelector('.lf-chapter-jump');
+      if (jump && !jump.hidden && (jump.matches(':focus-within') || jump.querySelector('input')?.value || section.querySelector('.lf-chapter-jump-toggle'))) {
+        jump.dataset.pendingCatalog = 'true';
+        return;
+      }
+      render(section, info);
+    }
     metadata.loadCatalog(info.id, global.fetch.bind(global), retry).then(function (catalog) {
       if (!section.isConnected || activeWork !== info.id) return;
       var priorTotal = info.total;
@@ -548,11 +581,11 @@
         });
         global.dispatchEvent(new CustomEvent('lorefy:chapter-metadata', {detail: {id: info.id}}));
       }
-      if (!section.querySelector('.lf-chapter-editor')) render(section, info);
+      refreshCatalog();
     }).catch(function () {
       if (!section.isConnected || activeWork !== info.id) return;
       info.catalogState = 'error'; section.setAttribute('aria-busy', 'false');
-      if (!section.querySelector('.lf-chapter-editor')) render(section, info);
+      refreshCatalog();
     });
   }
 
@@ -637,6 +670,7 @@
       add.appendChild(el('span', '', addLabel)); toolbar.appendChild(add);
     }
     if (reviewTarget) addReview(toolbar, reviewTarget);
+    var menuSize;
     function fitMenu() {
       var menu = toolbar.querySelector('.lf-chapter-more-menu');
       if (!menu || !menu.isConnected) { dismissMenu(); return; }
@@ -645,11 +679,14 @@
       var top = Math.max(viewport ? viewport.offsetTop : 0, bounds ? bounds.top : 0) + 12;
       var bottom = Math.min(viewport ? viewport.offsetTop + viewport.height : global.innerHeight, bounds ? bounds.bottom : global.innerHeight) - 12;
       menu.style.setProperty('--lf-menu-height', Math.max(100, bottom - top) + 'px');
-      menu.style.setProperty('--lf-menu-shift', workMenuShift(menu.getBoundingClientRect(), top, bottom) + 'px');
+      // A scale-in animation changes the visual bounds, not the final menu height.
+      var anchor = menu.getBoundingClientRect().top;
+      menu.style.setProperty('--lf-menu-shift', workMenuShift({top:anchor,bottom:anchor+menu.offsetHeight}, top, bottom) + 'px');
     }
     function dismissMenu(event) {
       if (event && toolbar.contains(event.target)) return;
       var openMenu = toolbar.querySelector('.lf-chapter-more-menu');
+      if (menuSize) { menuSize.disconnect(); menuSize=null; }
       if (openMenu) openMenu.remove();
       more.setAttribute('aria-expanded', 'false');
       doc.removeEventListener('pointerdown', dismissMenu);
@@ -695,6 +732,8 @@
       quoteItem.appendChild(el('span', '', quoteLabel));
       menu.appendChild(quoteItem);
       toolbar.appendChild(menu); refreshIcons(menu); doc.addEventListener('pointerdown', dismissMenu);
+      // The share action is appended after the menu is opened.
+      if(global.ResizeObserver){menuSize=new global.ResizeObserver(fitMenu);menuSize.observe(menu);}
       fitMenu();global.addEventListener('resize',fitMenu);doc.addEventListener('scroll',fitMenu,true);
       if(global.visualViewport)global.visualViewport.addEventListener('resize',fitMenu);
       more.setAttribute('aria-expanded', 'true');

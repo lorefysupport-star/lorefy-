@@ -72,6 +72,15 @@ test('favorite presentation budget is bounded and stable while scrolling',()=>{
  assert.equal(header.favoriteBudget(100,1000,0),400);
 });
 
+test('a reader without a custom banner still gets the available shelf height',()=>{
+ const header=require('../modules/lorefy-profile-header.js');
+ const style={getPropertyValue(k){return this[k]},setProperty(k,v){this[k]=v}};
+ const favorites={style,getBoundingClientRect:()=>({top:380})};
+ const dock={getBoundingClientRect:()=>({top:700})};
+ header.update({scrollTop:80},{favorites},{querySelector:()=>dock});
+ assert.equal(style['--profile-favorites-budget'],'224px');
+});
+
 test('shelf sizing includes empty slots without resizing showcase covers',()=>{
  const css=read('styles/lorefy-profile-refined.css');
  assert.match(css,/\.is-spine-view>[^\n]*\.is-empty-spine/);

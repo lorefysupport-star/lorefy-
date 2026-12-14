@@ -1,6 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 function harness(){
- const source=fs.readFileSync('modules/lorefy-api-catalog.js','utf8'),start=source.indexOf('  function search(query, type, options)'),end=source.indexOf('  function fetchExpandedPage',start),calls=[];
+ const source=fs.readFileSync('modules/lorefy-api-catalog.js','utf8'),start=source.indexOf('  function search(query, type, options)'),end=source.indexOf('\n  }',start)+4,calls=[];
+ assert.ok(start>=0&&end>start, 'search() source available for provider isolation');
  let active=0,max=0,current=true;
  const scope={Promise,Object,String,normalizeSpaces:s=>s.trim(),TYPES:{manga:'Manga',manhwa:'Manhwa',manhua:'Manhua',novel:'Novel',book:'Book',lightNovel:'Light Novel',webNovel:'Web Novel',comics:'Comics'},uniqueWorks:rows=>rows,
  runProviders:async(kind,q,type)=>{calls.push(type);active++;max=Math.max(max,active);await Promise.resolve();active--;return {works:[{id:type,type}],providers:['test'],providerErrors:[]};}};

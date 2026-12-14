@@ -12,7 +12,14 @@
   var ctx = null, files = {}, idle = 0, last = {}, big = -1e4;
 
   function on() { try { return root.localStorage.getItem(KEY) !== 'off'; } catch (error) { return true; } }
-  function setOn(value) { try { root.localStorage.setItem(KEY, value ? 'on' : 'off'); return true; } catch (error) { return false; } }
+  var revision = 0, playing = new Set();
+  function silence() {
+    revision++;
+    playing.forEach(function (source) { try { source.stop(); } catch (_) {} });
+    playing.clear();
+    if (ctx) rest();
+  }
+  function setOn(value) { try { root.localStorage.setItem(KEY, value ? 'on' : 'off'); if (!value) silence(); return true; } catch (error) { return false; } }
 
   function load(kind) {
     return files[kind] || (files[kind] = root.fetch('assets/sounds/' + kind + '.wav')
@@ -35,20 +42,22 @@
   }
   function play(kind, step) {
     if (KINDS.indexOf(kind) < 0 || !on() || root.document.hidden) return false;
-    var now = root.performance.now(), large = kind === 'post' || kind === 'done';
+    var ticket = revision, now = root.performance.now(), large = kind === 'post' || kind === 'done';
     // Publishing a review can also finish the work: one moment, one melody.
     if (now - (last[kind] || -1e4) < 70 || large && now - big < 900) return false;
     unlock(); if (!ctx) return false;
     last[kind] = now; if (large) big = now;
     Promise.all([load(kind), ctx.resume()]).then(function (ready) {
       // A sound that arrives after its moment only confuses.
-      if (root.performance.now() - now > 400) return;
+      if (ticket !== revision || !on() || root.document.hidden || root.performance.now() - now > 400) return;
       var source = ctx.createBufferSource(); source.buffer = ready[0];
-      if (kind === 'rate') source.playbackRate.value = STEPS[Math.max(1, Math.min(5, step || 1)) - 1];
-      source.connect(ctx.destination); source.start(); rest();
-    }).catch(function () {});
+      if (kind === 'rate') source.playbackRate.value = STEPS[Math.max(1, Math.min(5, Math.round(step) || 1)) - 1];
+      source.onended = function () { playing.delete(source); };
+      source.connect(ctx.destination); source.start(); playing.add(source);
+    }).then(rest, rest);
     return true;
   }
   if (root.document && root.document.addEventListener) root.document.addEventListener('click', unlock, true);
+  if (root.document && root.document.addEventListener) root.document.addEventListener('visibilitychange', function () { if (root.document.hidden) silence(); });
   return { play:play, on:on, setOn:setOn };
 });

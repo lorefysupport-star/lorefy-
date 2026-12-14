@@ -54,9 +54,9 @@ test('the new editor is included in the runtime, with fixed footer and theme tok
   assert.match(css, /prefers-reduced-motion/);
 });
 
-function rendered(props) {
+function rendered(props,mode='live') {
   const states = [];
-  const sandbox = { React:{
+  const sandbox = { LorefyBackend:{mode}, React:{
     createElement:(type, attributes, ...children)=>({type, attributes:attributes || {}, children:children.flat(Infinity)}),
     useState:value=>[value,next=>states.push(next)], useRef:value=>({current:value}), useEffect:()=>{}
   }};
@@ -72,6 +72,13 @@ function find(node, predicate) {
   return null;
 }
 
+test('demo reviews describe local saves, including completion',()=>{
+  for(const [language,completeOnPublish,label] of [['ar',false,'حفظ في المعاينة'],['en',true,'Save locally and mark completed']]){
+    const {tree}=rendered({language,completeOnPublish},'demo');
+    const footer=find(tree,n=>n.attributes.className==='lf-rating-footer');
+    assert.equal(find(footer,n=>n.type==='button').children[0],label);
+  }
+});
 test('a first-completion publish button names the reading action in both languages',()=>{
   for(const [language,label] of [['ar','نشر وإضافة للمكتملة'],['en','Publish and mark completed']]) {
     const model=rendered({language,completeOnPublish:true});

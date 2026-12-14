@@ -30,6 +30,15 @@ function fixture(titles) {
   return { doc, favorites };
 }
 
+test('a partial profile shelf centers the actual number of books, just like a visitor shelf',()=>{
+  const {doc,favorites}=fixture(['a','b','c','d']);
+  views.syncProfileFavorites(doc,'spines');
+  assert.equal(favorites.style['--profile-spine-count'],'4');
+  favorites.children.pop();
+  views.syncProfileFavorites(doc,'spines');
+  assert.equal(favorites.style['--profile-spine-count'],'3');
+});
+
 test('presentation limits retain all seven React cards when switching favorites views', () => {
   assert.equal(views.favoriteLimit('showcase'),3);
   assert.equal(views.favoriteLimit('spines'),7);

@@ -15,11 +15,11 @@ test('favorite works keep seven saved slots, covers and results on editing',()=>
  scope.openProfileFavouriteWorksEditor();const slots=overlay.body.querySelector('.lf-top-works-editor-slots'),results=overlay.body.querySelector('.lf-top-works-editor-results');
  assert.equal(slots.children.length,7);
  const coverAction=overlay.body.querySelector('.lf-top-works-editor-cover-action');
- assert.equal(coverAction.attrs['aria-label'],'Change cover: Work 0');
+ assert.equal(coverAction.attrs['aria-label'],'Change selected cover · Work 0');
  assert.equal(slots.children[0].querySelector('img').attrs.src,'custom-cover');
  const firstSlot=slots.children[0],firstResult=results.children[0],cover=firstResult.children[0];
  slots.children[1].click();assert.equal(slots.children[0],firstSlot);assert.equal(results.children[0],firstResult);assert.equal(slots.children[1].attrs['aria-pressed'],'true');
- assert.equal(coverAction.attrs['aria-label'],'Change cover: Work 1');
+ assert.equal(coverAction.attrs['aria-label'],'Change selected cover · Work 1');
  results.querySelector('.lf-top-works-editor-more').click();assert.equal(results.children.length,25);assert.equal(results.children[0],firstResult);assert.equal(firstResult.children[0],cover);
  const search=overlay.body.querySelector('input');search.value='work';search.handlers.input();assert.equal(slots.children[0],firstSlot);assert.equal(results.children[0],firstResult);
  results.children[2].click();assert.equal(slots.children[0],firstSlot);assert.equal(slots.children[1].attrs['aria-label'].includes('Work 2'),true);

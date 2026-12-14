@@ -6,6 +6,8 @@ aliases: ["تقرير الجوال", "إصلاحات الجهاز", "device audi
 ---
 # إصلاحات الفحص على الجهاز
 
+[[sessions/2026-12-14-Interface-Audit]] adds browser regression coverage for inbox filters, reading progress and visitor profile controls. The imported device evidence and device acceptance states below remain unchanged.
+
 ## ابدأ هنا
 
 2026-11-04 follow-up: [[sessions/2026-11-04-Inapp-Interaction-Notifications]]

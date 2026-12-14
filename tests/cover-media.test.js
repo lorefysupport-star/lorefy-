@@ -44,6 +44,19 @@ test('explicit retry starts one new request and repeated taps while loading do n
  const h=harness();h.error();const retry=h.nodes().find(n=>n.props.className==='lf-cover-retry').props.onClick;h.retry();assert.equal(h.state(),'loading');assert.equal(h.images.size,2);assert.equal(h.timers.size,1);
  retry({preventDefault(){},stopPropagation(){}});h.render();assert.equal(h.images.size,2);h.load();assert.equal(h.state(),'ready');assert.equal(h.timers.size,0);
 });
+test('poster retry recovers its own backdrop once without reloading other works',()=>{
+ const h=harness();h.error();
+ let count=0;
+ const backdrop={click(){count++}};
+ const scope={querySelector(selector){return selector.includes('.lf-work-hero-retry')?backdrop:null;}};
+ const currentTarget={closest(selector){return selector.includes('.lf-work-poster')||selector.includes('.lf-detail-page')?scope:null;}};
+ const retry=h.nodes().find(n=>n.props.className==='lf-cover-retry').props.onClick;
+ const event={currentTarget,preventDefault(){},stopPropagation(){}};
+ retry(event);retry(event);h.render();
+ assert.equal(count,1);
+ assert.equal(h.state(),'loading');
+ h.load();assert.equal(h.state(),'ready');
+});
 test('a visible timeout ends once without an automatic retry loop',()=>{
  const h=harness();h.expire();assert.equal(h.state(),'error');assert.equal(h.images.size,1);assert.equal(h.timers.size,0);h.expire();assert.equal(h.images.size,1);
 });
@@ -116,7 +129,7 @@ test('cover material reserves space, uses theme tokens and does not animate layo
 test('cover media is present before consumers with matching offline keys',()=>{
  const entry=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
  for(const file of ['modules/lorefy-cover-media.js','styles/lorefy-cover-media.css','modules/lorefy-review-editor.js','modules/lorefy-explore-studio.js','modules/lorefy-profile-sections.js']){
-  const version=file==='modules/lorefy-review-editor.js'?'20261213-alive-01':file==='styles/lorefy-cover-media.css'?'20261206-covers-v1':file==='modules/lorefy-profile-sections.js'?'20261213-unity-01':file==='modules/lorefy-explore-studio.js'?'20261213-unity-01':'20261212-gemini-01';
+  const version=file==='modules/lorefy-profile-sections.js'?'20261214-share-03':'20261214-interface-01';
   assert.ok(entry.includes(file+'?v='+version));
   assert.ok(sw.includes(file+'?v='+version));
  }

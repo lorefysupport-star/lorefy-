@@ -42,13 +42,13 @@ fs.mkdirSync(out,{recursive:true});
         await page.setViewportSize({width,height:956});
         const card=page.locator('[data-profile-folder="ranked"]');
         await card.scrollIntoViewIfNeeded();
-        const overview=await card.evaluate(n=>({w:n.clientWidth,s:n.scrollWidth,art:n.querySelector('.lf-profile-folder-stage').clientHeight,columns:getComputedStyle(n.closest('.lf-profile-folder-grid')).gridTemplateColumns.split(' ').length}));
+        const overview=await card.evaluate(n=>({w:n.clientWidth,s:n.scrollWidth,art:n.querySelector('.lf-profile-folder-stage').clientHeight,gridWidth:n.closest('.lf-profile-folder-grid').clientWidth,columns:getComputedStyle(n.closest('.lf-profile-folder-grid')).gridTemplateColumns.split(' ').length}));
         assert.ok(overview.s<=overview.w+1);
-        assert.equal(overview.columns,width>=620?3:2);
+        assert.equal(overview.columns,Math.floor((overview.gridWidth+(width<=360?12:16))/(width<=360?132:148)));
         assert.ok(overview.art>=52,JSON.stringify({width,overview}));
-        const tiles=await page.locator('.lf-profile-folder').evaluateAll(nodes=>nodes.map(n=>({w:n.clientWidth,s:n.scrollWidth,previews:n.querySelectorAll('.lf-profile-folder-previews [data-profile-list-media]').length})));
+        const tiles=await page.locator('.lf-profile-folder').evaluateAll(nodes=>nodes.map(n=>({w:n.clientWidth,s:n.scrollWidth,previews:n.querySelectorAll('.lf-profile-folder-covers [data-profile-list-media]').length})));
         assert.ok(tiles.every(tile=>tile.s<=tile.w+1 && tile.previews<=3),JSON.stringify({width,tiles}));
-        assert.equal(await card.locator('.lf-profile-folder-previews [data-profile-list-media]').count(),3);
+        assert.equal(await card.locator('.lf-profile-folder-covers [data-profile-list-media]').count(),3);
         if(width===440) {await page.waitForTimeout(1000);await page.screenshot({path:path.join(out,`lists-${lang}.png`)});}
         await card.click();
         assert.equal(await page.locator('.lf-profile-ranked-list li').count(),10);
@@ -103,11 +103,11 @@ fs.mkdirSync(out,{recursive:true});
           w:n.clientWidth,s:n.scrollWidth,banner:n.querySelector('.lf-detail-hero').getBoundingClientRect().height,
           poster:n.querySelector('.lf-work-poster').getBoundingClientRect().height,
           title:n.querySelector('h1').textContent,
-          buttons:[...n.querySelectorAll('.lf-detail-hero button')].map(b=>({w:b.clientWidth,h:b.clientHeight}))
+          buttons:[...n.querySelectorAll('.lf-detail-hero button')].filter(b=>b.getClientRects().length).map(b=>({w:b.getBoundingClientRect().width,h:b.getBoundingClientRect().height}))
         }));
         assert.ok(work.banner>=240,JSON.stringify(work));
         assert.ok(work.s<=work.w+1,JSON.stringify({width,work}));
-        assert.ok(work.buttons.every(b=>b.w>=44 && b.h>=44));
+        assert.ok(work.buttons.length>=3 && work.buttons.every(b=>b.w>=44 && b.h>=44),JSON.stringify(work));
         if(width===440) {await page.waitForTimeout(1400);await page.screenshot({path:path.join(out,`work-${lang}.png`)});}
         evidence.push({lang,width,work});
       }

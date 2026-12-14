@@ -775,7 +775,7 @@
 
     rail.appendChild(el('header', { class: 'lf-work-cast-head' }, [
       el('div', { class: 'lf-work-cast-title' }, [
-        el('h3', { text: uiText('الشخصيات', 'Characters') }),
+        el('h2', { text: uiText('الشخصيات', 'Characters') }),
         el('span', { class: 'lf-work-cast-count', text: String(cast.length) })
       ]),
       el('div', { class: 'lf-work-cast-links' }, [top10Btn, allBtn])
@@ -1119,7 +1119,7 @@
     if (existing) return;
     var bulkBtn = el('button', { type: 'button', class: 'lf-chapter-bulk-read' }, [
       icon('check-check', 15),
-      el('span', { text: uiText('وصلت هنا · تحديد الفصول 1–' + num + ' كمقروء', 'Caught up here · Mark ch. 1–' + num + ' read') })
+      el('span', { text: uiText('قرأت حتى الفصل ' + num, 'Mark through chapter ' + num + ' read') })
     ]);
     bulkBtn.addEventListener('click', function () {
       flashConfirm(bulkBtn, uiText('تم التحديث', 'Updated'));

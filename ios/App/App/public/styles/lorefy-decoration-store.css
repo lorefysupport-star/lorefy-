@@ -226,8 +226,7 @@
   font-size:var(--type-footnote); font-weight:600; letter-spacing:0; cursor:pointer;
 }
 .lf-reader-banner > .lf-store-try svg { width:16px; height:16px; flex:none; }
-/* Decorated pages pin the back button to the right; this one takes the left. */
-.has-page-decoration .lf-reader-banner > .lf-store-try { inset-inline-end:auto; left:26px; top:var(--profile-frame-controls-top,calc(var(--nc-top,0px) + 8px)); }
+.has-page-decoration .lf-reader-banner > .lf-store-try { inset-inline-end:26px; inset-inline-start:auto; top:var(--profile-frame-controls-top,calc(var(--nc-top,0px) + 8px)); }
 
 /* A small avatar wearing its frame as a two-colour ring; the photo keeps its place in the layout. */
 .lf-mini-frame { display:inline-grid; place-items:center; flex:none; border-radius:50%; background:conic-gradient(from 210deg,var(--mini-a),var(--mini-b),var(--mini-a)); }
@@ -279,6 +278,17 @@ html .lf-app .lf-shop-dialog.lf-store-v2 {
   & .lf-store-reset {background:transparent;border:none;display:flex;align-items:center;gap:4px;color:var(--ui-action);font-size:13px!important;padding:0 5px;min-height:44px}
   & .lf-store-profile {height:clamp(334px,40dvh,410px)!important}
   & .lf-store-profile .lf-shop-profile-identity {top:calc(var(--store-preview-top) + 58px)!important}
+  /* Match the visitor banner. Keep the animated preview clear of the name and handle. */
+  & .lf-store-profile .lf-shop-effect.lf-studio-effect {
+    top:var(--store-preview-top)!important;bottom:auto!important;height:144px!important;
+    overflow:hidden;mask-image:linear-gradient(#000 40%,#0004 85%,transparent);
+  }
+  & .lf-store-profile .lf-shop-profile-identity h2 {
+    margin-inline:auto;max-width:calc(100% - 54px);white-space:nowrap;position:relative;
+  }
+  & .lf-store-profile .lf-shop-profile-identity h2 > .lf-store-name {
+    display:block;max-width:100%;width:fit-content;margin:auto;overflow:hidden;text-overflow:ellipsis;
+  }
   & .lf-store-profile .lf-shop-profile-identity :is(h2,p) {overflow-wrap:anywhere;line-height:1.35!important}
   & .lf-shop-product-copy {min-width:0}
   & .lf-store-results,.lf-store-equipped {scroll-margin-top:12px}

@@ -170,7 +170,20 @@ html .lf-auth[data-lf-auth-stage="welcome"] {
 }
 
 .lf-auth[data-lf-auth-stage="welcome"] .lf-error { order: 3; color: #ffaaa7 !important; }
-.lf-auth:is([data-local-demo],#lorefy-local-demo-entry) .lf-page > div:nth-child(3) { padding-bottom: 120px; }
+.lf-auth #lorefy-local-demo-entry {
+  margin:4px auto 0; width:100%; flex:none; text-align:center; color:var(--auth-muted);
+}
+.lf-auth[lang=ar] #lorefy-local-demo-entry [lang=en],
+.lf-auth[lang=en] #lorefy-local-demo-entry [lang=ar] { display:none }
+.lf-auth #lorefy-local-demo-entry p { margin:0 0 9px; font-size:12px; line-height:1.5 }
+.lf-auth #lorefy-local-demo-entry button {
+  display:block; width:100%; min-height:48px; border:1px solid var(--auth-line);
+  border-radius:15px; background:var(--ui-fill); color:var(--auth-ink);
+  font:600 15px var(--ui-font); cursor:pointer;
+}
+@media (max-height:640px) {
+  .lf-auth[data-lf-auth-stage="welcome"] .lf-page > div:nth-child(2) {flex-basis:138px !important}
+}
 .lf-auth[data-lf-auth-stage="welcome"] .lf-btn svg { flex: 0 0 20px; }
 html .lf-auth :is(button,input):focus-visible { outline: 2px solid var(--auth-action) !important; outline-offset: 3px; }
 
@@ -384,7 +397,18 @@ html .lf-auth .lf-btn.lf-ob-cta {
 
 .lf-auth .lf-ob-format-icon { display: grid; color: var(--auth-muted); transition: color 200ms ease; }
 .lf-auth .lf-ob-format.on .lf-ob-format-icon { color: var(--auth-ink); }
-.lf-auth .lf-ob-label { min-width: 0; }
+.lf-auth .lf-ob-label { min-width: 0; overflow-wrap:anywhere; }
+@media (max-width:390px) {
+  .lf-auth .lf-chip.lf-ob-format {gap:6px; padding-inline:9px !important}
+  .lf-auth .lf-ob-format-icon svg {width:18px; height:18px}
+}
+@layer lorefy-reading {
+  .lf-auth .lf-ob .lf-work-search input {
+    background:transparent!important; box-shadow:none!important; border:0!important;
+    border-radius:0!important; outline:none!important; padding-inline:0!important;
+  }
+  .lf-auth .lf-ob .lf-work-search:focus-within {box-shadow:0 0 0 2px var(--auth-action)!important}
+}
 
 /* Genres: two short groups of capsule tags. */
 .lf-auth .lf-ob-genres { display: grid; gap: 24px; }

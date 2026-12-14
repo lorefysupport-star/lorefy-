@@ -11,6 +11,7 @@ const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), "u
 const exists = (relativePath) => fs.existsSync(path.join(root, relativePath));
 
 const runtimeEntries = [
+  "assets/sounds",
   "auth",
   "backend",
   "config",

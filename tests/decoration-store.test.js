@@ -26,6 +26,9 @@ test('catalog search, sorting and saved/owned views are bilingual and never muta
   assert.equal(api.filterCatalog({view:'owned'}).length,0);
   assert.equal(api.filterCatalog({view:'owned',owned:[id]}).map(p=>p.id).join(),id);
   assert.equal(api.filterCatalog({collection:'studio',query:'frog'}).length,0);
+  const prices=sort=>Array.from(api.filterCatalog({sort}),p=>p.inkPrice);
+  assert.deepEqual(prices('low'),prices('newest').sort((a,b)=>a-b));
+  assert.deepEqual(prices('high'),prices('low').reverse());
   const names=Array.from(api.filterCatalog({sort:'name',lang:'en'}),p=>p.names.en);
   assert.deepEqual(names,[...names].sort((a,b)=>a.localeCompare(b,'en')));
   assert.equal(JSON.stringify(api.bundles),before);

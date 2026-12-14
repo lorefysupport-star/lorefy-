@@ -222,6 +222,49 @@ html .lf-app .lf-profile-page[data-profile-style] {
   --head-gap:calc(var(--drop) + 12px);
   --hero:calc(var(--nc-top,0px) + 132px);
   &.has-page-decoration {--hero:calc(var(--profile-frame-banner-top,108px) + 144px)}
+  /* Keep the welcome animation on the banner, away from the name and actions. */
+  & > .lf-studio-page-effect {
+    --stage-top:calc(var(--nc-top,0px) + 52px);
+    top:var(--stage-top)!important;height:max(0px,calc(var(--hero) - var(--stage-top)))!important;
+    z-index:2!important;overflow:hidden;opacity:.88;
+  }
+  &.has-page-decoration > .lf-studio-page-effect {--stage-top:var(--profile-frame-banner-top,108px)}
+  &:is([data-profile-style=normal],[data-profile-style=card],[data-profile-style=halo]) > .lf-studio-page-effect {
+    mask-image:linear-gradient(#000 35%,#0004 85%,transparent);
+  }
+  &:is([data-profile-style=reader],[data-profile-style=cinema],[data-profile-style=folio],[data-profile-style=immersive]) > .lf-studio-page-effect {
+    mask-image:linear-gradient(to right,#000 47%,transparent 92%);
+    &:dir(ltr) {mask-image:linear-gradient(to left,#000 47%,transparent 92%)}
+  }
+  &[data-profile-style=reader]:not(.has-page-decoration) > .lf-studio-page-effect {
+    top:calc(var(--nc-top,0px) + 56px)!important;height:var(--hero)!important;
+  }
+  &.has-page-decoration > .lf-reader-layout-toolbar {
+    position:absolute!important;inset:0 0 auto!important;z-index:12!important;pointer-events:none;
+    & h1 {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    & .lf-reader-layout-tools {pointer-events:auto}
+  }
+  & > .lf-reader-pinned-actions {
+    position:sticky!important;top:0;z-index:13;pointer-events:none;
+    height:0;min-height:0;flex:none;justify-self:stretch;width:100%
+  }
+  & > .lf-reader-pinned-actions > button {
+    pointer-events:auto;position:absolute!important;display:grid!important;place-items:center;
+    top:var(--profile-frame-controls-top,calc(var(--nc-top,0px) + 16px))!important;
+    inset-inline-start:26px!important;inset-inline-end:auto!important;
+    width:44px!important;height:44px!important;border-radius:50%!important;
+    background:var(--ui-surface)!important;color:var(--ui-ink)!important;
+    border:1px solid var(--ui-line)!important;box-shadow:none!important
+  }
+  & > .lf-reader-pinned-actions > button svg {color:inherit!important;stroke:currentColor!important}
+  & > .lf-reader-pinned-actions > .lf-store-try {inset-inline-start:auto!important;inset-inline-end:26px!important}
+  &.has-page-decoration > :is(.lf-reader-banner,.lf-reader-pinned-actions) > .lf-store-try {
+    width:44px!important;height:44px!important;padding:0!important;justify-content:center!important;
+    color:var(--ui-ink)!important;background:var(--ui-surface)!important;border:1px solid var(--ui-line)!important;
+    & span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    & svg {width:20px;height:20px}
+  }
+  &.has-page-decoration[data-profile-style=reader] > .lf-reader-banner > .lf-store-try {top:var(--profile-frame-controls-top)!important}
   &:where(:has(:is(.lf-profile-avatar,.lf-reader-avatar).has-decoration)) {--head-gap:calc(var(--drop) + 24px)}
   & > :is(.lf-profile-banner,.lf-reader-banner) {height:var(--hero)!important;min-height:0!important;overflow:visible!important}
   &:not(.has-page-decoration,[data-profile-style=card],[data-profile-style=folio]) > :is(.lf-profile-banner,.lf-reader-banner) > img {
@@ -254,12 +297,34 @@ html .lf-app .lf-profile-page[data-profile-style] {
   & :is(.lf-profile-name p,.lf-reader-identity h1){min-width:0!important;margin:0!important;white-space:normal!important;line-height:1.3!important;text-align:var(--align)!important;text-shadow:none!important;color:var(--ui-ink)!important}
   & .lf-profile-name.has-studio-nameplate p {white-space:nowrap!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important}
   & :is(.lf-profile-name,.lf-reader-identity h1).has-studio-nameplate {margin-block:5px!important;position:relative!important}
-  & .has-studio-nameplate > .lf-studio-nameplate{max-width:calc(100% + 54px)}
+  & :is(.lf-profile-name,.lf-reader-identity h1).has-studio-nameplate {
+    display:flex!important;align-items:center;justify-content:var(--justify)!important;
+    padding-inline:calc(var(--plate-pad,16) * 1px)!important;
+  }
+  & .has-studio-nameplate > .lf-studio-nameplate {max-width:100%}
+  & .lf-reader-display-name {min-width:0;max-width:100%;font:inherit}
+  & .has-studio-nameplate > :is(p,.lf-reader-display-name) {
+    flex:0 1 auto!important;width:fit-content!important;white-space:nowrap!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;
+  }
+  & .has-studio-nameplate[data-long-name] > :is(p,.lf-reader-display-name) {
+    display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+    white-space:normal!important;overflow-wrap:anywhere!important;text-wrap:balance;
+    font-size:16px!important;text-align:center!important;
+  }
+  &.has-page-decoration .lf-reader-toolbar-back {
+    background:var(--ui-surface)!important;color:var(--ui-ink)!important;
+    & svg {stroke:currentColor!important;color:inherit!important}
+  }
   & [data-plate-base] {min-width:0!important}
   & :is(.lf-profile-handle,.lf-reader-handle) {direction:ltr!important;unicode-bidi:isolate;margin-top:3px!important;line-height:1.4!important;color:var(--ui-muted)!important}
   & :is(.lf-profile-bio,.lf-reader-bio){margin-block:9px 0!important;text-align:var(--align)!important}
   & :is(.lf-profile-connections,.lf-reader-social-summary){margin-block:9px 4px!important}
   & .lf-profile-connections {display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:6px 15px!important}
+  @media (max-width:410px) {
+    & .lf-profile-connections {column-gap:8px!important}
+    & .lf-profile-primary-edit {padding-inline:11px!important}
+  }
   & .lf-profile-networks:not(:empty){flex-basis:100%}
   & .lf-profile-reading-metrics {
     font-variant-numeric:tabular-nums;margin:3px 0 6px!important;padding:0!important;min-height:0!important;background:none!important;
@@ -291,7 +356,7 @@ html .lf-app .lf-profile-page[data-profile-style] {
   &[data-profile-style=card].has-page-decoration {--hero:calc(var(--profile-frame-banner-top,108px) + 130px)}
   &[data-profile-style=card] .lf-profile-avatar {border-radius:24px!important}
   &[data-profile-style=card] .lf-profile-avatar.has-decoration {border-radius:50%!important}
-  &[data-profile-style=immersive] {--hero:calc(var(--nc-top,0px) + 200px);--avatar:96px}
+  &[data-profile-style=immersive] {--hero:calc(var(--nc-top,0px) + clamp(150px,25dvh - 32px,200px));--avatar:96px}
   &[data-profile-style=cinema] {
     --hero:calc(var(--nc-top,0px) + 244px);--drop:-24px;--head-gap:12px;--align:left;--justify:flex-start;
     &:dir(rtl) {--align:right}
@@ -302,6 +367,10 @@ html .lf-app .lf-profile-page[data-profile-style] {
   &[data-profile-style=reader] {--hero:calc(var(--nc-top,0px) + 144px);--avatar:80px}
   &[data-profile-style=minimal] {--hero:calc(var(--nc-top,0px) + 62px);--avatar:62px;--drop:73px}
   &[data-profile-style=minimal].has-page-decoration {--hero:calc(var(--profile-frame-banner-top,108px) + 24px)}
+  &[data-profile-style=minimal].has-page-decoration:has(> .lf-studio-page-effect) {
+    --hero:calc(var(--profile-frame-banner-top,108px) + 80px);
+    & > .lf-studio-page-effect {mask-image:linear-gradient(#000 40%,#0005 82%,transparent)}
+  }
   &:is([data-profile-style=reader],[data-profile-style=immersive],[data-profile-style=signature],[data-profile-style=minimal]) {
     --align:left;--justify:flex-start;--name-space:calc(var(--avatar) + 16px);--head-gap:12px;
     &:dir(rtl) {--align:right}
@@ -353,6 +422,11 @@ html .lf-app .lf-profile-page[data-profile-style] {
   &[data-profile-style=folio].has-page-decoration > :is(.lf-profile-banner,.lf-reader-banner) > img {top:var(--profile-frame-banner-top,108px)!important;height:164px!important}
   &:has(.has-decoration):is([data-profile-style=signature],[data-profile-style=minimal]) {--head-gap:23px;--drop:94px}
   &[data-profile-style=halo]:has(.has-decoration) {--head-gap:10px}
+  @media (max-width:425px) {
+    &:is([data-profile-style=reader],[data-profile-style=signature],[data-profile-style=minimal],[data-profile-style=immersive]):has(.has-studio-nameplate[data-long-name]) {
+      --name-space:0px;--head-gap:calc(var(--drop) + 22px);
+    }
+  }
   & :is(.is-index-view,.is-prints-view,.is-podium-view,.is-flow-view) .lf-library-spine-title {display:none!important}
   & .lf-profile-favorites,& .lf-reader-shelf-rail,& .lf-reader-library-grid {isolation:isolate;z-index:0!important}
 }
@@ -463,7 +537,14 @@ html .lf-app .lf-public-profile-page.lf-reader-full[data-profile-style] {
     gap:4px;margin:10px 0 7px;color:var(--ui-ink)
   }
   & .lf-visit-actions .lf-reader-social-summary {width:auto!important;min-width:0!important;gap:6px!important;margin:0!important;padding:0!important}
-  & .lf-visit-actions .lf-reader-connection {padding:0 2px!important;gap:4px!important;min-height:44px!important;font-size:13px!important}
+  /* Keep the counts and follow controls together, even with English labels. */
+  & .lf-visit-actions .lf-reader-connection {
+    display:flex!important;flex-direction:column!important;align-items:center!important;
+    justify-content:center!important;min-width:44px!important;min-height:44px!important;padding:0 2px!important;gap:2px!important
+  }
+  & .lf-visit-actions .lf-reader-connection span {font-size:12px!important;line-height:1.25!important}
+  & .lf-visit-actions .lf-reader-connection strong {font-size:15px!important;line-height:1.15!important}
+  & .lf-visit-actions .lf-reader-social-divider {display:none!important}
   & .lf-visit-actions .lf-reader-primary-actions {
     order:2;display:flex!important;align-items:center;flex-wrap:nowrap!important;gap:7px!important;
     width:auto!important;min-width:0!important;margin:0!important;padding:0!important
@@ -490,11 +571,11 @@ html .lf-app .lf-public-profile-page.lf-reader-full[data-profile-style] {
   & .lf-pair-sheet meter::-webkit-meter-optimum-value {background:var(--ui-ink);border-radius:6px}
   & .lf-pair-body p {color:inherit!important;opacity:.8;line-height:1.6;margin:8px 0 0;font-size:13px}
   & .lf-pair-books {display:flex;gap:12px;overflow:auto;scroll-snap-type:x proximity;padding:14px 0 2px}
-  & .lf-pair-books button {flex:none;width:74px;scroll-snap-align:start;background:none;padding:0;border:0;color:inherit}
+  & .lf-pair-books button {flex:none;width:clamp(88px,25vw,108px);align-self:flex-start;scroll-snap-align:start;background:none;padding:0;border:0;color:inherit}
   & .lf-pair-books .lf-pair-cover {display:grid;place-items:center;aspect-ratio:2/3;background:var(--portrait-edge);border-radius:6px;margin:0}
   & :is(.is-favorite-list,.is-owner-list) .lf-cover-message>span {clip-path:inset(50%);position:absolute}
   & .lf-pair-books img {width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;box-shadow:0 3px 8px #0002}
-  & .lf-pair-books span {display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;font-size:12px;margin-top:5px}
+  & .lf-pair-books span:not(.lf-pair-cover) {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.35;overflow-wrap:anywhere;white-space:normal;overflow:hidden;font-size:13px;margin-top:6px}
   & .lf-visit-filters {display:flex;margin-top:12px;gap:3px;background:var(--portrait-soft);padding:3px;border-radius:24px}
   & :is(.lf-visit-filters button,.lf-pair-all) {min-height:42px;flex:1;font-weight:600;border:0;background:none;border-radius:22px;color:var(--ui-ink);font-size:13px;padding:0 5px}
   & .lf-visit-filters button[aria-pressed=true] {background:var(--ui-ink)!important;color:var(--ui-bg)!important}
@@ -504,8 +585,9 @@ html .lf-app .lf-public-profile-page.lf-reader-full[data-profile-style] {
     content:counter(pick,decimal-leading-zero)!important;grid-column:3;grid-row:1;position:static!important;
     font-size:13px;font-weight:650;color:var(--ui-ink);opacity:.55;font-variant-numeric:tabular-nums
   }
-  @media(max-width:383px) {
-    & .lf-visit-actions .lf-reader-socials {order:3;flex-basis:100%}
+  & .lf-visit-actions:has(.lf-pair) .lf-reader-socials {order:3;justify-content:center!important}
+  @media(max-width:410px) {
+    & .lf-visit-actions .lf-reader-socials {order:3;flex-basis:100%;justify-content:center!important}
   }
   @media(prefers-reduced-motion:no-preference) {
     & .lf-pair-sheet .lf-pair-body {animation:lf-pair-in .24s ease-out}

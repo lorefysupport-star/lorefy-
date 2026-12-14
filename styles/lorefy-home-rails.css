@@ -153,7 +153,7 @@ html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-fri
 html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-cover,
 html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-cover img { border-radius: 12px !important; }
 html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-reader {
-  display: flex !important; align-items: center !important; gap: 6px !important; height: auto !important; min-height: 0 !important;
+  display: flex !important; align-items: center !important; gap: 6px !important; height: auto !important; min-height: 44px !important;
   margin-top: -16px !important; padding: 0 4px !important; position: relative !important; z-index: 1 !important; /* face sits over the cover */ color: var(--ui-ink) !important; font-size: 12.5px !important; font-weight: 700 !important;
 }
 html .lf-app.lf-app.lf-app.lf-app .lf-home-screen[data-home-view="home"] .lf-friend-reader > img {

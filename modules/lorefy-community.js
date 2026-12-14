@@ -1153,7 +1153,66 @@
     return preview;
   }
 
+  // Community attachments are JSON with a 32 KiB limit. Keep headroom for thread fields.
+  var POSTER_LIMIT = 24576;
+  function posterAttachment(value) {
+    if (!value || value.kind !== 'poster' || typeof value.image !== 'string' || value.image.length > POSTER_LIMIT) return null;
+    if (!/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(value.image)) return null;
+    return {kind:'poster', image:value.image, title:String(value.title || 'Lorefy').slice(0, 100)};
+  }
+  async function composeImage(file, title, stillCurrent, spoiler, origin) {
+    if (state.composeSheet?.isConnected) throw Error('Composer already open');
+    var owner = communitySession(), source = global.URL.createObjectURL(file);
+    try {
+      var image = new global.Image();
+      image.src = source;
+      await image.decode();
+      var canvas = doc.createElement('canvas'), context = canvas.getContext('2d'), encoded;
+      var scale = Math.min(1, 900/image.naturalWidth, 1700/image.naturalHeight);
+      for (var step=0; step<9; step++,scale*=.82) {
+        if (!owner() || !stillCurrent()) return;
+        canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+        canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+        context.imageSmoothingQuality='high';
+        context.drawImage(image,0,0,canvas.width,canvas.height);
+        for (var quality of [.88,.72,.57]) {
+          encoded=canvas.toDataURL('image/webp',quality);
+          if (!encoded.startsWith('data:image/webp;')) encoded=canvas.toDataURL('image/jpeg',quality);
+          if (encoded.length<=POSTER_LIMIT) break;
+        }
+        if (encoded.length<=POSTER_LIMIT) break;
+        await new Promise(function(resolve){global.setTimeout(resolve,0);});
+      }
+      var attachment=posterAttachment({kind:'poster',image:encoded,title:title});
+      if (!attachment || state.composeSheet?.isConnected) throw Error('Image unavailable');
+      if(owner() && stillCurrent()) openComposerSheet({attachment:attachment,spoiler:!!spoiler,origin:origin});
+    } finally {global.URL.revokeObjectURL(source);}
+  }
+  function posterPreview(value, removable) {
+    var poster=posterAttachment(value);
+    if(!poster)return null;
+    var image=el('img',{src:poster.image,alt:poster.title,loading:'lazy',decoding:'async'});
+    var zoom=el('button',{type:'button',class:'lf-post-zoom','aria-label':uiText('تكبير الصورة','Enlarge image')},[image]);
+    zoom.addEventListener('click',function(event){
+      event.stopPropagation();
+      var close=el('button',{type:'button','aria-label':uiText('إغلاق','Close')},[icon('x',22)]);
+      var viewer=el('dialog',{class:'lf-post-picture','aria-label':poster.title},[close,el('img',{src:poster.image,alt:poster.title})]);
+      doc.body.appendChild(viewer);
+      viewer.addEventListener('close',function(){viewer.remove();zoom.focus({preventScroll:true});});
+      viewer.addEventListener('click',function(e){e.stopPropagation();viewer.close();});
+      hydrateIcons(viewer);viewer.showModal();
+    });
+    var box=el('div',{class:'lf-post-poster'},[zoom]);
+    if(removable){
+      var remove=el('button',{type:'button',class:'lf-post-remove','aria-label':uiText('إزالة الصورة','Remove image')},[icon('x',18)]);
+      remove.addEventListener('click',function(){state.attachment=null;syncComposerAttachment();});
+      box.appendChild(remove);
+    }
+    return box;
+  }
+
   function renderAttachmentPreview(attachment, removable, postId) {
+    if (attachment && attachment.kind==='poster') return posterPreview(attachment,removable);
     if (attachment && attachment.kind === "quote") {
       var validQuote = quoteAttachment(attachment);
       return validQuote ? renderQuotePreview(validQuote, removable) : null;
@@ -1243,8 +1302,9 @@
     var host = scope.querySelector(".lf-community-composer-attachment");
     if (!host) return;
     host.textContent = "";
-    if (state.attachment) host.appendChild(renderAttachmentPreview(state.attachment, true));
-    host.hidden = !state.attachment;
+    // A poll is edited inline. Its voting controls belong only on a published post.
+    host.hidden = !state.attachment || state.attachment.kind === "poll";
+    if (!host.hidden) host.appendChild(renderAttachmentPreview(state.attachment, true));
     try { if (global.lucide && global.lucide.createIcons) global.lucide.createIcons({ nodes:[host] }); } catch (error) {}
     var quoteMode = !!(state.attachment && (state.attachment.kind === "quote" || state.attachment.kind === "repost"));
     scope.classList.toggle("is-quote-composer", quoteMode);
@@ -1266,8 +1326,8 @@
       if(sheet.__dismissPicker)sheet.__dismissPicker();
       if(sheet.__stopAuth){sheet.__stopAuth();sheet.__stopAuth=null;}
       var key = sheet.dataset.draftOwner, draft = clearDraft !== true && sheet.__draft && sheet.__draft();
-      if (draft && (draft.body.trim() || draft.attachment || draft.threadParts.length)) composerDrafts.set(key, draft);
-      else composerDrafts.delete(key);
+      if (!sheet.__keepDraft && draft && (draft.body.trim() || draft.attachment || draft.threadParts.length || draft.pollOptions && draft.pollOptions.some(function (v) { return v.trim(); }))) composerDrafts.set(key, draft);
+      else if(!sheet.__keepDraft)composerDrafts.delete(key);
       if (composerDrafts.size > 20) composerDrafts.delete(composerDrafts.keys().next().value);
     }
     if (composerViewportCleanup) composerViewportCleanup();
@@ -1350,13 +1410,25 @@
     if (state.composeSheet && state.composeSheet.isConnected) return;
     if(state.composeSheet)closeComposerSheet();
     var options = initialText && typeof initialText === "object" && !Array.isArray(initialText) ? initialText : {};
-    state.attachment = quoteAttachment(options.attachment) || (typeof repostAttachment === "function" ? repostAttachment(options.attachment) : null) || (typeof workTagAttachment === "function" ? workTagAttachment(options.attachment) : null) || null;
+    state.attachment = (options.attachment?.kind==='poster' && posterAttachment(options.attachment)) || quoteAttachment(options.attachment) || (typeof repostAttachment === "function" ? repostAttachment(options.attachment) : null) || (typeof workTagAttachment === "function" ? workTagAttachment(options.attachment) : null) || null;
     var me = identity();
     var ownsSession=communitySession();
     var draftOwner = String(me.id || me.username || 'guest');
     var draft = !options.attachment && !options.initialText && typeof initialText !== 'string' && composerDrafts.get(draftOwner);
-    if (draft) state.attachment = draft.attachment;
-    composerReturnFocus = doc.activeElement;
+    var demoOnly = isDemo();
+    function restoreAttachment(item) {
+      var attachment = item && item.attachment;
+      state.attachment = attachment && attachment.kind !== "poll" ? attachment : null;
+      if (!demoOnly || state.attachment) return null;
+      var choices = item && item.pollOptions;
+      if (!Array.isArray(choices) && attachment && Array.isArray(attachment.options)) {
+        choices = attachment.options.map(function (option) { return option && option.text; });
+      }
+      return Array.isArray(choices) && choices.length >= 2
+        ? choices.slice(0, 4).map(function (value) { return String(value || "").slice(0, 90); }) : null;
+    }
+    var draftPoll = draft && restoreAttachment(draft);
+    composerReturnFocus = options.origin?.isConnected ? options.origin : doc.activeElement;
     var textarea = el("textarea", { class:"lf-community-compose-text", dir:"auto", maxlength:"500", rows:"8", placeholder:uiText("اكتب منشورك", "Write your post"), "aria-label":uiText("اكتب منشورًا", "Write a post") });
     textarea.value = typeof initialText === "string" ? initialText.slice(0, 500) : String(options.initialText || draft && draft.body || "").slice(0, 500);
     var count = el("span", { class:"lf-community-compose-count", text:textarea.value.length + "/500" });
@@ -1380,15 +1452,15 @@
     var headTitle = el("strong", { text:uiText("منشور جديد", "New post") });
     var attachmentHost = el("div", { class:"lf-community-composer-attachment", hidden:true });
     var suggestions = el("div", { class:"lf-compose-suggestions", role:"listbox", "aria-label":uiText("اقتراحات", "Suggestions"), hidden:true });
-    var spoilerOn = !!(draft && draft.spoiler);
+    var spoilerOn = !!(options.spoiler || draft && draft.spoiler);
     var spoilerLabelInput = el("input", { type:"text", class:"lf-community-spoiler-context-input", maxlength:"80", dir:"auto", placeholder:uiText("سياق الحرق (اختياري) — مثلاً: هنتر · الفصل 400", "Spoiler context (optional) — e.g. Hunter x Hunter · Ch. 400"), "aria-label":uiText("سياق الحرق", "Spoiler context") });
     if (draft && draft.spoilerLabel) spoilerLabelInput.value = String(draft.spoilerLabel);
     var spoilerContextWrap = el("div", { class:"lf-community-spoiler-context", hidden:!spoilerOn }, [
       el("span", { class:"lf-community-spoiler-context-badge" }, [icon("alert-triangle", 14), el("span", { text:uiText("سياق الحرق", "Spoiler label") })]),
       spoilerLabelInput
     ]);
-    var pollActive = !!(state.attachment && state.attachment.kind === "poll");
-    var pollOptionsState = pollActive ? state.attachment.options.map(function (o) { return o.text; }) : ["", ""];
+    var pollActive = !!draftPoll;
+    var pollOptionsState = draftPoll || ["", ""];
     var pollBuilder = el("div", { class:"lf-community-poll-builder", hidden:!pollActive });
 
     // 1. Post Flair (Optional Quiet Pill beside Audience)
@@ -1433,7 +1505,6 @@
 
     // 2. Interactive Audience / Reply Policy Pill + Multi-Drafts Tray + Quiet In-Place Morph
     // The server does not enforce a reply limit or count poll votes yet, so a live account is not offered either.
-    var demoOnly = isDemo();
     function replyPolicyOf(source) { return demoOnly && source && source.replyPolicy === "following" ? "following" : "everyone"; }
     var replyPolicy = replyPolicyOf(draft);
     function loadSavedDrafts() {
@@ -1451,24 +1522,15 @@
       } catch (e) { return false; }
     }
     var savedDraftsList = loadSavedDrafts();
-    var draftsBtn = el("button", { type:"button", class:"lf-composer-drafts-btn", hidden:!savedDraftsList.length, "aria-expanded":"false" });
+    var draftsBtn = el("button", { type:"button", class:"lf-composer-drafts-btn", hidden:!savedDraftsList.length, "aria-expanded":"false", "aria-live":"polite" });
     var draftsTray = el("div", { class:"lf-composer-drafts-tray", hidden:true });
-    function flashHeaderConfirm(msg) {
-      var prev = headTitle.textContent;
-      headTitle.textContent = msg;
-      if (headTitle.classList) headTitle.classList.add("is-confirmed");
-      if (global && typeof global.setTimeout === "function") {
-        global.setTimeout(function () {
-          if (current()) {
-            headTitle.textContent = prev;
-            if (headTitle.classList) headTitle.classList.remove("is-confirmed");
-          }
-        }, 1800);
-      }
+    var draftConfirmTimer;
+    function updateDraftCount() {
+      draftsBtn.textContent = uiText("المسودات (" + savedDraftsList.length + ")", "Drafts (" + savedDraftsList.length + ")");
     }
     function renderDraftsTray() {
       draftsBtn.hidden = !savedDraftsList.length;
-      draftsBtn.textContent = uiText("المسودات (" + savedDraftsList.length + ")", "Drafts (" + savedDraftsList.length + ")");
+      updateDraftCount();
       draftsTray.textContent = "";
       if (!savedDraftsList.length) { draftsTray.hidden = true; draftsBtn.setAttribute("aria-expanded", "false"); return; }
       draftsTray.appendChild(el("div", { class:"lf-composer-drafts-head" }, [
@@ -1487,13 +1549,15 @@
           el("small", { text:meta })
         ]);
         restoreBtn.addEventListener("click", function () {
+          if (!available()) return;
           textarea.value = String(item.body || "").slice(0, 500);
           syncLengthRing(textarea.value.length);
-          state.attachment = item.attachment || null;
+          var savedPoll = restoreAttachment(item);
           selectedFlair = postFlairOf(item.flair);
           replyPolicy = replyPolicyOf(item);
-          pollActive = !!(item.attachment && item.attachment.kind === "poll");
-          pollOptionsState = pollActive ? item.attachment.options.map(function (o) { return o.text; }) : ["", ""];
+          pollActive = !!savedPoll;
+          pollOptionsState = savedPoll || ["", ""];
+          if (pollActive) syncPollAttachment();
           if (toolButtons[5]) toolButtons[5].setAttribute("aria-pressed", String(pollActive));
           renderPollBuilder();
           spoilerOn = !!item.spoiler;
@@ -1511,9 +1575,16 @@
         });
         var delBtn = el("button", { type:"button", class:"lf-composer-draft-item-del", "aria-label":uiText("حذف المسودة", "Delete draft") }, icon("x", 13));
         delBtn.addEventListener("click", function () {
-          savedDraftsList.splice(idx, 1);
-          persistSavedDrafts(savedDraftsList);
+          if (!available()) return;
+          var remaining = savedDraftsList.filter(function (_, index) { return index !== idx; });
+          if (!persistSavedDrafts(remaining)) {
+            toast(uiText("تعذر حذف المسودة من الجهاز", "Could not delete the draft on this device"));
+            return;
+          }
+          savedDraftsList = remaining;
           renderDraftsTray();
+          if (!remaining.length) textarea.focus();
+          else draftsTray.querySelectorAll(".lf-composer-draft-item-open")[Math.min(idx, remaining.length - 1)].focus();
         });
         draftsTray.appendChild(el("div", { class:"lf-composer-draft-item" }, [restoreBtn, delBtn]));
       });
@@ -1526,13 +1597,14 @@
       draftsBtn.setAttribute("aria-expanded", String(!draftsTray.hidden));
     });
     function saveCurrentToDraftsTray() {
+      if (!available()) return;
       var cleanBody = textarea.value.trim();
       var extra = threadPartsState.map(function (p) { return String(p || "").trim(); }).filter(Boolean);
-      if (!cleanBody && !state.attachment && !extra.length) {
+      if (!cleanBody && !state.attachment && !extra.length && !(pollActive && pollOptionsState.some(hasText))) {
         toast(uiText("اكتب شيئاً أولاً لحفظه كمسودة", "Write something first to save a draft"));
         return;
       }
-      savedDraftsList.unshift({
+      var nextDrafts = [{
         id:"d-" + Date.now(),
         body:textarea.value.slice(0, 500),
         attachment:state.attachment || null,
@@ -1540,17 +1612,19 @@
         replyPolicy:replyPolicy,
         spoiler:spoilerOn,
         spoilerLabel:spoilerLabelInput.value.trim().slice(0, 80),
+        pollOptions:pollActive ? pollOptionsState.slice() : null,
         threadParts:extra.slice(0, 4),
         savedAt:new Date().toISOString()
-      });
-      savedDraftsList = savedDraftsList.slice(0, 8);
-      if (!persistSavedDrafts(savedDraftsList)) {
-        savedDraftsList.shift();
+      }].concat(savedDraftsList.slice(0, 7));
+      if (!persistSavedDrafts(nextDrafts)) {
         toast(uiText("تعذر حفظ المسودة على الجهاز", "Could not save the draft on this device"));
         return;
       }
+      savedDraftsList = nextDrafts;
       renderDraftsTray();
-      flashHeaderConfirm(uiText("تم حفظ المسودة", "Draft saved"));
+      draftsBtn.textContent = uiText("حُفظت المسودة", "Draft saved");
+      if (draftConfirmTimer) global.clearTimeout(draftConfirmTimer);
+      draftConfirmTimer = global.setTimeout(updateDraftCount, 1600);
     }
 
     var audienceBtn = el("button", { type:"button", class:"lf-community-compose-audience", "aria-expanded":"false" });
@@ -1633,7 +1707,7 @@
       var next = (val.slice(0, start) + snippet + val.slice(end)).slice(0, 500);
       textarea.value = next;
       syncLengthRing(textarea.value.length);
-      submit.disabled = publishing || !(textarea.value.trim() || state.attachment);
+      syncSubmit();
       if (typeof textarea.setSelectionRange === "function") {
         var s = Math.min(500, start + (selectFrom !== undefined ? selectFrom : snippet.length));
         var e = Math.min(500, start + (selectTo !== undefined ? selectTo : snippet.length));
@@ -1688,7 +1762,13 @@
     var addThreadGhostNode = el("button", { type:"button", class:"lf-compose-thread-ghost-node", "aria-label":uiText("أضف جزءاً للسلسلة", "Add a thread part") }, icon("plus", 14));
     var addThreadPartBtn = el("button", { type:"button", class:"lf-compose-thread-add" }, [icon("plus", 14), el("span", { text:uiText("أضف جزءاً للسلسلة…", "Add to thread…") })]);
     var addThreadTriggerRow = el("div", { class:"lf-compose-thread-trigger-row" }, [addThreadGhostNode, addThreadPartBtn]);
+    function hasText(part) { return !!String(part || "").trim(); }
+    function canPublish() {
+      if (pollActive) return !!(state.attachment && state.attachment.kind === "poll");
+      return !!(hasText(textarea.value) || state.attachment || threadPartsState.some(hasText));
+    }
     function renderThreadBuilder() {
+      syncSubmit();
       threadBuilder.hidden = !threadPartsState.length;
       mainPartBadge.hidden = !threadPartsState.length;
       mainPartBadge.textContent = "1/" + (threadPartsState.length + 1);
@@ -1702,7 +1782,7 @@
         syncPartCount(String(val || "").length);
         var partArea = el("textarea", { rows:"3", maxlength:"500", dir:"auto", placeholder:uiText("الجزء " + (idx + 2) + " من السلسلة…", "Part " + (idx + 2) + " of thread…"), "aria-label":uiText("الجزء " + (idx + 2), "Thread part " + (idx + 2)) });
         partArea.value = val;
-        partArea.addEventListener("input", function () { threadPartsState[idx] = partArea.value; syncPartCount(partArea.value.length); });
+        partArea.addEventListener("input", function () { threadPartsState[idx] = partArea.value; syncPartCount(partArea.value.length); syncSubmit(); });
         var removePart = el("button", { type:"button", class:"lf-compose-thread-remove", "aria-label":uiText("حذف الجزء", "Remove part") }, icon("x", 14));
         removePart.addEventListener("click", function () { threadPartsState.splice(idx, 1); renderThreadBuilder(); });
         threadBuilder.appendChild(el("div", { class:"lf-compose-thread-part" }, [
@@ -1766,7 +1846,8 @@
         ]),
         badges.length ? el("div", { class:"lf-post-meta-badges" }, badges) : null
       ];
-      if (spoilerOn && bodyVal) {
+      var maskedPoster=spoilerOn&&state.attachment?.kind==='poster';
+      if (spoilerOn && (bodyVal||maskedPoster)) {
         var ctx = spoilerLabelInput.value.trim() || (state.attachment && state.attachment.kind === "work" ? state.attachment.title : "");
         if (ctx) cardNodes.push(el("div", { class:"lf-post-spoiler-context" }, [icon("alert-triangle", 13), el("span", { text:uiText("حرق · ", "Spoiler · ") + ctx })]));
         cardNodes.push(el("div", { class:"lf-post-spoiler-wrap is-masked" }, [
@@ -1776,7 +1857,7 @@
       } else {
         cardNodes.push(bodyEl);
       }
-      if (state.attachment) cardNodes.push(renderAttachmentPreview(state.attachment, false));
+      if (state.attachment&&!maskedPoster) cardNodes.push(renderAttachmentPreview(state.attachment, false));
       var cleanExtra = threadPartsState.map(function (p) { return String(p || "").trim(); }).filter(Boolean);
       if (cleanExtra.length) {
         cardNodes.push(el("div", { class:"lf-post-thread-parts" }, cleanExtra.map(function (pText, idx) {
@@ -1812,7 +1893,7 @@
       var clean = pollOptionsState.map(function (t, i) { var v = String(t || "").trim(); return v ? { id:"opt-" + (i + 1), text:v, votes:0 } : null; }).filter(Boolean);
       if (pollActive && clean.length >= 2) state.attachment = { kind:"poll", options:clean };
       else if (pollActive && state.attachment && state.attachment.kind === "poll") state.attachment = null;
-      submit.disabled = publishing || !(textarea.value.trim() || state.attachment);
+      syncSubmit();
     }
     function renderPollBuilder() {
       pollBuilder.hidden = !pollActive;
@@ -1844,7 +1925,11 @@
       });
       if (pollOptionsState.length < 4) {
         var addBtn = el("button", { type:"button", class:"lf-community-poll-builder-add" }, [icon("plus", 14), el("span", { text:uiText("إضافة خيار", "Add option") })]);
-        addBtn.addEventListener("click", function () { pollOptionsState.push(""); renderPollBuilder(); });
+        addBtn.addEventListener("click", function () {
+          pollOptionsState.push("");
+          renderPollBuilder();
+          pollBuilder.querySelectorAll("input")[pollOptionsState.length - 1].focus();
+        });
         pollBuilder.appendChild(addBtn);
       }
       hydrateIcons(pollBuilder);
@@ -1891,8 +1976,8 @@
           el("button", { type:"button", class:"lf-community-compose-list", "aria-label":uiText("إرفاق قائمة", "Attach a list"), title:uiText("إرفاق قائمة", "Attach a list") }, [icon("list", 16), el("span", { text:uiText("قائمة", "List") })]),
           el("button", { type:"button", class:"lf-community-compose-top", "aria-label":uiText("إرفاق ترتيب الشخصيات", "Attach character rankings"), title:uiText("إرفاق ترتيب الشخصيات", "Attach character rankings") }, [icon("trophy", 16), el("span", { text:uiText("ترتيب الشخصيات", "Character rankings") })]),
           el("button", { type:"button", class:"lf-community-compose-quote", "aria-label":uiText("إرفاق اقتباس", "Attach a quote"), title:uiText("إرفاق اقتباس", "Attach a quote") }, [icon("quote", 16), el("span", { text:uiText("اقتباس", "Quote") })]),
-          el("button", { type:"button", class:"lf-community-compose-spoiler", "aria-pressed":"false", "aria-label":uiText("إخفاء النص كحرق", "Hide text as a spoiler"), title:uiText("حماية حرق", "Spoiler") }, [icon("alert-triangle", 16), el("span", { text:uiText("حماية حرق", "Spoiler") })]),
-          el("button", { type:"button", class:"lf-community-compose-work", "aria-label":uiText("ربط بعمل", "Tag a work"), title:uiText("ربط بعمل", "Tag work") }, [icon("book-open", 16), el("span", { text:uiText("ربط بعمل", "Tag work") })]),
+          el("button", { type:"button", class:"lf-community-compose-spoiler", "aria-pressed":"false", "aria-label":uiText("حماية حرق", "Spoiler"), title:uiText("حماية حرق", "Spoiler") }, [icon("alert-triangle", 16), el("span", { text:uiText("حماية حرق", "Spoiler") })]),
+          el("button", { type:"button", class:"lf-community-compose-work", "aria-label":uiText("ربط بعمل", "Tag work"), title:uiText("ربط بعمل", "Tag work") }, [icon("book-open", 16), el("span", { text:uiText("ربط بعمل", "Tag work") })]),
           !demoOnly ? null : el("button", { type:"button", class:"lf-community-compose-poll", "aria-pressed":String(pollActive), "aria-label":uiText("إضافة تصويت", "Add a poll"), title:uiText("تصويت", "Poll") }, [icon("bar-chart-2", 16), el("span", { text:uiText("تصويت", "Poll") })])
         ]),
         el("div", { class:"lf-community-compose-status-row" }, [
@@ -1905,9 +1990,15 @@
     var composer = el("div", { class:"lf-community-compose-sheet lf-community-compose-glass lf-composer-thread-studio", role:"dialog", "aria-modal":"true", "aria-label":uiText("إنشاء منشور", "Create post") }, [composeSection]);
     composer.__draft = function () {
       return { body:textarea.value, attachment:state.attachment, spoiler:spoilerOn, spoilerLabel:spoilerLabelInput.value, flair:selectedFlair, replyPolicy:replyPolicy,
-        threadParts:threadPartsState.filter(function (part) { return String(part || "").trim(); }) };
+        pollOptions:pollActive ? pollOptionsState.slice() : null, threadParts:threadPartsState.filter(hasText) };
     };
     composer.__onAttachmentSync = function () {
+      if (pollActive && state.attachment && state.attachment.kind !== "poll") {
+        pollActive = false;
+        renderPollBuilder();
+        if (toolButtons[5]) toolButtons[5].setAttribute("aria-pressed", "false");
+      }
+      syncSubmit();
       syncReadingStrip();
       if (previewMode) renderLivePreview();
     };
@@ -1947,6 +2038,10 @@
     syncReadingStrip();
     state.composeSheet = composer;
     composer.dataset.draftOwner = draftOwner;
+    if(state.attachment?.kind==='poster'){
+      composer.classList.add('lf-compose-poster');
+      composer.__keepDraft=composerDrafts.has(draftOwner);
+    }
     function current(){return state.composeSheet===composer&&composer.isConnected&&ownsSession();}
     function available(){if(current())return true;if(state.composeSheet===composer)closeComposerSheet();return false;}
     composer.__current=current;
@@ -1973,6 +2068,7 @@
     };
     var toolButtons = composer.querySelectorAll(".lf-community-compose-tools button");
     var publishing = false;
+    function syncSubmit() { submit.disabled = publishing || !canPublish(); }
     toolButtons[0].addEventListener("click", function () { if(available())openAttachmentPicker("list"); });
     toolButtons[1].addEventListener("click", function () { if(available())openAttachmentPicker("top"); });
     toolButtons[2].addEventListener("click", function () { if(available())openAttachmentPicker("quote"); });
@@ -1993,8 +2089,6 @@
     });
     if (toolButtons[4]) toolButtons[4].addEventListener("click", function () {
       if (!available()) return;
-      pollActive = false; renderPollBuilder();
-      if (toolButtons[5]) toolButtons[5].setAttribute("aria-pressed", "false");
       openWorkTagPicker();
     });
     if (toolButtons[5]) toolButtons[5].addEventListener("click", function () {
@@ -2005,7 +2099,9 @@
       else if (pollActive) { state.attachment = null; syncComposerAttachment(); }
       renderPollBuilder();
       syncPollAttachment();
+      if (pollActive) pollBuilder.querySelector("input").focus();
     });
+    if (pollActive) syncPollAttachment();
     renderPollBuilder();
     // Suggest readers after @ and known tags after #, from what is already loaded.
     function suggest() {
@@ -2050,17 +2146,20 @@
     });
     textarea.addEventListener("input", function () {
       syncLengthRing(textarea.value.length);
-      submit.disabled = publishing || !(textarea.value.trim() || state.attachment);
+      syncSubmit();
       suggest();
     });
     textarea.addEventListener("blur", function () { global.setTimeout(function () { if (doc.activeElement !== textarea) suggestions.hidden = true; }, 120); });
     submit.addEventListener("click", async function () {
       if (publishing || !available()) return;
       var body = textarea.value.trim();
-      if (!body && !state.attachment) return;
+      if (!canPublish()) return;
       var attachment = state.attachment && state.attachment.kind === "quote" ? quoteAttachment(state.attachment) : state.attachment;
       if (state.attachment && !attachment) { toast(uiText("تعذر إرفاق الاقتباس", "Could not attach the quote")); return; }
       publishing = true;
+      editorBodyWrap.inert = true;
+      draftsTray.inert = true;
+      draftsBtn.disabled = true;
       close.disabled = true;
       textarea.disabled = true;
       toolButtons.forEach(function (button) { button.disabled = true; });
@@ -2070,7 +2169,7 @@
       var extraParts = threadPartsState.map(function (p) { return String(p || "").trim().slice(0, 500); }).filter(Boolean).slice(0, 4);
       if (!body && extraParts.length) body = extraParts.shift();
       var mergedAttachment = Object.assign({}, attachment || {});
-      if (spoilerOn && body) { mergedAttachment.spoilerBody = true; if (spoilerLabel) mergedAttachment.spoilerLabel = spoilerLabel; }
+      if (spoilerOn && (body || mergedAttachment.kind==='poster')) { mergedAttachment.spoilerBody = true; if (spoilerLabel) mergedAttachment.spoilerLabel = spoilerLabel; }
       if (extraParts.length) mergedAttachment.threadParts = extraParts;
       if (selectedFlair) mergedAttachment.flair = { id:selectedFlair.id };
       if (replyPolicy === "following") mergedAttachment.replyPolicy = "following";
@@ -2087,18 +2186,21 @@
         closeComposerSheet(true);
         global.dispatchEvent(new global.CustomEvent('lorefy:community-post-changed'));
         global.LorefyAlive?.runtime?.sent();
-        toast("تم نشر المنشور");
+        toast(isDemo() ? uiText("حُفظ المنشور في المعاينة", "Post saved in preview") : uiText("تم نشر المنشور", "Post published"));
       } catch (error) {
         if(!available())return;
         console.warn("[Lorefy] publish post:", error);
-        toast(error && error.message || "تعذر نشر المنشور");
+        toast(error && error.message || uiText("تعذر نشر المنشور", "Could not publish the post"));
       } finally {
         publishing = false;
         if(current()){
+          editorBodyWrap.inert = false;
+          draftsTray.inert = false;
+          draftsBtn.disabled = false;
           close.disabled = false;
           textarea.disabled = false;
           toolButtons.forEach(function (button) { button.disabled = false; });
-          submit.disabled = !(textarea.value.trim() || state.attachment);
+          syncSubmit();
         }
       }
     });
@@ -2184,6 +2286,9 @@
 
   async function sharePost(post) {
     var publicBody = hideInlineSpoilers(post.body);
+    if(post.attachment?.kind==='poster' && !post.attachment.spoilerBody && posterAttachment(post.attachment)){
+      return openComposerSheet({attachment:posterAttachment(post.attachment)});
+    }
     if(global.LorefyShareComposer&&post.kind!=='text'&&post.attachment){var attachment=post.attachment;return global.LorefyShareComposer.open({kind:post.kind==='top'?'top':'list',subject:post.kind==='top'?'characters':'works',title:attachment.title,text:attachment.spoilerBody===true?'':publicBody,items:attachment.items||[],profile:post.profile||{}});}
     // Posts and quotes share as an image card too: a quote carries its work cover, a post its words.
     if(global.LorefyShareComposer){
@@ -2277,7 +2382,7 @@
     var body = richText(el("p", { class:"lf-community-post-body", dir:"auto" }), abbreviated?preview+'…':fullText, onProfile);
     var readerCh = workTag && workTag.chapter && typeof readerProgressChapter === "function" ? readerProgressChapter(workTag.workId) : null;
     var smartShield = !!(workTag && workTag.chapter && readerCh !== null && readerCh < workTag.chapter && post.user_id !== identity().id);
-    var spoiler = !!(post.body && (post.attachment && post.attachment.spoilerBody === true || smartShield));
+    var spoiler = !!((post.body || post.attachment?.kind==='poster') && (post.attachment && post.attachment.spoilerBody === true || smartShield));
     var spoilerContext = String(post.attachment && post.attachment.spoilerLabel || "").trim()
       || (workTag ? workTag.title + (workTag.chapter ? uiText(" · الفصل ", " · Ch. ") + workTag.chapter : "") : "");
     var feedWorkId = hasQuote ? post.attachment.workId : workTag ? workTag.workId : null;
@@ -2345,7 +2450,7 @@
       card.appendChild(more);
     }
     if (workTag) card.appendChild(renderAttachmentPreview(post.attachment, false, post.id));
-    else if (hasQuote || pollData || repostData) addContent(renderAttachmentPreview(post.attachment, false, post.id));
+    else if (hasQuote || pollData || repostData || post.attachment?.kind==='poster') addContent(renderAttachmentPreview(post.attachment, false, post.id));
     else if (post.attachment && Array.isArray(post.attachment.items)) card.appendChild(renderAttachmentPreview(Object.assign({ kind:post.kind }, post.attachment), false, post.id));
     var threadParts = typeof threadPartsOf === "function" ? threadPartsOf(post.attachment) : [];
     if (threadParts.length) {
@@ -3238,5 +3343,5 @@
     openTopic: openTopic,
     hashtags: hashtags, enhance:enhance, openThread:openThread, openThreadById:openThreadById, replyActivity:replyActivity,
     refreshReplyActivity:refreshReplyActivity, savedPosts:savedPosts, toggleSavedPost:toggleSavedPost, postCard:postCard,
-    openComposer:openComposerSheet, openReaderPosts:openReaderPosts, readProfilePosts:readProfilePosts, refresh:function () { state.loaded = false; return loadPosts(true); } };
+    composeImage:composeImage, openComposer:openComposerSheet, openReaderPosts:openReaderPosts, readProfilePosts:readProfilePosts, refresh:function () { state.loaded = false; return loadPosts(true); } };
 })(typeof window !== "undefined" ? window : this);

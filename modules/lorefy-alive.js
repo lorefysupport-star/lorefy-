@@ -26,8 +26,9 @@
     '.lf-reader-library-card,.lf-public-profile-library-rail > *'
   ].join(',');
   var BARS = '.lf-score-bar-fill,.lf-work-rating-bar-fill,.lf-community-poll-fill,.lf-library-progress > i,.lf-cinema-progress > i,.lf-store-ink-progress > progress';
-  var COUNTS = '.lf-profile-metric-action :is(strong,p:first-of-type),.lf-rc-total > strong';
-  var RAILS = '.lf-hr-track,.lf-friend-rail,.lf-explore-rail,.lf-work-cast-list,.lf-profile-recent-rail,.lf-trending-row,.lf-author-similar-rail,.lf-public-profile-library-rail';
+  // Profile totals stay exact from first paint, including during navigation.
+  var COUNTS = '.lf-rc-total > strong';
+  var RAILS = '.lf-hr-track,.lf-explore-rail,.lf-work-cast-list,.lf-profile-recent-rail,.lf-trending-row,.lf-author-similar-rail,.lf-public-profile-library-rail';
   var BELL = '.lf-icon-button > i';
   // The vane of the rating feather drawn in index.html.
   var FEATHER = 'M21 3C16 3.2 11.4 5.2 8.6 8.3 6.3 10.9 5.7 14 6.6 17.4c2.3.6 4.4.4 6.3-.6l-.7-1.7c1.7 0 3.3-.6 4.7-1.9l-.9-1.5C18.9 10.5 20.6 7.5 21 3z';
@@ -157,6 +158,8 @@
     // Rows snap to a card's leading edge, and bars fill from it: scaling from there moves neither.
     function leading(node) { return env.getComputedStyle(node).direction === 'rtl' ? '100% 50%' : '0% 50%'; }
     function entrance(node) {
+      // The reader button and score share a card. Keep their tap geometry stable.
+      if (node.matches('.lf-friend-item')) return [{opacity:0}, {opacity:1}];
       var rail = node.parentElement && node.parentElement.matches(RAILS);
       var edge = rail && leading(node);
       return rail ? [{ opacity:0, scale:'.9', transformOrigin:edge }, { transformOrigin:edge }] : [{ opacity:0, translate:'0 20px', scale:'.975' }, { opacity:1, translate:'0 0', scale:'1' }];

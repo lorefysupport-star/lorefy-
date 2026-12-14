@@ -733,7 +733,7 @@
         var scoped=catalogState&&normalized(catalogState.searchQuery)===normalized(searchQuery)&&formatKey(catalogState.searchType)===formatKey(activeSearchType),failed=loadError||remoteFailed||scoped&&catalogState.searchError;
         var phase=searchPhase(searchQuery,rows.length,searchPending||remoteBusy||scoped&&catalogState.searching,failed);
         return h('section',{className:'lf-design-inline-results'},h('p',{className:'lf-design-search-status',role:'status'},phase==='updating'?t('جارٍ تحديث النتائج…','Updating results…'):phase==='partial'?t('بعض المصادر غير متاحة؛ هذه النتائج المتوفرة','Some sources are unavailable; showing available results'):phase==='ready'?editionEntries.length+' '+t('نتيجة متوفرة','available results'):''),
-          searchMessage(phase),failed&&h('button',{type:'button',className:'lf-explore-search-retry',onClick:retryMediaSearch},Icon('RotateCw',17),t('إعادة المحاولة','Try again')),
+          searchMessage(phase),(phase==='partial'||phase==='error')&&h('button',{type:'button',className:'lf-explore-search-retry',onClick:retryMediaSearch},Icon('RotateCw',17),t('إعادة المحاولة','Try again')),
           suggestionsFor(searchQuery,activeSearchType),h('div',{className:gridClass('lf-design-search-grid')},editionEntries.slice(0,searchLimit).map(searchEntry)),
           (editionEntries.length>searchLimit||scoped&&catalogState.hasMore&&!catalogState.searchError)&&h('button',{className:'lf-explore-search-more',disabled:!!(scoped&&catalogState.searching),onClick:more},t('عرض المزيد','Show more')),
           (phase==='empty'||phase==='partial'||phase==='error')&&root.LorefyProductTools&&root.LorefyProductTools.openMissingRequests&&h('button',{className:'lf-catalog-request-button',onClick:function(){root.LorefyProductTools.openMissingRequests(searchQuery);}},Icon('BookPlus',18),t('طلب إضافة عمل','Request a missing work')));
@@ -792,11 +792,11 @@
       var facts=[props.typeLabel?props.typeLabel(work.type):work.type,Number(work.yr)||''].filter(Boolean).join(' · ');
       var byline=work.metadataOnly?work.source||work._apiSource:work.auth;
       function renderCard(surface, retry) {return h('article', {key:work.id, className:'lf-explore-work lf-cover-card'+(inLibrary?' is-in-library':'')},
-        h('button', {type:'button', className:'lf-explore-work-open','data-no-translate':'1',onClick:function () { openWork(work); }, 'aria-label':[work.title,byline,edition&&editionDescription(work)].filter(Boolean).join(' · '), title:work.title},
+        h('button', {type:'button', className:'lf-explore-work-open','data-no-translate':'1',onClick:function () { openWork(work); }, 'aria-label':[surface?.props?.['aria-label'],!edition&&rated&&rating.toFixed(1),work.title,byline,edition&&(editionDescription(work)||t('بيانات الطبعة غير متاحة','Edition details unavailable'))].filter(Boolean).join(' '), title:work.title},
           surface,
-          !edition && rated && h('span',{className:'lf-exp-card-rating',dir:'ltr','aria-hidden':true},Score(rating.toFixed(1))),
+          !edition && rated && h('span',{className:'lf-exp-card-rating',dir:'ltr','aria-hidden':true},Score(rating.toFixed(1))), ' ',
           !edition && inLibrary && h('span',{className:'lf-exp-card-inlib','aria-hidden':true},Icon('Check',11)),
-          h('strong',{className:'lf-explore-work-caption lf-catalog-work-title',dir:'auto',title:work.title,'data-no-translate':'1'},work.title),h('small',{className:'lf-explore-work-author',dir:'auto',title:byline,'data-no-translate':'1'},byline),!edition&&h('small',{className:'lf-explore-work-meta',dir:'auto','aria-hidden':true},facts,rated&&h(React.Fragment,null,' · ',Score(rating.toFixed(1)))),edition&&h('small',{className:'lf-search-edition-meta',dir:'auto',title:editionDescription(work),'data-no-translate':'1'},editionDescription(work)||t('بيانات الطبعة غير متاحة','Edition details unavailable'))),retry,
+          h('strong',{className:'lf-explore-work-caption lf-catalog-work-title',dir:'auto',title:work.title,'data-no-translate':'1'},work.title),' ',h('small',{className:'lf-explore-work-author',dir:'auto',title:byline,'data-no-translate':'1'},byline),' ',!edition&&h('small',{className:'lf-explore-work-meta',dir:'auto','aria-hidden':true},facts,rated&&h(React.Fragment,null,' · ',Score(rating.toFixed(1)))),edition&&h('small',{className:'lf-search-edition-meta',dir:'auto',title:editionDescription(work),'data-no-translate':'1'},editionDescription(work)||t('بيانات الطبعة غير متاحة','Edition details unavailable'))),retry,
         !edition && props.onEditProgress && !inLibrary && h('button', {type:'button', className:'lf-exp-card-quick-add', 'aria-label':t('إضافة إلى مكتبتي: ','Add to my library: ')+work.title, title:t('إضافة إلى مكتبتي','Add to my library'), onClick:function (e) { e.stopPropagation(); remember(); props.onEditProgress(work); }}, Icon('Plus', 14)),
         feedback && h('button', {type:'button', className:'lf-explore-work-options', 'aria-label':t('خيارات اقتراح ', 'Recommendation options for ') + work.title,
           onClick:function () { open({kind:'feedback', work:work, title:work.title}); }}, Icon('Ellipsis', 16)));}
@@ -1013,7 +1013,7 @@
       var node=event.currentTarget,header=node.querySelector('.lf-explore-header');
       node.toggleAttribute('data-scrolled',node.scrollTop>(header?header.offsetTop+header.offsetHeight:44));remember(node.scrollTop);}},
 
-      h('header',{className:'lf-explore-header',dir:format?'ltr':undefined},
+      h('div',{className:'lf-explore-header',dir:format?'ltr':undefined},
         format && h('button',{className:'lf-explore-icon','aria-label':t('العودة إلى الأنواع','Back to types'),onClick:back},Icon(en?'ArrowLeft':'ArrowRight')),
         h('div',null,h('h1',{tabIndex:-1},pageTitle)),format&&viewToggle(),
         searchActive&&!format?h('button',{className:'lf-explore-search-cancel',onClick:cancelSearch},t('إلغاء','Cancel')):format ? h('button',{className:'lf-explore-icon lf-explore-format-filter','aria-label':t('تصفية الأعمال','Filter works'),onClick:function(){setDraft(Object.assign({},filters,{sort:sort}));open({kind:'filters',title:t('تصفية الأعمال','Filter works')});}},Icon('SlidersHorizontal',22)) : h('button',{className:'lf-explore-icon','aria-label':t('تعديل ذوقي','Edit preferences'),onClick:function(){setDraft(Object.assign({},props.preferences));open({kind:'preferences',title:t('ذوقك في القراءة','Your reading taste')});}},Icon('SlidersHorizontal',22))),

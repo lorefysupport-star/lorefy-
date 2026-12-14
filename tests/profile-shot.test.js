@@ -27,7 +27,7 @@ test('the profile offers the full picture in both languages and every asset is r
   assert.match(app, /className:"lf-profile-shot"[^}]*uiText\(W,"صورة للملف كامل","Full profile picture"\)[^}]*LorefyProfileShot\.open\(\)/);
   for (const file of ['index.html', 'sw.js'])
     for (const asset of ['modules/lorefy-profile-shot.js', 'modules/lorefy-profile-shop.js', 'styles/lorefy-profile-refined.css', 'styles/lorefy-share-composer.css', 'uploads/files/lorefy-app.js'])
-      assert.ok(read(file).includes(asset + '?v=20261214-shot-10'), file + ' ' + asset);
+      assert.ok(read(file).includes(asset + '?v=' + (['modules/lorefy-profile-shop.js','styles/lorefy-profile-refined.css','uploads/files/lorefy-app.js'].includes(asset) ? '20261214-interface-01' : '20261214-share-03')), file + ' ' + asset);
   // Outside the layer the shared button rule wins and a finger drag is cut short.
   assert.match(read('styles/lorefy-share-composer.css'), /@layer lorefy-export\{\s*\.lf-shot-sheet \.lf-shot-edge\{touch-action:none!important/);
   // The Premium row sells to the reader; it has no place in a picture they share.

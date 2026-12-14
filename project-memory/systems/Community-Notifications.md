@@ -6,6 +6,10 @@ aliases: ["مجتمع", "منشور", "تعليق", "جرس", "تنبيه", "com
 ---
 # المجتمع والتنبيهات
 
+14 December 2026 · [[sessions/2026-12-14-Share-Plus]] · A poster is a bounded raster copy attached to a text post. The composer requires a separate Publish action and image-only spoilers wait for reveal.
+
+[[sessions/2026-12-14-Interface-Audit]] checks the [composer](../../modules/lorefy-community.js) for long bilingual text, threads, unfinished polls and draft restoration. The [browser flow](../../qa/interface-audit-browser.cjs) exercises refresh and filters inside the inbox.
+
 [[sessions/2026-12-11-Codex-UI-UX-Round-2]] verifies bilingual post labels, text direction, draft focus
 visibility and inbox refresh focus in the local browser. Device checks remain open.
 

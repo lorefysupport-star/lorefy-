@@ -120,16 +120,16 @@
     var work = row.work, start = row.start || {};
     var since = start.month ? MONTHS[en() ? "en" : "ar"][start.month - 1] + " " + start.year : start.year || "";
     var meta = [since && t("بدأت ", "Started ") + since, work.ch ? work.ch + t(" فصل", " ch.") : ""].filter(Boolean).join(" · ");
-    var type = formatName(work);
+    var type = formatName(work), tags = genres(row.genres);
     var artwork = cover(work);
-    var card = el("button", { type:"button", class:"lf-hr-spot" + (artwork ? "" : " is-coverless"), "aria-label":t("فتح ", "Open ") + title(work) }, [
+    var card = el("button", { type:"button", class:"lf-hr-spot" + (artwork ? "" : " is-coverless"), "aria-label":t("فتح ", "Open ") + [type,title(work),tags,meta].filter(Boolean).join(" ") }, [
       image(artwork, "lf-hr-spot-wash"),
       el("span", { class:"lf-hr-spot-index", "aria-hidden":"true", dir:"auto", text:Array.from(title(work))[0] || "" }),
       image(artwork, "lf-hr-spot-cover"),
       el("span", { class:"lf-hr-spot-text" }, [
-        el("span", { class:"lf-hr-type", text:type || "" }),
-        el("strong", { dir:"auto", "data-no-translate":"1", text:title(work) }),
-        genres(row.genres) && el("span", { class:"lf-hr-genres", text:genres(row.genres) }),
+        el("span", { class:"lf-hr-type", text:type || "" }), " ",
+        el("strong", { dir:"auto", "data-no-translate":"1", text:title(work) }), " ",
+        tags && el("span", { class:"lf-hr-genres", text:tags }), " ",
         meta && el("span", { class:"lf-hr-meta", text:meta })
       ])
     ]);
@@ -166,15 +166,15 @@
   function chartRow(row, index) {
     var work = row.work, info = [formatName(work), genres(row.genres)].filter(Boolean).join(" · ");
     var badge = moveBadge(moves[String(work.id)]);
-    var label = (index + 1) + ". " + (badge ? badge.label + ". " : "") + t("فتح ", "Open ") + title(work);
+    var label = t("فتح ", "Open ") + [index+1, title(work), info, badge && badge.label].filter(Boolean).join(" ");
     var card = el("button", { type:"button", class:"lf-hr-chart-row", "aria-label":label }, [
       el("span", { class:"lf-hr-chart-place", "aria-hidden":"true" }, [
         el("span", { class:"lf-hr-chart-rank", dir:"ltr", text:String(index + 1) }),
         badge && el("span", { class:"lf-hr-chart-move", "data-move":badge.kind, dir:"ltr", text:badge.text })
       ]),
-      image(cover(work), "lf-hr-chart-cover"),
+      image(cover(work), "lf-hr-chart-cover"), " ",
       el("span", { class:"lf-hr-chart-text" }, [
-        el("strong", { dir:"auto", "data-no-translate":"1", text:title(work) }),
+        el("strong", { dir:"auto", "data-no-translate":"1", text:title(work) }), " ",
         info && el("small", { text:info })
       ])
     ]);
@@ -402,7 +402,7 @@
     }).length : 0;
     var label=active ? (count ? t("مخفي","Hidden")+" · "+count : t("الحماية مفعّلة","Filter on")) : t("إخفاء الحرق","Hide spoilers");
     button.setAttribute("aria-pressed",String(active));
-    button.setAttribute("aria-label",active?t("عرض المنشورات المخفية","Show hidden posts")+" · "+count:t("إخفاء المنشورات المعلّمة بالحرق","Hide posts marked as spoilers"));
+    button.setAttribute("aria-label",active ? label + " · " + t("عرض المنشورات المخفية","Show hidden posts") : label);
     if(button.textContent!==label)button.textContent=label;
   }
 

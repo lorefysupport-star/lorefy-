@@ -74,15 +74,17 @@ if (!lorefyCloudConfigured && !lorefyLocalDemo && lorefyLocalHost) {
     if (document.getElementById("lorefy-local-demo-entry")) return;
     var entry = document.createElement("div");
     entry.id = "lorefy-local-demo-entry";
-    entry.style.cssText = "position:absolute;inset-inline:24px;bottom:72px;z-index:4;text-align:center";
-    entry.innerHTML = '<p style="margin:0 0 9px;color:#a8a3a7;font:500 11px var(--ui-font)">الدخول الحقيقي يحتاج إعداد Supabase</p><button type="button" style="width:100%;min-height:50px;border:1px solid rgba(255,255,255,.14);border-radius:15px;background:#211d21;color:#f7f4f3;font:700 15px var(--ui-font);cursor:pointer">فتح التطبيق تجريبياً</button>';
+    var page = auth.querySelector(".lf-page");
+    if (!page || auth.getAttribute("data-lf-auth-stage") !== "welcome") return;
+    entry.innerHTML = '<p><span lang="ar">المعاينة محلية. تسجيل الدخول يحتاج إعداد Supabase.</span><span lang="en">Local preview. Sign-in requires Supabase setup.</span></p>' +
+      '<button type="button"><span lang="ar">فتح التطبيق تجريبيًا</span><span lang="en">Open demo</span></button>';
     entry.querySelector("button").addEventListener("click", function(){
       var params = new URLSearchParams(location.search || "");
       params.set("preview", "demo");
       params.set("demo", "ready");
       location.search = params.toString();
     });
-    auth.appendChild(entry);
+    page.appendChild(entry);
     auth.setAttribute("data-local-demo", "");
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ mountLorefyLocalDemoEntry(0); }, { once:true });

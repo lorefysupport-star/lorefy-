@@ -134,7 +134,7 @@
   function Search(props){
     var h=root.React.createElement,icons=root.NenIcons||{},en=props.language==='en',input=root.React.useRef(null);
     return h('div',{className:'lf-library-search'},icons.Search&&h(icons.Search,{size:21,'aria-hidden':true}),
-      h('input',{ref:input,type:'search',dir:props.value?'auto':en?'ltr':'rtl',enterKeyHint:'search',value:props.value,onChange:function(event){props.onChange(event.target.value);},placeholder:en?'Search your library':'ابحث في مكتبتك','aria-label':en?'Search library':'البحث في المكتبة'}),
+      h('input',{ref:input,type:'search',dir:props.value?'auto':en?'ltr':'rtl',enterKeyHint:'search',value:props.value,onChange:function(event){props.onChange(event.target.value);},placeholder:en?'Search library':'بحث في المكتبة','aria-label':en?'Search library':'البحث في المكتبة'}),
       props.value&&h('button',{type:'button','aria-label':en?'Clear search':'مسح البحث',title:en?'Clear search':'مسح البحث',onClick:function(){props.onChange('');input.current.focus();}},icons.X&&h(icons.X,{size:18,'aria-hidden':true})));
   }
   function Summary(props){
@@ -275,7 +275,7 @@
           root.LorefyLibraryView.pageOptions(props.language).map(function(item){return h('option',{key:item.mode,value:item.mode},item.label);})),
         glyph('ChevronDown',14)),
       h('button',{type:'button','aria-pressed':props.only,onClick:props.onOnly,title:en?'Pins are saved on this device':'التثبيت محفوظ على هذا الجهاز'},
-        glyph('Pin',16)||glyph('Bookmark',16),en?'Pinned':'المثبّتة',h('b',null,props.count)));
+        glyph('Pin',16)||glyph('Bookmark',16),h('span',{className:'lf-pin-label'},en?'Pinned':'المثبّتة'),h('b',null,props.count)));
   }
   function selectRows(rows,props){
     var query=String(props.query||'').trim();

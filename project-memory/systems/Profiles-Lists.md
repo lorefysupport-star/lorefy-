@@ -6,6 +6,10 @@ aliases: ["بروفايل", "شخص", "لست", "قوائم", "مفضلة", "pro
 ---
 # البروفايلات والمفضلة واللستات
 
+14 December 2026 · [[sessions/2026-12-14-Share-Plus]] · Owner menus now export all three nonempty folder kinds. A work or character pair can be compared without changing folder order.
+
+[[sessions/2026-12-14-Interface-Audit]] records responsive [nameplates and visitor controls](../../styles/lorefy-portrait.css), the [visitor header](../../modules/lorefy-public-profile.js), and the [profile display matrix](../../qa/profile-display-browser.cjs). The decorated visitor can scroll the profile and still return or try the decoration.
+
 2026-12-13 — Portrait 02 supersedes the six-style and seven-view counts below.
 [Layout](../../modules/lorefy-profile-layout.js) adds Halo, Signature and Folio. [Views](../../modules/lorefy-library-view.js)
 keeps Podium, Prints and Index separate from the Library page. [CSS](../../styles/lorefy-portrait.css) isolates

@@ -153,6 +153,11 @@
   }
   function sendShare(event, includeSpoiler) {
     var shareText = core.shareText(event, workInfo(event.id).title, includeSpoiler, language());
+    if(global.LorefyShareComposer?.open){
+      var composer=global.LorefyShareComposer;
+      return composer.open({kind:event.type==='quote'?'quote':'post',heading:text('مشاركة من اليوميات','Share diary entry'),
+        title:workInfo(event.id).title,text:shareText,spoiler:!!(event.spoiler&&includeSpoiler),profile:composer.currentProfile()});
+    }
     if (global.navigator.share) return global.navigator.share({ text: shareText }).catch(function () {});
     else if (global.navigator.clipboard) return global.navigator.clipboard.writeText(shareText).then(function () { announce(text('نُسخ النص للمشاركة', 'Copied for sharing')); })
       .catch(function () { announce(text('تعذر النسخ. حاول مجددًا.', 'Could not copy. Try again.')); });

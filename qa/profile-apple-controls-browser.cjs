@@ -33,7 +33,7 @@ async function shot(page, name) {
       page.on('pageerror', e => errors.push(e.message));
       const url = base + '/output/library-workbench/qa/tester-app.html?preview=demo&demo=ready&qaTester=qa-tester-02&adaptive=1&decorationLab=1&route=profile&lang=' + lang;
       await page.goto(url, {waitUntil:'domcontentloaded'});
-      await page.locator('.lf-profile-favorites').waitFor();
+      await page.locator('.lf-profile-favorites.lf-profile-overview-content').waitFor();
       for (const layout of layouts) {
         await page.evaluate(({layout,theme})=>{
           if (LorefyBackend.mode !== 'demo') throw Error('QA requires an isolated demo');
@@ -68,18 +68,18 @@ async function shot(page, name) {
         await target(metrics.first(),width);
         const activeStyle = await tabs.locator('[aria-selected="true"]').evaluate(n=>{
           const style=getComputedStyle(n);
-          return [style.backgroundColor,style.borderBottomColor,style.borderBottomWidth];
+          return [style.backgroundColor,style.boxShadow];
         });
         assert.equal(activeStyle[0],'rgba(0, 0, 0, 0)');
-        assert.notEqual(activeStyle[1],'rgba(0, 0, 0, 0)');
-        assert.equal(activeStyle[2],'2px');
+        assert.match(activeStyle[1], /0px -2px 0px 0px inset/);
+        assert.ok(await tabs.locator('[aria-selected="false"]').evaluateAll(items=>items.every(n=>getComputedStyle(n).boxShadow==='none')));
         await tabs.getByRole('tab').nth(1).click();
         const folder = owner.locator('.lf-profile-folder').first();
         await folder.waitFor();
         await works.waitFor({state:'hidden'});
         const preview = folder.locator('.lf-profile-folder-stage');
         assert.ok((await preview.boundingBox()).height >= 70, 'The folder silhouette is recognizable');
-        assert.ok(await preview.locator('.lf-profile-folder-front').isVisible());
+        assert.ok(await preview.locator('.lf-profile-folder-glass').isVisible());
         assert.ok(await folder.locator('.lf-profile-folder-visibility').isVisible());
         await page.waitForFunction(()=>{
           const header=document.querySelector('.lf-profile-section-panel:not([hidden]) .lf-profile-section-head');
@@ -96,7 +96,7 @@ async function shot(page, name) {
         await shot(page, 'activity-' + layout + '-' + lang + '-' + width);
         await tabs.getByRole('tab').nth(0).click();
         await works.waitFor();
-        await owner.getByRole('button',{name:en?'Followers':'الحسابات التي تتابعني',exact:true}).click();
+        await owner.getByRole('button',{name:en?/\d+ Followers$/:/\d+ متابع$/}).click();
         await page.getByRole('dialog').waitFor();
         await page.keyboard.press('Escape');
         await page.getByRole('dialog').waitFor({state:'hidden'});

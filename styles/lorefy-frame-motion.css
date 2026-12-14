@@ -105,6 +105,9 @@ html:root:root:root:root:root:root:root:root .has-page-decoration :is(.lf-profil
   position:absolute !important; top:var(--profile-frame-controls-top) !important;
   right:26px !important; z-index:11 !important;
 }
+html:root:root:root:root:root:root:root:root .has-page-decoration .lf-reader-banner > .lf-reader-back {
+  inset-inline-start:26px !important; inset-inline-end:auto !important;
+}
 html:root:root:root:root:root:root:root:root .has-page-decoration :is(.lf-profile-banner > div > button,.lf-profile-banner > button:not(.lf-profile-avatar),.lf-reader-back) {
   width:44px !important; height:44px !important; min-width:44px; min-height:44px;
   background:var(--ui-bg) !important; color:var(--ui-action) !important;

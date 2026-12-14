@@ -6,6 +6,12 @@ aliases: ["رواية التطبيق", "قصة Lorefy", "المسار الكام
 ---
 # رواية Lorefy من البداية إلى الحالة الحالية
 
+14 December 2026 · [[sessions/2026-12-14-Share-Plus]] · Lorefy can now turn a selected share image into a community draft, including folder comparisons and custom recap designs.
+
+14 December 2026 · [[sessions/2026-12-14-Share-Polish]] · Readers can check a full-size review, see a warning about abbreviated text and edit either recap period before sharing.
+
+The interface audit on 14 December 2026 followed the same reading tasks across Arabic and English, from Explore and work detail to Library and a visitor’s profile. [[sessions/2026-12-14-Interface-Audit]] records the local fixes, offline behavior and remaining device work.
+
 2026-12-11: [[sessions/2026-12-11-Print-Share-Redesign]] records the six print
 layouts, owner author-list export and local monthly recap on `codex/share-cards`.
 

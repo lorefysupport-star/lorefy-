@@ -11,7 +11,7 @@ const category = () => response({ query: { pages: { 1: { pageid: 1, ns: 0, title
 
 function harness(provider) {
   let now = 0, serial = 0;
-  const timers = new Map(), requests = [], window = {};
+  const timers = new Map(), requests = [], window = {LorefyChapterMetadata:require('../modules/lorefy-chapter-metadata.js')};
   vm.runInNewContext(source, {
     window, URL, URLSearchParams, console,
     fetch: (url, init) => { requests.push(String(url)); return provider(String(url), init); },
@@ -97,4 +97,14 @@ test('a later category failure does not evict the verified discovery source', as
   await h.advance(600); await first; ready = true;
   assert.equal((await h.api.fandomCategoryCast(work))[0].name, 'Verified Hero');
   assert.equal(h.discoveryCount(), 1); assert.equal(h.timers.size, 0);
+});
+
+test('verified chapter communities take precedence over guessed domains for character discovery', async () => {
+  for (const id of ['mal-manga-26-hunter-x-hunter','anilist-30026']) {
+    const h = harness(async url => url.includes('meta=siteinfo') ? site() : category());
+    await h.api.fandomCategoryCast({ id, title: 'Hunter x Hunter', type: 'Manga' });
+    assert.ok(h.requests.length);
+    assert.equal(new URL(h.requests[0]).hostname, 'hunterxhunter.fandom.com');
+    assert.equal(h.discoveryCount(), 0);
+  }
 });

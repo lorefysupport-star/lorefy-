@@ -7,8 +7,8 @@ const out=path.join(__dirname,'../output/playwright/profile-sections');
 fs.mkdirSync(out,{recursive:true});
 async function settleTabs(page) {
   await page.waitForFunction(()=>[...document.querySelectorAll('.lf-profile-section-tabs button')].every(button=>{
-    const transparent=getComputedStyle(button).borderBottomColor==='rgba(0, 0, 0, 0)';
-    return button.getAttribute('aria-selected')==='true' ? !transparent : transparent;
+    const underline=getComputedStyle(button).boxShadow;
+    return button.getAttribute('aria-selected')==='true' ? /0px -2px 0px 0px inset/.test(underline) : underline==='none';
   }));
 }
 (async()=>{
@@ -60,6 +60,7 @@ async function settleTabs(page) {
     evidence.push('character catalog selection and ranked list');
     await page.getByRole('button',{name:'العودة للقوائم'}).click();
     await page.locator('[data-profile-folder]').first().click();
+    await page.locator('.lf-profile-list-options summary').click();
     await page.getByRole('button',{name:'تعديل القائمة',exact:true}).click();
     await page.getByRole('textbox',{name:'اسم القائمة',exact:true}).fill('أسوأ شخصيات ون بيس');
     await page.getByRole('checkbox',{name:'ظاهرة للجميع',exact:true}).uncheck();
@@ -67,12 +68,13 @@ async function settleTabs(page) {
     await page.locator('[data-profile-folder]').first().waitFor();
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('lorefy.user.profileLists.v1'))[0].isPublic),false);
     await page.locator('[data-profile-folder]').first().click();
+    await page.locator('.lf-profile-list-options summary').click();
     await page.getByRole('button',{name:'حذف القائمة',exact:true}).click();
     await page.getByRole('button',{name:'حذف',exact:true}).click();
     assert.equal(await page.locator('[data-profile-folder]').count(),1);
     evidence.push('rename, private visibility and confirmed deletion');
     await page.getByRole('tab',{name:'النشاط',exact:true}).click();
-    await page.getByRole('button',{name:'كتابة تغريدة',exact:true}).click();
+    await page.getByRole('button',{name:'منشور جديد',exact:true}).click();
     const composer=page.locator('.lf-community-compose-sheet');
     await composer.locator('textarea').fill('تغريدة فهد لاختبار تبويب البروفايل');
     await composer.locator('.lf-community-compose-submit').click();

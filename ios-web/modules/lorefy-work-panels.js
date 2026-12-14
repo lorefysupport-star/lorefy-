@@ -122,10 +122,22 @@
   var h=root.React.createElement,en=p.language==='en',labels=(p.choices||[]).map(function(value){return root.LorefyI18n.readingStatusLabel(value,p.language);});
   var icons=['BookOpen','Check','Bookmark','Pause','Archive'],current=function(){return alive.current&&(!p.isCurrent||p.isCurrent());};
   var options=p.choices||[],progress=p.progress||{};
+  var [invalid,setInvalid]=root.React.useState({});
+  function position(key,raw) {
+    if (!current()) return;
+    var value=String(raw).trim().replace(/[٠-٩۰-۹]/g,function(digit){return String(digit.charCodeAt(0)%16);});
+    var valid=/^\d*$/.test(value)&&Number.isSafeInteger(Number(value));
+    if (!valid || invalid[key]!=null) setInvalid(function(previous){
+      var copy=Object.assign({},previous);
+      if (valid) delete copy[key]; else copy[key]=raw;
+      return copy;
+    });
+    if (valid) p.onProgress(key,value);
+  }
   function field(key,label){
     var stepper=key===(p.isText?'page':'chapter');
     function change(delta){
-      if(current())p.onProgress(key,String(Math.max(0,(parseInt(progress[key],10)||0)+delta)));
+      position(key,Math.max(0,(parseInt(progress[key],10)||0)+delta));
     }
     function step(delta){
       var add=delta>0;
@@ -135,15 +147,17 @@
     return h('div',{className:'lf-studio-field'+(stepper?' lf-place-main':''),key:key},
       h('label',{htmlFor:'lf-place-'+key},label),
       h('div',{className:'lf-place-value'},stepper&&step(-1),
-        h('input',{id:'lf-place-'+key,type:'number',min:0,step:1,inputMode:'numeric','data-progress-field':key,value:progress[key]||'',onChange:function(e){if(current())p.onProgress(key,e.target.value);}}),
+        h('input',{id:'lf-place-'+key,type:'text',inputMode:'numeric',dir:'ltr',autoComplete:'off',
+          'aria-invalid':invalid[key]!=null,'aria-describedby':invalid[key]!=null?'lf-place-error':undefined,
+          'data-progress-field':key,value:invalid[key]??(progress[key]||''),onChange:function(e){position(key,e.target.value);}}),
         stepper&&step(1)));
   }
   return Panel({language:p.language,isCurrent:p.isCurrent,onClose:p.onClose,title:en?'Reading status':'حالة القراءة',className:'lf-work-status-sheet lf-status-studio',compactHeader:true,
    body:h(root.React.Fragment,null,
     h('div',{className:'lf-studio-work'},h('img',{src:p.cover,alt:'',decoding:'async'}),h('div',null,h('h3',{dir:'auto',title:p.work.title},p.work.title),h('small',null,p.typeLabel||p.work.type))),
-    h('div',{className:'lf-status-choices',role:'radiogroup','aria-label':en?'Reading status':'حالة القراءة',onKeyDown:function(e){var list=Array.from(e.currentTarget.querySelectorAll('[role=radio]')),at=list.indexOf(root.document.activeElement);if(at<0||!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();var next=e.key==='Home'?0:e.key==='End'?list.length-1:(at+(['ArrowDown',en?'ArrowRight':'ArrowLeft'].includes(e.key)?1:-1)+list.length)%list.length;list[next].click();list[next].focus();}},options.map(function(value,i){return h('button',{key:value,type:'button',role:'radio','aria-checked':p.status===value,tabIndex:p.status===value?0:-1,'data-status-index':i,onClick:function(){if(current())p.onSelect(value);}},h('span',{className:'lf-status-symbol'},icon(icons[i],22)),h('span',null,labels[i]),p.status===value&&icon('Check',16));})),
-    p.trackProgress&&h('section',{className:'lf-status-checkpoint'},h('h3',null,en?'Your place':'مكانك في العمل'),h('div',{className:'lf-status-fields'},!p.isText&&field('chapter',en?'Chapter':'الفصل'),field('volume',en?'Volume':'المجلد'),field('page',en?'Page':'الصفحة')),h('label',{className:'lf-studio-field'},h('span',null,en?'Note':'ملاحظة'),h('input',{value:progress.note||'',dir:'auto','data-progress-field':'note',onChange:function(e){if(current())p.onProgress('note',e.target.value);}})))),
-   footer:h(root.React.Fragment,null,h('button',{className:'lf-studio-primary',type:'button',onClick:function(){if(current())p.onSave();}},en?'Save status':'حفظ الحالة'),p.inLibrary&&h('button',{className:'lf-studio-destructive',type:'button',onClick:function(){if(current())p.onRemove();}},icon('Trash2',17),en?'Remove from library':'إزالة من المكتبة'))});
+    h('div',{className:'lf-status-choices',role:'radiogroup','aria-label':en?'Reading status':'حالة القراءة',onKeyDown:function(e){var list=Array.from(e.currentTarget.querySelectorAll('[role=radio]')),at=list.indexOf(root.document.activeElement);if(at<0||!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();var next=e.key==='Home'?0:e.key==='End'?list.length-1:(at+(['ArrowDown',en?'ArrowRight':'ArrowLeft'].includes(e.key)?1:-1)+list.length)%list.length;list[next].click();list[next].focus();}},options.map(function(value,i){return h('button',{key:value,type:'button',role:'radio','aria-checked':p.status===value,tabIndex:p.status===value||(!i&&!options.includes(p.status))?0:-1,'data-status-index':i,onClick:function(){if(current())p.onSelect(value);}},h('span',{className:'lf-status-symbol'},icon(icons[i],22)),h('span',null,labels[i]),p.status===value&&icon('Check',16));})),
+    p.trackProgress&&h('section',{className:'lf-status-checkpoint'},h('h3',null,en?'Your place':'مكانك في العمل'),h('div',{className:'lf-status-fields'},!p.isText&&field('chapter',en?'Chapter':'الفصل'),field('volume',en?'Volume':'المجلد'),field('page',en?'Page':'الصفحة')),Object.keys(invalid).length>0&&h('p',{id:'lf-place-error',role:'alert'},en?'Use whole numbers from zero up.':'أدخل أرقامًا صحيحة من صفر فما فوق.'),h('label',{className:'lf-studio-field'},h('span',null,en?'Note':'ملاحظة'),h('input',{value:progress.note||'',dir:'auto','data-progress-field':'note',onChange:function(e){if(current())p.onProgress('note',e.target.value);}})))),
+   footer:h(root.React.Fragment,null,h('button',{className:'lf-studio-primary',type:'button',disabled:!!p.trackProgress&&Object.keys(invalid).length>0,onClick:function(){if(current())p.onSave();}},en?'Save status':'حفظ الحالة'),p.inLibrary&&h('button',{className:'lf-studio-destructive',type:'button',onClick:function(){if(current())p.onRemove();}},icon('Trash2',17),en?'Remove from library':'إزالة من المكتبة'))});
  }
  function coverChoices(rows,current,label){
   var seen=new Set(),items=[];

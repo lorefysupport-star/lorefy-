@@ -1,0 +1,12 @@
+Sounds by Kenney Vleugels (www.kenney.nl), Creative Commons Zero (CC0):
+http://creativecommons.org/publicdomain/zero/1.0/
+Free for personal and commercial projects; credit is not required.
+Trimmed and levelled for Lorefy. Uploaded by the author at opengameart.org:
+
+rate.wav   drop_002         Interface Sounds       /content/interface-sounds
+like.wav   drop_004         Interface Sounds       /content/interface-sounds
+shelf.wav  bookPlace2       50 RPG sound effects   /content/50-rpg-sound-effects
+page.wav   bookFlip3        50 RPG sound effects   /content/50-rpg-sound-effects
+post.wav   jingles_PIZZA16  85 Short music jingles /content/85-short-music-jingles
+done.wav   jingles_PIZZA10  85 Short music jingles /content/85-short-music-jingles
+error.wav  jingles_PIZZA09  85 Short music jingles /content/85-short-music-jingles

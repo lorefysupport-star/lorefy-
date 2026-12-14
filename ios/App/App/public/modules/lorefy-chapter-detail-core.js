@@ -10,9 +10,18 @@
     return Number.isSafeInteger(number) && number > 0 && number <= 100000 ? number : 0;
   }
 
-  function total(work, metadata) {
-    var text = String(metadata || '').replace(/[٠-٩]/g, function (digit) { return String(digit.charCodeAt(0) - 0x660); })
+  function digits(value) {
+    return String(value || '').replace(/[٠-٩]/g, function (digit) { return String(digit.charCodeAt(0) - 0x660); })
       .replace(/[۰-۹]/g, function (digit) { return String(digit.charCodeAt(0) - 0x6f0); });
+  }
+
+  function parseJump(value, count) {
+    var chapter = digits(value).trim();
+    return /^\d+$/.test(chapter) && validChapter(chapter, count) ? Number(chapter) : 0;
+  }
+
+  function total(work, metadata) {
+    var text = digits(metadata);
     var match = text.match(/(?:^|[^\d])([\d,]+)\s*فصل(?:\s|$)/);
     var displayed = match ? positive(Number(match[1].replace(/,/g, ''))) : 0;
     return displayed || positive(work && (work.chapters || work.chapterCount || work.totalChapters || work.ch)) || 0;
@@ -94,5 +103,5 @@
       throw error;
     }
   }
-  return { total: total, validChapter: validChapter, range: range, knownChapters: knownChapters, visibleChapters: visibleChapters, latestReviewChapter: latestReviewChapter, save: save, updateReading:updateReading, nextUnread:nextUnread, persistReading:persistReading, isFinished:isFinished };
+  return { total: total, parseJump: parseJump, validChapter: validChapter, range: range, knownChapters: knownChapters, visibleChapters: visibleChapters, latestReviewChapter: latestReviewChapter, save: save, updateReading:updateReading, nextUnread:nextUnread, persistReading:persistReading, isFinished:isFinished };
 });

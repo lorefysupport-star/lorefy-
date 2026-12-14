@@ -861,6 +861,11 @@
     if (configured) return Promise.resolve(configured);
     var keys = sourceKeysForWork(work);
     if (keys.excluded || keys.textWork) return Promise.reject(new Error("no fandom category source"));
+    // Reuse the catalog's verified wiki, including its AniList aliases.
+    var mapped = global.LorefyChapterMetadata?.sourceFor?.(keys.workId);
+    if (mapped && /^[a-z0-9-]+$/.test(mapped.domain || "")) {
+      return Promise.resolve({ api: "https://" + mapped.domain + ".fandom.com/api.php", category: "Category:Characters", source: mapped.label || "Fandom Wiki" });
+    }
     var cacheKey = keys.workId || titleKey(keys.title);
     if (fandomCategoryDiscoveryCache.has(cacheKey)) return fandomCategoryDiscoveryCache.get(cacheKey);
     var domains = fandomDomainCandidates(work);

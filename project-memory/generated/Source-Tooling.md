@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-14T05:25:33.287Z
-Source commit: e2fc356949c1bc20c65af8d5ff467d18e47e1bcb
+Observed: 2026-12-14T10:51:01.518Z
+Source commit: 2161af12eb46139248366057f1dcaeefda735209
 
 # Tooling Source Inventory
 
@@ -106,7 +106,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/patch-work-studio.mjs](../../tools/patch-work-studio.mjs) (2272 bytes)
 - [tools/prebuild-http-audit.mjs](../../tools/prebuild-http-audit.mjs) (4629 bytes)
 - [tools/prepare-ios-local-profile.mjs](../../tools/prepare-ios-local-profile.mjs) (655 bytes)
-- [tools/prepare-ios-web.mjs](../../tools/prepare-ios-web.mjs) (5972 bytes)
+- [tools/prepare-ios-web.mjs](../../tools/prepare-ios-web.mjs) (6103 bytes)
 - [tools/prepare-xtool.mjs](../../tools/prepare-xtool.mjs) (7725 bytes)
 - [tools/project-memory.mjs](../../tools/project-memory.mjs) (18664 bytes)
 - [tools/reclassify-bulk-library.js](../../tools/reclassify-bulk-library.js) (1167 bytes)

@@ -71,7 +71,7 @@ html .lf-app.lf-app .lf-interface-layouts { grid-template-columns: repeat(2,minm
 
 /* Reader controls page composition; it must not override a selected book view. */
 html .lf-app.lf-app :is(#lf-reader-book-view,.lf-profile-page[data-profile-layout='reader']) > .lf-profile-favorites.is-spine-view {
-  grid-template-columns: repeat(7,minmax(0,1fr)) !important; gap: 4px !important;
+  grid-template-columns: repeat(var(--profile-spine-count,7),minmax(0,74px)) !important; gap: 4px !important;
   align-items: end !important; justify-content: center !important;
   width: calc(100% - 24px) !important; max-width: 560px !important;
   padding: 0 12px 32px !important; margin-inline: auto !important;
@@ -93,7 +93,7 @@ html .lf-app.lf-app :is(#lf-reader-book-view,.lf-profile-page[data-profile-layou
 /* Keep saved favorites intact; only their presentation has a smaller window. */
 html .lf-app.lf-app :is(#lf-favorite-window,.lf-profile-favorites) > .lf-favorite-overflow { display: none !important; }
 html .lf-app.lf-app :is(#lf-wood-shelf,.lf-profile-page > .lf-profile-favorites.is-spine-view) {
-  grid-template-columns: repeat(7,minmax(0,1fr)) !important; gap: 4px !important;
+  grid-template-columns: repeat(var(--profile-spine-count,7),minmax(0,74px)) !important; gap: 4px !important;
   width: calc(100% - 24px) !important; max-width: 560px !important;
   padding: 0 12px 32px !important; margin-inline: auto !important;
   position: relative; isolation: isolate;

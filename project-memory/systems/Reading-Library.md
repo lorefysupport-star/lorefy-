@@ -6,6 +6,8 @@ aliases: ["فصول", "الفصول", "ساعات", "الساعات", "قراء�
 ---
 # المكتبة والتقدم ومقاييس القراءة
 
+[[sessions/2026-12-14-Interface-Audit]] checks that [Flow](../../modules/lorefy-library-view.js) keeps the centered book after rotation. [Shelves](../../styles/lorefy-shelves.css) keeps controls visible beside the book in short landscape windows. Position fields accept Arabic and Persian digits and reject malformed input.
+
 Work details use styles/lorefy-detail-studio.css. modules/lorefy-work-guide.js shares
 the chapter editor with the list and rankings. The grouped index opens a range without editing progress. Reader scores use up to 1,000
 recent positive ratings for the work when signed in. Private notes stay local.

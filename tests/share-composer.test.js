@@ -36,6 +36,16 @@ test('new review templates render a deliberate zero and honor all content contro
   assert.ok(!strings(id,false).some(t=>['0 / 5','Reader notes sample','Reader identity'].includes(t)));
  }
 });
+test('image exports label the actual page range in the reader language without requiring a byline',()=>{
+ const a=api(),model=a.normalize({kind:'list',title:'Books',items:Array.from({length:24},(_,i)=>({name:'Title '+(i+1)}))});
+ for(const template of a.templates)for(const [lang,range] of [['ar','٢١–٢٤ من ٢٤'],['en','21–24 of 24']]){
+  const all=[],s=a.settings({template:template.id,format:'story',showProfile:false});
+  const ctx=new Proxy({fillText:value=>all.push(value),measureText:t=>({width:t.length*6}),createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]||(()=>{})});
+  a.draw(ctx,model,s,{plan:a.plan(model,s,2),images:[]},a.palette(s),lang);
+  assert.ok(all.includes(range),template.id+' '+lang);
+ }
+});
+
 test('nested export mounts inside the active dialog rather than its inert application sibling',()=>{
  const source=fs.readFileSync('modules/lorefy-share-composer.js','utf8');
  const match=source.match(/ function exportMount\(doc,opener\)\{[\s\S]*?\n \}/);

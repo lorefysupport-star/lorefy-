@@ -40,6 +40,12 @@
       event.preventDefault();event.stopPropagation();
       if(statusRef.current!=='error')return;
       generation.current++;statusRef.current='loading';setStatus('loading');setAttempt(function(n){return n+1;});
+      // One poster action also retries the failed backdrop of the same featured work.
+      var button=event.currentTarget;
+      if(button?.closest('.lf-explore-feature-poster,.lf-work-poster')){
+        var section=button.closest('.lf-explore-feature,.lf-detail-page');
+        section?.querySelector('.lf-explore-art-retry,.lf-work-hero-retry')?.click();
+      }
     }
     var message=picture?(status==='loading'?(en?'Loading image':'جارٍ تحميل الصورة'):status==='missing'?(en?'No image':'لا توجد صورة'):(en?'Image unavailable':'تعذر تحميل الصورة')):(status==='loading'?(en?'Loading cover':'جارٍ تحميل الغلاف'):status==='missing'?(en?'No cover':'لا يوجد غلاف'):(en?'Cover unavailable':'تعذر تحميل الغلاف'));
     var retryName=picture?(en?'Retry image':'إعادة تحميل الصورة'):(en?'Retry cover':'إعادة تحميل الغلاف'),Placeholder=picture?Icon.Image:Icon.BookOpen;

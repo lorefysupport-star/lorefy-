@@ -47,7 +47,19 @@
     return {banner,image,identity,name,handle,avatar,connections,favorites};
   }
   function update(page,p=parts(page),doc=root.document) {
-    if(!p.banner||!p.image||!p.name||!p.handle)return null;
+    const dock=p.favorites&&doc?.querySelector?.('.lf-bottom-nav');
+    let budget=null;
+    if(dock){
+      const top=p.favorites.getBoundingClientRect().top,nav=dock.getBoundingClientRect().top;
+      const heading=p.favorites.matches?.('[data-profile-shelf]')?p.favorites.querySelector('header')?.getBoundingClientRect().height||0:0;
+      budget=favoriteBudget(top+heading,nav,page.scrollTop||0)+'px';
+    }
+    const fitShelf=()=>{
+      if(budget!==null&&p.favorites.style.getPropertyValue('--profile-favorites-budget')!==budget)
+        p.favorites.style.setProperty('--profile-favorites-budget',budget);
+    };
+    // A default banner has no image, but its bookshelf still needs to clear the dock.
+    if(!p.banner||!p.image||!p.name||!p.handle){fitShelf();return null;}
     const banner=p.banner.getBoundingClientRect(),image=p.image.getBoundingClientRect();
     const name=p.name.getBoundingClientRect();
     if(!banner.width||!name.height)return null;
@@ -65,19 +77,11 @@
     }
     const space=p.connections&&frame&&page.classList?.contains('has-atelier-avatar')&&root.LorefyProfileShop?
       root.LorefyProfileShop.connectionInset(frame.bottom,p.connections.getBoundingClientRect().top)+'px':null;
-    const dock=p.favorites&&doc?.querySelector?.('.lf-bottom-nav');
-    let budget=null;
-    if(dock){
-      const top=p.favorites.getBoundingClientRect().top,nav=dock.getBoundingClientRect().top;
-      const heading=p.favorites.matches?.('[data-profile-shelf]')?p.favorites.querySelector('header')?.getBoundingClientRect().height||0:0;
-      budget=favoriteBudget(top+heading,nav,page.scrollTop||0)+'px';
-    }
     // Read the frame and anchored positions together before changing any styles.
     Object.entries(values).forEach(([key,value])=>{if(page.style.getPropertyValue(key)!==value)page.style.setProperty(key,value);});
     if(space!==null&&p.connections.style.getPropertyValue('--profile-frame-connections-space')!==space)
       p.connections.style.setProperty('--profile-frame-connections-space',space);
-    if(budget!==null&&p.favorites.style.getPropertyValue('--profile-favorites-budget')!==budget)
-      p.favorites.style.setProperty('--profile-favorites-budget',budget);
+    fitShelf();
     if(page.getAttribute('data-profile-header-ready')!=='true')page.setAttribute('data-profile-header-ready','true');
     if(doc&&!page.classList?.contains('lf-public-profile-page'))syncPreview(doc,page,p.image,image);
     return result;

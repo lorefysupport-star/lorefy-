@@ -90,7 +90,10 @@ const hash = data => crypto.createHash('sha256').update(data).digest('hex');
       assert.ok(foot.y+foot.height<=space.y+space.height+1&&foot.y+foot.height<=height+1&&bar.x+bar.width<=width+1);
       assert.equal(await dialog.getByRole('tabpanel').count(),1);
       const templateButtons=dialog.locator('[data-export-template]');
-      assert.equal(await templateButtons.count(),6);
+      const options=await templateButtons.evaluateAll(nodes=>nodes.map(n=>n.dataset.exportTemplate));
+      const initial=await dialog.locator('[data-export-template][aria-pressed=true]').getAttribute('data-export-template');
+      assert.equal(new Set(options).size,13);
+      assert.deepEqual(options.slice(-4),['artwork','light','dark','color']);
       if(height>=700){
         const boxMetrics=await templateButtons.evaluateAll(buttons=>buttons.map(button=>{
           const r=button.getBoundingClientRect(),pane=button.closest('.lf-export-controls').getBoundingClientRect();
@@ -103,7 +106,21 @@ const hash = data => crypto.createHash('sha256').update(data).digest('hex');
       await page.keyboard.press('Shift+Tab');
       assert.ok(await share.evaluate(n=>n===document.activeElement));
       await page.keyboard.press('Tab');
-      assert.ok(await dialog.locator('.lf-export-header button').evaluate(n=>n===document.activeElement));
+      assert.ok(await dialog.locator('.lf-export-header button').first().evaluate(n=>n===document.activeElement));
+      const expand=dialog.locator('.lf-export-expand');
+      await expand.click();
+      await page.waitForFunction(()=>document.querySelector('.lf-export-sheet.is-inspecting'));
+      const enlarged=await box(image);
+      assert.ok(enlarged.height>pic.height,JSON.stringify({width,height,enlarged,pic}));
+      assert.equal(await image.getAttribute('src'),previous);
+      assert.equal(await tabs.first().isVisible(),false);
+      await screenshot('enlarged');
+      await page.keyboard.press('Escape');
+      assert.ok(await tabs.first().isVisible());
+      await image.click();
+      assert.ok(await expand.evaluate(n=>n.closest('.lf-export-sheet').classList.contains('is-inspecting')));
+      await image.click();
+      assert.ok(await tabs.first().isVisible());
       await tabs.nth(0).focus();
       await page.keyboard.press(lang==='ar'?'ArrowLeft':'ArrowRight');
       assert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true');
@@ -115,13 +132,13 @@ const hash = data => crypto.createHash('sha256').update(data).digest('hex');
       }
       await tabs.nth(0).click();
       const designs=new Set([hash(await readPreview())]);
-      for(const id of ['poster','editorial','shelf','grid','night']){
+      for(const id of options.filter(id=>id!==initial)){
         await dialog.locator('[data-export-template='+id+']').click();
         previous=await waitReady(previous);
         const png=await readPreview();
         designs.add(hash(png));
         if(out&&width===390)fs.writeFileSync(path.join(out,id+'.png'),png);
-        if(width===390&&['poster','editorial','grid'].includes(id)){
+        if(width===390&&[options[1],'light','dark'].includes(id)){
           const pending=page.waitForEvent('download');
           await save.click();
           const exportFile=await pending;
@@ -139,8 +156,24 @@ const hash = data => crypto.createHash('sha256').update(data).digest('hex');
           await tabs.nth(0).click();
         }
       }
-      assert.equal(designs.size,6);
+      assert.equal(designs.size,options.length);
       await tabs.nth(2).click();
+      if(width===390){
+        const caption=dialog.locator('textarea');
+        const original=await caption.inputValue();
+        await caption.fill('مراجعة طويلة جدًا '.repeat(160));
+        previous=await waitReady(previous);
+        assert.match(await dialog.locator('.lf-export-status').textContent(),/قُسّمت/);
+        const page1=hash(await readPreview());
+        await dialog.locator('.lf-export-pages button').last().click();
+        previous=await waitReady(previous);
+        assert.notEqual(hash(await readPreview()),page1);
+        assert.match(await dialog.locator('.lf-export-pages bdi').textContent(),/^2 \/ /);
+        await screenshot('clipped');
+        await caption.fill(original);
+        previous=await waitReady(previous);
+        assert.equal(await dialog.locator('.lf-export-status').textContent(),'');
+      }
       const typography=new Set([hash(await readPreview())]);
       for(const font of ['serif','tajawal','rubik','kufi']){
         await dialog.locator('[data-export-font='+font+']').click();
@@ -148,7 +181,9 @@ const hash = data => crypto.createHash('sha256').update(data).digest('hex');
         typography.add(hash(await readPreview()));
       }
       assert.equal(typography.size,5);
-      assert.equal(await page.evaluate(()=>[...document.fonts].filter(font=>font.family.includes('Lorefy')&&font.status==='loaded').length),12);
+      const fonts=await page.evaluate(()=>[...document.fonts].filter(f=>f.status==='loaded' && f.family.includes('Lorefy')).map(f=>f.family));
+      for(const family of ['Naskh','Tajawal','Rubik','Kufi'])assert.ok(fonts.some(f=>f.includes(family)),family);
+      assert.ok(fonts.length>=12);
       await screenshot('fonts');
       await tabs.nth(1).click();
       const plain=hash(await readPreview());
@@ -167,7 +202,7 @@ const hash = data => crypto.createHash('sha256').update(data).digest('hex');
       const downloadPromise=page.waitForEvent('download');
       await save.click();
       const download=await downloadPromise;
-      assert.equal(download.suggestedFilename(),'lorefy-review-night-1.png');
+      assert.equal(download.suggestedFilename(),'lorefy-review-color-1.png');
       assert.equal(hash(fs.readFileSync(await download.path())),previewHash);
       await share.click();
       await page.waitForFunction(()=>typeof window.sharedFile==='string');

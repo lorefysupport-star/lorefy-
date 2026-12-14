@@ -13,6 +13,20 @@ test('reading studio retains chapter/page/volume/note callbacks and existing sav
  all.find(n=>n.props.className==='lf-studio-primary').props.onClick();assert.deepEqual(events,[['chapter','28'],['save']]);
  const src=fs.readFileSync('modules/lorefy-work-panels.js','utf8');assert.doesNotMatch(src,/localStorage\.setItem|fetch\(/);
 });
+test('reading position accepts localized digits and ignores invalid counts without losing the previous value',()=>{
+ const {all,events}=render();
+ const chapter=all.find(n=>n.props['data-progress-field']==='chapter');
+ const page=all.find(n=>n.props['data-progress-field']==='page');
+ for(const value of ['٣٢','۲۰',' 42 ','-1','3.9','4e1','99x','100000000000000000','']) chapter.props.onChange({target:{value}});
+ page.props.onChange({target:{value:'١٢٤'}});
+ assert.deepEqual(events,[['chapter','32'],['chapter','20'],['chapter','42'],['chapter',''],['page','124']]);
+});
+test('reading studio keeps the first radio reachable before an explicit selection',()=>{
+ const {all}=render({status:null});
+ const options=all.filter(n=>n.props.role==='radio');
+ assert.equal(options.filter(n=>n.props.tabIndex===0).length,1);
+ assert.equal(options[0].props.tabIndex,0);
+});
 test('reading studio separates destructive confirmation from save and protects obsolete callbacks',()=>{
  const {all,events}=render();all.find(n=>n.props.className==='lf-studio-destructive').props.onClick();assert.deepEqual(events,[['confirm-remove']]);
  const stale=render({isCurrent:()=>false});stale.all.find(n=>n.props.role==='radio').props.onClick();stale.all.find(n=>n.props.className==='lf-studio-primary').props.onClick();assert.deepEqual(stale.events,[]);

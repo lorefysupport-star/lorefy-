@@ -76,3 +76,58 @@ test('screen changes warm a catalog type once, not on every route',async()=>{
  ctx.go();timers.shift()();ctx.go();timers.shift()();
  assert.equal(loads,1);
 });
+test('a failed expansion uses the configured paginated route and retries the real bundle on the next load',async()=>{
+ let offline=true;
+ const h=harness(async url=>{
+   if(url==='output/api-catalog/manga.json'){
+     if(offline)throw Error('connection interrupted');
+     return Response.json({works:[{id:'manga-local',title:'Local',type:'مانجا'}]});
+   }
+   const page=Number(new URL(url,'http://127.0.0.1').searchParams.get('page'));
+   return Response.json({works:[{id:'manga-'+page,title:'Work '+page,type:'مانجا'}],hasNext:page===1,total:2});
+ },{LorefyDataProxy:{catalogUrl:(_,url)=>url},LorefyMangaData:[]});
+ h.window.LOREFY_REMOTE_CATALOG.proxyBaseUrl='api/catalog';
+ const fallback=await h.api.loadExpandedType('Manga',{target:2,expandedPageSize:1});
+ assert.equal(fallback.coverage,2);
+ assert.deepEqual(h.calls.map(([url])=>decodeURIComponent(url)),[
+  'output/api-catalog/manga.json','api/catalog/expanded?type=مانجا&page=1&limit=1','api/catalog/expanded?type=مانجا&page=2&limit=1'
+ ]);
+ offline=false;
+ const retried=await h.api.loadExpandedType('مانجا',{target:1,force:true});
+ assert.equal(retried.catalogWorks[0].id,'manga-local');
+ assert.equal(h.calls.at(-1)[0],'output/api-catalog/manga.json');
+});
+test('a bundled-only client can recover from an invalid shard without a bogus URL',async()=>{
+ let malformed=true;
+ const h=harness(async()=>Response.json(malformed?{unexpected:true}:{works:[{id:'book-local',title:'Recovered',type:'كتاب'}]}),{LorefyMangaData:[],Capacitor:{isNativePlatform:()=>true}});
+ h.window.LOREFY_REMOTE_CATALOG.proxyBaseUrl='api/catalog';
+ const result=await h.api.loadExpandedType('Book',{target:1});
+ assert.ok(result.error);
+ assert.deepEqual(h.calls.map(([url])=>url),['output/api-catalog/book.json']);
+ malformed=false;
+ const recovered=await h.api.loadExpandedType('Book',{target:1});
+ assert.equal(recovered.catalogWorks[0].id,'book-local');
+ assert.deepEqual(h.calls.map(([url])=>url),['output/api-catalog/book.json','output/api-catalog/book.json']);
+});
+test('only a completed manifest check delays the next weekly refresh', async()=>{
+ const source=fs.readFileSync('modules/lorefy-catalog-updater.js','utf8');
+ const memory=new Map();
+ let requests=0;
+ const window={
+  localStorage:{getItem:key=>memory.get(key),setItem:(key,value)=>memory.set(key,value)},
+  fetch:async()=>++requests===1?new Response('',{status:503}):Response.json({version:'2026-W50'})
+ };
+ vm.runInNewContext(source,{window,TextDecoder});
+ const updater=window.LorefyCatalogUpdater;
+ // An interrupted previous page left its status and timestamp in storage.
+ memory.set(updater.STATE_KEY,JSON.stringify({status:'checking',checkedAt:new Date().toISOString()}));
+ const failure=await updater.maybeCheck();
+ assert.match(failure.error,/503/);
+ const [first,second]=await Promise.all([updater.maybeCheck(),updater.maybeCheck()]);
+ assert.equal(first.version,'2026-W50');
+ assert.equal(second.version,first.version);
+ assert.equal(requests,2);
+ assert.equal(updater.state().error,undefined);
+ assert.equal((await updater.maybeCheck()).skipped,'fresh');
+ assert.equal(requests,2);
+});

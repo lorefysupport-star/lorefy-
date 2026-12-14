@@ -1795,12 +1795,16 @@
 
   function bindDialogKeys(page, close, initial) {
     var opener=doc.activeElement;
-    var isolated=[], current=page, released=false;
+    // React may mount a replacement before the removed sheet's observer runs.
+    // Restore backgrounds in reverse order, even when cleanups arrive out of order.
+    var stack=bindDialogKeys.stack || (bindDialogKeys.stack=[]);
+    var layer={opener:opener,isolated:[],released:false}, current=page;
+    stack.push(layer);
     // Preserve each layer's state so nested dialogs restore only their own background.
     while(current && current!==doc.body && current.parentElement){
       Array.from(current.parentElement.children).forEach(function(sibling){
         if(sibling===current)return;
-        isolated.push({node:sibling,inert:sibling.inert});
+        layer.isolated.push({node:sibling,inert:sibling.inert});
         sibling.inert=true;
       });
       current=current.parentElement;
@@ -1813,14 +1817,27 @@
       if(e.shiftKey && doc.activeElement===first){e.preventDefault();last.focus();}
       else if(!e.shiftKey && doc.activeElement===last){e.preventDefault();first.focus();}
     }
+    // WebKit may leave focus on body after a pointer tap on a switch.
+    function bodyKeys(e){
+      if(e.target!==doc.body || e.defaultPrevented || stack[stack.length-1]!==layer || !page.isConnected || page.closest?.('[inert]'))return;
+      if(e.key==="Escape")keys(e);
+      else if(e.key==="Tab" && initial && !initial.disabled){e.preventDefault();initial.focus();}
+    }
     page.addEventListener("keydown",keys);
+    doc.body.addEventListener("keydown",bodyKeys);
     if(initial) initial.focus();
     return function(){
-      if(released)return;
-      released=true;
+      if(layer.released)return;
+      layer.released=true;
       page.removeEventListener("keydown",keys);
-      isolated.forEach(function(state){state.node.inert=state.inert;});
-      if(opener && opener.isConnected)opener.focus();
+      doc.body.removeEventListener("keydown",bodyKeys);
+      var restore;
+      while(stack.length && stack[stack.length-1].released){
+        var done=stack.pop();
+        done.isolated.forEach(function(state){state.node.inert=state.inert;});
+        restore=done.opener;
+      }
+      if(restore && restore.isConnected)restore.focus();
     };
   }
   function ovOpen(cls, titleText) {
@@ -2349,20 +2366,32 @@
   var WR_STYLES = [
     { id: "recap-lock", colors: ["#2f5377", "#0b1730"] },
     { id: "recap-memories", colors: ["#f6f4ee", "#d39326"] },
-    { id: "recap-spatial", colors: ["#8fa9b4", "#a79dbc"] },
+    { id: "recap-spatial", colors: ["#28606a", "#594879"] },
+    { id: "recap-orbit", colors: ["#63e6dc", "#121427"] },
+    { id: "recap-ledger", colors: ["#f8f6ef", "#292526"] },
+    { id: "recap-spring", colors: ["#eff8ec", "#ef95a9"] },
+    { id: "recap-summer", colors: ["#fff3cd", "#ff884c"] },
+    { id: "recap-autumn", colors: ["#431f24", "#e17551"] },
+    { id: "recap-winter", colors: ["#122b4a", "#93dbff"] },
     { id: "color", colors: ["#a42e61", "#5e1a38"] },
     { id: "dark", colors: ["#000000", "#ff8ab3"] },
     { id: "light", colors: ["#f5f5f7", "#a42e61"] }
   ];
-  function wrStylePicker(onSelect, card) {
+  function wrStylePicker(onSelect, card, selected) {
     var group = el("div", { class: "lf-wr-styles", role: "group", "aria-label": uiText("تصميم الصورة", "Image design") });
     var composer = global.LorefyShareComposer, studio = global.LorefyShareStudio;
     var templates = composer ? composer.choicesFor ? composer.choicesFor({ kind: "recap" }) : composer.templates || [] : [], previews = [];
+    var assets = new Map();
+    function thumbnailImage(src) {
+      if (!src) return null;
+      if (!assets.has(src)) assets.set(src,studio.loadImage(src));
+      return assets.get(src);
+    }
     WR_STYLES.forEach(function (style, index) {
       var template = templates.find(function (t) { return t.id === style.id; });
       if (!template) return;
       var swatch = el("i", { "aria-hidden": "true" });
-      var choice = el("button", { type: "button", "aria-pressed": String(index === 0) }, [
+      var choice = el("button", { type: "button", "aria-pressed": String(selected ? style.id === selected : index === 0) }, [
         swatch, el("span", { text: uiText(template.ar, template.en) })
       ]);
       swatch.style.backgroundImage = "linear-gradient(120deg," + style.colors[0] + " 0 65%," + style.colors[1] + " 65%)";
@@ -2372,9 +2401,12 @@
       });
       group.appendChild(choice);
       previews.push(function () {
-        return composer.thumb(card, { template: style.id, format: "story" }, async function (src) { return src ? studio.loadImage(src) : null; })
+        return composer.thumb(card, { template: style.id, format: "story" }, thumbnailImage)
           .then(function (src) { swatch.style.backgroundImage = "url(" + src + ")"; });
       });
+    });
+    if(selected)global.requestAnimationFrame(function(){
+      if(group.isConnected)group.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center',behavior:'instant'});
     });
     // The real pictures replace the colours one at a time; a failed one keeps its colours.
     if (card && composer && composer.thumb && studio) setTimeout(async function () {
@@ -2388,7 +2420,7 @@
 
   function wrRecapCard(summary, month, now, profile) {
     var data = month || summary;
-    var stats = [{ value: data.chapters, label: uiText("فصول قرأتها", "Chapters read") }];
+    var stats = [{ value: data.chapters, label: uiText("فصول قرأتها", data.chapters === 1 ? "Chapter read" : "Chapters read") }];
     if (!month) stats.push({ value: summary.total, label: uiText("أعمال في مكتبتك", "Works in your library") });
     stats.push({ value: data.daysActive, label: uiText("أيام القراءة", "Reading days") });
     if (month) stats.push({ value: month.bestDayValue, label: uiText("أكثر فصول في يوم", "Most chapters in a day") });
@@ -2772,17 +2804,39 @@
       ]),
       el("p", { class: "lf-wr-note", text: uiText("الفصول والنشاط من سجل القراءة لهذه السنة. أعداد الأعمال وحالاتها من المكتبة الحالية؛ قد يضم السجل أعمالًا أزلتها من المكتبة. الساعات تقديرية بمعدل 12 دقيقة للفصل. التوقع يمد إيقاعك منذ بداية السنة حتى نهايتها.", "Chapters and activity come from this year's reading history. Work counts and statuses reflect the current library; history may include removed works. Hours are estimated at 12 minutes per chapter. The projection extends your pace since January to the end of the year.") })
     ]));
-    var share = el("button", { type: "button", class: "lf-wr-share lf-rc-share", text: uiText("مشاركة الملخص كصورة", "Share recap image") });
     var recapStyle = WR_STYLES[0].id;
-    share.addEventListener("click", function () { wrSharePoster(share, s, null, now, recapStyle); });
-    dashboard.appendChild(wrStylePicker(function (style) { recapStyle = style; }, wrRecapCard(s, null, now, global.LorefyShareComposer ? global.LorefyShareComposer.currentProfile() : {})));
-    dashboard.appendChild(share);
-    var month = wrMonthStats(read("lorefy.user.readLog.v1", {}) || {}, now);
-    if (month.daysActive) {
-      var shareMonth = el("button", { type: "button", class: "lf-wr-share lf-rc-share", text: uiText("مشاركة ملخص هذا الشهر", "Share this month's recap") });
-      shareMonth.addEventListener("click", function () { wrSharePoster(shareMonth, s, month, now, recapStyle); });
-      dashboard.appendChild(shareMonth);
+    function recapActions(period) {
+      var label = period ? uiText("مشاركة ملخص هذا الشهر", "Share this month's recap") : uiText("مشاركة الملخص كصورة", "Share recap image");
+      var share = el("button", { type: "button", class: "lf-wr-share lf-rc-share", text: label });
+      share.addEventListener("click", function () { wrSharePoster(share, s, period, now, recapStyle); });
+      var actions = el("div", { class: "lf-rc-actions" }, [share]);
+      var composer = global.LorefyShareComposer;
+      if (composer && composer.open) {
+        var custom = el("button", {
+          type: "button", class: "lf-rc-custom", text: uiText("تخصيص", "Edit"),
+          "aria-label": period ? uiText("تخصيص ملخص الشهر", "Edit monthly recap") : uiText("تخصيص ملخص السنة", "Edit yearly recap")
+        });
+        custom.addEventListener("click", function () {
+          var card = wrRecapCard(s, period, now, composer.currentProfile());
+          card.initialTemplate = recapStyle;
+          card.onIdentityChange = function () {
+            var picker = dashboard.querySelector(".lf-wr-styles");
+            if (picker) picker.replaceWith(wrStylePicker(selectRecapStyle, yearCard(), recapStyle));
+          };
+          card.heading = period ? uiText("ملخص الشهر", "Monthly recap") : uiText("ملخص السنة", "Yearly recap");
+          composer.open(card);
+        });
+        actions.appendChild(custom);
+      }
+      return actions;
     }
+    function selectRecapStyle(style) { recapStyle = style; }
+    function yearCard() { return wrRecapCard(s, null, now, global.LorefyShareComposer ? global.LorefyShareComposer.currentProfile() : {}); }
+    dashboard.appendChild(el("h3",{class:"lf-rc-design-title",text:uiText("تصميم الملخّص","Recap design")}));
+    dashboard.appendChild(wrStylePicker(selectRecapStyle, yearCard()));
+    dashboard.appendChild(recapActions(null));
+    var month = wrMonthStats(read("lorefy.user.readLog.v1", {}) || {}, now);
+    if (month.daysActive) dashboard.appendChild(recapActions(month));
     ov.body.appendChild(dashboard);
   };
 
@@ -4536,7 +4590,7 @@
     function syncCoverAction(){
       var id=draft[activeSlot],work=id&&workFor(id);
       coverAction.disabled=!work;
-      coverAction.setAttribute('aria-label',uiText('تغيير غلاف ','Change cover: ')+(work?titleFor(id):uiText('العمل المحدد','selected work')));
+      coverAction.setAttribute('aria-label',uiText('تغيير غلاف العمل المحدد','Change selected cover')+(work?' · '+titleFor(id):''));
     }
     coverAction.addEventListener('click',function(){
       var id=draft[activeSlot];
@@ -4561,7 +4615,7 @@
     function drawCover(wrap, work) {
       var cover = coverFor(work);
       if (!cover) { wrap.textContent = "ل"; return; }
-      var image = el("img", { src: cover, alt: titleFor(String(work.id || "")), loading: "lazy", referrerpolicy: "no-referrer" });
+      var image = el("img", { src: cover, alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
       image.addEventListener("error", function () { image.remove(); wrap.textContent = "ل"; });
       wrap.appendChild(image);
     }
@@ -4645,12 +4699,12 @@
         var button = el("button", {
           type: "button",
           class: "lf-top-works-editor-result" + (rank >= 0 ? " is-selected" : ""),
-          "aria-label": rank >= 0 ? titleFor(id) + uiText(" محدد في الخانة ", " selected in slot ") + (rank + 1) : uiText("إضافة ", "Add ") + titleFor(id)
+          "aria-pressed": String(rank >= 0)
         }, [
           cover,
           el("span", { class: "lf-top-works-editor-result-copy" }, [
-            el("strong", { text: titleFor(id) }),
-            el("small", { text: [work.type, work.auth || work.author].filter(Boolean).join(" · ") || "عمل" })
+            el("strong", { dir:"auto", "data-no-translate":"1", text: titleFor(id) }),
+            el("small", { dir:"auto", text: [work.type, work.auth || work.author].filter(Boolean).join(" · ") || uiText("عمل","Work") })
           ]),
           el("span", { class: "lf-top-works-editor-result-action", text: rank >= 0 ? String(rank + 1) : uiText("اختيار", "Select") })
         ]);
@@ -4721,11 +4775,16 @@
     }
     if (header) {
       header.classList.add("lf-profile-top-works-head");
-      header.setAttribute("role", "button");
-      header.setAttribute("tabindex", "0");
-      header.setAttribute("aria-label", uiText("تعديل المفضلة", "Edit favorites"));
       var edit = header.querySelector("button");
-      if (edit) edit.setAttribute("aria-label", uiText("تعديل المفضلة", "Edit favorites"));
+      if (edit) {
+        header.removeAttribute("role");
+        header.removeAttribute("tabindex");
+        header.removeAttribute("aria-label");
+      } else {
+        header.setAttribute("role", "button");
+        header.setAttribute("tabindex", "0");
+      }
+      (edit || header).setAttribute("aria-label", uiText("تعديل المفضلة", "Edit favorites"));
       if (!header.dataset.lfTopWorksWired) {
         header.dataset.lfTopWorksWired = "1";
         header.addEventListener("click", function (event) {
@@ -4735,6 +4794,7 @@
           openProfileFavouriteWorksEditor();
         });
         header.addEventListener("keydown", function (event) {
+          if (event.target !== header) return;
           if (event.key !== "Enter" && event.key !== " ") return;
           event.preventDefault();
           openProfileFavouriteWorksEditor();
@@ -6729,6 +6789,7 @@
   /* ── public API ────────────────────────────────────────────────────── */
   global.LorefyGrowth = {
     version: "growth-v22-full-audit",
+    bindDialogKeys: bindDialogKeys,
     openCharacterPage: openCharacterPage,
     closeCharacterPage: closePage,
     enhanceDetail: enhanceDetail,

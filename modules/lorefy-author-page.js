@@ -517,7 +517,7 @@
     var trailing = options && typeof options.onShare === 'function'
       ? el('button', { type: 'button', class: 'lf-author-share', 'aria-label': t('مشاركة المؤلف', 'Share author'), onclick: options.onShare }, [icon('share')])
       : el('span', { class: 'lf-author-bar-slot' });
-    var bar = el('header', { class: 'lf-author-bar' }, [back, title, trailing]);
+    var bar = el('div', { class: 'lf-author-bar' }, [back, title, trailing]);
     var body = el('div', { class: 'lf-author-body' });
     var page = el('section', { class: 'lf-author-page', role: 'dialog', 'aria-modal': 'true', 'aria-label': label, tabindex: '-1', dir: doc.documentElement.dir || 'rtl' }, [bar, body]);
     syncTheme(page);
@@ -577,7 +577,7 @@
       el('span', { class: 'lf-author-cover-title', dir: 'auto', text: title }),
       work && work.type ? el('span', { class: 'lf-author-cover-type', text: typeLabel(work.type) }) : null
     ]);
-    var art = el('span', { class: 'lf-author-cover', style: '--cover-hue:' + workHue(work) }, [fallback]);
+    var art = el('span', { class: 'lf-author-cover', 'aria-hidden': 'true', style: '--cover-hue:' + workHue(work) }, [fallback]);
     var src = coverOf(work);
     if (src) {
       var img = el('img', { src: src, alt: '', loading: 'lazy', decoding: 'async' });
@@ -598,7 +598,7 @@
     var inLib = !!(libMap && libMap[String(work.id)]);
     var art = buildCover(work, title, inLib);
     var meta = [typeLabel(work.type), work.yr || work.year].filter(Boolean).join(' · ');
-    return el('button', { type: 'button', class: 'lf-author-work-tile', 'aria-label': title + (meta ? '، ' + meta : ''), onclick: function () { onOpen(work); } }, [
+    return el('button', { type: 'button', class: 'lf-author-work-tile', onclick: function () { onOpen(work); } }, [
       art, el('strong', { dir: 'auto', 'data-no-translate': '', text: title }), meta ? el('small', { text: meta }) : null
     ]);
   }
@@ -616,6 +616,11 @@
     var shareAuthor = function () {
       var shareTitle = displayHeading + ' — Lorefy';
       var shareText = t('اكتشف أعمال ' + displayHeading + ' على Lorefy', 'Explore works by ' + displayHeading + ' on Lorefy');
+      if(global.LorefyShareComposer?.open){
+        var composer=global.LorefyShareComposer;
+        return composer.open({kind:'post',heading:t('مشاركة المؤلف','Share author'),label:t('المؤلف','Author'),title:displayHeading,
+          text:shareText,profile:composer.currentProfile(),items:[{name:displayHeading,image:savedImage(name)||''}]});
+      }
       if (global.navigator && typeof global.navigator.share === 'function') {
         global.navigator.share({ title: shareTitle, text: shareText, url: global.location ? global.location.href : '' }).catch(function () {});
         return;
@@ -664,7 +669,7 @@
     function paintTop() {
       var on = inTop(name);
       topButton.setAttribute('aria-pressed', String(on));
-      topButton.setAttribute('aria-label', on ? t('في مؤلفيني المفضلين', 'In Top authors') : t('أضف لمؤلفيني المفضلين', 'Add to Top authors'));
+      topButton.setAttribute('aria-label', on ? t('في المفضلين', 'In Top authors') : t('أضف للمفضلين', 'Add to Top authors'));
       topButton.replaceChildren(icon(on ? 'check' : 'heart'), el('span', { text: on ? t('في المفضلين', 'In Top') : t('أضف للمفضلين', 'Add to Top') }));
       refreshIcons(topButton);
     }
@@ -679,7 +684,7 @@
     function paintFollow() {
       var on = updates.followsAuthor(name);
       followButton.setAttribute('aria-pressed', String(on));
-      followButton.setAttribute('aria-label', on ? t('تتابع أعماله الجديدة', 'Following new works') : t('تابِع أعماله الجديدة', 'Follow new works'));
+      followButton.setAttribute('aria-label', on ? t('تتابعه لتصلك أعماله الجديدة', 'Following new works') : t('تابِع أعماله الجديدة', 'Follow new works'));
       followButton.replaceChildren(icon(on ? 'bell-ring' : 'bell'), el('span', { text: on ? t('تتابعه', 'Following') : t('تابِع', 'Follow') }));
       refreshIcons(followButton);
     }

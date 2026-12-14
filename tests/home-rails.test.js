@@ -10,7 +10,8 @@ function homeFixture(lang, fetchRail) {
     documentElement: { lang },
     addEventListener() {},
     querySelector: () => screen,
-    createElement: tag => new Node(tag)
+    createElement: tag => new Node(tag),
+    createTextNode: value => Object.assign(new Node('#text'), { textContent: value })
   };
   class Node extends RenderNode {
     set className(value) { this.attrs.class = value; }
@@ -114,8 +115,8 @@ test('Home discovery exposes localized native buttons for releases, trends and r
       assert.equal(button.tag, 'button');
       assert.equal(button.getAttribute('role'), null);
     }
-    assert.equal(buttons[0].getAttribute('aria-label'), open + title);
-    assert.match(buttons[1].getAttribute('aria-label'), new RegExp(open + title));
+    assert.equal(buttons[0].getAttribute('aria-label'), open + title + (lang==='ar'?' بدأت 2026':' Started 2026'));
+    assert.match(buttons[1].getAttribute('aria-label'), new RegExp(open + '1 ' + title));
     assert.match(buttons[2].textContent, /Review excerpt/);
   }
 });
@@ -199,7 +200,7 @@ test('a failed releases request labels catalog picks honestly and keeps retry av
   await fixture.paint();
   assert.ok(fixture.screen.querySelector('.lf-hr-retry'));
   assert.match(fixture.screen.querySelector('.lf-hr-recovery').textContent, /From the catalog/);
-  assert.equal(fixture.screen.querySelector('.lf-hr-spot').getAttribute('aria-label'), 'Open Local book');
+  assert.equal(fixture.screen.querySelector('.lf-hr-spot').getAttribute('aria-label'), 'Open Novel Local book');
   assert.equal(fixture.screen.querySelector('.lf-release-controls'), null);
 });
 

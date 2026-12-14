@@ -57,7 +57,7 @@ test("local unconfigured auth offers an explicit demo route instead of a dead pr
 });
 
 test("the local auth fallback uses a fresh config asset version", () => {
-  const versionedAsset = "config/lorefy-config.js?v=20261208-android-providers-v1";
+  const versionedAsset = "config/lorefy-config.js?v=20261214-interface-01";
   assert.ok(index.includes(versionedAsset));
   assert.ok(serviceWorker.includes(`./${versionedAsset}`));
   const backendAsset = index.match(/backend\/lorefy-backend\.js\?v=[^"']+/)?.[0];

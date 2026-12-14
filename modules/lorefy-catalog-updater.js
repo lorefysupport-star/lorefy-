@@ -297,13 +297,14 @@
     return next;
   }
 
+  var activeCheck = null;
   function checkNow(options) {
     options = options || {};
     var cfg = config();
     if (cfg.enabled === false) return Promise.resolve({ updated: false, skipped: "disabled" });
     var manifestUrl = options.manifestUrl || cfg.manifestUrl || global.LOREFY_CATALOG_MANIFEST_URL || DEFAULT_MANIFEST_URL;
     setState({ status: "checking", checkedAt: new Date().toISOString() });
-    return fetchJson(manifestUrl).then(function (manifest) {
+    var request = fetchJson(manifestUrl).then(function (manifest) {
       manifest = manifest || {};
       var current = state().version;
       if (!options.force && !isNewerVersion(manifest.version, current)) {
@@ -333,12 +334,19 @@
       setState({ status: "error", checkedAt: new Date().toISOString(), error: error && error.message || String(error) });
       return { updated: false, error: error && error.message || String(error) };
     });
+    activeCheck = request;
+    return request.finally(function () {
+      if (activeCheck === request) activeCheck = null;
+    });
   }
 
   function maybeCheck() {
     var cfg = config();
     if (cfg.enabled === false) return Promise.resolve({ updated: false, skipped: "disabled" });
-    var last = Date.parse(state().checkedAt || "0") || 0;
+    // An interrupted page can leave a fresh timestamp without a usable update.
+    if (activeCheck) return activeCheck;
+    var previous = state();
+    var last = previous.status === "ready" ? Date.parse(previous.checkedAt) || 0 : 0;
     var interval = Number(cfg.checkIntervalMs) || WEEK_MS;
     if (Date.now() - last < interval) return Promise.resolve({ updated: false, skipped: "fresh" });
     return checkNow();

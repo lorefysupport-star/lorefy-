@@ -6,6 +6,12 @@ aliases: ["عربي", "إنجليزي", "ترجمة", "صور", "مشاركة", 
 ---
 # اللغة والصور والمشاركة
 
+14 December 2026 · [[sessions/2026-12-14-Share-Plus]] · Long reviews continue on numbered pages. Editor presets contain appearance fields only. Six more recap designs are available.
+
+14 December 2026 · [[sessions/2026-12-14-Share-Polish]] · Preview zoom uses the exact PNG. Quick recap exports honor the signed-in reader’s identity setting, including thumbnails after edits.
+
+[[sessions/2026-12-14-Interface-Audit]] checks [share composition](../../modules/lorefy-share-composer.js) in Arabic and English. [Print checks](../../qa/share-print-matrix-browser.cjs) render four universal templates and verify item ranges in the footer of each multipage list frame.
+
 December 1 image-upload budgets live in `modules/lorefy-image-upload.js`.
 Device picks for avatars, banners, work covers, character art, review media,
 and the local share backdrop are encoded to WebP when available. JPEG

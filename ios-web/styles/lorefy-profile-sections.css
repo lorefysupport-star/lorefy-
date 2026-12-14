@@ -145,6 +145,10 @@ html:root:root:root:root:root:root:root .lf-reader-full > .lf-reader-banner {
 /* Folders: a frosted glass pocket with up to three covers tucked inside.
    Covers peek above the pocket and fan out of it on press. */
 .lf-profile-folder-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,132px),1fr)); gap:26px 16px; align-items:start; align-content:start; }
+@media (max-width:360px) {
+  /* A page frame takes another 28px on a compact guest profile. */
+  .lf-profile-folder-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,120px),1fr)); column-gap:12px; }
+}
 .lf-profile-folder-entry[hidden] { display:none; }
 .lf-profile-folder-filters { margin-block-end:16px; }
 .lf-profile-folder {

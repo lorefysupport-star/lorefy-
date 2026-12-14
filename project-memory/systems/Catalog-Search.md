@@ -43,6 +43,8 @@ broadranking386.78→54.42ms are localCPU evidence; native delivery, stalledshar
 optionalproduction sources and peak-load/dataquality gates remain separate.
 # الكتالوج والبحث
 
+[[sessions/2026-12-14-Interface-Audit]] verifies a failed [bundled catalog](../../modules/lorefy-api-catalog.js) is retried on the next load. The current batch stays on the configured expansion endpoint if available. [Routing tests](../../tests/catalog-open-routing.test.js) also cover invalid payloads on a packaged client. [Scheduled checks](../../modules/lorefy-catalog-updater.js) use the freshness interval only for successful updates.
+
 [[sessions/2026-11-13-Comics-Coverage]] adds2,000 CC0 series metadata records in
 new lazy parts and a scoped comic pass in All search. A queued Explore return
 can no longer cancel newer typed input. Original163 compact shards are unchanged;

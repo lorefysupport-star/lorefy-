@@ -112,7 +112,7 @@ const {server} = require('../tools/lorefy-api-server');
     });
     await work.locator('.lf-chapter-quick-review').click();
     const review=page.locator('.lf-rating-sheet');
-    await review.getByRole('tab').nth(2).click();
+    await review.locator('[data-review-more=images] summary').click();
     await review.locator('.lf-rating-attach input').setInputFiles('assets/home/berserk-home-v1.webp');
     const attached=review.locator('.lf-rating-attachment [src^="data:image/webp"]');
     await attached.waitFor();

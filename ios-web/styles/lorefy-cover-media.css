@@ -62,6 +62,8 @@
   .lf-work-hero-art{position:absolute;inset:0;display:block}
   .lf-work-hero-art>.lf-cover-surface{height:100%!important;aspect-ratio:auto;background:var(--ui-bg,var(--lf-bg,#121419))}
   .lf-work-hero-art .lf-cover-message{display:none}
+  .lf-explore-feature:has(.lf-explore-feature-poster>.lf-cover-retry)>.lf-explore-art-retry,
+  .lf-detail-page:has(.lf-work-poster>.lf-cover-retry) .lf-work-hero-retry{display:none!important}
   .lf-work-hero-retry{top:calc(var(--nc-top,0px) + 62px)!important;inset-inline-start:16px!important;inset-inline-end:auto!important;z-index:3}
   .lf-review-mini-cover{width:60px;height:90px;flex:0 0 60px;border-radius:var(--radius-s);aspect-ratio:auto}
   .lf-review-mini-cover .lf-cover-message>span,.lf-review-attachment-media .lf-cover-message>span{display:none}

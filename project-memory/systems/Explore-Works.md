@@ -24,6 +24,8 @@ wholecatalog indexing. Partial All/الكل failures keep cards+Retry in AR/EN.
 3111tests and local browser pass; device/provider coverage limits remain.
 # الاستكشاف وتفاصيل الأعمال والشخصيات
 
+[[sessions/2026-12-14-Interface-Audit]] covers [compact Spotlight](../../styles/lorefy-discover.css), [paired artwork recovery](../../modules/lorefy-cover-media.js), [chapter navigation and ratings](../../modules/lorefy-chapter-detail.js), and work options on narrow screens. Cover and backdrop failures on the same featured work share one retry action.
+
 Local Explore phone preview (2026-11-21): the featured artwork is scoped to
 its own section below navigation. Returning from a work restores the carousel
 position for the same reader. Checked the round trip in Arabic and English;

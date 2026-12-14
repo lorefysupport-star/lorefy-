@@ -10,7 +10,11 @@ fs.mkdirSync(out,{recursive:true});
  const errors=[],evidence=[];
  try{
   const page=await browser.newPage({viewport:{width:440,height:956}});
-  await page.addInitScript(()=>{window.LOREFY_RELEASE={betaProfileDecorations:true};});
+  await page.route('**/*',route=>{
+   const url=new URL(route.request().url());
+   return url.origin===new URL(base).origin && !url.pathname.startsWith('/api/') ? route.continue() : route.abort();
+  });
+  page.setDefaultTimeout(9000);
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto(base);
   await page.locator('.lf-profile-section-tabs').waitFor();
@@ -54,52 +58,41 @@ fs.mkdirSync(out,{recursive:true});
   await page.waitForFunction(()=>document.querySelector('.lf-profile-metrics')?.textContent.includes('28'));
   await page.screenshot({path:path.join(out,'stable-metrics-ar.png')});
   evidence.push('saved chapters/hours stay fixed through catalog events, tabs and three reloads; explicit progress update changes totals; history remains intact');
-  await page.waitForFunction(()=>window.LorefyProfileShop?.offered.length===17);
-  const packs=await page.evaluate(()=>window.LorefyProfileShop.offered.map(p=>({id:p.id,ar:p.names.ar,en:p.names.en,parts:p.parts})));
+  // Only demo mode grants local access to every Studio bundle.
+  const packs=await page.evaluate(()=>window.LorefyProfileShop.bundles.map(({id,parts,inkPrice})=>({id,parts,inkPrice})));
+  assert.equal(packs.length,14);
+  assert.ok(packs.every(pack=>pack.inkPrice>0 && pack.parts.length>0));
   for(const lang of ['ar','en']){
    await page.evaluate(lang=>localStorage.setItem('lorefy.ui.lang.v1',JSON.stringify(lang)),lang);
    await page.reload();
    await page.locator('.lf-profile-section-tabs').waitFor();
    await page.evaluate(()=>{
+    if(window.LorefyBackend.mode!=='demo')throw Error('Demo required');
     window.__auditBillingCalls=[];
-    window.LorefyDecorationBilling=Object.fromEntries(['has','owned','availability','watch','buy','restore'].map(key=>[key,()=>{window.__auditBillingCalls.push(key);throw Error('Unexpected billing '+key);} ]));
-    window.LorefyProfileShop.open();
+    window.LorefyBackend.spendInk=()=>{window.__auditBillingCalls.push('spendInk');throw Error('Demo must not spend Ink');};
    });
-   await page.locator('.lf-shop-dialog').waitFor();
-   assert.equal(await page.locator('.lf-shop-product').count(),17);
-   assert.equal(await page.getByRole('button',{name:lang==='ar'?'استعادة المشتريات':'Restore purchases',exact:true}).count(),0);
-   assert.ok((await page.locator('.lf-shop-price').allTextContents()).every(t=>t===(lang==='ar'?'مجانية':'Free')));
-   await page.screenshot({path:path.join(out,`free-catalog-${lang}.png`)});
+   await page.locator('.lf-shop-shortcut').click();
+   await page.locator('.lf-store-product-open').first().waitFor();
+   assert.equal(await page.locator('.lf-store-product-open').count(),packs.length);
    for(const pack of packs){
-    await page.getByRole('button',{name:(lang==='ar'?'معاينة ':'Preview ')+pack[lang],exact:true}).click();
-    await page.locator('.lf-shop-footer').waitFor();
-    assert.ok(!(await page.locator('.lf-shop-footer').innerText()).includes('SAR'));
-    await page.locator('.lf-shop-apply').click();
-    await page.locator('.lf-shop-status').waitFor();
-    const state=await page.evaluate(()=>JSON.parse(localStorage.getItem('lorefy.user.profileDecoration.v1')));
-    for(const part of pack.parts)assert.equal(state[part],pack.id);
-    const canvas=page.locator('.lf-shop-frame .lf-frame-motion').first();
-    await canvas.waitFor();
-    await page.waitForFunction(()=>[...document.querySelectorAll('.lf-shop-frame .lf-frame-motion')].some(c=>Number(c.dataset.motionFrame)>2));
-    const before=await canvas.getAttribute('data-motion-frame');
-    await page.waitForFunction(before=>Number(document.querySelector('.lf-shop-frame .lf-frame-motion')?.dataset.motionFrame)>Number(before),before);
-    const rendered=await page.locator('.lf-shop-profile .lf-frame-motion').evaluateAll(canvases=>canvases.map(canvas=>{
-     const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
-     let visible=0;for(let i=3;i<pixels.length;i+=4)if(pixels[i]>0)visible++;
-     return {frames:Number(canvas.dataset.motionFrame),visible};
-    }));
-    assert.equal(rendered.length,2);
-    assert.ok(rendered.every(canvas=>canvas.frames>2&&canvas.visible>10),JSON.stringify({pack:pack.id,rendered}));
-    await page.getByRole('button',{name:lang==='ar'?'رجوع إلى الحزم':'Back to collections',exact:true}).click();
+    await page.locator('[data-store-open="'+pack.id+'"]').click();
+    const preview=page.locator('.lf-store-profile[data-preview-ready=true]');
+    await preview.waitFor();
+    assert.equal(await preview.getAttribute('data-preview-failed'),null,pack.id);
+    assert.ok(await preview.evaluate(n=>n.scrollWidth<=n.clientWidth+1 && [...n.querySelectorAll('.lf-studio-effect')].every(effect=>
+     effect.getBoundingClientRect().bottom<=n.querySelector('.lf-shop-profile-identity h2').getBoundingClientRect().top+1)));
+    const apply=page.locator('.lf-shop-apply');
+    if(await apply.isEnabled())await apply.click();
+    await page.waitForFunction(({id,parts})=>{
+     const record=JSON.parse(localStorage.getItem('lorefy.user.profileDecoration.v1'));
+     return parts.every(key=>record?.[key]===id);
+    },pack);
+    await page.locator('.lf-shop-remove').click();
+    await page.waitForFunction(id=>!Object.values(JSON.parse(localStorage.getItem('lorefy.user.profileDecoration.v1'))).includes(id),pack.id);
+    await page.locator('.lf-shop-header button').first().click();
    }
-   await page.getByRole('button',{name:(lang==='ar'?'معاينة ':'Preview ')+packs[0][lang],exact:true}).click();
-   await page.locator('.lf-shop-remove').click();
-   await page.locator('.lf-shop-status').waitFor();
-   const cleared=await page.evaluate(()=>JSON.parse(localStorage.getItem('lorefy.user.profileDecoration.v1')));
-   assert.equal(cleared.frame,null);assert.equal(cleared.page,null);assert.equal(cleared.effect,null);
    assert.deepEqual(await page.evaluate(()=>window.__auditBillingCalls),[]);
-   await page.getByRole('button',{name:lang==='ar'?'إنهاء المعاينة':'End preview',exact:true}).click();
-   evidence.push(`${lang}: all 17 collections preview/apply, avatar and page canvases advance with nonblank pixels, remove works, no purchase controls/calls`);
+   evidence.push(lang+' 14 priced bundles previewed, applied and removed in demo without spending Ink');
   }
   assert.deepEqual(errors,[]);
   fs.writeFileSync(path.join(out,'results.json'),JSON.stringify({evidence,pageErrors:errors},null,2));

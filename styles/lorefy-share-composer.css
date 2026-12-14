@@ -73,7 +73,7 @@
 .lf-export-workspace{flex:none!important;min-width:0!important}
 .lf-export-stage{
   display:grid!important;grid-template:minmax(0,1fr)/minmax(0,1fr)!important;place-items:center!important;position:relative!important;isolation:isolate!important;
-  height:clamp(108px,36vh,390px)!important;height:clamp(108px,min(46cqh,calc(100cqh - 470px)),440px)!important;overflow:hidden!important;background:var(--export-stage)!important;
+  height:clamp(108px,36vh,390px)!important;height:clamp(130px,min(46cqh,calc(100cqh - 436px)),440px)!important;overflow:hidden!important;background:var(--export-stage)!important;
   border:0!important;border-radius:var(--radius-l)!important;padding:16px!important
 }
 .lf-export-preview{
@@ -197,6 +197,20 @@
 .lf-export-sheet button:disabled{opacity:.46!important;cursor:default!important}
 .lf-export-sheet :is(button,input,textarea,summary):focus-visible{outline:2px solid var(--ui-action)!important;outline-offset:-2px!important}
 .lf-export-sheet button:active:not(:disabled){opacity:.7!important}
+.lf-export-workspace,.lf-export-stage{transition:none!important}
+.lf-export-header > .lf-export-expand{grid-area:1/3!important}
+.lf-export-preview{cursor:zoom-in}
+.lf-export-sheet.is-inspecting .lf-export-preview{cursor:zoom-out}
+.lf-export-sheet.is-inspecting .lf-export-body{display:flex!important}
+.lf-export-sheet.is-inspecting :is(.lf-export-tabs,.lf-export-controls,.lf-export-formats){display:none!important}
+.lf-export-sheet.is-inspecting .lf-export-workspace{display:flex!important;flex:1!important;flex-direction:column;min-height:0!important}
+.lf-export-sheet.is-inspecting .lf-export-stage{height:auto!important;flex:1!important;min-height:0!important;padding:4px!important}
+.lf-export-sheet.is-inspecting .lf-export-stage:has(.lf-export-pages:not([hidden])){padding-bottom:50px!important}
+.lf-export-info:has(.lf-export-status:not(:empty)) .lf-export-dimensions{display:none!important}
+@container (max-width:360px){
+  .lf-export-footer{grid-template-columns:1fr 1fr!important}
+  .lf-export-footer button{padding-inline:5px!important;font-size:15px!important;white-space:nowrap!important}
+}
 @container (min-width:480px) and (max-height:540px){
   .lf-export-body{display:grid!important;grid-template-columns:1fr 1.1fr;grid-template-rows:auto minmax(0,1fr);gap:8px}
   .lf-export-workspace{grid-row:span 2;display:flex!important;flex-direction:column;min-height:0}
@@ -250,3 +264,36 @@
 .lf-shot-stage .lf-export-status:empty{display:none!important}
 .lf-shot-stage .lf-export-status{font-size:var(--type-footnote)!important;text-align:center!important}
 .lf-shot-sheet .lf-export-footer:has(>[hidden]){grid-template-columns:1fr!important}
+@layer lorefy-export{
+.lf-export-sheet .lf-export-presets,.lf-export-sheet .lf-export-pair{
+  display:flex!important;align-items:center!important;flex-wrap:wrap;gap:6px!important;margin:0 0 10px!important
+}
+.lf-export-sheet .lf-export-pair[hidden],.lf-export-sheet .lf-export-presets button[hidden]{display:none!important}
+.lf-export-pair select,.lf-export-presets button{
+  font:inherit!important;font-size:14px!important;font-weight:600!important;min-height:44px!important;
+  background:var(--ui-fill)!important;color:var(--ui-ink)!important;border:0!important;border-radius:16px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;padding:6px 10px!important
+}
+.lf-export-pair select{flex:1;min-width:0;text-overflow:ellipsis}
+.lf-export-presets button:last-of-type{min-width:44px!important}
+.lf-export-presets small:not(:empty){color:var(--ui-muted);width:100%;text-align:center}
+.lf-export-footer:has(.lf-export-post){grid-template-columns:1.22fr .87fr 1.08fr!important;gap:6px!important;padding-inline:10px!important}
+.lf-export-footer:has(.lf-export-post) button{padding-inline:4px!important;gap:4px!important;font-size:15px!important}
+.lf-export-footer:has(.lf-export-post) .lf-export-post{color:var(--ui-ink)!important;background:var(--ui-selected,var(--ui-fill))!important}
+.lf-shot-sheet .lf-export-footer:has(.lf-export-post):has(>[hidden]){grid-template-columns:1.4fr 1fr!important}
+@container (max-width:365px){
+ .lf-export-footer:has(.lf-export-post) button{font-size:14px!important}
+ .lf-export-footer:has(.lf-export-post) .lf-export-save svg{display:none!important}
+}
+.lf-compose-poster:has(.lf-post-poster) .lf-community-compose-text{min-height:88px!important;height:104px!important}
+.lf-community-compose-sheet.lf-compose-poster{z-index:2147483500!important}
+.lf-post-poster{position:relative!important;display:grid!important;place-items:center!important;min-width:0;overflow:hidden;border-radius:20px;background:var(--ui-fill-soft);margin-block:10px}
+.lf-post-poster .lf-post-zoom{display:block!important;width:100%!important;max-width:100%;background:none!important;padding:0!important;border:0!important}
+.lf-post-zoom img{display:block!important;width:100%!important;height:auto!important;max-height:420px!important;object-fit:contain!important}
+.lf-community-composer-attachment .lf-post-zoom img{max-height:min(28dvh,260px)!important}
+.lf-post-poster .lf-post-remove,.lf-post-picture button{position:absolute!important;top:6px;inset-inline-end:6px;display:grid!important;place-items:center;width:44px!important;height:44px!important;min-height:44px!important;color:white!important;background:#101014c9!important;border:none!important;border-radius:50%!important}
+dialog.lf-post-picture{margin:auto!important;background:transparent!important;border:none!important;padding:0!important;width:fit-content!important;max-width:96vw!important;max-height:94dvh!important}
+.lf-post-picture::backdrop{background:#09090be8}
+.lf-post-picture img{display:block;max-width:96vw;max-height:94dvh;object-fit:contain;border-radius:16px}
+.lf-share-to-lorefy{border:0;background:var(--ui-fill);color:var(--ui-ink);font:inherit;min-height:44px;border-radius:99px;width:100%}
+}

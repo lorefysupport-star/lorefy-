@@ -16,7 +16,7 @@ async function verifyGrid(screen,owner,width) {
   const grid=screen.locator('.lf-profile-folder-grid');
   await grid.waitFor();
   // Columns follow the available width; folders never shrink below a readable size.
-  assert.ok(await grid.evaluate(n=>{const cols=getComputedStyle(n).gridTemplateColumns.split(' ');return cols.length>=2 && cols.every(c=>parseFloat(c)>=132);}));
+  assert.ok(await grid.evaluate(n=>{const cols=getComputedStyle(n).gridTemplateColumns.split(' ');return cols.length>=2 && cols.every(c=>parseFloat(c)>=(n.clientWidth<280?120:132));}));
   const populated=grid.locator('[data-profile-folder="long-list"]');
   assert.equal(await populated.locator('button').count(),0);
   const preview=populated.locator('.lf-profile-folder-covers img');

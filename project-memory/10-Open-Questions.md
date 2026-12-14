@@ -6,6 +6,12 @@ aliases: ["المشكلات", "النواقص", "المتبقي", "blockers"]
 ---
 # أمور لا تُغلق بالافتراض
 
+14 December 2026 · [[sessions/2026-12-14-Share-Plus]] · Real-account poster delivery and physical iOS and Android image presentation remain open. The new browser flow validated local demo data only.
+
+14 December 2026 · [[sessions/2026-12-14-Share-Polish]] · Still open after browser file checks — verify a long review, a private recap and a ranking in the physical iOS and Android share sheets.
+
+[[sessions/2026-12-14-Interface-Audit]] verifies the browser paths with demo accounts. Confirm safe areas, VoiceOver, the real keyboard, native sharing, sign-in redirects and delivery of notifications on a device. External artwork can still fail upstream. The local retry tests cover recovery after reconnection.
+
 [[sessions/2026-12-11-Codex-UI-UX-Round-2]] leaves Android and screen-reader validation, native sharing,
 provider data and remaining low-severity labels open after local verification.
 

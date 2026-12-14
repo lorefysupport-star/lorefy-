@@ -50,8 +50,8 @@ test('community and profile controls expose descriptive accessible names and ful
   const growth = read('modules/lorefy-growth-features.js');
   const social = read('styles/lorefy-review-social.css');
 
-  assert.match(app, /aria-label":"الحسابات التي أتابعها/);
-  assert.match(app, /aria-label":"الحسابات التي تتابعني/);
+  assert.ok(app.includes('"aria-label":Ht+(W==="en"?" Following":" يتابع")'));
+  assert.ok(app.includes('"aria-label":_o+(W==="en"?" Followers":" متابع")'));
   assert.match(growth, /function setCommunityCountLabel\(btn, label, count\)/);
   assert.match(growth, /setCommunityCountLabel\(btn, "إعجاب", count\)/);
   assert.match(growth, /setCommunityCountLabel\(btn, "عدم إعجاب", count\)/);

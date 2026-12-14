@@ -6,6 +6,8 @@ aliases: ["تشغيل", "تحميل", "bootstrap", "cache", "NenApp"]
 ---
 # تشغيل التطبيق
 
+[[sessions/2026-12-14-Interface-Audit]] updates [entry markup](../../index.html), language direction and [offline asset keys](../../sw.js). The two iOS web mirrors receive the changed assets from the root source. No installed app or native binary was changed.
+
 [[sessions/2026-12-01-Runtime-Budget]] skips fresh-screen scroll resets,
 groups profile layout reads, and keeps loader status out of Explore ranking.
 Local 4x CPU median Home return 2090 to 1640ms; not installed-device FPS.
