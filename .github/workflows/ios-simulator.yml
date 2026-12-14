@@ -26,9 +26,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   simulator:
-    # Avoid the saturated ARM pool on routine pushes. Manual runs can use either pool.
-    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
-    timeout-minutes: 25
+    runs-on: ${{ inputs.runner || 'macos-26' }}
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v5
         with:
@@ -46,16 +45,18 @@ jobs:
       - name: Prepare iOS from the checked-out source
         run: npm run ios:sync
       - name: Build Release for iPhone Simulator
-        timeout-minutes: 12
+        timeout-minutes: 16
         run: bash qa/ios-beta-smoke.sh build
       - name: Install, launch and capture iPhone screen
+        id: launch
         timeout-minutes: 7
         run: bash qa/ios-beta-smoke.sh launch
       - name: Check provider controls with Agent Device
         timeout-minutes: 9
         run: bash qa/ios-beta-smoke.sh inspect
       - name: Shut down simulator
-        if: always()
+        timeout-minutes: 1
+        if: always() && steps.launch.outcome != 'skipped'
         run: |
           if test -s "$RUNNER_TEMP/lorefy-qa/udid"; then
             xcrun simctl shutdown "$(cat "$RUNNER_TEMP/lorefy-qa/udid")" || true

@@ -17,8 +17,6 @@ phones=[d["udid"] for k in sorted(devices, reverse=True) if ".iOS-" in k
 print(phones[0])')
 echo "iPhone simulator $udid on SDK $sdk"
 echo "$udid" >"$out/udid"
-# Let first-boot iOS services warm up during the build.
-xcrun simctl boot "$udid"
 if ! xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
   -destination "platform=iOS Simulator,id=$udid" -derivedDataPath "$out/build" \
   CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES build >"$out/xcode.txt" 2>&1; then
