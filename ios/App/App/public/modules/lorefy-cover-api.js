@@ -560,7 +560,8 @@
     var timer = request._timer;
     delete request._timer;
     try {
-      var response = await root.fetch(url, request);
+      var response = request.method === "POST" && root.LorefyDataProxy?.fetchAniList
+        ? await root.LorefyDataProxy.fetchAniList(url, request) : await root.fetch(url, request);
       if (!response || !response.ok) return null;
       return await response.json();
     } catch (_) {

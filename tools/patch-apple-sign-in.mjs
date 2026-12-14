@@ -25,7 +25,10 @@ export function patchAppleSource(source) {
 
 // The pinned plugin's source is compatible with Capacitor 8, but its upstream
 // Swift manifest still constrains SPM to Capacitor 7 after a clean install.
-export function patchApplePackage(source) {
+export function patchApplePackage(source, alignedVersion) {
+  // A previous ios:sync has already aligned both manifests to the project's pinned SDK.
+  if (/^8\.\d+\.\d+$/.test(alignedVersion) &&
+      source.includes(`.package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", exact: "${alignedVersion}")`)) return source;
   const dependency = '.package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", from: "';
   if (source.includes(dependency + '8.0.0")')) return source;
   if (!source.includes(dependency + '7.0.0")')) {
@@ -41,7 +44,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (patched !== source) await writeFile(target, patched);
   const manifest = new URL('../node_modules/@capacitor-community/apple-sign-in/Package.swift', import.meta.url);
   const manifestSource = await readFile(manifest, 'utf8');
-  const patchedManifest = patchApplePackage(manifestSource);
+  const { dependencies } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  const patchedManifest = patchApplePackage(manifestSource, dependencies['@capacitor/core']);
   if (patchedManifest !== manifestSource) await writeFile(manifest, patchedManifest);
   console.log('Apple native credential guards verified.');
 }

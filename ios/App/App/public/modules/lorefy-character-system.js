@@ -484,12 +484,13 @@
 
   function anilistRequest(payload, attempt) {
     attempt = Number(attempt) || 0;
-    return withTimeout(fetch(anilistEndpoint(), {
+    var shared = global.LorefyDataProxy?.fetchAniList;
+    return withTimeout((shared || fetch)(anilistEndpoint(), {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(payload)
     }), 9000).then(function (response) {
-      var retryable = response && (response.status === 429 || response.status >= 500);
+      var retryable = response && ((!shared && response.status === 429) || response.status >= 500);
       if (retryable && attempt < ANILIST_RETRY_LIMIT) {
         return wait(retryDelay(response, attempt)).then(function () { return anilistRequest(payload, attempt + 1); });
       }
@@ -2322,7 +2323,8 @@
       var pending=nameSearchPending.get(key);
       if(!pending){
         var request='query($search:String){Page(perPage:50){characters(search:$search,sort:FAVOURITES_DESC){id name{full native alternative} image{large medium} media(type:MANGA,perPage:10){nodes{id idMal title{romaji english native}}}}}}';
-        pending=withTimeout(fetch(catalogEndpoint('anilist','https://graphql.anilist.co'),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({query:request,variables:{search:query}})}).then(function(response){
+        var lookup = global.LorefyDataProxy?.fetchAniList || fetch;
+        pending=withTimeout(lookup(catalogEndpoint('anilist','https://graphql.anilist.co'),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({query:request,variables:{search:query}})}).then(function(response){
           if(!response.ok)throw new Error('Character search unavailable');
           return response.json();
         }),10000).then(function(json){
@@ -2334,7 +2336,12 @@
         var release=function(){if(nameSearchPending.get(key)===pending)nameSearchPending.delete(key);};
         pending.then(release,release);
       }
-      remote=await pending;
+      try { remote=await pending; }
+      catch (error) {
+        if (options.active && !options.active()) return [];
+        if (cached.length) return cached;
+        throw error;
+      }
     }
     if(options.active && !options.active())return [];
     if(!remote.length)return cached;

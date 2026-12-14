@@ -131,7 +131,12 @@ test("Expo iPad configuration matches the native device support", () => {
     info["UISupportedInterfaceOrientations~ipad"]);
 });
 
-test("keeps every shipped web asset synchronized with the Xcode bundle", () => {
+test("keeps every shipped web asset synchronized with the Xcode bundle", async t => {
+  const { packNativeCatalog } = await import("../tools/pack-native-catalog.mjs");
+  const staged = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "lorefy-native-"));
+  t.after(() => fs.rmSync(staged, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(staged, "uploads", "catalog-runtime"), { recursive: true });
+  packNativeCatalog(path.join(root, "uploads"), path.join(staged, "uploads"));
   const excluded = new Set([
     path.normalize("config/lorefy-release.json"),
     path.normalize("config/lorefy-runtime.js"),
@@ -144,11 +149,22 @@ test("keeps every shipped web asset synchronized with the Xcode bundle", () => {
     .filter((file) => !excluded.has(file));
 
   for (const relativePath of files) {
-    const source = fs.readFileSync(path.join(root, relativePath));
+    const inputOnly = relativePath.startsWith(path.join("uploads", "catalog-sources") + path.sep);
+    const generated = path.join(staged, relativePath);
+    const source = fs.readFileSync(fs.existsSync(generated) ? generated : path.join(root, relativePath));
     for (const bundleRoot of ["ios-web", path.join("ios", "App", "App", "public")]) {
       const bundledPath = path.join(root, bundleRoot, relativePath);
+      if (inputOnly) {
+        assert.equal(fs.existsSync(bundledPath), false, `${bundleRoot} includes a source log: ${relativePath}`);
+        continue;
+      }
       assert.equal(fs.existsSync(bundledPath), true, `${bundleRoot} is missing ${relativePath}`);
-      assert.equal(source.equals(fs.readFileSync(bundledPath)), true, `${bundleRoot} is stale for ${relativePath}`);
+      // Git may normalize the embedded decoder's line endings on checkout.
+      const bytes = fs.readFileSync(bundledPath);
+      const same = fs.existsSync(generated) && relativePath.endsWith(".js")
+        ? source.toString().replace(/\r\n/g, "\n") === bytes.toString().replace(/\r\n/g, "\n")
+        : source.equals(bytes);
+      assert.equal(same, true, `${bundleRoot} is stale for ${relativePath}`);
     }
   }
 });

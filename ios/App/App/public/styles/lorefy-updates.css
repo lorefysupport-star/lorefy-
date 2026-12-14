@@ -1,0 +1,46 @@
+/* Updates: the "New chapter" mark on library cards, the taste match card on visitor profiles,
+   and room for the native AdMob banner (lorefy-ads.js sets --lf-banner-height). */
+html.lf-has-banner .lf-screen-scroll::after { content: ''; display: block; height: var(--lf-banner-height, 0px); }
+
+/* A small capsule on the cover's top edge, like an App Store "Update" badge. */
+html .lf-library-card:has(> .lf-new-chapter-badge) { position: relative; }
+html .lf-new-chapter-badge {
+  position: absolute; z-index: 3; inset-block-start: 8px; inset-inline-start: 8px; pointer-events: none;
+  padding: 3px 8px; border-radius: 999px; background: var(--ui-action); color: var(--ui-on-action);
+  font-size: var(--type-caption2, 11px); font-weight: 700; line-height: 1.4; letter-spacing: 0;
+  box-shadow: 0 2px 8px rgb(0 0 0 / .22);
+  animation: lf-update-badge-in .42s var(--lf-spring-bounce, cubic-bezier(.34, 1.4, .64, 1)) both;
+}
+@keyframes lf-update-badge-in { from { opacity: 0; transform: scale(.8); } }
+
+/* Taste match: one inset card with a ring gauge, a sentence, and the shared covers. */
+html .lf-taste-match {
+  display: grid; gap: 14px; margin: 16px var(--ui-inline, 16px) 4px; padding: 16px; border-radius: 22px;
+  background: var(--ui-surface); border: 1px solid var(--ui-line); color: var(--ui-ink);
+}
+html .lf-taste-head { display: flex; align-items: center; gap: 14px; }
+html .lf-taste-gauge { position: relative; display: grid; place-items: center; flex: none; width: 64px; height: 64px; }
+html .lf-taste-gauge svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+html .lf-taste-gauge circle { fill: none; stroke-width: 6; }
+html .lf-taste-track { stroke: var(--ui-fill); }
+html .lf-taste-value { stroke: var(--ui-action); stroke-linecap: round; animation: lf-taste-draw .9s var(--lf-spring, cubic-bezier(.22, 1, .36, 1)) .1s both; }
+@keyframes lf-taste-draw { from { stroke-dashoffset: 163.4; } }
+html .lf-taste-gauge strong { position: relative; font-size: var(--type-subhead, 15px); font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+html .lf-taste-copy { min-width: 0; }
+html .lf-taste-copy h2 { margin: 0; font-size: var(--type-headline, 17px); font-weight: 700; letter-spacing: 0; }
+html .lf-taste-copy p { margin: 2px 0 0; color: var(--ui-secondary); font-size: var(--type-footnote, 13px); line-height: 1.5; letter-spacing: 0; }
+html .lf-taste-rail { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: -4px; padding-inline: 4px; }
+html .lf-taste-rail::-webkit-scrollbar { display: none; }
+html .lf-taste-work {
+  flex: none; width: 56px; aspect-ratio: 2 / 3; padding: 0; border: 0; border-radius: 10px; overflow: hidden;
+  background: var(--ui-fill); cursor: pointer; transition: transform .12s ease-out;
+}
+html .lf-taste-work img { width: 100%; height: 100%; object-fit: cover; display: block; }
+html .lf-taste-work .lf-reader-image-placeholder { display: grid; place-items: center; height: 100%; color: var(--ui-secondary); font-weight: 700; }
+html .lf-taste-work:active { transform: scale(.95); }
+
+@media (prefers-reduced-motion: reduce) {
+  html .lf-new-chapter-badge { animation: lf-update-fade .2s ease both; }
+  html .lf-taste-value { animation: none; }
+}
+@keyframes lf-update-fade { from { opacity: 0; } }

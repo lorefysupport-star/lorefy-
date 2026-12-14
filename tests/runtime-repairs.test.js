@@ -45,7 +45,7 @@ test('MAL XML score 9 converts to 4.5 without rounding to five stars',()=>{
   const row=scope.imParseMalXml('<fixture/>').rows[0];assert.equal(row.score,4.5);assert.equal(row.chapters,38);
 });
 test('AniList ten-point fractional score retains quarter stars',async()=>{
- const scope={imBuildMaps:()=>({byMal:new Map([['2',{id:'qa'}]])}),imStatusFromAL:()=> 'done',growthCatalogUrl:()=> 'https://qa.invalid',withTimeout:p=>p,fetch:async()=>({json:async()=>({data:{MediaListCollection:{lists:[{entries:[{status:'COMPLETED',score:9.5,progress:38,media:{idMal:2}}]}]}}})})};
+ const scope={global:{},imBuildMaps:()=>({byMal:new Map([['2',{id:'qa'}]])}),imStatusFromAL:()=> 'done',growthCatalogUrl:()=> 'https://qa.invalid',withTimeout:p=>p,fetch:async()=>({json:async()=>({data:{MediaListCollection:{lists:[{entries:[{status:'COMPLETED',score:9.5,progress:38,media:{idMal:2}}]}]}}})})};
  extract(read('modules/lorefy-growth-features.js'),'  function imFetchAniList(','  function imParseMalXml(',scope);assert.equal((await scope.imFetchAniList('qa')).rows[0].score,4.75);
 });
 test('Kitsu twenty-point score retains quarter stars',async()=>{

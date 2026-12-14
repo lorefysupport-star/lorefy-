@@ -5,11 +5,33 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
+  // Native shards share sets of field names, constant values and worker fields.
+  // This decoder is also embedded in standalone native scripts by the packer.
+  function expandCatalogRows(pack, source) {
+    if (!pack || pack.format !== 1) throw new Error("Unknown catalog encoding");
+    return pack.rows.map(function (row) {
+      var fields = pack.layouts[row[0]], result = {};
+      var pos = 1, base = source && source[row[pos++]];
+      for (var i = 0; i < fields.length; i++) {
+        var field = fields[i];
+        if (typeof field === "string") result[field] = row[pos++];
+        else if (field.length === 1) result[field[0]] = base[field[0]];
+        else result[field[0]] = field[1];
+      }
+      return result;
+    });
+  }
+
   function extractCatalogRecords(source) {
     var marker = "Array.prototype.push.apply(window.LorefyMangaData,";
     var start = String(source || "").indexOf(marker);
     if (start < 0) return [];
     var payload = String(source || "").slice(start + marker.length).trim();
+    var packed = "window.LorefyCatalogExpand(";
+    if (payload.startsWith(packed) && payload.endsWith("));")) {
+      try { return expandCatalogRows(JSON.parse(payload.slice(packed.length, -3))); }
+      catch (error) { return []; }
+    }
     var match = payload.match(/^(\[[\s\S]*\])\s*\);\s*$/);
     if (!match) return [];
     try {
@@ -239,6 +261,7 @@
   }
 
   return {
+    expandCatalogRows: expandCatalogRows,
     extractCatalogRecords: extractCatalogRecords,
     prepareCatalogRecords: prepareCatalogRecords,
     prepareSearchIndexes:prepareSearchIndexes,

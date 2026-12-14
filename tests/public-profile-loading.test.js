@@ -341,6 +341,35 @@ test('a private response cannot display cached profile data or reviews',async()=
   assert.ok(!JSON.stringify(tree).includes('Private reader'));
   assert.equal(app.renderedReviews.length,0);
 });
+test('a fresh pull supersedes old media, lists and review callbacks even on the same reader',async()=>{
+  const received=[];
+  const app=harness({profile:{acceptReviews:rs=>received.push(...rs.map(r=>r.id))}});
+  let release;
+  app.window.LorefyBackend.listReviewCollection=()=>new Promise(resolve=>{release=resolve;});
+  app.render();const first=app.requests[0];
+  const media=tree=>nodes(tree).map(n=>n.props.src).filter(Boolean);
+  first.opts.onDetails({avatar:'https://test/early.jpg'});
+  first.resolve({id:'reader-a'});await settle();
+  assert.ok(media(app.render()).includes('https://test/early.jpg'));
+  app.window.LorefyBackend.listReviewCollection=async()=>[{user_id:'reader-a',id:'fresh'}];
+  const job=app.handlers.get('profile-visitor')({active:()=>true});
+  app.requests[1].resolve({id:'reader-a',avatar:'https://test/current.jpg'});
+  assert.equal(await job,true);
+  release([{user_id:'reader-a',id:'stale'}]);await settle();
+  assert.deepEqual(received,['fresh']);
+  first.opts.onDetails({avatar:'https://test/stale.jpg'});
+  first.opts.onMedia({avatar:'https://test/stale-media.jpg'});
+  assert.ok(media(app.render()).includes('https://test/current.jpg'));
+});
+test('only verified visitor rows can reach the shared review actions',async()=>{
+  const rows=[{user_id:'reader-a',id:'yes'},{user_id:'reader-a',id:'private',is_public:false},{user_id:'reader-b',id:'wrong'}];
+  let ids=[];
+  const app=harness({rows,profile:{acceptReviews:rs=>{ids=rs.map(r=>r.id);}}});
+  app.render();await settle();assert.deepEqual(ids,[]);
+  app.requests[0].resolve({id:'reader-a'});await settle();assert.deepEqual(ids,['yes']);
+  ids=[];app.render('reader-b');app.requests[1].resolve({id:'reader-b',is_private:true});await settle();
+  assert.deepEqual(ids,[]);
+});
 
 test('shared filter uses the same eligible titles as the score and new picks omit all saved works',async()=>{
   const app=harness({viewerLibrary:{a:1,b:1,c:1,d:'wish'},workById:id=>({id,title:id})});

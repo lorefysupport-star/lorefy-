@@ -29,7 +29,7 @@
   }
 
   function rest() { root.clearTimeout(idle); idle = root.setTimeout(function () { if (ctx && ctx.state === 'running') ctx.suspend().catch(function () {}); }, 2000); }
-  // Phones only let audio start inside a real touch, so the first one prepares it.
+  // Prepare audio on a gesture that can produce feedback. Silent navigation stays cheap.
   function unlock() {
     if (ctx || !on()) return;
     try {
@@ -37,7 +37,7 @@
       // Plays beside the reader's music and follows the iPhone silent switch.
       if (root.navigator.audioSession) root.navigator.audioSession.type = 'ambient';
       ctx = new Audio({ latencyHint:'interactive' }); ctx.resume().then(rest, function () {});
-      KINDS.forEach(function (kind) { load(kind).catch(function () {}); });
+      // play() loads and decodes only the requested note, shared by subsequent taps.
     } catch (error) { ctx = null; }
   }
   function play(kind, step) {
@@ -57,7 +57,10 @@
     }).then(rest, rest);
     return true;
   }
-  if (root.document && root.document.addEventListener) root.document.addEventListener('click', unlock, true);
+  if (root.document && root.document.addEventListener) root.document.addEventListener('click', function (event) {
+    if (ctx || event.target?.closest?.('.lf-bottom-nav, .lf-auth, .lf-lang, [role="tablist"], input, textarea')) return;
+    unlock();
+  }, true);
   if (root.document && root.document.addEventListener) root.document.addEventListener('visibilitychange', function () { if (root.document.hidden) silence(); });
   return { play:play, on:on, setOn:setOn };
 });

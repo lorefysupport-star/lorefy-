@@ -91,7 +91,7 @@
   }
   function createClient(options) {
     options = options || {};
-    var fetcher = options.fetch || root.fetch.bind(root), now = options.now || Date.now;
+    var fetcher = options.fetch || root.LorefyDataProxy?.fetchAniList || root.fetch.bind(root), now = options.now || Date.now;
     var storage = options.storage, policy = options.policy || root.LorefyCatalogPolicy;
     var ttl = options.ttlMs == null ? 86400000 : options.ttlMs;
     var cache = new Map(), pending = new Map(), opened = new Map();

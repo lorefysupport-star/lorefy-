@@ -251,6 +251,10 @@
   function renderFolders(state) {
     const t = text(), rows = visibleFolders(state);
     replacePanel(state,contentHeader(t.tabs[1],state.owner && button(t.create,'plus',() => chooseListKind(state),'is-profile-create')));
+    if (!state.owner && state.profile.profile_details_pending) {
+      state.panel.appendChild(node('p',{role:'status',class:'lf-profile-section-empty',text:t.loading}));
+      return;
+    }
     if (!state.owner && state.profile.profile_lists_error) {
       state.panel.appendChild(node('p',{role:'status',class:'lf-profile-section-empty',text:t.unavailable}));
       state.panel.appendChild(button(t.retry,'rotate-cw',() => reloadFolders(state)));

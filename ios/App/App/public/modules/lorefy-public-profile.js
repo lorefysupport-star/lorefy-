@@ -118,23 +118,43 @@
       return () => { scope.active = false; if (lifecycle.current === scope) lifecycle.current = null; };
     }, [initial.id, attempt, backend, viewer]);
 
+    function showVerifiedReviews(rows) {
+      const visible = rows.filter(row => row.user_id === initial.id && !row.is_deleted && !row.private && row.is_public !== false);
+      setReviews(visible.map(reviewRow));
+      initial.acceptReviews?.(visible);
+    }
+
     React.useEffect(() => {
       let active = true;
       const scope = lifecycle.current;
-      const current = () => active && isCurrent(scope);
+      const current = () => active && isCurrent(scope) && !scope.refreshed;
       setSnapshot(initial); setReviews(remote ? [] : props.reviews || []); setConnections(null); setTasteOpen(false); setLibraryOpen(false); setLibraryQuery(''); setLibraryLimit(LIBRARY_BATCH); setError(''); setFollowError('');
       if (!remote) return;
       setRequest({ id:initial.id, viewer, backend, attempt, status:'loading' });
-      // The page shows as soon as the profile arrives; its images follow when they are signed.
-      const onMedia = media => { if (current()) setSnapshot(value => value.id === initial.id ? { ...value, ...media } : value); };
-      backend.getPublicProfile(initial.id, { onMedia }).then(value => {
+      // A cached signature or a fast list response may precede the base promise. Keep patches
+      // local to this visit until privacy is verified; never reapply them over a newer refresh.
+      let verified = false, pendingRows = null;
+      const early = {};
+      const onMedia = patch => {
+        if (!current()) return;
+        if (!verified) { Object.assign(early, patch); return; }
+        setSnapshot(value => current() && value.id === initial.id ? { ...value, ...patch } : value);
+      };
+      function receiveReviews(rows) {
+        if (!current()) return;
+        if (!verified) { pendingRows = rows; return; }
+        showVerifiedReviews(rows);
+      }
+      backend.getPublicProfile(initial.id, { onMedia, onDetails:onMedia }).then(value => {
         if (!current()) return;
         if (!value || value.id !== initial.id || (value.is_private && viewer !== initial.id)) {
           setSnapshot({ id:initial.id }); setError('هذا الحساب غير متاح.');
           setRequest({ id:initial.id, viewer, backend, attempt, status:'failed' }); return;
         }
-        setSnapshot({avatar:initial.avatar || initial.av || '', ...value});
+        verified = true;
+        setSnapshot({avatar:initial.avatar || initial.av || '', ...value, ...early});
         setRequest({ id:initial.id, viewer, backend, attempt, status:'ready' });
+        if (pendingRows) { receiveReviews(pendingRows); pendingRows = null; }
       }).catch(() => {
         if (!current()) return;
         setError('تعذر تحميل الحساب. حاول مجدداً.');
@@ -142,10 +162,8 @@
       });
       const collection = preview ? Promise.resolve((props.reviews || []).filter(row => row.userId === initial.id)) : null;
       if (preview) collection.then(rows => { if (current()) setReviews(rows); });
-      else backend.listReviewCollection({ userId:initial.id }).then(rows => {
-        if (!current()) return;
-        setReviews(rows.filter(row => !row.is_deleted && !row.private && row.is_public !== false).map(reviewRow));
-      }).catch(() => { if (current()) setError('تعذر تحميل بعض معلومات الحساب. حاول مجدداً.'); });
+      else backend.listReviewCollection({ userId:initial.id }).then(receiveReviews)
+        .catch(() => { if (current()) setError(previous => previous || 'تعذر تحميل بعض معلومات الحساب. حاول مجدداً.'); });
       return () => { active = false; };
     }, [initial.id, attempt, remote, backend, viewer]);
 
@@ -162,12 +180,15 @@
         const [value, rows] = await Promise.all([backend.getPublicProfile(initial.id),
           preview ? Promise.resolve(props.reviews || []) : backend.listReviewCollection({userId:initial.id})]);
         if (!current()) return false;
+        scope.refreshed = true;
         if (!value || value.id !== initial.id || (value.is_private && viewer !== initial.id)) {
           setRequest({ id:initial.id, viewer, backend, attempt, status:'failed'});
           setError(en ? 'Profile unavailable.' : 'هذا الحساب غير متاح.');
           return false;
         }
-        setSnapshot(value); setReviews(preview ? rows : rows.filter(row => !row.is_deleted && !row.private && row.is_public !== false).map(reviewRow)); setError('');
+        setSnapshot(value); setError('');
+        if (preview) setReviews(rows);
+        else showVerifiedReviews(rows);
         return true;
       });
       return () => { mounted = false; stop(); };
@@ -277,7 +298,7 @@
         setConnections(current => currentRequest() && current && current.id === id && current.kind === kind ? { id, ...token, error:true } : current);
       }
     }
-    const image = (src, name) => src ? h('img', { src, alt:name || '', loading:'lazy', decoding:'async', onError:props.onImageError }) : h('span', { className:'lf-reader-image-placeholder' }, String(name || '').slice(0, 1));
+    const image = (src, name, hero = false) => src ? h('img', { src, alt:name || '', loading:hero ? 'eager' : 'lazy', decoding:'async', onError:props.onImageError }) : h('span', { className:'lf-reader-image-placeholder' }, String(name || '').slice(0, 1));
     const ownerCover = work => {
       const custom = (profile.custom_work_covers || {})[work.id];
       const source = custom || (root.LorefyCoverAPI && root.LorefyCoverAPI.primary ? root.LorefyCoverAPI.primary(work) : work.cover || work.sourceCoverUrl || work.sourceCover || work.coverImage || work.image || work.img || '');
@@ -409,11 +430,11 @@
       'data-profile-decoration':JSON.stringify(decoration),
       ...(root.LorefyProfileLayout ? root.LorefyProfileLayout.attrs(root.LorefyProfileLayout.forProfile(profile)) : {'data-profile-layout':profile.profile_layout === 'immersive' ? 'immersive' : 'normal'}), 'data-lf-public-profile-id':profile.id },
       pinned,
-      h('div', { className:'lf-reader-banner',style:{'--owner-banner-position':appearance.banner_position+'%'} }, image(banner, ''),
+      h('div', { className:'lf-reader-banner',style:{'--owner-banner-position':appearance.banner_position+'%'} }, image(banner, '', true),
         !pinned && back),
       h('div', { className:'lf-reader-surface' },
         h('div', { className:'lf-reader-identity' },
-          h('div', { className:'lf-reader-avatar' }, image(avatar, profile.name || username)),
+          h('div', { className:'lf-reader-avatar' }, image(avatar, profile.name || username, true)),
           h('h1', null, h('span', {className:'lf-reader-display-name',dir:'auto',title:profile.name || username}, profile.name || username)), h('p', { className:'lf-reader-handle', dir:'ltr' }, '@' + username),
           profile.bio && h('p', { className:'lf-reader-bio', dir:'auto' }, profile.bio),
           h('div',{className:'lf-visit-actions'},
@@ -440,7 +461,7 @@
           error && h('div', { role:'alert', className:'lf-reader-error' }, error, h('button', { type:'button', onClick:() => setAttempt(attempt + 1) }, en ? 'Try again' : 'إعادة المحاولة')),
           h('div', { className:'lf-reader-metrics' }, ...[
             ['MessageCircle', profile.review_count == null ? ownReviews.length : Number(profile.review_count) || 0, 'مراجعة'],
-            ['MessagesSquare', Number(profile.post_count) || 0, 'منشور'],
+            ['MessagesSquare', profile.profile_details_pending ? '—' : Number(profile.post_count) || 0, 'منشور'],
             ['BookMarked', Number(profile.completed_count) || 0, 'مكتملة'],
             ['BookOpen', Number(profile.total_chapters) || 0, 'فصل'],
             ['Clock', Number(profile.read_hours) || 0, 'ساعات تقديرية'],
@@ -461,7 +482,7 @@
               } : undefined
             }, icon(symbol), h('strong', null, ready ? value : '—'), h('span', null, label));
           }))),
-        ready && !works.length && !characters.length && !profile.profile_top_authors?.length && !library.length &&
+        ready && !profile.profile_details_pending && !works.length && !characters.length && !profile.profile_top_authors?.length && !library.length &&
           h('p',{className:'lf-reader-empty','data-visitor-shelf-empty':'overview'},en ? 'No public picks yet.' : 'لم يشارك هذا القارئ أعمالًا بعد.'),
         shelf('works', works.map(work => workCard(work))),
         shelf('characters', characters.map(characterCard)),

@@ -75,7 +75,7 @@ test('search, work detail and the page are wired in and cache-pinned', () => {
   assert.match(read('modules/lorefy-product-tools.js'), /global\.LorefyAuthorPage && global\.LorefyAuthorPage\.open\(author\)\) return;/);
   for (const file of ['index.html', 'sw.js']) {
     const text = read(file);
-    assert.ok(text.includes('modules/lorefy-author-page.js?v=20261214-share-03'), file);
+    assert.ok(text.includes('modules/lorefy-author-page.js?v=20261214-cooldown-01'), file);
     assert.ok(text.includes('styles/lorefy-author-page.css?v=20261214-interface-01'), file);
   }
   const css = read('styles/lorefy-author-page.css');

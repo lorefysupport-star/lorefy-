@@ -132,3 +132,29 @@ test('a profile visit sends its projections in one wave, then signs every image 
   for (const name of ['portrait','avatar','banner']) assert.ok(h.calls.includes(name), name + ' waits for the cover');
   media.resolve(); assert.equal((await pending).custom_work_covers.work,'signed:target/cover');
 });
+test('a slow optional list and custom cover cannot hold the verified profile or signed hero hostage',async()=>{
+  const h=harness(), list=deferred(), cover=deferred(), parts=[];
+  h.hooks.get_public_profile_lists=async value=>{await list.promise;return value;};
+  h.hooks.cover=async value=>{await cover.promise;return value;};
+  const pending=h.api.getPublicProfile(target,{onDetails:p=>parts.push(p),onMedia:p=>parts.push(p)});
+  const basic=await Promise.race([pending,new Promise(resolve=>setImmediate(()=>resolve(null)))]);
+  assert.equal(basic?.id,target);
+  assert.equal(basic.profile_details_pending,true);
+  assert.equal(basic.avatar,undefined);
+  assert.equal(basic.custom_work_covers.work,undefined);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(parts.find(p=>p.avatar)?.avatar,'signed:target/avatar');
+  list.resolve();cover.resolve();await new Promise(resolve=>setImmediate(resolve));
+  const merged=Object.assign({},basic,...parts);
+  assert.equal(merged.profile_details_pending,false);
+  assert.equal(merged.profile_lists[0].id,'public-list');
+  assert.equal(merged.custom_work_covers.work,'signed:target/cover');
+  assert.equal(merged.post_count,3);
+});
+test('completed profile read never delivers late optional or media patches to a replacement session',{timeout:3000},async()=>{
+  const h=harness(), late=deferred(), parts=[];
+  for(const phase of ['get_public_profile_lists','cover','avatar'])h.hooks[phase]=async value=>{await late.promise;return value;};
+  await h.api.getPublicProfile(target,{onDetails:p=>parts.push(p),onMedia:p=>parts.push(p)});
+  h.transition('epoch');late.resolve();await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(parts.length,0);
+});

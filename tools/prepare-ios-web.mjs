@@ -2,6 +2,7 @@ import { cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
+import { packNativeCatalog } from "./pack-native-catalog.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 execFileSync(process.execPath, [path.join(root, "tools", "build-runtime-catalog.js")], { stdio: "inherit" });
@@ -53,8 +54,14 @@ if (missing.length) {
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 for (const entry of runtimeEntries) {
-  await cp(path.join(root, entry), path.join(output, entry), { recursive: true });
+  await cp(path.join(root, entry), path.join(output, entry), {
+    recursive: true,
+    // Source attribution logs are build inputs. Runtime attribution is
+    // retained on the individual records, including provenance and licenses.
+    filter: file => file !== path.join(root, "uploads", "catalog-sources")
+  });
 }
+packNativeCatalog(path.join(root, "uploads"), path.join(output, "uploads"));
 // Retain the canonical source for generation, not a second unused runtime map.
 await rm(path.join(output, "uploads", "lorefy-ar-enrichment.js"), { force: true });
 await rm(path.join(output, "uploads", "lorefy-chapter-overrides.js"), { force: true });

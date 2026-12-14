@@ -12,10 +12,13 @@
 
   function publicAuthError(error) {
     var message = String(error && error.message || error || "");
-    if (/cancelled|canceled|user.*closed/i.test(message)) {
-      return new Error("تم إلغاء تسجيل الدخول بواسطة Google.");
+    var english = global.document?.documentElement?.lang === "en";
+    if (/cancelled|canceled|user.*closed|access_denied/i.test(message)) {
+      var cancelled = new Error(english ? "Google sign-in was cancelled." : "تم إلغاء تسجيل الدخول بواسطة Google.");
+      cancelled.code = "LOREFY_OAUTH_CANCELLED";
+      return cancelled;
     }
-    return new Error("تعذر تسجيل الدخول بواسطة Google حالياً. تحقق من اتصالك وحاول مجدداً.");
+    return new Error(english ? "Couldn't sign in with Google. Check your connection and try again." : "تعذر تسجيل الدخول بواسطة Google حالياً. تحقق من اتصالك وحاول مجدداً.");
   }
 
   function ready(attempt) {
@@ -30,14 +33,28 @@
     var App = plugins.App;
     var originalSignIn = backend.signInWithOAuth;
     var pending = null;
-    var activeCode = null;
     var starting = false;
     var dismissalTimer = null;
+
+    function accountScope() {
+      return { client: backend.client, epoch: backend._communityEpoch, user: backend.user?.id };
+    }
+
+    function isCurrent(scope) {
+      return global.LorefyBackend === backend && backend.client === scope.client &&
+        backend._communityEpoch === scope.epoch && backend.user?.id === scope.user;
+    }
+
+    function closeBrowser() {
+      // A dismissed iOS sheet may never deliver its close completion.
+      try { Promise.resolve(Browser.close()).catch(function () {}); } catch (_) {}
+    }
 
     function readPendingMarker() {
       try {
         var value = JSON.parse(global.localStorage.getItem(pendingKey) || "null");
-        if (!value || Date.now() - Number(value.startedAt || 0) > pendingMaxAge) {
+        var age = Date.now() - Number(value?.startedAt);
+        if (!Number.isFinite(age) || age < 0 || age > pendingMaxAge || (value.provider && value.provider !== "google")) {
           global.localStorage.removeItem(pendingKey);
           return null;
         }
@@ -49,48 +66,49 @@
       try { global.localStorage.removeItem(pendingKey); } catch (_) {}
     }
 
-    function cancelNativeFlow() {
+    function finish(current) {
       global.clearTimeout(dismissalTimer);
-      var current = pending;
-      if (!current || activeCode) return;
-      pending = null;
-      activeCode = null;
       global.clearTimeout(current.timer);
+      global.clearTimeout(current.openTimer);
       clearPendingMarker();
-      var error = new Error("تم إلغاء تسجيل الدخول بواسطة Google.");
-      error.code = "LOREFY_OAUTH_CANCELLED";
-      current.reject(error);
+      pending = null;
+    }
+
+    function cancelNativeFlow(current) {
+      if (!current || pending !== current || current.exchanging) return;
+      finish(current);
+      current.reject(publicAuthError("cancelled"));
     }
 
     async function completeNativeSession(url) {
-      var current = null;
-      var code = "";
+      var parsed;
+      try { parsed = new URL(url); } catch (_) { return; }
+      if (parsed.username || parsed.password || parsed.protocol + "//" + parsed.host + parsed.pathname !== callbackUrl) return;
+      // getLaunchUrl and appUrlOpen can report the same return. Only the first
+      // event owns the verifier until its exchange has settled.
+      if (pending?.exchanging || (!pending && !readPendingMarker())) return;
+      var current = pending || { resolve: function () {}, reject: function () { console.warn("[Lorefy] OAuth return failed."); } };
+      pending = current;
+      current.exchanging = true;
+      global.clearTimeout(dismissalTimer);
+      global.clearTimeout(current.openTimer);
+      closeBrowser();
       try {
-        var parsed = new URL(url);
-        if (parsed.protocol + "//" + parsed.host + parsed.pathname !== callbackUrl) return;
-        global.clearTimeout(dismissalTimer);
+        var code = parsed.searchParams.get("code");
+        if (parsed.searchParams.has("error")) throw new Error(parsed.searchParams.get("error"));
+        if (!code) throw new Error("OAuth authorization code was not returned");
         var deadline = Date.now() + 15000;
         while (!backend.client && Date.now() < deadline) {
           await new Promise(function(resolve){ global.setTimeout(resolve, 100); });
         }
         if (!backend.client) throw new Error("Native authentication client is not ready");
-        var marker = readPendingMarker();
-        if (!pending && !marker) return;
-        current = pending || { resolve: function () {}, reject: function (error) { console.warn("[Lorefy] OAuth return:", error); } };
-        code = parsed.searchParams.get("code");
-        if (!code) throw new Error("OAuth authorization code was not returned");
-        if (activeCode === code) return;
-        activeCode = code;
-        var result = await backend.client.auth.exchangeCodeForSession(code);
+        var scope = current.scope || accountScope();
+        if (pending !== current || !isCurrent(scope)) throw new Error("Sign-in expired");
+        var result = await scope.client.auth.exchangeCodeForSession(code);
+        if (pending !== current || !isCurrent(scope)) throw new Error("Sign-in expired");
         if (result.error || !result.data || !result.data.session || !result.data.session.user) throw result.error || new Error("OAuth session was not returned");
         backend.user = result.data.session.user;
-        clearPendingMarker();
-        if (pending === current) pending = null;
-        global.clearTimeout(current.timer);
-        // The provider has already handed control back to Lorefy. Close its
-        // browser immediately so cloud hydration cannot leave a blank sheet
-        // covering the app on a slow connection.
-        try { await Browser.close(); } catch (_) {}
+        finish(current);
         // Boot hydrates the persisted account once; do not hold up this handoff.
         current.resolve({ userId: backend.user && backend.user.id, native: true });
         // The auth gate awaits this native flow but does not navigate after a live session.
@@ -99,13 +117,9 @@
           global.setTimeout(function () { global.location.reload(); }, 0);
         }
       } catch (error) {
-        clearPendingMarker();
-        if (pending === current) pending = null;
-        if (current) global.clearTimeout(current.timer);
-        try { await Browser.close(); } catch (_) {}
-        if (current) current.reject(publicAuthError(error));
-      } finally {
-        if (activeCode === code) activeCode = null;
+        if (pending !== current) return;
+        finish(current);
+        current.reject(publicAuthError(error));
       }
     }
 
@@ -118,7 +132,8 @@
         // iOS can dismiss the provider before delivering appUrlOpen.
         // Keep the verifier and pending promise alive during that handoff.
         global.clearTimeout(dismissalTimer);
-        dismissalTimer = global.setTimeout(cancelNativeFlow, 1000);
+        var current = pending;
+        if (current && !current.exchanging) dismissalTimer = global.setTimeout(function () { cancelNativeFlow(current); }, 1000);
       })).catch(function () {});
     }
     if (App.getLaunchUrl) {
@@ -135,12 +150,21 @@
       if (pending || starting) throw new Error("A sign-in flow is already active.");
 
       starting = true;
+      var scope = accountScope();
       var response;
       var authorizationUrl;
       try {
-        await callbackListenerReady;
+        // Never redirect before appUrlOpen is listening. If the native bridge
+        // stops responding, release the disabled button so the reader can retry.
+        var listenerTimer;
+        try {
+          await Promise.race([callbackListenerReady, new Promise(function (_, reject) {
+            listenerTimer = global.setTimeout(function () { reject(new Error("Callback listener unavailable")); }, 10000);
+          })]);
+        } finally { global.clearTimeout(listenerTimer); }
         if (callbackListenerError) throw callbackListenerError;
-        response = await backend.client.auth.signInWithOAuth({
+        if (!isCurrent(scope)) throw new Error("Sign-in expired");
+        response = await scope.client.auth.signInWithOAuth({
           provider: "google",
           options: { redirectTo: callbackUrl, skipBrowserRedirect: true }
         });
@@ -157,30 +181,35 @@
           authorizationUrl.searchParams.set("code_challenge", global.btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""));
           authorizationUrl.searchParams.set("code_challenge_method", "s256");
         }
+        if (!isCurrent(scope) || pending) throw new Error("Sign-in expired");
       } catch (error) { throw publicAuthError(error); }
       finally { starting = false; }
       try { global.localStorage.setItem(pendingKey, JSON.stringify({ provider:"google", startedAt:Date.now() })); } catch (_) {}
-      var flow = {};
+      var flow = { scope: scope };
       flow.promise = new Promise(function (resolve, reject) {
         flow.resolve = resolve;
         flow.reject = reject;
       });
       pending = flow;
-      flow.timer = global.setTimeout(function(){
+      function expire() {
         if (pending !== flow) return;
-        pending = null;
-        clearPendingMarker();
-        Browser.close().catch(function(){});
-        flow.reject(new Error("انتهت مهلة تسجيل الدخول. حاول مجدداً."));
-      }, pendingMaxAge);
-      try {
-        await Browser.open({ url: authorizationUrl.toString() });
-      } catch (error) {
-        if (pending === flow) pending = null;
-        global.clearTimeout(flow.timer);
-        clearPendingMarker();
-        throw publicAuthError(error);
+        finish(flow);
+        closeBrowser();
+        flow.reject(new Error(global.document?.documentElement?.lang === "en" ? "Sign-in timed out. Please try again." : "انتهت مهلة تسجيل الدخول. حاول مجدداً."));
       }
+      flow.timer = global.setTimeout(expire, pendingMaxAge);
+      // Browser.open acknowledges presentation, not authentication. The deep
+      // link can arrive first even if that acknowledgement is lost.
+      flow.openTimer = global.setTimeout(expire, 15000);
+      Promise.resolve().then(function () {
+        return Browser.open({ url: authorizationUrl.toString() });
+      }).then(function () {
+        global.clearTimeout(flow.openTimer);
+      }, function (error) {
+        if (pending !== flow || flow.exchanging) return;
+        finish(flow);
+        flow.reject(publicAuthError(error));
+      });
       return flow.promise;
     };
   }

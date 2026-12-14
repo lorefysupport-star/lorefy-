@@ -101,6 +101,44 @@ test('Google waits for native callback listener registration before opening the 
   assert.equal(openedTooSoon,false);
 });
 
+test('Google releases the sign-in gate when callback registration stalls and accepts a later retry', async () => {
+  let register, opened = 0;
+  const bridge = runGoogleBridge({
+    listenerReady: new Promise(resolve => { register = resolve; }),
+    onOpen: async (_, dispatch) => { opened++; dispatch('com.lorefy.app://auth/callback?code=second'); },
+    onExchange: async () => ({ data: { session: { user: { id: 'reader' } } } })
+  });
+  bridge.window.setTimeout = fn => setTimeout(fn, 0);
+  const attempt = bridge.backend.signInWithOAuth('google').then(() => 'opened', () => 'rejected');
+  const outcome = await Promise.race([attempt, delay(100).then(() => 'stalled')]);
+  bridge.window.setTimeout = setTimeout;
+  register();
+  await attempt;
+  assert.equal(outcome, 'rejected');
+  assert.equal(opened, 0);
+  assert.equal((await bridge.backend.signInWithOAuth('google')).userId, 'reader');
+});
+
+test('an old browser rejection cannot tear down the next Google attempt', async () => {
+  let failOld, opens = 0;
+  const firstOpen = new Promise((_, reject) => { failOld = reject; });
+  const bridge = runGoogleBridge({
+    onOpen: async () => ++opens === 1 ? firstOpen : undefined,
+    onExchange: async () => ({ data: { session: { user: { id: 'reader' } } } })
+  });
+  const login = bridge.backend.signInWithOAuth('google');
+  await delay();
+  bridge.dispatch('com.lorefy.app://auth/callback?error=access_denied');
+  await assert.rejects(login, { code: 'LOREFY_OAUTH_CANCELLED' });
+  const next = bridge.backend.signInWithOAuth('google');
+  await delay();
+  failOld(new Error('late native rejection'));
+  await delay();
+  assert.ok(bridge.window.localStorage.getItem('lorefy.oauth.google.pending.v1'));
+  bridge.dispatch('com.lorefy.app://auth/callback?code=retry');
+  assert.equal((await next).userId, 'reader');
+});
+
 test('Google OAuth resolves when the app callback arrives before Browser.open returns', async () => {
   const bridge = runGoogleBridge({
     onOpen: async (_options, dispatch) => {
@@ -157,6 +195,84 @@ test('Google OAuth reloads the native WebView after session exchange', async () 
   await bridge.backend.signInWithOAuth('google');
   await delay();
   assert.equal(reloads, 1);
+});
+
+test('Google consumes one callback when launch, appUrlOpen and browser events overlap', async () => {
+  let release;
+  let reloads = 0;
+  const receipt = new Promise(resolve => { release = resolve; });
+  const codes = [];
+  const bridge = runGoogleBridge({
+    location: { reload: () => reloads++ },
+    onOpen: async () => {},
+    onExchange: code => { codes.push(code); return receipt; }
+  });
+  const login = bridge.backend.signInWithOAuth('google');
+  await delay();
+  const url = 'com.lorefy.app://auth/callback?code=once';
+  bridge.dispatch(url);
+  bridge.dispatch(url);
+  bridge.dispatch(url);
+  bridge.dispatch('com.lorefy.app://auth/callback?code=other');
+  bridge.dismissBrowser();
+  release({ data: { session: { user: { id: 'reader' } } } });
+  await login;
+  await delay();
+  assert.deepEqual(codes, ['once']);
+  assert.equal(reloads, 1);
+});
+
+test('Google hands off immediately even when native browser callbacks never settle', async () => {
+  const stalled = new Promise(() => {});
+  const bridge = runGoogleBridge({
+    onOpen: (_, dispatch) => { dispatch('com.lorefy.app://auth/callback?code=returned'); return stalled; },
+    onExchange: async () => ({ data: { session: { user: { id: 'reader' } } } })
+  });
+  bridge.window.Capacitor.Plugins.Browser.close = () => stalled;
+  const result = await Promise.race([bridge.backend.signInWithOAuth('google'), delay(120)]);
+  assert.equal(result?.userId, 'reader');
+});
+
+test('Google ignores malformed and unrelated app links and rejects stale account receipts', async () => {
+  let release;
+  let reloads = 0;
+  const receipt = new Promise(resolve => { release = resolve; });
+  const codes = [];
+  const bridge = runGoogleBridge({
+    location: { reload: () => reloads++ },
+    onOpen: async () => {},
+    onExchange: code => { codes.push(code); return receipt; }
+  });
+  const login = bridge.backend.signInWithOAuth('google');
+  await delay();
+  bridge.dispatch('unrelated');
+  bridge.dispatch('com.lorefy.app://someone@auth/callback?code=wrong');
+  bridge.dispatch('com.lorefy.app://auth/callback?code=once');
+  const replacement = { id: 'next-reader' };
+  bridge.backend.user = replacement;
+  bridge.backend._communityEpoch = 1;
+  release({ data: { session: { user: { id: 'previous-reader' } } } });
+  await assert.rejects(login);
+  await delay();
+  assert.deepEqual(codes, ['once']);
+  assert.equal(bridge.backend.user, replacement);
+  assert.equal(reloads, 0);
+});
+
+test('Google reports cancellation in the active language and a retry can sign in', async () => {
+  const bridge = runGoogleBridge({
+    onOpen: async () => {},
+    onExchange: async () => ({ data: { session: { user: { id: 'reader' } } } })
+  });
+  bridge.window.document = { documentElement: { lang: 'en' } };
+  const first = bridge.backend.signInWithOAuth('google');
+  await delay();
+  bridge.dispatch('com.lorefy.app://auth/callback?error=access_denied');
+  await assert.rejects(first, { code: 'LOREFY_OAUTH_CANCELLED', message: /cancel/i });
+  const retry = bridge.backend.signInWithOAuth('google');
+  await delay();
+  bridge.dispatch('com.lorefy.app://auth/callback?code=retry');
+  assert.equal((await retry).userId, 'reader');
 });
 
 test('Google OAuth completes without waiting for redundant post-login synchronization', async () => {
@@ -338,6 +454,31 @@ test('Apple can sign in from a native WebView without crypto.subtle', async () =
   vm.runInNewContext(nativeCryptoSource, { window, Uint8Array });
   vm.runInNewContext(appleSource, { window, Uint8Array, TextEncoder, Promise, console, setTimeout, clearTimeout });
   assert.equal((await backend.signInWithApple()).userId, 'apple-user');
+});
+
+test('Apple presents only one system sheet and skips a stale credential after logout', async () => {
+  let attempts = 0, exchanges = 0, release;
+  const credential = new Promise(resolve => { release = resolve; });
+  const backend = {
+    _communityEpoch: 0,
+    client: { auth: { signInWithIdToken: async () => {
+      exchanges++;
+      return { data: { user: { id: 'reader' }, session: { user: { id: 'reader' } } } };
+    } } },
+    signInWithOAuth: async () => { throw new Error('unexpected fallback'); }
+  };
+  const window = nativeWindow({ SignInWithApple: { authorize: () => { attempts++; return credential; } } }, backend);
+  window.LorefyNativeSHA256 = async () => 'a'.repeat(64);
+  vm.runInNewContext(appleSource, { window, Uint8Array, TextEncoder, Promise, console, setTimeout, clearTimeout });
+  const pending = Promise.allSettled([backend.signInWithApple(), backend.signInWithOAuth('apple')]);
+  await delay();
+  backend._communityEpoch++;
+  release({ response: { identityToken: 'test' } });
+  assert.deepEqual((await pending).map(r => r.status), ['rejected', 'rejected']);
+  assert.equal(attempts, 1);
+  assert.equal(exchanges, 0);
+  assert.equal((await backend.signInWithApple()).userId, 'reader');
+  assert.equal(attempts, 2);
 });
 
 test('shipped SDK uses native S256 without WebCrypto and restores Google and Apple from Keychain', async (t) => {

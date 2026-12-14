@@ -2,6 +2,25 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const alive=require('../modules/lorefy-alive.js');
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 
+test('silent navigation skips audio initialization and feedback loads only its note',()=>{
+  const handlers={},urls=[];
+  let created=0;
+  const window={
+    document:{hidden:false,addEventListener:(name,fn)=>handlers[name]=fn},
+    navigator:{},localStorage:{getItem:()=>null},performance:{now:()=>123},
+    AudioContext:class { constructor(){created++} resume(){return Promise.resolve()} },
+    setTimeout(){},clearTimeout(){},
+    fetch:url=>{urls.push(url);return Promise.reject(new Error('offline'))}
+  };
+  require('node:vm').runInNewContext(read('modules/lorefy-sound.js'),{window});
+  handlers.click({target:{closest:selector=>selector.includes('.lf-bottom-nav')}});
+  assert.equal(created,0);
+  assert.deepEqual(urls,[]);
+  assert.equal(window.LorefySound.play('like'),true);
+  assert.equal(created,1);
+  assert.deepEqual(urls,['assets/sounds/like.wav']);
+});
+
 test('a press moves small and wide controls by a similar few pixels, and only big cards lean',()=>{
   const scale=(w,h)=>+alive.pressScale(w,h).toFixed(4);
   assert.equal(scale(44,44),.93);
@@ -124,7 +143,7 @@ test('sounds wait for their switch, never repeat in one moment, and a new post a
   assert.equal(played.length,3,'muting or leaving cancels queued sounds');
   window.document.hidden=false;now=19000;sound.play('rate',3.5);await new Promise(setImmediate);
   assert.ok(Number.isFinite(played.at(-1)[1]));
-  for(const file of ['index.html','sw.js']) assert.match(read(file),/modules\/lorefy-sound\.js\?v=20261214-studio-02/);
+  for(const file of ['index.html','sw.js']) assert.match(read(file),/modules\/lorefy-sound\.js\?v=20261214-smooth-02/);
   for(const kind of ['rate','like','shelf','page','post','done','error']) assert.ok(read('sw.js').includes("'./assets/sounds/"+kind+".wav'"),kind);
 });
 

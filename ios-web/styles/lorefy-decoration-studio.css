@@ -1,0 +1,105 @@
+/* Lorefy Studio: profile effect layer, nameplate and theme. Frames and effects are drawn by modules/lorefy-decoration-studio.js. */
+
+/* Profile effect: a canvas over the top of the profile; it never takes taps. */
+.lf-studio-page-effect { position: absolute; inset: 0 0 auto; height: min(100dvh - 72px, 100%); pointer-events: none; z-index: 6; }
+.lf-studio-page-effect > canvas, .lf-studio-effect > canvas { position: absolute; inset: 0; }
+.lf-shop-effect.lf-studio-effect { inset: 0; height: auto; bottom: 0; z-index: 3; }
+.lf-profile-page:has(> .lf-studio-page-effect) { position: relative; }
+
+/* Nameplate: a plate sized to the name text (placed by nameplate() in the shop module). */
+.has-studio-nameplate { position: relative; isolation: isolate; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+/* The plate is always dark, so the name stays white in light mode too (the app's light rules use !important). */
+.lf-app.lf-app.lf-app .has-studio-nameplate, .lf-app.lf-app.lf-app .has-studio-nameplate * { color: #fff !important; -webkit-text-fill-color: #fff; }
+.has-studio-nameplate > :not(.lf-studio-nameplate) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 100%; }
+.lf-studio-nameplate { position: absolute; z-index: -1; pointer-events: none; overflow: hidden; border-radius: 999px;
+  /* Drawn packs: the emblem sits on the start edge and a prop on the end edge, both cut from the pack's 3 x 3 sheet. */
+  background: var(--plate-art, none) -56px calc(50% + 28px) / 84px 84px no-repeat, var(--plate-art, none) calc(100% + 74px) 50% / 108px 108px no-repeat, var(--plate-bg); box-shadow: inset 0 0 0 1px var(--plate-edge), 0 6px 18px -8px var(--plate-glow); }
+.lf-studio-nameplate::before { content: ''; position: absolute; inset: 0; background: var(--plate-pattern); background-size: var(--plate-size, auto); animation: lf-studio-drift 18s linear infinite; }
+.lf-studio-nameplate::after { content: ''; position: absolute; top: -20%; bottom: -20%; left: 0; width: 34%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.5), transparent); transform: translateX(-120%) skewX(-18deg);
+  animation: lf-studio-sheen 5.2s cubic-bezier(.23,1,.32,1) infinite; }
+@keyframes lf-studio-sheen { 0% { transform: translateX(-120%) skewX(-18deg); } 38%, 100% { transform: translateX(420%) skewX(-18deg); } }
+@keyframes lf-studio-drift { to { background-position: 160px 0; } }
+
+[data-studio-nameplate='mochi-cat'] { --plate-bg: linear-gradient(90deg, #4a1a30, #a8436b 50%, #4a1a30); --plate-edge: rgba(255,159,187,.75); --plate-glow: rgba(255,159,187,.8);
+  --plate-pattern: radial-gradient(circle at 22% 35%, rgba(255,255,255,.85) 0 1.4px, transparent 2.2px), radial-gradient(circle at 70% 68%, rgba(255,217,160,.75) 0 2px, transparent 2.8px);
+  --plate-size: 40px 24px; }
+[data-studio-nameplate='berry-bear'] { --plate-bg: linear-gradient(90deg, #2a1636, #7a2550 50%, #2a1636); --plate-edge: rgba(185,162,242,.75); --plate-glow: rgba(185,162,242,.8);
+  --plate-pattern: radial-gradient(circle at 22% 35%, rgba(255,243,226,.85) 0 1.4px, transparent 2.2px), radial-gradient(circle at 70% 68%, rgba(229,80,110,.75) 0 2px, transparent 2.8px);
+  --plate-size: 46px 24px; }
+[data-studio-nameplate='bubble-axolotl'] { --plate-bg: linear-gradient(90deg, #10304a, #1f6f86 50%, #10304a); --plate-edge: rgba(127,219,230,.75); --plate-glow: rgba(127,219,230,.8);
+  --plate-pattern: radial-gradient(circle at 22% 35%, rgba(243,253,255,.85) 0 1.4px, transparent 2.2px), radial-gradient(circle at 70% 68%, rgba(255,169,196,.75) 0 2px, transparent 2.8px);
+  --plate-size: 52px 24px; }
+[data-studio-nameplate='snow-penguin'] { --plate-bg: linear-gradient(90deg, #12283f, #2c6390 50%, #12283f); --plate-edge: rgba(159,212,245,.75); --plate-glow: rgba(159,212,245,.8);
+  --plate-pattern: radial-gradient(circle at 22% 35%, rgba(255,255,255,.85) 0 1.4px, transparent 2.2px), radial-gradient(circle at 70% 68%, rgba(240,98,106,.75) 0 2px, transparent 2.8px);
+  --plate-size: 40px 24px; }
+[data-studio-nameplate='frost-stag'] { --plate-bg: linear-gradient(90deg, #0b1c3a, #27508c 50%, #0b1c3a); --plate-edge: rgba(159,220,255,.75); --plate-glow: rgba(159,220,255,.8);
+  --plate-pattern: radial-gradient(circle at 22% 35%, rgba(242,251,255,.85) 0 1.4px, transparent 2.2px), radial-gradient(circle at 70% 68%, rgba(185,168,255,.75) 0 2px, transparent 2.8px);
+  --plate-size: 46px 24px; }
+[data-studio-nameplate='snow-village'] { --plate-bg: linear-gradient(90deg, #101a3c, #3a3f7a 50%, #101a3c); --plate-edge: rgba(255,197,107,.75); --plate-glow: rgba(255,197,107,.8);
+  --plate-pattern: radial-gradient(circle at 22% 35%, rgba(255,255,255,.85) 0 1.4px, transparent 2.2px), radial-gradient(circle at 70% 68%, rgba(143,179,240,.75) 0 2px, transparent 2.8px);
+  --plate-size: 52px 24px; }
+
+[data-studio-nameplate='garden'] { --plate-bg: linear-gradient(90deg, #4a2a2c, #a14a50 50%, #4a2a2c); --plate-edge: rgba(242,121,127,.8); --plate-glow: rgba(242,121,127,.8);
+  --plate-art: url('../launch/decorations/live/garden-kit.webp'); --plate-pad: 27; --plate-size: 160px 100%;
+  --plate-pattern: radial-gradient(48% 120% at 50% 110%, rgba(243,195,92,.45), transparent); }
+[data-studio-nameplate='patchwork'] { --plate-bg: linear-gradient(90deg, #43283f, #9a3f62 50%, #43283f); --plate-edge: rgba(238,127,152,.8); --plate-glow: rgba(238,127,152,.8);
+  --plate-art: url('../launch/decorations/live/patch-kit.webp'); --plate-pad: 27; --plate-size: 160px 100%;
+  --plate-pattern: radial-gradient(48% 120% at 50% 110%, rgba(95,183,189,.45), transparent); }
+[data-studio-nameplate='dawn'] { --plate-bg: linear-gradient(90deg, #4a2c1c, #9a5a1e 50%, #4a2c1c); --plate-edge: rgba(224,169,74,.8); --plate-glow: rgba(224,169,74,.8);
+  --plate-art: url('../launch/decorations/live/dawn-kit.webp'); --plate-pad: 27; --plate-size: 160px 100%;
+  --plate-pattern: radial-gradient(48% 120% at 50% 110%, rgba(232,144,154,.45), transparent); }
+[data-studio-nameplate='dusk'] { --plate-bg: linear-gradient(90deg, #1f1a44, #4c3f96 50%, #1f1a44); --plate-edge: rgba(169,139,232,.8); --plate-glow: rgba(169,139,232,.8);
+  --plate-art: url('../launch/decorations/live/dusk-kit.webp'); --plate-pad: 27; --plate-size: 160px 100%;
+  --plate-pattern: radial-gradient(48% 120% at 50% 110%, rgba(111,214,234,.45), transparent); }
+[data-studio-nameplate='frog-hat'] { --plate-bg: linear-gradient(90deg, #173f45, #2f7f80 50%, #173f45); --plate-edge: rgba(79,179,173,.8); --plate-glow: rgba(79,179,173,.8);
+  --plate-art: url('../launch/decorations/live/frog-kit.webp'); --plate-pad: 27; --plate-size: 160px 100%;
+  --plate-pattern: radial-gradient(48% 120% at 50% 110%, rgba(242,157,180,.45), transparent); }
+[data-studio-nameplate='baby-dragon'] { --plate-bg: linear-gradient(90deg, #14403a, #1f7a62 50%, #14403a); --plate-edge: rgba(63,174,141,.8); --plate-glow: rgba(63,174,141,.8);
+  --plate-art: url('../launch/decorations/live/dragon-kit.webp'); --plate-pad: 27; --plate-size: 160px 100%;
+  --plate-pattern: radial-gradient(48% 120% at 50% 110%, rgba(247,162,59,.45), transparent); }
+[data-studio-nameplate='mushroom-elf'] { --plate-bg: linear-gradient(90deg, #3b1a1c, #9c2f2c 50%, #3b1a1c); --plate-edge: rgba(226,81,74,.8); --plate-glow: rgba(226,81,74,.8);
+  --plate-art: url('../launch/decorations/live/mushroom-kit.webp'); --plate-pad: 27; --plate-size: 160px 100%;
+  --plate-pattern: radial-gradient(48% 120% at 50% 110%, rgba(245,194,90,.45), transparent); }
+[data-studio-nameplate='space-cat'] { --plate-bg: linear-gradient(90deg, #1b1540, #4a3a9c 50%, #1b1540); --plate-edge: rgba(141,123,240,.8); --plate-glow: rgba(141,123,240,.8);
+  --plate-art: url('../launch/decorations/live/spacecat-kit.webp'); --plate-pad: 27; --plate-size: 160px 100%;
+  --plate-pattern: radial-gradient(48% 120% at 50% 110%, rgba(255,143,184,.45), transparent); }
+
+/* Theme: the page takes the pack's colours as a soft wash; text and controls keep the app palette. */
+.lf-app.lf-app.lf-app .lf-profile-page[data-studio-theme], .lf-store-profile[data-studio-theme] {
+  background: radial-gradient(130% 55% at 50% 0%, var(--theme-a), transparent 70%), radial-gradient(90% 45% at 100% 100%, var(--theme-b), transparent 70%), var(--ui-bg) !important; }
+[data-studio-theme='garden'] { --theme-a: rgba(242,121,127,.18); --theme-b: rgba(243,195,92,.16); }
+[data-studio-theme='patchwork'] { --theme-a: rgba(238,127,152,.18); --theme-b: rgba(95,183,189,.16); }
+[data-studio-theme='dawn'] { --theme-a: rgba(224,169,74,.18); --theme-b: rgba(232,144,154,.16); }
+[data-studio-theme='dusk'] { --theme-a: rgba(169,139,232,.18); --theme-b: rgba(111,214,234,.16); }
+[data-studio-theme='frog-hat'] { --theme-a: rgba(79,179,173,.18); --theme-b: rgba(242,157,180,.16); }
+[data-studio-theme='baby-dragon'] { --theme-a: rgba(63,174,141,.18); --theme-b: rgba(247,162,59,.16); }
+[data-studio-theme='mushroom-elf'] { --theme-a: rgba(226,81,74,.18); --theme-b: rgba(245,194,90,.16); }
+[data-studio-theme='space-cat'] { --theme-a: rgba(141,123,240,.18); --theme-b: rgba(255,143,184,.16); }
+[data-studio-theme='mochi-cat'] { --theme-a: rgba(255,159,187,.18); --theme-b: rgba(255,217,160,.16); }
+[data-studio-theme='berry-bear'] { --theme-a: rgba(185,162,242,.18); --theme-b: rgba(229,80,110,.16); }
+[data-studio-theme='bubble-axolotl'] { --theme-a: rgba(127,219,230,.18); --theme-b: rgba(255,169,196,.16); }
+[data-studio-theme='snow-penguin'] { --theme-a: rgba(159,212,245,.18); --theme-b: rgba(240,98,106,.16); }
+[data-studio-theme='frost-stag'] { --theme-a: rgba(159,220,255,.18); --theme-b: rgba(185,168,255,.16); }
+[data-studio-theme='snow-village'] { --theme-a: rgba(255,197,107,.18); --theme-b: rgba(143,179,240,.16); }
+.lf-app.is-dark [data-studio-theme='garden'] { --theme-a: rgba(80,40,44,.44); --theme-b: rgba(130,90,30,.26); }
+.lf-app.is-dark [data-studio-theme='patchwork'] { --theme-a: rgba(125,45,80,.44); --theme-b: rgba(25,95,105,.26); }
+.lf-app.is-dark [data-studio-theme='dawn'] { --theme-a: rgba(135,80,25,.44); --theme-b: rgba(125,50,60,.26); }
+.lf-app.is-dark [data-studio-theme='dusk'] { --theme-a: rgba(75,55,150,.44); --theme-b: rgba(20,95,120,.26); }
+.lf-app.is-dark [data-studio-theme='frog-hat'] { --theme-a: rgba(25,100,100,.44); --theme-b: rgba(130,60,85,.26); }
+.lf-app.is-dark [data-studio-theme='baby-dragon'] { --theme-a: rgba(20,100,75,.44); --theme-b: rgba(140,80,20,.26); }
+.lf-app.is-dark [data-studio-theme='mushroom-elf'] { --theme-a: rgba(130,35,35,.44); --theme-b: rgba(120,85,25,.26); }
+.lf-app.is-dark [data-studio-theme='space-cat'] { --theme-a: rgba(65,50,150,.44); --theme-b: rgba(140,50,90,.26); }
+.lf-app.is-dark [data-studio-theme='mochi-cat'] { --theme-a: rgba(130,50,80,.42); --theme-b: rgba(140,100,50,.2); }
+.lf-app.is-dark [data-studio-theme='berry-bear'] { --theme-a: rgba(120,35,70,.4); --theme-b: rgba(85,65,150,.3); }
+.lf-app.is-dark [data-studio-theme='bubble-axolotl'] { --theme-a: rgba(25,105,130,.42); --theme-b: rgba(150,70,100,.24); }
+.lf-app.is-dark [data-studio-theme='snow-penguin'] { --theme-a: rgba(45,95,140,.42); --theme-b: rgba(140,45,55,.22); }
+.lf-app.is-dark [data-studio-theme='frost-stag'] { --theme-a: rgba(40,85,150,.45); --theme-b: rgba(85,70,160,.28); }
+.lf-app.is-dark [data-studio-theme='snow-village'] { --theme-a: rgba(50,65,140,.45); --theme-b: rgba(150,105,40,.24); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lf-studio-nameplate::before, .lf-studio-nameplate::after { animation: none; }
+  .lf-studio-nameplate::after { opacity: 0; }
+}
+html[data-lorefy-motion='reduced'] .lf-studio-nameplate::before, html[data-lorefy-motion='reduced'] .lf-studio-nameplate::after { animation: none; }
+html[data-lorefy-motion='reduced'] .lf-studio-nameplate::after { opacity: 0; }

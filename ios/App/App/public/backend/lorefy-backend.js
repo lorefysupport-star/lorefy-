@@ -728,8 +728,8 @@
       if (result.error) throw result.error;
       return result.data && typeof result.data === "object" ? result.data : null;
     },
-    // options.onMedia: return the profile without waiting for its images, then hand over the signed
-    // avatar, banner and custom artwork once they are ready (never called if the session changed).
+    // With onMedia the page can paint before signing. With onDetails as well, optional shelves
+    // and the signed hero arrive independently. Pull refresh still gets one complete snapshot.
     getPublicProfile: async function(profileId, options){
       profileId = String(profileId || "").trim();
       if (this.mode !== "live" || !isUuid(profileId)) return null;
@@ -739,11 +739,14 @@
       if (session && session.userId !== request.owner) throw invalidSessionError();
       if (!session) return null;
       var client = this.client, optional = function(promise){ return Promise.resolve(promise).catch(function(error){ return { error:error }; }); };
-      // Every projection is independent: send them together so a visit costs two round trips, not ten.
-      var replies = await Promise.all([
+      var progressive = options && typeof options.onDetails === "function" && typeof options.onMedia === "function";
+      // Start all projections together; only the verified identity, appearance and artwork gate the first paint.
+      var required = Promise.all([
         client.rpc("get_public_profile_social", { profile_ref:profileId }),
         client.rpc("get_public_profile_artwork", { profile_ref:profileId }),
-        client.rpc("get_public_profile_appearance", { profile_ref:profileId }),
+        client.rpc("get_public_profile_appearance", { profile_ref:profileId })
+      ]);
+      var details = Promise.all([
         // Lists are a narrow public projection, never a read of another user's state.
         optional(client.rpc("get_public_profile_lists", { profile_ref:profileId })),
         // Top authors are optional: a failure (or a server without the function yet) only hides the shelf.
@@ -753,22 +756,40 @@
           client.from("community_posts").select("id", { count:"exact", head:true }).eq("user_id", profileId).is("parent_id", null).eq("is_deleted", false).then(resolve, reject);
         }))
       ]);
+      var replies = await required;
       assertMediaRequest(this, request);
-      var result = replies[0], artwork = replies[1], appearance = replies[2], lists = replies[3], topAuthors = replies[4], posts = replies[5];
+      var result = replies[0], artwork = replies[1], appearance = replies[2];
       if (result.error) throw result.error;
       var row = Array.isArray(result.data) ? result.data[0] : result.data;
-      if (!row) return null;
+      if (!row || row.id !== profileId || (row.is_private && request.owner !== profileId)) return null;
       var copy = Object.assign({}, row);
       if (artwork.error) throw artwork.error;
       Object.assign(copy, artwork.data || {});
       if (appearance.error) throw appearance.error;
       Object.assign(copy, appearance.data || {});
-      copy.profile_lists = !lists.error && Array.isArray(lists.data) ? lists.data : [];
-      if (lists.error) copy.profile_lists_error = true;
-      copy.profile_top_authors = !topAuthors.error && Array.isArray(topAuthors.data) ? topAuthors.data : [];
-      copy.post_count = !posts.error ? Number(posts.count) || 0 : Number(copy.post_count) || 0;
+      function projections(values){
+        var lists = values[0], topAuthors = values[1], posts = values[2];
+        var extra = {
+          profile_lists:!lists.error && Array.isArray(lists.data) ? lists.data : [],
+          profile_top_authors:!topAuthors.error && Array.isArray(topAuthors.data) ? topAuthors.data : [],
+          post_count:!posts.error ? Number(posts.count) || 0 : Number(copy.post_count) || 0
+        };
+        if (lists.error) extra.profile_lists_error = true;
+        return extra;
+      }
+      var self = this;
+      if (progressive) {
+        copy.profile_details_pending = true;
+        details.then(function(values){
+          if (mediaRequestCurrent(self, request)) options.onDetails(Object.assign({profile_details_pending:false}, projections(values)));
+        });
+      } else {
+        var extras = await details;
+        assertMediaRequest(this, request);
+        Object.assign(copy, projections(extras));
+      }
       // Resolve only this owner's projected artwork, never the viewer's choices; all signatures in one wave.
-      var signing = [], media = {}, plain = {}, self = this;
+      var signing = [], media = {}, plain = {};
       ["custom_work_covers", "custom_character_images"].forEach(function(artworkKey){
         var images = media[artworkKey] = Object.assign({}, copy[artworkKey] || {});
         plain[artworkKey] = {};
@@ -779,8 +800,18 @@
             .then(function(url){ images[key] = url; }, function(){ delete images[key]; }));
         });
       });
-      signing.push(B._storageMediaUrl(PROFILE_MEDIA_BUCKET, copy.avatar, PROFILE_MEDIA_TTL).then(function(url){ media.avatar = url; }, function(){ media.avatar = ""; }));
-      signing.push(B._storageMediaUrl(PROFILE_MEDIA_BUCKET, copy.banner, PROFILE_MEDIA_TTL).then(function(url){ media.banner = url; }, function(){ media.banner = ""; }));
+      var hero = Promise.all([copy.avatar, copy.banner].map(function(path){
+        return B._storageMediaUrl(PROFILE_MEDIA_BUCKET, path, PROFILE_MEDIA_TTL).catch(function(){ return ""; });
+      })).then(function(urls){ return {avatar:urls[0], banner:urls[1]}; });
+      if (progressive) {
+        hero.then(function(images){ if (mediaRequestCurrent(self, request)) options.onDetails(images); });
+        if (signing.length) Promise.all(signing).then(function(){
+          if (mediaRequestCurrent(self, request)) options.onMedia(media);
+        });
+        delete copy.avatar; delete copy.banner;
+        return Object.assign(copy, plain);
+      }
+      signing.push(hero.then(function(images){ Object.assign(media, images); }));
       var signed = Promise.all(signing).then(function(){ assertMediaRequest(self, request); return media; });
       if (options && typeof options.onMedia === "function") {
         signed.then(options.onMedia, function(){});

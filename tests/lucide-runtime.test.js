@@ -71,7 +71,7 @@ test('runtime is reproducible, retains the license and stays within its loading 
   assert.match(runtime, /@license lucide v0\.469\.0 - ISC/);
   assert.ok(Buffer.byteLength(runtime) < 400 * 1024);
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.equal(pkg.devDependencies.terser, '5.49.2');
+  assert.equal(pkg.devDependencies.terser, '5.51.4');
   assert.equal(pkg.dependencies.terser, undefined, 'minifier must not become an application dependency');
 });
 

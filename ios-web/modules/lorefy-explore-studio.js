@@ -93,13 +93,21 @@
     ['mind','يحرّك التفكير','Thought-provoking','Lightbulb',['Philosophy','Psychology','Science','History']],
     ['future','نحو المستقبل','Into the future','Rocket',['Science Fiction','Sci-Fi','Time Travel']]
   ];
+  // Resolve both languages once instead of scanning every label for every work.
+  var labelsByGenre = new Map();
+  GENRES.forEach(function (pair) {
+    pair.forEach(function (label) { labelsByGenre.set(normalized(label), pair); });
+  });
   function genreLabel(value, lang) {
-    var pair = GENRES.find(function (entry) { return entry.some(function (label) { return normalized(label) === normalized(value); }); });
+    var pair = labelsByGenre.get(normalized(value));
     return pair ? pair[lang === 'en' ? 1 : 0] : value;
   }
   function genreMatches(work, genre) {
     var key = normalized(genreLabel(genre, 'en'));
-    return (work.genres || []).concat(work._tasteGenreKeys || []).some(function (value) { return normalized(genreLabel(value, 'en')) === key; });
+    function matches(value) { return normalized(genreLabel(value, 'en')) === key; }
+    return (Array.isArray(work.genres) && work.genres.some(matches)) ||
+      (Array.isArray(work._tasteGenreKeys) ? work._tasteGenreKeys.some(matches) :
+        !!work._tasteGenreKeys && matches(work._tasteGenreKeys));
   }
   function buildShelves(ranked, preferences, library, seeds, lang, activeType) {
     preferences = preferences || {}; library = library || {};
@@ -445,10 +453,14 @@
       var pool = (mix.length?mix:eligible).slice(0, 120);
       if (pool.length) openWork(pool[Math.floor(Math.random() * pool.length)]);
     }
-    function remember(scroll) {
+    // A background catalog chunk can complete during a visit to a work. Remember only the
+    // visible result IDs, scoped to the exact filters, so Back does not reshuffle the grid.
+    var gridOrder = format && !query && format===saved.format && sort===saved.sort && filters===saved.filters ? saved.gridOrder : null;
+    function remember(scroll, openingWork) {
       if(props.onCancelAdd)return;
       if(scroll != null)scrollPosition.current=scroll;
-      viewMemory.set(owner, {lens:lens,batch:batch,mode:mode, format:format, query:query, sort:sort, filters:filters, limit:limit,slide:slide,searchActive:searchActive,searchQuery:searchQuery,searchMode:searchMode,searchFilters:searchFilters,searchLimit:searchLimit, scroll:scrollPosition.current});
+      if(openingWork && format && !query)gridOrder=results.slice(0,limit).map(function(work){return String(work.id);});
+      viewMemory.set(owner, {lens:lens,batch:batch,mode:mode, format:format, query:query, sort:sort, filters:filters, limit:limit,slide:slide,searchActive:searchActive,searchQuery:searchQuery,searchMode:searchMode,searchFilters:searchFilters,searchLimit:searchLimit, scroll:scrollPosition.current,gridOrder:gridOrder});
       if (viewMemory.size > 8) viewMemory.delete(viewMemory.keys().next().value);
     }
     React.useEffect(function () { remember(); }, [owner, mode, format, query, sort, filters,limit,lens,batch,slide,searchActive,searchQuery,searchMode,searchFilters,searchLimit]);
@@ -566,8 +578,13 @@
       if (!format) return [];
       var rows = catalogResults(catalog, format, query, sort, props.ratingScore);
       if (liveKey) rows = browseResults(liveCurrent ? liveCurrent.works : [], rows, sort, props.ratingScore);
-      return rows.filter(function(work){return matchesFilters(work,filters);});
-    }, [format, query, sort, dataRevision.current, catalog, filters, props.ratingScore, liveKey, liveCurrent, liveLoading]);
+      rows=rows.filter(function(work){return matchesFilters(work,filters);});
+      if(!gridOrder || !gridOrder.length)return rows;
+      // Reuse current eligible objects only. Removed or restricted works stay out.
+      var next=new Map(rows.map(function(work){return [String(work.id),work];})), restored=[];
+      gridOrder.forEach(function(id){if(next.has(id)){restored.push(next.get(id));next.delete(id);}});
+      return restored.concat(Array.from(next.values()));
+    }, [format, query, sort, dataRevision.current, catalog, filters, props.ratingScore, liveKey, liveCurrent, liveLoading,gridOrder]);
     function moreLive() {
       if (!liveCurrent || !liveCurrent.more || liveCurrent.paging || liveCurrent.loading || limit + 60 < liveCurrent.works.length) return;
       var key = liveCurrent.key, next = liveCurrent.page + 1;
@@ -756,7 +773,7 @@
     }
     function open(value) { dialogInstance.current++;opener.current = root.document.activeElement; setDialog(value); }
     function close() { collectionRequest.current++;setDialog(null); setDraft(null); }
-    function openWork(work) { if(searchActive&&searchQuery.trim())rememberSearch();remember(); if (root.document.activeElement && root.document.activeElement.blur) root.document.activeElement.blur(); props.onWork(work); }
+    function openWork(work) { if(searchActive&&searchQuery.trim())rememberSearch();remember(screen.current?.scrollTop,true); if (root.document.activeElement && root.document.activeElement.blur) root.document.activeElement.blur(); props.onWork(work); }
     React.useEffect(function () {
       if (!dialog || !panel.current) return;
       var previous = opener.current;

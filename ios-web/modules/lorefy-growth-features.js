@@ -825,7 +825,7 @@
   function anilistCast(mal) {
     if (!mal) return Promise.reject(new Error("no mal"));
     var query = "query($id:Int){Media(idMal:$id,type:MANGA){characters(sort:[ROLE,FAVOURITES_DESC],perPage:80){edges{role node{name{full} image{large}}}}}}";
-    return withTimeout(fetch(growthCatalogUrl("anilist", "https://graphql.anilist.co"), {
+    return withTimeout((global.LorefyDataProxy?.fetchAniList || fetch)(growthCatalogUrl("anilist", "https://graphql.anilist.co"), {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ query: query, variables: { id: parseInt(mal, 10) } })
@@ -1289,7 +1289,7 @@
       });
     function anilistImage(search) {
       var query = "query($search:String){Character(search:$search){name{full} image{large}}}";
-      return withTimeout(fetch(growthCatalogUrl("anilist", "https://graphql.anilist.co"), {
+      return withTimeout((global.LorefyDataProxy?.fetchAniList || fetch)(growthCatalogUrl("anilist", "https://graphql.anilist.co"), {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ query: query, variables: { search: search } })
@@ -2953,7 +2953,7 @@
   }
   function imFetchAniList(userName) {
     var q = "query($name:String){MediaListCollection(userName:$name,type:MANGA){lists{entries{status score(format:POINT_10) progress media{idMal chapters title{romaji english}}}}}}";
-    return withTimeout(fetch(growthCatalogUrl("anilist", "https://graphql.anilist.co"), {
+    return withTimeout((global.LorefyDataProxy?.fetchAniList || fetch)(growthCatalogUrl("anilist", "https://graphql.anilist.co"), {
       method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ query: q, variables: { name: userName } })
     }), 9000).then(function (r) { return r.json(); }).then(function (j) {
@@ -3689,6 +3689,8 @@
     }
   }
   function installPublicProfileParity() {
+    // The full React visitor page projects its own snapshot and connection controls.
+    if (typeof global.LorefyPublicProfile === "function") return;
     if (root.__lorefyPublicProfileParityInstalled) return;
     root.__lorefyPublicProfileParityInstalled = true;
     root.addEventListener("lorefy:open-reader-profile", function (event) {

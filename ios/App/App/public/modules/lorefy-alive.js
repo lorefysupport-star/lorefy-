@@ -341,21 +341,36 @@
     }, { capture:true, passive:true });
 
     /* A cover fades in when its file arrives, instead of popping. */
-    var loaded = new Set();
+    var loaded = new Set(), coverBatch = new Map(), coverFrame = 0;
+    function revealCovers() {
+      coverFrame = 0;
+      var ready = [];
+      if (!still() && !doc.hidden) {
+        // Measure the whole batch before the first animation invalidates style.
+        coverBatch.forEach(function(src, img) {
+          if (img.isConnected && img.currentSrc === src && img.offsetWidth >= 40 && !img.getAnimations().length)
+            ready.push(img);
+        });
+      }
+      coverBatch.clear();
+      ready.forEach(function (img) { motion.play(img, [{ opacity:.34 }, {}], { duration:225, easing:'ease-out' }); });
+    }
     doc.addEventListener('load', function (event) {
       var img = event.target;
-      if (img.tagName !== 'IMG' || !img.currentSrc) return;
+      if (img.tagName !== 'IMG') return;
       if (img.matches('.lf-export-preview')) {
         if (!doc.hidden && !still() && !doc.activeElement?.matches('input,textarea,[contenteditable]')) {
           motion.play(img, [{ opacity:.68, scale:'.982', translate:'0 4px' }, {}], spring(.24, .92));
         }
         return;
       }
-      if (loaded.has(img.currentSrc) || /^(blob:|data:)/.test(img.currentSrc)) return;
+      var src = img.currentSrc;
+      if (!src || /^(blob:|data:)/.test(src) || loaded.has(src)) return;
       if (loaded.size > 600) loaded.clear();
-      loaded.add(img.currentSrc);
-      if (still() || doc.hidden || !img.closest('.lf-app') || img.offsetWidth < 40 || img.getAnimations().length) return;
-      motion.play(img, [{ opacity:.34 }, {}], { duration:225, easing:'ease-out' });
+      loaded.add(src);
+      if (still() || doc.hidden || !img.closest('.lf-app')) return;
+      coverBatch.set(img, src);
+      if (!coverFrame) coverFrame = env.requestAnimationFrame(revealCovers);
     }, true);
 
     /* Taps: the tab's icon makes its own gesture, numbers roll, and turning something on sparkles. */

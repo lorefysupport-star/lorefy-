@@ -20,5 +20,9 @@ test('Apple SPM compatibility patch survives clean installation and rejects unkn
   const patched = patchApplePackage(dependency);
   assert.match(patched, /from: "8.0.0"/);
   assert.equal(patchApplePackage(patched), patched);
+  const pin = require('../package.json').dependencies['@capacitor/core'];
+  const aligned = dependency.replace('from: "7.0.0"', 'exact: "' + pin + '"');
+  assert.equal(patchApplePackage(aligned, pin), aligned);
+  assert.throws(() => patchApplePackage(aligned, '8.0.0'), /package changed/);
   assert.throws(() => patchApplePackage('changed upstream'), /package changed/);
 });

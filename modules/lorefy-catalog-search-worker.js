@@ -2,7 +2,7 @@
 
 self.window = self;
 importScripts(
-  "lorefy-catalog-data.js?v=20261017-search-alias-v1-fast-search-v1-search-audit-v2",
+  "lorefy-catalog-data.js?v=20261214-pack-01",
   "lorefy-catalog-plan.js?v=20261203-catalog-gcd-v1"
 );
 

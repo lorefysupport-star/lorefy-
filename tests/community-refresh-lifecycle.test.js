@@ -16,11 +16,29 @@ function effect(fakeTimers=false){
   setTimeout:fakeTimers?fn=>{timeout=fn;return 1;}:setTimeout,clearTimeout,setInterval:(f,ms)=>{intervals.push({f,ms});return 1;},clearInterval(){},
   localStorage:{getItem:()=>JSON.stringify({name:'Updated',un:'updated',bio:'New bio',avatar:'avatar',banner:'banner',isPrivate:false})},
   un:set('name'),fn:set('username'),hn:set('bio'),pn:set('avatar'),gn:set('banner'),En:set('private'),
-  Io:set('comments'),co:set('likes'),po:set('hearts'),fo:set('reviews'),setCloudFollowers:set('followers'),setCloudFollowing:set('following')};
+  S:set('screen'),Ye:set('visitor'),Io:set('comments'),co:set('likes'),po:set('hearts'),fo:set('reviews'),setCloudFollowers:set('followers'),setCloudFollowing:set('following')};
  Object.assign(values,{comments:{},likes:{},hearts:{},reviews:[]});
  const cleanup=vm.runInNewContext('(function(){'+app.slice(start,end)+'})()',scope);
- return {events,intervals,registered,values,cleanup,reads:()=>reads,resolve,timeout:()=>timeout(),async settle(){for(let i=0;i<8;i++)await new Promise(r=>setImmediate(r));}};
+ return {backend,events,intervals,registered,values,cleanup,reads:()=>reads,resolve,timeout:()=>timeout(),async settle(){for(let i=0;i<8;i++)await new Promise(r=>setImmediate(r));}};
 }
+test('opening a full visitor page delegates both reads and keeps the matching review actions in sync',async()=>{
+ const h=effect();h.resolve();await h.settle();
+ let requests=0;
+ h.backend.getPublicProfile=h.backend.listReviewCollection=async()=>{requests++;return [];};
+ const open=id=>{h.events['lorefy:open-reader-profile']({detail:{id}});return h.values.visitor;};
+ const first=open('a'),second=open('b');
+ assert.equal(h.values.screen,'userprofile');assert.equal(requests,0);
+ first.acceptReviews([{id:'old',user_id:'a'}]);assert.equal(h.values.reviews.length,0);
+ second.acceptReviews([{id:'new',user_id:'b',comments:[{id:'comment'}]}]);
+ assert.equal(h.values.comments.new[0].id,'comment');
+ h.cleanup();
+});
+test('legacy parity does not start a third profile fetch beside the full renderer',()=>{
+ const growth=fs.readFileSync('modules/lorefy-growth-features.js','utf8');
+ const fn=growth.slice(growth.indexOf('function installPublicProfileParity()'),growth.indexOf('function profileWorkFor('));
+ const global={LorefyPublicProfile:()=>{},addEventListener(){throw Error('unexpected duplicate listener');}};
+ vm.runInNewContext(fn+';installPublicProfileParity()',{global});
+});
 test('realtime and manual refreshes share one in-flight review request',async()=>{
  const h=effect();h.events['lorefy:community-refresh']();h.events['lorefy:community-refresh']();
  assert.equal(h.reads(),1);h.resolve();await h.settle();h.cleanup();

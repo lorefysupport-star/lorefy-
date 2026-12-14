@@ -149,14 +149,14 @@
     }
     function movePill(state) {
       var selection=selected(state.group),current=state.icon?selection?.querySelector('.lf-nav-icon'):selection;
-      if(!visible(current) || current===state.selected || !state.paint || reduced(env))return false;
+      if(current===state.selected || !state.paint || reduced(env) || !visible(current))return false;
       var destination=rect(current),delta=flip(state.rect,destination);
       if(!delta)return false;
       if(pill)motion.cancel(pill.node);
-      var group=state.group,host=group.getBoundingClientRect(),ghost=doc.createElement('span');
+      var group=state.group,host=group.getBoundingClientRect(),scrollX=group.scrollLeft,scrollY=group.scrollTop,ghost=doc.createElement('span');
       ghost.className='lf-continuity-pill';ghost.setAttribute('aria-hidden','true');
       group.setAttribute('data-lf-moving-pill','');current.setAttribute('data-lf-pill-target','');
-      Object.assign(ghost.style,state.paint,{left:(destination.x-host.x+group.scrollLeft)+'px',top:(destination.y-host.y+group.scrollTop)+'px',width:destination.width+'px',height:destination.height+'px'});
+      Object.assign(ghost.style,state.paint,{left:(destination.x-host.x+scrollX)+'px',top:(destination.y-host.y+scrollY)+'px',width:destination.width+'px',height:destination.height+'px'});
       group.appendChild(ghost);pill={node:ghost,paint:state.paint};
       motion.play(ghost,[delta,{transform:'translate3d(0,0,0) scale(1,1)',transformOrigin:'0 0'}],spring(.3,1),function(){
         ghost.remove();current.removeAttribute('data-lf-pill-target');group.removeAttribute('data-lf-moving-pill');if(pill?.node===ghost)pill=null;

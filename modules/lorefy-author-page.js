@@ -336,7 +336,9 @@
   function gateway(provider, url) { return global.LorefyDataProxy ? global.LorefyDataProxy.catalogUrl(provider, url) : url; }
   function getJson(url, init) {
     var controller = new global.AbortController(), timer = global.setTimeout(function () { controller.abort(); }, 9000);
-    return global.fetch(url, Object.assign({ headers: { Accept: 'application/json' } }, init, { signal: controller.signal }))
+    var request = Object.assign({ headers: { Accept: 'application/json' } }, init, { signal: controller.signal });
+    return (init?.method === 'POST' && global.LorefyDataProxy?.fetchAniList
+      ? global.LorefyDataProxy.fetchAniList(url, request) : global.fetch(url, request))
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .finally(function () { global.clearTimeout(timer); });
   }

@@ -6,6 +6,10 @@ on:
     paths:
       - '.github/workflows/ios-simulator.yml'
       - 'qa/ios-beta-smoke.sh'
+      - 'qa/check-ios-signin.swift'
+      - 'tools/pack-native-catalog.mjs'
+      - 'tools/patch-apple-sign-in.mjs'
+      - 'backend/lorefy-ios-*.js'
       - 'app.json'
       - 'ios/App/App.xcodeproj/project.pbxproj'
       - 'tools/prepare-ios-web.mjs'
@@ -29,8 +33,21 @@ jobs:
         run: npm ci --ignore-scripts --no-fund --no-audit
       - name: Prepare iOS from the checked-out source
         run: npm run ios:sync
-      - name: Compile and launch on an iPhone simulator
-        run: bash qa/ios-beta-smoke.sh
+      - name: Build Release for iPhone Simulator
+        timeout-minutes: 12
+        run: bash qa/ios-beta-smoke.sh build
+      - name: Install, launch and capture iPhone screen
+        timeout-minutes: 4
+        run: bash qa/ios-beta-smoke.sh launch
+      - name: Check provider controls with Agent Device
+        timeout-minutes: 6
+        run: bash qa/ios-beta-smoke.sh inspect
+      - name: Shut down simulator
+        if: always()
+        run: |
+          if test -s "$RUNNER_TEMP/lorefy-qa/udid"; then
+            xcrun simctl shutdown "$(cat "$RUNNER_TEMP/lorefy-qa/udid")" || true
+          fi
       - name: Save diagnostic evidence
         if: always()
         uses: actions/upload-artifact@v4

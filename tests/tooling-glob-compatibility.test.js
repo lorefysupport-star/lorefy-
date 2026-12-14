@@ -7,7 +7,7 @@ function fixture(){
  return {root,cleanup(){assert.ok(path.resolve(root).startsWith(path.resolve(os.tmpdir())+path.sep+'lorefy-tooling-'));fs.rmSync(root,{recursive:true,force:true});}};
 }
 test('tooling lock contains only patched glob and minimatch resolutions',()=>{
- for(const [name,min] of [['glob','14.0.2'],['minimatch','11.0.1']]){
+ for(const [name,min] of [['glob','14.0.9'],['minimatch','11.0.13']]){
   const entries=Object.entries(lock.packages).filter(([p])=>p.endsWith('/'+name));assert.ok(entries.length);
   for(const [p,v] of entries)assert.ok(semver.gte(v.version,min),p+' is still '+v.version);
  }

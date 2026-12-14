@@ -2,10 +2,10 @@
 
 self.window = self;
 importScripts(
-  "lorefy-catalog-data.js?v=20261017-search-alias-v1-fast-search-v1-search-audit-v2",
+  "lorefy-catalog-data.js?v=20261214-pack-01",
   "lorefy-catalog-identity.js?v=20261212-smooth-01",
   "lorefy-catalog-policy.js?v=20261206-speed-v1",
-  "lorefy-cover-api.js?v=20261203-catalog-gcd-v1",
+  "lorefy-cover-api.js?v=20261214-cooldown-01",
   "lorefy-comics-taxonomy.js?v=20261212-smooth-01",
   "lorefy-bibliographic-overrides.js?v=20261206-speed-v1",
   "../uploads/lorefy-editorial-picks.js?v=20261206-catalog-v2",
@@ -36,14 +36,14 @@ async function loadCatalog(parts, version) {
       var part = Number(parts[index]);
       var runtimeUrl = sourceUrl(part, version).replace("/uploads/", "/uploads/catalog-runtime/").replace(".js?", ".json?");
       var response = await fetch(runtimeUrl, { cache: "default" });
-      var partRecords;
-      if (response.ok) {
-        partRecords = await response.json();
-      } else {
+      var partRecords = response.ok ? await response.json() : null;
+      // Native builds store just the fields that differ from the offline
+      // detail shard. The ordinary web worker still reads the original array.
+      if (!response.ok || (partRecords && partRecords.format === 1)) {
         response = await fetch(sourceUrl(part, version), { cache: "default" });
-      if (!response.ok) throw new Error("catalog part " + String(part) + " returned " + String(response.status));
-      var source = await response.text();
-        partRecords = self.LorefyCatalogData.extractCatalogRecords(source);
+        if (!response.ok) throw new Error("catalog part " + String(part) + " returned " + String(response.status));
+        var originals = self.LorefyCatalogData.extractCatalogRecords(await response.text());
+        partRecords = partRecords ? self.LorefyCatalogData.expandCatalogRows(partRecords, originals) : originals;
       }
       if (!Array.isArray(partRecords)) throw new Error("invalid catalog part " + String(part));
       Array.prototype.push.apply(records, partRecords);

@@ -742,7 +742,9 @@
     });
     var request = Promise.resolve().then(function () {
       if (parent && parent.aborted) throw aborted();
-      return global.fetch(url, Object.assign({ headers: headers() }, options, controller ? { signal: controller.signal } : {}));
+      var request = Object.assign({ headers: headers() }, options, controller ? { signal: controller.signal } : {});
+      if (options.method === "POST" && global.LorefyDataProxy?.fetchAniList) return global.LorefyDataProxy.fetchAniList(url, request);
+      return global.fetch(url, request);
     }).then(function (response) {
       if (!response.ok) throw sourceError('api catalog fetch ' + response.status, response.status, response.headers && response.headers.get('Retry-After'));
       return response.json();
