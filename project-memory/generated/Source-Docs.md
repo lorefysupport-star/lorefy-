@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-14T17:08:24.505Z
-Source commit: 17089ceffc0016ffba86365069e3a9e48bf71411
+Observed: 2026-12-14T18:05:06.207Z
+Source commit: 644737cdcdb849914dcacebd0cb6d186064360fd
 
 # Docs Source Inventory
 
@@ -13,7 +13,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [docs/ANDROID-CODEX-HANDOFF.md](../../docs/ANDROID-CODEX-HANDOFF.md) (7150 bytes)
 - [docs/ANDROID-PLAY-CLOSED-TEST.md](../../docs/ANDROID-PLAY-CLOSED-TEST.md) (10437 bytes)
 - [docs/ANIMATED_PROFILE_FRAME_AUTHORING.md](../../docs/ANIMATED_PROFILE_FRAME_AUTHORING.md) (3880 bytes)
-- [docs/APP_PRIVACY_ANSWERS.md](../../docs/APP_PRIVACY_ANSWERS.md) (3414 bytes)
+- [docs/APP_PRIVACY_ANSWERS.md](../../docs/APP_PRIVACY_ANSWERS.md) (4017 bytes)
 - [docs/APP_REVIEW_NOTES.md](../../docs/APP_REVIEW_NOTES.md) (2040 bytes)
 - [docs/APP_UPDATE_2026-10-14.md](../../docs/APP_UPDATE_2026-10-14.md) (1295 bytes)
 - [docs/app-store-metadata.md](../../docs/app-store-metadata.md) (1155 bytes)

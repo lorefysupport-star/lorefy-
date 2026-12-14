@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-14T17:08:24.505Z
-Source commit: 17089ceffc0016ffba86365069e3a9e48bf71411
+Observed: 2026-12-14T18:05:06.207Z
+Source commit: 644737cdcdb849914dcacebd0cb6d186064360fd
 
 # Shell Source Inventory
 
@@ -15,7 +15,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [capacitor.config.json](../../capacitor.config.json) (719 bytes)
 - [config/lorefy-config.js](../../config/lorefy-config.js) (7254 bytes)
 - [config/lorefy-runtime.js](../../config/lorefy-runtime.js) (5188 bytes)
-- [eas.json](../../eas.json) (542 bytes)
+- [eas.json](../../eas.json) (671 bytes)
 - [index.html](../../index.html) (66943 bytes)
 - [ios/App/App.xcodeproj/project.pbxproj](../../ios/App/App.xcodeproj/project.pbxproj) (17113 bytes)
 - [package-lock.json](../../package-lock.json) (54501 bytes)

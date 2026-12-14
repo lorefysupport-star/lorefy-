@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-14T17:08:24.505Z
-Source commit: 17089ceffc0016ffba86365069e3a9e48bf71411
+Observed: 2026-12-14T18:05:06.207Z
+Source commit: 644737cdcdb849914dcacebd0cb6d186064360fd
 
 # Source Atlas
 

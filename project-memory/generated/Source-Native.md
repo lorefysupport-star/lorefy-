@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-14T17:08:24.505Z
-Source commit: 17089ceffc0016ffba86365069e3a9e48bf71411
+Observed: 2026-12-14T18:05:06.207Z
+Source commit: 644737cdcdb849914dcacebd0cb6d186064360fd
 
 # Native Source Inventory
 
@@ -15,7 +15,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [ios/App/App/Info.plist](../../ios/App/App/Info.plist) (3229 bytes)
 - [ios/App/App/LorefyAuthCrypto.swift](../../ios/App/App/LorefyAuthCrypto.swift) (1101 bytes)
 - [ios/App/App/LorefyPurchases.swift](../../ios/App/App/LorefyPurchases.swift) (5021 bytes)
-- [ios/App/App/PrivacyInfo.xcprivacy](../../ios/App/App/PrivacyInfo.xcprivacy) (3227 bytes)
+- [ios/App/App/PrivacyInfo.xcprivacy](../../ios/App/App/PrivacyInfo.xcprivacy) (3730 bytes)
 - [ios/App/App/SceneDelegate.swift](../../ios/App/App/SceneDelegate.swift) (956 bytes)
 - [ios/App/CapApp-SPM/Package.swift](../../ios/App/CapApp-SPM/Package.swift) (2619 bytes)
 - [ios/App/CapApp-SPM/README.md](../../ios/App/CapApp-SPM/README.md) (167 bytes)

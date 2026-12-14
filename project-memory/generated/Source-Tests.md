@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-14T17:08:24.505Z
-Source commit: 17089ceffc0016ffba86365069e3a9e48bf71411
+Observed: 2026-12-14T18:05:06.207Z
+Source commit: 644737cdcdb849914dcacebd0cb6d186064360fd
 
 # Tests Source Inventory
 
@@ -93,7 +93,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/apple-foundation.test.js](../../tests/apple-foundation.test.js) (1506 bytes)
 - [tests/apple-native-guard.test.js](../../tests/apple-native-guard.test.js) (1697 bytes)
 - [tests/apple-press-feedback.test.js](../../tests/apple-press-feedback.test.js) (1789 bytes)
-- [tests/apple-release-package.test.js](../../tests/apple-release-package.test.js) (14761 bytes)
+- [tests/apple-release-package.test.js](../../tests/apple-release-package.test.js) (15239 bytes)
 - [tests/apple-symbols.test.js](../../tests/apple-symbols.test.js) (1014 bytes)
 - [tests/apple-ui-surfaces.test.js](../../tests/apple-ui-surfaces.test.js) (4128 bytes)
 - [tests/arabic-enrichment-demand.test.js](../../tests/arabic-enrichment-demand.test.js) (11058 bytes)
@@ -456,7 +456,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/stable-picker-rendering.test.js](../../tests/stable-picker-rendering.test.js) (8527 bytes)
 - [tests/startup-network-order.test.js](../../tests/startup-network-order.test.js) (4348 bytes)
 - [tests/state-recovery-runtime.test.js](../../tests/state-recovery-runtime.test.js) (6083 bytes)
-- [tests/state-sync-deletions.test.js](../../tests/state-sync-deletions.test.js) (12119 bytes)
+- [tests/state-sync-deletions.test.js](../../tests/state-sync-deletions.test.js) (13295 bytes)
 - [tests/statistics-activity-dates.test.js](../../tests/statistics-activity-dates.test.js) (5176 bytes)
 - [tests/statistics-locale.test.js](../../tests/statistics-locale.test.js) (4252 bytes)
 - [tests/storage-budget.test.js](../../tests/storage-budget.test.js) (3035 bytes)
