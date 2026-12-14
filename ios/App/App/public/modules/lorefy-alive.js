@@ -140,7 +140,9 @@
       // A stylesheet may already compress this button on :active. Never double that compression.
       var scale = pressScale(r.width, r.height);
       if (style.transform !== 'none') scale = Math.max(.982, scale);
-      press.scale = animate(node, [{ scale:String(start) }, { scale:String(rest * scale) }], { duration:110, easing:'cubic-bezier(.2,.8,.3,1)', fill:'forwards' });
+      press.startScale = start;
+      press.endScale = rest * scale;
+      press.scale = animate(node, [{ scale:String(start) }, { scale:String(press.endScale) }], { duration:110, easing:'cubic-bezier(.2,.8,.3,1)', fill:'forwards' });
       if (lean) press.tilt = animate(node, [{ transform:tiltCss(lean, 0) }, { transform:tiltCss(lean, .56) }], { duration:155, easing:'cubic-bezier(.2,.8,.3,1)', fill:'forwards' });
     }
     function release(press, swiped, abort) {
@@ -153,7 +155,19 @@
         else snaps.get(press.rail).timer = env.setTimeout(snapBack, 320, press.rail);
       }
       var node = press.node, resume = !abort && node.isConnected && !still() && !doc.hidden;
-      var style = resume && env.getComputedStyle(node), from = style && style.scale, turn = style && style.transform;
+      // Reading computed scale after navigation can synchronously lay out the new
+      // page. WAAPI already knows the eased position of a simple scale press.
+      var from, turn;
+      if (resume) {
+        var progress = !press.tilt && press.scale.effect?.getComputedTiming?.().progress;
+        if (Number.isFinite(progress)) {
+          from = String(press.startScale + (press.endScale - press.startScale) * progress);
+        } else {
+          var style = env.getComputedStyle(node);
+          from = style.scale;
+          if (press.tilt) turn = style.transform;
+        }
+      }
       press.scale.cancel(); if (press.tilt) press.tilt.cancel();
       if (!resume) return;
       var back = swiped ? { duration:105, easing:'ease-out' } : spring(.27, .76);

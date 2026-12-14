@@ -38,7 +38,7 @@ test('updated UI assets use fresh cache keys', () => {
     'backend/lorefy-backend.js','modules/lorefy-home-cinema.js']) {
     const versions = {
       'modules/lorefy-growth-features.js':'20261214-fast-reader-01',
-      'modules/lorefy-community.js':'20261214-share-03',
+      'modules/lorefy-community.js':'20261214-feed-01',
       'modules/lorefy-chapter-detail.js':'20261214-interface-01',
       'styles/lorefy-work-studio.css':'20261204-work-votes-v1',
       'modules/lorefy-work-panels.js':'20261214-interface-01',
@@ -50,7 +50,7 @@ test('updated UI assets use fresh cache keys', () => {
       'modules/lorefy-public-profile.js':'20261214-fast-reader-01',
       'modules/lorefy-i18n.js':'20261213-unity-01',
       'modules/lorefy-v2.js':'20261213-unity-01',
-      'uploads/files/lorefy-app.js':'20261214-fast-reader-01',
+      'uploads/files/lorefy-app.js':'20261214-rank-01',
       'backend/lorefy-backend.js':'20261214-fast-reader-01',
       'modules/lorefy-home-cinema.js':'20261214-quill-01',
       'backend/lorefy-native-runtime.js':'20261214-inbox-entry',

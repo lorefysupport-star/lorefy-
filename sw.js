@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v778-apple-beta';
+const CACHE = 'lorefy-v779-apple-beta';
 const freshAssetPaths = [
   '/launch/decorations/live/',
   '/launch/decorations/studio/',
@@ -16,7 +16,7 @@ const CORE = [
  './modules/lorefy-interface-continuity.js?v=20261214-smooth-02',
  './modules/lorefy-sound.js?v=20261214-smooth-02',
  './vendor/morphicons.core.min.js?v=2.0.2',
- './modules/lorefy-alive.js?v=20261214-smooth-02',
+ './modules/lorefy-alive.js?v=20261214-smooth-03',
  './uploads/arabic-enrichment/manifest.js?v=20261203-catalog-gcd-v1',
  './modules/lorefy-arabic-enrichment-loader.js?v=20261110-demand-v1',
  './styles/lorefy-share-composer.css?v=20261214-share-03',
@@ -199,7 +199,7 @@ const CORE = [
   './styles/lorefy-visual-polish.css?v=20260930-reference-v2',
   './modules/lorefy-public-appearance.js?v=20261213-portrait-02',
   './modules/lorefy-public-profile.js?v=20261214-fast-reader-01',
-  './modules/lorefy-community.js?v=20261214-share-03',
+  './modules/lorefy-community.js?v=20261214-feed-01',
   './modules/lorefy-home-rails.js?v=20261214-interface-01',
   './modules/lorefy-page-refresh.js?v=20261212-smooth-01',
   './modules/lorefy-library-view.js?v=20261214-motion-01',
@@ -235,7 +235,7 @@ const CORE = [
   './styles/lorefy-profile-header.css?v=20261214-ink-02',
   './modules/lorefy-profile-header.js?v=20261214-interface-01',
   './modules/lorefy-taste-mix.js?v=20261211-taste-mix-v1',
-  './uploads/files/lorefy-app.js?v=20261214-fast-reader-01',
+  './uploads/files/lorefy-app.js?v=20261214-rank-01',
   './modules/lorefy-catalog-detail-cache.js?v=20260924-catalog-search-v1',
   './modules/lorefy-open-catalog.js?v=20261025-open-catalog-search-audit-v2',
   './modules/lorefy-api-catalog.js?v=20261214-cooldown-01',

@@ -314,26 +314,39 @@ window.__lorefyIngest=function(){if(__lorefyIngestRunning||__lorefyIngestQueued)
 }
 const SEARCH_CACHE={key:null,items:[]},HOME_ROWS_CACHE=new Map,PERSONALIZED_CACHE=new Map,GENRE_TERMS={\u0623\u0643\u0634\u0646:["action","battle","martial","\u0642\u062A\u0627\u0644","\u0623\u0643\u0634\u0646"],\u0645\u063A\u0627\u0645\u0631\u0629:["adventure","journey","\u0645\u063A\u0627\u0645\u0631\u0629"],\u062E\u064A\u0627\u0644:["fantasy","magic","\u062E\u064A\u0627\u0644","\u0633\u062D\u0631"],\u0631\u0648\u0645\u0627\u0646\u0633\u064A:["romance","romantic","love","\u0631\u0648\u0645\u0627\u0646\u0633\u064A","\u062D\u0628"],\u0625\u062B\u0627\u0631\u0629:["thriller","suspense","\u0625\u062B\u0627\u0631\u0629"],"\u062E\u064A\u0627\u0644 \u0639\u0644\u0645\u064A":["science fiction","sci-fi","space","\u062E\u064A\u0627\u0644 \u0639\u0644\u0645\u064A","\u0641\u0636\u0627\u0621"],\u063A\u0645\u0648\u0636:["mystery","detective","\u063A\u0645\u0648\u0636","\u062A\u062D\u0642\u064A\u0642"],\u0643\u0648\u0645\u064A\u062F\u064A:["comedy","humor","\u0643\u0648\u0645\u064A\u062F\u064A"],\u062F\u0631\u0627\u0645\u0627:["drama","\u062F\u0631\u0627\u0645\u0627"],\u0631\u0639\u0628:["horror","terror","\u0631\u0639\u0628"],\u0625\u064A\u0633\u064A\u0643\u0627\u064A:["isekai","reincarnation","\u0625\u064A\u0633\u064A\u0643\u0627\u064A","\u062A\u062C\u0633\u064A\u062F"],\u0634\u0648\u0646\u064A\u0646:["shounen","shonen","\u0634\u0648\u0646\u064A\u0646"],\u0634\u0648\u062C\u0648:["shoujo","shojo","\u0634\u0648\u062C\u0648"],\u0633\u064A\u0646\u064A\u0646:["seinen","\u0633\u064A\u0646\u064A\u0646"],\u0646\u0641\u0633\u064A:["psychological","\u0646\u0641\u0633\u064A"],\u062A\u0627\u0631\u064A\u062E\u064A:["historical","history","\u062A\u0627\u0631\u064A\u062E\u064A"],"\u062a\u0627\u0631\u064a\u062e":["history","\u062a\u0627\u0631\u064a\u062e"],"\u062a\u0637\u0648\u064a\u0631 \u0627\u0644\u0630\u0627\u062a":["self-help","self help","self_help","personal development","\u062a\u0637\u0648\u064a\u0631 \u0627\u0644\u0630\u0627\u062a","\u062a\u0646\u0645\u064a\u0629 \u0628\u0634\u0631\u064a\u0629"],"\u0633\u064a\u0631\u0629 \u0630\u0627\u062a\u064a\u0629":["biography","autobiography","memoir","\u0633\u064a\u0631\u0629 \u0630\u0627\u062a\u064a\u0629","\u0633\u064a\u0631 \u0648\u062a\u0631\u0627\u062c\u0645"],"\u0641\u0644\u0633\u0641\u0629":["philosophy","\u0641\u0644\u0633\u0641\u0629"],"\u063a\u064a\u0631 \u062e\u064a\u0627\u0644\u064a":["nonfiction","non-fiction","non fiction","\u063a\u064a\u0631 \u062e\u064a\u0627\u0644\u064a"]},normTasteKey=e=>String(e||"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim(),addTaste=(e,i,l)=>{const a=normTasteKey(i);a&&(e[a]=(e[a]||0)+l)},stableNoise=(e,i)=>{const l=String(e)+"|"+String(i||"");let a=2166136261;for(let c=0;c<l.length;c++)a^=l.charCodeAt(c),a=Math.imul(a,16777619);return(a>>>0)%1e4/1e4},workTasteText=e=>[e&&e.title,e&&e.ar,e&&e.auth,e&&e.synopsis,e&&e.synopsisAr,e&&e.synopsisEn,e&&e.type,e&&e.pl,e&&e.genres,e&&e.tags].flat().filter(Boolean).join(" ").toLowerCase(),workGenreKeys=e=>{if(Array.isArray(e&&e._tasteGenreKeys))return e._tasteGenreKeys;const i=[];(Array.isArray(e&&e.genres)?e.genres:[]).forEach(a=>i.push(normTasteKey(a),normTasteKey(arGenreOf(a)||"")));const l=workTasteText(e);return Object.entries(GENRE_TERMS).forEach(([a,c])=>{(c||[]).some(p=>l.includes(String(p).toLowerCase()))&&(i.push(normTasteKey(a)),(c||[]).slice(0,3).forEach(p=>i.push(normTasteKey(p))))}),(e._tasteGenreKeys=[...new Set(i.filter(Boolean))])},tasteRecency=(at,now=Date.now())=>{const age=(now-Number(at))/864e5;return Number(at)>0&&age>=0?.45+.85*Math.pow(.5,age/45):1},buildTasteProfile=(e,i,l={})=>{const a=e&&typeof e=="object"?e:{},c={types:{},genres:{},authors:{},languages:{},positiveIds:new Set,negativeGenres:{},relatedIds:{},discovery:new Set(Array.isArray(a.discovery)?a.discovery:[])},p=(f,u)=>{!f||!u||(u>0&&c.positiveIds.add(String(f.id)),addTaste(c.types,f.type,u),addTaste(c.authors,f.auth,u*.45),u>0&&addTaste(c.languages,window.LorefyCatalogData.workLanguage(f),u),workGenreKeys(f).forEach(v=>addTaste(u<0?c.negativeGenres:c.genres,v,Math.abs(u))),(Array.isArray(f.related)?f.related:[]).forEach(v=>addTaste(c.relatedIds,v,Math.max(6,u*.55))))};return(Array.isArray(a.formats)?a.formats:[]).forEach(f=>addTaste(c.types,f,70)),(Array.isArray(a.genres)?a.genres:[]).forEach(f=>{addTaste(c.genres,f,68),(GENRE_TERMS[f]||[]).forEach(u=>addTaste(c.genres,u,32))}),(Array.isArray(a.seedWorkIds)?a.seedWorkIds:[]).forEach(f=>p(workById(f),105)),Object.entries(i||{}).forEach(([f,u])=>{const v=workById(f);if(!v)return;const F=normalizeProgress(l.myProgress&&l.myProgress[f]),B=Math.min(28,(F.chapter||0)*.18+(F.page||0)*.025),x=u===STATUS_READING?70:u===STATUS_DONE?58:u===STATUS_WISHLIST?30:u===STATUS_PAUSED?-34:u===STATUS_DROPPED?-70:12;p(v,(x+(x>0?B:0))*tasteRecency(l.lastActive&&l.lastActive[f]))}),(l.favorites||[]).forEach(f=>p(workById(f),92)),(l.chapterFollowing||[]).forEach(f=>p(workById(f),38)),(l.reviews||[]).forEach(f=>{const u=workById(f.mid);let F=(Number(f.r||0)-3)*24;(f.recVal==="yes"||f.rec===!0)&&(F+=46),f.recVal==="no"&&(F-=76),p(u,F)}),Object.entries(l.feedback||{}).forEach(([id,item])=>p(workById(id),item.value==="more_like_this"?100:item.value==="not_interested"?-60:0)),c},
 diversifyRankedWorks=(e,i=100)=>{
-  const pending=e.slice(0,Math.max(i*5,300)),result=[],authors=new Map,types=new Map,genres=new Map;
-  // Reuse candidate features only for this selection, never across catalog edits or readers.
-  const features=new Map,readFeatures=work=>{
-    if(!features.has(work))features.set(work,[work._tasteAuthor||normTasteKey(work.auth),work._tasteType||normTasteKey(work.type),workGenreKeys(work)[0]||""]);
-    return features.get(work);
+  // Each feature shares its penalty within this request. Compute the keys once as
+  // a candidate enters the active window, then compare numbers in the hot loop.
+  const result=[],authors=new Map,types=new Map,genres=new Map,features=new Map,pending=[];
+  const penalty=(map,key)=>{
+    let bucket=map.get(key);
+    if(!bucket){bucket={value:0};map.set(key,bucket);}
+    return bucket;
   };
-  for(;result.length<i&&pending.length;){
+  const end=Math.min(e.length,Math.max(i*5,300));
+  let cursor=0;
+  while(result.length<i&&(pending.length||cursor<end)){
+    while(cursor<end&&pending.length<120){
+      const row=e[cursor++],work=row.m;
+      let f=features.get(work);
+      if(!f){
+        f={author:penalty(authors,work._tasteAuthor||normTasteKey(work.auth)),
+          type:penalty(types,work._tasteType||normTasteKey(work.type)),
+          genre:penalty(genres,workGenreKeys(work)[0]||"")};
+        features.set(work,f);
+      }
+      pending.push({row,f});
+    }
     let best=0,bestScore=-Infinity;
-    const lookahead=Math.min(pending.length,120);
-    for(let index=0;index<lookahead;index++){
-      const candidate=pending[index],[author,type,genre]=readFeatures(candidate.m),
-        penalty=(authors.get(author)||0)*24+(types.get(type)||0)*2.5+(genres.get(genre)||0)*7,
-        score=candidate.score-penalty;
+    for(let index=0;index<pending.length;index++){
+      const candidate=pending[index],f=candidate.f;
+      const score=candidate.row.score-(f.author.value+f.type.value+f.genre.value);
       if(score>bestScore){bestScore=score;best=index;}
     }
-    const work=pending.splice(best,1)[0].m,[author,type,genre]=readFeatures(work);
-    result.push(work);
-    authors.set(author,(authors.get(author)||0)+1);
-    types.set(type,(types.get(type)||0)+1);
-    genres.set(genre,(genres.get(genre)||0)+1);
+    const pick=pending.splice(best,1)[0];
+    result.push(pick.row.m);
+    pick.f.author.value+=24;
+    pick.f.type.value+=2.5;
+    pick.f.genre.value+=7;
   }
   return result;
 };

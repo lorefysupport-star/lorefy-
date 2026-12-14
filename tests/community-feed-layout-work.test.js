@@ -13,8 +13,22 @@ function fixture(timeline=true){
   updatePostCounter(){},orderCommunityFeed(){},hydrateIcons(){},timeLabel:()=>'',trendingSignals:()=>null,postCard:()=>{const card=new Node('article');card.querySelector=()=>null;return card;}};
  const start=source.indexOf('  function renderPostFeed()');
  vm.runInNewContext(source.slice(start,source.indexOf('  function orderCommunityFeed()',start)),scope);
- return{state,list,render:scope.renderPostFeed,reads:()=>reads};
+ return{state,list,scroll,render:scope.renderPostFeed,reads:()=>reads};
 }
+
+test('fresh feed roots avoid forced layout until their own first scroll',()=>{
+ const h=fixture();const listeners={};
+ const scope={state:h.state,global:{addEventListener(){}},doc:{addEventListener(type,fn,options){listeners[type]={fn,options};}}};
+ const start=source.indexOf('  function boot()');
+ vm.runInNewContext(source.slice(start,source.indexOf('\n    enhance();',start))+'\n}\nboot();',scope);
+ h.state.posts=[{id:'one',created_at:'2026-11-01'}];h.render();
+ assert.equal(h.reads(),0,'opening a tab must not flush layout to read scrollTop');
+ assert.equal(listeners.scroll.options.passive,true);assert.equal(listeners.scroll.options.capture,true);
+ listeners.scroll.fn({target:{}});h.state.loading=false;h.render();
+ assert.equal(h.reads(),0,'another scroll view must not enable anchoring');
+ listeners.scroll.fn({target:h.scroll});h.state.posts=[];h.render();
+ assert.equal(h.reads(),1,'after scrolling check the offset before changing card order');
+});
 
 test('empty timeline loading and end-of-feed controls do not force scroll layout',()=>{
  const h=fixture();h.render();h.state.loading=false;h.render();

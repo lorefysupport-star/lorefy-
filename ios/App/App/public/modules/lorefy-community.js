@@ -2822,7 +2822,9 @@
     // Empty timeline/status controls sort after reviews and cannot move their cards.
     var mayShiftCards=posts.length || cachedCards && cachedCards.size || state.error ||
       list.querySelector('.lf-community-retry') || !(page && page.matches && page.matches('.lf-social-timeline'));
-    if (mayShiftCards && scrollRoot && scrollRoot.scrollTop>1 && scrollRoot.getBoundingClientRect && page.querySelectorAll) {
+    // Reading scrollTop after mounting the feed forces layout of the entire screen.
+    var canAnchor = scrollRoot && (!state.scrolledRoots || state.scrolledRoots.has(scrollRoot));
+    if (mayShiftCards && canAnchor && scrollRoot.scrollTop>1 && scrollRoot.getBoundingClientRect && page.querySelectorAll) {
       var viewport=scrollRoot.getBoundingClientRect();
       Array.prototype.some.call(page.querySelectorAll('[data-post-timestamp], [data-review-timestamp]'),function (card) {
         var bounds=card.getBoundingClientRect();
@@ -3281,6 +3283,11 @@
   }
 
   function boot() {
+    // Capture nested scroll views, including restored positions, without reading geometry.
+    state.scrolledRoots = new WeakSet();
+    doc.addEventListener('scroll', function (event) {
+      state.scrolledRoots.add(event.target);
+    }, {capture:true, passive:true});
     if (global.LorefyPageRefresh) global.LorefyPageRefresh.register('community-posts', function (context) { return loadPosts(true, false, context); });
     global.__lorefyCommunityPostsSnapshot = function () { return state.posts.filter(function (post) { return !post.is_deleted; }); };
     global.addEventListener('lorefy:compose-work', function (event) {
