@@ -5,12 +5,12 @@ status: generated
 <!-- project-memory:generated -->
 # Current Source Snapshot
 
-Observed: 2026-12-14T01:15:41.498Z
-Source commit: 111a1f28732aebac69307e12a62751313266b76b
+Observed: 2026-12-14T02:49:21.251Z
+Source commit: 8961321d181e8d72beb969505486e637aa9df4ea
 Branch: merge/gemini-ui
 
 This is a source fingerprint, not proof of a successful test run, deployment or device certification.
-Indexed source files: 1007. Freshness includes untracked source additions, edits and removals within the allowlist.
+Indexed source files: 1009. Freshness includes untracked source additions, edits and removals within the allowlist.
 Bulk catalogs, media, secrets, vendor packages, frozen archives and generated native web copies are not indexed. Verify them separately.
 
 ## Current Capacitor Packages

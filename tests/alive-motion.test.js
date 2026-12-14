@@ -104,19 +104,23 @@ test('the haptics plugin is registered in every native project file',()=>{
 
 test('sounds wait for their switch, never repeat in one moment, and a new post and a finished work share one melody',async()=>{
   const played=[],saved={};let now=1000,made=0;
-  const param=()=>({setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}});
-  const node=()=>({connect(){},gain:param(),frequency:param(),Q:{},start(){played.push(now);},stop(){}});
-  class AudioContext{constructor(){made++;this.state='running';this.sampleRate=100;this.currentTime=0;}resume(){return Promise.resolve();}createGain(){return node();}createOscillator(){return node();}createBiquadFilter(){return node();}createBufferSource(){return node();}createBuffer(){return {sampleRate:100,getChannelData:()=>new Float32Array(50)};}}
-  const audioSession={},window={AudioContext,navigator:{audioSession},document:{hidden:false,addEventListener(){}},performance:{now:()=>now},setTimeout(){},clearTimeout(){},localStorage:{getItem:key=>saved[key]??null,setItem:(key,value)=>{saved[key]=value;}}};
-  require('node:vm').runInNewContext(read('modules/lorefy-sound.js'),{window,Math,Float32Array});
+  class AudioContext{constructor(){made++;this.state='running';}resume(){return Promise.resolve();}decodeAudioData(bytes,done){done(bytes);}createBufferSource(){return {playbackRate:{},connect(){},start(){played.push([this.buffer,this.playbackRate.value]);}};}}
+  const fetch=async path=>({ok:true,arrayBuffer:async()=>{const bytes=fs.readFileSync(path);assert.equal(bytes.toString('latin1',0,4),'RIFF');return path.match(/(\w+)\.wav/)[1];}});
+  const audioSession={},window={AudioContext,fetch,navigator:{audioSession},document:{hidden:false,addEventListener(){}},performance:{now:()=>now},setTimeout(){},clearTimeout(){},localStorage:{getItem:key=>saved[key]??null,setItem:(key,value)=>{saved[key]=value;}}};
+  require('node:vm').runInNewContext(read('modules/lorefy-sound.js'),{window,Math,Promise,Error});
   const sound=window.LorefySound;
   sound.setOn(false);assert.equal(sound.play('like'),false);assert.equal(made,0,'no audio is prepared while sounds are off');
   sound.setOn(true);assert.equal(sound.play('like'),true);assert.equal(audioSession.type,'ambient','follows the silent switch and mixes with music');
   assert.equal(sound.play('like'),false);
   now=2000;assert.equal(sound.play('post'),true);now=2300;assert.equal(sound.play('done'),false);now=3000;assert.equal(sound.play('done'),true);
   assert.equal(sound.play('nothing'),false);window.document.hidden=true;now=9000;assert.equal(sound.play('like'),false);
-  await new Promise(setImmediate);assert.ok(played.length&&made===1,'one shared player');
-  for(const file of ['index.html','sw.js']) assert.match(read(file),/modules\/lorefy-sound\.js\?v=/);
+  window.document.hidden=false;now=12000;sound.play('rate',1);now=13000;sound.play('rate',5);now=14000;sound.play('page');
+  now=14000;await new Promise(resolve=>setTimeout(resolve,20));assert.equal(made,1,'one shared player');
+  assert.deepEqual(played,[['page',undefined]],'a sound that missed its moment stays silent');
+  now=15000;sound.play('rate',1);await new Promise(setImmediate);now=16000;sound.play('rate',5);await new Promise(setImmediate);
+  assert.ok(played[1][0]==='rate'&&played[2][1]>played[1][1],'a higher rating sounds higher');
+  for(const file of ['index.html','sw.js']) assert.match(read(file),/modules\/lorefy-sound\.js\?v=20261214-kenney-01/);
+  for(const kind of ['rate','like','shelf','page','post','done','error']) assert.ok(read('sw.js').includes("'./assets/sounds/"+kind+".wav'"),kind);
 });
 
 test('no page-wide rule restyles everything on every change, and a save closes its sheet before suggestions are worked out',()=>{

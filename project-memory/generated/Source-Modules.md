@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-14T01:15:41.498Z
-Source commit: 111a1f28732aebac69307e12a62751313266b76b
+Observed: 2026-12-14T02:49:21.251Z
+Source commit: 8961321d181e8d72beb969505486e637aa9df4ea
 
 # Modules Source Inventory
 
@@ -70,7 +70,8 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-profile-header.js](../../modules/lorefy-profile-header.js) (9273 bytes)
 - [modules/lorefy-profile-layout.js](../../modules/lorefy-profile-layout.js) (2842 bytes)
 - [modules/lorefy-profile-sections.js](../../modules/lorefy-profile-sections.js) (62448 bytes)
-- [modules/lorefy-profile-shop.js](../../modules/lorefy-profile-shop.js) (71180 bytes)
+- [modules/lorefy-profile-shop.js](../../modules/lorefy-profile-shop.js) (71234 bytes)
+- [modules/lorefy-profile-shot.js](../../modules/lorefy-profile-shot.js) (24896 bytes)
 - [modules/lorefy-public-appearance.js](../../modules/lorefy-public-appearance.js) (4446 bytes)
 - [modules/lorefy-public-profile.js](../../modules/lorefy-public-profile.js) (42226 bytes)
 - [modules/lorefy-reader-layout.js](../../modules/lorefy-reader-layout.js) (30537 bytes)
@@ -79,9 +80,9 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-reading-metrics.js](../../modules/lorefy-reading-metrics.js) (7240 bytes)
 - [modules/lorefy-review-editor.js](../../modules/lorefy-review-editor.js) (32313 bytes)
 - [modules/lorefy-scroll-memory.js](../../modules/lorefy-scroll-memory.js) (6127 bytes)
-- [modules/lorefy-share-composer.js](../../modules/lorefy-share-composer.js) (56474 bytes)
+- [modules/lorefy-share-composer.js](../../modules/lorefy-share-composer.js) (56489 bytes)
 - [modules/lorefy-share-studio.js](../../modules/lorefy-share-studio.js) (27350 bytes)
-- [modules/lorefy-sound.js](../../modules/lorefy-sound.js) (4999 bytes)
+- [modules/lorefy-sound.js](../../modules/lorefy-sound.js) (3228 bytes)
 - [modules/lorefy-storage-budget.js](../../modules/lorefy-storage-budget.js) (1093 bytes)
 - [modules/lorefy-subscriptions.js](../../modules/lorefy-subscriptions.js) (2856 bytes)
 - [modules/lorefy-taste-mix.js](../../modules/lorefy-taste-mix.js) (1896 bytes)

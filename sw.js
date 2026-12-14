@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v765-shot-10';
+const CACHE = 'lorefy-v766-kenney-01';
 const freshAssetPaths = [
   '/launch/decorations/live/',
   '/launch/decorations/studio/',
@@ -14,7 +14,7 @@ const freshAssetPaths = [
 const CORE = [
  './styles/lorefy-interface-continuity.css?v=20261213-alive-01',
  './modules/lorefy-interface-continuity.js?v=20261213-alive-01',
- './modules/lorefy-sound.js?v=20261213-alive-01',
+ './modules/lorefy-sound.js?v=20261214-kenney-01',
  './modules/lorefy-alive.js?v=20261213-feather-01',
  './uploads/arabic-enrichment/manifest.js?v=20261203-catalog-gcd-v1',
  './modules/lorefy-arabic-enrichment-loader.js?v=20261110-demand-v1',
@@ -23,6 +23,13 @@ const CORE = [
  './modules/lorefy-share-composer.js?v=20261214-shot-10',
  './modules/lorefy-profile-shot.js?v=20261214-shot-10',
  './modules/lorefy-image-upload.js?v=20261201-image-budget-v1',
+ './assets/sounds/rate.wav',
+ './assets/sounds/like.wav',
+ './assets/sounds/shelf.wav',
+ './assets/sounds/page.wav',
+ './assets/sounds/post.wav',
+ './assets/sounds/done.wav',
+ './assets/sounds/error.wav',
  './assets/ui-fonts/inter.woff2',
  './assets/ui-fonts/noto-sans-arabic.woff2',
  './assets/share-fonts/cairo-ar.woff2',
