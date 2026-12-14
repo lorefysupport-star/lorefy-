@@ -722,7 +722,7 @@
             pin = root.document.createElement('div');pin.className = 'lf-decoration-page-pin';pin.setAttribute('aria-hidden','true');
             const border = root.document.createElement('div');border.className = 'lf-decoration-page-border';pin.appendChild(border);page.prepend(pin);
           }
-          styleNode(pin.firstElementChild,pagePack);
+          styleNode(pin.firstElementChild,pagePack);pin.firstElementChild.dataset.frameArt=pagePack.artId;
           pin.firstElementChild.style.setProperty('--decoration-height',page.clientHeight + 'px');
           if(root.LorefyFrameMotion)root.LorefyFrameMotion.mount(pin.firstElementChild,{id:pagePack.artId},'page');
         } else if (pin) pin.remove();

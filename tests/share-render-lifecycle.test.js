@@ -5,7 +5,7 @@ function harness(stage){
  const gate=deferred(),calls={loads:0,images:0,canvases:0,draws:0,encodes:0,files:0,locks:0},plan={width:1080,height:1350},loaded={plan};
  let alive=true;const queue=[];
  const scope={job:1,thumbJob:-1,lastRender:null,backdrop:null,choices:{closest:()=>null},exportFont:()=>'"Lorefy Cairo", sans-serif',setTimeout:task=>queue.push(task),
-  root:{document:{fonts:{load:()=>stage==='fonts'?gate.promise:Promise.resolve()},createElement(){calls.canvases++;return{getContext:()=>({scale(){}}),toBlob(cb){calls.encodes++;cb({});},toDataURL(){return'preview';}};}},File:function(){calls.files++;},URL:{createObjectURL:()=> 'blob:preview',revokeObjectURL(){}}},
+  root:{atob,document:{fonts:{load:()=>stage==='fonts'?gate.promise:Promise.resolve()},createElement(){calls.canvases++;return{getContext:()=>({scale(){}}),toDataURL(type){if(type)calls.encodes++;return'data:image/png;base64,cG5n';}};}},File:function(){calls.files++;},URL:{createObjectURL:()=> 'blob:preview',revokeObjectURL(){}}},
   current:()=>alive,closeEditor(){alive=false;},loadPage:async()=>{calls.loads++;return stage==='page'?gate.promise:loaded;},model:{kind:'list',profile:{avatar:stage==='avatar'?'avatar':''}},s:{showProfile:true},page:0,palette:()=>({}),theme:()=>({}),image:async()=>{calls.images++;return gate.promise;},draw(){calls.draws++;},en:true,preview:{style:{}},status:{},retry:{},thumbs:[],settings:s=>s,pageCount:()=>1,lock(){calls.locks++;},file:null,url:null};
  const fonts=source.slice(source.indexOf(' async function loadFonts('),source.indexOf(' function clean('));
  vm.runInNewContext(fonts+source.slice(start,end),scope);

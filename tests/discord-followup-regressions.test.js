@@ -64,8 +64,8 @@ function shareCanvas(lang) {
   }
   const scope = {
     document:{documentElement:{lang},body:{},getElementById:()=>null,
-      createElement:()=>({getContext:()=>ctx,toBlob:callback=>callback({})})},
-    Image:Cover,File:class {},URL,URLSearchParams,setTimeout,clearTimeout,
+      createElement:()=>({getContext:()=>ctx,toDataURL:()=>'data:image/png;base64,cG5n'})},
+    atob,Image:Cover,File:class {},URL,URLSearchParams,setTimeout,clearTimeout,
     location:{href:'http://localhost/',origin:'http://localhost'},
     MutationObserver:class { observe(){} },requestAnimationFrame(){},addEventListener(){}
   };

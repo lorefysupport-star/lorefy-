@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v755-ink-02';
+const CACHE = 'lorefy-v765-shot-10';
 const freshAssetPaths = [
   '/launch/decorations/live/',
   '/launch/decorations/studio/',
@@ -18,9 +18,10 @@ const CORE = [
  './modules/lorefy-alive.js?v=20261213-feather-01',
  './uploads/arabic-enrichment/manifest.js?v=20261203-catalog-gcd-v1',
  './modules/lorefy-arabic-enrichment-loader.js?v=20261110-demand-v1',
- './styles/lorefy-share-composer.css?v=20261211-share-r2-08',
+ './styles/lorefy-share-composer.css?v=20261214-shot-10',
  './styles/lorefy-character-studio.css?v=20261202-studio-v1',
- './modules/lorefy-share-composer.js?v=20261212-apple-01',
+ './modules/lorefy-share-composer.js?v=20261214-shot-10',
+ './modules/lorefy-profile-shot.js?v=20261214-shot-10',
  './modules/lorefy-image-upload.js?v=20261201-image-budget-v1',
  './assets/ui-fonts/inter.woff2',
  './assets/ui-fonts/noto-sans-arabic.woff2',
@@ -40,7 +41,7 @@ const CORE = [
  './modules/lorefy-notification-center.js?v=20261211-inbox-refresh-focus-v1',
  './modules/lorefy-notification-settings.js?v=20261208-android-beta-v1',
  './styles/lorefy-notification-settings.css?v=20261205-push-v1',
- './styles/lorefy-profile-refined.css?v=20261202-reading-recap-v1',
+ './styles/lorefy-profile-refined.css?v=20261214-shot-10',
  './styles/lorefy-library-refined.css?v=20261114-prebuild-v720',
  './assets/home/berserk-home-v1.webp',
  './styles/lorefy-home-cinema.css?v=20261211-composer-quiet-v1',
@@ -190,7 +191,7 @@ const CORE = [
   './modules/lorefy-page-refresh.js?v=20261212-smooth-01',
   './modules/lorefy-library-view.js?v=20261213-alive-01',
   './modules/lorefy-interface-settings.js?v=20261213-alive-01',
-  './modules/lorefy-profile-shop.js?v=20261214-ink-02',
+  './modules/lorefy-profile-shop.js?v=20261214-shot-10',
   './styles/lorefy-decoration-store.css?v=20261214-ink-02',
   './styles/lorefy-profile-shop.css?v=20261214-ink-02',
   './modules/lorefy-frame-motion.js?v=20261214-ink-02',
@@ -221,7 +222,7 @@ const CORE = [
   './styles/lorefy-profile-header.css?v=20261214-ink-02',
   './modules/lorefy-profile-header.js?v=20261206-perf-v1',
   './modules/lorefy-taste-mix.js?v=20261211-taste-mix-v1',
-  './uploads/files/lorefy-app.js?v=20261213-unity-01',
+  './uploads/files/lorefy-app.js?v=20261214-shot-10',
   './modules/lorefy-catalog-detail-cache.js?v=20260924-catalog-search-v1',
   './modules/lorefy-open-catalog.js?v=20261025-open-catalog-search-audit-v2',
   './modules/lorefy-api-catalog.js?v=20261212-smooth-01',

@@ -12,6 +12,7 @@ function loadShareStudio(overrides = {}) {
     URLSearchParams,
     setTimeout,
     clearTimeout,
+    atob,
     location: { href: 'http://127.0.0.1:8795/index.html', origin: 'http://127.0.0.1:8795' },
     LOREFY_RELEASE: {
       catalogProxyUrl: 'https://example.supabase.co/functions/v1/lorefy-public'
@@ -84,7 +85,7 @@ test('the exported top-ten poster draws all available character portraits', asyn
     body: {},
     createElement: tag => tag === 'canvas' ? {
       getContext: () => context,
-      toBlob: callback => callback(new Blob(['poster'], { type: 'image/png' }))
+      toDataURL: () => 'data:image/png;base64,cG5n'
     } : {}
   };
   const studio = loadShareStudio({ document, Image: FakeImage, File: FakeFile });
@@ -136,7 +137,7 @@ test('a failed portrait prevents exporting a misleading placeholder poster', asy
   };
   const studio = loadShareStudio({ Image: FailedImage, File: class {}, document: {
     getElementById: () => null, body: {},
-    createElement: () => ({ getContext: () => context, toBlob: callback => callback(new Blob(['poster'])) })
+    createElement: () => ({ getContext: () => context, toDataURL: () => 'data:image/png;base64,cG5n' })
   } });
   const row = { querySelector: selector => selector === 'img' ? { src: 'https://images.example/portrait.png', getAttribute: () => null } : { textContent: 'Guts' } };
   const card = {

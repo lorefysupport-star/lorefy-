@@ -37,6 +37,12 @@
   }
   await Promise.all(loads);
  }
+ // toBlob waits for a quiet moment, and an animated app never leaves one: 4 to 13 seconds per picture on an Android phone.
+ function pngFile(canvas,name){
+  var bytes=Uint8Array.from(root.atob(canvas.toDataURL('image/png').split(',')[1]||''),function(letter){return letter.charCodeAt(0);});
+  if(!bytes.length)throw Error('Empty image');
+  return new root.File([bytes],name,{type:'image/png'});
+ }
  function clean(value,max){return String(value==null?'':value).trim().slice(0,max||500);}
  function media(value){value=String(value||'').trim();return /^data:image\//i.test(value)?value.length<=16*1024*1024?value:'':clean(value,5000);}
  function color(value,fallback){return /^#[0-9a-f]{6}$/i.test(value||'')?value.toLowerCase():fallback;}
@@ -598,8 +604,7 @@
   if(s.showProfile&&model.profile.avatar)loaded.avatar=await loader(model.profile.avatar);
   var canvas=doc.createElement('canvas');canvas.width=loaded.plan.width;canvas.height=loaded.plan.height;
   draw(canvas.getContext('2d'),model,s,loaded,palette(s),lang);
-  var blob=await new Promise(function(resolve,reject){canvas.toBlob(function(value){if(value)resolve(value);else reject(Error('Empty image'));},'image/png');});
-  return new root.File([blob],name,{type:'image/png'});
+  return pngFile(canvas,name);
  }
 
  function node(tag,attrs,children){var e=root.document.createElement(tag);Object.keys(attrs||{}).forEach(function(key){if(key==='text')e.textContent=attrs[key];else if(key==='class')e.className=attrs[key];else e.setAttribute(key,attrs[key]);});(children||[]).forEach(function(c){e.appendChild(c);});return e;}
@@ -763,9 +768,7 @@
     loaded.backdrop=backdrop;
     var canvas=root.document.createElement('canvas'),p=loaded.plan,c=palette(s,theme());canvas.width=p.width;canvas.height=p.height;
     draw(canvas.getContext('2d'),model,s,loaded,c,en?'en':'ar');
-    var blob=await new Promise(function(resolve,reject){canvas.toBlob(function(b){if(b)resolve(b);else reject(Error('Empty image'));},'image/png');});
-    if(!current()||request!==job)return;
-    file=new root.File([blob],'lorefy-'+model.kind+'-'+s.template+'-'+(page+1)+'.png',{type:'image/png'});if(url)root.URL.revokeObjectURL(url);url=root.URL.createObjectURL(blob);preview.src=url;
+    file=pngFile(canvas,'lorefy-'+model.kind+'-'+s.template+'-'+(page+1)+'.png');if(url)root.URL.revokeObjectURL(url);url=root.URL.createObjectURL(file);preview.src=url;
     status.textContent='';retry.hidden=true;lock();
     // The selected image is ready before we paint alternate template previews.
     lastRender={request:request,loaded:loaded,colors:c};
@@ -812,5 +815,5 @@
   }
   save.addEventListener('click',function(){deliver('save');});share.addEventListener('click',function(){deliver('share');});changed();return active;
  }
- return {templates:templates,fonts:fonts,normalize:normalize,settings:settings,palette:palette,plan:plan,pageCount:pageCount,loadPage:loadPage,draw:draw,buildFile:buildFile,kindLabel:kindLabel,open:open,currentProfile:currentProfile};
+ return {templates:templates,fonts:fonts,normalize:normalize,settings:settings,palette:palette,plan:plan,pageCount:pageCount,loadPage:loadPage,draw:draw,buildFile:buildFile,pngFile:pngFile,kindLabel:kindLabel,open:open,currentProfile:currentProfile};
 });
