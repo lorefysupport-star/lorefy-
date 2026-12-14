@@ -1,3 +1,31 @@
+-- Capture existing wearers once, before switching prices. A zero-cost receipt
+-- survives unequipping and uses spend_ink's existing duplicate protection.
+do $legacy$
+declare
+  definition text := pg_get_functiondef('private.owns_decoration(uuid,text)'::regprocedure);
+begin
+  if strpos(definition,'l.amount<=0')>0 then return; end if;
+  if strpos(definition,$match$l.reason='decoration' and l.ref=decoration and l.amount<0$match$)=0 then
+    raise exception 'Review decoration ownership before migrating free packs';
+  end if;
+  lock table public.user_state in share row exclusive mode;
+  alter table public.ink_ledger drop constraint ink_ledger_amount_check,
+    add constraint ink_ledger_amount_check check (
+      (amount<>0 and amount between -100000 and 100000) or
+      (amount=0 and reason='decoration' and ref in ('crafted-dawn','crafted-dusk','crafted-garden','crafted-patchwork'))
+    );
+  insert into public.ink_ledger(user_id,reason,ref,amount)
+    select distinct user_id,'decoration',art->>component,0
+    from (select user_id,private.reader_state_json(data->>'lorefy.user.profileDecoration.v1','{}') art
+          from public.user_state) worn
+    cross join unnest(array['frame','page','effect','nameplate','theme']) component
+    where art->>'ownerId'=user_id::text
+      and art->>component in ('crafted-dawn','crafted-dusk','crafted-garden','crafted-patchwork')
+    on conflict (user_id,reason,ref) do nothing;
+  execute replace(definition,'l.amount<0','l.amount<=0');
+end;
+$legacy$;
+
 -- The store now sells fourteen drawn packs for Ink, each at its own price. The four redrawn 'crafted-*' packs were free and
 -- are sold too. The six older Studio packs are no longer sold (nobody had bought one).
 -- create or replace keeps the existing grants: only the security-definer functions may call these.
