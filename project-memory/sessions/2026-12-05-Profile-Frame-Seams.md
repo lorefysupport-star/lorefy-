@@ -12,7 +12,7 @@ The owner asked to apply every frame to the profile, find what is wrong, and fix
 
 - Crafted and Halloween packs: clean at top and bottom.
 - The 12 original packs on the profile are drawn by the restored renderer
-  ([restoration](../../modules/lorefy-frame-restoration.js)). The ribbon joining each side rail to the
+  (restoration (`lorefy-frame-restoration.js`, removed 2026-12-14)). The ribbon joining each side rail to the
   crest was always 13px thick (`half:6.5`), while vine packs (amber, maple, woodland, twilight,
   midnight-bloom, night-gaze, crimson, signal-drift) have 1-3px rails. The 64px material strip of a few
   pixels of vine and leaves, blown up to 13px, showed as blurry bars and black smudges at the shoulders.
@@ -35,7 +35,7 @@ The owner asked to apply every frame to the profile, find what is wrong, and fix
 ## Evidence and limits
 
 - Tests: [frame motion](../../tests/frame-motion.test.js) (seams avoid leaves, uniform pieces, only 1px
-  columns stretch, art centre centred) and [restoration](../../tests/frame-restoration.test.js) (thin vine
+  columns stretch, art centre centred) and restoration (`frame-restoration.test.js`, removed 2026-12-14) (thin vine
   thin, wide ribbon 6.5, no measurement keeps 6.5). Full suite 3760/3760.
 - Headless Chromium sweeps of the profile with every pack: Arabic/English, dark/light, 320/390/440px,
   normal/immersive/reader; no page errors or horizontal overflow. Not tested on a device.

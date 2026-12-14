@@ -652,3 +652,33 @@ approved a mockup plus a gaming-app reference (upcoming, new releases, friends, 
 - Earned feathers are solid, unearned ones a faint outline; the rule is at the end of `styles/lorefy-ios-controls.css`.
 - The review publish button now uses the same fill as the other primary buttons. Home quote scores got the feather.
 - Local only: not committed, pushed or built; not checked on a real phone.
+
+## 2026-12-14: six living Studio packs (Gemini art, local only)
+
+- Owner's request: more Ink packs like the last batch, made with Gemini, three cute and three winter, motion first.
+- `mochi-cat`, `berry-bear`, `bubble-axolotl`, `snow-penguin`, `frost-stag`, `snow-village`; 600 Ink, all five parts. Listed before the older Studio packs.
+- Art: Gemini painted on flat green: an empty ring, each character alone in two aligned poses, an emblem and a corner. Keyed to
+  `launch/decorations/studio/<art>-{back,cast,emblem,corner}.webp`. `cast` is a sheet: one row per character, pose A then pose B.
+- Motion: `cast[].act` in `modules/lorefy-decoration-studio.js` (greet, peek, nap, doze, blink, swim, slide); `SCENES` adds cup steam,
+  antler light, chimney smoke and lit windows; `trip` sends a character across the profile effect every 18 s.
+- Price list: `supabase/migrations/20261213120000_studio_living_packs.sql` is NOT applied. Until it is, the live server refuses to sell the six ids.
+- Pins `20261214-living-01`, cache `lorefy-v752-living-01`. Not tried on a real phone.
+
+## 2026-12-14: Discord-style decoration packs
+
+- `modules/lorefy-live-studio.js` (new) holds eight drawn packs: garden, patchwork, dawn and dusk were redrawn from zero (same ids, still free), and frog-hat, baby-dragon, mushroom-elf and space-cat are new (600 Ink). Each has a 16-picture character sheet, moving parts and a 3 x 3 kit in `launch/decorations/live/`, and all five parts (frame, page, effect, nameplate, theme).
+- The kitten, bear, axolotl, penguin and fox of the earlier living packs now act through 16 drawn pictures (`launch/decorations/studio/*-play.webp`); the stag has only code motion.
+- The old elf and crochet code and their four atlases were deleted. `lorefy-crafted-motion.js` now serves witch, moon, ink and theatre only.
+- Art: Gemini and Antigravity drew the first five packs; ChatGPT drew dragon, mushroom, space cat and the five sheets after their quota ran out.
+- `20261213120000_studio_living_packs.sql` was extended and is NOT applied: until it is, the four new packs cannot be bought and visitors do not see the effect, nameplate and theme of the redrawn free packs.
+- The "new" badge moved from the picture to the price row, because characters sit in every corner of the picture.
+
+## 2026-12-14 Ink prices for the fourteen drawn packs, every older frame removed (local, not committed)
+
+- Owner's request: these frames are bought with Ink at different prices, and all old frames go.
+- The store sells only the fourteen packs of `modules/lorefy-decoration-studio.js` (300 to 900 Ink). `crafted-garden`, `crafted-patchwork`, `crafted-dawn` and `crafted-dusk` were free and are sold now.
+- Removed: the six older Studio packs, crafted objects, Halloween, elven, atelier, the twelve `original-*`, pfpvibes and the first three, with their art, renderers, App Store purchase screen code, QA pages and tests. A saved old id normalizes to nothing, so the profile simply has no frame.
+- Kept: `LorefyPurchases.swift`, the `decoration-purchases` function and the purchase tables.
+- `supabase/migrations/20261214120000_studio_ink_packs.sql` is NOT applied. It sets the fourteen prices, hides unbought packs from visitors, and takes an unbought once-free pack off quietly so that installed older apps can still sync. Apply it together with the release; until then buying the new packs is refused without charging.
+- Read-only check on both projects: nobody had bought an old pack with money; on Mumbai nobody had bought one with Ink.
+- Store columns now follow the store width (`@container lf-store`), so a phone preview in a wide window keeps two columns and the New badge no longer covers the price. Cache `lorefy-v755-ink-02`.

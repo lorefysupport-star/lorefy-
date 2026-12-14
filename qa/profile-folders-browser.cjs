@@ -87,9 +87,9 @@ async function shot(page,name) {
           id:'sample-'+(start+i),name,image:location.origin+paths[i]+'?v='+(start+i)
         }));
         const items=makeItems(['Berserk','Reading Scene','Dusk','Collection Atlas'],
-          ['/assets/home/berserk-home-v1.webp','/launch/brand/lorefy-reading-scene.jpg','/launch/decorations/crafted/dusk.webp','/launch/shop/lorefy-collection-atlas.jpg']);
+          ['/assets/home/berserk-home-v1.webp','/launch/brand/lorefy-reading-scene.jpg','/launch/decorations/live/dusk-kit.webp','/launch/decorations/studio/village-back.webp']);
         const characters=makeItems(['Witch','Moon','Ink','Theatre'],
-          ['/launch/decorations/crafted/witch.webp','/launch/decorations/crafted/moon.webp','/launch/decorations/crafted/ink.webp','/launch/decorations/crafted/theatre.webp'],4);
+          ['/launch/decorations/studio/mochi-back.webp','/launch/decorations/studio/berry-back.webp','/launch/decorations/studio/stag-back.webp','/launch/decorations/studio/penguin-back.webp'],4);
         localStorage.setItem(LorefyProfileSections.KEY,JSON.stringify([
           {id:'long-list',name:en?'Books worth coming back to on a rainy weekend':'أعمال أرجع لها كل ما اشتقت لأجوائها',description:en?'Stories that stayed with me.':'قصص ظلت في ذاكرتي.',isPublic:true,items},
           {id:'private-empty',name:en?'Character notes':'ملاحظات الشخصيات',kind:'characters',isPublic:false,items:[]},

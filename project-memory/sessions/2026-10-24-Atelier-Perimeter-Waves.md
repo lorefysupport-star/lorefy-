@@ -11,7 +11,7 @@ Local source only. No push, build, release upload or production enablement.
 
 ## Implementation
 
-- [Renderer](../../modules/lorefy-motion-atelier.js) reuses each approved full
+- Renderer (`lorefy-motion-atelier.js`, removed 2026-12-14) reuses each approved full
   header ribbon for the side/footer material. The old stretched static page body
   and its size-dependent page cache are removed from Atelier rendering.
 - A bounded329-point perimeter follows the left rail, rounded bottom-left corner,
@@ -30,7 +30,7 @@ Local source only. No push, build, release upload or production enablement.
 
 ## Verification
 
-- [Eight Atelier tests](../../tests/motion-atelier.test.js), including the new
+- Eight Atelier tests (`motion-atelier.test.js`, removed 2026-12-14), including the new
   regression observed failing before implementation. Six materials x three sizes
   x25 timestamps check bounds, finite coordinates, connected corners, changing
   left/right/footer poses, loop continuity and bounded mesh work.

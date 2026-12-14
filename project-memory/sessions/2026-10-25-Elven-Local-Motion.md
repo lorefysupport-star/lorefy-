@@ -33,9 +33,9 @@ generation was performed. Existing avatars/banners and previous packs are preser
 
 ## Implementation
 
-- [Source rig definitions](../../qa/elf-motion/rig-source.json) describe original
+- Source rig definitions (`rig-source.json`, removed 2026-12-14) describe original
   source-pixel regions/pivots for exactly1A-1C and2A-2C.
-- [Deterministic extraction](../../tools/extract-elven-art.ps1) separates the
+- Deterministic extraction (`extract-elven-art.ps1`, removed 2026-12-14) separates the
   original two approved comparison sheets by alpha components. The one joined
   woodland avatar/page component has an explicit source-space separation line.
   Antialiased edges are retained, almost-transparent backdrop pixels excluded.
@@ -43,7 +43,7 @@ generation was performed. Existing avatars/banners and previous packs are preser
   Portrait calibration uses a distance field and720-ray alpha validation, with a
   further4px clearance. Thin chains/jewels make some apertures narrower than.4;
   only the new local catalog permits.35. Old catalog geometry rules are unchanged.
-- [Elven renderer](../../modules/lorefy-elven-motion.js) caches a fixed base plus
+- Elven renderer (`lorefy-elven-motion.js`, removed 2026-12-14) caches a fixed base plus
   four/five independently cropped pieces per pack. Feathered attachment masks
   and fixed ear roots avoid hard cut lines. No entire-PNG rotation or wobble.
 - Ear pairs have separately delayed intermittent twitches below3.2degrees, long
@@ -61,9 +61,9 @@ generation was performed. Existing avatars/banners and previous packs are preser
   Live/remote/duplicate inputs are rejected. Existing Atelier and paid/beta packs
   remain unchanged. Account media is not replaced; no production ID projection.
 - Existing articulated-rim identity clearance also applies to Elven packs.
-- [Live gallery](../../qa/elf-motion.html) displays six moving PFPs and the real
+- Live gallery (`elf-motion.html`, removed 2026-12-14) displays six moving PFPs and the real
   public-profile component in normal/immersive/reader layouts with light/dark
-  controls. [Focused QA](../../qa/avatar-animation.html) supports the elven
+  controls. Focused QA (`avatar-animation.html`, removed 2026-12-14) supports the elven
   collection and exports a local recording of the actual renderer.
 - Original concept gallery links to the live gallery; the old ear-only study is
   retained as historical QA, not the current runtime implementation.

@@ -23,18 +23,18 @@ Apple upload, cloud migration, purchase or real-account write occurred.
 
 ## Implementation
 
-- [Frame directions](../../tools/frame-restoration-spec.json) assign material/
+- Frame directions (`frame-restoration-spec.json`, removed 2026-12-14) assign material/
   character action families to all39 unchanged IDs. The deterministic
-  [preprocessor](../../tools/prepare-frame-restoration.ps1) derives normalized
+  preprocessor (`prepare-frame-restoration.ps1`, removed 2026-12-14) derives normalized
   transparent avatars and72-point inner-rim photo contours from existing source
   art. Sources are retained unchanged. Rotor materials have circular clearance.
-- [Restoration renderer](../../modules/lorefy-frame-restoration.js) uses cached
+- Restoration renderer (`lorefy-frame-restoration.js`, removed 2026-12-14) uses cached
   connected texture skins for ears/tails, wings, reaching, breathing, flame/water
   displacement, mechanical rotation, local eye closure and other material modes.
   Eye regions are detected from bounded white components; the source drawing is
   retained, not replaced with a new procedural face. These are raster deformation
   rigs, not hand-authored character sprite animations or physical fluid simulation.
-- [Shared bitmap core](../../modules/lorefy-bitmap-rig.js) is reused by the elf
+- Shared bitmap core (`lorefy-bitmap-rig.js`, removed 2026-12-14) is reused by the elf
   renderer, preserving its existing authored poses. No new package or private
   runtime animation loop is introduced.
 - Page rails follow continuous top/side/footer curves using cached original
@@ -57,7 +57,7 @@ Apple upload, cloud migration, purchase or real-account write occurred.
 
 - Full suite: **2475 passed, zero failed**. New regressions were observed failing
   before repair: missing restoration, asymmetric inset, manifest retry and eager
-  offscreen allocation. See [restoration tests](../../tests/frame-restoration.test.js)
+  offscreen allocation. See restoration tests (`frame-restoration.test.js`, removed 2026-12-14)
   and [header tests](../../tests/profile-header-extent.test.js).
 -306 browser cases cover all51 frames (39 restored plus both six-pack local
   batches), three layouts and widths320/440. Arabic/light and English/dark cases
@@ -74,7 +74,7 @@ Apple upload, cloud migration, purchase or real-account write occurred.
   storefront opened with the existing offered membership. No real user data was
   edited and no live owner/visitor persistence guarantee is inferred.
 - Actual renderer video exports were recorded for Ribbon Bunny and Moth Lantern.
-  The local comparison gallery is [Frame Restoration](../../qa/frame-restoration.html).
+  The local comparison gallery is Frame Restoration (`frame-restoration.html`, removed 2026-12-14).
 - Test logs, screenshots,306-case JSON, pixel counts and video are outside the
   repository under this chat's `artifacts/frame-restoration-*`,
   `all-frame-layout-matrix.json`, `restored-frame-*` and `restored-*` files.

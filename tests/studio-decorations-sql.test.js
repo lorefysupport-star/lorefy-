@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const { PGlite } = require('@electric-sql/pglite');
 const read = file => fs.readFileSync('supabase/migrations/' + file, 'utf8');
 const A = '11111111-1111-4111-8111-111111111111', B = '22222222-2222-4222-8222-222222222222';
-const DRAGON = 'studio-ink-dragon';
+const DRAGON = 'studio-baby-dragon';
 let db;
 
 test.before(async () => {
@@ -32,6 +32,7 @@ test.before(async () => {
   await db.exec(read('20261102190000_halloween_profile_artwork.sql'));
   await db.exec(read('20261104184233_crafted_profile_artwork.sql'));
   await db.exec(read('20261205120000_studio_decorations.sql'));
+  await db.exec(read('20261214120000_studio_ink_packs.sql'));
   await db.exec(`create trigger guard_paid_decorations before insert or update of data on public.user_state for each row execute function private.guard_paid_decorations();
     insert into auth.users values ('${A}'), ('${B}'); insert into public.profiles values ('${A}'), ('${B}');`);
 });
@@ -48,32 +49,53 @@ const choose = (user, pack) => db.query('insert into public.user_state values ($
   [user, JSON.stringify({ 'lorefy.user.profileDecoration.v1': JSON.stringify({ ownerId: user, frame: pack, page: pack, effect: pack, nameplate: pack, theme: pack }) })]);
 const artwork = (viewer, profile) => as(viewer, 'select public.get_public_profile_artwork($1) v', [profile]).then(r => r.v);
 
-test('a Studio pack costs 600 ink once; a second tap is free and unknown packs are refused', async () => {
+test('a pack costs its own price once; a second tap is free and unknown packs are refused', async () => {
   await assert.rejects(spend(A, 'decoration', DRAGON), /Not enough ink/);
-  await grant(A, 700);
+  await grant(A, 900);
   assert.equal(await spend(A, 'decoration', DRAGON), 100);
   assert.equal(await spend(A, 'decoration', DRAGON), 100, 'buying again charges nothing');
-  await grant(A, 600);
-  assert.equal(await spend(A, 'decoration', 'studio-star-grimoire'), 100, 'painted packs are sold too');
+  await grant(A, 550);
+  assert.equal(await spend(A, 'decoration', 'crafted-garden'), 100, 'the packs that used to be free are sold too');
   await assert.rejects(spend(A, 'decoration', 'studio-made-up'), /Unknown decoration/);
-  await assert.rejects(spend(A, 'decoration', 'observatory'), /Unknown decoration/);
+  await assert.rejects(spend(A, 'decoration', 'studio-ink-dragon'), /Unknown decoration/);
   const today = (await db.query(`select to_char(current_date, 'YYYY-MM-DD') d`)).rows[0].d;
   assert.equal(await spend(A, 'freeze', today), 70, 'streak freezes still cost 30');
   await assert.rejects(spend(A, 'gift', DRAGON), /Unknown item/);
+});
+
+test('the server sells every Studio pack the store shows, at the same price', async () => {
+  for (const pack of require('../modules/lorefy-decoration-studio.js').packs)
+    assert.equal((await db.query('select private.studio_price($1) v', [pack.id])).rows[0].v, pack.inkPrice, pack.id);
+  for (const gone of ['studio-ink-dragon', 'crafted-witch', 'observatory'])
+    assert.equal((await db.query('select private.studio_price($1) v', [gone])).rows[0].v, null, gone);
+  await assert.rejects(as(A, "select private.studio_price('studio-mochi-cat')"), /permission denied/);
+});
+
+test('a once-free pack worn without buying comes off quietly and never blocks the rest of the sync', async () => {
+  const nothing = { frame: null, page: null, effect: null, nameplate: null, theme: null }, id = 'crafted-dusk';
+  await db.query('insert into public.user_state values ($1, $2::jsonb)', [A, JSON.stringify({ progress: 'kept', 'lorefy.user.profileDecoration.v1': JSON.stringify({ ownerId: A, frame: id, page: id }) })]);
+  const { data } = (await db.query('select data from public.user_state where user_id = $1', [A])).rows[0];
+  assert.equal(data.progress, 'kept');
+  assert.equal(JSON.parse(data['lorefy.user.profileDecoration.v1']).frame, null);
+  await db.exec('alter table public.user_state disable trigger guard_paid_decorations');
+  try { await choose(B, id); } finally { await db.exec('alter table public.user_state enable trigger guard_paid_decorations'); }
+  assert.deepEqual((await artwork(A, B)).profile_decoration, nothing, 'visitors do not see an unbought one');
+  await grant(A, 750); await spend(A, 'decoration', id); await choose(A, id);
+  assert.deepEqual((await artwork(B, A)).profile_decoration, { frame: id, page: id, effect: id, nameplate: id, theme: id });
 });
 
 test('every part of an unbought Studio pack is refused on save, and accepted after buying', async () => {
   await assert.rejects(choose(A, DRAGON), /Verified decoration purchase required/);
   await assert.rejects(db.query('insert into public.user_state values ($1, $2::jsonb)', [A, JSON.stringify({ 'lorefy.user.profileDecoration.v1': JSON.stringify({ ownerId: A, theme: DRAGON }) })]),
     /Verified decoration purchase required/, 'the theme alone is guarded too');
-  await grant(A, 600);
+  await grant(A, 800);
   await spend(A, 'decoration', DRAGON);
   await choose(A, DRAGON);
   await assert.rejects(choose(B, DRAGON), /Verified decoration purchase required/, 'another reader\'s purchase does not count');
 });
 
 test('the public profile shows all five parts of a bought pack', async () => {
-  await grant(A, 600);
+  await grant(A, 800);
   await spend(A, 'decoration', DRAGON);
   await choose(A, DRAGON);
   assert.deepEqual((await artwork(B, A)).profile_decoration, { frame: DRAGON, page: DRAGON, effect: DRAGON, nameplate: DRAGON, theme: DRAGON });

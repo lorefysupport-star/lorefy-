@@ -14,8 +14,8 @@ aliases: ["إصلاح الإطارات"]
 7. Synchronize changed runtime source into both generated trees and run the relevant suite and browser matrices.
 8. Save screenshots and actual counts with the source reference. Native safe-area checks in a browser are not physical-device certification.
 
-Source: [frame QA](../../qa/frame-chrome-browser.cjs),
-[all-profile search QA](../../qa/all-profile-banner-browser.cjs),
+Source: frame QA (`frame-chrome-browser.cjs`, removed 2026-12-14),
+all-profile search QA (`all-profile-banner-browser.cjs`, removed 2026-12-14),
 [public layout QA](../../qa/public-profile-layout-browser.cjs).
 
 [[00-Home]] | [[05-Verification]] | [[templates/Bug]]

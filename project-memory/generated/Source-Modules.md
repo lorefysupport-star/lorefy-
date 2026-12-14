@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-13T20:13:30.597Z
-Source commit: 2fe82785b4111b74002d8ccb4d4b2bd03b923455
+Observed: 2026-12-14T01:15:41.498Z
+Source commit: 111a1f28732aebac69307e12a62751313266b76b
 
 # Modules Source Inventory
 
@@ -15,9 +15,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-api-catalog.js](../../modules/lorefy-api-catalog.js) (78478 bytes)
 - [modules/lorefy-arabic-enrichment-loader.js](../../modules/lorefy-arabic-enrichment-loader.js) (4351 bytes)
 - [modules/lorefy-author-page.js](../../modules/lorefy-author-page.js) (72950 bytes)
-- [modules/lorefy-avatar-rig.js](../../modules/lorefy-avatar-rig.js) (8522 bytes)
 - [modules/lorefy-bibliographic-overrides.js](../../modules/lorefy-bibliographic-overrides.js) (17036 bytes)
-- [modules/lorefy-bitmap-rig.js](../../modules/lorefy-bitmap-rig.js) (4436 bytes)
 - [modules/lorefy-book-series.js](../../modules/lorefy-book-series.js) (10865 bytes)
 - [modules/lorefy-catalog-data.js](../../modules/lorefy-catalog-data.js) (12655 bytes)
 - [modules/lorefy-catalog-detail-cache.js](../../modules/lorefy-catalog-detail-cache.js) (1069 bytes)
@@ -39,23 +37,14 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-community.js](../../modules/lorefy-community.js) (204690 bytes)
 - [modules/lorefy-cover-api.js](../../modules/lorefy-cover-api.js) (36801 bytes)
 - [modules/lorefy-cover-media.js](../../modules/lorefy-cover-media.js) (9547 bytes)
-- [modules/lorefy-crafted-crochet.js](../../modules/lorefy-crafted-crochet.js) (3153 bytes)
-- [modules/lorefy-crafted-elves.js](../../modules/lorefy-crafted-elves.js) (3311 bytes)
-- [modules/lorefy-crafted-motion.js](../../modules/lorefy-crafted-motion.js) (8491 bytes)
-- [modules/lorefy-crafted-objects.js](../../modules/lorefy-crafted-objects.js) (4642 bytes)
 - [modules/lorefy-data-proxy.js](../../modules/lorefy-data-proxy.js) (4935 bytes)
-- [modules/lorefy-decoration-billing.js](../../modules/lorefy-decoration-billing.js) (4820 bytes)
-- [modules/lorefy-decoration-studio.js](../../modules/lorefy-decoration-studio.js) (32074 bytes)
+- [modules/lorefy-decoration-studio.js](../../modules/lorefy-decoration-studio.js) (22404 bytes)
 - [modules/lorefy-design-system.js](../../modules/lorefy-design-system.js) (14847 bytes)
-- [modules/lorefy-elven-motion.js](../../modules/lorefy-elven-motion.js) (12045 bytes)
 - [modules/lorefy-explore-enhancements.js](../../modules/lorefy-explore-enhancements.js) (21541 bytes)
 - [modules/lorefy-explore-studio.js](../../modules/lorefy-explore-studio.js) (115110 bytes)
-- [modules/lorefy-frame-motion.js](../../modules/lorefy-frame-motion.js) (19462 bytes)
-- [modules/lorefy-frame-restoration.js](../../modules/lorefy-frame-restoration.js) (20840 bytes)
+- [modules/lorefy-frame-motion.js](../../modules/lorefy-frame-motion.js) (6082 bytes)
 - [modules/lorefy-friend-activity.js](../../modules/lorefy-friend-activity.js) (13551 bytes)
 - [modules/lorefy-growth-features.js](../../modules/lorefy-growth-features.js) (405996 bytes)
-- [modules/lorefy-halloween-art.js](../../modules/lorefy-halloween-art.js) (5369 bytes)
-- [modules/lorefy-halloween-motion.js](../../modules/lorefy-halloween-motion.js) (7748 bytes)
 - [modules/lorefy-home-cinema.js](../../modules/lorefy-home-cinema.js) (10353 bytes)
 - [modules/lorefy-home-rails.js](../../modules/lorefy-home-rails.js) (25324 bytes)
 - [modules/lorefy-i18n.js](../../modules/lorefy-i18n.js) (44757 bytes)
@@ -67,14 +56,11 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-library-media.js](../../modules/lorefy-library-media.js) (4321 bytes)
 - [modules/lorefy-library-studio.js](../../modules/lorefy-library-studio.js) (14510 bytes)
 - [modules/lorefy-library-view.js](../../modules/lorefy-library-view.js) (28400 bytes)
+- [modules/lorefy-live-studio.js](../../modules/lorefy-live-studio.js) (24020 bytes)
 - [modules/lorefy-local-redesign.js](../../modules/lorefy-local-redesign.js) (1219 bytes)
-- [modules/lorefy-motion-atelier.js](../../modules/lorefy-motion-atelier.js) (9895 bytes)
 - [modules/lorefy-notification-center.js](../../modules/lorefy-notification-center.js) (16544 bytes)
 - [modules/lorefy-notification-settings.js](../../modules/lorefy-notification-settings.js) (12319 bytes)
 - [modules/lorefy-open-catalog.js](../../modules/lorefy-open-catalog.js) (9150 bytes)
-- [modules/lorefy-original-autumn.js](../../modules/lorefy-original-autumn.js) (6846 bytes)
-- [modules/lorefy-original-illustrated.js](../../modules/lorefy-original-illustrated.js) (8213 bytes)
-- [modules/lorefy-original-original.js](../../modules/lorefy-original-original.js) (4424 bytes)
 - [modules/lorefy-page-refresh.js](../../modules/lorefy-page-refresh.js) (10535 bytes)
 - [modules/lorefy-photo-framer.js](../../modules/lorefy-photo-framer.js) (9221 bytes)
 - [modules/lorefy-preview-cleanup.js](../../modules/lorefy-preview-cleanup.js) (3491 bytes)
@@ -84,7 +70,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-profile-header.js](../../modules/lorefy-profile-header.js) (9273 bytes)
 - [modules/lorefy-profile-layout.js](../../modules/lorefy-profile-layout.js) (2842 bytes)
 - [modules/lorefy-profile-sections.js](../../modules/lorefy-profile-sections.js) (62448 bytes)
-- [modules/lorefy-profile-shop.js](../../modules/lorefy-profile-shop.js) (100800 bytes)
+- [modules/lorefy-profile-shop.js](../../modules/lorefy-profile-shop.js) (71180 bytes)
 - [modules/lorefy-public-appearance.js](../../modules/lorefy-public-appearance.js) (4446 bytes)
 - [modules/lorefy-public-profile.js](../../modules/lorefy-public-profile.js) (42226 bytes)
 - [modules/lorefy-reader-layout.js](../../modules/lorefy-reader-layout.js) (30537 bytes)

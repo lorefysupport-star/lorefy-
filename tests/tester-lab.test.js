@@ -3,7 +3,7 @@ const root=path.join(__dirname,'..');
 test('Noura previews the bunny bundle without changing the other readers',()=>{
   const data=require('../qa/tester-data.js');
   const noura=data.profiles.find(p=>p.username==='test_noura');
-  assert.deepEqual(noura.profile_decoration,{frame:'pfpvibes-bunny-hug',page:'pfpvibes-bunny-hug',effect:'pfpvibes-bunny-hug'});
+  assert.deepEqual(noura.profile_decoration,{frame:'crafted-garden',page:'crafted-garden',effect:'crafted-garden'});
   assert.ok(data.profiles.filter(p=>p!==noura).every(p=>!p.profile_decoration));
 });
 test('ten local testers have distinct identities, artwork, libraries, ratings and top lists',()=>{

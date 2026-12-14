@@ -25,14 +25,14 @@ art and its own Canvas renderer, not downloaded Discord assets.
 
 ## Source
 
-- [Renderer](../../modules/lorefy-motion-atelier.js): periodic twelve-second poses,
+- Renderer (`lorefy-motion-atelier.js`, removed 2026-12-14): periodic twelve-second poses,
   overlapping raster-strip deformation and independent bitmap ornaments. Ink
   flows; stars rotate; sakura sways; water ripples; circuits get a traveling
   displacement; paper flutters. Page composition is cached with bounded entries.
-- [Extraction](../../tools/extract-motion-atelier.ps1): splits transparent atlases,
+- Extraction (`extract-motion-atelier.ps1`, removed 2026-12-14): splits transparent atlases,
   extracts alpha-connected ornaments and measures safe portrait apertures. Sparse
   page parts reuse matching avatar ornaments instead of generic particles.
-- [Catalog](../../qa/motion-atelier/collections.json): six known IDs only on local
+- Catalog (`collections.json`, removed 2026-12-14): six known IDs only on local
   demo with decorationLab=1. [Shop](../../modules/lorefy-profile-shop.js) rejects
   duplicate IDs, remote paths, live backend and production hosts. Existing paid
   catalog validation, billing and server appearance whitelist are unchanged.
@@ -40,13 +40,13 @@ art and its own Canvas renderer, not downloaded Discord assets.
   preference bypass, shared page geometry and material-preserving connectors.
   [CSS](../../styles/lorefy-frame-motion.css) reserves thick-rim identity space,
   stacks narrow panoramic identity and clears Reader biographies.
-- [Gallery](../../qa/motion-atelier.html): six animated previews and a public
+- Gallery (`motion-atelier.html`, removed 2026-12-14): six animated previews and a public
   fixture with three layouts and light/dark choices. [Header QA](../../qa/profile-header.html)
   accepts motion=reduced. QA artwork remains local, not release-enabled/bundled.
 
 ## Evidence
 
-- [Tests](../../tests/motion-atelier.test.js): distinct bounded periodic poses,
+- Tests (`motion-atelier.test.js`, removed 2026-12-14): distinct bounded periodic poses,
   real mount timestamp behavior under reduced motion, catalog gates and assets.
 - All six avatar canvases were nonblank and advanced. Two real screenshots
   changed3379/2062/2279/3958/1916/2778 sampled rim pixels above20 total RGB delta.

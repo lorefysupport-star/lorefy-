@@ -19,7 +19,7 @@ a new authorized migration. Do not silently restore prices from older README
 or paid-product notes; do not reinterpret free as a permanent entitlement.
 
 Sources: [audit and deployment limits](../../docs/FEATURE_AUDIT_20261011.md),
-[current catalog](../../launch/decorations/originals/catalog.json),
+current catalog (`catalog.json`, removed 2026-12-14),
 [shop](../../modules/lorefy-profile-shop.js).
 
 [[00-Home]] | [[06-Known-Risks]] | [[05-Verification]]

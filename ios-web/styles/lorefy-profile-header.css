@@ -39,7 +39,7 @@ html .lf-app.lf-app .lf-customize-banner::after {
     color-mix(in srgb,var(--ui-bg) 75%,transparent) var(--profile-preview-textStart,70%),
     color-mix(in srgb,var(--ui-bg) 80%,transparent) var(--profile-preview-fadeEnd,92%),var(--ui-bg) 100%);
 }
-html .lf-app.lf-app :is(#lf-profile-header,[data-profile-layout='reader']).has-original-page-decoration .lf-reader-layout-toolbar {
+html .lf-app.lf-app :is(#lf-profile-header,[data-profile-layout='reader']).has-page-decoration .lf-reader-layout-toolbar {
   min-height: max(calc(var(--nc-top,0px) + 56px),var(--profile-frame-banner-top,0px));
   align-items: flex-start;
 }

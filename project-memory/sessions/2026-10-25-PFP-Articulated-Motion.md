@@ -13,8 +13,8 @@ no push, native build, service changes or production pack enablement.
 
 ## Implementation
 
-- New [PFP rig](../../modules/lorefy-avatar-rig.js) is separate from the shared
-  [Atelier renderer](../../modules/lorefy-motion-atelier.js). It receives the same
+- New PFP rig (`lorefy-avatar-rig.js`, removed 2026-12-14) is separate from the shared
+  Atelier renderer (`lorefy-motion-atelier.js`, removed 2026-12-14). It receives the same
   shared scheduler time. No private runtime loop, framework or new dependency.
 - Removed whole-image horizontal strip wobble from the avatar branch. That branch
   now clips the protected portrait aperture and draws independently cached layers.
@@ -35,7 +35,7 @@ no push, native build, service changes or production pack enablement.
   channels support separate illustrated parts. This is not a complete character
   animation editor; future cats/eyes/tails still require appropriate artwork and
   authored joints/poses. No claim that such a collection has been created.
-- [Focused QA](../../qa/avatar-animation.html) displays a larger single PFP and
+- Focused QA (`avatar-animation.html`, removed 2026-12-14) displays a larger single PFP and
   six selections. Its optional local video export renders the actual code at
  640x640, preserving the same center-cover portrait crop as the live view.
   Recording's temporary loop is confined to this QA page, not app runtime.
@@ -45,7 +45,7 @@ no push, native build, service changes or production pack enablement.
 
 ## Verification
 
-- [Rig tests](../../tests/avatar-rig.test.js) observed failing before implementation:
+- Rig tests (`avatar-rig.test.js`, removed 2026-12-14) observed failing before implementation:
   missing layer rig, insufficient crest overlap/feather masks and zero-phase flow
   blinking. Four rig tests now cover independent action timelines, bounds, loop
   joins, feather masks, unknown styles and script/export integration.

@@ -38,11 +38,11 @@ catalog enablement, real account write or original media replacement.
 
 ## Source and Verification
 
-- [Renderer](../../modules/lorefy-elven-motion.js),
+- Renderer (`lorefy-elven-motion.js`, removed 2026-12-14),
   [catalog/decorator](../../modules/lorefy-profile-shop.js),
   [scoped geometry](../../styles/lorefy-frame-motion.css),
-  [deterministic extraction](../../tools/extract-elven-art.ps1),
-  [regressions](../../tests/elven-motion.test.js).
+  deterministic extraction (`extract-elven-art.ps1`, removed 2026-12-14),
+  regressions (`elven-motion.test.js`, removed 2026-12-14).
 - Two new regression tests failed before the fix, then passed. Full suite:
   **2468 passed, zero failed**. Cache version is `lorefy-v581-elven-repairs`.
 - 36 current browser cases: six packs, normal/immersive/reader, widths320/440.

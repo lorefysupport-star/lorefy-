@@ -19,7 +19,7 @@
 </head><body><div class="lf-app"><div id="root"></div></div>
 <script src="../vendor/react.production.min.js"></script>
 <script src="../vendor/react-dom.production.min.js"></script>
-<script>window.NenIcons={};window.LorefyBackend={mode:'demo',user:{id:'header-fixture-viewer'}};window.LOREFY_RELEASE={betaProfileDecorations:true};</script>
+<script>window.NenIcons={};window.LorefyBackend={mode:'demo',user:{id:'header-fixture-viewer'}};</script>
 <script src="../modules/lorefy-design-system.js"></script>
 <script src="../modules/lorefy-public-appearance.js"></script>
 <script src="../modules/lorefy-profile-layout.js"></script>
@@ -27,20 +27,8 @@
 <script src="../modules/lorefy-book-showcase.js"></script>
 <script src="../modules/lorefy-public-profile.js"></script>
 <script src="../modules/lorefy-frame-motion.js"></script>
-<script src="../modules/lorefy-bitmap-rig.js"></script>
-<script src="../modules/lorefy-frame-restoration.js"></script>
-<script src="../modules/lorefy-original-illustrated.js"></script>
-<script src="../modules/lorefy-original-autumn.js"></script>
-<script src="../modules/lorefy-original-original.js"></script>
-<script src="../modules/lorefy-avatar-rig.js"></script>
-<script src="../modules/lorefy-motion-atelier.js"></script>
-<script src="../modules/lorefy-elven-motion.js"></script>
-<script src="../modules/lorefy-halloween-art.js"></script>
-<script src="../modules/lorefy-halloween-motion.js"></script>
-<script src="../modules/lorefy-crafted-objects.js"></script>
-<script src="../modules/lorefy-crafted-elves.js"></script>
-<script src="../modules/lorefy-crafted-crochet.js"></script>
-<script src="../modules/lorefy-crafted-motion.js"></script>
+<script src="../modules/lorefy-live-studio.js"></script>
+<script src="../modules/lorefy-decoration-studio.js"></script>
 <script src="../modules/lorefy-profile-shop.js"></script>
 <script src="../modules/lorefy-profile-header.js"></script>
 <script>
@@ -70,5 +58,4 @@ const render=()=>headerRoot.render(React.createElement(LorefyPublicProfile,{
  reviews:[],workById:id=>stress||favorites?{id,title:'QA work '+String(id).replace('qa-','').padStart(4,'0'),cover:art,type:'Manga'}:null,cover:()=>art,onBack(){},onWork(){}
 }));
 render();
-window.addEventListener('lorefy:profile-shop-catalog-ready',render,{once:true});
 </script></body></html>

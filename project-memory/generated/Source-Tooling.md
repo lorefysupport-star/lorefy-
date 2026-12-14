@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-13T20:13:30.597Z
-Source commit: 2fe82785b4111b74002d8ccb4d4b2bd03b923455
+Observed: 2026-12-14T01:15:41.498Z
+Source commit: 111a1f28732aebac69307e12a62751313266b76b
 
 # Tooling Source Inventory
 
@@ -33,10 +33,9 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/build-ios-simulator-local.sh](../../tools/build-ios-simulator-local.sh) (1281 bytes)
 - [tools/build-lucide-runtime.js](../../tools/build-lucide-runtime.js) (1307 bytes)
 - [tools/build-runtime-catalog.js](../../tools/build-runtime-catalog.js) (11808 bytes)
-- [tools/build-tester-lab.mjs](../../tools/build-tester-lab.mjs) (6181 bytes)
+- [tools/build-tester-lab.mjs](../../tools/build-tester-lab.mjs) (6169 bytes)
 - [tools/bump-preview-readers-assets.mjs](../../tools/bump-preview-readers-assets.mjs) (951 bytes)
 - [tools/bump-public-appearance-assets.mjs](../../tools/bump-public-appearance-assets.mjs) (1432 bytes)
-- [tools/bundle-beta-decorations.mjs](../../tools/bundle-beta-decorations.mjs) (1051 bytes)
 - [tools/catalog-bulk-core.js](../../tools/catalog-bulk-core.js) (3812 bytes)
 - [tools/catalog-expansion-core.js](../../tools/catalog-expansion-core.js) (7681 bytes)
 - [tools/catalog-import-lock.js](../../tools/catalog-import-lock.js) (676 bytes)
@@ -49,9 +48,6 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/enrich-gcd-series.cjs](../../tools/enrich-gcd-series.cjs) (8896 bytes)
 - [tools/enrich-mangadex-links.js](../../tools/enrich-mangadex-links.js) (1521 bytes)
 - [tools/enrich-wikipedia-synopses.cjs](../../tools/enrich-wikipedia-synopses.cjs) (12248 bytes)
-- [tools/extract-atelier-headers.ps1](../../tools/extract-atelier-headers.ps1) (1639 bytes)
-- [tools/extract-elven-art.ps1](../../tools/extract-elven-art.ps1) (7788 bytes)
-- [tools/extract-motion-atelier.ps1](../../tools/extract-motion-atelier.ps1) (6906 bytes)
 - [tools/fix-capacitor-spm-paths.mjs](../../tools/fix-capacitor-spm-paths.mjs) (611 bytes)
 - [tools/fix-comic-types.cjs](../../tools/fix-comic-types.cjs) (10315 bytes)
 - [tools/import-arabic-open-catalog.js](../../tools/import-arabic-open-catalog.js) (7942 bytes)
@@ -109,9 +105,8 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/patch-work-hero-media.mjs](../../tools/patch-work-hero-media.mjs) (1272 bytes)
 - [tools/patch-work-studio.mjs](../../tools/patch-work-studio.mjs) (2272 bytes)
 - [tools/prebuild-http-audit.mjs](../../tools/prebuild-http-audit.mjs) (4629 bytes)
-- [tools/prepare-frame-restoration.ps1](../../tools/prepare-frame-restoration.ps1) (5883 bytes)
 - [tools/prepare-ios-local-profile.mjs](../../tools/prepare-ios-local-profile.mjs) (655 bytes)
-- [tools/prepare-ios-web.mjs](../../tools/prepare-ios-web.mjs) (6213 bytes)
+- [tools/prepare-ios-web.mjs](../../tools/prepare-ios-web.mjs) (5972 bytes)
 - [tools/prepare-xtool.mjs](../../tools/prepare-xtool.mjs) (7725 bytes)
 - [tools/project-memory.mjs](../../tools/project-memory.mjs) (18664 bytes)
 - [tools/reclassify-bulk-library.js](../../tools/reclassify-bulk-library.js) (1167 bytes)

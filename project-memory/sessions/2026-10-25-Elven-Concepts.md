@@ -22,7 +22,7 @@ twitch and asked for motion-video research before implementation.
 - Technical reference: [Spine physics constraints](https://esotericsoftware.com/spine-physics-constraints)
   for a fixed bone/root and secondary motion. No Spine runtime, license or paid
   dependency was installed.
-- [Ear study](../../qa/elf-concepts/ear-motion.js) now animates ONLY the three
+- Ear study (`ear-motion.js`, removed 2026-12-14) now animates ONLY the three
   selected ear pairs in QA. Independently timed root pivots, under3.2 degrees,
   short damped pulses with long rests; about9 seconds of each12-second loop rests.
   The ring, portrait aperture and page frame do not rotate/wobble.
@@ -49,9 +49,9 @@ not twelve implemented animations. Latest approval above supersedes selection st
 Existing Atelier packs, avatar rigs, page borders, account data and app entrypoints
 are unchanged. No GitHub push, native build, upload or production service change.
 
-- [Local gallery](../../qa/elf-concepts.html) displays each choice's PFP and matching
+- Local gallery (`elf-concepts.html`, removed 2026-12-14) displays each choice's PFP and matching
   page border with independent zoom, light/dark background and optional selection.
-- [Manifest](../../qa/elf-concepts/concepts.json): 1A-1C elf ears, 2A-2C woodland,
+- Manifest (`concepts.json`, removed 2026-12-14): 1A-1C elf ears, 2A-2C woodland,
   3A-3C moon, 4A-4C high elven courts. These names are original aesthetic directions,
   not a claim of canonical fantasy taxonomy.
 - Four original ImageGen comparison sheets are stored in `qa/elf-concepts/`:

@@ -53,16 +53,6 @@ test('frame clearance reserves room even when the profile has no bio',()=>{
  assert.equal(shop.connectionInset(NaN,420),0);
 });
 
-test('portrait photos extend beneath the ring rather than stopping short of its opening',()=>{
- const api=require('../modules/lorefy-crafted-motion.js');
- const measured={witch:156.5,moon:119,ink:149.5,theatre:145,dawn:177,dusk:160,garden:140.2,patchwork:131.2};
- for(const [id,radius]of Object.entries(measured)){
-  const size=['witch','moon','ink','theatre'].includes(id)?520:620;
-  assert.ok(api.portrait(id).size*size/2>=radius+1.5,id+' has a portrait gap');
-  assert.ok(api.protectedPortrait(id).size<=api.portrait(id).size);
- }
-});
-
 test('compact reading metrics retain accessible labels and the Reader grid orders them before tabs',()=>{
  const css=read('styles/lorefy-profile-refined.css'),source=read('modules/lorefy-profile-sections.js');
  assert.match(css,/\.lf-profile-reading-metrics svg\s*\{[^}]*width:14px\s*!important/);

@@ -25,10 +25,10 @@
   <div id="root" class="lf-app"></div>
   <script>
     document.addEventListener('DOMContentLoaded',()=>{
-      const params=new URLSearchParams(location.search),pack=params.get('pack')||'observatory';
+      const params=new URLSearchParams(location.search),pack=params.get('pack')||'crafted-garden';
       const profile={id:'fixture-owner',name:'Profile Fixture',username:'fixture-owner',bio:'Public profile geometry fixture',
         avatar:new URL('../launch/icons/icon-512.png',location.href).href,
-        banner:new URL('../launch/shop/lorefy-collection-atlas.jpg',location.href).href,
+        banner:new URL('../launch/brand/lorefy-reading-scene.jpg',location.href).href,
         profile_layout:params.get('layout')==='normal'?'normal':'immersive',
         profile_decoration:{frame:pack,page:pack,effect:pack},following_count:12,follower_count:21,total_chapters:420,read_hours:84};
       ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(LorefyPublicProfile,{profile,workById:()=>null,onBack:()=>{},onWork:()=>{},reviews:[]}));

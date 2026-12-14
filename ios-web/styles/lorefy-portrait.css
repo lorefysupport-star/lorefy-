@@ -254,7 +254,7 @@ html .lf-app .lf-profile-page[data-profile-style] {
   & :is(.lf-profile-name p,.lf-reader-identity h1){min-width:0!important;margin:0!important;white-space:normal!important;line-height:1.3!important;text-align:var(--align)!important;text-shadow:none!important;color:var(--ui-ink)!important}
   & .lf-profile-name.has-studio-nameplate p {white-space:nowrap!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important}
   & :is(.lf-profile-name,.lf-reader-identity h1).has-studio-nameplate {margin-block:5px!important;position:relative!important}
-  & .has-studio-nameplate > .lf-studio-nameplate{max-width:calc(100% + 32px)}
+  & .has-studio-nameplate > .lf-studio-nameplate{max-width:calc(100% + 54px)}
   & [data-plate-base] {min-width:0!important}
   & :is(.lf-profile-handle,.lf-reader-handle) {direction:ltr!important;unicode-bidi:isolate;margin-top:3px!important;line-height:1.4!important;color:var(--ui-muted)!important}
   & :is(.lf-profile-bio,.lf-reader-bio){margin-block:9px 0!important;text-align:var(--align)!important}

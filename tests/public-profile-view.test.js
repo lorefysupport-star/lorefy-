@@ -10,7 +10,7 @@ function render(profile, overrides = {}) {
     useState: value => [typeof value === 'function' ? value() : value, () => {}],
     useEffect: () => {}, useRef:value=>({current:value})
   };
-  const window = { React, NenIcons: {}, LorefyBackend: null, LorefyPublicAppearance:require('../modules/lorefy-public-appearance.js'), LorefyLibraryView:require('../modules/lorefy-library-view.js') };
+  const window = { React, NenIcons: {}, LorefyBackend: null, LorefyDecorationStudio:require('../modules/lorefy-decoration-studio.js'), LorefyPublicAppearance:require('../modules/lorefy-public-appearance.js'), LorefyLibraryView:require('../modules/lorefy-library-view.js') };
   window.LorefyI18n = require('../modules/lorefy-i18n'); window.document = {documentElement:{lang:'ar'}};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../modules/lorefy-profile-shop.js'), 'utf8'), { window, URLSearchParams });
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../modules/lorefy-public-profile.js'), 'utf8'), { window, URL });
@@ -112,8 +112,8 @@ test('visitor header follows the owner layout with a safe normal fallback', () =
 
 test('visitor decoration uses only the owner projection and preserves profile artwork', () => {
   const tree = render({ id:'owner-a', avatar:'https://example.com/avatar.jpg', banner:'https://example.com/banner.jpg',
-    profile_decoration:{frame:'observatory',page:'blossom',effect:'invalid',banner:'https://evil.test'} });
-  assert.deepEqual(JSON.parse(tree.props['data-profile-decoration']),{frame:'observatory',page:'blossom',effect:null,nameplate:null,theme:null});
+    profile_decoration:{frame:'crafted-garden',page:'studio-space-cat',effect:'invalid',banner:'https://evil.test'} });
+  assert.deepEqual(JSON.parse(tree.props['data-profile-decoration']),{frame:'crafted-garden',page:'studio-space-cat',effect:null,nameplate:null,theme:null});
   assert.equal(render({id:'owner-b'}).props['data-profile-decoration'],'{"frame":null,"page":null,"effect":null,"nameplate":null,"theme":null}');
   const all=nodes(tree);
   assert.ok(all.some(node=>node.type==='img' && node.props.src==='https://example.com/avatar.jpg'));

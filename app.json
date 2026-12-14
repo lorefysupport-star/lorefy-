@@ -28,7 +28,6 @@
         "releaseMode": "beta",
         "guestMode": false,
         "premiumUnlocked": true,
-        "profileDecorations": true,
         "appleSignInEnabled": true,
         "rightsSafeMedia": false
       }

@@ -6,6 +6,11 @@ aliases: ["إطارات", "بنرات", "حزم", "مجانية", "ثيم", "ز�
 ---
 # المظهر والإطارات والحزم
 
+2026-12-14 (local, not committed): the store now sells only the fourteen drawn packs of
+[decoration studio](../../modules/lorefy-decoration-studio.js) for 300 to 900 Ink. Every older frame, its renderer and the
+App Store purchase screen code are gone, so the older entries below are history. The server prices wait in
+[the unapplied migration](../../supabase/migrations/20261214120000_studio_ink_packs.sql).
+
 [[sessions/2026-12-11-Codex-UI-UX-Round-2]] verifies reduced-motion press feedback and selected Home tab
 contrast through theme changes. The existing custom-color flow passed in both languages.
 
@@ -200,9 +205,9 @@ screenshots. [[bugs/LF-003-Frame-Device-QA]] remains needs-device; no art change
 [interface settings](../../modules/lorefy-interface-settings.js) يحددان المظهر.
 [profile shop](../../modules/lorefy-profile-shop.js) يختار مجموعة الزينة؛
 [frame motion](../../modules/lorefy-frame-motion.js) يملك هندسة وحركة مشتركة.
-renderers الأصلية [original](../../modules/lorefy-original-original.js)،
-[autumn](../../modules/lorefy-original-autumn.js)،
-[illustrated](../../modules/lorefy-original-illustrated.js) ليست قواعد قياس مستقلة.
+renderers الأصلية original (`lorefy-original-original.js`, removed 2026-12-14)،
+autumn (`lorefy-original-autumn.js`, removed 2026-12-14)،
+illustrated (`lorefy-original-illustrated.js`, removed 2026-12-14) ليست قواعد قياس مستقلة.
 
 ## عقد الإطار
 
@@ -219,7 +224,7 @@ renderers الأصلية [original](../../modules/lorefy-original-original.js)،
 ## التجارة
 
 [[decisions/Temporary-Free-Bundles]] يحفظ قرار المجانية المؤقتة. مسار
-[decoration billing](../../modules/lorefy-decoration-billing.js)،
+decoration billing (`lorefy-decoration-billing.js`, removed 2026-12-14)،
 [StoreKit bridge](../../ios/App/App/LorefyPurchases.swift)،
 [server policy](../../supabase/functions/decoration-purchases/policy.mjs)
 موجود؛ لا تحذفه ولا تفعّل تحصيلًا بسبب تنظيف المعرفة. ملكية Production
@@ -229,7 +234,7 @@ renderers الأصلية [original](../../modules/lorefy-original-original.js)،
 [decoration](../../tests/profile-decoration.test.js)،
 [paid collections](../../tests/paid-collections.test.js)،
 [public appearance](../../tests/public-appearance.test.js)،
-[all-profile QA](../../qa/all-profile-banner-browser.cjs).
+all-profile QA (`all-profile-banner-browser.cjs`, removed 2026-12-14).
 
 [[systems/Profiles-Lists]] | [[systems/Native-Release]] | [[10-Open-Questions]]
 

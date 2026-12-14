@@ -13,7 +13,6 @@ Read [[13-Project-Story]] for the end-to-end narrative and decision history,
 | Web shell | [index.html](../index.html), [sw.js](../sw.js) | Native/browser safe areas and cache versions are distinct. |
 | Main React application | [lorefy-app.js](../uploads/files/lorefy-app.js) | Defines NenApp; inspect this as well as feature modules. lorefy-v2.js is the statistics helper, not the main application. |
 | Profile ornaments | [frame motion](../modules/lorefy-frame-motion.js), [shop](../modules/lorefy-profile-shop.js) | Shared geometry, account-scoped selection, preserve media. |
-| Original artwork | [original](../modules/lorefy-original-original.js), [autumn](../modules/lorefy-original-autumn.js), [illustrated](../modules/lorefy-original-illustrated.js) | All use the shared page renderer. |
 | Profile presentation | [public profile](../modules/lorefy-public-profile.js), [sections](../modules/lorefy-profile-sections.js) | Visitor snapshot belongs to the visited reader, not the viewer. |
 | Reader search | [discovery](../modules/lorefy-user-discovery.js) | Search result opens a full public profile; respect account visibility. |
 | Progress totals | [reading metrics](../modules/lorefy-reading-metrics.js) | Saved checkpoints, not mutable catalog totals. |

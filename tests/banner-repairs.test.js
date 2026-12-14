@@ -35,14 +35,13 @@ test('editor preview maps final banner geometry without changing its focal posit
 
 test('narrow crests sit between the controls with no extra row; wide headers keep their compact geometry',()=>{
   // Owner decision 2026-12-05: no empty band under the toolbar on small phones, even though the crest gets smaller there.
-  for(const width of [320,350,375])for(const crest of [.52,.9])for(const join of [.35,.72,.92]){
-    const b={w:940,h:1400,crest,join},l=motion.pageLayout(b,width,800);
-    const cw=b.w*crest*l.top/l.sourceTop;
-    assert.ok(cw<=width-252+.01,'crest stays between both button groups');
-    assert.ok(Math.abs(l.line-64)<.01,'the frame starts right under the toolbar');
-    assert.ok(Math.abs(l.topY+l.top*join-l.line)<.01,'image and ornament ribbon stay joined');
+  for(const width of [320,350,375])for(const ratio of [.2,.43,1]){
+    const h=motion.profileHeader(width,ratio);
+    assert.ok(h.width<=width-248+.01,'crest stays between both button groups');
+    assert.equal(h.line,64,'the frame starts right under the toolbar');
+    assert.ok(Math.abs(h.y+h.height/2-32)<.01,'the crest sits level with the buttons');
   }
-  assert.equal(motion.pageLayout({w:940,h:1400,join:.72},440,956).line,64);
+  assert.equal(motion.profileHeader(440).line,64);
 });
 
 test('preview synchronization is idempotent and crop ratio follows the live draft geometry',()=>{

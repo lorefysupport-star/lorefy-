@@ -20,7 +20,7 @@ const profiles=specs.map(([name,latin,type,genre],index)=>{
   return {id:'qa-tester-'+String(index+1).padStart(2,'0'),fixture:true,name,latin,username:'test_'+latin.toLowerCase(),
     bio:index%2?'A fictional reader for local testing.':'شخصية وهمية للاختبار المحلي فقط.',
     avatar:cover(chosen[1]),banner:cover(chosen[0]),profile_layout:index%2?'immersive':'normal',
-    ...(index===0?{profile_decoration:{frame:'pfpvibes-bunny-hug',page:'pfpvibes-bunny-hug',effect:'pfpvibes-bunny-hug'}}:{}),
+    ...(index===0?{profile_decoration:{frame:'crafted-garden',page:'crafted-garden',effect:'crafted-garden'}}:{}),
     lang:index%2?'en':'ar',theme:index%3===0?'custom-dark-207b69':index%3===1?'custom-light-367faa':'pink',
     library_view:index%3===0?'spines':index%3===1?'grid':'shelf',banner_position:50,
     favorite_type:({'رواية':'Novel','مانجا':'Manga','مانهوا':'Manhwa','مانها':'Manhua','كوميكس':'Comics','كتاب':'Book','لايت نوفل':'Light Novel','ويب نوفل':'Web Novel'})[type],

@@ -17,13 +17,13 @@ Local source/artwork only; no push, native build or service changes.
 - Six newly generated transparent illustrated ribbons now replace the entire
   static top band, including its cut-off crest/corners. Each uses the approved
   original collection's materials, not Discord artwork or a solid colored line.
-- [Atelier renderer](../../modules/lorefy-motion-atelier.js) deforms the complete
+- Atelier renderer (`lorefy-motion-atelier.js`, removed 2026-12-14) deforms the complete
   bitmap in64 vertical strips, with per-material wave amplitude, phase, thickness
   and arch. The twelve-second loop is periodic and continues under reduced motion.
 - [Shared geometry](../../modules/lorefy-frame-motion.js) still measures/reserves
   header, rails and footer. Only materialConnectors packs skip the old static top;
   older original collections are unchanged. No separate animation scheduler.
-- [Extraction tool](../../tools/extract-atelier-headers.ps1) uses verified alpha
+- Extraction tool (`extract-atelier-headers.ps1`, removed 2026-12-14) uses verified alpha
   gutters, tight crop bounds and removal of near-transparent noise. Originals
   remain intact outside the repository. New header.png files stay in local QA.
 - [Frame CSS](../../styles/lorefy-frame-motion.css) suppresses the legacy duplicate
@@ -34,7 +34,7 @@ Local source/artwork only; no push, native build or service changes.
 
 ## Verification
 
-- [Regression tests](../../tests/motion-atelier.test.js) were observed failing
+- Regression tests (`motion-atelier.test.js`, removed 2026-12-14) were observed failing
   before implementation: no header geometry, missing full ribbon artwork, static
   crest still drawn and duplicate Reader back button. They now pass, alongside
   existing frame geometry and preference/scheduler contracts.

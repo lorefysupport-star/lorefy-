@@ -26,7 +26,7 @@ html:root:root:root:root:root:root [data-profile-layout='immersive'] .lf-reader-
 }
 html:root:root:root:root:root:root [data-profile-layout='immersive'] .lf-profile-banner::before { display: none !important; }
 @media (max-height:780px) {
-  html:root:root:root:root:root:root .lf-profile-page[data-profile-layout='immersive']:not(.has-original-page-decoration,.has-atelier-avatar):not(:has(.has-decoration))>.lf-profile-banner {
+  html:root:root:root:root:root:root .lf-profile-page[data-profile-layout='immersive']:not(.has-page-decoration,.has-atelier-avatar):not(:has(.has-decoration))>.lf-profile-banner {
     height: calc(158px + var(--nc-top,0px)) !important;
   }
 }
