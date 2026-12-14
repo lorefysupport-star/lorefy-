@@ -43,6 +43,9 @@ EAS بسبب قراءة هذه الخريطة. التوجيه الحالي: تط
 | ضبط الخطوط وأوزان النصوص | [نظام التصميم](styles/lorefy-design-system.css) و[ملفات الخطوط](assets/ui-fonts/) | [الخطوط](tests/reading-typography.test.js) |
 | تعديل تخطيطات الحساب والزائر | [الخيارات](modules/lorefy-profile-layout.js) و[التنسيق](styles/lorefy-portrait.css) | [التخطيطات](tests/profile-layout.test.js) |
 | إدارة المتجر ومحفظة الحبر | [المتجر](modules/lorefy-profile-shop.js) و[التحديات](modules/lorefy-reader-layout.js) | [المحفظة](tests/ink-wallet.test.js) |
+| إطارات الملخّص وتصدير الصور | [المحرر](modules/lorefy-share-composer.js) و[الإطارات](modules/lorefy-share-frames.js) | [مصفوفة التصاميم](qa/share-print-matrix-browser.cjs) |
+| مشاركة المجلدات ومسودات الصور | [المجلدات](modules/lorefy-profile-sections.js) و[المجتمع](modules/lorefy-community.js) | [المشاركة والنشر التجريبي](qa/share-community-browser.cjs) |
+| استعادة الجلسة وتحديث الإشعارات | [بدء التشغيل](index.html) و[الإشعارات](backend/lorefy-native-runtime.js) | [الجلسة](tests/bootstrap-auth-safety.test.js) و[صندوق الإشعارات](tests/notification-delivery-runtime.test.js) |
 
 عند تعديل أصل مخزّن مؤقتًا، طابق إصدار الرابط في `index.html` و`sw.js` قبل مزامنة نسختي iOS.
 

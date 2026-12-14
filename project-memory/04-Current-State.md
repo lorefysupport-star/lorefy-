@@ -5,9 +5,9 @@ status: generated
 <!-- project-memory:generated -->
 # Current Source Snapshot
 
-Observed: 2026-12-14T10:51:01.518Z
-Source commit: 2161af12eb46139248366057f1dcaeefda735209
-Branch: merge/gemini-ui
+Observed: 2026-12-14T11:14:03.494Z
+Source commit: 8a97c17975d3006be4c6716298032f816e241e4c
+Branch: main
 
 This is a source fingerprint, not proof of a successful test run, deployment or device certification.
 Indexed source files: 1014. Freshness includes untracked source additions, edits and removals within the allowlist.

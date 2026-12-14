@@ -6,6 +6,8 @@ aliases: ["المشكلات", "النواقص", "المتبقي", "blockers"]
 ---
 # أمور لا تُغلق بالافتراض
 
+14 December 2026 · [[12-Device-Repairs]] · Verify retry after a network interruption at startup, direct inbox entry from a profile, and marking a paginated inbox read during refresh on a physical device. The source tests do not exercise provider sign-in or push delivery on a phone.
+
 14 December 2026 · [[sessions/2026-12-14-Share-Plus]] · Real-account poster delivery and physical iOS and Android image presentation remain open. The new browser flow validated local demo data only.
 
 14 December 2026 · [[sessions/2026-12-14-Share-Polish]] · Still open after browser file checks — verify a long review, a private recap and a ranking in the physical iOS and Android share sheets.

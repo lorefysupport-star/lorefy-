@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-14T10:51:01.518Z
-Source commit: 2161af12eb46139248366057f1dcaeefda735209
+Observed: 2026-12-14T11:14:03.494Z
+Source commit: 8a97c17975d3006be4c6716298032f816e241e4c
 
 # Tests Source Inventory
 
@@ -15,7 +15,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [qa/book-showcase.html](../../qa/book-showcase.html) (3113 bytes)
 - [qa/character-gallery-hydration.html](../../qa/character-gallery-hydration.html) (6958 bytes)
 - [qa/character-response-lifecycle.html](../../qa/character-response-lifecycle.html) (3595 bytes)
-- [qa/check-choice.cjs](../../qa/check-choice.cjs) (2027 bytes)
+- [qa/check-choice.cjs](../../qa/check-choice.cjs) (2063 bytes)
 - [qa/community-continuity.html](../../qa/community-continuity.html) (3463 bytes)
 - [qa/community-polish-fixture.html](../../qa/community-polish-fixture.html) (2056 bytes)
 - [qa/connection-avatar-fixture.html](../../qa/connection-avatar-fixture.html) (2058 bytes)
@@ -29,7 +29,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [qa/home-cinema.html](../../qa/home-cinema.html) (1435 bytes)
 - [qa/home-timeline-browser.cjs](../../qa/home-timeline-browser.cjs) (6359 bytes)
 - [qa/image-upload-budget-browser.cjs](../../qa/image-upload-budget-browser.cjs) (7532 bytes)
-- [qa/interface-audit-browser.cjs](../../qa/interface-audit-browser.cjs) (20354 bytes)
+- [qa/interface-audit-browser.cjs](../../qa/interface-audit-browser.cjs) (20744 bytes)
 - [qa/ios-app-unity-browser.cjs](../../qa/ios-app-unity-browser.cjs) (10714 bytes)
 - [qa/library-workbench-preview.cjs](../../qa/library-workbench-preview.cjs) (1309 bytes)
 - [qa/minimal-entry.html](../../qa/minimal-entry.html) (3448 bytes)
@@ -49,7 +49,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [qa/profile-sections-browser.cjs](../../qa/profile-sections-browser.cjs) (11326 bytes)
 - [qa/public-profile-layout-browser.cjs](../../qa/public-profile-layout-browser.cjs) (7983 bytes)
 - [qa/reading-free-audit-browser.cjs](../../qa/reading-free-audit-browser.cjs) (6191 bytes)
-- [qa/share-community-browser.cjs](../../qa/share-community-browser.cjs) (7295 bytes)
+- [qa/share-community-browser.cjs](../../qa/share-community-browser.cjs) (7407 bytes)
 - [qa/share-image-browser.cjs](../../qa/share-image-browser.cjs) (13212 bytes)
 - [qa/share-print-matrix-browser.cjs](../../qa/share-print-matrix-browser.cjs) (18884 bytes)
 - [qa/social-chapter-fixture.html](../../qa/social-chapter-fixture.html) (2952 bytes)
@@ -75,7 +75,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/account-surface-isolation.test.js](../../tests/account-surface-isolation.test.js) (3993 bytes)
 - [tests/account-sync-isolation.test.js](../../tests/account-sync-isolation.test.js) (4275 bytes)
 - [tests/admob-reward.test.js](../../tests/admob-reward.test.js) (5005 bytes)
-- [tests/alive-motion.test.js](../../tests/alive-motion.test.js) (10515 bytes)
+- [tests/alive-motion.test.js](../../tests/alive-motion.test.js) (10520 bytes)
 - [tests/android-manifest.test.js](../../tests/android-manifest.test.js) (429 bytes)
 - [tests/anilist-metadata.test.js](../../tests/anilist-metadata.test.js) (2023 bytes)
 - [tests/api-catalog-expansion.test.js](../../tests/api-catalog-expansion.test.js) (4993 bytes)
@@ -84,7 +84,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/apple-foundation.test.js](../../tests/apple-foundation.test.js) (1506 bytes)
 - [tests/apple-native-guard.test.js](../../tests/apple-native-guard.test.js) (1407 bytes)
 - [tests/apple-press-feedback.test.js](../../tests/apple-press-feedback.test.js) (1826 bytes)
-- [tests/apple-release-package.test.js](../../tests/apple-release-package.test.js) (13234 bytes)
+- [tests/apple-release-package.test.js](../../tests/apple-release-package.test.js) (13235 bytes)
 - [tests/apple-symbols.test.js](../../tests/apple-symbols.test.js) (1014 bytes)
 - [tests/apple-ui-surfaces.test.js](../../tests/apple-ui-surfaces.test.js) (4206 bytes)
 - [tests/arabic-enrichment-demand.test.js](../../tests/arabic-enrichment-demand.test.js) (11058 bytes)
@@ -107,7 +107,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/book-showcase.test.js](../../tests/book-showcase.test.js) (7244 bytes)
 - [tests/book-spine-design.test.js](../../tests/book-spine-design.test.js) (2241 bytes)
 - [tests/booktok-library.test.js](../../tests/booktok-library.test.js) (2234 bytes)
-- [tests/bootstrap-auth-safety.test.js](../../tests/bootstrap-auth-safety.test.js) (5927 bytes)
+- [tests/bootstrap-auth-safety.test.js](../../tests/bootstrap-auth-safety.test.js) (6433 bytes)
 - [tests/brand-assets.test.js](../../tests/brand-assets.test.js) (1564 bytes)
 - [tests/build-hygiene.test.js](../../tests/build-hygiene.test.js) (1312 bytes)
 - [tests/build19-regressions.test.js](../../tests/build19-regressions.test.js) (24652 bytes)
@@ -214,7 +214,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/custom-artwork-persistence.test.js](../../tests/custom-artwork-persistence.test.js) (13763 bytes)
 - [tests/custom-glass-theme.test.js](../../tests/custom-glass-theme.test.js) (4546 bytes)
 - [tests/data-studio.test.js](../../tests/data-studio.test.js) (6992 bytes)
-- [tests/decoration-store.test.js](../../tests/decoration-store.test.js) (7341 bytes)
+- [tests/decoration-store.test.js](../../tests/decoration-store.test.js) (7344 bytes)
 - [tests/demo-community.test.js](../../tests/demo-community.test.js) (3412 bytes)
 - [tests/design-system.test.js](../../tests/design-system.test.js) (5415 bytes)
 - [tests/discord-followup-regressions.test.js](../../tests/discord-followup-regressions.test.js) (6462 bytes)
@@ -312,7 +312,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/notification-center-style.test.js](../../tests/notification-center-style.test.js) (517 bytes)
 - [tests/notification-center.test.js](../../tests/notification-center.test.js) (7977 bytes)
 - [tests/notification-copy.test.js](../../tests/notification-copy.test.js) (479 bytes)
-- [tests/notification-delivery-runtime.test.js](../../tests/notification-delivery-runtime.test.js) (31678 bytes)
+- [tests/notification-delivery-runtime.test.js](../../tests/notification-delivery-runtime.test.js) (32035 bytes)
 - [tests/notification-navigation.test.js](../../tests/notification-navigation.test.js) (1938 bytes)
 - [tests/notification-settings.test.js](../../tests/notification-settings.test.js) (1165 bytes)
 - [tests/notification-sql-runtime.test.js](../../tests/notification-sql-runtime.test.js) (11753 bytes)
@@ -453,7 +453,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/storage-operation-owner.test.js](../../tests/storage-operation-owner.test.js) (4875 bytes)
 - [tests/storage-signing-cache.test.js](../../tests/storage-signing-cache.test.js) (9208 bytes)
 - [tests/stored-media-renew.test.js](../../tests/stored-media-renew.test.js) (3024 bytes)
-- [tests/studio-decorations-sql.test.js](../../tests/studio-decorations-sql.test.js) (9220 bytes)
+- [tests/studio-decorations-sql.test.js](../../tests/studio-decorations-sql.test.js) (9232 bytes)
 - [tests/studio-decorations.test.js](../../tests/studio-decorations.test.js) (6330 bytes)
 - [tests/subscriptions.test.js](../../tests/subscriptions.test.js) (6074 bytes)
 - [tests/surface-render-recovery.test.js](../../tests/surface-render-recovery.test.js) (3682 bytes)
@@ -469,7 +469,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/ui-finish-pass.test.js](../../tests/ui-finish-pass.test.js) (2389 bytes)
 - [tests/ui-placement.test.js](../../tests/ui-placement.test.js) (24537 bytes)
 - [tests/ui-profile-discover-polish.test.js](../../tests/ui-profile-discover-polish.test.js) (3647 bytes)
-- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5696 bytes)
+- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5597 bytes)
 - [tests/updates.test.js](../../tests/updates.test.js) (8600 bytes)
 - [tests/user-discovery.test.js](../../tests/user-discovery.test.js) (5208 bytes)
 - [tests/user-reported-fixes.test.js](../../tests/user-reported-fixes.test.js) (4739 bytes)

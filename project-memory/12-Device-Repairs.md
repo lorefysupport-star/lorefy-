@@ -6,6 +6,8 @@ aliases: ["تقرير الجوال", "إصلاحات الجهاز", "device audi
 ---
 # إصلاحات الفحص على الجهاز
 
+14 December 2026 · [[systems/Accounts-Sync]] and [[systems/Community-Notifications]] · On main, both legacy regression tests failed before their fixes. The full Node run then passed 3,918 tests. Device verification remains in [[10-Open-Questions]].
+
 [[sessions/2026-12-14-Interface-Audit]] adds browser regression coverage for inbox filters, reading progress and visitor profile controls. The imported device evidence and device acceptance states below remain unchanged.
 
 ## ابدأ هنا

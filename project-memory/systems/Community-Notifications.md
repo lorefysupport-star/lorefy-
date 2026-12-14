@@ -6,6 +6,8 @@ aliases: ["مجتمع", "منشور", "تعليق", "جرس", "تنبيه", "com
 ---
 # المجتمع والتنبيهات
 
+14 December 2026 · `8a97c179` ports inbox entry refresh from `cd6b417f`. The [runtime](../../backend/lorefy-native-runtime.js) coalesces active requests and preserves reads from older pages when results overlap. [Regression tests](../../tests/notification-delivery-runtime.test.js) cover opening without a bell click and marking 240 entries read during refresh. See [[12-Device-Repairs]].
+
 14 December 2026 · [[sessions/2026-12-14-Share-Plus]] · A poster is a bounded raster copy attached to a text post. The composer requires a separate Publish action and image-only spoilers wait for reveal.
 
 [[sessions/2026-12-14-Interface-Audit]] checks the [composer](../../modules/lorefy-community.js) for long bilingual text, threads, unfinished polls and draft restoration. The [browser flow](../../qa/interface-audit-browser.cjs) exercises refresh and filters inside the inbox.

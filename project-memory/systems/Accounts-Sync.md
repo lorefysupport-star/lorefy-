@@ -6,6 +6,8 @@ aliases: ["حساب", "دخول", "مزامنة", "ضياع", "auth", "offline",
 ---
 # الحسابات والمزامنة
 
+14 December 2026 · `d09705fb` ports the retry from `dd3f2c90`. [Startup](../../index.html) rechecks the session through the same backend and resumes the current account and recovery gates. The [bootstrap test](../../tests/bootstrap-auth-safety.test.js) checks that retry avoids a page reload. See [[12-Device-Repairs]].
+
 A-006/A-007 in [[sessions/2026-11-02-App-Interactions]] bind community publish,
 attachment, reply and edit windows to their opening backend/client/mode/epoch/
 identity/active-owner context.3349 source tests and isolated AR/EN browser cases
