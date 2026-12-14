@@ -1,4 +1,5 @@
 import Foundation
+import WebKit
 import Capacitor
 import CryptoKit
 
@@ -22,6 +23,8 @@ class LorefyAuthCrypto: CAPPlugin, CAPBridgedPlugin {
 
 class LorefyBridgeViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
+        // Show the configured launch color while WebKit prepares its first frame.
+        webView?.isOpaque = false
         bridge?.registerPluginInstance(LorefyAuthCrypto())
         bridge?.registerPluginInstance(LorefyPurchases())
     }

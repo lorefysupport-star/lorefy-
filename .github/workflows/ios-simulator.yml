@@ -17,6 +17,8 @@ on:
       - 'tools/patch-apple-sign-in.mjs'
       - 'backend/lorefy-ios-*.js'
       - 'app.json'
+      - 'capacitor.config.json'
+      - 'ios/App/App/*.swift'
       - 'ios/App/App.xcodeproj/project.pbxproj'
       - 'tools/prepare-ios-web.mjs'
 permissions:

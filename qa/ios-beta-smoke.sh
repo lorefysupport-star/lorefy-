@@ -39,6 +39,9 @@ if [[ "$phase" = all || "$phase" = launch ]]; then
   xcrun simctl install "$udid" "$app"
   xcrun simctl launch "$udid" com.lorefy.app
   sleep 5
+  xcrun simctl io "$udid" screenshot "$out/first-frame.png"
+  # Capture the same launch after the WebView settles. No focus changes or relaunch.
+  sleep 15
   xcrun simctl io "$udid" screenshot "$out/launch.png"
   [[ "$phase" = launch ]] && exit 0
 fi
@@ -63,9 +66,4 @@ fi
 echo "::warning::No matching accessibility tree. Reading the bilingual buttons from the simulator screenshot."
 npm install --prefix "$out/ocr" --ignore-scripts --no-audit --no-fund tesseract.js@7.0.0 @tesseract.js-data/eng@1.0.0
 export NODE_PATH="$out/ocr/node_modules"
-if ! node qa/check-ios-signin.cjs "$out/launch.png"; then
-  xcrun simctl launch "$udid" com.lorefy.app
-  sleep 8
-  xcrun simctl io "$udid" screenshot "$out/retry.png"
-  node qa/check-ios-signin.cjs "$out/retry.png"
-fi
+node qa/check-ios-signin.cjs "$out/launch.png"

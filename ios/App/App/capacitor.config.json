@@ -7,6 +7,9 @@
 		"iosScheme": "capacitor",
 		"androidScheme": "https"
 	},
+	"ios": {
+		"backgroundColor": "#0F0820"
+	},
 	"android": {
 		"backgroundColor": "#0F0820",
 		"includePlugins": [

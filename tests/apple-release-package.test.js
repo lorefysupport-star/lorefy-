@@ -10,6 +10,14 @@ const root = path.resolve(__dirname, "..");
 const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), "utf8");
 const exists = (relativePath) => fs.existsSync(path.join(root, relativePath));
 
+test("the iOS WebView keeps Lorefy's launch color before its first web paint", () => {
+  for (const file of ["capacitor.config.json","ios/App/App/capacitor.config.json"]) {
+    assert.equal(JSON.parse(read(file)).ios?.backgroundColor, "#0F0820");
+  }
+  assert.match(read("index.html"), /\.lf-bootstrap-splash\s*\{[^}]*background:\s*#0F0820/i);
+  assert.match(read("ios/App/App/LorefyAuthCrypto.swift"), /webView\?\.isOpaque\s*=\s*false/);
+});
+
 const runtimeEntries = [
   "assets/sounds",
   "auth",
