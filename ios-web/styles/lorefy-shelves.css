@@ -285,6 +285,14 @@
     transform:perspective(760px) translateZ(calc(-118px * var(--fa))) rotateY(calc(-52deg * var(--fd))) !important;
   }
   .lf-library-cinema.has-scene .is-flow-view .lf-cover-open {pointer-events:auto}
+  /* Only the foreground cover takes actions. Keep retries clear of the title and neighbouring books. */
+  .lf-library-cinema.has-scene .is-flow-view .lf-library-card > .lf-cover-retry {
+    inset:8px auto auto !important;
+    inset-inline-end:8px !important;
+  }
+  .lf-library-cinema.has-scene .is-flow-view .lf-library-card:not([data-center=true]) > .lf-cover-retry {
+    display:none !important;
+  }
   .lf-library-cinema.has-scene .is-flow-view .lf-library-copy {
     margin:21px -24px 0 !important; width:calc(100% + 48px) !important; text-align:center !important;
     opacity:clamp(0,1 - var(--fa)*2,1) !important;display:grid !important;gap:4px !important;justify-items:center !important;

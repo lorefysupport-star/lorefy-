@@ -5,10 +5,10 @@ const path = require('node:path');
 const design = require('../modules/lorefy-design-system.js');
 const read = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 
-test('three distinct palettes retain boolean compatibility and neutral dark actions', () => {
+test('three distinct palettes retain boolean compatibility and violet dark actions', () => {
   assert.deepEqual(design.palette(true), design.palette('dark'));
   assert.deepEqual(design.palette(false), design.palette('light'));
-  assert.equal(design.palette('dark').accentSoft, '#29292C');
+  assert.equal(design.palette('dark').accentSoft, '#32244B');
   assert.equal(design.palette('pink').accent, design.palette('pink-light').accent);
   assert.notEqual(design.palette('pink').bg, design.palette('light').bg);
 });

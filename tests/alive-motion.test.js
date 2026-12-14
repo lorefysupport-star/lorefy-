@@ -134,3 +134,26 @@ test('no page-wide rule restyles everything on every change, and a save closes i
   assert.match(read('modules/lorefy-library-view.js'),/toggleAttribute\('data-wood',mode==='wood'\)/);
   assert.match(read('modules/lorefy-explore-studio.js'),/React\.useDeferredValue\(props\)/);
 });
+
+test('only the offline Morphicons core ships before gestures, with matching native copies',()=>{
+  const asset='vendor/morphicons.core.min.js',tag=asset+'?v=2.0.2',code=read(asset);
+  const html=read('index.html');
+  assert.ok(html.includes(tag)&&html.indexOf(tag)<html.indexOf('modules/lorefy-alive.js'));
+  assert.ok(read('sw.js').includes('./'+tag));
+  assert.match(read('vendor/morphicons.LICENSE.txt'),/MIT License/);
+  for(const folder of ['ios-web','ios/App/App/public']) {
+    assert.equal(read(folder+'/'+asset),code);
+    assert.equal(read(folder+'/vendor/morphicons.LICENSE.txt'),read('vendor/morphicons.LICENSE.txt'));
+  }
+  const sandbox={};
+  require('node:vm').runInNewContext(code,sandbox);
+  const core=sandbox.LorefyMorph;
+  const plan=core.buildPlan(core.resampleIcon('M6 12L18 12',40),core.resampleIcon([['path',{d:'M5 12L10 17L19 6'}]],40));
+  const out=core.allocOutputs(plan);
+  const frames=[0,.5,1].map(t=>{
+    core.interpPolar(plan,t,out);
+    return core.serialize(out,plan.items.map(part=>part.closed));
+  });
+  assert.equal(new Set(frames).size,3);
+  for(const frame of frames) {assert.match(frame,/^M/);assert.doesNotMatch(frame,/NaN|Infinity/);}
+});

@@ -354,6 +354,36 @@
     });
   }
 
+  // A second layout choice begins at the positions visible under the finger, never from
+  // the previous animation's destination. Capture visible covers only and batch the reads.
+  var coverMotion, coverTurn = 0;
+  function stopCovers() {
+    coverTurn++;
+    if (coverMotion) coverMotion.clear();
+  }
+  function coverOrigins(grid) {
+    var origins = [];
+    for (var el of grid.querySelectorAll('.lf-library-cover')) {
+      var box = el.getBoundingClientRect();
+      if (box.width && box.bottom > 0 && box.top < root.innerHeight && box.right > 0 && box.left < root.innerWidth) origins.push([el,box]);
+      if (origins.length === 16) break;
+    }
+    return origins;
+  }
+  function settleCovers(grid, mode, origins, turn) {
+    if (!grid.isConnected || grid.dataset.scene !== mode || turn !== coverTurn || reduced() || !root.LorefyContinuity) return;
+    if (!coverMotion) coverMotion = root.LorefyContinuity.animator(root);
+    var moves = [];
+    origins.forEach(function (item) {
+      var el=item[0],from=item[1],to=el.getBoundingClientRect();
+      if (!to.width || to.top>root.innerHeight || to.bottom<0 || to.right<0 || to.left>root.innerWidth) return;
+      var x=from.left+from.width/2-to.left-to.width/2,y=from.top+from.height/2-to.top-to.height/2;
+      if (Math.abs(x)>root.innerWidth || Math.abs(y)>root.innerHeight) return;
+      moves.push([el,{translate:x+'px '+y+'px',scale:String(Math.min(1.32,Math.max(.72,from.width/to.width)))}]);
+    });
+    var settle = root.LorefyContinuity.spring(.32,.9);
+    moves.forEach(function (move) { coverMotion.play(move[0],[move[1],{}],settle); });
+  }
   function mount(doc, storage) {
     syncProfileFavorites(doc, activeMode || savedMode(storage));
     doc.querySelectorAll('.lf-reader-shelf-rail.is-showcase-view, .lf-reader-library-grid.is-showcase-view').forEach(function(container) {
@@ -436,9 +466,9 @@
     var quick=page.querySelector('.lf-scene-picker select');
     if(quick&&quick.value!==pageMode)quick.value=pageMode;
     var moving=previous&&previous!==pageMode&&!reduced();
-    var origins=moving?Array.from(grid.querySelectorAll('.lf-library-cover')).map(function(el){
-      return [el,el.getBoundingClientRect()];
-    }):[];
+    var origins=moving?coverOrigins(grid):[];
+    if (moving) stopCovers();
+    var turn=coverTurn;
     applyMode(grid, Array.from(switcher.querySelectorAll('button')), pageMode);
     syncShowcaseCards(doc,grid,Array.from(grid.querySelectorAll('.lf-library-card')),normalizeMode(pageMode)==='showcase');
     decorateCards(Array.from(grid.querySelectorAll('.lf-library-card')));
@@ -473,23 +503,18 @@
           card.querySelector('.lf-cover-open')?.removeAttribute('tabindex');
         });
       }
-      if(moving)root.requestAnimationFrame(function(){
-        if(!grid.isConnected||grid.dataset.scene!==pageMode)return;
-        origins.forEach(function(item){
-          var el=item[0],from=item[1],to=el.getBoundingClientRect();
-          if(!from.width||!to.width||to.top>root.innerHeight||to.bottom<0||to.right<0||to.left>root.innerWidth)return;
-          var x=from.left+from.width/2-to.left-to.width/2,y=from.top+from.height/2-to.top-to.height/2;
-          if(Math.abs(x)>root.innerWidth||Math.abs(y)>root.innerHeight)return;
-          el.animate?.([{translate:x+'px '+y+'px',scale:String(Math.min(1.4,Math.max(.6,from.width/to.width)))},{translate:'0 0',scale:'1'}],
-            {duration:360,easing:'cubic-bezier(.18,.8,.26,1)'});
-        });
-      });
+      if(moving)root.requestAnimationFrame(function(){ settleCovers(grid,pageMode,origins,turn); });
     }
   }
 
   if (root.document) {
     var doc = root.document;
     var start = function () {
+      root.addEventListener('lorefy:motion-change', stopCovers);
+      root.addEventListener('lorefy:auth-changed', stopCovers);
+      root.addEventListener('pagehide', stopCovers);
+      root.matchMedia?.('(prefers-reduced-motion: reduce)').addEventListener?.('change',stopCovers);
+      doc.addEventListener('visibilitychange', function () { if (doc.hidden) stopCovers(); });
       var scheduled = false;
       mount(doc, root.localStorage);
       root.addEventListener('lorefy:library-view-change', function () { mount(doc, root.localStorage); });

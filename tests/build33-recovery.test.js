@@ -71,11 +71,11 @@ test('permission registration is single-flight and denied notifications remain d
   assert.equal(state.get('lorefy.native.push.enabled.v1'),'true');
 });
 
-test('custom character photos are account scoped and dark surfaces are neutral', () => {
+test('custom character photos are account scoped and dark surfaces use the ink palette', () => {
   assert.match(fs.readFileSync('backend/lorefy-backend.js','utf8'), /"lorefy.characterCustomImages.v1"/);
   const css=fs.readFileSync('styles/lorefy-design-system.css','utf8');
-  assert.match(css,/--ui-bg: #0b0b0c/);
-  assert.match(css,/--ui-surface: #171719/);
+  assert.match(css,/--ui-bg: #0f0c17/);
+  assert.match(css,/--ui-surface: #1c1825/);
   const html=fs.readFileSync('index.html','utf8');
   assert.match(html,/lorefy-native-photos.js\?v=20261001-build33/);
 });

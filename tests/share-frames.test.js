@@ -115,3 +115,37 @@ test('continuations resume from the first undrawn glyph in mixed-script and quot
  assert.equal(share.reviewRemainder('“'+caption+'”',caption,{lines:['“هذا نصّ','طويل 👩🏽‍💻…']}),'و تكملة English');
  assert.equal(share.reviewRemainder('abcdef','abcdef',{lines:['abc…']}),'def');
 });
+
+test('all rating exports draw the Lorefy vane, preserve fractions and use the chosen hue',async t=>{
+ const old=globalThis.lucide,OldPath=globalThis.Path2D;
+ t.after(()=>{globalThis.Path2D=OldPath;globalThis.lucide=old;});
+ globalThis.Path2D=class extends OldPath{constructor(d){super();this.d=d;}};
+ const paths=fs.readFileSync('index.html','utf8').split('if (feather) feather[2] = [')[1].split('];')[0];
+ const parts=Array.from(paths.matchAll(/d:'([^']+)'/g),m=>['path',{d:m[1]}]);
+ assert.equal(parts.length,3);
+ globalThis.lucide={icons:{Feather:['svg',{},parts]}};
+ async function marks(template,language,theme,showRating=true,rating=4.5,accent='#7b1352'){
+  const s=share.settings({template,theme,showRating,accent,background:'#ffffff',bottom:'#ffffff'});
+  const model=share.normalize({kind:'review',title:'Title',text:'Notes',rating,items:items(1)});
+  const ctx=canvas(),filled=[],outlines=[],rects=[];
+  ctx.fill=path=>{if(path?.d===parts[0][1].d)filled.push(ctx.fillStyle);};
+  ctx.stroke=path=>{if(path?.d===parts[0][1].d)outlines.push(ctx.strokeStyle);};
+  ctx.rect=(x,y,w,h)=>{if(h===24)rects.push([x,w]);};
+  const colors=share.palette(s,{rating:'#047a65',accent:'#047a65',background:'#ffffff',bottom:'#ffffff'});
+  share.draw(ctx,model,s,await share.loadPage(model,s,0,async()=>null),colors,language);
+  return {filled,outlines,rects};
+ }
+ for(const language of ['ar','en'])for(const {id} of share.choicesFor({kind:'review'})){
+  const expected=frames.groups.review.some(f=>f.id===id)?1:5;
+  const custom=await marks(id,language,'custom');
+  assert.deepEqual(custom.filled,Array(expected).fill('#7b1352'),id);
+  assert.deepEqual((await marks(id,language,'app')).filled,Array(expected).fill('#047a65'),id);
+  assert.equal((await marks(id,language,'print')).filled.length,expected,id);
+  assert.equal((await marks(id,language,'print',false)).outlines.length,0,id);
+  if(expected===5){
+   assert.deepEqual(custom.rects.at(-1),[language==='ar'?12:0,12]);
+   const zero=await marks(id,language,'custom',true,0);
+   assert.equal(zero.outlines.length,5);assert.equal(zero.filled.length,0);
+  }
+ }
+});

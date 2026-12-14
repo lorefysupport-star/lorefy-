@@ -34,3 +34,29 @@ test("renders the new feather mark in the central Lorefy brand components", () =
   assert.doesNotMatch(index, /function spark\(/);
   assert.match(index, /lf-bootstrap-logo/);
 });
+
+test("the bilingual identity works offline and both iOS copies carry the same artwork", () => {
+  const sw = read("sw.js");
+  for (const asset of ["lorefy-feather.png","feather-ink.png","word-ar.svg","word-en.svg","night.webp","lorefy-reading-scene.jpg"]) {
+    const file = "launch/brand/" + asset;
+    assert.ok(sw.includes("'./"+file+"'"), asset);
+    const master = fs.readFileSync(path.join(root,file));
+    for (const target of ["ios-web","ios/App/App/public"]) {
+      assert.ok(master.equals(fs.readFileSync(path.join(root,target,file))), target+"/"+asset);
+    }
+  }
+  const manifest = JSON.parse(read("manifest.webmanifest"));
+  assert.equal(manifest.background_color, "#0F0820");
+  assert.equal(manifest.theme_color, manifest.background_color);
+});
+
+test("the store, touch and maskable icons ship as fully opaque RGB PNGs", () => {
+  for (const file of [
+    "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png",
+    "launch/icons/icon-180.png", "launch/icons/maskable-512.png"
+  ]) {
+    const png = fs.readFileSync(path.join(root, file));
+    assert.equal(png[25], 2, file);
+    assert.equal(png.includes(Buffer.from("tRNS")), false, file);
+  }
+});

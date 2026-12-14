@@ -60,10 +60,20 @@
   function reduced(){try{return root.document.documentElement.getAttribute('data-lorefy-motion')==='reduced'||!!(root.matchMedia&&root.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(_){return false;}}
 
   // ---- shared drawing pieces -------------------------------------------------------------
+  // Existing packs call the original particle hook. Use the rating silhouette, in the
+  // theme's artwork shade. Read the inline token without forcing layout on animation frames.
+  let plume;
   function star(c,x,y,r,color,a=1){
-    if(r<=0||a<=0)return;c.save();c.globalAlpha*=a;c.fillStyle=color;c.beginPath();
-    for(let i=0;i<8;i++){const k=i*Math.PI/4-Math.PI/2,s=i%2?r*.26:r;c.lineTo(x+Math.cos(k)*s,y+Math.sin(k)*s);}
-    c.closePath();c.fill();c.restore();
+    if(r<=0||a<=0)return;
+    if(!plume){
+      const parts=root.lucide?.icons?.Feather?.[2];
+      if(!parts||!root.Path2D)return;
+      plume=new root.Path2D(parts[0][1].d+' '+parts[2][1].d);
+    }
+    const ink=root.document.documentElement.style.getPropertyValue('--ui-rating-art')||color;
+    c.save();c.globalAlpha*=a;c.translate(x-r,y-r);c.scale(r/12,r/12);
+    c.fillStyle=c.strokeStyle=ink;c.lineWidth=2;c.lineCap=c.lineJoin='round';
+    c.fill(plume);c.stroke(plume);c.restore();
   }
   // Anything drawn after this stays out of the photo: the back layer of the avatar decoration.
   function behind(c,r=R-1){c.beginPath();c.rect(0,0,400,400);c.arc(C,C,r,0,TAU,true);c.clip();}

@@ -265,3 +265,11 @@
   .lf-app .lf-home-cinema[data-home-chrome='immersive'] .lf-cinema-heading :is(h1,.lf-social-brand) { color:var(--ui-ink) !important; text-shadow:none !important; }
 }
 }
+
+/* Inherit the header's contrast when scrolling over cover art. */
+.lf-home-feather {
+  display:inline-block; width:1.13em; height:1.13em; margin-inline-end:.28em;
+  vertical-align:-.2em; background-color:currentColor;
+  -webkit-mask:center/contain no-repeat url('../launch/brand/lorefy-feather.png');
+  mask:center/contain no-repeat url('../launch/brand/lorefy-feather.png');
+}

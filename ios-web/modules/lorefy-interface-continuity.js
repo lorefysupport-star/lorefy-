@@ -116,13 +116,13 @@
     var fadeIn=[{opacity:0},{opacity:1}],fadeOut=[{opacity:1},{opacity:0}];
     var groupSelector='.lf-bottom-nav,.lf-profile-section-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-library-tabs,[role="tablist"]';
     // Controls that change what the current screen shows (tabs, segments, sorts, filter pills).
-    var swapSelector='.lf-profile-section-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-library-tabs,[role="tablist"],.lf-home-feed-tabs,.lf-sort-control,[role="radiogroup"],.lf-pill';
+    var swapSelector='.lf-profile-section-tabs,.lf-community-tabs,.lf-explore-tabs,.lf-library-tabs,[role="tablist"],.lf-home-feed-tabs,.lf-sort-control,[role="radiogroup"],.lf-pill,.lf-content-filter-chip,.lf-profile-activity-filters,.lf-inbox-filters,.lf-explore-sorts,.lf-work-reader-tabs,.lf-customize-tabs,.lf-review-studio-tabs,.lf-work-section-nav,.lf-chapter-ranges';
     function visible(node) {
       if(!node || !node.isConnected)return false;
       var r=node.getBoundingClientRect();
       return r.width>0 && r.height>0 && r.bottom>0 && r.right>0 && r.top<env.innerHeight && r.left<env.innerWidth;
     }
-    function selected(group) { return group && group.querySelector('[aria-selected="true"],[aria-current="page"],.is-active'); }
+    function selected(group) { return group && group.querySelector('[aria-selected="true"],[aria-current="page"],.is-active,[aria-pressed="true"]'); }
     function painted(node) {var bg=node&&env.getComputedStyle(node).backgroundColor;return bg && bg!=='transparent' && bg!=='rgba(0, 0, 0, 0)';}
     function pillNode(node) {var icon=node?.querySelector('.lf-nav-icon');return node && (!painted(node)&&painted(icon)?icon:node);}
     function rect(node) { var r=node.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}; }
@@ -139,7 +139,7 @@
     function clear() {stopWatching();motion.clear();pill=null;}
     function fly(source,target) {
       var to=image(target),delta=to && source && source.src===to.src && flip(source.rect,to.rect);
-      if(!delta)return;
+      if(!delta || reduced(env))return;
       // Reuse a decoded cover URL; never clone a screen or preload another asset.
       var ghost=doc.createElement('img');ghost.src=source.src;ghost.alt='';ghost.setAttribute('aria-hidden','true');
       ghost.className='lf-continuity-cover';
@@ -149,7 +149,7 @@
     }
     function movePill(state) {
       var selection=selected(state.group),current=state.icon?selection?.querySelector('.lf-nav-icon'):selection;
-      if(!visible(current) || current===state.selected || !state.paint)return false;
+      if(!visible(current) || current===state.selected || !state.paint || reduced(env))return false;
       var destination=rect(current),delta=flip(state.rect,destination);
       if(!delta)return false;
       if(pill)motion.cancel(pill.node);
@@ -218,33 +218,88 @@
       if(t.knob) {
         var at=t.knob.isConnected&&rect(t.knob),dx=at?t.rect.x-at.x:0;
         if(Math.abs(dx)>1)motion.play(t.knob,[{translate:dx+'px 0'},{translate:'0 0'}],spring(.3,1));
-      } else if(now==='true') {
+      } else if(now==='true' && !node.matches('.lf-community-post-actions button')) {
         motion.play(node.querySelector('svg')||node,[{scale:'.82'},{scale:'1'}],spring(.32,.7));
       }
     }
     // A tab or filter changed what the screen shows: the new content settles in like the list folders,
-    // a short blur-and-rise in reading order, instead of appearing all at once.
+    // with travel matching the actual position of the new tab, including mirrored layouts.
+    function tabDirection(control, group) {
+      if (!control || !group || group.matches('.lf-bottom-nav')) return 0;
+      var current = selected(group);
+      if (!current || current === control || !visible(current)) return 0;
+      var from = rect(current), to = rect(control);
+      return Math.sign(to.x + to.width / 2 - from.x - from.width / 2);
+    }
+    // Story and biography disclosures can change height by several screens. Reveal the new
+    // lines without interpolating height, scrolling the page or moving the focused button.
+    function disclosure(control) {
+      if (!control || reduced(env)) return null;
+      if (control.matches('.lf-chapter-row')) {
+        return { section:control.closest('.lf-chapter-section'), chapter:control.dataset.chapter };
+      }
+      if (!control.matches('.lf-story-toggle,.lf-author-bio-more')) return null;
+      var text=control.closest('.lf-work-story,.lf-author-about-card')?.querySelector('.lf-story-copy,.lf-author-bio');
+      return text && { text:text, height:rect(text).height };
+    }
+    function unfold(state) {
+      var detail=state.detail;
+      if (!detail || reduced(env)) return;
+      if (detail.section) {
+        var editor=detail.section.querySelector('.lf-chapter-item.is-expanded .lf-chapter-editor');
+        var row=editor?.parentElement.querySelector('.lf-chapter-row');
+        if (!row || row.dataset.chapter!==detail.chapter) return;
+        state.detail=null;
+        motion.play(editor,[{opacity:.54,translate:'0 -8px'},{}],spring(.29,.94));
+        var arrow=row.querySelector('svg:last-child');
+        if (arrow) motion.play(arrow,[{rotate:'-145deg'},{}],spring(.28,.87));
+      } else if (detail.text?.isConnected) {
+        var delta=rect(detail.text).height-detail.height;
+        if (Math.abs(delta)<2) return;
+        state.detail=null;
+        if (delta>0) motion.play(detail.text,[{clipPath:'inset(0 0 '+delta+'px 0)'},{clipPath:'inset(0 0 0px 0)'}],spring(.3,1));
+        else motion.play(detail.text,[{opacity:.68},{}],190);
+      }
+    }
     function reveal(state) {
-      var screen=doc.querySelector('.nc-screen'),list=state.swapped.splice(0);
-      var nodes=list.filter(function(n,i){
-        return list.indexOf(n)===i && n.isConnected && screen && screen.contains(n) && n!==screen && !state.swap.contains(n) && !n.contains(state.swap) &&
-          !n.closest(surfaceSelector) && !state.shown.some(function(o){return o.contains(n);});
+      var screen=state.panel || doc.querySelector('.nc-screen'),list=state.swapped.splice(0);
+      if (!screen) return;
+      if (state.feed) {
+        if (state.swap.dataset.active !== state.feed) return;
+        var targets=state.feed==='community'?'.lf-home-community-heading,.lf-community-page':'.lf-hr-rails,.lf-friend-activity';
+        list=Array.from(screen.querySelectorAll(targets));
+      }
+      if (!list.length || state.shown.length>=16) return;
+      var changed=new Set(list.filter(function(n){
+        return n.isConnected && n!==screen && screen.contains(n) && !state.swap.contains(n) && !n.contains(state.swap) &&
+          !n.matches('svg,path,img,style,script,.lf-continuity-pill,.lf-page-refresh,.lf-bottom-nav') &&
+          !n.closest('.lf-bottom-nav,.lf-sheet-drag-header,[role="tablist"],.lf-continuity-exit,.lf-export-stage') &&
+          n.closest(surfaceSelector)===state.panel && !state.shown.some(function(o){return o.contains(n);});
+      }));
+      // Walk ancestors once per candidate instead of comparing each pair of results.
+      var nodes=Array.from(changed).filter(function(n){
+        for(var p=n.parentElement;p&&p!==screen;p=p.parentElement)if(changed.has(p))return false;
+        return true;
       });
-      // Outermost changed blocks only; a block made of several cards or sections settles item by item, not as one slab.
-      nodes=nodes.filter(function(n){return !nodes.some(function(o){return o!==n && o.contains(n);});});
       nodes=[].concat.apply([],nodes.map(function(n){
+        if(n.matches('.lf-community-page,.lf-community-post-list,.lf-community-post-feed')) {
+          return Array.from(n.querySelectorAll('.lf-community-post-card,.lf-review-card,.lf-trending-row,.lf-content-filters,.lf-friend-activity')).filter(visible);
+        }
+        if(n.matches('.lf-home-community-heading,.lf-hr-section,article,li,button,[data-work-id],.lf-profile-review-entry,.lf-chapter-item,.lf-explore-work,.lf-export-panel'))return [n];
         var items=Array.from(n.children).filter(function(c){return visible(c) && c.getBoundingClientRect().height>=32;});
         return items.length>1 ? items : [n];
       }));
       // Anything already running its own animation (an entrance, a folder filter) is left alone; colour transitions don't count.
       nodes=nodes.filter(function(n){
-        return visible(n) && n.getBoundingClientRect().height>=32 && !(n.getAnimations && n.getAnimations().some(function(a){return !a.transitionProperty;}));
+        return visible(n) && n.getBoundingClientRect().height>=32 && n.getBoundingClientRect().height<=env.innerHeight*1.4 && !(n.getAnimations && n.getAnimations().some(function(a){return !a.transitionProperty;}));
       }).sort(function(a,b){return a.getBoundingClientRect().top-b.getBoundingClientRect().top;}).slice(0,16);
-      var settle=spring(.32,1);
-      nodes.forEach(function(n,i){
+      var settle=spring(.265,.94);
+      var travel = state.direction ? state.direction * 12 + 'px 0' : '0 6px';
+      nodes.slice(0,16-state.shown.length).forEach(function(n,i){
         state.shown.push(n);
-        motion.play(n,[{opacity:0,filter:'blur(6px)',translate:'0 8px'},{opacity:1,filter:'blur(0)',translate:'0 0'}],
-          {duration:settle.duration,easing:settle.easing,delay:Math.min(i,7)*35},null,fadeIn);
+        n.setAttribute('data-lf-swapping','');
+        motion.play(n,[{opacity:.48,translate:travel},{}],
+          {duration:settle.duration,easing:settle.easing,delay:Math.min(i,3)*22},function(){n.removeAttribute('data-lf-swapping');},fadeIn);
       });
     }
     function inspect() {
@@ -263,7 +318,9 @@
           }
           fly(state.cover,target);
         }
-        motion.play(screen,[{opacity:.65,translate:(sign*12)+'px 0'},{opacity:1,translate:'0 0'}],spring(.28,1));
+        // Root tabs are peers. Push deeper content farther than a change of tab.
+        var distance=state.navDelta?10:state.back?14:22;
+        motion.play(screen,[{opacity:.72,translate:(sign*distance)+'px 0'},{}],spring(.285,.95),null,fadeIn);
       }
       var moved=state.group && movePill(state);
       if(moved)state.group=null;
@@ -285,7 +342,7 @@
           motion.play(opened,[{opacity:0,scale:'.96',transformOrigin:x+'px '+y+'px'},{opacity:1,scale:'1',transformOrigin:x+'px '+y+'px'}],spring(.25,1),null,fadeIn);
         } else if(sheetLike(r)) {
           // A sheet rises from the bottom edge and its dimming fades in beneath it.
-          motion.play(opened,[{translate:'0 '+(frame().bottom-r.top)+'px'},{translate:'0 0'}],spring(.36,1),null,fadeIn);
+          motion.play(opened,[{translate:'0 '+(frame().bottom-r.top)+'px'},{translate:'0 0'}],spring(.33,.96),null,fadeIn);
           scrim(opened.parentElement,false);
         } else {
           motion.play(opened,[{opacity:0,scale:'.96'},{opacity:1,scale:'1'}],spring(.3,1),null,fadeIn);
@@ -293,19 +350,22 @@
         }
       }
       if(state.toggle)toggled(state);
+      if(!changed && !opened)unfold(state);
       var left=false;
       var gone=new Set();
       if(!changed)state.leaving.forEach(function(record){if(leave(record,gone))left=true;});
       if(state.swap && !changed && !opened)reveal(state);
       // Swapped content can arrive over several renders, so a tab keeps watching until the window expires.
-      if(changed || opened || searchMoved || left || (moved && !state.swap))stopWatching();
+      if(changed || opened || searchMoved || left || state.feed && state.shown.length || (moved && !state.swap))stopWatching();
     }
     function schedule() {if(!raf)raf=env.requestAnimationFrame(inspect);}
     function arm(target,control) {
       stopWatching();if(doc.hidden)return;
       var screen=doc.querySelector('.nc-screen');if(!screen)return;
       var group=control && control.closest(groupSelector);
+      var feed=group?.matches('.lf-home-switch') && control.getAttribute('aria-selected')!=='true' ? control.dataset.view : null;
       if(group?.matches('.lf-library-tabs,.lf-inbox-filters'))group=null;
+      var direction=tabDirection(control,group || control?.closest('.lf-chapter-ranges,.lf-sort-control,.lf-work-section-nav,.lf-inbox-filters,.lf-explore-sorts,.lf-profile-activity-filters,.lf-customize-tabs,.lf-review-studio-tabs'));
       var chosen=pillNode(selected(group));
       var oldRect=chosen&&visible(chosen)?rect(chosen):null;
       var style=oldRect&&env.getComputedStyle(chosen),paint=style&&painted(chosen)?{background:style.backgroundColor,borderRadius:style.borderRadius,boxShadow:style.boxShadow}:null;
@@ -325,14 +385,18 @@
         paint:paint,icon:chosen?.classList.contains('lf-nav-icon'),
         navDelta:nav&&active?Math.sign(nav.getBoundingClientRect().x-active.getBoundingClientRect().x):0,
         search:target.matches('input[type="search"]')?rect(target.closest('.lf-search-box')||target):null,
-        toggle:toggle,
+        toggle:toggle,direction:direction,panel:control?.closest(surfaceSelector)||null,feed:feed,detail:disclosure(control),
         swap:control&&!control.closest('.lf-bottom-nav')&&control.closest(swapSelector)||null,swapped:[],shown:[],
         surfaces:new Set(doc.querySelectorAll(surfaceSelector)),
         leaving:Array.from(doc.querySelectorAll(leavingSelector)).filter(function(n){return visible(n)&&!n.querySelector(leavingSelector);}).map(departure)};
       observer=new env.MutationObserver(function(records){
         if(pending && pending.swap)records.forEach(function(r){
           // A filter may only remove cards (Following keeps a subset of For you), so removals count as a change too.
-          if(r.type==='childList'?[].concat(Array.from(r.addedNodes),Array.from(r.removedNodes)).some(function(n){return n.nodeType===1;}):r.attributeName==='hidden'&&!r.target.hidden)pending.swapped.push(r.target);
+          if(r.type==='childList') {
+            var added=Array.from(r.addedNodes).filter(function(n){return n.nodeType===1 && !n.matches('.lf-continuity-pill,.lf-continuity-exit,[data-lf-ink]');});
+            if(added.length) Array.prototype.push.apply(pending.swapped,added);
+            else if(Array.from(r.removedNodes).some(function(n){return n.nodeType===1 && !n.matches('.lf-continuity-pill,[data-lf-ink]');}))pending.swapped.push(r.target);
+          } else if(r.attributeName==='hidden'&&!r.target.hidden) pending.swapped.push(r.target);
           // The profile Overview tab is shown by CSS from this attribute, with no node added or unhidden.
           else if(r.attributeName==='data-profile-section')Array.prototype.push.apply(pending.swapped,r.target.querySelectorAll('.lf-profile-overview-content,.lf-profile-top-works-head'));
         });
@@ -356,7 +420,13 @@
     }
     doc.addEventListener('click', activate, true);
     doc.addEventListener('focusin', focusSearch, true);
-    doc.addEventListener('keydown',function(event){if(event.key==='Escape' && doc.querySelector(leavingSelector))arm(event.target,null);},true);
+    doc.addEventListener('keydown',function(event){
+      if(event.key==='Escape' && doc.querySelector(leavingSelector))arm(event.target,null);
+      if(/^Arrow(Left|Right)$/.test(event.key) && event.target.closest?.('.lf-home-switch')) {
+        var next=event.target.parentElement.querySelector('[aria-selected="false"]');
+        if(next)arm(next,next);
+      }
+    },true);
     // Bubble phase on purpose: a sheet's own drag code reads the on-screen position first, so a sheet caught
     // mid-entrance stays under the finger instead of jumping to its resting place.
     doc.addEventListener('pointerdown',function(event){var surface=event.target.closest?.(surfaceSelector);if(surface){motion.cancel(surface);motion.cancel(surface.parentElement);}});

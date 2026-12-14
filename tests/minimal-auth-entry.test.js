@@ -2,10 +2,12 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const read=file=>fs.readFileSync(file,'utf8');
-test('welcome has no illustrative background and uses a restrained dark provider entry',()=>{
+test('welcome uses a single local illustration and a dark fallback',()=>{
   const css=read('styles/lorefy-auth-flow.css');
-  assert.doesNotMatch(css,/lorefy-reading-scene|background:\s*url\(/);
-  assert.match(css,/--auth-paper:\s*#101214/);
+  assert.match(css,/launch\/brand\/night\.webp/);
+  assert.match(css,/word-ar\.svg/);
+  assert.match(css,/word-en\.svg/);
+  assert.match(css,/--auth-paper:\s*#0F0820/);
   assert.match(css,/min-height:\s*56px/);
   assert.match(css,/\.lf-auth\[data-lf-auth-stage="welcome"\] \.lf-sub\s*\{\s*display:\s*none/);
 });

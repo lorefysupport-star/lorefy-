@@ -6,6 +6,8 @@ aliases: ["إطارات", "بنرات", "حزم", "مجانية", "ثيم", "ز�
 ---
 # المظهر والإطارات والحزم
 
+14 December 2026 · [[sessions/2026-12-14-Feather-Ratings]] · Rating feathers and animated particles use the active rating or artwork shade. User text, imported scores and existing image files retain their original content.
+
 [[sessions/2026-12-14-Interface-Audit]] confines [preview effects](../../styles/lorefy-decoration-store.css) to the banner and keeps the account details legible. [Demo checks](../../qa/reading-free-audit-browser.cjs) run through all fourteen current packs without spending real Ink.
 
 2026-12-14: the store now sells only the fourteen drawn packs of

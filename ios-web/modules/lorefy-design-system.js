@@ -122,7 +122,7 @@
       action:'accent','on-action':'onAccent',selected:'accentSoft',rating:'rating',danger:'red',success:'green',gold:'gold',nav:'navBg',bar:'barBg',shadow:'shadow'};
     var result={};Object.keys(map).forEach(function(key){result['--ui-'+key]=p[map[key]];});
     // Ratings printed on artwork sit on a dark chip in every theme, so they need the light shade.
-    result['--ui-rating-art']=readable(p.ramp?p.ramp[2]:isCustom(mode)?p.accent:'#F4B65E',['#3a3a3e'],true);
+    result['--ui-rating-art']=readable(p.ramp?p.ramp[2]:p.rating,['#3a3a3e'],true);
     result['--ui-action-pressed']=p.accentPressed || mix(p.accent,p.onAccent==='#FFFFFF'||p.onAccent==='#fff'?'#000000':'#ffffff',.12);
     // Keep literal palette aliases: cinema screens can override --ui-* locally.
     Object.keys(map).forEach(function(key){result['--custom-'+key]=p[map[key]];});
@@ -175,19 +175,19 @@
     if(isCustom(mode))return customPalette(mode);
     if(isPreset(mode))return presetPalette(presetName(mode),isDark(mode));
     return mode === 'dark' ? {
-      bg: '#0B0B0C', card: '#171719', card2: '#171719', card3: '#242426',
-      field: '#242426', elevated: '#242426', sheet: '#171719',
-      accent: '#F0F0F3', accentText: '#F0F0F3', accentSoft: '#29292C', onAccent: '#171719', rating: '#F4B65E',
+      bg: '#0F0C17', card: '#1C1825', card2: '#1C1825', card3: '#2A2437',
+      field: '#2A2437', elevated: '#2A2437', sheet: '#1C1825',
+      accent: '#CEB5FF', accentText: '#CEB5FF', accentSoft: '#32244B', onAccent: '#1C1825', rating: '#CEB5FF',
       text: '#F5F5F7', text2: '#D8D8DC', sub: '#A8A8B0', sub2: '#A8A8B0', placeholder: '#A8A8B0',
-      border: '#303033', hairline: '#45454A', fill: '#242426', fill2: '#1D1D1F',
+      border: '#3A324A', hairline: '#45454A', fill: '#2A2437', fill2: '#1D1D1F',
       green: '#73D49A', gold: '#F4B65E', red: '#FF8C8C', blue: '#91BEF6',
-      scrim: 'rgba(0,0,0,.68)', navBg: 'rgba(23,23,25,.96)', barBg: 'rgba(11,11,12,.97)',
+      scrim: 'rgba(0,0,0,.68)', navBg: 'rgba(28,24,37,.96)', barBg: 'rgba(15,12,23,.97)',
       shadow: '0 12px 32px rgba(0,0,0,.26)', cardShadow: 'none',
-      trackOff: '#45454A', toggleBg: '#303033'
+      trackOff: '#45454A', toggleBg: '#3A324A'
     } : {
       bg: '#F8F8FA', card: '#FFFFFF', card2: '#FFFFFF', card3: '#EBEBEE',
       field: '#EBEBEE', elevated: '#FFFFFF', sheet: '#FFFFFF',
-      accent: '#242426', accentText: '#242426', accentSoft: '#E0E0E3', onAccent: '#FFFFFF', rating: '#A85D00',
+      accent: '#6031BF', accentText: '#6031BF', accentSoft: '#EDE4FF', onAccent: '#FFFFFF', rating: '#6031BF',
       text: '#19191B', text2: '#3B3B3E', sub: '#56565A', sub2: '#56565A', placeholder: '#56565A',
       border: '#DEDEE1', hairline: '#CACACD', fill: '#EBEBEE', fill2: '#F1F1F3',
       green: '#187A48', gold: '#A85D00', red: '#B83240', blue: '#2867AD',

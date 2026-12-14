@@ -1,7 +1,7 @@
 {
-  "name": "Lorefy — تتبّع · قيّم · اكتشف",
+  "name": "Lorefy | لورفاي",
   "short_name": "Lorefy",
-  "description": "تتبّع المانجا والمانهوا والروايات، قيّمها، واكتشف جديدها بواجهة عربية أنيقة.",
+  "description": "كل صفحة، عالم. رتّب مكتبتك، سجّل قراءاتك وشارك ما تحب مع القرّاء.",
   "lang": "ar",
   "dir": "rtl",
   "id": "./",
@@ -9,8 +9,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#2A1257",
-  "theme_color": "#7B2FD6",
+  "background_color": "#0F0820",
+  "theme_color": "#0F0820",
   "categories": ["books", "entertainment", "lifestyle"],
   "icons": [
     { "src": "launch/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

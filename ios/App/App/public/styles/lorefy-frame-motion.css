@@ -68,7 +68,7 @@ html:root:root:root:root:root:root:root:root .has-page-decoration :is(.lf-profil
 html:root:root:root:root:root:root:root:root .has-page-decoration .lf-profile-banner:has(> img[src^='data:image/svg+xml'])::before {
   content:''; position:absolute; top:var(--profile-frame-banner-top); inset-inline:0;
   height:calc(var(--profile-cover-height) - var(--profile-frame-banner-top)); pointer-events:none;
-  background:url('../launch/brand/lorefy-reading-scene.jpg') center 36% / cover no-repeat !important;
+  background:url('../launch/brand/lorefy-reading-scene.jpg') 78% 50% / cover no-repeat !important;
   mask-image:linear-gradient(to bottom,#000 0%,#000 50%,transparent 100%);
 }
 html:root:root:root:root:root:root:root:root .has-page-decoration .lf-profile-banner > div:not(:has(button)) {

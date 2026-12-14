@@ -13,6 +13,8 @@ test('month map fills each month against the busiest one and leaves future month
   assert.match(tiles[1].attrs.class,/is-best/);assert.match(tiles[1].attrs.class,/is-now/);
   assert.match(tiles[2].attrs.class,/is-future/);assert.equal(tiles[2].children[2].attrs.text,'—');
   assert.equal(tiles[2].children[0].attrs.style,'height:0%');
+  assert.equal(tiles[1].children.at(-1).attrs['data-lucide'],'feather');
+  assert.ok(!tiles[2].children.some(n=>n?.attrs['data-lucide']));
 });
 test('annual target is explicitly saved, never inferred from completed chapters',()=>{
   assert.doesNotMatch(source,/Math\.ceil\(Math\.max\(chYear/);

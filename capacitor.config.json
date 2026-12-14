@@ -8,7 +8,7 @@
     "androidScheme": "https"
   },
   "android": {
-    "backgroundColor": "#101214",
+    "backgroundColor": "#0F0820",
     "includePlugins": [
       "@aparajita/capacitor-secure-storage",
       "@capacitor/app",

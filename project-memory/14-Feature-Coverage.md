@@ -6,6 +6,14 @@ aliases: ["كل المزايا", "التغطية", "الميزات", "feature co
 ---
 # مصفوفة تغطية التطبيق
 
+14 December 2026 · [[sessions/2026-12-14-Reader-Onboarding]] · [Registration browser checks](../qa/signup-browser.cjs) cover Arabic and English reader setup, navigation, selection limits and draft ownership.
+
+14 December 2026 · [[sessions/2026-12-14-Feather-Ratings]] · [Export checks](../tests/share-frames.test.js) cover all 13 review layouts in Arabic and English, including hidden, fractional and zero ratings.
+
+14 December 2026 · [[sessions/2026-12-14-Motion]] covers directional tab changes, rapid touches, icon changes, offline shelf retries, layout changes, chapter details, image sharing and reduced motion. See the [bilingual browser checks](../qa/motion-browser.cjs).
+
+14 December 2026 · [[sessions/2026-12-14-Pixel-Feather]] covers bilingual entry, launcher artwork, classic themes, sharing and reduced motion. Native mask checks are pending.
+
 14 December 2026 · [[sessions/2026-12-14-Share-Plus]] · Isolated browser tests publish, reload, enlarge and gate a poster, and verify that removal and cancellation do not publish.
 
 14 December 2026 · [[sessions/2026-12-14-Share-Polish]] · Local share coverage includes four editor sizes, hidden identity, both recap periods and Arabic and English export matrices.

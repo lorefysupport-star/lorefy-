@@ -400,7 +400,10 @@ html :is(.lf-community-compose-sheet .lf-community-compose-submit,.lf-interface-
     stroke:currentColor !important;fill:currentColor !important;fill-opacity:1 !important;
     & > path:nth-child(2) {stroke:color-mix(in srgb,currentColor 30%,var(--ui-bg)) !important}
   }
-  .lf-rating-star,.lf-profile-rated-character-star-fill,.lf-rv-fill {color:var(--ui-rating) !important}
+  .lf-rating-star,.lf-profile-rated-character-star-fill,.lf-rv-fill,
+  :is(.lf-profile-checklist,.lf-chapter-reader-rating,.lf-chapter-summary,.lf-work-tag-rating,.lf-composer-rate-star.is-filled,.lf-author-star.is-on,.lf-character-score-button.is-active,.lf-cr-star.is-on,.lf-review-composer-overall-star.is-on,.lf-profile-top-author-score) :is([data-icon=Feather],[data-lucide=feather],.lucide-feather) {
+    color:var(--ui-rating) !important;
+  }
   :is(.lf-rating-star:not(button *),.lf-rating-pick-glyph,.lf-profile-rated-character-star) > svg:first-child,.lf-rv-feathers:not(.is-on) > svg,.lf-author-star:not(.is-on) > svg {stroke:color-mix(in srgb,var(--ui-rating) 42%,transparent) !important;fill:none !important}
   @media (max-width:360px) {.lf-review-detail-author > :nth-last-child(2),.lf-review-detail-author > :nth-last-child(2) * {min-width:0 !important;overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important} html[dir=rtl] .lf-review-detail-author > :nth-last-child(2) * {direction:ltr !important;text-align:right !important} .lf-author-signature-card {gap:8px !important} .lf-author-signature-cta {padding:0 10px !important}}
 

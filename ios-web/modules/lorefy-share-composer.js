@@ -98,7 +98,10 @@
    return {background:color(theme.background,base.background),bottom:color(theme.bottom,base.bottom),accent:color(theme.accent,base.accent),ink:color(theme.ink,base.ink)};
   }
   if(s.theme==='custom')return {background:s.background,bottom:s.bottom,accent:s.accent,ink:s.ink};
-  return Object.assign({},themes[s.theme]||basePalette(s.template));
+  var preset=Object.assign({},themes[s.theme]||basePalette(s.template));
+  // A print frame keeps its paper colour, while ratings follow the reader's current theme.
+  if(s.theme==='print')preset.rating=color(theme?.rating||theme?.accent,'#6031bf');
+  return preset;
  }
  function kindLabel(model,en){
   if(model.label)return model.label;
@@ -446,6 +449,27 @@
   text(ctx,'Lorefy   ·   '+(index+1)+' / '+total,box(60,H-52,960,40),26,ink,'center',font,600,1,'ltr');
   return total;
  }
+ // Reuse the exact paths registered for Lorefy's rating control. Clip the vane itself
+ // for quarter scores, from the reading edge of the exported image.
+ var quill;
+ function paintRating(ctx,x,cy,size,ink,paper,part,rtl){
+  if(!quill){
+   var paths=root.lucide?.icons?.Feather?.[2];
+   if(!paths||typeof root.Path2D!=='function')return;
+   quill=paths.map(function(path){return new root.Path2D(path[1].d);});
+  }
+  ctx.save();ctx.translate(x,cy-size/2);ctx.scale(size/24,size/24);
+  ctx.lineCap=ctx.lineJoin='round';ctx.lineWidth=1.8;ctx.strokeStyle=ctx.fillStyle=ink;
+  if(part<1){
+   ctx.save();ctx.globalAlpha*=.42;ctx.stroke(quill[0]);ctx.stroke(quill[2]);ctx.restore();
+   ctx.beginPath();ctx.rect(rtl?24*(1-part):0,0,24*part,24);ctx.clip();
+  }
+  if(part>0){
+   ctx.fill(quill[0]);ctx.stroke(quill[0]);ctx.stroke(quill[2]);
+   ctx.strokeStyle=mix(ink,paper,.78);ctx.lineWidth=1.35;ctx.stroke(quill[1]);
+  }
+  ctx.restore();
+ }
  function draw(ctx,model,s,loaded,colors,language){
   // Observe the actual paragraph the chosen template paints, including quoted reviews.
   var watchText=!!(single(model)&&s.showText&&model.text);
@@ -466,7 +490,7 @@
    // Leave the frame its own area so the count never covers its artwork.
    var framed=range?Object.assign({},loaded,{plan:Object.assign({},p,{height:H-68})}):loaded;
    root.LorefyShareFrames.paint(ctx,{model:model,settings:s,loaded:framed,colors:colors,en:en,font:font,
-    tools:{clean:clean,text:drawText,layout:layout,direction:direction,segment:segment,round:round,soften:soften,mix:mix,luminance:luminance,contrastInk:contrastInk,sampleCover:sampleCover,kindLabel:kindLabel}});
+    tools:{paintRating:paintRating,readable:readable,clean:clean,text:drawText,layout:layout,direction:direction,segment:segment,round:round,soften:soften,mix:mix,luminance:luminance,contrastInk:contrastInk,sampleCover:sampleCover,kindLabel:kindLabel}});
    if(range){
     fill(ctx,box(0,H-68,W,68),colors.background);
     text(ctx,range,box(72,H-52,W-144,42),28,contrastInk(colors.ink,colors.background),'center',font,600,1,en?'ltr':'rtl');
@@ -564,15 +588,12 @@
    var r=entry.caption,y=r.y+type(entry.item.name,r,tall?56:46,{weight:700,lines:2,align:'center'})+10;
    if(entry.item.detail)type(entry.item.detail,box(r.x,y,r.w,r.y+r.h-y),28,{ink:c.muted,lines:1,align:'center'});
   }
-  function meter(r,y,alignment){
-   // Five segments filled to the score; they fill from the reading side.
-   var seg=40,gap=8,w=5*seg+4*gap,x=alignment==='center'?r.x+(r.w-w)/2:alignment==='right'?r.x+r.w-w:r.x;
+  function meter(r,y,alignment,ink){
+   var size=42,gap=5,w=5*size+4*gap,x=alignment==='center'?r.x+(r.w-w)/2:alignment==='right'?r.x+r.w-w:r.x;
    for(var k=0;k<5;k++){
-    var part=Math.max(0,Math.min(1,model.rating-k)),sx=en?x+k*(seg+gap):x+w-(k+1)*seg-k*gap;
-    panel(box(sx,y,seg,10),5,c.track);
-    if(part>0)panel(box(en?sx:sx+seg*(1-part),y,seg*part,10),5,c.accent);
+    var part=Math.max(0,Math.min(1,model.rating-k)),sx=x+(en?k:4-k)*(size+gap);
+    paintRating(ctx,sx,y+size/2,size,ink,c.bg,part,!en);
    }
-   return 10;
   }
   function note(value,r,paint){
    var inset=tall?36:30,size=tall?34:30,inner=box(r.x+inset,r.y+inset,r.w-2*inset,r.h-2*inset);
@@ -605,10 +626,11 @@
    if(s.showRating&&model.rating!==null){
     var size=tall?92:H===1350?76:68,scoreH=Math.round(size*.78);
     if(paint){
-     display(ratingText(),box(r.x,y+8,r.w,scoreH),size,{weight:800,ink:c.accent,flow:'ltr',align:a});
-     meter(r,y+8+scoreH+26,a);
+     var ratingInk=readable(colors.rating||colors.accent,c.bg);
+     display(ratingText(),box(r.x,y+8,r.w,scoreH),size,{weight:800,ink:ratingInk,flow:'ltr',align:a});
+     meter(r,y+8+scoreH+12,a,ratingInk);
     }
-    y+=8+scoreH+26+10+34;
+    y+=8+scoreH+12+42+16;
    }
    if(s.showText&&model.text&&stop-y>=110)y+=note(model.text,box(r.x,y,r.w,stop-y),paint);
    return y;
@@ -723,7 +745,7 @@
   if(s.showProfile&&model.profile.avatar)loaded.avatar=await loader(model.profile.avatar);
   var canvas=doc.createElement('canvas');canvas.width=Math.round(loaded.plan.width*scale);canvas.height=Math.round(loaded.plan.height*scale);
   var context=canvas.getContext('2d');if(scale!==1)context.scale(scale,scale);
-  draw(context,model,s,loaded,palette(s),lang);
+  draw(context,model,s,loaded,palette(s,root.getComputedStyle?theme():null),lang);
   return canvas;
  }
 
@@ -732,7 +754,7 @@
  function theme(){
   var app=root.document.querySelector('.lf-app')||root.document.documentElement,style=root.getComputedStyle(app),c=root.document.createElement('canvas');c.width=c.height=1;var ctx=c.getContext('2d',{willReadFrequently:true});
   function read(name,fallback){ctx.clearRect(0,0,1,1);ctx.fillStyle=fallback;ctx.fillStyle=style.getPropertyValue(name).trim()||fallback;ctx.fillRect(0,0,1,1);var p=ctx.getImageData(0,0,1,1).data;return '#'+[p[0],p[1],p[2]].map(function(n){return n.toString(16).padStart(2,'0');}).join('');}
-  return {background:read('--ui-bg','#fff7fa'),bottom:read('--ui-fill-soft','#f4dfe8'),accent:read('--ui-action','#a42e61'),ink:read('--ui-ink','#261d25')};
+  return {rating:read('--ui-rating','#6031bf'),background:read('--ui-bg','#fff7fa'),bottom:read('--ui-fill-soft','#f4dfe8'),accent:read('--ui-action','#a42e61'),ink:read('--ui-ink','#261d25')};
  }
  function scope(){var b=root.LorefyBackend,ls=root.localStorage;return JSON.stringify([ls.getItem('lorefy.activeUser.v1'),b&&b.user&&b.user.id,b&&b.mode,b&&b._communityEpoch]);}
  function preferenceKey(){

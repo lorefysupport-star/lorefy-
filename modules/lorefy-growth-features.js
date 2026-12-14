@@ -2566,7 +2566,8 @@
       }, [
         el("i", { class: "lf-rc-month-fill", "aria-hidden": "true", style: "height:" + (max ? Math.round(total / max * 100) : 0) + "%" }),
         el("span", { "aria-hidden": "true", text: m.label }),
-        el("strong", { "aria-hidden": "true", text: m.future ? "—" : wrNumber(total) })
+        el("strong", { "aria-hidden": "true", text: m.future ? "—" : wrNumber(total) }),
+        best ? el("i", { class: "lf-rc-best-mark", "data-lucide": "feather", width: "17", height: "17", "aria-hidden": "true" }) : null
       ]));
     });
     return box;
@@ -2687,7 +2688,7 @@
     dashboard.appendChild(el("section", { class: "lf-rc-hero" }, [
       art,
       el("header", { class: "lf-rc-brand" }, [
-        el("span", { class: "lf-rc-mark", text: "✦", "aria-hidden": "true" }),
+        el("i", { class: "lf-rc-mark", "data-lucide": "feather", width: "18", height: "18", "aria-hidden": "true" }),
         el("strong", { text: "LOREFY" }),
         el("span", { text: uiText("سنتك في القراءة", "Your year in reading") })
       ]),

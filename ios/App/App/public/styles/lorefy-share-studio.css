@@ -550,7 +550,8 @@
 }
 
 .lf-work-share-rating i {
-  color: #ff9500;
+  color: var(--ui-rating);
+  display: inline-flex;
   font-style: normal;
 }
 
@@ -810,7 +811,7 @@
   --lf-review-border: rgba(36, 32, 48, .1);
   --lf-review-blue: #0878f9;
   --lf-review-green: #15945c;
-  --lf-review-amber: #e89212;
+  --lf-review-amber: var(--ui-rating);
   --lf-review-red: #e84c5b;
   --lf-review-shadow: 0 18px 48px rgba(28, 24, 38, .14);
 }
@@ -824,7 +825,7 @@
   --lf-review-border: rgba(255, 255, 255, .12);
   --lf-review-blue: #5aa2ff;
   --lf-review-green: #43ce8b;
-  --lf-review-amber: #ffb64d;
+  --lf-review-amber: var(--ui-rating);
   --lf-review-red: #ff6b78;
   --lf-review-shadow: 0 22px 60px rgba(0, 0, 0, .38);
 }

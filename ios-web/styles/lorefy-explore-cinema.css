@@ -1,6 +1,6 @@
 /* The approved cinematic identity, isolated to Explore. */
 @layer lorefy-explore-cinema {
-.lf-app .lf-explore-cinema{--ui-bg:#08090b;--ui-surface:#17191e;--ui-card:#17191e;--ui-fill:#25272e;--ui-ink:#f6f6f8;--ui-text:#f6f6f8;--ui-muted:#b6b9c4;--ui-line:rgba(255,255,255,.14);--ui-action:#6cf2d8;--ui-accent:#6cf2d8;--ui-accent-soft:rgba(108,242,216,.12);--ui-on-action:#082d27;--ui-rating:#f2da97;--lf-explore-card:112px;background:#08090b!important;color:var(--ui-ink)!important;padding-top:calc(var(--nc-top,0px) + 20px)!important;padding-bottom:calc(var(--nc-bottom,0px) + 116px)!important;isolation:isolate}
+.lf-app .lf-explore-cinema{--ui-bg:#08090b;--ui-surface:#17191e;--ui-card:#17191e;--ui-fill:#25272e;--ui-ink:#f6f6f8;--ui-text:#f6f6f8;--ui-muted:#b6b9c4;--ui-line:rgba(255,255,255,.14);--ui-action:#6cf2d8;--ui-accent:#6cf2d8;--ui-accent-soft:rgba(108,242,216,.12);--ui-on-action:#082d27;--lf-explore-card:112px;background:#08090b!important;color:var(--ui-ink)!important;padding-top:calc(var(--nc-top,0px) + 20px)!important;padding-bottom:calc(var(--nc-bottom,0px) + 116px)!important;isolation:isolate}
 .lf-explore-cinema,.lf-explore-cinema :is(h1,h2,h3,p,strong,small,span,button,input,select,summary,label),.lf-app[data-screen=discover] .lf-bottom-nav{font-family:var(--ui-font)!important;letter-spacing:0!important}
 .lf-explore-cinema :is(button,input,select){font-size:var(--type-subhead)!important}
 .lf-explore-cinema button{transition:background-color .16s,color .16s;touch-action:manipulation}

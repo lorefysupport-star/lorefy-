@@ -6,6 +6,10 @@ aliases: ["تشغيل", "تحميل", "bootstrap", "cache", "NenApp"]
 ---
 # تشغيل التطبيق
 
+[[sessions/2026-12-14-Motion]] adds the local Morphicons core before the shared gesture module. First paint, sign-in and content do not depend on the icon helper. The offline cache and both iOS web mirrors carry the same version.
+
+[[sessions/2026-12-14-Pixel-Feather]] supersedes the outline signature and plain sign-in background. First paint remains immediate. Promotional video and sound stay external.
+
 [[sessions/2026-12-14-Interface-Audit]] updates [entry markup](../../index.html), language direction and [offline asset keys](../../sw.js). The two iOS web mirrors receive the changed assets from the root source. No installed app or native binary was changed.
 
 [[sessions/2026-12-01-Runtime-Budget]] skips fresh-screen scroll resets,

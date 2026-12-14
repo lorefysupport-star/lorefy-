@@ -34,7 +34,7 @@
   }
   function Heading(props){
     var h=root.React.createElement;
-    return h('div',{className:'lf-cinema-heading'},h('h1',null,props.language==='en'?'Home':'الرئيسية'));
+    return h('div',{className:'lf-cinema-heading'},h('h1',null,h('span',{className:'lf-home-feather','aria-hidden':true}),props.language==='en'?'Home':'الرئيسية'));
   }
   function ReviewRating(props){
     var h=root.React.createElement,Feather=(root.NenIcons||{}).Feather,en=props.language==='en';

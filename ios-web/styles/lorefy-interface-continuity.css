@@ -54,3 +54,50 @@ html[data-lorefy-motion="reduced"] .lf-chapter-reading progress::-webkit-progres
 .lf-alive-book img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; box-shadow: 0 14px 30px #0006; }
 .lf-alive-sent { width: 0; height: 0; color: var(--ui-accent, #7c9cff); }
 .lf-alive-sent svg { position: absolute; width: 34px; height: 34px; margin: -17px; }
+
+/* Keep the original semantics, colour, size and hit target throughout an icon change. */
+svg[data-lf-morphing] > :not([data-lf-ink]) { visibility: hidden !important; }
+svg[data-lf-morphing] > [data-lf-ink] { pointer-events: none; }
+html[data-lf-continuity] .lf-app.lf-app .lf-community-post-actions > button.is-morphed :is(.lucide-heart,.lucide-bookmark) { animation: none !important; }
+/* One travelling thumb. The CSS fallback remains available for unpainted choices. */
+html[data-lf-continuity] .lf-app .lf-home-switch[data-lf-moving-pill]::before { visibility: hidden !important; }
+
+/* Focus remains visible with motion disabled. */
+html[data-lf-continuity] :is(.lf-app,.lf-auth,[role="dialog"]) :is(textarea,input[type="search"],input[type="text"],.lf-field):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--ui-action, currentColor) 66%, transparent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-lf-continuity]:not([data-lorefy-motion="reduced"]) :is(.lf-app,.lf-auth,[role="dialog"]) :is(textarea,input[type="search"],input[type="text"],.lf-field) {
+    transition: border-color 170ms ease-out, background-color 170ms ease-out, box-shadow 170ms ease-out;
+  }
+  html[data-lf-continuity]:not([data-lorefy-motion="reduced"]) :is(.lf-auth,.lf-app,[role="dialog"]) :is([role="alert"],.lf-export-photo-note):not(:empty) {
+    animation: lf-message-enter 210ms ease-out;
+  }
+  html[data-lf-continuity]:not([data-lorefy-motion="reduced"]) .lf-app details[open] > :not(summary) {
+    animation: lf-message-enter 240ms ease-out;
+  }
+  html[data-lf-continuity]:not([data-lorefy-motion="reduced"]) .lf-auth[data-lf-auth-stage="welcome"] .lf-btn {
+    animation: lf-message-enter 280ms cubic-bezier(.22,1,.36,1) backwards;
+  }
+  html[data-lf-continuity]:not([data-lorefy-motion="reduced"]) .lf-auth .lf-btn + .lf-btn { animation-delay: 36ms; }
+}
+@keyframes lf-message-enter { from { opacity: .52; translate: 0 5px; } }
+/* Reduce Motion applies immediately, even before the preferences sheet has loaded. */
+html[data-lorefy-motion="reduced"] :is(.lf-app,.lf-auth,.nc-sheet,[role="dialog"]) *,
+html[data-lorefy-motion="reduced"] :is(.lf-app,.lf-auth,.nc-sheet,[role="dialog"]) *::before,
+html[data-lorefy-motion="reduced"] :is(.lf-app,.lf-auth,.nc-sheet,[role="dialog"]) *::after {
+  animation-delay: 0s !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.lf-app,.lf-auth,.nc-sheet,[role="dialog"]) *,
+  :is(.lf-app,.lf-auth,.nc-sheet,[role="dialog"]) *::before,
+  :is(.lf-app,.lf-auth,.nc-sheet,[role="dialog"]) *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -98,7 +98,7 @@
       slate:text('صخر','Slate'),custom:text('مخصص','Custom')};
     var activeTheme = design.isPreset(p.appearance) ? design.presetName(p.appearance) : design.isCustom(p.appearance) ? 'custom' : 'classic';
     var activeBase = design.baseMode(p.appearance) === 'light' ? 'light' : 'dark';
-    var themeCards = [{id:'classic',ramp:['#242426','#56565A','#9A9AA0','#CACACD','#EBEBEE','#F8F8FA']}].concat(design.themes());
+    var themeCards = [{id:'classic',ramp:['#1C1825','#6031BF','#9572DA','#CEB5FF','#EDE4FF','#F8F8FA']}].concat(design.themes());
     var fail = function () { setError(text('تعذر حفظ الاختيار. حاول مجددًا.', 'Could not save your choice. Try again.')); };
     function chooseAppearance(mode){
       if(!design.saveMode(mode,root.localStorage))return fail();

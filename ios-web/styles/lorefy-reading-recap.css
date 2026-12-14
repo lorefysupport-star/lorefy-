@@ -122,7 +122,7 @@ html .lf-rc-hero::before {
 html .lf-rc-brand { position: absolute; top: 20px; inset-inline: 20px; display: flex; align-items: center; gap: 8px; font-size: var(--type-footnote); }
 html .lf-rc-brand strong { letter-spacing: 0; font-weight: 800; }
 html .lf-rc-brand span:last-child { margin-inline-start: auto; color: rgba(255,255,255,.72); font-weight: 600; }
-html .lf-rc-mark { color: #c4b5fd; }
+html .lf-rc-mark { color: var(--ui-rating-art); fill: currentColor; flex: none; }
 html .lf-rc-year {
   position: absolute; top: 44px; inset-inline-end: 12px; z-index: -1; direction: ltr;
   font-size: 96px; font-weight: 900; line-height: 1; letter-spacing: 0; color: transparent;
@@ -171,7 +171,11 @@ html .lf-rc-month strong { color: var(--ui-ink); font-size: var(--type-subhead);
 html .lf-rc-month.is-best { box-shadow: 0 10px 24px -14px var(--pj-days); }
 html .lf-rc-month.is-best .lf-rc-month-fill { background: linear-gradient(to top, var(--pj-days), color-mix(in srgb, var(--pj-days) 70%, #fff3d6)); }
 html .lf-rc-month.is-best :is(span, strong) { color: #2b1a12; }
-html .lf-rc-month.is-best::after { content: '✦'; position: absolute; top: 8px; inset-inline-end: 10px; color: #2b1a12; font-size: 12px; }
+html .lf-rc-best-mark {
+  position: absolute; inset-inline-end: 7px; top: 50%; transform: translateY(-50%);
+  width: 20px; height: 20px; padding: 2px; border-radius: 50%; box-sizing: border-box;
+  background: var(--ui-surface); color: var(--ui-rating); fill: currentColor;
+}
 html .lf-rc-month.is-now:not(.is-best) { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pj-goal) 65%, transparent); }
 html .lf-rc-month.is-future { background: none; outline: 1.5px dashed var(--ui-line); outline-offset: -1.5px; }
 html .lf-rc-month.is-future :is(span, strong) { opacity: .5; }

@@ -6,6 +6,14 @@ aliases: ["المشكلات", "النواقص", "المتبقي", "blockers"]
 ---
 # أمور لا تُغلق بالافتراض
 
+14 December 2026 · [[sessions/2026-12-14-Reader-Onboarding]] · Check provider returns, keyboard insets and VoiceOver on iPhone with a signed native build. Local onboarding checks use demo accounts.
+
+14 December 2026 · [[sessions/2026-12-14-Feather-Ratings]] · Check feather legibility on physical iOS and Android screens and exported images after social compression.
+
+14 December 2026 · [[sessions/2026-12-14-Motion]] · Verify interrupted touch, snap restoration, long lists and Reduce Motion in native iOS and Android WebViews. Browser checks cannot measure device refresh, thermal load or haptics.
+
+14 December 2026 · [[sessions/2026-12-14-Pixel-Feather]] · Check the native home-screen icon, system launch and the transition to the first web frame on iOS and Android.
+
 14 December 2026 · [[12-Device-Repairs]] · Verify retry after a network interruption at startup, direct inbox entry from a profile, and marking a paginated inbox read during refresh on a physical device. The source tests do not exercise provider sign-in or push delivery on a phone.
 
 14 December 2026 · [[sessions/2026-12-14-Share-Plus]] · Real-account poster delivery and physical iOS and Android image presentation remain open. The new browser flow validated local demo data only.

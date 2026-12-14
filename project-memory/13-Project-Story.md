@@ -6,6 +6,14 @@ aliases: ["رواية التطبيق", "قصة Lorefy", "المسار الكام
 ---
 # رواية Lorefy من البداية إلى الحالة الحالية
 
+14 December 2026 · [[sessions/2026-12-14-Reader-Onboarding]] · Lorefy now previews reader identity before the three questions and restores unfinished choices for the same reader.
+
+14 December 2026 · [[sessions/2026-12-14-Feather-Ratings]] · The reader selected one theme-coloured feather in place of star controls and exported score marks.
+
+14 December 2026 · [[sessions/2026-12-14-Motion]] makes the current selection guide motion. Cards stay readable while loading, and a second touch can interrupt the first.
+
+14 December 2026 · [[sessions/2026-12-14-Pixel-Feather]] retains the owner's pixel feather in a new bilingual identity and illustrated welcome.
+
 14 December 2026 · [[sessions/2026-12-14-Share-Plus]] · Lorefy can now turn a selected share image into a community draft, including folder comparisons and custom recap designs.
 
 14 December 2026 · [[sessions/2026-12-14-Share-Polish]] · Readers can check a full-size review, see a warning about abbreviated text and edit either recap period before sharing.

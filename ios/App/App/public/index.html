@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="description" content="لورفاي لتنظيم مكتبتك وتتبع قراءاتك واكتشاف الكتب والمانجا ومشاركة المراجعات مع القراء.">
 <style>@layer lorefy-type;</style>
-<link rel="stylesheet" href="styles/lorefy-ios-controls.css?v=20261214-share-02">
+<link rel="stylesheet" href="styles/lorefy-ios-controls.css?v=20261214-feathers-01">
 <link rel="stylesheet" href="styles/lorefy-reading.css?v=20261213-alive-01">
 <link rel="stylesheet" href="styles/lorefy-portrait.css?v=20261214-interface-01">
 <link rel="stylesheet" href="styles/lorefy-today.css?v=20261212-home-01">
 <link rel="stylesheet" href="styles/lorefy-discover.css?v=20261214-interface-01">
 <link rel="stylesheet" href="styles/lorefy-detail-studio.css?v=20261214-interface-01">
-<link rel="stylesheet" href="styles/lorefy-shelves.css?v=20261214-interface-01">
+<link rel="stylesheet" href="styles/lorefy-shelves.css?v=20261214-motion-01">
 <link rel="stylesheet" href="styles/lorefy-cover-media.css?v=20261214-interface-01">
 <link rel="stylesheet" href="styles/lorefy-share-composer.css?v=20261214-share-03">
 <link rel="stylesheet" href="styles/lorefy-character-studio.css?v=20261202-studio-v1" media="not all" data-lf-when=".lf-ml-page,.lf-character-studio,.lf-character-empty-search,.lf-character-initial">
@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="styles/lorefy-system.css?v=20261214-frames-01">
 <link rel="stylesheet" href="styles/lorefy-redesign.css?v=20260925-ui-coherence-v1">
 <link rel="stylesheet" href="styles/lorefy-apple-ui.css?v=20261204-apple-motion-v1">
-<link rel="stylesheet" href="styles/lorefy-share-studio.css?v=20261213-unity-01">
+<link rel="stylesheet" href="styles/lorefy-share-studio.css?v=20261214-feathers-01">
 <link rel="stylesheet" href="styles/lorefy-product-tools.css?v=20261213-unity-01">
 <link rel="stylesheet" href="styles/lorefy-reading-diary.css?v=20261018-runtime-cleanup-v1" media="not all" data-lf-when="[class*=lf-diary-]">
   <link rel="stylesheet" href="styles/lorefy-cinema-ui.css?v=20261213-unity-01">
@@ -30,13 +30,13 @@
   <link rel="stylesheet" href="styles/lorefy-review-social.css?v=20261213-unity-01">
   <link rel="stylesheet" href="styles/lorefy-community.css?v=20261211-composer-quiet-v1">
   <link rel="stylesheet" href="styles/lorefy-comics-search.css?v=20261201-theme-palette-v5">
-  <link rel="stylesheet" href="styles/lorefy-auth-flow.css?v=20261214-interface-01" media="not all" data-lf-when=".lf-auth,.lf-ob-format,.lf-ob-tag,.lf-ob-pick">
+  <link rel="stylesheet" href="styles/lorefy-auth-flow.css?v=20261214-welcome-01" media="not all" data-lf-when=".lf-auth,.lf-ob-format,.lf-ob-tag,.lf-ob-pick">
   <link rel="stylesheet" href="styles/lorefy-page-refresh.css?v=20261027-ui-refinement-v1">
-  <link rel="stylesheet" href="styles/lorefy-design-system.css?v=20261213-feather-01">
+  <link rel="stylesheet" href="styles/lorefy-design-system.css?v=20261214-feathers-01">
   <link rel="stylesheet" href="styles/lorefy-chapter-detail.css?v=20261204-work-votes-v1" media="not all" data-lf-when="[class*=lf-chapter-],[class*=lf-detail-]">
 <!-- PWA / iOS web-app -->
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0d0d0f">
+<meta name="theme-color" content="#0F0820">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -44,7 +44,7 @@
 <link rel="apple-touch-icon" href="launch/icons/icon-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="launch/icons/favicon-32.png">
 <style>
-  html,body{margin:0;height:100%;background:#0b0f0e;
+  html,body{margin:0;height:100%;background:#0F0820;
     overflow:hidden;font-family:var(--ui-font,system-ui),sans-serif;}
   #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;}
   /* ── iPhone device ── */
@@ -69,26 +69,19 @@
   #root{position:absolute;inset:0;}
   .lf-bootstrap-splash{
     position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
-    justify-content:center;background:#101214;color:#f5f6f6;
+    justify-content:center;background:#0F0820;color:#FFFBF6;
     font-family:inherit;text-align:center;
   }
-  .lf-launch-signature{position:relative;width:240px;height:180px;flex:none;direction:ltr;}
-  .lf-launch-feather{position:absolute;left:84px;top:5px;width:72px;height:88px;overflow:visible;color:#d9f4ed;transform-origin:8px 80px;transform:translate(7px,15px) scale(.76);animation:lfLaunchFeather 1600ms cubic-bezier(.4,0,.2,1) both;}
-  .lf-launch-feather path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0;animation:lfLaunchStroke 460ms ease-out both;}
-  .lf-launch-feather .lf-launch-vane{fill:rgb(217 244 237 / .04);stroke-width:1.6;}
-  .lf-launch-wordmark{position:absolute;left:40px;top:112px;width:160px;direction:ltr;white-space:nowrap;text-align:center;font-size:44px;font-weight:600;line-height:1.25;letter-spacing:0;clip-path:none;animation:lfLaunchWrite 1600ms linear both;}
-  @keyframes lfLaunchStroke{from{stroke-dashoffset:1;opacity:0}to{stroke-dashoffset:0;opacity:1}}
-  @keyframes lfLaunchFeather{
-    0%{opacity:0;transform:translate(0,12px) scale(.88) rotate(-8deg)}
-    14%{opacity:1}
-    28%{transform:translate(0,12px) scale(1) rotate(0)}
-    35%{transform:translate(-52px,67px) scale(.62) rotate(-8deg);animation-timing-function:linear}
-    78%{transform:translate(108px,67px) scale(.62) rotate(-8deg)}
-    100%{opacity:1;transform:translate(7px,15px) scale(.76) rotate(0)}
-  }
-  @keyframes lfLaunchWrite{0%,35%{opacity:0;clip-path:inset(0 100% 0 0)}36%{opacity:1;clip-path:inset(0 100% 0 0)}78%,100%{opacity:1;clip-path:inset(0)}}
+  .lf-launch-signature{display:grid;justify-items:center;gap:19px;direction:ltr;}
+  .lf-launch-feather{width:96px;height:96px;overflow:visible;animation:lfLaunchFeather .68s cubic-bezier(.22,.75,.25,1) both;}
+  .lf-glint{transform-origin:91% 18%;animation:lfGlint .55s .28s both}
+  .lf-launch-wordmark{direction:ltr;width:132px;line-height:0;animation:lfLaunchWrite .54s .18s ease-out both;}
+  .lf-launch-wordmark svg{width:100%;height:auto}
+  @keyframes lfLaunchFeather{from{opacity:.32;transform:translate(-7px,9px) scale(.91)}to{opacity:1;transform:none}}
+  @keyframes lfGlint{0%{transform:scale(.1)}60%{transform:scale(1.25)}100%{transform:none}}
+  @keyframes lfLaunchWrite{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion: reduce){
-    .lf-launch-feather,.lf-launch-feather path,.lf-launch-wordmark{animation:none !important;opacity:1;stroke-dashoffset:0;clip-path:none;}
+    .lf-launch-feather,.lf-glint,.lf-launch-wordmark{animation:none !important;opacity:1;transform:none;}
   }
   /* Dynamic Island */
   #island{
@@ -156,7 +149,7 @@
   <div id="stage">
     <div id="device">
       <div id="screen">
-        <div id="root"><div class="lf-bootstrap-splash" role="status" aria-label="Loading Lorefy"><div class="lf-launch-signature" aria-hidden="true"><svg class="lf-bootstrap-logo lf-launch-feather" viewBox="0 0 72 88" aria-hidden="true"><path class="lf-launch-vane" pathLength="1" d="M12 72C10 59 12 42 22 28L23 37L28 21C38 11 53 6 64 8C64 16 61 24 57 31L45 36L54 37C48 46 40 52 30 55L23 54L23 59C18 63 15 67 12 72Z"/><path pathLength="1" d="M8 80C21 66 45 32 59 14"/><path pathLength="1" d="M21 59L19 47M31 46L32 30M41 34L46 21M27 52L40 49M38 39L51 34"/></svg><span class="lf-launch-wordmark">Lorefy</span></div></div></div>
+        <div id="root"><div class="lf-bootstrap-splash" role="status" aria-label="Loading Lorefy"><div class="lf-launch-signature" aria-hidden="true"><svg class="lf-bootstrap-logo lf-launch-feather" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(0 0) scale(0.1)"><path fill="#A673F3" d="M698 14h29v29h-29zM734 14h29v29h-29zM734 50h29v29h-29zM770 50h29v29h-29zM698 86h29v29h-29zM734 86h29v29h-29zM662 123h29v29h-29zM698 123h29v29h-29zM662 159h29v29h-29zM698 159h29v29h-29zM625 195h29v29h-29zM662 195h29v29h-29zM589 231h29v29h-29zM625 231h29v29h-29zM553 267h29v29h-29zM589 267h29v29h-29zM517 304h29v29h-29zM553 304h29v29h-29zM517 340h29v29h-29zM481 376h29v29h-29zM517 376h29v29h-29zM444 412h29v29h-29zM481 412h29v29h-29zM408 448h29v29h-29zM444 448h29v29h-29zM372 485h29v29h-29zM408 485h29v29h-29zM372 521h29v29h-29zM336 557h29v29h-29zM372 557h29v29h-29zM300 593h29v29h-29zM336 593h29v29h-29zM263 629h29v29h-29zM300 629h29v29h-29zM227 666h29v29h-29zM263 666h29v29h-29zM191 702h29v29h-29zM227 702h29v29h-29zM191 738h29v29h-29zM227 738h29v29h-29z"/><path fill="#BF8CFF" d="M662 50h29v29h-29zM698 50h29v29h-29zM625 86h29v29h-29zM806 86h29v29h-29z"/><path fill="#D3B2FF" d="M662 86h29v29h-29zM770 86h29v29h-29zM589 123h29v29h-29zM625 123h29v29h-29zM770 123h29v29h-29zM806 123h29v29h-29zM191 847h29v29h-29zM119 883h29v29h-29z"/><path fill="#E3CEFF" d="M734 123h29v29h-29zM553 159h29v29h-29zM589 159h29v29h-29zM625 159h29v29h-29zM734 159h29v29h-29zM770 159h29v29h-29zM806 159h29v29h-29zM770 195h29v29h-29zM806 195h29v29h-29zM300 774h29v29h-29zM336 774h29v29h-29zM191 810h29v29h-29zM227 810h29v29h-29zM263 810h29v29h-29zM155 847h29v29h-29z"/><path fill="#F5EDFF" d="M517 195h29v29h-29zM553 195h29v29h-29zM589 195h29v29h-29zM698 195h29v29h-29zM734 195h29v29h-29zM481 231h29v29h-29zM734 231h29v29h-29zM770 231h29v29h-29zM806 231h29v29h-29zM806 267h29v29h-29zM444 702h29v29h-29zM481 702h29v29h-29zM336 738h29v29h-29zM372 738h29v29h-29zM408 738h29v29h-29zM119 774h29v29h-29zM227 774h29v29h-29zM263 774h29v29h-29z"/><path fill="#FFFFFF" d="M517 231h29v29h-29zM553 231h29v29h-29zM662 231h29v29h-29zM698 231h29v29h-29zM444 267h29v29h-29zM481 267h29v29h-29zM517 267h29v29h-29zM625 267h29v29h-29zM662 267h29v29h-29zM698 267h29v29h-29zM734 267h29v29h-29zM770 267h29v29h-29zM408 304h29v29h-29zM444 304h29v29h-29zM481 304h29v29h-29zM589 304h29v29h-29zM625 304h29v29h-29zM662 304h29v29h-29zM698 304h29v29h-29zM734 304h29v29h-29zM770 304h29v29h-29zM806 304h29v29h-29zM372 340h29v29h-29zM408 340h29v29h-29zM444 340h29v29h-29zM481 340h29v29h-29zM553 340h29v29h-29zM589 340h29v29h-29zM625 340h29v29h-29zM662 340h29v29h-29zM698 340h29v29h-29zM734 340h29v29h-29zM770 340h29v29h-29zM336 376h29v29h-29zM372 376h29v29h-29zM408 376h29v29h-29zM444 376h29v29h-29zM553 376h29v29h-29zM589 376h29v29h-29zM625 376h29v29h-29zM662 376h29v29h-29zM698 376h29v29h-29zM734 376h29v29h-29zM770 376h29v29h-29zM336 412h29v29h-29zM372 412h29v29h-29zM408 412h29v29h-29zM517 412h29v29h-29zM553 412h29v29h-29zM589 412h29v29h-29zM625 412h29v29h-29zM662 412h29v29h-29zM698 412h29v29h-29zM734 412h29v29h-29zM300 448h29v29h-29zM336 448h29v29h-29zM372 448h29v29h-29zM481 448h29v29h-29zM517 448h29v29h-29zM553 448h29v29h-29zM589 448h29v29h-29zM625 448h29v29h-29zM662 448h29v29h-29zM698 448h29v29h-29zM734 448h29v29h-29zM263 485h29v29h-29zM300 485h29v29h-29zM336 485h29v29h-29zM444 485h29v29h-29zM481 485h29v29h-29zM517 485h29v29h-29zM553 485h29v29h-29zM589 485h29v29h-29zM625 485h29v29h-29zM662 485h29v29h-29zM698 485h29v29h-29zM263 521h29v29h-29zM300 521h29v29h-29zM336 521h29v29h-29zM408 521h29v29h-29zM444 521h29v29h-29zM481 521h29v29h-29zM517 521h29v29h-29zM553 521h29v29h-29zM589 521h29v29h-29zM625 521h29v29h-29zM662 521h29v29h-29zM698 521h29v29h-29zM227 557h29v29h-29zM263 557h29v29h-29zM300 557h29v29h-29zM408 557h29v29h-29zM444 557h29v29h-29zM481 557h29v29h-29zM517 557h29v29h-29zM553 557h29v29h-29zM589 557h29v29h-29zM625 557h29v29h-29zM662 557h29v29h-29zM191 593h29v29h-29zM227 593h29v29h-29zM263 593h29v29h-29zM372 593h29v29h-29zM408 593h29v29h-29zM444 593h29v29h-29zM481 593h29v29h-29zM517 593h29v29h-29zM553 593h29v29h-29zM589 593h29v29h-29zM625 593h29v29h-29zM191 629h29v29h-29zM227 629h29v29h-29zM336 629h29v29h-29zM372 629h29v29h-29zM408 629h29v29h-29zM444 629h29v29h-29zM481 629h29v29h-29zM517 629h29v29h-29zM553 629h29v29h-29zM589 629h29v29h-29zM191 666h29v29h-29zM300 666h29v29h-29zM336 666h29v29h-29zM372 666h29v29h-29zM408 666h29v29h-29zM444 666h29v29h-29zM481 666h29v29h-29zM517 666h29v29h-29zM155 702h29v29h-29zM263 702h29v29h-29zM300 702h29v29h-29zM336 702h29v29h-29zM372 702h29v29h-29zM408 702h29v29h-29zM155 738h29v29h-29zM263 738h29v29h-29zM300 738h29v29h-29z"/><path fill="#9161DF" d="M155 774h29v29h-29zM191 774h29v29h-29zM119 810h29v29h-29zM155 810h29v29h-29zM82 847h29v29h-29zM119 847h29v29h-29zM82 883h29v29h-29zM46 919h29v29h-29zM82 919h29v29h-29zM10 955h29v29h-29zM46 955h29v29h-29z"/></g><g class="lf-glint"><g transform="translate(18 3) scale(0.82)"><g fill="#DAB6FF" fill-rule="evenodd"><path d="M90.8 10C92 15.8 93.3 17.5 99 18.7C93.4 19.8 92 21.6 90.8 27.5C89.6 21.6 88.3 19.8 82.7 18.7C88.3 17.5 89.6 15.8 90.8 10Z"/><path d="M97 8L97.8 10.3L100 11L97.8 11.7L97 14L96.2 11.7L94 11L96.2 10.3Z"/></g></g></g></svg><span class="lf-launch-wordmark"><svg xmlns="http://www.w3.org/2000/svg" width="274" height="85" viewBox="0 0 274 85"><g fill="#FFFBF6" fill-rule="evenodd"><path d="M1 2H16V52H44V65H1Z"/><path d="M70 16A25 25 0 1 1 69.99 16ZM70 29A11.5 12.4 0 1 0 70.01 29Z"/><path d="M101 17H114V25C117 19 122 15 132 16V30C120 29 115 34 115 44V65H101Z"/><path d="M182 44H148C149 56 164 58 172 50L180 58C166 74 133 67 134 41C134 27 144 16 159 16C174 16 184 27 182 44ZM148 35H169C168 24 151 23 148 35Z"/><path d="M191 65V29H185V17H191C191 3 199 -2 216 1V12C210 11 205 12 205 17H216V29H205V65Z"/><path d="M218 17H233L245 49L256 17H271L251 67C246 81 237 87 222 82L226 71C233 73 236 71 238 65Z"/></g></svg></span></div></div></div>
         <div id="island"></div>
         <div id="statusbar">
           <div id="sb-time">9:41</div>
@@ -204,6 +197,13 @@
       ['path', { d:'M6.6 17.4C9 13.2 12.2 9.6 16.4 6.8' }],
       ['path', { d:'M2.8 21.2 6.6 17.4' }]
     ];
+    // Older menus and saved entries still request these symbols by name. Both React
+    // and the DOM hydrator read this same icon table. Keep the brand artwork separate.
+    var featherAliases = ['Star','StarHalf','StarOff','Stars','Sparkle','Sparkles'];
+    if (feather) featherAliases.forEach(function(name){
+      var legacy = lookup(name);
+      if (legacy) legacy[2] = feather[2];
+    });
     // Apple-style symbol weight: like SF Symbols, the drawn line stays about 1.5 px at any icon size
     // (Lucide's fixed 2-unit stroke grows heavier as icons get bigger). Explicit strokeWidth and CSS still win.
     function symbolStroke(size){ return Math.max(1.5, Math.min(2.25, 36 / (Number(size) || 24))); }
@@ -216,6 +216,7 @@
     };
     FILLED.House = FILLED.Home;
     function makeIcon(name){
+      if (featherAliases.includes(name)) name = 'Feather';
       var node = lookup(name);
       return function Icon(props){
         props = props || {};
@@ -263,9 +264,9 @@
       }
     });
 
-    /* ── Brand logo components (placeholder lockups) ── */
+    /* ── Pixel feather and outlined lettering ── */
     function lorefyMark(size, style){
-      return h('img', { src:'launch/brand/lorefy-feather.png?v=20260805-brand-v1', alt:'', width:size, height:size,
+      return h('img', { src:document.documentElement.style.colorScheme === 'light' ? 'launch/brand/feather-ink.png' : 'launch/brand/lorefy-feather.png', alt:'', width:size, height:size,
         decoding:'async', style:Object.assign({ display:'block', width:size, height:size, objectFit:'contain', flexShrink:0 }, style || {}) });
     }
     window.LorefyLockup = function(props){
@@ -274,8 +275,7 @@
       var text = props.text || '#171522';
       return h('div', { style:{ display:'flex', alignItems:'center', gap:iconSize*0.32 } },
         lorefyMark(iconSize),
-        h('span', { style:{ fontSize:textSize, fontWeight:800, color:text,
-          fontFamily:'inherit', direction:'ltr' } }, 'Lorefy')
+        h('span',{role:'img','aria-label':'Lorefy',style:{width:(textSize)*3.15,height:textSize,backgroundColor:text,mask:'url(launch/brand/word-en.svg) center/contain no-repeat',WebkitMask:'url(launch/brand/word-en.svg) center/contain no-repeat'}})
       );
     };
     window.LorefyWordmark = function(props){
@@ -283,8 +283,7 @@
       var size = props.size || 23, color = props.color || '#fff';
       return h('div', { style:{ display:'flex', alignItems:'center', gap:size*0.38 } },
         lorefyMark(size*1.35),
-        h('span', { style:{ fontSize:size*1.7, fontWeight:800, color:color,
-          fontFamily:'inherit', direction:'ltr' } }, 'Lorefy')
+        h('span',{role:'img','aria-label':'Lorefy',style:{width:(size*1.7)*3.15,height:size*1.7,backgroundColor:color,mask:'url(launch/brand/word-en.svg) center/contain no-repeat',WebkitMask:'url(launch/brand/word-en.svg) center/contain no-repeat'}})
       );
     };
 
@@ -381,7 +380,7 @@
     <script defer src="modules/lorefy-notification-settings.js?v=20261208-android-beta-v1"></script>
     <script defer src="backend/lorefy-native-runtime.js?v=20261214-inbox-entry"></script>
     <script defer src="backend/lorefy-native-photos.js?v=20261001-build33"></script>
-<script defer src="auth/lorefy-auth.js?v=20261214-interface-01"></script>
+<script defer src="auth/lorefy-auth.js?v=20261214-welcome-01"></script>
 
   <!-- Weekly catalog delta updater (applies cached updates before app boot) -->
   <script defer src="modules/lorefy-catalog-updater.js?v=20261214-interface-01"></script>
@@ -442,11 +441,11 @@
   <script defer src="modules/lorefy-profile-header.js?v=20261214-interface-01"></script>
   <link rel="stylesheet" href="styles/lorefy-profile-shop.css?v=20261214-ink-02">
   <link rel="stylesheet" href="styles/lorefy-decoration-store.css?v=20261214-interface-01" media="not all" data-lf-when=".lf-store-v2,.lf-reader-banner,.lf-mini-frame,.lf-ink-mark,.lf-pj-ink-balance">
-  <link rel="stylesheet" href="styles/lorefy-frame-motion.css?v=20261214-interface-01">
+  <link rel="stylesheet" href="styles/lorefy-frame-motion.css?v=20261214-quill-01">
   <script defer src="modules/lorefy-frame-motion.js?v=20261214-ink-02"></script>
   <link rel="stylesheet" href="styles/lorefy-decoration-studio.css?v=20261214-ink-02">
   <script defer src="modules/lorefy-live-studio.js?v=20261214-ink-02"></script>
-  <script defer src="modules/lorefy-decoration-studio.js?v=20261214-ink-02"></script>
+  <script defer src="modules/lorefy-decoration-studio.js?v=20261214-feathers-01"></script>
   <script defer src="modules/lorefy-ads.js?v=20261208-android-beta-v1"></script>
   <script defer src="modules/lorefy-profile-shop.js?v=20261214-interface-01"></script>
   <script defer src="modules/lorefy-preview-cleanup.js?v=20261001-prebuild-v1"></script>
@@ -456,15 +455,15 @@
   <script defer src="modules/lorefy-reading-diary-core.js?v=20261101-diary-units-v1"></script>
   <script defer src="modules/lorefy-chapter-detail-core.js?v=20261214-interface-01"></script>
   <script defer src="modules/lorefy-chapter-metadata.js?v=20261101-chapter-requests-v1"></script>
-  <script defer src="modules/lorefy-design-system.js?v=20261213-feather-01"></script>
+  <script defer src="modules/lorefy-design-system.js?v=20261214-feathers-01"></script>
   <script defer src="modules/lorefy-i18n.js?v=20261213-unity-01"></script>
   <script defer src="modules/lorefy-cover-media.js?v=20261214-interface-01"></script>
   <script defer src="modules/lorefy-library-media.js?v=20261111-profile-favorites-v708"></script>
   <script defer src="modules/lorefy-review-editor.js?v=20261214-interface-01"></script>
   <script defer src="modules/lorefy-book-series.js?v=20261203-catalog-gcd-v1"></script>
   <script defer src="modules/lorefy-work-relations.js?v=20261203-catalog-gcd-v1"></script>
-  <script defer src="modules/lorefy-library-view.js?v=20261214-interface-01"></script>
-  <script defer src="modules/lorefy-interface-settings.js?v=20261213-alive-01"></script>
+  <script defer src="modules/lorefy-library-view.js?v=20261214-motion-01"></script>
+  <script defer src="modules/lorefy-interface-settings.js?v=20261214-quill-01"></script>
   <script defer src="modules/lorefy-explore-studio.js?v=20261214-interface-01"></script>
   <script defer src="modules/lorefy-preview-readers.js?v=20261101-preview-stability-v1"></script>
   <link rel="stylesheet" href="styles/lorefy-user-experience.css?v=20261015-connection-avatar-v1">
@@ -474,7 +473,7 @@
   <script defer src="modules/lorefy-photo-framer.js?v=20261201-image-budget-v1"></script>
   <link rel="stylesheet" href="styles/lorefy-notification-center.css?v=20261211-inbox-refresh-focus-v1" media="not all" data-lf-when=".lf-notifications-page,.lf-inbox-filter-empty,.lf-inbox-older,.lf-inbox-refresh,.lf-local-notification,.lf-notification-target,.lf-notification-linked-reply">
   <link rel="stylesheet" href="styles/lorefy-notification-settings.css?v=20261205-push-v1">
-  <link rel="stylesheet" href="styles/lorefy-home-immersive.css?v=20261201-home-timeline-v7">
+  <link rel="stylesheet" href="styles/lorefy-home-immersive.css?v=20261214-quill-01">
   <link rel="stylesheet" href="styles/lorefy-library-refined.css?v=20261114-prebuild-v720">
   <link rel="stylesheet" href="styles/lorefy-profile-refined.css?v=20261214-interface-01">
   <link rel="stylesheet" href="styles/lorefy-glass-materials.css?v=20261113-glass-unity-v715">
@@ -485,29 +484,30 @@
   <link rel="stylesheet" href="styles/lorefy-custom-glass.css?v=20261211-spot-title-v2">
   <link rel="stylesheet" href="styles/lorefy-profile-apple.css?v=20261201-profile-folders-v1">
   <link rel="stylesheet" href="styles/lorefy-home-cinema.css?v=20261211-composer-quiet-v1">
-  <script defer src="modules/lorefy-home-cinema.js?v=20261214-interface-01"></script>
+  <script defer src="modules/lorefy-home-cinema.js?v=20261214-quill-01"></script>
   <link rel="stylesheet" href="styles/lorefy-library-cinema.css?v=20261206-perf-v1">
   <script defer src="modules/lorefy-library-studio.js?v=20261213-alive-01"></script>
-  <script defer src="modules/lorefy-library-cinema.js?v=20261214-interface-01"></script>
-  <link rel="stylesheet" href="styles/lorefy-explore-cinema.css?v=20261213-feather-01">
+  <script defer src="modules/lorefy-library-cinema.js?v=20261214-feathers-01"></script>
+  <link rel="stylesheet" href="styles/lorefy-explore-cinema.css?v=20261214-feathers-01">
   <link rel="stylesheet" href="styles/lorefy-work-studio.css?v=20261204-work-votes-v1">
   <link rel="stylesheet" href="styles/lorefy-work-cinema.css?v=20261208-android-touch-v1" media="not all" data-lf-when=".lf-detail-page,.lf-rating-sheet,.lf-work-status-sheet,.lf-work-cover-sheet,.lf-rating-footer,.lf-rating-header,.lf-cover-choice,.lf-character-rating-row,.lf-character-page">
   <script defer src="modules/lorefy-work-panels.js?v=20261214-interface-01"></script>
-  <link rel="stylesheet" href="styles/lorefy-interface-continuity.css?v=20261213-alive-01">
-  <script defer src="modules/lorefy-interface-continuity.js?v=20261213-alive-01"></script>
+  <link rel="stylesheet" href="styles/lorefy-interface-continuity.css?v=20261214-motion-01">
+  <script defer src="modules/lorefy-interface-continuity.js?v=20261214-motion-01"></script>
   <script defer src="modules/lorefy-sound.js?v=20261214-studio-02"></script>
-  <script defer src="modules/lorefy-alive.js?v=20261214-interface-01"></script>
+  <script defer src="vendor/morphicons.core.min.js?v=2.0.2"></script>
+  <script defer src="modules/lorefy-alive.js?v=20261214-motion-01"></script>
   <script defer src="modules/lorefy-taste-mix.js?v=20261211-taste-mix-v1"></script>
-  <script defer src="uploads/files/lorefy-app.js?v=20261214-interface-01"></script>
+  <script defer src="uploads/files/lorefy-app.js?v=20261214-feathers-01"></script>
   <script defer src="modules/lorefy-catalog-detail-cache.js?v=20260924-catalog-search-v1"></script>
-  <script defer src="modules/lorefy-growth-features.js?v=20261214-share-03"></script>
+  <script defer src="modules/lorefy-growth-features.js?v=20261214-feathers-01"></script>
   <script defer src="modules/lorefy-community.js?v=20261214-share-03"></script>
   <script defer src="modules/lorefy-home-rails.js?v=20261214-interface-01"></script>
   <link rel="stylesheet" href="styles/lorefy-profile-sections.css?v=20261214-interface-01">
   <link rel="stylesheet" href="styles/lorefy-profile-styles.css?v=20261205-studio-v5">
   <link rel="stylesheet" href="styles/lorefy-author-page.css?v=20261214-interface-01">
   <link rel="stylesheet" href="styles/lorefy-updates.css?v=20261213-visitor-01">
-  <link rel="stylesheet" href="styles/lorefy-reading-recap.css?v=20261214-share-03">
+  <link rel="stylesheet" href="styles/lorefy-reading-recap.css?v=20261214-feathers-01">
   <link rel="stylesheet" href="styles/lorefy-library-views.css?v=20261205-profile-views-v1">
   <link rel="stylesheet" href="styles/lorefy-discovery-cozy.css?v=20261203-explore-moods-v1">
   <link rel="stylesheet" href="styles/lorefy-explore-apple.css?v=20261204-apple-motion-v1">
@@ -523,9 +523,9 @@
   <link rel="stylesheet" href="styles/lorefy-review-editor.css?v=20261205-review-composer-v1" media="not all" data-lf-when="[class*=lf-rv],[class*=lf-rating-],.lf-review-editor-overlay">
   <script defer src="modules/lorefy-profile-sections.js?v=20261214-share-03"></script>
   <script defer src="modules/lorefy-scroll-memory.js?v=20261201-runtime-budget-v6"></script>
-  <script defer src="modules/lorefy-share-studio.js?v=20261214-share-03"></script>
-<script defer src="modules/lorefy-share-frames.js?v=20261214-share-03"></script>
-<script defer src="modules/lorefy-share-composer.js?v=20261214-share-03"></script>
+  <script defer src="modules/lorefy-share-studio.js?v=20261214-feathers-01"></script>
+<script defer src="modules/lorefy-share-frames.js?v=20261214-feathers-01"></script>
+<script defer src="modules/lorefy-share-composer.js?v=20261214-feathers-01"></script>
   <script defer src="modules/lorefy-profile-shot.js?v=20261214-share-03"></script>
   <script defer src="modules/lorefy-product-core.js?v=20261213-visitor-01"></script>
   <script defer src="modules/lorefy-catalog-requests.js?v=20261025-open-catalog"></script>
@@ -767,7 +767,7 @@
           window.__lorefyGrowthRetryCount = (window.__lorefyGrowthRetryCount || 0) + 1;
           if (window.__lorefyGrowthRetryCount > 3) return;
           var script = document.createElement('script');
-      script.src = 'modules/lorefy-growth-features.js?v=20261214-share-03' + window.__lorefyGrowthRetryCount + '-' + Date.now();
+      script.src = 'modules/lorefy-growth-features.js?v=20261214-feathers-01' + window.__lorefyGrowthRetryCount + '-' + Date.now();
           script.async = false;
           document.head.appendChild(script);
         }, 400);

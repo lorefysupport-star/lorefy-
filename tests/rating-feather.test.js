@@ -26,3 +26,20 @@ test('rating spots follow the theme colour instead of a fixed gold',()=>{
     assert.match(rules,/--ui-rating/,selector);assert.doesNotMatch(rules,/--lf-gold/,selector);
   }
 });
+
+test('classic ratings share the selected accent and no rendered control requests a star',()=>{
+  for(const theme of ['dark','light'])assert.equal(D.tokens(theme)['--ui-rating'],D.tokens(theme)['--ui-action']);
+  for(const file of ['modules/lorefy-share-studio.js','modules/lorefy-share-frames.js','modules/lorefy-library-cinema.js','uploads/files/lorefy-app.js']){
+    assert.doesNotMatch(read(file),/[★☆⭐]|['"]Star['"]|k\.star\(/,file);
+  }
+  assert.doesNotMatch(read('styles/lorefy-explore-cinema.css'),/--ui-rating\s*:/);
+  assert.doesNotMatch(read('styles/lorefy-reading-recap.css'),/content:\s*['"]✦/);
+  for(const asset of ['modules/lorefy-share-studio.js','modules/lorefy-share-frames.js','modules/lorefy-share-composer.js','modules/lorefy-design-system.js','styles/lorefy-share-studio.css','styles/lorefy-reading-recap.css','modules/lorefy-decoration-studio.js']){
+    for(const entry of ['index.html','sw.js'])assert.ok(read(entry).includes(asset+'?v=20261214-feathers-01'),asset);
+  }
+});
+
+test('receiving a theme from another tab does not reuse a recent unrelated touch',()=>{
+ const app=read('uploads/files/lorefy-app.js');
+ assert.ok(app.includes('if(e.key==="lorefy.ui.theme.v1")paintAppearance(window.LorefyDesignSystem.readMode(localStorage))'));
+});

@@ -399,9 +399,9 @@
       h('button',{type:'button',onClick:props.onReset},en?'Show all works':'عرض كل الأعمال'));
     return h('div',{className:'lf-empty-state lf-library-empty',role:'status'},
       !search&&!props.filtered&&!props.format
-        ? h('div',{className:'lf-shelf-art','aria-hidden':true},['moon','sun','star'].map(function(mark){
-            var Symbol=icons[mark==='moon'?'Moon':mark==='sun'?'Sun':'Star'];
-            return h('span',{key:mark},Symbol&&h(Symbol,{size:26}));
+        ? h('div',{className:'lf-shelf-art','aria-hidden':true},['moon','sun','feather'].map(function(mark){
+            var Symbol=icons[mark==='moon'?'Moon':mark==='sun'?'Sun':'Feather'];
+            return h('span',{key:mark},Symbol&&h(Symbol,{size:26,color:mark==='feather'?'var(--ui-rating-art)':undefined}));
           }))
         : Icon&&h(Icon,{size:32,'aria-hidden':true}),
       h('strong',null,search||props.format?(en?'No matching works':'لا توجد أعمال مطابقة'):(props.filtered?(props.status&&root.LorefyI18n?root.LorefyI18n.readingStatusEmpty(props.status,props.language):(en?'No works in this collection':'لا توجد أعمال بهذه الحالة')):(en?'Your library starts here':'مكتبتك تبدأ هنا'))),

@@ -6,10 +6,6 @@
 
   var scheduled = false;
 
-  function ratingColor() {
-    var app = doc.querySelector('.lf-app');
-    return app ? getComputedStyle(app).getPropertyValue('--ui-rating').trim() || '#006f6b' : '#006f6b';
-  }
   function ratingFeather() {
     var nodes = global.lucide.icons.Feather[2];
     var svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -21,9 +17,8 @@
       var child = doc.createElementNS('http://www.w3.org/2000/svg', node[0]);
       Object.keys(node[1]).forEach(function (key) { child.setAttribute(key, node[1][key]); }); svg.appendChild(child);
     });
-    svg.style.color = ratingColor();
-    var app = doc.querySelector('.lf-app');
-    svg.style.background = app ? getComputedStyle(app).getPropertyValue('--ui-selected') : 'transparent';
+    svg.style.color = 'var(--ui-rating)';
+    svg.style.background = 'var(--ui-surface)';
     svg.style.borderRadius = '4px';
     svg.children[1].style.stroke = 'color-mix(in srgb,currentColor 30%,var(--ui-bg))';
     return svg;
@@ -521,7 +516,7 @@
         var rating = findWorkRating(original);
         var preview = doc.createElement("article");
         preview.className = "lf-work-share-card-new lf-share-shelf-preview";
-        preview.innerHTML = '<header><strong>LOREFY</strong><span>من رف القارئ</span></header><div class="lf-work-share-cover"></div><div class="lf-work-share-shelf" aria-hidden="true"></div><span class="lf-work-share-type"></span><h3></h3><p></p><div class="lf-work-share-user"><span class="lf-work-share-avatar"></span><span class="lf-work-share-user-copy"><strong></strong><small></small></span><b class="lf-work-share-rating"><i>★</i><span></span></b></div><footer><span>اكتشف · قيّم · شارك</span><b>#Lorefy</b></footer>';
+        preview.innerHTML = '<header><strong>LOREFY</strong><span>من رف القارئ</span></header><div class="lf-work-share-cover"></div><div class="lf-work-share-shelf" aria-hidden="true"></div><span class="lf-work-share-type"></span><h3></h3><p></p><div class="lf-work-share-user"><span class="lf-work-share-avatar"></span><span class="lf-work-share-user-copy"><strong></strong><small></small></span><b class="lf-work-share-rating"><i></i><span></span></b></div><footer><span>اكتشف · قيّم · شارك</span><b>#Lorefy</b></footer>';
         if (cover) {
           var cleanCover = doc.createElement("img");
           cleanCover.src = cover.currentSrc || cover.src;

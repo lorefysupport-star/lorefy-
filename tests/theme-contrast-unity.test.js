@@ -6,12 +6,14 @@ function contrast(a,b){
 }
 const levels=['00','55','aa','ff'],grid=levels.flatMap(r=>levels.flatMap(g=>levels.map(b=>'#'+r+g+b)));
 const modes=[...new Set(['light','dark','pink',...design.themes().flatMap(t=>[t.id+'-light',t.id+'-dark']),...['#df7134','#ffffff','#000000','#ffff00','#18a985','#0000ff','#ff00ff',...grid].flatMap(c=>['light','dark'].map(b=>design.customMode(c,b)))])];
-test('the stock Light theme has a neutral canvas, controls and glass tint',()=>{
+test('the stock Light theme has a neutral canvas with violet actions',()=>{
  const p=design.palette('light'),tokens=design.tokens('light');
- for(const key of ['bg','card','field','fill2','accentSoft','accent','text','text2','sub','border']){
+ for(const key of ['bg','card','field','fill2','text','text2','sub','border']){
   const channels=p[key].slice(1).match(/../g).map(x=>parseInt(x,16));
   assert.ok(Math.max(...channels)-Math.min(...channels)<=4,key+' '+p[key]);
  }
+ assert.equal(p.accent,'#6031BF');
+ assert.equal(p.accentSoft,'#EDE4FF');
  for(const hex of tokens['--ui-page-wash'].match(/#[a-f0-9]{6}/gi)){
   assert.ok(parseInt(hex.slice(1,3),16)>=239,hex);
  }

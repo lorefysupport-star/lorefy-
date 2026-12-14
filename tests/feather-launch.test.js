@@ -6,24 +6,24 @@ test('first paint uses a feather signature with no square icon, monogram, dots o
   const start=html.indexOf('class="lf-bootstrap-splash"');
   const boot=html.slice(start,html.indexOf('id="island"',start));
   assert.match(boot,/lf-launch-feather/);
-  assert.match(boot,/lf-launch-wordmark[^>]*>Lorefy</);
+  assert.match(boot,/lf-launch-wordmark[^>]*><svg/);
   assert.match(boot,/<svg[^>]+aria-hidden="true"/);
   assert.doesNotMatch(boot,/lf-launch-monogram|lf-bootstrap-dots|<img|<small|تجهيز مكتبتك/);
 });
-test('feather reveals before a finite left-to-right wordmark write',()=>{
+test('feather, sparkle and outlined wordmark settle in under a second',()=>{
   assert.match(html,/@keyframes lfLaunchFeather/);
   assert.match(html,/@keyframes lfLaunchWrite/);
   assert.match(html,/\.lf-launch-wordmark\s*\{[^}]*direction:ltr/);
-  assert.match(html,/animation:lfLaunchWrite 1600ms/);
-  assert.match(html,/35%\{[^}]*animation-timing-function:linear/);
+  assert.match(html,/animation:lfLaunchWrite \.54s \.18s/);
+  assert.match(html,/animation:lfGlint \.55s/);
   const boot=html.slice(html.indexOf('.lf-bootstrap-splash'),html.indexOf('/* Dynamic Island */'));
   assert.doesNotMatch(boot,/infinite|filter:|box-shadow:|setTimeout/);
 });
 test('reduced motion shows the complete mark immediately without clipping or displacement',()=>{
   const css=html.slice(html.indexOf('@media (prefers-reduced-motion: reduce)'),html.indexOf('/* Dynamic Island */'));
   assert.match(css,/animation:none !important/);
-  assert.match(css,/clip-path:none/);
-  assert.match(css,/stroke-dashoffset:0/);
+  assert.match(css,/transform:none/);
+  assert.match(css,/lf-glint/);
   assert.match(css,/opacity:1/);
 });
 test('startup renderer remains immediate and never waits for the brand animation',()=>{

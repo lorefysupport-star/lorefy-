@@ -130,8 +130,8 @@ test('the sheet drag projects a flick, rubber-bands at the top and hands its spe
 test('entry and offline cache ship the shared engine and suppress duplicate route motion', () => {
   for(const name of ['index.html','sw.js']){
     const src=fs.readFileSync(path.join(__dirname,'..',name),'utf8');
-    assert.ok(src.includes('modules/lorefy-interface-continuity.js?v=20261213-alive-01'));
-    assert.ok(src.includes('styles/lorefy-interface-continuity.css?v=20261213-alive-01'));
+    assert.ok(src.includes('modules/lorefy-interface-continuity.js?v=20261214-motion-01'));
+    assert.ok(src.includes('styles/lorefy-interface-continuity.css?v=20261214-motion-01'));
   }
   const css=fs.readFileSync(path.join(__dirname,'../styles/lorefy-interface-continuity.css'),'utf8');
   assert.match(css,/data-lf-continuity.*\.nc-screen/);
@@ -181,7 +181,7 @@ test('a switch knob slides to its new side; a control that turns on bounces its 
   assert.equal(played.length,2,'turning off does not bounce');
 });
 
-test('tabs and filters reveal the content they swap in, like the list folders', () => {
+test('tabs and filters follow selection direction with a bounded, readable stagger', () => {
   const api=require(file),h=harness(),motion=api.animator(h.env);
   // A staggered item holds its first frame while it waits; an unstaggered one adds no fill.
   motion.play(h.node,[{opacity:0},{opacity:1}],{duration:300,easing:'ease',delay:70});
@@ -191,7 +191,7 @@ test('tabs and filters reveal the content they swap in, like the list folders', 
   assert.match(src,/swap:control&&!control\.closest\('\.lf-bottom-nav'\)&&control\.closest\(swapSelector\)/);
   assert.match(src,/var swapSelector='[^']*\.lf-home-feed-tabs[^']*\.lf-sort-control[^']*'/);
   // Outermost changed blocks, in reading order, at most 16, a 35ms stagger capped at 7 steps; running animations are left alone.
-  assert.match(src,/!nodes\.some\(function\(o\)\{return o!==n && o\.contains\(n\);\}\)/);
+  assert.match(src,/if\(changed\.has\(p\)\)return false/);
   assert.match(src,/n\.getAnimations\(\)\.some\(function\(a\)\{return !a\.transitionProperty;\}\)/);
   // A block of several cards or sections settles item by item; removing cards counts as a change.
   assert.match(src,/return items\.length>1 \? items : \[n\];/);
@@ -199,9 +199,10 @@ test('tabs and filters reveal the content they swap in, like the list folders', 
   // Overview is shown by CSS from data-profile-section, so that attribute is watched too.
   assert.match(src,/r\.attributeName==='data-profile-section'/);
   assert.match(src,/\.slice\(0,16\)/);
-  assert.match(src,/delay:Math\.min\(i,7\)\*35/);
-  // Same blur-and-rise as the folders; Reduce Motion keeps an opacity fade only.
-  assert.match(src,/\{opacity:0,filter:'blur\(6px\)',translate:'0 8px'\}.*null,fadeIn\)/s);
+  assert.match(src,/delay:Math\.min\(i,3\)\*22/);
+  assert.match(src,/state\.direction \* 12/);
+  assert.match(src,/opacity:\.48,translate:travel/);
+  assert.doesNotMatch(src,/filter:'blur/);
   assert.match(src,/attributeFilter:\[[^\]]*'hidden','data-profile-section'\]/);
 });
 
