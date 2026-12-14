@@ -53,7 +53,7 @@ test('updated UI assets use fresh cache keys', () => {
       'uploads/files/lorefy-app.js':'20261214-interface-01',
       'backend/lorefy-backend.js':'20261206-sign-batch-v1',
       'modules/lorefy-home-cinema.js':'20261214-interface-01',
-      'backend/lorefy-native-runtime.js':'20261208-android-platform-v3',
+      'backend/lorefy-native-runtime.js':'20261214-inbox-entry',
       'modules/lorefy-reading-metrics.js':'20261101-completed-progress-v1',
       'styles/lorefy-notification-center.css':'20261211-inbox-refresh-focus-v1',
       'modules/lorefy-library-cinema.js':'20261214-interface-01',

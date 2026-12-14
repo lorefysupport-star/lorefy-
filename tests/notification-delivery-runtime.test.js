@@ -405,3 +405,13 @@ test('inbox rows keep an https actor photo and drop any other address',async()=>
  const photo=id=>h.api.getInboxRows().find(r=>r.id===id).actor_avatar;
  assert.equal(photo('n1'),'https://cdn.example/a.png');assert.equal(photo('n2'),'');assert.equal(photo('n3'),'');
 });
+
+test('mounting the inbox from a home or profile route fetches a missed follow notification',async()=>{
+ const h=harness();h.api.start();h.listeners.DOMContentLoaded();await h.api.connectCloudNotifications();
+ h.setRows([{...notification(),kind:'follow',title:'متابع جديد',body:'قارئ بدأ بمتابعتك',target_path:'/profile',data:{profileId:B}}]);
+ const page=h.mountInbox();await new Promise(resolve=>setImmediate(resolve));
+ const inbox=page.querySelector('.lf-cloud-notifications');
+ assert.ok(inbox);assert.equal(inbox.children.length,1);
+ assert.equal(inbox.children[0].children[1].children[0].textContent,'متابع جديد');
+ assert.equal(page.children.find(node=>node.tagName==='P').getAttribute('data-lf-core-empty'),'hidden');
+});

@@ -614,8 +614,9 @@
       var initialIds=new Set(cloudNotifications.map(function(item){return item.id;}));
       var rows=await backend.listNotifications(60);
       if(!current())return [];
+      var loadedById=new Map(getInboxRows().map(function(item){return [item.id,item];}));
       rows=cleanInbox(rows,activeAccount).map(function(row){
-        var old=cloudNotifications.find(function(item){return item.id===row.id;});
+        var old=loadedById.get(row.id);
         if(old&&old.read_at)row.read_at=row.read_at||old.read_at;
         return row;
       });
@@ -756,8 +757,14 @@
         markInboxRead(null);
       }
     }, true);
+    var observedInboxPage = null;
     var observer = new MutationObserver(function () {
       var page = root.document.querySelector(".lf-notifications-page");
+      // Navigation can open the inbox without a bell click. Refresh only on entry.
+      if (page !== observedInboxPage) {
+        observedInboxPage = page;
+        if (page) refreshCloudNotifications();
+      }
       if(page)syncInboxActions(page);
       var localSignature=page&&root.LorefyNotificationCenter?Array.from(page.querySelectorAll('.lf-local-notification')).map(function(n){return n.getAttribute('data-local-kind')+n.getAttribute('data-local-read');}).join('|'):'';
       if (page && ((root.LorefyNotificationCenter && !page._lfInboxCenter) || (cloudNotifications.length && !page.querySelector(".lf-cloud-notifications")) ||

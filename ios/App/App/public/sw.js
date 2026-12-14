@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v772-session-retry';
+const CACHE = 'lorefy-v773-inbox-entry';
 const freshAssetPaths = [
   '/launch/decorations/live/',
   '/launch/decorations/studio/',
@@ -184,7 +184,7 @@ const CORE = [
   './modules/lorefy-subscriptions.js?v=20260722-billing-guard-v1',
   './backend/lorefy-ios-bridge.js?v=20261208-android-providers-v1',
   './backend/lorefy-ios-oauth.js?v=20261003-beta-final-v1',
-  './backend/lorefy-native-runtime.js?v=20261208-android-platform-v3',
+  './backend/lorefy-native-runtime.js?v=20261214-inbox-entry',
   './backend/lorefy-native-photos.js?v=20261001-build33',
 './auth/lorefy-auth.js?v=20261214-interface-01',
   './modules/lorefy-catalog-updater.js?v=20261214-interface-01',
