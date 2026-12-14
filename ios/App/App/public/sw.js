@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v771-share-03';
+const CACHE = 'lorefy-v772-session-retry';
 const freshAssetPaths = [
   '/launch/decorations/live/',
   '/launch/decorations/studio/',
