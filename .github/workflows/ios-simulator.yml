@@ -6,7 +6,7 @@ on:
     paths:
       - '.github/workflows/ios-simulator.yml'
       - 'qa/ios-beta-smoke.sh'
-      - 'qa/check-ios-signin.swift'
+      - 'qa/check-ios-signin.cjs'
       - 'tools/pack-native-catalog.mjs'
       - 'tools/patch-apple-sign-in.mjs'
       - 'backend/lorefy-ios-*.js'
@@ -37,10 +37,10 @@ jobs:
         timeout-minutes: 12
         run: bash qa/ios-beta-smoke.sh build
       - name: Install, launch and capture iPhone screen
-        timeout-minutes: 4
+        timeout-minutes: 7
         run: bash qa/ios-beta-smoke.sh launch
       - name: Check provider controls with Agent Device
-        timeout-minutes: 6
+        timeout-minutes: 9
         run: bash qa/ios-beta-smoke.sh inspect
       - name: Shut down simulator
         if: always()
@@ -50,7 +50,7 @@ jobs:
           fi
       - name: Save diagnostic evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: iphone-smoke
           path: |

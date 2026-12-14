@@ -17,6 +17,8 @@ phones=[d["udid"] for k in sorted(devices, reverse=True) if ".iOS-" in k
 print(phones[0])')
 echo "iPhone simulator $udid on SDK $sdk"
 echo "$udid" >"$out/udid"
+# Let first-boot iOS services warm up during the build.
+xcrun simctl boot "$udid"
 if ! xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
   -destination "platform=iOS Simulator,id=$udid" -derivedDataPath "$out/build" \
   CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES build >"$out/xcode.txt" 2>&1; then
@@ -45,10 +47,11 @@ fi
 
 npm install --prefix "$out/agent" --no-audit --no-fund agent-device@0.22.1
 agent() { "$out/agent/node_modules/.bin/agent-device" "$@" --platform ios --udid "$udid" --session lorefy-beta; }
-agent open com.lorefy.app --no-snapshot
-# Wait for rendered provider controls, not merely the splash screen or process.
-for i in {1..5}; do
-  agent snapshot --timeout 12000 >"$out/snapshot.txt" 2>"$out/agent.txt" || break
+# First use on a new Mac needs time to build the XCTest helper.
+if agent prepare ios-runner --timeout 180000 >"$out/prepare.txt" 2>&1 &&
+   agent open com.lorefy.app --no-snapshot; then
+for i in {1..3}; do
+  agent snapshot --timeout 45000 >"$out/snapshot.txt" 2>"$out/agent.txt" || break
   if grep -qi 'Google' "$out/snapshot.txt" && grep -qi 'Apple' "$out/snapshot.txt"; then
     xcrun simctl io "$udid" screenshot "$out/launch.png"
     echo "Both sign-in controls rendered on iPhone"
@@ -56,9 +59,15 @@ for i in {1..5}; do
   fi
   sleep 1
 done
-xcrun simctl io "$udid" screenshot "$out/launch.png"
-head -45 "$out/snapshot.txt"
-# A WKWebView may not export its accessibility tree to the simulator bridge.
-# Verify words in the pixels in that case, without sending images off the Mac.
-echo "::warning::No matching accessibility tree. Checking simulator screenshot with Vision."
-swift qa/check-ios-signin.swift "$out/launch.png"
+fi
+# WKWebView may not export its tree to XCTest. Check the launched screen on
+# this same runner. Keep the original shot even if preparing XCTest took focus.
+echo "::warning::No matching accessibility tree. Reading the bilingual buttons from the simulator screenshot."
+npm install --prefix "$out/ocr" --ignore-scripts --no-audit --no-fund tesseract.js@7.0.0 @tesseract.js-data/eng@1.0.0
+export NODE_PATH="$out/ocr/node_modules"
+if ! node qa/check-ios-signin.cjs "$out/launch.png"; then
+  xcrun simctl launch "$udid" com.lorefy.app
+  sleep 8
+  xcrun simctl io "$udid" screenshot "$out/retry.png"
+  node qa/check-ios-signin.cjs "$out/retry.png"
+fi
