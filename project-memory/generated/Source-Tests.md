@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-14T16:23:06.054Z
-Source commit: bb7fceab5d13b7b60802f295eaeadd91728bf144
+Observed: 2026-12-14T17:08:24.505Z
+Source commit: 17089ceffc0016ffba86365069e3a9e48bf71411
 
 # Tests Source Inventory
 
@@ -33,7 +33,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [qa/image-upload-budget-browser.cjs](../../qa/image-upload-budget-browser.cjs) (7532 bytes)
 - [qa/interface-audit-browser.cjs](../../qa/interface-audit-browser.cjs) (20744 bytes)
 - [qa/ios-app-unity-browser.cjs](../../qa/ios-app-unity-browser.cjs) (10714 bytes)
-- [qa/ios-beta-smoke.sh](../../qa/ios-beta-smoke.sh) (3257 bytes)
+- [qa/ios-beta-smoke.sh](../../qa/ios-beta-smoke.sh) (3160 bytes)
 - [qa/ios-catalog-browser.cjs](../../qa/ios-catalog-browser.cjs) (3169 bytes)
 - [qa/ios-signin-browser.cjs](../../qa/ios-signin-browser.cjs) (3886 bytes)
 - [qa/library-workbench-preview.cjs](../../qa/library-workbench-preview.cjs) (1309 bytes)
@@ -93,7 +93,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/apple-foundation.test.js](../../tests/apple-foundation.test.js) (1506 bytes)
 - [tests/apple-native-guard.test.js](../../tests/apple-native-guard.test.js) (1697 bytes)
 - [tests/apple-press-feedback.test.js](../../tests/apple-press-feedback.test.js) (1789 bytes)
-- [tests/apple-release-package.test.js](../../tests/apple-release-package.test.js) (14309 bytes)
+- [tests/apple-release-package.test.js](../../tests/apple-release-package.test.js) (14761 bytes)
 - [tests/apple-symbols.test.js](../../tests/apple-symbols.test.js) (1014 bytes)
 - [tests/apple-ui-surfaces.test.js](../../tests/apple-ui-surfaces.test.js) (4128 bytes)
 - [tests/arabic-enrichment-demand.test.js](../../tests/arabic-enrichment-demand.test.js) (11058 bytes)

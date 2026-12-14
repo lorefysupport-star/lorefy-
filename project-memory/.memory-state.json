@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "head": "bb7fceab5d13b7b60802f295eaeadd91728bf144",
+  "head": "17089ceffc0016ffba86365069e3a9e48bf71411",
   "branch": "main",
   "fingerprints": {
     "package.json": "9ee9e4796c6cbacde02d6c738d3b2a4c459b75f6a912c27e405e09e4c046abba",
@@ -86,8 +86,8 @@
     {
       "path": "capacitor.config.json",
       "area": "Shell",
-      "bytes": 670,
-      "sha256": "1cce9f9939ebf0ccee02d698b8603c7ae03d63800d1a437e8399f0f01b2c7be4"
+      "bytes": 719,
+      "sha256": "239efb5d499186024cd2148235cf334894ade0b7a15e7f4c1a9fdf515da3208a"
     },
     {
       "path": "config/lorefy-config.js",
@@ -908,8 +908,8 @@
     {
       "path": "ios/App/App/LorefyAuthCrypto.swift",
       "area": "Native",
-      "bytes": 967,
-      "sha256": "68d39c8bcea68bd17c987086d1bcd7fb1b883215cf2d7e74a039ae25b4e516d7"
+      "bytes": 1101,
+      "sha256": "75057bbadc2f765820cfd6755d22463379d8426877814a6bcdaa70610698d770"
     },
     {
       "path": "ios/App/App/LorefyPurchases.swift",
@@ -1628,8 +1628,8 @@
     {
       "path": "qa/ios-beta-smoke.sh",
       "area": "Tests",
-      "bytes": 3257,
-      "sha256": "d7e8f2723aeef544c0686caf7ee1684a237a498f496092e12a7a6302f114f589"
+      "bytes": 3160,
+      "sha256": "d1f585651f6884a499351df866729550d232d886dad80633b7d8b96dbcb86a37"
     },
     {
       "path": "qa/ios-catalog-browser.cjs",
@@ -2996,8 +2996,8 @@
     {
       "path": "tests/apple-release-package.test.js",
       "area": "Tests",
-      "bytes": 14309,
-      "sha256": "43138f7b94fe90b1f8a67154e2181bd332fe2b422ea81f19ac039b90efcbd7ff"
+      "bytes": 14761,
+      "sha256": "db8bcc83ad3186451e84e333c6188a5b6b6564e360d1b81219a1d056d8532691"
     },
     {
       "path": "tests/apple-symbols.test.js",
@@ -6199,19 +6199,19 @@
     "apple:audit:strict",
     "android:sync"
   ],
-  "verifiedAt": "2026-12-14T16:23:06.054Z",
+  "verifiedAt": "2026-12-14T17:08:24.505Z",
   "artifacts": {
-    "04-Current-State.md": "c456b36f1ed682cbfcb332a7611e78a2786e2e5851cb1d8ca537e3b457d3eed1",
-    "07-Source-Atlas.md": "201b6f65a684462098ed6c30c0c1771c7023a19d5be9cf323f665042a8f13cb5",
-    "generated/Source-Modules.md": "9dc36ebebaaa2f888d5beb6e8dd1cfdf05cb02443ce1e387e782cb95945dfefc",
-    "generated/Source-Styles.md": "dda1323f9c026c4b29a25f30fd53d929b90a1463894c5327eb5b3bf3da1735dc",
-    "generated/Source-Backend.md": "52ad579cd237749197b468ff2c93f4faef325c41db565a3154737c45b930d735",
-    "generated/Source-Tooling.md": "ce1cb324dfe252d1f05e304cd3e6c44216203278e82738b97943c139639f2625",
-    "generated/Source-Tests.md": "850db62b6b1a681154a9380d3f5e1e15d7786eb9414187b19521e392f4c14f6a",
-    "generated/Source-Docs.md": "7adade5775219628df8d951f0d61adc040c9188d43a402f194b4d150b45ea8b0",
-    "generated/Source-Database.md": "8419d9d64b183d0bbd1321fde0f9a366376d57c8aaaeb9885bee553113f31615",
-    "generated/Source-Native.md": "43442b68cde97208deabb4e88513a3332a288314fbe288d35eed336300d826c4",
-    "generated/Source-Shell.md": "70e263c433092d02ffe124516c97a524211f37e5f9d005cabb7666f3ff24c6d4",
+    "04-Current-State.md": "98a5f9ef493b64cdfd89179bf62d0204d37c83f5f01ea4f23dcc568fa7fb7672",
+    "07-Source-Atlas.md": "24a9787d16daa61da8dda6bba5b823c2f2feb6352ad86b73b30bb160993eafa0",
+    "generated/Source-Modules.md": "e5cd306dae5e08ad4931208901e9a898109bddef6e09dea471db1925a8d42fee",
+    "generated/Source-Styles.md": "bc98df1d6ec50ebe79c1189ce58511904ef818ece20a5139f1748f1ecbea2ae8",
+    "generated/Source-Backend.md": "32e8dc6177bbee067aa84de874d5dcbe7dc2c9f2e7df2dd2ce68e69da010ae93",
+    "generated/Source-Tooling.md": "8c98118c78c2c8b59f43a229a39c3cf142506091bd9d6ab91d15f0d6dbae64a2",
+    "generated/Source-Tests.md": "42882a1de646fba1b04bb831c7116483453732cdcd8154af00315224872827e7",
+    "generated/Source-Docs.md": "1f1c19a84d385c1d04f4b8b6807a4e7c58edeeaa83545a757e12469066c26142",
+    "generated/Source-Database.md": "17e8cd99de9aca78ee17c044827c92f77c7ea0ad23bf5914ebe38b318017ffb0",
+    "generated/Source-Native.md": "23ee5adee59725b611eec9558586b934d9a264d2ab923632dcde797f91ec7330",
+    "generated/Source-Shell.md": "3ac427e84b3b0df6a7e3603ba93bae2406b145f89a978ef22f902bd0ddd05579",
     "generated/Project-Brain.canvas": "3955aeb46974f461d4321dc37f303afcaa8e59281d1038629295e32ef4cbc3f1",
     "brain-map.json": "514b1dba59d7fc49c8bbe6b34ea711e6e6fe349c99de71ac1169bbb7bb16721f"
   }
