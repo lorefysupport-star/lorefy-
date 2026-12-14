@@ -51,7 +51,9 @@ async function snapshot(root){
   const text=await optional(path.join(root,name));changes[name]=text===null?'deleted':hash(text);
  }
  const dependencies=Object.fromEntries(Object.entries({...pkg.dependencies,...pkg.devDependencies}).filter(([key,value])=>key.startsWith('@capacitor/')&&/^\d+\.\d+\.\d+$/.test(value)));
- return {schema:2,head:git(root,['rev-parse','HEAD']),branch:git(root,['branch','--show-current']),fingerprints,changes,inventory:await inventorySources(root),
+ // Publishing the snapshot itself must not invalidate its recorded source revision.
+ const head=git(root,['log','-1','--format=%H','--','.',':(exclude)project-memory/**']);
+ return {schema:2,head,branch:git(root,['branch','--show-current']),fingerprints,changes,inventory:await inventorySources(root),
   dependencies,scripts:Object.keys(pkg.scripts||{}).filter(s=>/^[a-z\d:_-]+$/i.test(s))};
 }
 async function atomicWrite(file,text){

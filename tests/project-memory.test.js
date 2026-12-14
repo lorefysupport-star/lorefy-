@@ -20,6 +20,22 @@ test('snapshot uses allowlisted facts, detects drift and never exports secrets o
  await fs.writeFile(path.join(root,'package.json'),'{}');
  assert.equal((await api.checkFreshness(root)).fresh,false);
 });
+test('committing the generated notes leaves their source revision current',async t=>{
+ const api=await load(),root=await fixture(t);
+ const git=(...args)=>require('node:child_process').execFileSync('git',
+  ['-c','user.name=Lorefy QA','-c','user.email=qa@example.invalid','-c','commit.gpgsign=false',...args],
+  {cwd:root,stdio:'pipe'});
+ git('init','-q');
+ git('add','package.json');
+ git('commit','-qm','source');
+ await api.refresh(root);
+ git('add','project-memory');
+ git('commit','-qm','snapshot');
+ assert.equal((await api.checkFreshness(root)).fresh,true);
+ await fs.writeFile(path.join(root,'package.json'),'{}');
+ git('commit','-qam','change source');
+ assert.equal((await api.checkFreshness(root)).fresh,false);
+});
 test('refresh preserves manual notes and refuses to overwrite a hand-written snapshot',async t=>{
  const api=await load(),root=await fixture(t),file=path.join(root,'project-memory/04-Current-State.md');
  await fs.writeFile(file,'My manual notes');
