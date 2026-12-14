@@ -6,6 +6,8 @@ aliases: ["حساب", "دخول", "مزامنة", "ضياع", "auth", "offline",
 ---
 # الحسابات والمزامنة
 
+[[sessions/2026-12-14-Apple-Beta-40]] covers native provider cancellation, late callbacks and account changes. Opening another profile uses one primary read and permits independent activity and cover sections to arrive later.
+
 14 December 2026 · [[sessions/2026-12-14-Reader-Onboarding]] · The auth gate scopes new setup drafts to the signed-in reader, ignores drafts during recovery and stops writing once preferences are complete.
 
 14 December 2026 · `d09705fb` ports the retry from `dd3f2c90`. [Startup](../../index.html) rechecks the session through the same backend and resumes the current account and recovery gates. The [bootstrap test](../../tests/bootstrap-auth-safety.test.js) checks that retry avoids a page reload. See [[12-Device-Repairs]].

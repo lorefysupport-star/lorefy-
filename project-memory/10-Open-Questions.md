@@ -6,6 +6,8 @@ aliases: ["المشكلات", "النواقص", "المتبقي", "blockers"]
 ---
 # أمور لا تُغلق بالافتراض
 
+14 December 2026 · [[sessions/2026-12-14-Apple-Beta-40]] · Repeat live Google and native Apple sign-in on a signed device, fix Apple browser OAuth configuration, verify privacy disclosures and document media rights. Record the distributed download size separately from the bundled files.
+
 14 December 2026 · [[sessions/2026-12-14-Reader-Onboarding]] · Check provider returns, keyboard insets and VoiceOver on iPhone with a signed native build. Local onboarding checks use demo accounts.
 
 14 December 2026 · [[sessions/2026-12-14-Feather-Ratings]] · Check feather legibility on physical iOS and Android screens and exported images after social compression.

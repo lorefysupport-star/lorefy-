@@ -6,6 +6,8 @@ aliases: ["تشغيل", "تحميل", "bootstrap", "cache", "NenApp"]
 ---
 # تشغيل التطبيق
 
+[[sessions/2026-12-14-Apple-Beta-40]] changes the native packaging format for the offline catalog. The packer verifies each part against its original, and the direct-link loader, browser workers and catalog search accept both formats. Silent tab changes skip audio startup.
+
 [[sessions/2026-12-14-Motion]] adds the local Morphicons core before the shared gesture module. First paint, sign-in and content do not depend on the icon helper. The offline cache and both iOS web mirrors carry the same version.
 
 [[sessions/2026-12-14-Pixel-Feather]] supersedes the outline signature and plain sign-in background. First paint remains immediate. Promotional video and sound stay external.

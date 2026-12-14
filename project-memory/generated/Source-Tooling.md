@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-14T13:14:35.817Z
-Source commit: e38d29fc4ad0a836db14e61a9a2c3135ac486f4f
+Observed: 2026-12-14T16:19:22.517Z
+Source commit: b98d9b36a7272b5fd9a9b0c18d7b83a9b75ed18d
 
 # Tooling Source Inventory
 
@@ -63,8 +63,9 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/lorefy-api-server.js](../../tools/lorefy-api-server.js) (17480 bytes)
 - [tools/lorefy-ios-usb-session.sh](../../tools/lorefy-ios-usb-session.sh) (772 bytes)
 - [tools/lorefy-performance-local.js](../../tools/lorefy-performance-local.js) (1991 bytes)
+- [tools/pack-native-catalog.mjs](../../tools/pack-native-catalog.mjs) (3662 bytes)
 - [tools/patch-account-boundaries.js](../../tools/patch-account-boundaries.js) (4738 bytes)
-- [tools/patch-apple-sign-in.mjs](../../tools/patch-apple-sign-in.mjs) (2777 bytes)
+- [tools/patch-apple-sign-in.mjs](../../tools/patch-apple-sign-in.mjs) (3208 bytes)
 - [tools/patch-artwork-picker.mjs](../../tools/patch-artwork-picker.mjs) (1995 bytes)
 - [tools/patch-banner-preview.mjs](../../tools/patch-banner-preview.mjs) (1745 bytes)
 - [tools/patch-beta-interactions.js](../../tools/patch-beta-interactions.js) (2051 bytes)
@@ -106,7 +107,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/patch-work-studio.mjs](../../tools/patch-work-studio.mjs) (2272 bytes)
 - [tools/prebuild-http-audit.mjs](../../tools/prebuild-http-audit.mjs) (4629 bytes)
 - [tools/prepare-ios-local-profile.mjs](../../tools/prepare-ios-local-profile.mjs) (655 bytes)
-- [tools/prepare-ios-web.mjs](../../tools/prepare-ios-web.mjs) (6103 bytes)
+- [tools/prepare-ios-web.mjs](../../tools/prepare-ios-web.mjs) (6482 bytes)
 - [tools/prepare-xtool.mjs](../../tools/prepare-xtool.mjs) (7725 bytes)
 - [tools/project-memory.mjs](../../tools/project-memory.mjs) (18664 bytes)
 - [tools/reclassify-bulk-library.js](../../tools/reclassify-bulk-library.js) (1167 bytes)

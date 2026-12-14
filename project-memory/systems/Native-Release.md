@@ -6,6 +6,10 @@ aliases: ["آيفون", "بيلد", "تست فلاي", "ios", "TestFlight", "saf
 ---
 # غلاف iOS والتحزيم
 
+[[sessions/2026-12-14-Apple-Beta-40]] records the current iOS build, repeatable
+catalog preparation, simulator checks, dependency audit and remaining evidence
+needed from the service and a signed device.
+
 [[sessions/2026-11-14-Final-Prebuild]] rechecks current source and both native
 web mirrors, fixes empty-Library hit testing, and separates3610 green source
 tests from live Apple web OAuth failure and privacy/rights/device release gates.
