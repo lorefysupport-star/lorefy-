@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-14T16:19:22.517Z
-Source commit: b98d9b36a7272b5fd9a9b0c18d7b83a9b75ed18d
+Observed: 2026-12-14T16:23:06.054Z
+Source commit: bb7fceab5d13b7b60802f295eaeadd91728bf144
 
 # Tooling Source Inventory
 
@@ -109,7 +109,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/prepare-ios-local-profile.mjs](../../tools/prepare-ios-local-profile.mjs) (655 bytes)
 - [tools/prepare-ios-web.mjs](../../tools/prepare-ios-web.mjs) (6482 bytes)
 - [tools/prepare-xtool.mjs](../../tools/prepare-xtool.mjs) (7725 bytes)
-- [tools/project-memory.mjs](../../tools/project-memory.mjs) (18664 bytes)
+- [tools/project-memory.mjs](../../tools/project-memory.mjs) (18809 bytes)
 - [tools/reclassify-bulk-library.js](../../tools/reclassify-bulk-library.js) (1167 bytes)
 - [tools/refresh-category-board-assets.mjs](../../tools/refresh-category-board-assets.mjs) (740 bytes)
 - [tools/refresh-cover-edition-assets.mjs](../../tools/refresh-cover-edition-assets.mjs) (2097 bytes)
