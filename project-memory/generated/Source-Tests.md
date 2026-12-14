@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-14T02:49:21.251Z
-Source commit: 8961321d181e8d72beb969505486e637aa9df4ea
+Observed: 2026-12-14T05:25:33.287Z
+Source commit: e2fc356949c1bc20c65af8d5ff467d18e47e1bcb
 
 # Tests Source Inventory
 
@@ -390,7 +390,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/reading-metrics-stability.test.js](../../tests/reading-metrics-stability.test.js) (2664 bytes)
 - [tests/reading-session-ui.test.js](../../tests/reading-session-ui.test.js) (2211 bytes)
 - [tests/reading-status-policy.test.js](../../tests/reading-status-policy.test.js) (2286 bytes)
-- [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6142 bytes)
+- [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6074 bytes)
 - [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (10262 bytes)
 - [tests/recap-integrity.test.js](../../tests/recap-integrity.test.js) (2230 bytes)
 - [tests/region-move-media-links.test.js](../../tests/region-move-media-links.test.js) (973 bytes)
@@ -434,6 +434,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/session-teardown-owner.test.js](../../tests/session-teardown-owner.test.js) (7676 bytes)
 - [tests/settings-studio.test.js](../../tests/settings-studio.test.js) (8820 bytes)
 - [tests/share-composer.test.js](../../tests/share-composer.test.js) (10595 bytes)
+- [tests/share-frames.test.js](../../tests/share-frames.test.js) (4686 bytes)
 - [tests/share-print-cards.test.js](../../tests/share-print-cards.test.js) (8811 bytes)
 - [tests/share-render-lifecycle.test.js](../../tests/share-render-lifecycle.test.js) (6354 bytes)
 - [tests/social-artwork-chapters.test.js](../../tests/social-artwork-chapters.test.js) (6288 bytes)
@@ -465,7 +466,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/ui-finish-pass.test.js](../../tests/ui-finish-pass.test.js) (2389 bytes)
 - [tests/ui-placement.test.js](../../tests/ui-placement.test.js) (24537 bytes)
 - [tests/ui-profile-discover-polish.test.js](../../tests/ui-profile-discover-polish.test.js) (3647 bytes)
-- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5662 bytes)
+- [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5572 bytes)
 - [tests/updates.test.js](../../tests/updates.test.js) (8613 bytes)
 - [tests/user-discovery.test.js](../../tests/user-discovery.test.js) (5208 bytes)
 - [tests/user-reported-fixes.test.js](../../tests/user-reported-fixes.test.js) (4739 bytes)

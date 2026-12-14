@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v766-kenney-01';
+const CACHE = 'lorefy-v767-frames-01';
 const freshAssetPaths = [
   '/launch/decorations/live/',
   '/launch/decorations/studio/',
@@ -20,7 +20,8 @@ const CORE = [
  './modules/lorefy-arabic-enrichment-loader.js?v=20261110-demand-v1',
  './styles/lorefy-share-composer.css?v=20261214-shot-10',
  './styles/lorefy-character-studio.css?v=20261202-studio-v1',
- './modules/lorefy-share-composer.js?v=20261214-shot-10',
+ './modules/lorefy-share-frames.js?v=20261214-frames-01',
+ './modules/lorefy-share-composer.js?v=20261214-frames-01',
  './modules/lorefy-profile-shot.js?v=20261214-shot-10',
  './modules/lorefy-image-upload.js?v=20261201-image-budget-v1',
  './assets/sounds/rate.wav',
@@ -116,7 +117,7 @@ const CORE = [
   './modules/lorefy-legal.js?v=20261028-legal-studio-v1',
   './styles/lorefy-legal.css?v=20261205-local-fonts-v1',
   './styles/lorefy-ui.css?v=20261213-unity-01',
-  './styles/lorefy-system.css?v=20261213-unity-01',
+  './styles/lorefy-system.css?v=20261214-frames-01',
   './styles/lorefy-redesign.css?v=20260925-ui-coherence-v1',
   './styles/lorefy-apple-ui.css?v=20261204-apple-motion-v1',
   './styles/lorefy-share-studio.css?v=20261213-unity-01',
@@ -234,7 +235,7 @@ const CORE = [
   './modules/lorefy-open-catalog.js?v=20261025-open-catalog-search-audit-v2',
   './modules/lorefy-api-catalog.js?v=20261212-smooth-01',
   './uploads/lorefy-data-part05.js?v=20261203-catalog-gcd-v1',
-  './modules/lorefy-growth-features.js?v=20261213-unity-01',
+  './modules/lorefy-growth-features.js?v=20261214-frames-01',
   './modules/lorefy-share-studio.js?v=20261213-feather-01',
   './uploads/files/lorefy-enrich.js?v=20261110-demand-v1',
   './launch/icons/icon-180.png',

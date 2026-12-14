@@ -694,3 +694,12 @@ approved a mockup plus a gaming-app reference (upcoming, new releases, friends, 
 - Share cards waited 4 s per picture on the Android emulator for the same reason (`toBlob`). `LorefyShareComposer.pngFile` now makes every exported PNG, the profile picture included. Cache `lorefy-v765-shot-10`.
 - Sounds: the owner wants the code-made sounds replaced with ElevenLabs effects. Their plan is Free, and the ElevenLabs terms (9 October 2026, section 1c and the sound effects exhibit) allow only non-commercial use on it, so nothing was generated. Waiting for the owner's choice.
 - App sounds: the owner chose free files over an ElevenLabs plan. Seven CC0 sounds by Kenney (uploaded by the author at opengameart.org) are in `assets/sounds` with their licence; `modules/lorefy-sound.js` plays them and the code-drawn sounds are gone. Rating steps are one file at five pitches. A sound that is more than 400 ms late stays silent. Cache `lorefy-v766-kenney-01`.
+
+## 2026-12-14: share frames picked by the owner
+
+- The owner picked 27 Gemini designs and asked to apply them as they are. They live in `modules/lorefy-share-frames.js`: 15 for rankings and lists, 9 for reviews and works, 3 for the recap. The composer offers them first and keeps the four older templates at the end.
+- Frames are drawn in their own small units and mirrored for Arabic. A story fills the screen; portrait and square show the same frame as a card. Colours other than the printed ones repaint the same layout.
+- Each kind of picture remembers its own frame (`frames` in the saved share preferences). An older saved template no longer hides the new frames.
+- Review pictures now carry the author line. The recap picture also carries hours, streak and taste, and its year no longer prints as "2,026".
+- The barcode in the ticket frame is decoration. The Lorefy feather replaces the Wallet logo and the sparkle of the originals; the share buttons drawn inside one original were left out.
+- Cache `lorefy-v767-frames-01`. Test: `tests/share-frames.test.js`.

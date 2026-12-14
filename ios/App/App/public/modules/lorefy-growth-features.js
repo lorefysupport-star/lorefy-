@@ -2347,13 +2347,17 @@
 
   var wrStats, openWrapped;
   var WR_STYLES = [
+    { id: "recap-lock", colors: ["#2f5377", "#0b1730"] },
+    { id: "recap-memories", colors: ["#f6f4ee", "#d39326"] },
+    { id: "recap-spatial", colors: ["#8fa9b4", "#a79dbc"] },
     { id: "color", colors: ["#a42e61", "#5e1a38"] },
     { id: "dark", colors: ["#000000", "#ff8ab3"] },
     { id: "light", colors: ["#f5f5f7", "#a42e61"] }
   ];
-  function wrStylePicker(onSelect) {
+  function wrStylePicker(onSelect, card) {
     var group = el("div", { class: "lf-wr-styles", role: "group", "aria-label": uiText("تصميم الصورة", "Image design") });
-    var templates = global.LorefyShareComposer?.templates || [];
+    var composer = global.LorefyShareComposer, studio = global.LorefyShareStudio;
+    var templates = composer ? composer.choicesFor ? composer.choicesFor({ kind: "recap" }) : composer.templates || [] : [], previews = [];
     WR_STYLES.forEach(function (style, index) {
       var template = templates.find(function (t) { return t.id === style.id; });
       if (!template) return;
@@ -2367,7 +2371,18 @@
         group.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b === choice)); });
       });
       group.appendChild(choice);
+      previews.push(function () {
+        return composer.thumb(card, { template: style.id, format: "story" }, async function (src) { return src ? studio.loadImage(src) : null; })
+          .then(function (src) { swatch.style.backgroundImage = "url(" + src + ")"; });
+      });
     });
+    // The real pictures replace the colours one at a time; a failed one keeps its colours.
+    if (card && composer && composer.thumb && studio) setTimeout(async function () {
+      for (var i = 0; i < previews.length && group.isConnected; i++) {
+        try { await previews[i](); } catch (_) {}
+        await new Promise(function (next) { setTimeout(next, 0); });
+      }
+    }, 400);
     return group;
   }
 
@@ -2380,7 +2395,13 @@
     else stats.push({ value: summary.streak, label: uiText("أيام متواصلة", "Day streak") });
     return {
       kind: "recap", subject: month ? "month" : "year", profile: profile,
-      title: month ? month.title : wrNumber(summary.year), stats: stats,
+      title: month ? month.title : new Intl.NumberFormat(uiText("ar-u-nu-arab", "en"), { useGrouping: false }).format(summary.year), stats: stats,
+      facts: month ? [] : [
+        { value: summary.hours, about: true, icon: "Clock", label: uiText("ساعة قراءة", "hours reading"), short: uiText("ساعة", "hrs") },
+        { value: summary.daysActive, icon: "CalendarDays", label: uiText("يوم قراءة", "reading days"), short: uiText("يوم", "days") },
+        { value: summary.streak, icon: "Flame", label: uiText("يوم متواصل", "day streak"), short: uiText("متواصل", "streak") }
+      ],
+      taste: month ? "" : [summary.topGenre, summary.topType].filter(function (name) { return name && name !== "—"; }).join(" · "),
       activity: month ? month.activity : summary.monthly.map(function (value, index) { return index > now.getMonth() ? null : value; }),
       activityLabel: month ? uiText("الفصول حسب اليوم", "Chapters by day") : uiText("الفصول حسب الشهر", "Chapters by month"),
       items: month ? [] : summary.topWorks.map(function (work) { return { name: mlTitleOf(work), image: mlCoverOf(work) }; })
@@ -2752,9 +2773,9 @@
       el("p", { class: "lf-wr-note", text: uiText("الفصول والنشاط من سجل القراءة لهذه السنة. أعداد الأعمال وحالاتها من المكتبة الحالية؛ قد يضم السجل أعمالًا أزلتها من المكتبة. الساعات تقديرية بمعدل 12 دقيقة للفصل. التوقع يمد إيقاعك منذ بداية السنة حتى نهايتها.", "Chapters and activity come from this year's reading history. Work counts and statuses reflect the current library; history may include removed works. Hours are estimated at 12 minutes per chapter. The projection extends your pace since January to the end of the year.") })
     ]));
     var share = el("button", { type: "button", class: "lf-wr-share lf-rc-share", text: uiText("مشاركة الملخص كصورة", "Share recap image") });
-    var recapStyle = "color";
+    var recapStyle = WR_STYLES[0].id;
     share.addEventListener("click", function () { wrSharePoster(share, s, null, now, recapStyle); });
-    dashboard.appendChild(wrStylePicker(function (style) { recapStyle = style; }));
+    dashboard.appendChild(wrStylePicker(function (style) { recapStyle = style; }, wrRecapCard(s, null, now, global.LorefyShareComposer ? global.LorefyShareComposer.currentProfile() : {})));
     dashboard.appendChild(share);
     var month = wrMonthStats(read("lorefy.user.readLog.v1", {}) || {}, now);
     if (month.daysActive) {
@@ -6271,7 +6292,7 @@
   }
   function openCommunityReviewShareSheet(card) {
     if (!card) return;
-    if(global.LorefyShareComposer){var value=reviewDetailSnapshot(card,communityCardKey(card));return global.LorefyShareComposer.open({kind:'review',title:value.work,text:value.text,rating:value.rating===''?null:Number(value.rating),profile:{name:value.author,handle:value.handle,avatar:value.avatar},items:[{name:value.work,image:value.cover}]});}
+    if(global.LorefyShareComposer){var value=reviewDetailSnapshot(card,communityCardKey(card));return global.LorefyShareComposer.open({kind:'review',title:value.work,subtitle:value.creator,text:value.text,rating:value.rating===''?null:Number(value.rating),profile:{name:value.author,handle:value.handle,avatar:value.avatar},items:[{name:value.work,image:value.cover}]});}
     var old = doc.querySelector(".lf-review-share-overlay");
     if (old) old.remove();
     var overlay = el("div", { class: "lf-review-share-overlay", role: "dialog", "aria-modal": "true", "aria-label": "مشاركة المراجعة" });
@@ -6469,6 +6490,7 @@
       text: copy && copy.textContent.trim() || "مراجعة محفوظة",
       work: workTitle,
       cover: workImage && (workImage.currentSrc || workImage.src) || "",
+      creator: (function (line) { return line ? line.textContent.trim() : ""; })(workCard && workCard.querySelector("p + div > span:last-child")),
       savedAt: Date.now()
     };
   }

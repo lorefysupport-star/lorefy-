@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-14T02:49:21.251Z
-Source commit: 8961321d181e8d72beb969505486e637aa9df4ea
+Observed: 2026-12-14T05:25:33.287Z
+Source commit: e2fc356949c1bc20c65af8d5ff467d18e47e1bcb
 
 # Modules Source Inventory
 
@@ -44,7 +44,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-explore-studio.js](../../modules/lorefy-explore-studio.js) (115110 bytes)
 - [modules/lorefy-frame-motion.js](../../modules/lorefy-frame-motion.js) (6082 bytes)
 - [modules/lorefy-friend-activity.js](../../modules/lorefy-friend-activity.js) (13551 bytes)
-- [modules/lorefy-growth-features.js](../../modules/lorefy-growth-features.js) (405996 bytes)
+- [modules/lorefy-growth-features.js](../../modules/lorefy-growth-features.js) (401253 bytes)
 - [modules/lorefy-home-cinema.js](../../modules/lorefy-home-cinema.js) (10353 bytes)
 - [modules/lorefy-home-rails.js](../../modules/lorefy-home-rails.js) (25324 bytes)
 - [modules/lorefy-i18n.js](../../modules/lorefy-i18n.js) (44757 bytes)
@@ -80,7 +80,8 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-reading-metrics.js](../../modules/lorefy-reading-metrics.js) (7240 bytes)
 - [modules/lorefy-review-editor.js](../../modules/lorefy-review-editor.js) (32313 bytes)
 - [modules/lorefy-scroll-memory.js](../../modules/lorefy-scroll-memory.js) (6127 bytes)
-- [modules/lorefy-share-composer.js](../../modules/lorefy-share-composer.js) (56489 bytes)
+- [modules/lorefy-share-composer.js](../../modules/lorefy-share-composer.js) (58209 bytes)
+- [modules/lorefy-share-frames.js](../../modules/lorefy-share-frames.js) (78802 bytes)
 - [modules/lorefy-share-studio.js](../../modules/lorefy-share-studio.js) (27350 bytes)
 - [modules/lorefy-sound.js](../../modules/lorefy-sound.js) (3228 bytes)
 - [modules/lorefy-storage-budget.js](../../modules/lorefy-storage-budget.js) (1093 bytes)

@@ -26,6 +26,12 @@
   night:{background:'#232521',bottom:'#151814',accent:'#f1c58b',ink:'#f8f0df'},
   dawn:{background:'#fbf2df',bottom:'#ecdfc7',accent:'#933828',ink:'#251e1b'}
  };
+ // The frames picked per kind live in lorefy-share-frames.js; the four templates above serve every kind.
+ function framesFor(model){return root.LorefyShareFrames?root.LorefyShareFrames.forKind(model.kind):[];}
+ function frameOf(id){return root.LorefyShareFrames?root.LorefyShareFrames.find(id):null;}
+ function choicesFor(model){return framesFor(model).concat(templates);}
+ function fitTemplate(model,s){if(!choicesFor(model).some(function(t){return t.id===s.template;}))s.template='artwork';return s;}
+ function basePalette(id){return templatePalettes[id]||templatePalettes.light;}
  function exportFont(id){var f=fonts.find(function(v){return v.id===id;})||fonts[0];return '"'+f.family+'", '+(id==='serif'?'Georgia, serif':'Arial, sans-serif');}
  async function loadFonts(doc,font,en){
   if(!doc.fonts)return;
@@ -60,15 +66,16 @@
    }),
    stats:kind==='recap'&&Array.isArray(input.stats)?input.stats.slice(0,4):[],
    activity:kind==='recap'&&Array.isArray(input.activity)?input.activity.slice(0,31):[],
-   activityLabel:kind==='recap'?clean(input.activityLabel,100):''
+   activityLabel:kind==='recap'?clean(input.activityLabel,100):'',
+   facts:kind==='recap'&&Array.isArray(input.facts)?input.facts.slice(0,3):[],taste:kind==='recap'?clean(input.taste,80):''
   };
  }
  function settings(value){
   value=value||{};
   var template=Object.hasOwn(aliases,value.template)?aliases[value.template]:value.template;
   var theme=['print','night','dawn','app','custom'].includes(value.theme)?value.theme:value.followTheme===false?'custom':'print';
-  if(!templates.some(function(t){return t.id===template;}))template='artwork';
-  var base=templatePalettes[template];
+  if(!templates.some(function(t){return t.id===template;})&&!frameOf(template))template='artwork';
+  var base=basePalette(template);
   return {template:template,
    format:Object.hasOwn(sizes,value.format)?value.format:'portrait',theme:theme,followTheme:theme==='app',gradient:value.gradient!==false,
    background:color(value.background,base.background),bottom:color(value.bottom,base.bottom),accent:color(value.accent,base.accent),ink:color(value.ink,base.ink),
@@ -78,11 +85,11 @@
  function palette(s,theme){
   if(s.theme==='app'){
    theme=theme||{};
-   var base=templatePalettes[s.template];
+   var base=basePalette(s.template);
    return {background:color(theme.background,base.background),bottom:color(theme.bottom,base.bottom),accent:color(theme.accent,base.accent),ink:color(theme.ink,base.ink)};
   }
   if(s.theme==='custom')return {background:s.background,bottom:s.bottom,accent:s.accent,ink:s.ink};
-  return Object.assign({},themes[s.theme]||templatePalettes[s.template]);
+  return Object.assign({},themes[s.theme]||basePalette(s.template));
  }
  function kindLabel(model,en){
   if(model.label)return model.label;
@@ -98,6 +105,7 @@
  var layouts={artwork:'hero',light:'rows',dark:'grid',color:'rows'};
  function capacity(model,s){
   if(single(model))return 1;
+  if(frameOf(s.template))return root.LorefyShareFrames.capacity(model);
   // A square recap has no room for covers, so it is always one page.
   if(model.kind==='recap')return s.format==='square'?Math.max(1,model.items.length):6;
   return layouts[s.template]==='hero'&&s.format==='square'?7:10;
@@ -197,6 +205,10 @@
   var items=model.items.slice(page*take,(page+1)*take);
   var p={width:W,height:H,pad:tall?96:72,footerY:H-(tall?150:124),page:page,pages:count,start:page*take,end:page*take+items.length,
    items:[],style:s.template,ranked:model.kind!=='list'};
+  if(frameOf(s.template)){
+   p.items=(model.kind==='recap'?items.slice(0,3):items).map(function(item){return {item:item,kind:'frame'};});
+   return p;
+  }
   if(single(model))return singlePlan(p,model,s,items);
   if(model.kind==='recap'){recapPlan(p,model,items);return p;}
   var top=headPlan(p,model,s),area=box(72,top,936,p.footerY-8-top),layout=layouts[s.template];
@@ -379,6 +391,12 @@
   }catch(_){return false;}
  }
  function draw(ctx,model,s,loaded,colors,language){
+  if(frameOf(s.template)){
+   var english=language==='en';
+   root.LorefyShareFrames.paint(ctx,{model:model,settings:s,loaded:loaded,colors:colors,en:english,font:(english?'':'"Lorefy Digits", ')+exportFont(s.font),
+    tools:{clean:clean,text:text,layout:layout,direction:direction,segment:segment,round:round,soften:soften,mix:mix,luminance:luminance,contrastInk:contrastInk,sampleCover:sampleCover,kindLabel:kindLabel}});
+   return;
+  }
   var p=loaded.plan,W=p.width,H=p.height,en=language==='en',align=en?'left':'right',tall=H===1920;
   var c=surface(s,colors,loaded),digits=en?'':'"Lorefy Digits", ',font=digits+exportFont(s.font);
   var num=new Intl.NumberFormat(en?'en':'ar-u-nu-arab',{maximumFractionDigits:2});
@@ -598,13 +616,20 @@
   footer();
  }
  async function buildFile(input,options,loader,name){
-  var model=normalize(input),s=settings(options),doc=root.document,lang=doc.documentElement?.lang==='en'?'en':'ar';
+  var canvas=await paintOnce(input,options,loader,1);
+  return pngFile(canvas,name);
+ }
+ // A small picture of one frame, for pickers outside this sheet.
+ async function thumb(input,options,loader){return (await paintOnce(input,options,loader,.2)).toDataURL();}
+ async function paintOnce(input,options,loader,scale){
+  var model=normalize(input),s=fitTemplate(model,settings(options)),doc=root.document,lang=doc.documentElement?.lang==='en'?'en':'ar';
   await loadFonts(doc,s.font,lang==='en');
   var loaded=await loadPage(model,s,0,loader);
   if(s.showProfile&&model.profile.avatar)loaded.avatar=await loader(model.profile.avatar);
-  var canvas=doc.createElement('canvas');canvas.width=loaded.plan.width;canvas.height=loaded.plan.height;
-  draw(canvas.getContext('2d'),model,s,loaded,palette(s),lang);
-  return pngFile(canvas,name);
+  var canvas=doc.createElement('canvas');canvas.width=Math.round(loaded.plan.width*scale);canvas.height=Math.round(loaded.plan.height*scale);
+  var context=canvas.getContext('2d');if(scale!==1)context.scale(scale,scale);
+  draw(context,model,s,loaded,palette(s),lang);
+  return canvas;
  }
 
  function node(tag,attrs,children){var e=root.document.createElement(tag);Object.keys(attrs||{}).forEach(function(key){if(key==='text')e.textContent=attrs[key];else if(key==='class')e.className=attrs[key];else e.setAttribute(key,attrs[key]);});(children||[]).forEach(function(c){e.appendChild(c);});return e;}
@@ -627,9 +652,14 @@
   var model=normalize(input),en=root.document.documentElement.lang==='en',owner=scope(),backend=root.LorefyBackend,client=backend&&backend.client,prefKey='lorefy.share.preferences.v1:'+encodeURIComponent(root.localStorage.getItem('lorefy.activeUser.v1')||backend&&backend.user&&backend.user.id||'device'),s;
   var saved;
   try{saved=JSON.parse(root.localStorage.getItem(prefKey)||'null');}catch(_){}
-  var defaults={template:{list:'light',recap:'color'}[model.kind]||(model.subject==='authors'?'light':'artwork'),font:model.kind==='quote'?'serif':'app'};
-  s=settings(Object.assign(defaults,saved));
-  var savedTemplate=!!(saved&&saved.template),savedFont=!!(saved&&saved.font);
+  var defaults={template:framesFor(model).length?framesFor(model)[0].id:'artwork',font:model.kind==='quote'?'serif':'app'};
+  // A template saved before the frames existed must not hide them.
+  var chosen=saved&&(saved.frames&&saved.frames[model.kind]||!framesFor(model).length&&saved.template);
+  s=settings(Object.assign({},defaults,saved,{template:chosen||defaults.template}));
+  // A frame saved from another kind of picture does not belong here.
+  var offered=choicesFor(model),belongs=offered.some(function(t){return t.id===s.template;});
+  if(!belongs)s.template=defaults.template;
+  var savedTemplate=belongs&&!!chosen,savedFont=!!(saved&&saved.font);
   var page=0,job=0,file=null,url='',timer=null,busy=false,closed=false,stopAuth=null,cache=new Map(),previous=root.document.activeElement,backdrop=null,photoJob=0,photoBusy=false;
   var heading=model.heading||({work:en?'Share work':'مشاركة العمل',review:en?'Share review':'مشاركة المراجعة',list:en?'Share list':'مشاركة القائمة',ranking:en?'Share ranking':'مشاركة الترتيب',top:en?'Share picks':'مشاركة الاختيارات',quote:en?'Share quote':'مشاركة الاقتباس',post:en?'Share post':'مشاركة المنشور',recap:en?'Share recap':'مشاركة الملخص'})[model.kind];
   var host=exportMount(root.document,previous),overlay=node('div',{class:'lf-export-overlay'}),dialog=node('section',{class:'lf-export-sheet',role:'dialog',tabindex:'-1','aria-modal':'true','aria-label':heading,dir:en?'ltr':'rtl'});
@@ -637,7 +667,7 @@
   var header=node('header',{class:'lf-export-header'},[node('h2',{text:heading}),close]);
   var body=node('div',{class:'lf-export-body'}),preview=node('img',{class:'lf-export-preview',alt:en?'Export preview':'معاينة الصورة الناتجة'}),status=node('p',{class:'lf-export-status',role:'status'}),dimensions=node('bdi',{class:'lf-export-dimensions'});
   var choices=node('div',{class:'lf-export-templates',role:'group','aria-label':en?'Templates':'القوالب'});
-  var thumbs=[];templates.forEach(function(t){
+  var thumbs=[];offered.forEach(function(t){
    var image=node('img',{alt:''}),tile=node('span',{class:'lf-export-template-art'},[icon(t.icon),image]);
    var label=en?t.en:t.ar;
    var button=node('button',{type:'button','data-export-template':t.id,'aria-pressed':String(s.template===t.id)},[tile,node('span',{text:label})]);
@@ -742,6 +772,9 @@
    function valid(){return current()&&result.request===job;}
    for(const t of thumbs){
     if(!valid())return;
+    // Many frames: let the phone answer touches between two drawings.
+    if(thumbs.length>4)await new Promise(function(next){setTimeout(next,0);});
+    if(!valid())return;
     try{
      var ts=settings(Object.assign({},s,{template:t.id})),small=t.id===s.template?result.loaded:await loadPage(model,ts,Math.min(page,pageCount(model,ts)-1),function(src,item){return image(src,item,valid);});
      if(!valid())return;
@@ -785,7 +818,9 @@
    colors=theme();var paletteNow=palette(s,colors);colorFields.forEach(function(f){f.input.value=paletteNow[f.key];});gradientToggle.hidden=s.theme!=='app'&&s.theme!=='custom';swatches.hidden=s.theme!=='custom';
    themeChoices.querySelectorAll('button').forEach(function(b){var id=b.dataset.exportTheme,v=palette(settings(Object.assign({},s,{theme:id})),colors);b.setAttribute('aria-pressed',String(id===s.theme));b.firstChild.style.background='linear-gradient(135deg,'+v.background+' 0 50%,'+v.accent+' 50% 100%)';});
    var stored=Object.assign({},s);
-   if(!savedTemplate)delete stored.template;
+   // Each kind of picture remembers its own frame.
+   stored.frames=Object.assign({},saved&&saved.frames);
+   if(savedTemplate)stored.frames[model.kind]=s.template;else delete stored.template;
    if(!savedFont)delete stored.font;
    try{root.localStorage.setItem(prefKey,JSON.stringify(stored));}catch(_){}
    lock();
@@ -815,5 +850,5 @@
   }
   save.addEventListener('click',function(){deliver('save');});share.addEventListener('click',function(){deliver('share');});changed();return active;
  }
- return {templates:templates,fonts:fonts,normalize:normalize,settings:settings,palette:palette,plan:plan,pageCount:pageCount,loadPage:loadPage,draw:draw,buildFile:buildFile,pngFile:pngFile,kindLabel:kindLabel,open:open,currentProfile:currentProfile};
+ return {templates:templates,fonts:fonts,normalize:normalize,settings:settings,palette:palette,plan:plan,pageCount:pageCount,loadPage:loadPage,draw:draw,buildFile:buildFile,thumb:thumb,choicesFor:choicesFor,pngFile:pngFile,kindLabel:kindLabel,open:open,currentProfile:currentProfile};
 });
