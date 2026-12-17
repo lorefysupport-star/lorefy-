@@ -129,7 +129,7 @@ test('cover material reserves space, uses theme tokens and does not animate layo
 test('cover media is present before consumers with matching offline keys',()=>{
  const entry=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
  for(const file of ['modules/lorefy-cover-media.js','styles/lorefy-cover-media.css','modules/lorefy-review-editor.js','modules/lorefy-explore-studio.js','modules/lorefy-profile-sections.js']){
-  const version=file==='modules/lorefy-profile-sections.js'?'20261214-share-03':'20261214-interface-01';
+  const version=file==='modules/lorefy-profile-sections.js'?'20261214-share-03':file==='modules/lorefy-explore-studio.js'?'20261218-beta-fixes-01':'20261214-interface-01';
   assert.ok(entry.includes(file+'?v='+version));
   assert.ok(sw.includes(file+'?v='+version));
  }

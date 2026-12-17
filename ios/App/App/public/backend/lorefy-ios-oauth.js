@@ -56,7 +56,8 @@
       pending = null;
       activeCode = null;
       global.clearTimeout(current.timer);
-      clearPendingMarker();
+      // Keep the pending marker: a slow Android phone can deliver the callback after this,
+      // and completeNativeSession still finishes the login from it (the marker expires on its own).
       var error = new Error("تم إلغاء تسجيل الدخول بواسطة Google.");
       error.code = "LOREFY_OAUTH_CANCELLED";
       current.reject(error);

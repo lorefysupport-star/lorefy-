@@ -37,9 +37,9 @@ test('updated UI assets use fresh cache keys', () => {
     'backend/lorefy-native-runtime.js','modules/lorefy-reading-metrics.js','styles/lorefy-notification-center.css',
     'backend/lorefy-backend.js','modules/lorefy-home-cinema.js']) {
     const versions = {
-      'modules/lorefy-growth-features.js':'20261214-share-03',
+      'modules/lorefy-growth-features.js':'20261218-beta-fixes-01',
       'modules/lorefy-community.js':'20261214-share-03',
-      'modules/lorefy-chapter-detail.js':'20261214-interface-01',
+      'modules/lorefy-chapter-detail.js':'20261218-beta-fixes-01',
       'styles/lorefy-work-studio.css':'20261204-work-votes-v1',
       'modules/lorefy-work-panels.js':'20261214-interface-01',
       'modules/lorefy-review-editor.js':'20261214-interface-01',
@@ -47,10 +47,10 @@ test('updated UI assets use fresh cache keys', () => {
       'styles/lorefy-ios-controls.css':'20261214-share-02',
       'styles/lorefy-home-cinema.css':'20261211-composer-quiet-v1',
       'styles/lorefy-community.css':'20261211-composer-quiet-v1',
-      'modules/lorefy-public-profile.js':'20261214-interface-01',
+      'modules/lorefy-public-profile.js':'20261218-beta-fixes-01',
       'modules/lorefy-i18n.js':'20261213-unity-01',
       'modules/lorefy-v2.js':'20261213-unity-01',
-      'uploads/files/lorefy-app.js':'20261214-interface-01',
+      'uploads/files/lorefy-app.js':'20261218-beta-fixes-01',
       'backend/lorefy-backend.js':'20261206-sign-batch-v1',
       'modules/lorefy-home-cinema.js':'20261214-interface-01',
       'backend/lorefy-native-runtime.js':'20261214-inbox-entry',
@@ -63,7 +63,7 @@ test('updated UI assets use fresh cache keys', () => {
       'modules/lorefy-catalog-loader.js':'20261212-smooth-01',
       'modules/lorefy-catalog-map-loader.js':'20261113-comics-coverage-v717',
       'uploads/lorefy-catalog-summary.js':'20261113-comics-coverage-v717',
-      'modules/lorefy-explore-studio.js':'20261214-interface-01',
+      'modules/lorefy-explore-studio.js':'20261218-beta-fixes-01',
       'styles/lorefy-explore-cinema.css':'20261213-feather-01',
       'styles/lorefy-explore-studio.css':'20261206-perf-v1'
     };

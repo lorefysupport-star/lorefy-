@@ -4590,6 +4590,7 @@
     function syncCoverAction(){
       var id=draft[activeSlot],work=id&&workFor(id);
       coverAction.disabled=!work;
+      removeAction.disabled=!id;
       coverAction.setAttribute('aria-label',uiText('تغيير غلاف العمل المحدد','Change selected cover')+(work?' · '+titleFor(id):''));
     }
     coverAction.addEventListener('click',function(){
@@ -4598,9 +4599,22 @@
       stopCatalogRefresh();ov.close();
       global.dispatchEvent(new CustomEvent('lorefy:edit-favorite-cover',{detail:{workId:id}}));
     });
+    var removeAction=el('button',{type:'button',class:'lf-top-works-editor-cover-action lf-top-works-editor-remove'},[
+      el('i',{'data-lucide':'trash-2','aria-hidden':'true'}),
+      el('span',{text:uiText('إزالة العمل المحدد من المفضلة','Remove selected work')})
+    ]);
+    removeAction.addEventListener('click',function(){
+      if(!ov.page.isConnected||ov.page.inert||!draft[activeSlot])return;
+      draft[activeSlot]="";
+      write("lorefy.user.favorites.v2", draft.filter(Boolean).slice(0, 7));
+      global.dispatchEvent(new CustomEvent("lorefy:stored-state", { detail: { key: "lorefy.user.favorites.v2" } }));
+      render();
+    });
     var results = el("div", { class: "lf-top-works-editor-results" });
-    var meta = el("p", { class: "lf-top-works-editor-meta", text: uiText("اختر الخانة، ثم اضغط العمل لاستبداله. الترتيب هو ترتيب ظهوره في ملفك.", "Choose a slot, then select a replacement. This order appears on your profile.") });
-    var save = el("button", { type: "button", class: "lf-top-works-editor-save", text: uiText("حفظ المفضلة", "Save favorites") });
+    var meta = el("p", { class: "lf-top-works-editor-meta", text: uiText("اختر الخانة، ثم اضغط العمل لاستبداله. يُحفظ اختيارك فورًا، والترتيب هو ترتيب ظهوره في ملفك.", "Choose a slot, then select a replacement. Changes save right away, in the order shown on your profile.") });
+    var save = el("button", { type: "button", class: "lf-top-works-editor-save", text: uiText("تم", "Done") });
+    var libraryIds = Object.keys(read("lorefy.user.library.v2", {}) || {}).slice(0, 200);
+    if (global.LorefyCatalogLoader && global.LorefyCatalogLoader.loadWorks) Promise.resolve(global.LorefyCatalogLoader.loadWorks(libraryIds)).catch(function () {});
     var visibleLimit = 12;
     var renderTimer = 0;
     function workFor(id) { return profileWorkFor(id); }
@@ -4676,10 +4690,13 @@
         desired.forEach(function(node,index){if(results.children[index]!==node)results.insertBefore(node,results.children[index]||null);});
         resultNodes=nextResults;
       }
-      var matches = [];
-      var catalog = mlWorks();
+      var matches = [], listed = {};
+      // The reader's own library comes first, then the rest of the catalog.
+      var catalog = libraryIds.map(workFor).filter(Boolean).concat(mlWorks());
       for (var workIndex = 0; workIndex < catalog.length && matches.length <= visibleLimit; workIndex++) {
-        var candidate = catalog[workIndex];
+        var candidate = catalog[workIndex], candidateId = String(candidate && candidate.id || "");
+        if (!candidateId || listed[candidateId]) continue;
+        listed[candidateId] = true;
         if (!query || searchText(candidate).indexOf(query) >= 0) matches.push(candidate);
       }
       var hasMore = matches.length > visibleLimit;
@@ -4722,12 +4739,17 @@
       commitResults();
     }
     function refreshCatalog() {
-      if (ov.page.isConnected) render();
+      if (!ov.page.isConnected) { stopCatalogRefresh(); return; }
+      // Catalog parts arrive in bursts: draw once they settle.
+      clearTimeout(renderTimer);
+      renderTimer = setTimeout(render, 120);
     }
     function stopCatalogRefresh() {
       global.removeEventListener("lorefy:catalog-ready", refreshCatalog);
+      global.removeEventListener("lorefy:catalog-ingested", refreshCatalog);
     }
     global.addEventListener("lorefy:catalog-ready", refreshCatalog, { once: true });
+    global.addEventListener("lorefy:catalog-ingested", refreshCatalog);
     ov.head.querySelector(".lf-ov-back").addEventListener("click", stopCatalogRefresh);
     search.addEventListener("input", function () {
       visibleLimit = 12;
@@ -4745,6 +4767,7 @@
     ov.body.appendChild(meta);
     ov.body.appendChild(slots);
     ov.body.appendChild(coverAction);
+    ov.body.appendChild(removeAction);
     scheduleCharacterActionIcons();
     ov.body.appendChild(search);
     ov.body.appendChild(results);

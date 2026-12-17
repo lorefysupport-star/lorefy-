@@ -68,7 +68,7 @@ test("the local auth fallback uses a fresh config asset version", () => {
   assert.ok(index.includes(secureStorageAsset));
   assert.ok(serviceWorker.includes(`./${secureStorageAsset}`));
   const appleBridgeAsset = "backend/lorefy-ios-bridge.js?v=20261208-android-providers-v1";
-  const googleBridgeAsset = "backend/lorefy-ios-oauth.js?v=20261003-beta-final-v1";
+  const googleBridgeAsset = "backend/lorefy-ios-oauth.js?v=20261218-beta-fixes-01";
   assert.ok(index.includes(appleBridgeAsset));
   assert.ok(serviceWorker.includes(`./${appleBridgeAsset}`));
   assert.ok(index.includes(googleBridgeAsset));

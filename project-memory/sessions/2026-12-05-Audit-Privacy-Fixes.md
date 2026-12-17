@@ -703,3 +703,13 @@ approved a mockup plus a gaming-app reference (upcoming, new releases, friends, 
 - Review pictures now carry the author line. The recap picture also carries hours, streak and taste, and its year no longer prints as "2,026".
 - The barcode in the ticket frame is decoration. The Lorefy feather replaces the Wallet logo and the sparkle of the originals; the share buttons drawn inside one original were left out.
 - Cache `lorefy-v767-frames-01`. Test: `tests/share-frames.test.js`.
+## 2026-12-18 — Beta tester fixes from Discord (android beta + مشاكل rooms)
+- Reader profiles and the review page now call `LorefyCatalogLoader.loadWorks` for works the device has not loaded (favorites vanished for visitors; reviews showed no work).
+- Favorites editor: keeps instant saving (older pinned decision), button now «تم», adds «إزالة العمل المحدد من المفضلة», lists the reader's own library first, redraws (debounced) as catalog parts arrive.
+- Story fade selector fixed: `data-expanded` is on `.lf-story-copy`, not `.lf-work-story`.
+- Explore genre chips add/remove genres; chosen genres now narrow (AND) in `matchesFilters`.
+- Chapters: tapping the last read chapter unmarks it (`updateReading` accepts 0); works without a chapter count can record progress.
+- Rating-only reviews (stored txt «—») no longer show a lone dash in the card or the review page.
+- Google OAuth: the pending marker survives the 1s dismissal cancel, so a late Android callback still signs in.
+- Versions `?v=20261218-beta-fixes-01`, CACHE `lorefy-v774-beta-fixes-01` (rebased onto the Dec 14 interface work). Full suite 3922/3922.
+- Not done (need a phone): list edit, Premium exit, top-characters freeze, author-page back, light-theme review card colors, two-device merge toast.
