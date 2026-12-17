@@ -11,11 +11,16 @@ test('welcome uses a single local illustration and a dark fallback',()=>{
   assert.match(css,/min-height:\s*56px/);
   assert.match(css,/\.lf-auth\[data-lf-auth-stage="welcome"\] \.lf-sub\s*\{\s*display:\s*none/);
 });
-test('welcome keeps exactly Apple and Google activations without adding email or image controls',()=>{
+test('welcome keeps Apple and Google in order and gates the Android existing-account option',()=>{
   const source=read('auth/lorefy-auth.js');
   const welcome=source.slice(source.indexOf('function de('),source.indexOf('function G('));
   assert.equal((welcome.match(/onClick:\(\)=>c\(/g)||[]).length,2);
   assert.match(welcome,/c\("apple"\)/);assert.match(welcome,/c\("google"\)/);
+  assert.ok(welcome.indexOf('c("google")') < welcome.indexOf('c("apple")'));
+  assert.match(welcome,/existingSignIn===true&&d\.LorefyBackend\?\.mode==="live"/);
+  assert.match(welcome,/existingEmail\?el\("button".*onClick:onEmail/);
+  assert.match(source,/!i&&n!=="signin"&&t!=="forgot"/);
+  assert.match(source,/t==="signin"&&n!=="signin"\?el\("button"/);
   assert.doesNotMatch(welcome,/createElement\("img"|onClick:i/);
 });
 test('bootstrap keeps the selected feather signature without old loading artwork or copy',()=>{

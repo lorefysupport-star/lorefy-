@@ -30,7 +30,7 @@ test("the redesign mirrors in Arabic and keeps a calm reduced-motion fallback", 
 
 test("a password-reset link opens the new-password form, not profile completion", () => {
   // index.html mounts the gate with startStep "recovery"; a session must not turn it into profile mode.
-  assert.match(auth, /initialMode:n==="recovery"\?"recovery":"signup"/);
+  assert.match(auth, /initialMode:n==="recovery"\?"recovery":t==="email"\?"signin":"signup"/);
   assert.match(auth, /\[t,a\]=f\(n==="recovery"\?n:i\?"profile":n\)/);
 });
 

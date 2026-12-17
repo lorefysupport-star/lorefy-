@@ -23,8 +23,8 @@ var lorefyCatalogProxyBase = /^https:\/\//i.test(String(lorefyReleaseApiUrl || "
   ? String(lorefyReleaseApiUrl).replace(/\/+$/, "").replace(/\/api\/catalog$/i, "") + "/api/catalog"
   : "api/catalog";
 
-/* Sign-in policy: OAuth only (Google / Apple). Email/password accounts are
-   disabled — users must link a Google or Apple account. */
+/* Public registration is OAuth-only. Android can also sign in to an
+   existing account. Supabase enforces the registration policy. */
 window.LOREFY_FEATURES = window.LOREFY_FEATURES || {
   oauthProviders: {
     google: { enabled: !lorefyBetaGuest && (lorefyCloudConfigured || lorefyLocalHost) },
@@ -34,7 +34,11 @@ window.LOREFY_FEATURES = window.LOREFY_FEATURES || {
         (lorefyCloudConfigured || lorefyLocalHost)
     }
   },
-  emailAuth: { enabled: false },
+  emailAuth: {
+    enabled: false,
+    existingSignIn: window.Capacitor?.getPlatform?.() === "android" &&
+      lorefyCloudConfigured && !lorefyBetaGuest && !lorefyLocalDemo
+  },
   /* Demo accounts are allowed only on localhost with ?preview=demo. */
   demoAuthEnabled: true,
   /* Premium is server-authoritative. Local preview enables it explicitly. */

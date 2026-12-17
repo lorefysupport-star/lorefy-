@@ -854,10 +854,11 @@
     },
     signInWithEmail: async function(email, password){
       this._requireAvailable();
-      this._requireEmailAuth();
+      if (this.mode !== "live" || global.LOREFY_FEATURES?.emailAuth?.existingSignIn !== true) this._requireEmailAuth();
       if (this.mode === "live"){
-        var r = await this.client.auth.signInWithPassword({ email:email, password:password });
+        var r = await this.client.auth.signInWithPassword({ email:email.trim(), password:password });
         if (r.error) throw r.error;
+        if (!r.data?.user?.id || r.data.session?.user?.id !== r.data.user.id) throw new Error("No authenticated session");
         this.user = r.data.user;
         await this._afterLogin(r.data.user.id);
         return { userId: r.data.user.id };
