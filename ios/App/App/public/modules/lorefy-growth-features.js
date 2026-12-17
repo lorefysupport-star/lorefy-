@@ -1002,7 +1002,7 @@
 
   /* ════════════════════════════════════════════════════════════════════
      CHARACTER PREFERENCE BOARDS  (profile — "أفضل الشخصيات")
-     A premium, Apple-styled hub that mirrors the work preference boards:
+     An Apple-styled hub that mirrors the work preference boards:
      8 category tabs, 10 character slots each, a curated picker with search,
      gradient-initial portraits (+ best-effort MAL images), copy-text and a
      shareable poster. Additive: new localStorage keys, never touches app data.
@@ -2911,7 +2911,7 @@
           id: "r" + (global.crypto && global.crypto.randomUUID ? global.crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2)),
           userId: "me", user: idn.name || "قارئ", un: idn.un || "reader", av: idn.avatar || "",
           mid: row.work.id, r: score, rec: score >= 4, recVal: score >= 4 ? "yes" : (score !== null && score <= 2 ? "no" : ""),
-          premium: false, txt: body || "—", imgs: [], ts: Date.now(), likes: 0, comments: 0, isPublic: false,
+          txt: body || "—", imgs: [], ts: Date.now(), likes: 0, comments: 0, isPublic: false,
           ratings: { overall: score }, moment: "", spoiler: false, chars: null
         };
         revs.unshift(record); ownReviews.set(mid, record);

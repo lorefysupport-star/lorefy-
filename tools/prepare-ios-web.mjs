@@ -117,7 +117,6 @@ const runtime = {
   buildNumber: nativeBuildNumber,
   appVersion: nativeVersion,
   betaGuestMode: nativeRelease.releaseMode === "beta" && nativeRelease.guestMode === true,
-  betaPremiumUnlocked: nativeRelease.releaseMode === "beta" && nativeRelease.premiumUnlocked === true,
   nativeAppleSignInEnabled: nativeRelease.appleSignInEnabled === true,
   rightsSafeMedia: nativeRelease.rightsSafeMedia === true
 };

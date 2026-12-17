@@ -8,7 +8,7 @@
     "orientation": "portrait",
     "ios": {
       "bundleIdentifier": "com.lorefy.app",
-      "buildNumber": "40",
+      "buildNumber": "41",
       "supportsTablet": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
@@ -25,9 +25,8 @@
         "projectId": "8438f5d2-3734-4ef7-8925-c8ffeb5a0cd5"
       },
       "lorefy": {
-        "releaseMode": "beta",
+        "releaseMode": "production",
         "guestMode": false,
-        "premiumUnlocked": true,
         "appleSignInEnabled": true,
         "rightsSafeMedia": false
       }

@@ -28,6 +28,7 @@ test("Android offers Google sign-in and does not start the Apple bridge", () => 
   function loadProviders(platform) {
     const window = {
       Capacitor: { getPlatform: () => platform, isNativePlatform: () => platform !== "web" },
+      LOREFY_SUPABASE: {url:"https://example.org",anonKey:"fixture"},
       LOREFY_RELEASE: { nativeAppleSignInEnabled: true }
     };
     vm.runInNewContext(config, {

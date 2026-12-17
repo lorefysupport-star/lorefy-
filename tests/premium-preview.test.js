@@ -5,36 +5,21 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 
-test('local preview explicitly unlocks Premium features', () => {
-  const config = fs.readFileSync(path.join(root, 'config/lorefy-config.js'), 'utf8');
-  assert.match(config, /premium:\s*!!\(window\.LOREFY_RELEASE && window\.LOREFY_RELEASE\.betaPremiumUnlocked\)/);
-  assert.match(config, /premiumPreviewUnlocked:\s*true/);
+test('no subscription surface or checkout is shipped', () => {
+  for (const file of ['index.html','config/lorefy-config.js','backend/lorefy-backend.js','modules/lorefy-i18n.js','modules/lorefy-review-editor.js','modules/lorefy-v2.js','uploads/files/lorefy-app.js']) {
+    assert.doesNotMatch(fs.readFileSync(path.join(root, file),'utf8'), /premium|lorefy-subscriptions|onPaywall|getEntitlements|startCheckout|LOREFY_BILLING/i, file);
+  }
+  for (const dir of ['', 'ios-web', 'ios/App/App/public']) {
+    assert.equal(fs.existsSync(path.join(root,dir,'modules/lorefy-subscriptions.js')), false);
+  }
+});
+test('review images and long reviews are available to every reader', () => {
+  const code=fs.readFileSync(path.join(root,'modules/lorefy-review-editor.js'),'utf8');
+  assert.match(code,/var limit = 4000/);
+  assert.match(code,/p.images.length < 10 .*onChange:p.onUpload/);
 });
 
-test('Premium preview state is applied before the app starts', () => {
-  const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const unlockAt = index.indexOf('lorefy.user.premium.v2');
-  const appAt = index.indexOf('uploads/files/lorefy-app.js');
-  assert.ok(unlockAt >= 0, 'Premium preview bootstrap is missing');
-  assert.ok(appAt > unlockAt, 'Premium preview must be enabled before the app bundle');
-  assert.match(index, /isLocalHost/);
-  assert.match(index, /params\.get\("preview"\) === "premium"/);
-  assert.match(index, /preparePremiumState/);
-  assert.match(index, /window\.__LOREFY_LOCAL_PREMIUM_PREVIEW = localPremiumPreview/);
-  assert.match(index, /BE\.getEntitlements/);
-  assert.match(index, /localStorage\.removeItem\("lorefy\.user\.premium\.v2"\)/);
-  assert.match(index, /if \(localPremiumPreview\) \{[\s\S]*localStorage\.setItem\("lorefy\.user\.premium\.v2",\s*"true"\)/);
-  assert.match(index, /if \(preview\) return false/);
-});
-
-test('billing is explicitly unconfigured until server entitlements exist', () => {
-  const config = fs.readFileSync(path.join(root, 'config/lorefy-config.js'), 'utf8');
-  assert.match(config, /mode:\s*"not-configured"/);
-  assert.match(config, /checkoutEnabled:\s*false/);
-  assert.match(config, /provider:\s*null/);
-});
-
-test('advanced statistics screen is available in the Premium module', () => {
+test('advanced statistics screen is available to all readers', () => {
   const moduleSource = fs.readFileSync(path.join(root, 'modules/lorefy-v2.js'), 'utf8');
   assert.match(moduleSource, /StatsScreen/);
   assert.ok(moduleSource.includes('\\u0627\\u0644\\u0625\\u062D\\u0635\\u0627\\u0626\\u064A\\u0627\\u062A'));

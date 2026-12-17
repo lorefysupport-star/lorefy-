@@ -93,10 +93,16 @@ test('the banner stays off on the web, without a unit, and over pages; on tab sc
   assert.equal(window.LorefyAds.syncBanner(), undefined, 'no unit configured: nothing happens');
   window.LOREFY_ADS = { bannerUnit: 'ca-app-pub-test/banner' };
   await window.LorefyAds.syncBanner();
-  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), ['show', { adId: 'ca-app-pub-test/banner', adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 64, isTesting: false }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls[0])), ['show', { adId: 'ca-app-pub-test/banner', adSize: 'ADAPTIVE_BANNER', position: 'BOTTOM_CENTER', margin: 64, isTesting: false, npa: true }]);
   overlay = {};
   await window.LorefyAds.syncBanner();
   assert.equal(calls[1][0], 'hide');
+  overlay = null;
+  let attempts = 0;
+  AdMob.showBanner = async () => { attempts++; throw new Error('offline'); };
+  await window.LorefyAds.syncBanner();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(attempts,1,'an ad failure must not spin in a retry loop');
   window.Capacitor.isNativePlatform = () => false;
   overlay = null;
   assert.equal(window.LorefyAds.syncBanner(), undefined, 'web: never');

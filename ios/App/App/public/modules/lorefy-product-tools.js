@@ -294,7 +294,7 @@
 
   function openDataCenter() {
     openSheet(uiText("الخصوصية والبيانات", "Privacy and data"), uiText("بياناتك وقوائمك", "Your data and lists"), function (body) {
-      var exports = section(uiText("نسخة من بياناتك", "Your data copy"), uiText("صدّر مكتبتك وتقييماتك وقوائمك. لا يتضمن الملف بيانات الجلسة أو حالة Premium.", "Export your library, ratings and lists. Session data and Premium status are not included."));
+      var exports = section(uiText("نسخة من بياناتك", "Your data copy"), uiText("صدّر مكتبتك وتقييماتك وقوائمك. لا يتضمن الملف بيانات الجلسة.", "Export your library, ratings and lists. Session data is not included."));
       var exportButtons = el("div", { class: "lf-product-inline-actions" });
       exportButtons.appendChild(button(uiText("تصدير JSON", "Export JSON"), "lf-product-secondary", function (event) {
         var data = core.exportPortable(new Date());
@@ -317,6 +317,7 @@
       legal.appendChild(el("div", { class: "lf-product-links" }, [
         el("a", { href: "privacy-policy.html", text: uiText("سياسة الخصوصية", "Privacy policy") }),
         el("a", { href: "terms.html", text: uiText("شروط الاستخدام", "Terms of use") }),
+        el("a", { href: "support.html#report-ad", text: uiText("الإبلاغ عن إعلان غير مناسب", "Report an inappropriate ad") }),
         el("a", { href: "support.html", text: uiText("الدعم وجودة البيانات", "Support and data quality") })
       ]));
       body.appendChild(legal);
@@ -325,7 +326,7 @@
       var ads = global.LorefyAds;
       if (ads && ads.privacyChoicesRequired) ads.privacyChoicesRequired().then(function (required) {
         if (!required || !body.isConnected) return;
-        var adPrivacy = section(uiText("الإعلانات", "Ads"), uiText("غيّر موافقتك على الإعلانات المخصصة متى شئت.", "Change your consent for personalized ads at any time."));
+        var adPrivacy = section(uiText("الإعلانات", "Ads"), uiText("راجع خيارات الخصوصية للإعلانات.", "Review your ad privacy choices."));
         adPrivacy.appendChild(button(uiText("خيارات خصوصية الإعلانات", "Ad privacy choices"), "lf-product-secondary", function () {
           ads.showPrivacyChoices().catch(function () { toast(uiText("تعذر فتح خيارات الإعلانات. حاول مجددًا.", "Could not open ad choices. Try again.")); });
         }, ICONS.safety));

@@ -7,21 +7,22 @@
   "supabasePublishableKey": "sb_publishable_8kTp66rTA9azyiZjzh1_vA_7u2tAbUd",
   "appleBundleId": "com.lorefy.app",
   "appleServiceId": "com.lorefy.app",
-  "storeKit": {
-    "enabled": false,
-    "monthlyProductId": "",
-    "yearlyProductId": ""
-  },
   "appReview": {
-    "reviewNotesProvidedInAppStoreConnect": true,
+    "reviewNotesProvidedInAppStoreConnect": false,
     "privacyNutritionLabelVerified": false,
     "contentRightsVerified": false,
-    "ugcModerationReady": true,
-    "appleTokenRevocationReady": true,
+    "ugcModerationReady": false,
+    "appleTokenRevocationReady": false,
     "appleProviderEnabled": true,
     "googleProviderEnabled": true,
-    "emailProviderDisabled": true,
     "keychainSessionStorageReady": true,
-    "supabaseSecurityMigrationVerified": true
+    "supabaseSecurityMigrationVerified": true,
+    "verifiedBuildNumber": "",
+    "existingAccountTested": false,
+    "publicEmailSignupBlocked": false,
+    "signedDeviceVerified": false,
+    "livePolicyVerified": false,
+    "advertisingReviewed": false,
+    "storeListingVerified": false
   }
 }

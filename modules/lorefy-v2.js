@@ -1,4 +1,4 @@
-/* Premium statistics module for the local Lorefy preview. */
+/* Reading statistics. */
 ;(function () {
   "use strict";
 
@@ -133,7 +133,6 @@
             h("p", { style: { margin: 0, color: sub, fontSize: 11, fontWeight: 700 } }, t("\u0645\u0646 \u0627\u0644\u062A\u0642\u062F\u0645 \u0627\u0644\u0645\u062D\u0641\u0648\u0638")),
             h("p", { style: { margin: "4px 0 0", fontSize: 28, fontWeight: 700, lineHeight: 1, fontVariantNumeric: "tabular-nums" } }, format(ctx.readHours), " ", h("span", { style: { color: sub, fontSize: 13, fontWeight: 700 } }, t("\u0633\u0627\u0639\u0627\u062A \u062A\u0642\u062F\u064A\u0631\u064A\u0629")))
           ),
-          h("span", { style: { display: "inline-flex", alignItems: "center", gap: 6, background: accentSoft, color: accent, borderRadius: 16, padding: "7px 10px", fontSize: 11, fontWeight: 700 } }, icon(Icons.Sparkles, accent, 14), "Premium")
         ),
         h("div", { style: { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 9 } }, metrics.map(function (metric) {
           return h("div", { key: metric.label, style: { minWidth: 0, background: surfaceAlt, borderRadius: 8, padding: "12px 11px", display: "grid", gridTemplateColumns: "34px minmax(0, 1fr)", alignItems: "center", gap: 9 } },

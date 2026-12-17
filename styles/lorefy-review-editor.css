@@ -104,7 +104,7 @@
 .lf-rating-images > div { position: relative; }
 .lf-rating-images img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
 .lf-rating-images > div > button { position: absolute; top: 0; inset-inline-end: 0; width: 44px; height: 44px; display: grid; place-items: center; border: 0; color: #fff; background: rgb(0 0 0 / .6); border-radius: 12px; }
-.lf-app .lf-rv :is(.lf-rating-attach,.lf-rv-premium) { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px dashed var(--ui-separator); border-radius: 999px; background: transparent; color: var(--ui-ink); font: inherit; font-size: var(--type-footnote); font-weight: 600; }
+.lf-app .lf-rv .lf-rating-attach { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px dashed var(--ui-separator); border-radius: 999px; background: transparent; color: var(--ui-ink); font: inherit; font-size: var(--type-footnote); font-weight: 600; }
 .lf-rating-attach input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .lf-rating-ranking:not(:empty) { border-top: 1px solid var(--ui-line); padding-top: 16px; }
 /* Four slots share a narrow row, so names wrap to two lines instead of becoming "Charac…". */

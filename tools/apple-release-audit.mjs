@@ -41,12 +41,30 @@ if (release.appleBundleId !== "com.lorefy.app" || release.appleServiceId !== "co
 if (!deletionSource) addBlocker("account-deletion-source", "دالة حذف الحساب غير موجودة.", "أضف وانشر Supabase Edge Function delete-account.");
 else if (!release.appReview?.appleTokenRevocationReady) addBlocker("apple-token-revocation", "إبطال رمز Sign in with Apple غير موثّق.", "فعّل Apple token revocation في مسار الحذف قبل التسليم.");
 if (!release.appReview?.appleProviderEnabled) addBlocker("apple-provider", "Sign in with Apple غير مفعّل في Supabase.", "أنشئ مفتاح Sign in with Apple المخصص ثم فعّل Apple Provider في Supabase Auth.");
-if (!release.appReview?.emailProviderDisabled) addBlocker("email-provider", "Email provider ما زال مفعّلاً خارج سياسة تسجيل Lorefy.", "عطّل Email provider في Supabase Auth لتبقى طرق الدخول Google وApple فقط.");
+const app = JSON.parse(readFileSync(path.join(root, "app.json"), "utf8")).expo;
+const options = app.extra?.lorefy || {};
+const review = release.appReview || {};
+const build = String(app.ios?.buildNumber || "");
+if (options.releaseMode !== "production" || "premiumUnlocked" in options || options.guestMode !== false || !options.appleSignInEnabled)
+  addBlocker("production-mode", "إعدادات البيتا نشطة.", "عطّل تجربة الضيف والمزايا التجريبية وفعّل دخول Apple.");
+if (!build || review.verifiedBuildNumber !== build || review.signedDeviceVerified !== true)
+  addBlocker("signed-device", "لم تُختبر النسخة الموقعة.", "اختبر النسخة " + build + " على iPhone وiPad وسجّل رقمها بعد التحقق.");
+if (review.publicEmailSignupBlocked !== true)
+  addBlocker("email-registration", "سياسة التسجيل غير مؤكدة.", "تحقق من ربط Before User Created في مومباي ومنع إنشاء حسابات عامة بالبريد.");
+if (review.existingAccountTested !== true)
+  addBlocker("reviewer-login", "لم يُختبر حساب المراجعة.", "اختبر حسابًا مستقلًا بكامل الصلاحيات العادية، ثم ضع بياناته في حقول آبل الآمنة فقط.");
+if (review.livePolicyVerified !== true)
+  addBlocker("live-policy", "سياسة الويب تحتاج مطابقة.", "انشر النص المعتمد وتحقق من مطابقته للنسخة ومن عمل روابط الدعم.");
+if (review.advertisingReviewed !== true)
+  addBlocker("advertising", "لم تُراجع إعدادات الإعلانات.", "راجع تصنيف الإعلانات والموافقة وخيارات الخصوصية والبلاغات ومكافآت الحبر على الجهاز.");
+if (review.storeListingVerified !== true)
+  addBlocker("store-listing", "بيانات المتجر لم تُراجع.", "راجع التصنيف العمري والتشفير وحقوق النشر ومعلومات الناشر ولقطات الأجهزة في App Store Connect.");
+if (!review.googleProviderEnabled)
+  addBlocker("google-provider", "دخول Google غير مؤكد.", "تحقق من المزوّد وإعادة التوجيه.");
 if (!release.appReview?.privacyNutritionLabelVerified) addBlocker("privacy-nutrition-label", "إجابات App Privacy لم تتحقق.", "راجع كل SDK وبيانات التطبيق في App Store Connect قبل الإرسال.");
 if (!release.appReview?.contentRightsVerified) addBlocker("content-rights", "حقوق المحتوى والبيانات غير موثقة.", "أكد التراخيص لكل مصدر أغلفة وصور ونصوص قبل الإرسال.");
 if (!release.appReview?.ugcModerationReady) addBlocker("ugc-moderation", "حماية محتوى المجتمع غير جاهزة.", "لا تطلق المجتمع العام قبل الإبلاغ والحجب والمراجعة وسياسة تواصل فعالة.");
 if (!release.appReview?.reviewNotesProvidedInAppStoreConnect) addBlocker("review-access", "ملاحظات الوصول للمراجعة غير مؤكدة.", "أضف حساب الاختبار أو خطوات الدخول في App Store Connect.");
-if (release.storeKit?.enabled && (!isConfigured(release.storeKit.monthlyProductId) || !isConfigured(release.storeKit.yearlyProductId))) addBlocker("storekit-products", "منتجات الاشتراك غير مضبوطة.", "أنشئ اشتراكات StoreKit في App Store Connect واربط تحقق الخادم.");
 if (release._invalidConfig) addBlocker("release-config", "ملف إعداد الإصدار غير صالح.", "أصلح JSON في config/lorefy-release.json.");
 
 const report = {

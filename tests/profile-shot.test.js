@@ -30,8 +30,8 @@ test('the profile offers the full picture in both languages and every asset is r
       assert.ok(read(file).includes(asset + '?v=' + (asset==='uploads/files/lorefy-app.js' ? '20261214-rank-01' : ['modules/lorefy-profile-shop.js','styles/lorefy-profile-refined.css'].includes(asset) ? '20261214-interface-01' : '20261214-share-03')), file + ' ' + asset);
   // Outside the layer the shared button rule wins and a finger drag is cut short.
   assert.match(read('styles/lorefy-share-composer.css'), /@layer lorefy-export\{\s*\.lf-shot-sheet \.lf-shot-edge\{touch-action:none!important/);
-  // The Premium row sells to the reader; it has no place in a picture they share.
-  assert.match(app, /className:"lf-profile-premium",onClick:Yt/);
+  // No membership upsell in the profile or the shared card.
+  assert.doesNotMatch(app, /lf-profile-premium/);
   // The page frame is redrawn at full height from the name the profile leaves on it.
   assert.match(read('modules/lorefy-profile-shop.js'), /dataset\.frameArt=pagePack\.artId/);
 });

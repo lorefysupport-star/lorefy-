@@ -30,7 +30,7 @@ function boot(saved) {
     mode: 'live',
     init: async () => {},
     getSession: async () => session,
-    getEntitlements: async () => [],
+    getEntitlements: async () => { log.push('unexpected-billing-request'); },
     pull: (userId) => { log.push('pull'); return new Promise((resolve) => { releasePull = () => {
       store.set('lorefy.activeUser.v1', userId);
       Object.entries(READY).forEach(([k, v]) => store.set(k, v));
@@ -71,7 +71,7 @@ test('a returning account renders from its saved copy before the pull finishes',
   await settle();
   assert.ok(app.log.includes('startSync'), 'sync starts after the pull');
   assert.ok(app.log.includes('event:lorefy.identity.v1'), 'screens hear the pulled identity');
-  assert.ok(app.log.includes('event:lorefy.user.premium.v2'), 'premium state re-renders');
+  assert.ok(!app.log.includes('unexpected-billing-request'));
   assert.ok(app.log.indexOf('startSync') < app.log.indexOf('event:lorefy.identity.v1'));
 });
 

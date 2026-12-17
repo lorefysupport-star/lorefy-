@@ -1,8 +1,8 @@
 (function (root) {
   'use strict';
   var words = {
-    ar: { title:'مراجعتك', rating:'تقييمك للعمل', empty:'لم تقيّم بعد', optional:'اختياري', details:'التقييمات التفصيلية', review:'رأيك', placeholder:'ما الذي بقي معك من هذا العمل؟', recommend:'دس لايك', yes:'أنصح به', no:'دس لايك', spoiler:'تحتوي المراجعة على حرق', extras:'إضافات المراجعة', moment:'لحظة مميزة', momentPlaceholder:'مشهد أو اقتباس لا تنساه...', images:'صور المراجعة', attach:'إرفاق صورة', premium:'إرفاق صور مع Premium', characters:'شخصياتك المفضلة', publishComplete:'نشر وإضافة للمكتملة', publish:'نشر المراجعة', publishing:'جارٍ النشر...', close:'إغلاق', remove:'إزالة الصورة', failure:'تعذّر النشر. مراجعتك محفوظة هنا؛ حاول مجددًا.', outOf:'من 5', limit:'حرف' },
-    en: { title:'Your review', rating:'Your rating', empty:'Not rated yet', optional:'Optional', details:'Detailed ratings', review:'Your thoughts', placeholder:'What stayed with you after reading?', recommend:'Would you recommend it?', yes:'Recommend', no:'Not for me', spoiler:'This review contains spoilers', extras:'Review extras', moment:'A memorable moment', momentPlaceholder:'A scene or quote you will remember...', images:'Review images', attach:'Attach image', premium:'Attach images with Premium', characters:'Favorite characters', publishComplete:'Publish and mark completed', publish:'Publish review', publishing:'Publishing...', close:'Close', remove:'Remove image', failure:'Could not publish. Your review is still here; try again.', outOf:'out of 5', limit:'characters' }
+    ar: { title:'مراجعتك', rating:'تقييمك للعمل', empty:'لم تقيّم بعد', optional:'اختياري', details:'التقييمات التفصيلية', review:'رأيك', placeholder:'ما الذي بقي معك من هذا العمل؟', recommend:'دس لايك', yes:'أنصح به', no:'دس لايك', spoiler:'تحتوي المراجعة على حرق', extras:'إضافات المراجعة', moment:'لحظة مميزة', momentPlaceholder:'مشهد أو اقتباس لا تنساه...', images:'صور المراجعة', attach:'إرفاق صورة', characters:'شخصياتك المفضلة', publishComplete:'نشر وإضافة للمكتملة', publish:'نشر المراجعة', publishing:'جارٍ النشر...', close:'إغلاق', remove:'إزالة الصورة', failure:'تعذّر النشر. مراجعتك محفوظة هنا؛ حاول مجددًا.', outOf:'من 5', limit:'حرف' },
+    en: { title:'Your review', rating:'Your rating', empty:'Not rated yet', optional:'Optional', details:'Detailed ratings', review:'Your thoughts', placeholder:'What stayed with you after reading?', recommend:'Would you recommend it?', yes:'Recommend', no:'Not for me', spoiler:'This review contains spoilers', extras:'Review extras', moment:'A memorable moment', momentPlaceholder:'A scene or quote you will remember...', images:'Review images', attach:'Attach image', characters:'Favorite characters', publishComplete:'Publish and mark completed', publish:'Publish review', publishing:'Publishing...', close:'Close', remove:'Remove image', failure:'Could not publish. Your review is still here; try again.', outOf:'out of 5', limit:'characters' }
   };
   function copy(lang) { return words[lang === 'en' ? 'en' : 'ar']; }
   function formatLabel(value, lang) {
@@ -225,7 +225,7 @@
     var busyState = R.useState(false), busy = busyState[0], setBusy = busyState[1];
     var errorState = R.useState(''), error = errorState[0], setError = errorState[1];
     var host = R.useRef(null), closeButton = R.useRef(null), busyRef = R.useRef(false), dragging = R.useRef(null);
-    var limit = p.premium ? 4000 : 750;
+    var limit = 4000;
     var demo = root.LorefyBackend?.mode==='demo';
     var isCurrent = function () { return !p.isCurrent || p.isCurrent(); };
     var disliked=isDislike(p.rating,p.recommendation),valid=canPublish(p.rating,p.recommendation);
@@ -335,9 +335,9 @@
             })), opened.details),
           section('moment', w.moment, moment?t('مكتوبة','Added'):w.optional,
             h('div',{className:'lf-rv-moment'},h('label', {htmlFor:'lf-rating-moment',className:'lf-rv-hidden'}, w.moment), h('textarea', {id:'lf-rating-moment', dir:'auto', rows:3, value:moment, maxLength:1000, placeholder:w.momentPlaceholder, onChange:function (event) { if (!isCurrent()) return; p.momentRef.current = event.target.value; setMoment(event.target.value); }})), opened.moment),
-          section('images', w.images, p.images.length?String(p.images.length):(p.premium?w.optional:'Premium'),
+          section('images', w.images, p.images.length?String(p.images.length):w.optional,
             h('div', {className:'lf-rating-images'}, p.images.map(function (url,index) { var name=(english?'Review image ':'صورة المراجعة ')+(index+1);return h('div', {key:index+':'+url,className:'lf-rating-attachment'}, h(root.LorefyCoverMedia,{className:'lf-review-attachment-media',src:url,alt:name,kind:'image',workId:p.work.id+':attachment:'+index,language:p.language}), h('button', {type:'button',className:'lf-rating-remove',title:w.remove+' '+(index+1), 'aria-label':w.remove+' '+(index+1), onClick:function () { p.onRemoveImage(index); }}, icon('X'))); }),
-              p.premium && p.images.length < 10 ? h('label', {className:'lf-rating-attach'}, icon('ImagePlus'), h('span', null, w.attach), h('input', {type:'file', accept:'image/*', onChange:p.onUpload})) : !p.premium && h('button', {type:'button', className:'lf-rv-premium', 'aria-label':w.premium, onClick:p.onPaywall}, icon('Lock'), w.premium)), opened.images),
+              p.images.length < 10 ? h('label', {className:'lf-rating-attach'}, icon('ImagePlus'), h('span', null, w.attach), h('input', {type:'file', accept:'image/*', onChange:p.onUpload})) : null), opened.images),
           h('div', {className:'lf-rating-ranking', 'data-lf-review-ranking':'', 'aria-label':w.characters})),
         h('footer', {className:'lf-rating-footer'}, error && h('p', {role:'alert'}, error),
           !valid&&!error&&h('p', {className:'lf-rv-hint', id:'lf-rv-hint'}, demo ? t('قيّم العمل لحفظ مراجعتك في المعاينة.','Rate the work to save your review locally.') : t('قيّم العمل بالريش أو اضغط «دس لايك» (0) لتنشر.','Rate with the feathers or choose “Not for me” (0) to publish.')),

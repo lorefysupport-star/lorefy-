@@ -53,7 +53,7 @@ test("configures a native iOS release shell", () => {
   const pkg = JSON.parse(read("package.json"));
   const capacitor = JSON.parse(read("capacitor.config.json"));
   assert.equal(pkg.scripts["ios:prepare"], "node tools/prepare-ios-web.mjs");
-  assert.equal(pkg.scripts["ios:sync"], "node tools/patch-apple-sign-in.mjs && npm run ios:prepare && npx cap sync ios && node tools/align-native-capacitor.mjs && node tools/fix-capacitor-spm-paths.mjs");
+  assert.equal(pkg.scripts["ios:sync"], "node tools/patch-apple-sign-in.mjs && node tools/patch-admob-privacy.mjs && npm run ios:prepare && npx cap sync ios && node tools/align-native-capacitor.mjs && node tools/fix-capacitor-spm-paths.mjs");
   assert.equal(pkg.dependencies["@capacitor/core"], "8.4.3");
   assert.equal(pkg.dependencies["@capacitor/app"], "8.1.1");
   assert.equal(pkg.dependencies["@capacitor/browser"], "8.0.4");
@@ -86,9 +86,9 @@ test("builds TestFlight from the complete Capacitor app instead of the Expo demo
   const pkg = JSON.parse(read("package.json"));
   assert.equal(app.owner, "lorefy");
   assert.equal(app.extra.eas.projectId, "8438f5d2-3734-4ef7-8925-c8ffeb5a0cd5");
-  assert.equal(app.extra.lorefy.releaseMode, "beta");
+  assert.equal(app.extra.lorefy.releaseMode, "production");
   assert.equal(app.extra.lorefy.guestMode, false);
-  assert.equal(app.extra.lorefy.premiumUnlocked, true);
+  assert.ok(!("premiumUnlocked" in app.extra.lorefy));
   assert.equal(app.extra.lorefy.appleSignInEnabled, true);
   assert.equal(app.ios.bundleIdentifier, "com.lorefy.app");
   const nativeBuildNumbers = [
@@ -199,7 +199,7 @@ test("prepares a native runtime config without exposing server secrets", async (
   assert.match(runtime, /https:\/\/tutbvvpklyqtykqoacbz\.supabase\.co/);
   assert.match(runtime, /sb_publishable_/);
   assert.match(runtime, /"betaGuestMode":false/);
-  assert.match(runtime, /"betaPremiumUnlocked":true/);
+  assert.doesNotMatch(runtime, /betaPremiumUnlocked/);
   assert.match(runtime, /"nativeAppleSignInEnabled":true/);
   assert.match(runtime, new RegExp(`"buildNumber":"${JSON.parse(read("app.json")).expo.ios.buildNumber}"`));
   assert.match(runtime, /window\.LOREFY_BUILD_NUMBER = window\.LOREFY_RELEASE\.buildNumber/);
@@ -287,7 +287,17 @@ test("reports only the remaining App Store release blockers", () => {
   });
   const report = JSON.parse(output);
 
-  assert.equal(report.ready, false);
+  const review = JSON.parse(read("config/lorefy-release.json")).appReview;
+  assert.equal(report.ready, report.blockers.length === 0);
+  for (const [field,id] of Object.entries({
+    publicEmailSignupBlocked:"email-registration", existingAccountTested:"reviewer-login",
+    reviewNotesProvidedInAppStoreConnect:"review-access", advertisingReviewed:"advertising",
+    storeListingVerified:"store-listing", livePolicyVerified:"live-policy",
+    privacyNutritionLabelVerified:"privacy-nutrition-label", contentRightsVerified:"content-rights"
+  })) assert.equal(report.blockers.some(item => item.id === id), !review[field], id);
+  if (!review.signedDeviceVerified || review.verifiedBuildNumber !== JSON.parse(read("app.json")).expo.ios.buildNumber)
+    assert.ok(report.blockers.some(item => item.id === "signed-device"));
+  assert.ok(!report.blockers.some(item => item.id === "production-mode"));
   assert.equal(report.sourceChecks.nativeShell, true);
   assert.ok(!report.blockers.some((blocker) => blocker.id === "production-app-url"));
   assert.ok(!report.blockers.some((blocker) => blocker.id === "privacy-policy-url"));

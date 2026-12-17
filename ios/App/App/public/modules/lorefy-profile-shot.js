@@ -8,7 +8,7 @@
   const HIDE=['.lf-profile-banner button:not(.lf-profile-avatar)','.lf-profile-actions','.lf-portrait-link',
     '.lf-reader-layout-tools','.lf-reader-layout-toolbar','.lf-profile-section-tabs','.lf-profile-top-works-head>button','.lf-profile-top-characters-all',
     '.lf-profile-top-authors-edit','.lf-profile-checklist','.lf-profile-community-summary','.lf-profile-preference-boards','.lf-extras-row',
-    '.lf-profile-overview-library-link','.lf-journey-link','.lf-pj-ink','.lf-profile-premium','.lf-studio-page-effect','.is-empty-spine','.lf-profile-favorites.is-empty','.lf-profile-page:has(>.lf-profile-favorites.is-empty) .lf-profile-top-works-head','.lf-profile-top-character.is-empty',
+    '.lf-profile-overview-library-link','.lf-journey-link','.lf-pj-ink','.lf-studio-page-effect','.is-empty-spine','.lf-profile-favorites.is-empty','.lf-profile-page:has(>.lf-profile-favorites.is-empty) .lf-profile-top-works-head','.lf-profile-top-character.is-empty',
     '.lf-profile-section-panel','.lf-reader-layout-reading>header button','.lf-cover-message>span','.lf-cover-retry','script','style','link'];
   // A section with nothing chosen yet would leave a bare heading.
   const EMPTY=[['.lf-reader-layout-reading','[data-reading-work]'],['.lf-profile-top-characters','.lf-profile-top-character:not(.is-empty)'],['.lf-profile-top-authors','.lf-profile-top-authors-row>:not(.lf-profile-top-authors-empty)'],

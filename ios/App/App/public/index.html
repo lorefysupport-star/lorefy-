@@ -373,7 +373,6 @@
     <script defer src="modules/lorefy-image-upload.js?v=20261201-image-budget-v1"></script>
     <script defer src="backend/lorefy-backend.js?v=20261214-fast-reader-01"></script>
     <script defer src="backend/lorefy-custom-artwork.js?v=20261019-artwork-quota-v1"></script>
-    <script defer src="modules/lorefy-subscriptions.js?v=20260722-billing-guard-v1"></script>
     <script defer src="backend/lorefy-ios-bridge.js?v=20261214-native-auth-v2"></script>
     <script defer src="backend/lorefy-ios-oauth.js?v=20261214-native-auth-v2"></script>
     <script defer src="modules/lorefy-notification-center.js?v=20261211-inbox-refresh-focus-v1"></script>
@@ -400,21 +399,6 @@
   <script defer src="uploads/arabic-enrichment/manifest.js?v=20261203-catalog-gcd-v1"></script>
   <script defer src="modules/lorefy-arabic-enrichment-loader.js?v=20261110-demand-v1"></script>
   <script defer src="uploads/files/lorefy-enrich.js?v=20261110-demand-v1"></script>
-  <script>
-    (function () {
-      var isLocalHost = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-      var params = new URLSearchParams(location.search || "");
-      var localPremiumPreview = isLocalHost && params.get("preview") === "premium";
-      window.__LOREFY_LOCAL_PREMIUM_PREVIEW = localPremiumPreview;
-      try {
-        if (localPremiumPreview) {
-          localStorage.setItem("lorefy.user.premium.v2", "true");
-        } else {
-          localStorage.removeItem("lorefy.user.premium.v2");
-        }
-      } catch (error) {}
-    })();
-  </script>
   <!-- The Lorefy app (defines window.NenApp) -->
   <!-- Character catalogs are large. Load them only when a work's cast is opened. -->
   <script>
@@ -837,10 +821,9 @@
         }
         return values;
       }
-      async function refreshSavedAccount(BE, sess, premiumReady){
+      async function refreshSavedAccount(BE, sess){
         var before = savedLorefyState();
         try{ await BE.pull(sess.userId); }catch(e){ console.warn('[Lorefy] background pull:', e); }
-        try{ await premiumReady; }catch(e){}
         var current = null;
         try{ current = await BE.getSession(); }catch(e){}
         // Signed out or switched account while the pull ran: leave that session alone.
@@ -848,8 +831,6 @@
         startAccountSync(BE, sess);
         var after = savedLorefyState();
         var changed = Object.keys(Object.assign({}, before, after)).filter(function(key){ return before[key] !== after[key]; });
-        // Premium also re-renders when only LOREFY_FEATURES.premium changed.
-        if (changed.indexOf('lorefy.user.premium.v2') === -1) changed.push('lorefy.user.premium.v2');
         changed.forEach(function(key){
           window.dispatchEvent(new CustomEvent('lorefy:stored-state', { detail: { key: key } }));
         });
@@ -860,39 +841,9 @@
         if (window.__fitDevice) window.__fitDevice();
       }
 
-      async function preparePremiumState(BE, sess){
-        window.LOREFY_FEATURES = window.LOREFY_FEATURES || {};
-        var preview = window.__LOREFY_LOCAL_PREMIUM_PREVIEW === true ||
-          !!(window.LOREFY_RELEASE && window.LOREFY_RELEASE.betaPremiumUnlocked);
-        window.LOREFY_FEATURES.premium = preview;
-        if (preview) return false;
-        try { localStorage.removeItem("lorefy.user.premium.v2"); } catch (e) {}
-        if (!BE || BE.mode !== "live" || !sess || typeof BE.getEntitlements !== "function") return false;
-        try {
-          var rows = await BE.getEntitlements();
-          var now = Date.now();
-          var active = (Array.isArray(rows) ? rows : []).some(function(row){
-            var status = String(row && row.status || "").toLowerCase();
-            if (["active", "trialing", "grace"].indexOf(status) === -1) return false;
-            if (!row.expires_at) return true;
-            var expires = Date.parse(row.expires_at);
-            return !Number.isNaN(expires) && expires > now;
-          });
-          window.LOREFY_FEATURES.premium = active;
-          if (active) {
-            try { localStorage.setItem("lorefy.user.premium.v2", "true"); } catch (e) {}
-          }
-          return active;
-        } catch (e) {
-          window.LOREFY_FEATURES.premium = false;
-          try { localStorage.removeItem("lorefy.user.premium.v2"); } catch (ignore) {}
-          return false;
-        }
-      }
-
       async function finishBoot(BE, sess){
         var previewParams = new URLSearchParams(location.search || "");
-        var directLocalDemo = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) &&
+        var directLocalDemo = window.LOREFY_FEATURES?.demoAuthEnabled === true && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) &&
           previewParams.get("preview") === "demo" && previewParams.get("demo") === "ready";
         if (directLocalDemo && BE && BE.mode === "demo" && !sess) {
           try {
@@ -919,17 +870,14 @@
           try { await window.LorefyPreviewReaders.prepare(BE, sess); }
           catch (error) { console.warn('[Lorefy] preview readers:', error); }
         }
-        // The entitlement check and the account pull are independent requests: run them together.
-        var premiumReady = preparePremiumState(BE, sess);
         var live = !!(sess && BE.mode === 'live' && BE.pull);
         // A returning account opens from its saved copy; the pull then refreshes it in place.
         if (live && !BE.passwordRecovery && localStorage.getItem('lorefy.activeUser.v1') === sess.userId && accountReady(sess)) {
           mountApp();
-          refreshSavedAccount(BE, sess, premiumReady);
+          refreshSavedAccount(BE, sess);
           return;
         }
         if (live) { try{ await BE.pull(sess.userId); }catch(e){} }
-        await premiumReady;
         startAccountSync(BE, sess);
         var id = localIdentity();
         var ready = accountReady(sess);
