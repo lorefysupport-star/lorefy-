@@ -721,3 +721,9 @@ approved a mockup plus a gaming-app reference (upcoming, new releases, friends, 
 - Reader profile reviews keep the viewer's theme tokens when the owner's theme is the opposite (dark text on a dark owner profile).
 - List edit opened fine in the preview; the 2-item list animation, the instant-notification button animation and the two-device message were not reproduced and need the testers' videos.
 - Versions `?v=20261218-beta-fixes-02` for author-page, character-system, public-profile and lorefy-app; CACHE `lorefy-v775-beta-fixes-02`. Full suite 3925/3925.
+
+## 2026-12-18 part 3: beta fixes round three (uncommitted until the owner says yes)
+- Reader Activity tab: a review card on a profile with the opposite theme now takes the viewer's ink and surface (`LorefyPublicAppearance.viewerStyle`, used by profile-sections and public-profile).
+- Library flow view with two works: the small-grid centering rules no longer apply to `.is-flow-view`, so each cover can reach the centre with depth.
+- Notification settings: switches open on the last saved values, slide only after a tap (`is-ready`), and no longer dim while saving.
+- Pins `20261218-beta-fixes-03`, CACHE `lorefy-v776-beta-fixes-03`. Full suite 3927/3927.

@@ -178,10 +178,8 @@
     const banner = safeImage(profile.banner);
     const appearance = root.LorefyPublicAppearance ? root.LorefyPublicAppearance.normalize(profile) : {library_view:'grid',banner_position:50};
     const ownerStyle = root.LorefyPublicAppearance ? root.LorefyPublicAppearance.style(profile) : {};
-    // Review cards take their colors from the viewer's theme, so keep that theme under them when the owner's is the opposite.
-    const viewerMode = root.document?.documentElement?.dataset?.lorefyTheme, design = root.LorefyDesignSystem;
-    const reviewsStyle = viewerMode && design && root.LorefyPublicAppearance && design.isDark(viewerMode) !== design.isDark(appearance.theme)
-      ? Object.assign(root.LorefyPublicAppearance.style({theme:viewerMode}), {background:'var(--ui-bg)', color:'var(--ui-ink)', borderRadius:16, padding:'4px 12px'}) : undefined;
+    const viewerStyle = root.LorefyPublicAppearance?.viewerStyle?.(profile);
+    const reviewsStyle = viewerStyle ? Object.assign(viewerStyle, {background:'var(--ui-bg)', borderRadius:16, padding:'4px 12px'}) : undefined;
     const spine = appearance.library_view === 'spines';
     const showcase = appearance.library_view === 'showcase';
     // Flow, Stack and Mosaic: lorefy-library-view.js finishes these containers (cover tint, tilt).

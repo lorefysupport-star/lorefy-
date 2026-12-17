@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-17T22:00:27.423Z
-Source commit: 63b7112fc3974dacee79f2eb438d9c7213d85ca2
+Observed: 2026-12-17T22:36:56.541Z
+Source commit: 65dd8c427790c65787e11401360b71e585d4a4a7
 
 # Modules Source Inventory
 
@@ -59,7 +59,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-live-studio.js](../../modules/lorefy-live-studio.js) (24020 bytes)
 - [modules/lorefy-local-redesign.js](../../modules/lorefy-local-redesign.js) (1219 bytes)
 - [modules/lorefy-notification-center.js](../../modules/lorefy-notification-center.js) (16544 bytes)
-- [modules/lorefy-notification-settings.js](../../modules/lorefy-notification-settings.js) (12319 bytes)
+- [modules/lorefy-notification-settings.js](../../modules/lorefy-notification-settings.js) (12501 bytes)
 - [modules/lorefy-open-catalog.js](../../modules/lorefy-open-catalog.js) (9150 bytes)
 - [modules/lorefy-page-refresh.js](../../modules/lorefy-page-refresh.js) (10535 bytes)
 - [modules/lorefy-photo-framer.js](../../modules/lorefy-photo-framer.js) (9221 bytes)
@@ -69,11 +69,11 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-product-tools.js](../../modules/lorefy-product-tools.js) (56608 bytes)
 - [modules/lorefy-profile-header.js](../../modules/lorefy-profile-header.js) (9429 bytes)
 - [modules/lorefy-profile-layout.js](../../modules/lorefy-profile-layout.js) (2842 bytes)
-- [modules/lorefy-profile-sections.js](../../modules/lorefy-profile-sections.js) (62423 bytes)
+- [modules/lorefy-profile-sections.js](../../modules/lorefy-profile-sections.js) (62638 bytes)
 - [modules/lorefy-profile-shop.js](../../modules/lorefy-profile-shop.js) (72607 bytes)
 - [modules/lorefy-profile-shot.js](../../modules/lorefy-profile-shot.js) (25766 bytes)
-- [modules/lorefy-public-appearance.js](../../modules/lorefy-public-appearance.js) (4446 bytes)
-- [modules/lorefy-public-profile.js](../../modules/lorefy-public-profile.js) (43087 bytes)
+- [modules/lorefy-public-appearance.js](../../modules/lorefy-public-appearance.js) (5063 bytes)
+- [modules/lorefy-public-profile.js](../../modules/lorefy-public-profile.js) (42750 bytes)
 - [modules/lorefy-reader-layout.js](../../modules/lorefy-reader-layout.js) (30618 bytes)
 - [modules/lorefy-reading-diary-core.js](../../modules/lorefy-reading-diary-core.js) (10222 bytes)
 - [modules/lorefy-reading-diary.js](../../modules/lorefy-reading-diary.js) (50600 bytes)

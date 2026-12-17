@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v775-beta-fixes-02';
+const CACHE = 'lorefy-v776-beta-fixes-03';
 const freshAssetPaths = [
   '/launch/decorations/live/',
   '/launch/decorations/studio/',
@@ -47,8 +47,8 @@ const CORE = [
  './assets/share-fonts/tajawal-bold.woff2',
  './styles/lorefy-notification-center.css?v=20261211-inbox-refresh-focus-v1',
  './modules/lorefy-notification-center.js?v=20261211-inbox-refresh-focus-v1',
- './modules/lorefy-notification-settings.js?v=20261208-android-beta-v1',
- './styles/lorefy-notification-settings.css?v=20261205-push-v1',
+ './modules/lorefy-notification-settings.js?v=20261218-beta-fixes-03',
+ './styles/lorefy-notification-settings.css?v=20261218-beta-fixes-03',
  './styles/lorefy-profile-refined.css?v=20261214-interface-01',
  './styles/lorefy-library-refined.css?v=20261114-prebuild-v720',
  './assets/home/berserk-home-v1.webp',
@@ -105,7 +105,7 @@ const CORE = [
   './modules/lorefy-ads.js?v=20261208-android-beta-v1',
   './modules/lorefy-preview-readers.js?v=20261101-preview-stability-v1',
  './styles/lorefy-profile-sections.css?v=20261214-interface-01',
-  './modules/lorefy-profile-sections.js?v=20261214-share-03',
+  './modules/lorefy-profile-sections.js?v=20261218-beta-fixes-03',
   './modules/lorefy-i18n.js?v=20261213-unity-01',
   './',
   './index.html',
@@ -131,7 +131,7 @@ const CORE = [
   './styles/lorefy-comics-search.css?v=20261201-theme-palette-v5',
   './styles/lorefy-auth-flow.css?v=20261214-interface-01',
   './styles/lorefy-page-refresh.css?v=20261027-ui-refinement-v1',
-  './styles/lorefy-design-system.css?v=20261213-feather-01',
+  './styles/lorefy-design-system.css?v=20261218-beta-fixes-03',
   './modules/lorefy-design-system.js?v=20261213-feather-01',
   './modules/lorefy-data-proxy.js?v=20261211-native-catalog-v1',
   './modules/lorefy-cover-api.js?v=20261211-royalroad-v1',
@@ -192,8 +192,8 @@ const CORE = [
   './uploads/lorefy-catalog-aliases.js?v=20260622-audit1',
   './styles/lorefy-public-profile.css?v=20261214-interface-01',
   './styles/lorefy-visual-polish.css?v=20260930-reference-v2',
-  './modules/lorefy-public-appearance.js?v=20261213-portrait-02',
-  './modules/lorefy-public-profile.js?v=20261218-beta-fixes-02',
+  './modules/lorefy-public-appearance.js?v=20261218-beta-fixes-03',
+  './modules/lorefy-public-profile.js?v=20261218-beta-fixes-03',
   './modules/lorefy-community.js?v=20261214-share-03',
   './modules/lorefy-home-rails.js?v=20261214-interface-01',
   './modules/lorefy-page-refresh.js?v=20261212-smooth-01',
