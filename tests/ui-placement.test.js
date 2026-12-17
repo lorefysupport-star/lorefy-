@@ -373,3 +373,11 @@ test('a reader profile fetches favorite works this device has not loaded yet', (
   const app = fs.readFileSync(path.join(root, 'uploads/files/lorefy-app.js'), 'utf8');
   assert.match(app, /workId=ve&&ve\.mid;workId&&loader&&loader\.loadWorks/);
 });
+
+test("reviews on a reader profile keep the viewer's theme when the owner's is the opposite", () => {
+  const source = fs.readFileSync(path.join(root, 'modules/lorefy-public-profile.js'), 'utf8');
+  assert.match(source, /design\.isDark\(viewerMode\) !== design\.isDark\(appearance\.theme\)/);
+  assert.match(source, /className:'lf-public-profile-reviews', style:reviewsStyle/);
+  const appearance = require('../modules/lorefy-public-appearance.js');
+  assert.equal(appearance.style({ theme: 'light' })['--ui-ink'] !== appearance.style({ theme: 'dark' })['--ui-ink'], true);
+});
