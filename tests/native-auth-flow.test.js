@@ -232,6 +232,22 @@ test('Google browser dismissal before appUrlOpen preserves the native handoff', 
   assert.equal(result.userId,'late-return');
 });
 
+test('a Google callback that arrives after the dismissal timeout still signs the reader in', async () => {
+  let reloads = 0;
+  const bridge = runGoogleBridge({
+    location: { reload: () => { reloads += 1; } },
+    onOpen: async () => {},
+    onExchange: async () => ({ data: { session: { user: { id: 'slow-phone' } } }, error: null })
+  });
+  const login = bridge.backend.signInWithOAuth('google').then(value => value, error => ({ error }));
+  await delay();
+  bridge.dismissBrowser();
+  assert.equal((await login).error.code, 'LOREFY_OAUTH_CANCELLED');
+  bridge.dispatch('com.lorefy.app://auth/callback?code=slow-phone');
+  await delay(50);
+  assert.equal(reloads, 1);
+});
+
 test('Apple keeps a valid Supabase session when authorization-code storage is temporarily unavailable', async () => {
   let signedOut = 0;
   let afterLogin = 0;
