@@ -166,3 +166,21 @@ test('browser fallback downloads the image instead of sharing only a URL', async
   assert.equal(downloaded, 1);
   assert.equal(textShares, 0);
 });
+
+test('Android treats closing the share sheet as cancellation and only saves on explicit request', async () => {
+  const writes = [];
+  let failure = new Error('Share canceled');
+  const studio = loadShareStudio({
+    FileReader: class { readAsDataURL() { this.result = 'data:image/png;base64,cG5n'; this.onload(); } },
+    Capacitor: { getPlatform: () => 'android', Plugins: {
+      Filesystem: { writeFile: async options => { writes.push(options.directory); return { uri: 'file:///poster.png' }; } },
+      Share: { share: async () => { throw failure; } }
+    } }
+  });
+  const poster = { name: 'poster.png' };
+  await assert.rejects(studio.nativeFileShare(poster), { name: 'AbortError' });
+  failure = new Error('Unsupported url');
+  await assert.rejects(studio.nativeFileShare(poster), error => error === failure);
+  await studio.saveFile(poster);
+  assert.deepEqual(writes, ['CACHE', 'CACHE', 'DOCUMENTS']);
+});

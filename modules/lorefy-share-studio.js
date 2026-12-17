@@ -305,7 +305,7 @@
     return "Lorefy/" + Date.now() + "-" + (raw || "share.png");
   }
 
-  async function persistNativeShareFile(file) {
+  async function persistNativeShareFile(file, temporary) {
     var filesystem = getCapacitorPlugin("Filesystem");
     if (!isNativeRuntime() || !filesystem || !file) return null;
     var dataUrl = await fileToDataUrl(file);
@@ -314,7 +314,7 @@
     return filesystem.writeFile({
       path: nativeFileName(file),
       data: base64,
-      directory: "DOCUMENTS",
+      directory: temporary && global.Capacitor?.getPlatform?.() === "android" ? "CACHE" : "DOCUMENTS",
       recursive: true
     });
   }
@@ -329,14 +329,22 @@
   async function nativeFileShare(file, title, text) {
     var nativeShare = getCapacitorPlugin("Share");
     if (isNativeRuntime() && nativeShare && nativeShare.share && file) {
-      var saved = await persistNativeShareFile(file);
+      var saved = await persistNativeShareFile(file, true);
       if (!saved || !saved.uri) throw new Error("share-image-file-unavailable");
-      await nativeShare.share({
-        title: title,
-        text: text,
-        files: [saved.uri],
-        dialogTitle: "مشاركة من Lorefy"
-      });
+      try {
+        await nativeShare.share({
+          title: title,
+          text: text,
+          files: [saved.uri],
+          dialogTitle: globalThis.document?.documentElement?.lang === "en" ? "Share from Lorefy" : "مشاركة من Lorefy"
+        });
+      } catch (error) {
+        // Capacitor Android rejects a dismissed chooser with a plain Error.
+        if (/^Share cancel(l)?ed$/i.test(error?.message)) {
+          throw Object.assign(new Error(error.message), { name: "AbortError" });
+        }
+        throw error;
+      }
       return true;
     }
     if (navigator.share && file && navigator.canShare && navigator.canShare({ files: [file] })) {
