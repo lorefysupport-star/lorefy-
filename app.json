@@ -6,6 +6,10 @@
     "version": "1.0.0",
     "scheme": "com.lorefy.app",
     "orientation": "portrait",
+    "android": {
+      "package": "com.lorefy.reader",
+      "versionCode": 41
+    },
     "ios": {
       "bundleIdentifier": "com.lorefy.app",
       "buildNumber": "40",

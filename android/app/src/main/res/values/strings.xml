@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Lorefy</string>
     <string name="title_activity_main">Lorefy</string>
-    <string name="package_name">com.lorefy.app</string>
+    <string name="package_name">com.lorefy.reader</string>
+    <!-- Supabase redirects to this scheme independently of the Play application ID. -->
     <string name="custom_url_scheme">com.lorefy.app</string>
 </resources>

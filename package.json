@@ -19,6 +19,7 @@
     "eas-build-post-install": "npm run ios:sync",
     "apple:audit": "node tools/apple-release-audit.mjs",
     "apple:audit:strict": "node tools/apple-release-audit.mjs --strict",
+    "capacitor:copy:after": "node tools/align-android-app-id.mjs",
     "android:sync": "npm run ios:prepare && npx cap sync android"
   },
   "dependencies": {

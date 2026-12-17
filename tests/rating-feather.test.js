@@ -35,7 +35,8 @@ test('classic ratings share the selected accent and no rendered control requests
   assert.doesNotMatch(read('styles/lorefy-explore-cinema.css'),/--ui-rating\s*:/);
   assert.doesNotMatch(read('styles/lorefy-reading-recap.css'),/content:\s*['"]✦/);
   for(const asset of ['modules/lorefy-share-studio.js','modules/lorefy-share-frames.js','modules/lorefy-share-composer.js','modules/lorefy-design-system.js','styles/lorefy-share-studio.css','styles/lorefy-reading-recap.css','modules/lorefy-decoration-studio.js']){
-    for(const entry of ['index.html','sw.js'])assert.ok(read(entry).includes(asset+'?v=20261214-feathers-01'),asset);
+    const revision = asset === 'modules/lorefy-share-studio.js' ? '20261215-android-beta-40' : '20261214-feathers-01';
+    for(const entry of ['index.html','sw.js'])assert.ok(read(entry).includes(asset+'?v='+revision),asset);
   }
 });
 
