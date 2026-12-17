@@ -198,6 +198,12 @@
     },[profile.id,profile.theme,ready]);
 
     const favoriteLimit = root.LorefyLibraryView?.favoriteLimit(appearance.library_view) ?? (showcase ? 3 : spine ? 7 : 4);
+    // Another reader's works may not be in this device's catalog yet: fetch them, catalog-ingested then redraws.
+    const wantedWorks = ready ? (profile.favorite_work_ids || []).slice(0, favoriteLimit).concat(libraryOpen ? Object.keys(profile.library_entries || {}) : []).map(String).join(',') : '';
+    React.useEffect(() => {
+      const loader = root.LorefyCatalogLoader;
+      if (wantedWorks && loader?.loadWorks) Promise.resolve(loader.loadWorks(wantedWorks.split(','))).catch(() => {});
+    }, [wantedWorks]);
     // Follow and dialog state must not rescan a reader's entire library.
     const canCompare = ready && !profile.is_private && !!(viewer || preview) && viewer !== profile.id &&
       !!root.LorefyProductCore?.tasteMatch;
