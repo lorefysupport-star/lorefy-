@@ -11,11 +11,12 @@ test('welcome uses a single local illustration and a dark fallback',()=>{
   assert.match(css,/min-height:\s*56px/);
   assert.match(css,/\.lf-auth\[data-lf-auth-stage="welcome"\] \.lf-sub\s*\{\s*display:\s*none/);
 });
-test('welcome keeps exactly Apple and Google activations without adding email or image controls',()=>{
+test('welcome keeps Apple and Google plus conditional existing-account access',()=>{
   const source=read('auth/lorefy-auth.js');
   const welcome=source.slice(source.indexOf('function de('),source.indexOf('function G('));
   assert.equal((welcome.match(/onClick:\(\)=>c\(/g)||[]).length,2);
   assert.match(welcome,/c\("apple"\)/);assert.match(welcome,/c\("google"\)/);
+  assert.match(welcome,/existingEmail\?el.*onClick:onEmail/);
   assert.doesNotMatch(welcome,/createElement\("img"|onClick:i/);
 });
 test('bootstrap keeps the selected feather signature without old loading artwork or copy',()=>{

@@ -61,7 +61,7 @@ test('production config cannot enable demo auth accidentally', () => {
   const config = fs.readFileSync(path.join(root, 'config/lorefy-config.js'), 'utf8');
   const backend = fs.readFileSync(path.join(root, 'backend/lorefy-backend.js'), 'utf8');
   const appleBridge = fs.readFileSync(path.join(root, 'backend/lorefy-ios-bridge.js'), 'utf8');
-  assert.match(config, /demoAuthEnabled:\s*true/);
+  assert.match(config, /demoAuthEnabled:\s*lorefyLocalHost/);
   assert.match(config, /preview=demo/);
   assert.match(backend, /_requireEmailAuth/);
   assert.match(backend, /emailAuth/);
@@ -139,6 +139,7 @@ test('Apple authorization survives reload in secure storage and is only sent by 
   await rebooted.flushAppleAuthorization('other-owner');
   assert.equal(registrations, 0);
   assert.equal(values.size, 1);
+  rebooted.user = {id:'owner'};
   await rebooted.flushAppleAuthorization('owner');
   assert.equal(registrations, 1);
   assert.equal(values.size, 0);
@@ -230,4 +231,63 @@ test('an invalid replacement handle is rejected before uploading media or callin
   };
   await assert.rejects(backend.saveProfile({ un:'bad handle!' }), error => error.code === 'LOREFY_USERNAME_INVALID');
   assert.equal(writes,0);
+});
+
+test('a delayed Apple registration cannot erase a subsequent reader’s authorization', async () => {
+  let value;
+  const storage = { getItem: async () => value, setItem: async (_key, raw) => { value = raw; }, removeItem: async () => { value = null; } };
+  const backend = await loadBackend({ hostname: 'localhost', secureStorage: storage });
+  backend.user = { id: 'first' };
+  await backend.queueAppleAuthorization('first-authorization');
+  backend.registerAppleAuthorization = async () => {
+    backend.user = { id: 'second' };
+    await backend.queueAppleAuthorization('second-authorization');
+  };
+  await backend.flushAppleAuthorization('first');
+  assert.equal(JSON.parse(value).userId,'second');
+  assert.equal(JSON.parse(value).code,'second-authorization');
+});
+
+test('Apple authorization checks the active reader again after awaiting Keychain', async () => {
+  let value, registrations=0;
+  const storage = { getItem: async () => { backend.user={id:'second'}; return value; }, setItem: async (_key, raw) => { value=raw; }, removeItem: async () => {value=null;} };
+  const backend=await loadBackend({hostname:'localhost',secureStorage:storage});
+  backend.user={id:'first'};
+  await backend.queueAppleAuthorization('first-authorization');
+  backend.registerAppleAuthorization=async()=>{registrations++};
+  await backend.flushAppleAuthorization('first');
+  assert.equal(registrations,0);
+  assert.ok(value);
+});
+
+test('unavailable Apple service does not get a request on every session read', async () => {
+  let value, attempts=0;
+  const storage={getItem:async()=>value,setItem:async(_,v)=>{value=v;},removeItem:async()=>{value=null;}};
+  const backend=await loadBackend({hostname:'localhost',secureStorage:storage});
+  backend.user={id:'first'};
+  backend.registerAppleAuthorization=async()=>{attempts++;throw new Error('503');};
+  await backend.queueAppleAuthorization('one-time-authorization');
+  await assert.rejects(backend.flushAppleAuthorization('first'),/503/);
+  for(let i=0;i<10;i++)await backend.flushAppleAuthorization('first');
+  assert.equal(attempts,1);
+  assert.ok(JSON.parse(value).retryAt > Date.now());
+  const saved=JSON.parse(value);
+  value=JSON.stringify({...saved,retryAt:Date.now()-1});
+  await assert.rejects(backend.flushAppleAuthorization('first'),/503/);
+  assert.equal(attempts,2);
+  await backend.queueAppleAuthorization('later-authorization');
+  backend.registerAppleAuthorization=async code=>{assert.equal(code,'later-authorization');attempts++;};
+  await backend.flushAppleAuthorization('first');
+  assert.equal(attempts,3);
+  assert.equal(value,null);
+});
+
+test('expired Apple codes are removed even when the service was unavailable', async () => {
+  let value=JSON.stringify({userId:'first',code:'expired-authorization',createdAt:Date.now()-250000,retryAt:Date.now()+60000});
+  const storage={getItem:async()=>value,removeItem:async()=>{value=null;}};
+  const backend=await loadBackend({hostname:'localhost',secureStorage:storage});
+  backend.user={id:'first'};
+  backend.registerAppleAuthorization=async()=>assert.fail('expired code');
+  await backend.flushAppleAuthorization('first');
+  assert.equal(value,null);
 });

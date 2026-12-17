@@ -506,11 +506,18 @@
       return result.data;
     },
 
+    // Serialize Keychain writes/removals only. Login must not wait on a network exchange.
+    _updateAppleQueue: function(update){
+      var next = (this._appleQueueWrite || Promise.resolve()).then(update);
+      this._appleQueueWrite = next.catch(function(){});
+      return next;
+    },
     queueAppleAuthorization: async function(authorizationCode){
       if (!global.LorefySecureAuthStorage || !this.user) throw new Error("Native authorization storage is unavailable");
-      await global.LorefySecureAuthStorage.setItem(APPLE_AUTHORIZATION_QUEUE, JSON.stringify({
-        userId:this.user.id, code:String(authorizationCode), createdAt:Date.now()
-      }));
+      var record = JSON.stringify({ userId:this.user.id, code:String(authorizationCode), createdAt:Date.now() });
+      await this._updateAppleQueue(function(){
+        return global.LorefySecureAuthStorage.setItem(APPLE_AUTHORIZATION_QUEUE, record);
+      });
     },
     flushAppleAuthorization: async function(userId){
       if (!global.LorefySecureAuthStorage || this._appleAuthorizationRunning) return;
@@ -519,13 +526,26 @@
         var raw = await global.LorefySecureAuthStorage.getItem(APPLE_AUTHORIZATION_QUEUE);
         if (!raw) return;
         var pending = JSON.parse(raw);
-        if (Date.now() - pending.createdAt > 4 * 60 * 1000) {
-          await global.LorefySecureAuthStorage.removeItem(APPLE_AUTHORIZATION_QUEUE);
-          return;
+        var saveIfCurrent = (next) => this._updateAppleQueue(async function(){
+          var storage = global.LorefySecureAuthStorage;
+          if (await storage.getItem(APPLE_AUTHORIZATION_QUEUE) !== raw) return;
+          if (next) await storage.setItem(APPLE_AUTHORIZATION_QUEUE, JSON.stringify(next));
+          else await storage.removeItem(APPLE_AUTHORIZATION_QUEUE);
+        });
+        var now = Date.now();
+        if (!Number.isFinite(pending.createdAt) || now - pending.createdAt >= 4 * 60 * 1000) {
+          return await saveIfCurrent(null);
         }
-        if (pending.userId !== userId) return;
-        await this.registerAppleAuthorization(pending.code);
-        await global.LorefySecureAuthStorage.removeItem(APPLE_AUTHORIZATION_QUEUE);
+        if (pending.userId !== userId || !this.user || this.user.id !== userId || pending.retryAt > now) return;
+        try {
+          await this.registerAppleAuthorization(pending.code);
+        } catch (error) {
+          // Session reads are frequent. Back off in Keychain so relaunching cannot hammer the exchange.
+          var delay = Math.min(60000, (pending.retryDelay || 5000) * 2);
+          await saveIfCurrent(Object.assign({}, pending, {retryDelay:delay, retryAt:Date.now()+delay}));
+          throw error;
+        }
+        await saveIfCurrent(null);
       } finally { this._appleAuthorizationRunning = false; }
     },
 
@@ -854,10 +874,11 @@
     },
     signInWithEmail: async function(email, password){
       this._requireAvailable();
-      this._requireEmailAuth();
+      if (this.mode !== "live" || global.LOREFY_FEATURES?.emailAuth?.existingSignIn !== true) this._requireEmailAuth();
       if (this.mode === "live"){
-        var r = await this.client.auth.signInWithPassword({ email:email, password:password });
+        var r = await this.client.auth.signInWithPassword({ email:email.trim(), password:password });
         if (r.error) throw r.error;
+        if (!r.data?.user?.id || r.data.session?.user?.id !== r.data.user.id) throw new Error("No authenticated session");
         this.user = r.data.user;
         await this._afterLogin(r.data.user.id);
         return { userId: r.data.user.id };
@@ -2359,62 +2380,6 @@
       };
     },
 
-    /* Server-authoritative subscription state. Never fall back to localStorage. */
-    getEntitlements: async function(){
-      if (this.mode !== "live"){
-        var billingError = new Error("Billing is not configured.");
-        billingError.code = "LOREFY_BILLING_NOT_CONFIGURED";
-        throw billingError;
-      }
-      var sess = await this.getSession();
-      if (!sess) throw invalidSessionError();
-      var result = await this.client.from("entitlements")
-        .select("provider,product,status,expires_at,updated_at")
-        .eq("user_id", sess.userId)
-        .order("expires_at", { ascending:false, nullsFirst:false });
-      if (result.error) throw result.error;
-      return Array.isArray(result.data) ? result.data : [];
-    },
-
-    _billingError: function(message, code){
-      var error = new Error(message || "Billing is not configured.");
-      error.code = code || "LOREFY_BILLING_NOT_CONFIGURED";
-      return error;
-    },
-    _billingConfig: function(){
-      var billing = global.LOREFY_BILLING || {};
-      if (this.mode !== "live" || billing.configured !== true || !billing.provider || billing.checkoutEnabled !== true){
-        throw this._billingError();
-      }
-      return billing;
-    },
-    _billingProduct: function(product, billing){
-      product = typeof product === "string" ? product : product && product.product;
-      product = String(product || "").trim().toLowerCase();
-      var products = Array.isArray(billing.products) ? billing.products.map(function(item){ return String(item).toLowerCase(); }) : [];
-      if (!product || products.indexOf(product) === -1){
-        throw this._billingError("The selected subscription product is not available.", "LOREFY_BILLING_PRODUCT_INVALID");
-      }
-      return product;
-    },
-    startCheckout: async function(product){
-      var billing = this._billingConfig();
-      product = this._billingProduct(product, billing);
-      var functionName = String(billing.checkoutFunction || "create-checkout-session");
-      if (!/^[a-z0-9-]{3,64}$/.test(functionName)) throw this._billingError();
-      var result = await this.client.functions.invoke(functionName, { body:{ product:product } });
-      if (result.error) throw result.error;
-      return result.data;
-    },
-    restorePurchases: async function(){
-      var billing = this._billingConfig();
-      var functionName = String(billing.restoreFunction || "restore-purchases");
-      if (!/^[a-z0-9-]{3,64}$/.test(functionName)) throw this._billingError();
-      var result = await this.client.functions.invoke(functionName, { body:{} });
-      if (result.error) throw result.error;
-      return result.data;
-    },
-
     /* ── حذف الحساب ── */
     deleteAccount: async function(){
       if (this._deletionRunning && sessionReadCurrent(this, this._deletionScope)) return this._deletionRunning;
@@ -2435,6 +2400,8 @@
       if (this.mode !== "demo" && !sess) throw invalidSessionError();
       if (this.mode === "live"){
         if (sess.userId !== request.owner) throw invalidSessionError();
+        var appleLinked = this.user?.identities?.some(item => item.provider === 'apple') ||
+          this.user?.app_metadata?.providers?.includes('apple') || this.user?.app_metadata?.provider === 'apple';
         var r = await this.client.functions.invoke("delete-account", { body:{ confirm:true } });
         check(this, request);
         if (r.error) {
@@ -2454,6 +2421,10 @@
       }
       check(this, request);
       await this.signOut();
+      // Older accounts may have no revocable grant. Show Apple's manual steps once after reload.
+      if (live && appleLinked) {
+        try { global.sessionStorage.setItem('lorefy.deletedApple.v1','1'); } catch (_) {}
+      }
       return true;
     },
 

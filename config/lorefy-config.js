@@ -13,7 +13,8 @@ var lorefyCloudConfigured = !!(window.LOREFY_SUPABASE &&
   window.LOREFY_SUPABASE.url &&
   window.LOREFY_SUPABASE.anonKey &&
   !/YOUR_/.test(String(window.LOREFY_SUPABASE.url) + String(window.LOREFY_SUPABASE.anonKey)));
-var lorefyLocalHost = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+var lorefyLocalHost = !window.Capacitor?.isNativePlatform?.() &&
+  !["ios", "android"].includes(window.Capacitor?.getPlatform?.()) && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 var lorefyLocalDemo = lorefyLocalHost &&
   new URLSearchParams(location.search || "").get("preview") === "demo";
 var lorefyBetaGuest = !!(window.LOREFY_RELEASE && window.LOREFY_RELEASE.betaGuestMode);
@@ -23,8 +24,8 @@ var lorefyCatalogProxyBase = /^https:\/\//i.test(String(lorefyReleaseApiUrl || "
   ? String(lorefyReleaseApiUrl).replace(/\/+$/, "").replace(/\/api\/catalog$/i, "") + "/api/catalog"
   : "api/catalog";
 
-/* Sign-in policy: OAuth only (Google / Apple). Email/password accounts are
-   disabled — users must link a Google or Apple account. */
+/* Public registration is OAuth-only. iOS can also sign in to an
+   existing account. Supabase enforces the registration policy. */
 window.LOREFY_FEATURES = window.LOREFY_FEATURES || {
   oauthProviders: {
     google: { enabled: !lorefyBetaGuest && (lorefyCloudConfigured || lorefyLocalHost) },
@@ -34,12 +35,13 @@ window.LOREFY_FEATURES = window.LOREFY_FEATURES || {
         (lorefyCloudConfigured || lorefyLocalHost)
     }
   },
-  emailAuth: { enabled: false },
+  emailAuth: {
+    enabled: false,
+    existingSignIn: window.Capacitor?.getPlatform?.() === "ios" &&
+      lorefyCloudConfigured && !lorefyBetaGuest && !lorefyLocalDemo
+  },
   /* Demo accounts are allowed only on localhost with ?preview=demo. */
-  demoAuthEnabled: true,
-  /* Premium is server-authoritative. Local preview enables it explicitly. */
-  premium: !!(window.LOREFY_RELEASE && window.LOREFY_RELEASE.betaPremiumUnlocked),
-  premiumPreviewUnlocked: true
+  demoAuthEnabled: lorefyLocalHost
 };
 
 /* Do not offer a social provider until it is configured in Supabase. */
@@ -90,19 +92,6 @@ if (!lorefyCloudConfigured && !lorefyLocalDemo && lorefyLocalHost) {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ mountLorefyLocalDemoEntry(0); }, { once:true });
   else mountLorefyLocalDemoEntry(0);
 }
-
-/* Billing stays disabled until a verified provider and server entitlements
-   are configured. The local preview is intentionally separate from billing. */
-window.LOREFY_BILLING = window.LOREFY_BILLING || {
-  mode: "not-configured",
-  configured: false,
-  provider: null,
-  checkoutEnabled: false,
-  checkoutFunction: "create-checkout-session",
-  restoreFunction: "restore-purchases",
-  products: ["monthly", "yearly"],
-  previewQuery: "preview=premium"
-};
 
 /* Weekly catalog updates. In production, point manifestUrl to the public
    Supabase Storage/Edge Function URL that publishes the latest delta. */
