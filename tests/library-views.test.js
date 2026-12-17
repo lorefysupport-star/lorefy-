@@ -116,3 +116,11 @@ test('profile-only views survive public projection and cannot replace a private 
    assert.ok(sql.includes("'"+mode+"'"));
  }
 });
+
+test('the small-library centering rules leave the flow view alone', () => {
+  const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'styles/lorefy-design-system.css'), 'utf8');
+  const rules = css.split('\n').filter(line => /lf-library-grid[^{]*:has\(> \.lf-library-card:(nth-child\(2\)|first-child):last-child\)/.test(line));
+  assert.equal(rules.length, 2);
+  // Centering the flex row pushes covers past the scroll start, so two works never sit in place.
+  rules.forEach(rule => assert.match(rule, /:not\(\.is-flow-view\)/));
+});
