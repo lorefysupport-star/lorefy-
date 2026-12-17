@@ -76,3 +76,84 @@ test('ads live only in the store Ink tab, behind a Watch tap, and never in the r
   assert.equal((shop.match(/\.watch\(\)/g) || []).length, 1, 'the only ad call is the Watch button handler');
   assert.doesNotMatch(fs.readFileSync('modules/lorefy-reader-layout.js', 'utf8'), /LorefyAds/);
 });
+
+test('reward requests use non-personalized ads and bind consent to the current reader', async () => {
+  const vm = require('node:vm'), fs = require('node:fs');
+  const requests = [];
+  const user = {id:'first'};
+  const AdMob = {
+    requestConsentInfo: async () => ({canRequestAds:true}),
+    initialize:async()=>{}, prepareRewardVideoAd:async data=>requests.push(data),
+    showRewardVideoAd:async()=>{}, showPrivacyOptionsForm:async()=>{}
+  };
+  const window={Capacitor:{isNativePlatform:()=>true,Plugins:{AdMob}},LorefyBackend:{mode:'live',user}};
+  vm.runInNewContext(fs.readFileSync('modules/lorefy-ads.js','utf8'),{window});
+  await window.LorefyAds.watch();
+  assert.equal(requests[0].npa,true);
+  assert.equal(requests[0].ssv.userId,'first');
+  await window.LorefyAds.showPrivacyChoices();
+  AdMob.requestConsentInfo=async()=>{user.id='other';return {canRequestAds:true}};
+  await assert.rejects(window.LorefyAds.watch(), /ADS_ACCOUNT_CHANGED/);
+  assert.equal(requests.length,1);
+  for (const file of ['modules/lorefy-product-tools.js','modules/lorefy-profile-shop.js'])
+    assert.match(fs.readFileSync(file,'utf8'),/support\.html#report-ad/);
+  assert.match(fs.readFileSync('support.html','utf8'),/id="report-ad".*mailto:/);
+});
+
+function iosAdFixture(overrides = {}) {
+  const fs = require('node:fs'), vm = require('node:vm');
+  const calls = [];
+  const user = {id:'reader-a'};
+  const AdMob = {
+    requestConsentInfo:async()=>({canRequestAds:true}), initialize:async()=>{},
+    prepareRewardVideoAd:async({ssv})=>calls.push(ssv.userId),
+    showRewardVideoAd:async()=>calls.push('shown'), showPrivacyOptionsForm:async()=>{},
+    ...overrides
+  };
+  const window={Capacitor:{getPlatform:()=> 'ios',isNativePlatform:()=>true,Plugins:{AdMob}},LorefyBackend:{mode:'live',user}};
+  vm.runInNewContext(fs.readFileSync('modules/lorefy-ads.js','utf8'),{window});
+  return {ads:window.LorefyAds, AdMob, user, calls};
+}
+
+test('concurrent Ink taps start a single ad and never reuse consent across accounts',async()=>{
+  const {ads,calls,user,AdMob}=iosAdFixture();
+  const results=await Promise.allSettled([ads.watch(),ads.watch()]);
+  assert.deepEqual(calls,['reader-a','shown']);
+  assert.equal(results[1].reason.code,'ADS_BUSY');
+  user.id='reader-b';
+  AdMob.requestConsentInfo=async()=>({canRequestAds:false});
+  await assert.rejects(ads.watch(),/ADS_CONSENT/);
+  assert.deepEqual(calls,['reader-a','shown']);
+  AdMob.requestConsentInfo=async()=>({canRequestAds:true});
+  await ads.watch();
+  assert.deepEqual(calls,['reader-a','shown','reader-b','shown']);
+});
+
+test('changing privacy choices invalidates an already loading reward and blocks a stale show',async()=>{
+  let release, started;
+  const loading=new Promise(resolve=>{started=resolve});
+  const {ads,AdMob,calls}=iosAdFixture({prepareRewardVideoAd:()=>new Promise(resolve=>{release=resolve;started()})});
+  const first=ads.watch();
+  await loading;
+  await ads.showPrivacyChoices();
+  release();
+  await assert.rejects(first,/ADS_CONSENT/);
+  assert.deepEqual(calls,[]);
+  AdMob.prepareRewardVideoAd=async()=>{};
+  await ads.watch();
+  assert.deepEqual(calls,['shown']);
+});
+
+test('native ad dependency keeps reward verification but excludes account details from logs',async()=>{
+  const {patchAdMobLogs}=await import('../tools/patch-admob-privacy.mjs');
+  const sample=String.raw`NSLog("Sending UserId: \(userId) to SSV callback")
+ssvOptions.userIdentifier = userId
+NSLog("Sending Custom Data: \(customData) to SSV callback")
+ssvOptions.customRewardText = customData`;
+  const clean=patchAdMobLogs(sample);
+  assert.doesNotMatch(clean,/NSLog/);
+  assert.match(clean,/userIdentifier = userId/);
+  assert.match(clean,/customRewardText = customData/);
+  assert.equal(patchAdMobLogs(clean),clean);
+  assert.throws(()=>patchAdMobLogs('unexpected code'),/changed/);
+});

@@ -3,27 +3,42 @@
 (function(root){
   'use strict';
   const UNIT='ca-app-pub-4140244527815835/8325438803',TESTING=false;
-  let ready=null;
+  let ready=null, readyOwner='', watching=false, changingPrivacy=false, privacyVersion=0;
+  function adError(code){return Object.assign(new Error(code),{code});}
   function plugin(){const c=root.Capacitor;return c?.getPlatform?.()!=='android'&&c?.isNativePlatform?.()&&c.Plugins?.AdMob||null;}
   function account(){const b=root.LorefyBackend;return b&&b.mode==='live'&&b.user&&b.user.id||'';}
   // Consent first (Google's message for EEA/UK readers, set up in AdMob), then the SDK, once per app run.
   function prepare(ad){
-    ready=ready||(async()=>{
+    if(changingPrivacy)throw adError('ADS_CONSENT');
+    const owner=account();
+    if(ready && owner===readyOwner)return ready;
+    readyOwner=owner;
+    const request=(async()=>{
       let info=await ad.requestConsentInfo();
       if(info.status==='REQUIRED'&&info.isConsentFormAvailable)info=await ad.showConsentForm();
       if(!info.canRequestAds)throw Object.assign(new Error('ADS_CONSENT'),{code:'ADS_CONSENT'});
       await ad.initialize({});
-    })().catch(error=>{ready=null;throw error;});
+    })().catch(error=>{if(ready===request)ready=null;throw error;});
+    ready=request;
     return ready;
   }
   // Resolves when the reader earned the reward; Ink arrives a few seconds later through the server callback.
   async function watch(){
-    const ad=plugin(),owner=account();
-    if(!ad||!owner)throw Object.assign(new Error('ADS_UNAVAILABLE'),{code:'ADS_UNAVAILABLE'});
-    await prepare(ad);
-    await ad.prepareRewardVideoAd({adId:UNIT,isTesting:TESTING,ssv:{userId:owner}});
-    if(account()!==owner)throw Object.assign(new Error('ADS_ACCOUNT_CHANGED'),{code:'ADS_ACCOUNT_CHANGED'});
-    return ad.showRewardVideoAd();
+    const ad=plugin(),owner=account(),version=privacyVersion;
+    if(!ad||!owner)throw adError('ADS_UNAVAILABLE');
+    if(watching||changingPrivacy)throw adError('ADS_BUSY');
+    function check(){
+      if(account()!==owner)throw adError('ADS_ACCOUNT_CHANGED');
+      if(version!==privacyVersion||changingPrivacy)throw adError('ADS_CONSENT');
+    }
+    watching=true;
+    try{
+      await prepare(ad);
+      check();
+      await ad.prepareRewardVideoAd({adId:UNIT,isTesting:TESTING,npa:true,ssv:{userId:owner}});
+      check();
+      return await ad.showRewardVideoAd();
+    }finally{watching=false;}
   }
   // Google requires a way to change ad consent later wherever its consent message applies (EEA/UK).
   async function privacyChoicesRequired(){
@@ -34,8 +49,12 @@
   async function showPrivacyChoices(){
     const ad=plugin();
     if(!ad)throw Object.assign(new Error('ADS_UNAVAILABLE'),{code:'ADS_UNAVAILABLE'});
-    await ad.showPrivacyOptionsForm();
-    ready=null; // the reader may have withdrawn consent: check again before the next ad
+    if(changingPrivacy)throw adError('ADS_BUSY');
+    changingPrivacy=true;
+    privacyVersion++;
+    ready=null;
+    try{await ad.showPrivacyOptionsForm();}
+    finally{changingPrivacy=false;}
   }
   // Banner: AdMob adaptive banner, native only, and off until config sets LOREFY_ADS.bannerUnit.
   // It shows only on the tab screens (dock visible, nothing open on top) and sits just above the dock;
@@ -56,9 +75,12 @@
     banner.shown=want;
     banner.busy=(want?prepare(ad).then(()=>{
       const nav=d.querySelector('.lf-bottom-nav'),margin=nav?Math.max(0,Math.round(root.innerHeight-nav.getBoundingClientRect().top)):0;
-      return ad.showBanner({adId:bannerUnit(),adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin,isTesting:TESTING});
+      return ad.showBanner({adId:bannerUnit(),adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin,isTesting:TESTING,npa:true});
     }):ad.hideBanner().then(()=>d.documentElement.classList.remove('lf-has-banner')))
-      .catch(()=>{banner.shown=false;}).then(()=>{banner.busy=null;syncBanner();});
+      .then(()=>{banner.busy=null;syncBanner();},()=>{
+        // A denied consent request or an offline SDK must not create a retry loop.
+        banner.shown=!want;banner.busy=null;
+      });
     return banner.busy;
   }
   if(root.document&&root.MutationObserver){
