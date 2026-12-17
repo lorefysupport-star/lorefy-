@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v779-apple-beta';
+const CACHE = 'lorefy-v781-read-complete';
 const freshAssetPaths = [
   '/launch/decorations/live/',
   '/launch/decorations/studio/',
@@ -124,7 +124,7 @@ const CORE = [
   './styles/lorefy-share-studio.css?v=20261214-feathers-01',
   './styles/lorefy-product-tools.css?v=20261213-unity-01',
   './styles/lorefy-reading-diary.css?v=20261018-runtime-cleanup-v1',
-  './styles/lorefy-chapter-detail.css?v=20261204-work-votes-v1',
+  './styles/lorefy-chapter-detail.css?v=20261215-read-complete',
   './styles/lorefy-cinema-ui.css?v=20261213-unity-01',
   './styles/lorefy-native-layout-fix.css?v=20260921-product-remediation-v1',
   './styles/lorefy-review-social.css?v=20261213-unity-01',
@@ -241,7 +241,7 @@ const CORE = [
   './modules/lorefy-api-catalog.js?v=20261214-cooldown-01',
   './uploads/lorefy-data-part05.js?v=20261203-catalog-gcd-v1',
   './modules/lorefy-growth-features.js?v=20261214-fast-reader-01',
-  './modules/lorefy-share-studio.js?v=20261214-feathers-01',
+  './modules/lorefy-share-studio.js?v=20261215-android-beta-40',
   './uploads/files/lorefy-enrich.js?v=20261110-demand-v1',
   './launch/icons/icon-180.png',
   './launch/icons/icon-192.png',
