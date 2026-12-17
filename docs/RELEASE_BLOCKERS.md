@@ -1,3 +1,11 @@
+# App Store 1.0 / iOS 41 — source preparation only
+
+Use the [current release checklist](RELEASE_OWNER_ACTIONS.md) and `npm run apple:audit:strict`. Earlier build notes below are historical. The current sign-in policy allows existing email accounts with public sign-up restricted to Google and Apple. No subscription is offered.
+
+See [the current Mumbai authorization findings](APPLE_RELEASE_CHECKS.md) before relying on the older Apple revocation notes. The four Apple Edge Function settings were absent on 2026-12-16.
+
+## Earlier evidence
+
 # Lorefy Release Gate
 
 Latest verification update: 7 October 2026. Historical release evidence below is from 21 September unless explicitly updated.

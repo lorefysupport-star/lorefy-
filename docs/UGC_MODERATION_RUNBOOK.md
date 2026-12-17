@@ -2,7 +2,7 @@
 
 ## Preventive controls
 
-- OAuth account required for posting.
+- A signed-in Lorefy account is required for posting. Test the same controls with OAuth and provisioned email accounts.
 - Server-side validation and rate limits for reviews, comments, reactions, and reports.
 - Database triggers filter prohibited text on insert and update.
 - Review media is restricted to JPEG, PNG, or WebP, ten images per review, owner-scoped UUID paths, and storage size limits.

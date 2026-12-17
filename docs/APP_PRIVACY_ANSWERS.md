@@ -1,70 +1,34 @@
-# Lorefy App Privacy Answers
+# App Privacy | Lorefy 1.0
 
-Read-only comparison on 2026-12-14 against [Lorefy in App Store Connect](https://appstoreconnect.apple.com/apps/6799704077/distribution/privacy). The published label lists 13 data types and no tracking. Recheck whenever an SDK or backend field changes.
+**Tracking decision pending.** This is a review worksheet. Reconcile the exact archive and real network behavior with [Apple privacy definitions](https://developer.apple.com/app-store/app-privacy-details/), [SDK requirements](https://developer.apple.com/support/third-party-SDK-requirements/) and [Google disclosure guidance](https://developers.google.com/admob/ios/privacy/data-disclosure).
 
-## Build 40 review
+## Evidence from signed build 40 only
 
-The app manifest declares seven linked types including Product Interaction and Purchase History. The store label combines app and SDK uses. It also marks Advertising Data and Performance Data as linked. Verify those two flags and the advertising purposes against the signed build's SDK privacy report and the reward verification flow before certifying the label. The comparison did not change the published answers.
+Running `python tools/apple-evidence.py ../Lorefy-App-Store/Evidence --ipa PATH_TO_IPA` found six privacy manifests with 13 distinct types. The CSV preserves each provider's linked, tracking and purpose flags. Repeat on the final archive. Never copy an earlier label as confirmation.
 
-## Tracking
+| Origin | Data to check | Purposes declared by the manifest |
+| --- | --- | --- |
+| Lorefy, linked | Name, Email Address, User ID, Photos or Videos, Other User Content, Purchase History | App functionality. Verify whether earned Ink and decoration history meet Apple's purchase definition. |
+| Lorefy, linked | Product Interaction | App functionality and analytics |
+| Google Mobile Ads, linked | Coarse Location, Advertising Data, Product Interaction, DeviceID | Third-party ads, developer advertising and analytics. DeviceID has a true tracking flag in this archive. |
+| Google Mobile Ads, unlinked | Other Diagnostic Data, Performance Data, Crash Data | Analytics plus advertising for the first two |
+| Google User Messaging Platform, unlinked | Coarse Location, Performance Data, Product Interaction | Functionality |
 
-- Data used to track users: No. Lorefy shows no App Tracking Transparency prompt, so the advertising identifier (IDFA) is never available to the ads SDK.
-- Data linked across third-party apps or websites for advertising: No.
-- Advertising SDKs: Google Mobile Ads (AdMob), rewarded ads only, opt-in from the Ink card (since 2026-12-04, build 38). European readers see Google's consent message first.
+The SDK manifest is an investigation signal. Absence of an ATT prompt does not determine the answer. Build 41 source requests non-personalized rewarded ads after Google's consent check. This alone does not prove absence of tracking. Server-side reward verification supplies the account UUID to Google. Reconcile this use of linked User ID and the anti-fraud purpose with the actual SDK configuration. Verify the active ad unit, regional consent messages, privacy choices, age filters, ad information, reporting and close controls. Disable any tracking before authorization or implement and test ATT before any such data flow. Do not enable cross-app tracking using a substitute ID.
 
-## Data linked to the user
+Check search queries and server retention, push tokens, device IDs, moderation reports, uploaded photos, private reading records, diagnostics and third-party processors. Include Search History if retained under Apple's definition. Review encryption, logs, retention, account removal including linked Apple authorization, and deletion of user-generated content. Reconcile the public policy and in-app policy after deployment.
 
-### Contact Info
+## App Store Connect inspection, 15 December 2026
 
-- Email Address: collected by Supabase Auth for account authentication and account recovery.
-- Name: optional profile name supplied by the user.
-- Purpose: App Functionality.
+The [published label](https://appstoreconnect.apple.com/apps/6799704077/distribution/privacy) shows 13 categories and a policy URL on the old Singapore project. The endpoint served HTML markup as text/plain. Mumbai's configured privacy and support routes also returned text/plain. The public help site serves HTML but has older wording. Neither source changes nor the replacement site have been published.
 
-### User Content
+| Compare against the release archive | Current label | Build 40 evidence to reconcile |
+| --- | --- | --- |
+| Device ID | Unlinked, analytics and third-party advertising | Ad SDK marks linked and tracking. Verify IDFA access, other identifiers, consent, linking, actual uses and ATT requirements. |
+| Coarse location | Unlinked | Ads manifest links it. UMP does not. Confirm the union of active SDK uses. |
+| Performance data | Linked | The two Google manifests declare unlinked. Check app-side attribution before changing this. |
+| User ID | Linked, app functionality | Confirm the reward verification identifier's use and retention with the SDK provider. |
+| Ad and interaction data | Third-party advertising among purposes | Reconcile developer advertising in the SDK against actual use. |
+| Other categories | Compare with the detailed archive CSV | Check search retention, post and media handling and whether transactions exist in the selected version. |
 
-- Photos or Videos: profile avatar/banner and optional review images.
-- Other User Content: reviews, comments, recommendations, reports, profile biography, lists, progress, and preferences.
-- Purpose: App Functionality and Content Moderation.
-
-### Identifiers
-
-- User ID: Supabase account UUID and public username. The UUID is also passed to Google as the rewarded-ad verification id so the server can credit Ink.
-- Purpose: App Functionality.
-
-### Usage Data
-
-- Product Interaction: library state, favorites, reading progress, ratings, selected characters, and reading log are synchronized to the user's account.
-- Purpose: App Functionality and Analytics shown to that user.
-
-### Purchases
-
-- Purchase History is linked for App Functionality. Verified purchase and restoration records determine ownership.
-
-## Published answers covering Google Mobile Ads
-
-Source: Google's AdMob guide to Apple's App Store data disclosure. Recheck when the SDK or its settings change.
-
-- Location: Coarse Location (derived from the IP address). Purposes: Third-Party Advertising, Analytics.
-- Identifiers: Device ID (the identifier for vendor; no IDFA without the ATT prompt). Purposes: Third-Party Advertising, Analytics.
-- Advertising Data is marked linked for Third-Party Advertising and Analytics. Product Interaction also includes Third-Party Advertising alongside App Functionality and Analytics.
-- Performance Data is marked linked. Crash Data and Other Diagnostic Data are unlinked. All three list Third-Party Advertising and Analytics.
-
-## Data not collected by Lorefy
-
-- Precise location. Coarse location only through the ads SDK above.
-- Contacts, health, fitness, financial, payment, or sensitive information.
-- Browsing history outside Lorefy.
-- Advertising data, except what the ads SDK above collects.
-- Crash or diagnostic data sent to Lorefy's own services. Diagnostics remain on-device unless the user exports them for support; the ads SDK sends its own diagnostics to Google.
-
-## Retention and deletion
-
-- Account data remains until the user deletes the account or requests deletion.
-- Account deletion removes Supabase Auth, profile, synchronized state, community content covered by cascades, and private media.
-- When an Apple refresh token is stored, deletion attempts to revoke it first. Confirm the token exchange and revocation on a disposable account in the release region before claiming end-to-end coverage.
-
-## Public links
-
-- Privacy Policy: https://lorefy-help.m-a-f-sh10.chatgpt.site/privacy
-- Support: https://lorefy-help.m-a-f-sh10.chatgpt.site/support
-
+Do not carry decisions from build 40 into the final questionnaire without review. Apple’s [privacy definitions](https://developer.apple.com/app-store/app-privacy-details/) refer to actual collection and use.

@@ -1,23 +1,39 @@
-# Lorefy Catalog and Media Rights Audit
+# Lorefy | سجل حقوق الإطلاق
 
-Status: **not yet approved for App Store submission**.
+مراجعة المصدر في 15 ديسمبر 2026. ورد تأكيد من Tenrai على الاستخدام التجاري لواجهتها. لا توجد موافقات مكتوبة تغطي كل البيانات والصور. لا تعني إتاحة واجهة برمجية حق نسخ البيانات أو عرض الرسومات. لا تفعّل contentRightsVerified قبل توثيق النطاق المناسب أو استبعاد المواد غير المصرح بها من الحزمة والبحث والتخزين المؤقت والمشاركة والمواد الترويجية. راجع [البند 5.2 من آبل](https://developer.apple.com/app-store/review/guidelines/).
 
-## Runtime sources found in the app
+## نطاق الجرد
 
-| Source | Current use | Verification result | Required action |
-| --- | --- | --- | --- |
-| Open Library | Book metadata and cover URLs | Public APIs support human-facing discovery and cover display, with low-volume usage, caching, identification, and a courtesy link requested. | Add visible attribution/link and identify server requests as `Lorefy (lorefysupport@gmail.com)`. Avoid using the live API as a bulk backend. |
-| AniList | Manga/novel metadata, covers, characters | Terms prohibit competing list/tracker services unless authorized and restrict mass collection. Lorefy is a tracker. | Obtain written authorization from AniList before App Store submission, or remove AniList from the release catalog. |
-| MangaDex | Manga metadata and cover URLs | API is documented, but the repository does not contain written permission proving Lorefy's commercial/store use and cover redistribution rights. | Obtain written authorization/acceptable-use confirmation and add attribution, or remove this source from the release catalog. |
-| Bundled/static media | Covers and character images embedded or referenced by existing data files | Per-item source and license evidence is not consistently recorded. | Produce a source/license manifest or replace assets with verified APIs, user uploads, licensed media, or generated placeholders. |
+شغّل `python tools/apple-evidence.py ../Lorefy-App-Store/Evidence` بعد مزامنة iOS. أحصى الجرد 144,519 سجل عمل مضمّنًا و4,200 سجل توسعة و19,528 ظهورًا لشخصيات. قد تتكرر الأعمال. أشار 79,810 سجلًا إلى covers.openlibrary.org و25,807 إلى s4.anilist.co و22,500 إلى uploads.mangadex.org و15,139 إلى images.ranobedb.org و2,722 إلى cdn.myanimelist.net. هذه إحالات في البيانات وليست إحصاءات لتنزيل الصور أو عدد مالكي الحقوق. تضمنت الحقول 592 مضيفًا، بعضها روابط مرجعية فقط. راجع أيضًا ملخصات العربية والفصول والصور المحلية والزينة والأصول الصوتية والخطوط ومصادر البحث الحي. لا يُغني الجرد عن التحقق من مصدر كل حقل.
 
-## Official references checked
+## مراسلات 15 ديسمبر 2026
 
-- AniList API Terms: https://anilist.gitbook.io/anilist-apiv2-docs/docs/guide/terms-of-use
-- Open Library API Guidelines: https://openlibrary.org/developers/api
-- Open Library Covers API: https://openlibrary.org/dev/docs/api/covers
-- Open Library Licensing: https://openlibrary.org/developers/licensing
-- MangaDex API documentation repository: https://gitlab.com/mangadex-pub/mangadex-api-docs
+أُرسلت استفسارات منفصلة من بريد الدعم إلى 18 جهة. يشمل ذلك مزوّدي الفهرس والوسطاء ومراجع جزئية. سجل التواصل الخاص يميز نطاق كل طلب. لا تكرر الإرسال قبل مراجعة البريد. بقي Google Books وRanobeDB دون عنوان تراخيص بريدي موثّق. لم تُنشر أسئلة باسم لورفاي على المنتديات أو Discord.
 
-Do not mark `contentRightsVerified` true in `config/lorefy-release.json` until the actions above are complete and the evidence is stored with release records.
+ورد [BookBrainz](https://bookbrainz.org/licensing) في البحث الحي. راجع فصل البيانات الأساسية عن الحقول الإضافية. VIZ وWebnovel مرجعان لأعداد الفصول، ومكتبة جامعة الاستقلال مرجع لسجل ببليوغرافي. راجع هنداوي وصفحات والهيئة العامة للاستعلامات بالنسبة للمحتوى العربي. روابط البحث في Mudae والانتقال إلى [صفحات عناوين Gutenberg](https://www.gutenberg.org/policy/permission) ليست استيرادًا لنصوص الكتب. تتجه الاستدعاءات المتوافقة مع Jikan إلى Tenrai. استثنت [RanobeDB](https://ranobedb.org/about) الأغلفة وأوصاف الكتب من ترخيص البيانات العام.
 
+أضيفت صفحة نسب عامة وبلاغات حقوق باللغتين. يظل النسب لكل أصل وصورته وتاريخه وترخيصه وتعديلاته مطلوبًا حسب شروط مصدره.
+
+أكّدت Tenrai كتابةً استخدام واجهتها تجاريًا ضمن سيناريو الطلبات عبر الخادم والتخزين المحدود والتحديث المذكور في الاستفسار. استثنى الطلب حقوق الصور والمحتوى المملوك للغير. احتفظ بالمراسلة في سجل المتابعة الخاص.
+
+## جهات الطلب والخطوة العملية
+
+| الجهة | المطلوب قبل الإرسال |
+| --- | --- |
+| [AniList](https://anilist.gitbook.io/anilist-apiv2-docs/docs/guide/terms-of-use) | اطلب من contact@anilist.co استثناءً صريحًا لتطبيق تتبّع منافس وموافقة مستقلة على التخزين الجماعي والتوزيع دون اتصال. اسأل عن شروط المزامنة المستمرة مع حساباتهم والأسعار. استثناء الإيراد المنخفض لا يرفع قيود التتبّع والجمع. لا تعدهم بمزامنة غير موجودة. |
+| [MangaDex](https://gitlab.com/mangadex-pub/mangadex-api-docs/-/blob/main/index.md?ref_type=heads) | يلزم نسب واضح للمصدر، والسياسة العامة تمنع الإعلانات والخدمات المدفوعة. اطلب تأكيد نطاق الفهرسة دون اتصال واستخدام الصور وأي استثناء للربح من فريق API عبر قناة الدعم المذكورة في الدليل. إن عُرضت صفحات مترجمة فهناك متطلبات إضافية للنسب والإزالة. |
+| [Open Library](https://openlibrary.org/developers/licensing) | راسل openlibrary@archive.org بشأن [النسخ الشهرية](https://openlibrary.org/developers/api) وتحديد الخدمة ونسب المصدر. افصل البيانات الببليوغرافية عن [صور الأغلفة](https://openlibrary.org/dev/docs/api/covers) وحقوق أصحابها. |
+| [Google Books](https://developers.google.com/books/terms) | تحقق من العرض والعلامة والنسب وطلبات الإزالة. يتطلب تقاضي مبلغ مقابل التطبيق اتفاقًا أو إذنًا منفصلًا. لا تفترض حق إعادة التوزيع أو الترخيص التسويقي. |
+| [Tenrai](https://tenrai.org/terms) وMyAnimeList وKitsu | وسيط API لا يملك ترخيص نصوص وصور الآخرين. اطلب حقوق البيانات من المصدر الأصلي وحقوق الرسومات من أصحابها. راجع الوساطة والتخزين وشروط التوزيع قبل التفعيل. |
+| [RanobeDB](https://ranobedb.org/database-dumps) | ملف المصدر يشير إلى [ODbL](https://opendatacommons.org/licenses/odbl/1-0/) وDbCL. افحص النسب وإتاحة قاعدة البيانات المشتقة ورخصة كل غلاف منفصلًا. |
+| [OpenITI](https://openiti.org/docs/Terms%20of%20Use.html) | السجل المحلي يصف الترخيص بأنه غير تجاري. اطلب توضيحًا مكتوبًا لتغطية البيانات المدمجة مع نشاط تجاري أو استبدلها بمصدر واضح. |
+| [Grand Comics Database](https://www.comics.org/) و[Wikipedia](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use) و[Fandom](https://www.fandom.com/licensing) | تحقق من رخصة كل مجموعة. جهّز رابط الأصل والمؤلفين والتعديلات والترخيص المناسب وواجبات [المشاركة بالمثل](https://creativecommons.org/licenses/by-sa/4.0/). لا يمتد ترخيص النص تلقائيًا إلى الرسوم. |
+| [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing) و[Commons](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia) | يمكن البدء بالحقائق المنظمة المشمولة بـ CC0 بعد توثيق المصدر. راجع ترخيص كل ملف وسائط ومؤلفه وشروطه وحده. |
+| الناشرون والموزعون | اطلب عرضًا عبر [Bowker Book Data](https://bowkerbookdata.proquest.com/products) لفهرس الكتب والأغلفة. اطلب قائمة البلدان والحقول والأعمال المستثناة، وتواصل مباشرة مع ناشري المانجا ومالكي الشخصيات وحقوق الصفحات. متاجر Amazon ومواقع النشر والخوادم الوسيطة لا تثبت حقوق الصور. |
+| المحتوى الخاص بلورفاي ومحتوى القرّاء | احتفظ بمستندات الأصول والشعار والزينة والأصوات والخطوط. افصل ملفات القراء الخاصة عن الأصول المرخّصة، وطبّق الإبلاغ والإزالة والاستئناف. |
+
+## معيار القبول
+
+لكل نطاق احفظ اسم المانح وصفته ومصدر الحق ومعرّفات الأعمال والحقول المسموح بها والمنصات والأقاليم ومدة الصلاحية وحدود التخزين ونص النسب وحق الترجمة والقص والمشاركة والتسويق والمقابل وآلية الإزالة. اطلب نسخة قابلة للمشاركة مع App Review. إذا لم يملك المزوّد حق الصور فاطلب اسم الناشر. لا ترسل ملف الكتالوج الكامل للاستفسار. ابدأ بعينة معرّفات فقط.
+
+الخيار الأسرع عند رفض إذن هو الاقتصار على بيانات فردية موثقة وحقائق CC0 وأغلفة طباعية أصلية ونصوص كتبها الفريق. ينبغي إعادة بناء الفهرس والبحث والمشاركة وتنظيف النسخ المخزنة واختبار ترحيل معرّفات المكتبة دون فقد تقدم القراء. خيار rightsSafeMedia وحده لا يحقق ذلك.
