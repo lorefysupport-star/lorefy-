@@ -723,6 +723,8 @@
         if(entry.post && community)group.appendChild(community.postCard(entry.post,false));
         else if(entry.review && root.LorefyProfileReviewCard && root.ReactDOM){
           const host=node('div',{class:'lf-profile-review-entry'});group.appendChild(host);
+          const viewerStyle=!state.owner&&root.LorefyPublicAppearance?.viewerStyle?.(state.profile);
+          if(viewerStyle)Object.entries(viewerStyle).forEach(([key,value])=>host.style.setProperty(key,value));
           const renderer=root.ReactDOM.createRoot(host);state.reviewRoots.push(renderer);
           renderer.render(root.React.createElement(root.LorefyProfileReviewCard,{rev:entry.review}));
         }

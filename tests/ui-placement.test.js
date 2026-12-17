@@ -374,10 +374,14 @@ test('a reader profile fetches favorite works this device has not loaded yet', (
   assert.match(app, /workId=ve&&ve\.mid;workId&&loader&&loader\.loadWorks/);
 });
 
-test("reviews on a reader profile keep the viewer's theme when the owner's is the opposite", () => {
-  const source = fs.readFileSync(path.join(root, 'modules/lorefy-public-profile.js'), 'utf8');
-  assert.match(source, /design\.isDark\(viewerMode\) !== design\.isDark\(appearance\.theme\)/);
-  assert.match(source, /className:'lf-public-profile-reviews', style:reviewsStyle/);
-  const appearance = require('../modules/lorefy-public-appearance.js');
-  assert.equal(appearance.style({ theme: 'light' })['--ui-ink'] !== appearance.style({ theme: 'dark' })['--ui-ink'], true);
+test("review cards on a reader profile keep the viewer's theme when the owner's is the opposite", () => {
+  const vm = require('node:vm');
+  const window = { document: { documentElement: { dataset: { lorefyTheme: 'light' } } }, LorefyDesignSystem: require('../modules/lorefy-design-system.js') };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'modules/lorefy-public-appearance.js'), 'utf8'), { window });
+  const appearance = window.LorefyPublicAppearance;
+  const style = appearance.viewerStyle({ theme: 'dark' });
+  assert.equal(style['--ui-ink'], appearance.style({ theme: 'light' })['--ui-ink']);
+  assert.equal(appearance.viewerStyle({ theme: 'light' }), null);
+  assert.match(fs.readFileSync(path.join(root, 'modules/lorefy-profile-sections.js'), 'utf8'), /!state\.owner&&root\.LorefyPublicAppearance\?\.viewerStyle\?\.\(state\.profile\)/);
+  assert.match(fs.readFileSync(path.join(root, 'modules/lorefy-public-profile.js'), 'utf8'), /className:'lf-public-profile-reviews', style:reviewsStyle/);
 });
