@@ -1,0 +1,19 @@
+{
+  "ink": "#0F0820",
+  "amethyst": "#6031BF",
+  "lilac": "#CEB5FF",
+  "paper": "#FFFBF6",
+  "ember": "#FF7845",
+  "app": {
+    "dark": {
+      "bg": "#0F0C17",
+      "surface": "#1C1825",
+      "action": "#CEB5FF"
+    },
+    "light": {
+      "bg": "#F8F8FA",
+      "surface": "#FFFFFF",
+      "action": "#6031BF"
+    }
+  }
+}
