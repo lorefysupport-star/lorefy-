@@ -5,12 +5,12 @@ status: generated
 <!-- project-memory:generated -->
 # Current Source Snapshot
 
-Observed: 2026-12-17T06:24:48.023Z
-Source commit: 334a795c1f0c4062973291f6dd4fd575fea51ba6
+Observed: 2026-12-17T06:30:52.566Z
+Source commit: e9f974becea3e827111fec326cdcc6f49c181683
 Branch: main
 
 This is a source fingerprint, not proof of a successful test run, deployment or device certification.
-Indexed source files: 1030. Freshness includes untracked source additions, edits and removals within the allowlist.
+Indexed source files: 1034. Freshness includes untracked source additions, edits and removals within the allowlist.
 Bulk catalogs, media, secrets, vendor packages, frozen archives and generated native web copies are not indexed. Verify them separately.
 
 ## Current Capacitor Packages
