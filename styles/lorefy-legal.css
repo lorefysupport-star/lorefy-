@@ -93,3 +93,7 @@ body {
 @media (prefers-reduced-transparency: reduce) { .legal-nav { background: var(--ui-bg); color: var(--ui-ink); backdrop-filter: none; } }
 @media (prefers-contrast: more) { .legal-nav { background: var(--ui-bg); color: var(--ui-ink); } .legal-content a { text-decoration-thickness: 2px; } }
 @media (forced-colors: active) { .legal-nav, .legal-back { border: 1px solid CanvasText; } }
+.legal-en { margin: 0 0 16px; overflow-wrap: anywhere; }
+.legal-content details > summary { cursor: pointer; min-height: 44px; padding: 12px 0; font-weight: 600; }
+.legal-content section[id] { scroll-margin-top: calc(68px + env(safe-area-inset-top)); }
+.legal-content a { overflow-wrap: anywhere; }

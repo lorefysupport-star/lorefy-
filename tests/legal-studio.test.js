@@ -9,12 +9,12 @@ const read = name => fs.readFileSync(path.join(root, name), 'utf8');
 const source = 'modules/lorefy-legal.js';
 const api = fs.existsSync(path.join(root, source)) ? require('../modules/lorefy-legal') : {};
 const hashes = {
-  'privacy-policy': '0d006c89c8eae6a0a1a17d5ce72eeaa3bcd46e54d4aa103a1d35407549fac55a',
-  terms: 'd4a0e6fdd94560564c210dbdc2e2edd937a777d1c6c376ddae285fc6dce273ba',
-  support: 'b8ae5684717fcfd7360f0ab56c29544a7956c6245ef18646aa2962d3f81e2e1e',
-  'community-guidelines': '67fb13cceb5036c5074b2650bcc8c84a1665f5316f450ead726ea58f3f6192dc'
+  'privacy-policy': 'd73bb4ef6a29ef037abefcae94e717ac27c0bda0ed9e6bc8145209e941347f01',
+  'terms': 'f2213d92bda5c40c549462806a8392953f2f54ebd3b433abca58b7c51ae459be',
+  'support': 'e63b5b134050efd289679baf119d6855a91e94b79c1de3ed28026666abe97f8c',
+  'community-guidelines': 'e3a5590440e81fa247b116443f491281ecb9b3443a6e91dbd34ba193919e2f54'
 };
-for (const [name, hash] of Object.entries(hashes)) test(`${name} keeps the exact original legal article and date`, () => {
+for (const [name, hash] of Object.entries(hashes)) test(`${name} keeps the pinned release article and date`, () => {
   const article = read(name + '.html').match(/<article[\s\S]*?<\/article>/)[0].replace(/\r\n/g, '\n');
   assert.equal(crypto.createHash('sha256').update(article).digest('hex'), hash);
 });
@@ -23,6 +23,7 @@ for (const name of Object.keys(hashes)) test(`${name} loads shared theme before 
   assert.ok(html.indexOf('modules/lorefy-design-system.js?') >= 0);
   assert.ok(html.indexOf('modules/lorefy-legal.js?') < html.indexOf('styles/lorefy-legal.css?'));
   assert.match(html, /lorefy-legal\.(?:css|js)\?v=20261028-legal-studio-v1/);
+  assert.match(html, /<details class="legal-en" lang="en" dir="ltr">/);
   assert.match(html, /class="legal-skip" href="#legal-article"/);
   assert.match(html, /<html lang="ar" dir="rtl">/);
 });
@@ -64,4 +65,15 @@ test('legal offline core contains current styles, navigation and all linked poli
   assert.ok(sw.includes('./styles/lorefy-legal.css?v=20261205-local-fonts-v1'));
   assert.ok(sw.includes('./community-guidelines.html'));
   assert.match(sw, /const CACHE = 'lorefy-v\d+-/);
+});
+
+test('catalog credits and a private rights contact are available in both support surfaces', () => {
+  assert.ok(read('terms.html').includes('href="support.html#catalog-rights"'));
+  const section = read('support.html').match(/<section id="catalog-rights">[\s\S]*?<\/section>/)[0];
+  assert.ok(read('supabase/functions/lorefy-public/index.ts').replace(/\r/g, '').includes(section.replace(/\r/g, '')));
+  assert.ok(section.includes('mailto:lorefysupport@gmail.com?subject=Lorefy%20content%20rights'));
+  assert.ok(section.includes('lang="en"'));
+  for (const credit of ['Open Library', 'Google Books', 'BookBrainz', 'VIZ Media', 'Webnovel', 'مكتبة جامعة الاستقلال', 'AniList', 'MangaDex', 'MangaUpdates', 'Kitsu', 'Tenrai', 'MyAnimeList', 'Grand Comics Database', 'RanobeDB', 'Fandom', 'Wikipedia', 'OpenITI', 'KITAB', 'هنداوي', 'الهيئة العامة للاستعلامات']) {
+    assert.ok(section.includes('>' + credit + '<') || section.includes('مؤسسة ' + credit + '<'), credit);
+  }
 });

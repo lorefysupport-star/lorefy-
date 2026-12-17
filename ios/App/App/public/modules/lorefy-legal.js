@@ -48,6 +48,8 @@
     if (!article || doc.querySelector('.legal-toc')) return;
     var english = false;
     try { english = JSON.parse(root.localStorage.getItem('lorefy.ui.lang.v1')) === 'en'; } catch (_) {}
+    var translation = article.querySelector('.legal-en');
+    if (english && translation) translation.open = true;
     var text = function (ar, en) { return english ? en : ar; };
     var context = navigation(root.location.href, doc.referrer);
     var back = doc.querySelector('.legal-back');
@@ -76,7 +78,8 @@
     article.insertBefore(details, article.querySelector('section'));
     article.querySelectorAll('a[href]').forEach(function (a) {
       var original = a.getAttribute('href');
-      if (pages.includes(original)) a.href = original + context.query;
+      var parts = original.split('#');
+      if (pages.includes(parts[0])) a.href = parts[0] + context.query + (parts[1] ? '#' + parts[1] : '');
     });
   }
   return {applyTheme:applyTheme, navigation:navigation, enhance:enhance};

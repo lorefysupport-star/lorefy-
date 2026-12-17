@@ -44,12 +44,13 @@ test('App Store review documentation covers privacy, moderation, and source righ
   const moderation = read('docs', 'UGC_MODERATION_RUNBOOK.md');
   const rights = read('docs', 'CONTENT_RIGHTS_AUDIT.md');
 
-  assert.match(privacyAnswers, /Data used to track users: No/);
+  assert.match(privacyAnswers, /DeviceID/);
+  assert.match(privacyAnswers, /Tracking decision pending/);
   assert.match(privacyAnswers, /Email Address/);
   assert.match(reviewNotes, /Continue with Apple/);
   assert.match(reviewNotes, /Delete Account/);
   assert.match(moderation, /Target response times/);
-  assert.match(rights, /not yet approved for App Store submission/);
+  assert.match(rights, /لا توجد موافقات مكتوبة/);
   assert.match(rights, /AniList/);
   assert.match(rights, /MangaDex/);
 });

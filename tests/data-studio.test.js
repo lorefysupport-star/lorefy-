@@ -14,7 +14,9 @@ for (const lang of ['en', 'ar']) test(`data center is directly localized, visibl
   assert.equal(selects[0].children.find(node => node.selected).getAttribute('value'), 'public');
   assert.equal(selects[1].children.find(node => node.selected).getAttribute('value'), 'unlisted');
   for (const select of selects) { assert.equal(select.parentNode.tag, 'label'); assert.ok(select.parentNode.textContent.includes(lang === 'en' ? 'Visibility' : 'الرؤية')); }
-  assert.equal(sheet.querySelectorAll('a').length, 3);
+  const links = sheet.querySelectorAll('a');
+  assert.equal(links.length, 4);
+  assert.ok(links.some(a => a.getAttribute('href') === 'support.html#report-ad'));
   assert.deepEqual(h.writes, []);
 });
 
