@@ -3,15 +3,15 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-14T18:05:06.207Z
-Source commit: 644737cdcdb849914dcacebd0cb6d186064360fd
+Observed: 2026-12-17T06:24:48.018Z
+Source commit: 585dd89b2a4e6fc3141b4bef9191a658b6410011
 
 # Docs Source Inventory
 
 Paths and sizes only. Inclusion does not mean the file was semantically reviewed or the feature was tested.
 
-- [docs/ANDROID-CODEX-HANDOFF.md](../../docs/ANDROID-CODEX-HANDOFF.md) (7150 bytes)
-- [docs/ANDROID-PLAY-CLOSED-TEST.md](../../docs/ANDROID-PLAY-CLOSED-TEST.md) (10437 bytes)
+- [docs/ANDROID-CODEX-HANDOFF.md](../../docs/ANDROID-CODEX-HANDOFF.md) (7307 bytes)
+- [docs/ANDROID-PLAY-CLOSED-TEST.md](../../docs/ANDROID-PLAY-CLOSED-TEST.md) (10667 bytes)
 - [docs/ANIMATED_PROFILE_FRAME_AUTHORING.md](../../docs/ANIMATED_PROFILE_FRAME_AUTHORING.md) (3880 bytes)
 - [docs/APP_PRIVACY_ANSWERS.md](../../docs/APP_PRIVACY_ANSWERS.md) (4017 bytes)
 - [docs/APP_REVIEW_NOTES.md](../../docs/APP_REVIEW_NOTES.md) (2040 bytes)
@@ -127,6 +127,10 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [docs/SOURCE_CHECKPOINT_2026-11-04.md](../../docs/SOURCE_CHECKPOINT_2026-11-04.md) (2772 bytes)
 - [docs/STATE_RECOVERY_FIX_2026-10-03.md](../../docs/STATE_RECOVERY_FIX_2026-10-03.md) (2927 bytes)
 - [docs/STORE_AND_APP_IDEAS_2026-12-04.md](../../docs/STORE_AND_APP_IDEAS_2026-12-04.md) (13013 bytes)
+- [docs/store-assets/beta-page/assets/en.html](../../docs/store-assets/beta-page/assets/en.html) (4255 bytes)
+- [docs/store-assets/beta-page/assets/index.html](../../docs/store-assets/beta-page/assets/index.html) (5069 bytes)
+- [docs/store-assets/beta-page/assets/style.css](../../docs/store-assets/beta-page/assets/style.css) (7094 bytes)
+- [docs/store-assets/beta-page/server/index.js](../../docs/store-assets/beta-page/server/index.js) (488 bytes)
 - [docs/SUPABASE_PRO_ADOPTION_2026-10-30.md](../../docs/SUPABASE_PRO_ADOPTION_2026-10-30.md) (18257 bytes)
 - [docs/SUPABASE_PRO_OPTIMIZATION_2026-10-29.md](../../docs/SUPABASE_PRO_OPTIMIZATION_2026-10-29.md) (7886 bytes)
 - [docs/TESTER_LAB_LANGUAGE_AUDIT_2026-10-09.md](../../docs/TESTER_LAB_LANGUAGE_AUDIT_2026-10-09.md) (4684 bytes)

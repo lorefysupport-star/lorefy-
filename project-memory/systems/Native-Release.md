@@ -6,6 +6,8 @@ aliases: ["آيفون", "بيلد", "تست فلاي", "ios", "TestFlight", "saf
 ---
 # غلاف iOS والتحزيم
 
+17 December 2026 · [[sessions/2026-12-17-Mobile-Handoff]] · Use android/start for com.lorefy.reader 41. The closed-test page supersedes the original internal-only plan. Confirm current Play eligibility and real-device login separately.
+
 [[sessions/2026-12-14-Apple-Beta-40]] records the current iOS build, repeatable
 catalog preparation, simulator checks, dependency audit and remaining evidence
 needed from the service and a signed device. It also records the internal

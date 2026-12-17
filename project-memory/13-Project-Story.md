@@ -6,6 +6,10 @@ aliases: ["رواية التطبيق", "قصة Lorefy", "المسار الكام
 ---
 # رواية Lorefy من البداية إلى الحالة الحالية
 
+17 December 2026 · [[sessions/2026-12-17-Mobile-Handoff]] · Use android/start for com.lorefy.reader 41. The closed-test page supersedes the original internal-only plan. Confirm current Play eligibility and real-device login separately.
+
+2026-12-15 · Android 41 separates the Play version code from iOS 40. Android now offers sign-in to an existing email account alongside Google. Mumbai restricts public account creation via its Before User Created hook. The owner deferred provisioning the review user. The unsigned release passed bundle validation and 3,957 source tests. Live email login, signing and upload remain pending.
+
 14 December 2026 · [[sessions/2026-12-14-Reader-Onboarding]] · Lorefy now previews reader identity before the three questions and restores unfinished choices for the same reader.
 
 14 December 2026 · [[sessions/2026-12-14-Feather-Ratings]] · The reader selected one theme-coloured feather in place of star controls and exported score marks.
@@ -1287,3 +1291,5 @@ Apple server configuration, physical-device acceptance and installed-client
 release delivery remain open. Applied SQL history is preserved, not replayed.
 
 2026-10-30: [[sessions/2026-10-30-Search-Audit]] records the owner-requested three-agent search audit on latestmain6781dcf. Removes repeated index/cache/render work, repairs aliases/types/partial failures and the All/الكل integration mismatch.3111 source tests and local8-format/AR/EN browser checks pass;11/12publicprobesvalid, Googlequota remains. Source push is authorized; native/service deployment remains separate.
+
+15 December 2026 · [[sessions/2026-12-15-Android-Beta-40]] · Android 40 com.lorefy.reader signed locally. Google sign-in, synced library, completed chapters and share cancellation checked on emulator. Play internal release 40 active for the owner only. Invite acceptance and physical Play sign-in remain open.

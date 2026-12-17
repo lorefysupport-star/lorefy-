@@ -6,6 +6,10 @@ aliases: ["كل المزايا", "التغطية", "الميزات", "feature co
 ---
 # مصفوفة تغطية التطبيق
 
+17 December 2026 · [[sessions/2026-12-17-Mobile-Handoff]] · Use android/start for com.lorefy.reader 41. The closed-test page supersedes the original internal-only plan. Confirm current Play eligibility and real-device login separately.
+
+2026-12-15 · Android 41 · [Existing account tests](../tests/android-existing-login.test.js) cover platform gating, registration and recovery guards, and session checks. The Arabic and English forms were checked in an isolated browser preview. [Google Play handoff](../docs/ANDROID-PLAY-CLOSED-TEST.md) tracks owner provisioning and device verification.
+
 14 December 2026 · [[sessions/2026-12-14-Reader-Onboarding]] · [Registration browser checks](../qa/signup-browser.cjs) cover Arabic and English reader setup, navigation, selection limits and draft ownership.
 
 14 December 2026 · [[sessions/2026-12-14-Feather-Ratings]] · [Export checks](../tests/share-frames.test.js) cover all 13 review layouts in Arabic and English, including hidden, fractional and zero ratings.
@@ -1104,3 +1108,5 @@ Apple server configuration, physical-device acceptance and installed-client
 release delivery remain open. Applied SQL history is preserved, not replayed.
 
 2026-10-30 search coverage: [[sessions/2026-10-30-Search-Audit]] maps worker/fallback/index, API/cache/type/alias integrity, global/format/People render lifecycle and character picker to54new regressions and3111full checks. Real-catalog hashes retained; local browser covers8formats and AR/EN partial/retry. Googlequota, optional-provider production gates, device and broader data-quality acceptance remain open.
+
+15 December 2026 · [[sessions/2026-12-15-Android-Beta-40]] · Android 40 com.lorefy.reader signed locally. Google sign-in, synced library, completed chapters and share cancellation checked on emulator. Play internal release 40 active for the owner only. Invite acceptance and physical Play sign-in remain open.

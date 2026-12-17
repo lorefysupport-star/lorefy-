@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-14T18:05:06.207Z
-Source commit: 644737cdcdb849914dcacebd0cb6d186064360fd
+Observed: 2026-12-17T06:24:48.018Z
+Source commit: 585dd89b2a4e6fc3141b4bef9191a658b6410011
 
 # Database Source Inventory
 
@@ -86,8 +86,9 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [supabase/migrations/20261205180000_preset_themes.sql](../../supabase/migrations/20261205180000_preset_themes.sql) (1312 bytes)
 - [supabase/migrations/20261207120000_reviews_rls_single_check.sql](../../supabase/migrations/20261207120000_reviews_rls_single_check.sql) (2253 bytes)
 - [supabase/migrations/20261213010000_profile_portrait_options.sql](../../supabase/migrations/20261213010000_profile_portrait_options.sql) (2032 bytes)
-- [supabase/migrations/20261213120000_extended_preset_themes.sql](../../supabase/migrations/20261213120000_extended_preset_themes.sql) (1261 bytes)
+- [supabase/migrations/20261213120000_extended_preset_themes.sql](../../supabase/migrations/20261213120000_extended_preset_themes.sql) (1262 bytes)
 - [supabase/migrations/20261214053524_studio_ink_packs.sql](../../supabase/migrations/20261214053524_studio_ink_packs.sql) (5047 bytes)
+- [supabase/migrations/20261215050049_lorefy_restrict_public_signups_to_oauth.sql](../../supabase/migrations/20261215050049_lorefy_restrict_public_signups_to_oauth.sql) (737 bytes)
 - [supabase/tests/profile_username_changes.sql](../../supabase/tests/profile_username_changes.sql) (3114 bytes)
 - [supabase/tests/quarter_ratings.sql](../../supabase/tests/quarter_ratings.sql) (2033 bytes)
 - [supabase/tests/review_account_privacy.sql](../../supabase/tests/review_account_privacy.sql) (2879 bytes)

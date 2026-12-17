@@ -3,15 +3,15 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-14T18:05:06.207Z
-Source commit: 644737cdcdb849914dcacebd0cb6d186064360fd
+Observed: 2026-12-17T06:24:48.018Z
+Source commit: 585dd89b2a4e6fc3141b4bef9191a658b6410011
 
 # Modules Source Inventory
 
 Paths and sizes only. Inclusion does not mean the file was semantically reviewed or the feature was tested.
 
 - [modules/lorefy-ads.js](../../modules/lorefy-ads.js) (4488 bytes)
-- [modules/lorefy-alive.js](../../modules/lorefy-alive.js) (48589 bytes)
+- [modules/lorefy-alive.js](../../modules/lorefy-alive.js) (49322 bytes)
 - [modules/lorefy-api-catalog.js](../../modules/lorefy-api-catalog.js) (79144 bytes)
 - [modules/lorefy-arabic-enrichment-loader.js](../../modules/lorefy-arabic-enrichment-loader.js) (4351 bytes)
 - [modules/lorefy-author-page.js](../../modules/lorefy-author-page.js) (73433 bytes)
@@ -38,24 +38,24 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-cover-api.js](../../modules/lorefy-cover-api.js) (36932 bytes)
 - [modules/lorefy-cover-media.js](../../modules/lorefy-cover-media.js) (9920 bytes)
 - [modules/lorefy-data-proxy.js](../../modules/lorefy-data-proxy.js) (9551 bytes)
-- [modules/lorefy-decoration-studio.js](../../modules/lorefy-decoration-studio.js) (22851 bytes)
-- [modules/lorefy-design-system.js](../../modules/lorefy-design-system.js) (14611 bytes)
+- [modules/lorefy-decoration-studio.js](../../modules/lorefy-decoration-studio.js) (23107 bytes)
+- [modules/lorefy-design-system.js](../../modules/lorefy-design-system.js) (14824 bytes)
 - [modules/lorefy-explore-enhancements.js](../../modules/lorefy-explore-enhancements.js) (21541 bytes)
-- [modules/lorefy-explore-studio.js](../../modules/lorefy-explore-studio.js) (116519 bytes)
+- [modules/lorefy-explore-studio.js](../../modules/lorefy-explore-studio.js) (116527 bytes)
 - [modules/lorefy-frame-motion.js](../../modules/lorefy-frame-motion.js) (6082 bytes)
 - [modules/lorefy-friend-activity.js](../../modules/lorefy-friend-activity.js) (13547 bytes)
-- [modules/lorefy-growth-features.js](../../modules/lorefy-growth-features.js) (404670 bytes)
-- [modules/lorefy-home-cinema.js](../../modules/lorefy-home-cinema.js) (10356 bytes)
+- [modules/lorefy-growth-features.js](../../modules/lorefy-growth-features.js) (411478 bytes)
+- [modules/lorefy-home-cinema.js](../../modules/lorefy-home-cinema.js) (10462 bytes)
 - [modules/lorefy-home-rails.js](../../modules/lorefy-home-rails.js) (25316 bytes)
 - [modules/lorefy-i18n.js](../../modules/lorefy-i18n.js) (45175 bytes)
 - [modules/lorefy-image-upload.js](../../modules/lorefy-image-upload.js) (4966 bytes)
-- [modules/lorefy-interface-continuity.js](../../modules/lorefy-interface-continuity.js) (32271 bytes)
-- [modules/lorefy-interface-settings.js](../../modules/lorefy-interface-settings.js) (22028 bytes)
+- [modules/lorefy-interface-continuity.js](../../modules/lorefy-interface-continuity.js) (32713 bytes)
+- [modules/lorefy-interface-settings.js](../../modules/lorefy-interface-settings.js) (22298 bytes)
 - [modules/lorefy-legal.js](../../modules/lorefy-legal.js) (5019 bytes)
-- [modules/lorefy-library-cinema.js](../../modules/lorefy-library-cinema.js) (34857 bytes)
+- [modules/lorefy-library-cinema.js](../../modules/lorefy-library-cinema.js) (35270 bytes)
 - [modules/lorefy-library-media.js](../../modules/lorefy-library-media.js) (4321 bytes)
 - [modules/lorefy-library-studio.js](../../modules/lorefy-library-studio.js) (14510 bytes)
-- [modules/lorefy-library-view.js](../../modules/lorefy-library-view.js) (30416 bytes)
+- [modules/lorefy-library-view.js](../../modules/lorefy-library-view.js) (30976 bytes)
 - [modules/lorefy-live-studio.js](../../modules/lorefy-live-studio.js) (24266 bytes)
 - [modules/lorefy-local-redesign.js](../../modules/lorefy-local-redesign.js) (1219 bytes)
 - [modules/lorefy-notification-center.js](../../modules/lorefy-notification-center.js) (16544 bytes)
@@ -65,7 +65,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-photo-framer.js](../../modules/lorefy-photo-framer.js) (9221 bytes)
 - [modules/lorefy-preview-cleanup.js](../../modules/lorefy-preview-cleanup.js) (3491 bytes)
 - [modules/lorefy-preview-readers.js](../../modules/lorefy-preview-readers.js) (7223 bytes)
-- [modules/lorefy-product-core.js](../../modules/lorefy-product-core.js) (17257 bytes)
+- [modules/lorefy-product-core.js](../../modules/lorefy-product-core.js) (17325 bytes)
 - [modules/lorefy-product-tools.js](../../modules/lorefy-product-tools.js) (56608 bytes)
 - [modules/lorefy-profile-header.js](../../modules/lorefy-profile-header.js) (9429 bytes)
 - [modules/lorefy-profile-layout.js](../../modules/lorefy-profile-layout.js) (2842 bytes)
@@ -80,10 +80,10 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-reading-metrics.js](../../modules/lorefy-reading-metrics.js) (7240 bytes)
 - [modules/lorefy-review-editor.js](../../modules/lorefy-review-editor.js) (32773 bytes)
 - [modules/lorefy-scroll-memory.js](../../modules/lorefy-scroll-memory.js) (6127 bytes)
-- [modules/lorefy-share-composer.js](../../modules/lorefy-share-composer.js) (72325 bytes)
-- [modules/lorefy-share-frames.js](../../modules/lorefy-share-frames.js) (83418 bytes)
-- [modules/lorefy-share-studio.js](../../modules/lorefy-share-studio.js) (27297 bytes)
-- [modules/lorefy-sound.js](../../modules/lorefy-sound.js) (4007 bytes)
+- [modules/lorefy-share-composer.js](../../modules/lorefy-share-composer.js) (73436 bytes)
+- [modules/lorefy-share-frames.js](../../modules/lorefy-share-frames.js) (84463 bytes)
+- [modules/lorefy-share-studio.js](../../modules/lorefy-share-studio.js) (28353 bytes)
+- [modules/lorefy-sound.js](../../modules/lorefy-sound.js) (4010 bytes)
 - [modules/lorefy-storage-budget.js](../../modules/lorefy-storage-budget.js) (1093 bytes)
 - [modules/lorefy-subscriptions.js](../../modules/lorefy-subscriptions.js) (2856 bytes)
 - [modules/lorefy-taste-mix.js](../../modules/lorefy-taste-mix.js) (1896 bytes)

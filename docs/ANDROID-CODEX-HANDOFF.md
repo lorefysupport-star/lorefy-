@@ -1,5 +1,7 @@
 # Lorefy Android handoff from Codex to Claude
 
+> Read [the 17 December handoff](../CLAUDE-HANDOFF.md) first. The version, Android package, tests and release status below describe the earlier scaffold.
+
 **2026-12-11**. Continue on `android/start` in `lorefysupport-star/lorefy-`. The Android branch started at `b0cd840` on `ui/apple-foundation`. On the owner’s PC the checkout is `C:\Users\PCD\lorefy-android`.
 
 Read [the original handoff](../ANDROID-HANDOFF.md), [AGENTS.md](../AGENTS.md), [the project map](../PROJECT_MAP.md), and [the project history](../project-memory/13-Project-Story.md). Reply to the owner in simple Arabic, one step at a time. Get a new yes before future commits or pushes. Keep Android work on `android/start`. The owner handles account creation, payments, terms, credentials, and verification codes. The current go-ahead covers this GitHub handoff. Get explicit approval for store uploads, new release signing, and any production-side change.

@@ -5,12 +5,12 @@ status: generated
 <!-- project-memory:generated -->
 # Current Source Snapshot
 
-Observed: 2026-12-14T18:05:06.207Z
-Source commit: 644737cdcdb849914dcacebd0cb6d186064360fd
-Branch: main
+Observed: 2026-12-17T06:24:48.018Z
+Source commit: 585dd89b2a4e6fc3141b4bef9191a658b6410011
+Branch: android/start
 
 This is a source fingerprint, not proof of a successful test run, deployment or device certification.
-Indexed source files: 1025. Freshness includes untracked source additions, edits and removals within the allowlist.
+Indexed source files: 1034. Freshness includes untracked source additions, edits and removals within the allowlist.
 Bulk catalogs, media, secrets, vendor packages, frozen archives and generated native web copies are not indexed. Verify them separately.
 
 ## Current Capacitor Packages
@@ -42,6 +42,7 @@ Bulk catalogs, media, secrets, vendor packages, frozen archives and generated na
 - npm run eas-build-post-install
 - npm run apple:audit
 - npm run apple:audit:strict
+- npm run capacitor:copy:after
 - npm run android:sync
 
 ## Sources

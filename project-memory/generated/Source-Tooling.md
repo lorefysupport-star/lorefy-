@@ -3,14 +3,15 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-14T18:05:06.207Z
-Source commit: 644737cdcdb849914dcacebd0cb6d186064360fd
+Observed: 2026-12-17T06:24:48.018Z
+Source commit: 585dd89b2a4e6fc3141b4bef9191a658b6410011
 
 # Tooling Source Inventory
 
 Paths and sizes only. Inclusion does not mean the file was semantically reviewed or the feature was tested.
 
 - [scripts/upload-asc-build.mjs](../../scripts/upload-asc-build.mjs) (9284 bytes)
+- [tools/align-android-app-id.mjs](../../tools/align-android-app-id.mjs) (1290 bytes)
 - [tools/align-native-capacitor.mjs](../../tools/align-native-capacitor.mjs) (1275 bytes)
 - [tools/anilist.cjs](../../tools/anilist.cjs) (801 bytes)
 - [tools/apple-release-audit.mjs](../../tools/apple-release-audit.mjs) (5830 bytes)
@@ -63,9 +64,9 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/lorefy-api-server.js](../../tools/lorefy-api-server.js) (17480 bytes)
 - [tools/lorefy-ios-usb-session.sh](../../tools/lorefy-ios-usb-session.sh) (772 bytes)
 - [tools/lorefy-performance-local.js](../../tools/lorefy-performance-local.js) (1991 bytes)
-- [tools/pack-native-catalog.mjs](../../tools/pack-native-catalog.mjs) (3662 bytes)
+- [tools/pack-native-catalog.mjs](../../tools/pack-native-catalog.mjs) (3731 bytes)
 - [tools/patch-account-boundaries.js](../../tools/patch-account-boundaries.js) (4738 bytes)
-- [tools/patch-apple-sign-in.mjs](../../tools/patch-apple-sign-in.mjs) (3208 bytes)
+- [tools/patch-apple-sign-in.mjs](../../tools/patch-apple-sign-in.mjs) (3212 bytes)
 - [tools/patch-artwork-picker.mjs](../../tools/patch-artwork-picker.mjs) (1995 bytes)
 - [tools/patch-banner-preview.mjs](../../tools/patch-banner-preview.mjs) (1745 bytes)
 - [tools/patch-beta-interactions.js](../../tools/patch-beta-interactions.js) (2051 bytes)

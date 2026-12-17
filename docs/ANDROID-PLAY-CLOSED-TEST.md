@@ -1,6 +1,6 @@
 # اختبار Lorefy المغلق على Google Play
 
-اسم التطبيق **Lorefy**. اللغة الأساسية **العربية**، وتُضاف **English (en-US)** إلى صفحة المتجر. النوع **تطبيق**، والفئة **الكتب والمراجع**. معرّف التطبيق `com.lorefy.app`. رقم نسخة أندرويد الداخلي `1` والنسخة الظاهرة `1.0`، وهي النسخة الظاهرة في إصدار iOS رقم 39.
+اسم التطبيق **Lorefy**. اللغة الافتراضية في نموذج الإنشاء **English (en-US)**. النصوص متوفرة بالعربية والإنجليزية. النوع **تطبيق**، والفئة المقترحة **الكتب والمراجع**. معرّف أندرويد `com.lorefy.reader` والنسخة **1.0.0 (41)**. بقي معرّف iOS كما هو.
 
 ## نصوص المتجر بالعربي
 
@@ -33,12 +33,12 @@ Use Lorefy in Arabic or English. Sign in with Google to sync your library and pr
 ## الأيقونة والروابط
 
 - أيقونة صفحة Google Play للغتين من [icon-512.png](../launch/icons/icon-512.png) في `launch/icons/`. الأبعاد 512 × 512، بصيغة PNG RGBA وحجم نحو 206 كيلوبايت. [مواصفات صور Google Play](https://support.google.com/googleplay/android-developer/answer/9866151)
-- [سياسة خصوصية Lorefy](https://tutbvvpklyqtykqoacbz.supabase.co/functions/v1/lorefy-public/privacy)، من `privacyPolicyUrl` في `config/lorefy-build-public.json`. الرابط يرجع HTTP 200، لكن الخادم يرسل HTML بصيغة `text/plain` فيظهر النص الخام. يلزم رابط عام يعرض السياسة كصفحة مقروءة قبل إرسال الاختبار للمراجعة. نشر صفحة بديلة يحتاج موافقة المالك.
-- [دعم Lorefy](https://tutbvvpklyqtykqoacbz.supabase.co/functions/v1/lorefy-public/support). بريد التواصل `lorefysupport@gmail.com`.
+- [سياسة خصوصية Lorefy](https://lorefy-help.m-a-f-sh10.chatgpt.site/privacy/)
+- [دعم Lorefy](https://lorefy-help.m-a-f-sh10.chatgpt.site/support/)
 
 ## مسودة أمان البيانات لنسخة أندرويد هذه
 
-أجب **نعم** عن جمع البيانات و**نعم** عن تشفير البيانات أثناء النقل. تسجيل الدخول بـGoogle مطلوب لاستخدام الحساب. الخانات أدناه مبنية على سلوك التطبيق ومزوّديه في النسخة المحلية. راجع احتفاظ مزوّدي البحث بالسجلات قبل اعتماد الاستثناءات. [دليل أمان البيانات في Play Console](https://support.google.com/googleplay/android-developer/answer/10787469)
+أجب **نعم** عن جمع البيانات و**نعم** عن تشفير البيانات أثناء النقل. التسجيل العام على أندرويد يتم عبر Google. أضاف بناء 41 تسجيل الدخول لحساب بريد مُجهّز مسبقًا. راجع احتفاظ مزوّدي البحث بالسجلات قبل اعتماد الاستثناءات. [دليل أمان البيانات في Play Console](https://support.google.com/googleplay/android-developer/answer/10787469)
 
 | نوع البيانات في Google Play | الجمع وهل هو لازم | الغرض |
 | --- | --- | --- |
@@ -57,9 +57,19 @@ Use Lorefy in Arabic or English. Sign in with Google to sync your library and pr
 
 > اطلب حذف حساب Lorefy من خلال زر طلب الحذف في هذه الصفحة. اكتب «حذف حساب Lorefy» في عنوان رسالتك وأرسلها من البريد المرتبط بحسابك، من دون كلمة مرور أو رمز تحقق. نؤكد ملكية الحساب قبل حذف الحساب والبيانات المرتبطة به.
 
+## دخول المراجعين في بناء أندرويد 41
+
+بناء 40 المرفوع يتطلب Google. التعليمات أدناه تخص بناء 41 فقط. زِد رقم أندرويد في Gradle وapp.json بشكل مستقل عن iOS. يضبط أمر نسخ Capacitor إلى أندرويد رقم البناء في ملفات الويب تلقائيًا.
+
+في مومباي، تحقّق من بقاء ربط دالة [قيد التسجيل](../supabase/migrations/20261215050049_lorefy_restrict_public_signups_to_oauth.sql) بخيار Before User Created عند تشغيل البريد. يُسمح بإنشاء حسابات عامة فقط عبر Google وApple. ترحيل SQL وحده لا يفعّل الربط. عند التراجع، عطّل مزوّد البريد أولًا وأبقِ القيد حتى تتأكد من توقفه. لا تعطّل التسجيل العام لجميع المزوّدين.
+
+يتولى المالك إدارة حساب المراجعة من لوحة Supabase بعنوان مستقل تحت سيطرته وكلمة مرور خاصة بلورفاي. لا تُمنح صلاحيات إدارة. تحقّق من إمكانية الوصول المتكرر بعد تجهيز الحساب، وأدخل بياناته في حقول Google Play المخصصة فقط. لا تُرسل تعليمات 41 لمراجعة 40.
+
+> On Android build 41 or later, tap EN if the welcome screen is in Arabic. Choose Continue with email and sign in with the Lorefy credentials above. These credentials are for Lorefy only. If asked, choose a display name, a unique username and reading interests, then complete setup. From Home, open Community, Explore, Library and Profile to review the app. No payment is required.
+
 ## التوقيع ومسار الاختبار
 
-1. يفتح المالك [تسجيل مطوّر Google Play](https://play.google.com/console/signup). الحساب الشخصي مناسب إذا التسجيل باسم المالك. حساب المؤسسة للجهة القانونية ويحتاج عادة رقم D‑U‑N‑S. المالك يسجّل بنفسه ويوافق على الشروط ويدفع رسم التسجيل. [دليل فتح الحساب](https://support.google.com/googleplay/android-developer/answer/6112435)
-2. في Android Studio، افتح مجلد `android`، ثم **Build → Generate Signed Bundle / APK → Android App Bundle → Create new**. اختر مكانًا خاصًا خارج المشروع لملف مفتاح الرفع. المالك يملأ الحقول وكلمات المرور بنفسه، ويترك خيار تذكّر كلمات المرور مغلقًا. احتفظ بنسخة احتياطية مشفّرة من ملف مفتاح الرفع. استخدم **Play App Signing** ودع Google يدير مفتاح التوزيع. [توثيق التوقيع](https://developer.android.com/studio/publish/app-signing#generate-key)
-3. في Play Console اختر **Create app**، وأدخل الاسم واللغة والنوع. أضف العربية والإنجليزية إلى صفحة المتجر. بعدها افتح **Testing → Closed testing** وجهّز المسار. الرفع يحتاج موافقة صريحة من المالك. [إعداد تطبيق Google Play](https://support.google.com/googleplay/android-developer/answer/9859152) و[إعداد الاختبار المغلق](https://support.google.com/googleplay/android-developer/answer/9845334)
-4. دعوة المختبرين تنتظر تأكيد المالك أن [نقل خادم مومباي](region-move-mumbai.md) انتهى. إعادة التحميل ضمن عملية النقل تمحو بيانات الاختبار المدخلة قبلها. للحساب الشخصي المنشأ بعد 13 نوفمبر 2023، يلزم 12 مختبرًا منضمّين باستمرار مدة 14 يومًا متتالية قبل طلب الوصول إلى الإنتاج. جهّز نحو 15 مختبرًا بعد إنهاء النقل حتى يبقى العدد فوق الحد عند انسحاب أحد. [متطلبات اختبار الحسابات الشخصية](https://support.google.com/googleplay/android-developer/answer/14151465)
+- استخدم تطبيق Google Play الحالي ومسار الاختبار المغلق Alpha. النسخة 40 كانت للاختبار الداخلي. احتفظ بمفتاح رفع 41 ونسخته الاحتياطية المشفّرة خارج Git. راجع حالة الإصدار في لوحة Play قبل تجهيز إصدار آخر.
+- [صفحة الانضمام](https://lorefy-beta.m-a-f-sh10.chatgpt.site/) تربط [طلبات المجموعة](https://groups.google.com/g/lorefy-android-beta/about) و[صفحة الانضمام في Google Play](https://play.google.com/apps/testing/com.lorefy.reader). القبول يدوي بحد إجمالي 15 مختبرًا عبر كل الدول. استخدم حساب Google نفسه في المجموعة والمتجر.
+- تحقّق من عدد المنضمين للاختبار ومدته داخل Play Console. راجع [متطلبات الاختبار](https://support.google.com/googleplay/android-developer/answer/14151465) قبل طلب الوصول للإنتاج.
+- [مواد المتجر المرشحة](store-assets/android) تشمل أيقونة ونسختين للغلاف و8 لقطات ونصوصًا بالعربية والإنجليزية، جُهّزت لنسخة 40. طابق المحتوى مع البناء الجاري قبل الرفع. [مصدر صفحة الانضمام](store-assets/beta-page) نسخة من الملفات المنشورة، وتحديثها في Git لا ينشر الموقع تلقائيًا.

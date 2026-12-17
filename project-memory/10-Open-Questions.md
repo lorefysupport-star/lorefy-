@@ -6,6 +6,8 @@ aliases: ["المشكلات", "النواقص", "المتبقي", "blockers"]
 ---
 # أمور لا تُغلق بالافتراض
 
+17 December 2026 · [[sessions/2026-12-17-Mobile-Handoff]] · Use android/start for com.lorefy.reader 41. The closed-test page supersedes the original internal-only plan. Confirm current Play eligibility and real-device login separately.
+
 14 December 2026 · [[sessions/2026-12-14-Apple-Beta-40]] · Verify the same-account upgrade and pending edits on Mumbai before switching accounts. Test Google and native Apple on signed Build 40. Review SDK linkage against the 13 published types, document media rights and measure the distributed download. Apple browser OAuth remains separate from the native flow.
 
 14 December 2026 · [[sessions/2026-12-14-Reader-Onboarding]] · Check provider returns, keyboard insets and VoiceOver on iPhone with a signed native build. Local onboarding checks use demo accounts.
@@ -278,3 +280,5 @@ Apple server configuration, physical-device acceptance and installed-client
 release delivery remain open. Applied SQL history is preserved, not replayed.
 
 2026-10-30: [[sessions/2026-10-30-Search-Audit]] resolves reproduced source/index/API/UI/character inefficiencies and hidden All-format error states. Live primary search probes return valid200; GoogleBooks429quota remains, and optional bibliography providers remain gated. Gateway source still needs separately authorized deployment; installed-native/device, peak-load, unreviewed metadata and20s stalled-shard queue limits remain open.
+
+15 December 2026 · [[sessions/2026-12-15-Android-Beta-40]] · Android 40 com.lorefy.reader signed locally. Google sign-in, synced library, completed chapters and share cancellation checked on emulator. Play internal release 40 active for the owner only. Invite acceptance and physical Play sign-in remain open.
