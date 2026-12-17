@@ -9,10 +9,12 @@ const sources=['package.json','AGENTS.md','index.html','sw.js','modules/lorefy-f
 const sourceGroups={Modules:['modules'],Styles:['styles'],Backend:['backend','auth','monitoring'],Tooling:['tools','scripts'],Tests:['tests','qa'],Docs:['docs'],Database:['supabase/migrations','supabase/functions','supabase/tests'],Native:['ios/App/App','ios/App/CapApp-SPM'],Shell:[]};
 const extensions=new Set(['.js','.mjs','.cjs','.css','.md','.ts','.swift','.sql','.html','.ps1','.sh','.plist','.entitlements','.xcprivacy']);
 const excludedFolders=new Set(['node_modules','public','dist','vendor','archives','build34','attachments','performance']);
-const shellSources=['README.md','AGENTS.md','package.json','package-lock.json','index.html','sw.js','phone-preview.html','app.json','eas.json','capacitor.config.json','Start-Lorefy.ps1','config/lorefy-runtime.js','config/lorefy-config.js','uploads/files/lorefy-app.js','uploads/files/lorefy-enrich.js','ios/App/App.xcodeproj/project.pbxproj'];
+const shellSources=['README.md','CLAUDE-HANDOFF.md','ANDROID-HANDOFF.md','android/app/build.gradle','android/app/src/main/AndroidManifest.xml','AGENTS.md','package.json','package-lock.json','index.html','sw.js','phone-preview.html','app.json','eas.json','capacitor.config.json','Start-Lorefy.ps1','config/lorefy-runtime.js','config/lorefy-config.js','uploads/files/lorefy-app.js','uploads/files/lorefy-enrich.js','ios/App/App.xcodeproj/project.pbxproj'];
 const generatedMarker='<!-- project-memory:generated -->';
 export const coreNotes=['00-Home.md','01-Project.md','02-Architecture.md','03-Working-Agreement.md','04-Current-State.md','05-Verification.md','06-Known-Risks.md'];
-const hash=value=>createHash('sha256').update(value).digest('hex');
+// Git may check out the same text with CRLF on Windows and LF on macOS.
+const canonicalText=text=>text.replace(/\r\n/g,'\n');
+const hash=value=>createHash('sha256').update(typeof value==='string'?canonicalText(value):value).digest('hex');
 const git=(root,args)=>{try{return execFileSync('git',args,{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();}catch{return 'unavailable';}};
 async function optional(file){try{const s=await lstat(file);if(s.isSymbolicLink())throw Error('Symlink is not allowed: '+file);return await readFile(file,'utf8');}catch(e){if(e.code==='ENOENT')return null;throw e;}}
 async function ensureVault(root){const vault=path.join(root,'project-memory');await mkdir(vault,{recursive:true});if((await lstat(vault)).isSymbolicLink())throw Error('Vault must not be a symlink');return vault;}
@@ -24,8 +26,8 @@ export async function inventorySources(root=projectRoot){
   const file=path.join(root,name);let info;
   try{info=await lstat(file);}catch(e){if(e.code==='ENOENT')return;throw e;}
   if(info.isSymbolicLink()||!info.isFile()||!await inside(file))return;
-  const content=await readFile(file);
-  files.push({path:name.replaceAll('\\','/'),area,bytes:info.size,sha256:hash(content)});
+  const content=Buffer.from(canonicalText(await readFile(file,'utf8')));
+  files.push({path:name.replaceAll('\\','/'),area,bytes:content.length,sha256:hash(content)});
  }
  async function walk(name,area){
   const folder=path.join(root,name);let info;
@@ -81,7 +83,7 @@ export async function refresh(root=projectRoot,verifiedAt=new Date().toISOString
   'Excluded: bulk catalog/media, credentials, environment files, dependencies, generated native web assets, frozen archives, and handoff snapshots.','',
   '[[00-Home]] | [[02-Architecture]] | [[04-Current-State]]',''].join('\n');
  for(const area of Object.keys(sourceGroups))outputs[`generated/Source-${area}.md`]=[...header,`# ${area} Source Inventory`,'',
-  'Paths and sizes only. Inclusion does not mean the file was semantically reviewed or the feature was tested.','',
+  'Paths and UTF-8 sizes with LF line endings. Inclusion does not mean the file was semantically reviewed or the feature was tested.','',
   ...state.inventory.filter(f=>f.area===area).map(f=>`- [${f.path}](../../${f.path}) (${f.bytes} bytes)`),'',
   '[[07-Source-Atlas]] | [[00-Home]]',''].join('\n');
  const mapRaw=await optional(path.join(vault,'brain-map.json'));
