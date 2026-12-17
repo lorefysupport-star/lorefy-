@@ -4,6 +4,8 @@
 
 # Lorefy | لورفاي
 
+> **[تسليم Claude · الإصدار 41](CLAUDE-HANDOFF.md)** · هذا فرع الآيفون والآيباد. [افتح فرع أندرويد](https://github.com/lorefysupport-star/lorefy-/tree/android/start).
+
 تطبيق عربي وإنجليزي لتنظيم قراءاتك، واكتشاف أعمال جديدة، ومشاركة مراجعاتك مع القرّاء. يجمع المانجا، المانهوا، المانهوا الصينية، الكوميكس، الروايات والكتب في مكتبة واحدة.
 
 A bilingual reading companion for discovering works, tracking progress, reviewing titles, and sharing your reading profile.

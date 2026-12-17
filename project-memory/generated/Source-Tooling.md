@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-14T18:05:06.207Z
-Source commit: 644737cdcdb849914dcacebd0cb6d186064360fd
+Observed: 2026-12-17T06:24:48.023Z
+Source commit: 334a795c1f0c4062973291f6dd4fd575fea51ba6
 
 # Tooling Source Inventory
 
@@ -13,7 +13,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [scripts/upload-asc-build.mjs](../../scripts/upload-asc-build.mjs) (9284 bytes)
 - [tools/align-native-capacitor.mjs](../../tools/align-native-capacitor.mjs) (1275 bytes)
 - [tools/anilist.cjs](../../tools/anilist.cjs) (801 bytes)
-- [tools/apple-release-audit.mjs](../../tools/apple-release-audit.mjs) (5830 bytes)
+- [tools/apple-release-audit.mjs](../../tools/apple-release-audit.mjs) (7480 bytes)
 - [tools/arabic-open-catalog-core.js](../../tools/arabic-open-catalog-core.js) (9468 bytes)
 - [tools/audit-arabic-library.js](../../tools/audit-arabic-library.js) (3786 bytes)
 - [tools/audit-library-coverage.js](../../tools/audit-library-coverage.js) (3684 bytes)
@@ -65,6 +65,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/lorefy-performance-local.js](../../tools/lorefy-performance-local.js) (1991 bytes)
 - [tools/pack-native-catalog.mjs](../../tools/pack-native-catalog.mjs) (3662 bytes)
 - [tools/patch-account-boundaries.js](../../tools/patch-account-boundaries.js) (4738 bytes)
+- [tools/patch-admob-privacy.mjs](../../tools/patch-admob-privacy.mjs) (1271 bytes)
 - [tools/patch-apple-sign-in.mjs](../../tools/patch-apple-sign-in.mjs) (3208 bytes)
 - [tools/patch-artwork-picker.mjs](../../tools/patch-artwork-picker.mjs) (1995 bytes)
 - [tools/patch-banner-preview.mjs](../../tools/patch-banner-preview.mjs) (1745 bytes)
@@ -107,7 +108,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tools/patch-work-studio.mjs](../../tools/patch-work-studio.mjs) (2272 bytes)
 - [tools/prebuild-http-audit.mjs](../../tools/prebuild-http-audit.mjs) (4629 bytes)
 - [tools/prepare-ios-local-profile.mjs](../../tools/prepare-ios-local-profile.mjs) (655 bytes)
-- [tools/prepare-ios-web.mjs](../../tools/prepare-ios-web.mjs) (6482 bytes)
+- [tools/prepare-ios-web.mjs](../../tools/prepare-ios-web.mjs) (6241 bytes)
 - [tools/prepare-xtool.mjs](../../tools/prepare-xtool.mjs) (7725 bytes)
 - [tools/project-memory.mjs](../../tools/project-memory.mjs) (18809 bytes)
 - [tools/reclassify-bulk-library.js](../../tools/reclassify-bulk-library.js) (1167 bytes)

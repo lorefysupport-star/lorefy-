@@ -3,21 +3,22 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-14T18:05:06.207Z
-Source commit: 644737cdcdb849914dcacebd0cb6d186064360fd
+Observed: 2026-12-17T06:24:48.023Z
+Source commit: 334a795c1f0c4062973291f6dd4fd575fea51ba6
 
 # Docs Source Inventory
 
 Paths and sizes only. Inclusion does not mean the file was semantically reviewed or the feature was tested.
 
-- [docs/ANDROID-CODEX-HANDOFF.md](../../docs/ANDROID-CODEX-HANDOFF.md) (7150 bytes)
+- [docs/ANDROID-CODEX-HANDOFF.md](../../docs/ANDROID-CODEX-HANDOFF.md) (7307 bytes)
 - [docs/ANDROID-PLAY-CLOSED-TEST.md](../../docs/ANDROID-PLAY-CLOSED-TEST.md) (10437 bytes)
 - [docs/ANIMATED_PROFILE_FRAME_AUTHORING.md](../../docs/ANIMATED_PROFILE_FRAME_AUTHORING.md) (3880 bytes)
-- [docs/APP_PRIVACY_ANSWERS.md](../../docs/APP_PRIVACY_ANSWERS.md) (4017 bytes)
-- [docs/APP_REVIEW_NOTES.md](../../docs/APP_REVIEW_NOTES.md) (2040 bytes)
+- [docs/APP_PRIVACY_ANSWERS.md](../../docs/APP_PRIVACY_ANSWERS.md) (4308 bytes)
+- [docs/APP_REVIEW_NOTES.md](../../docs/APP_REVIEW_NOTES.md) (2338 bytes)
 - [docs/APP_UPDATE_2026-10-14.md](../../docs/APP_UPDATE_2026-10-14.md) (1295 bytes)
-- [docs/app-store-metadata.md](../../docs/app-store-metadata.md) (1155 bytes)
+- [docs/app-store-metadata.md](../../docs/app-store-metadata.md) (4008 bytes)
 - [docs/app-store-submission.md](../../docs/app-store-submission.md) (3528 bytes)
+- [docs/APPLE_RELEASE_CHECKS.md](../../docs/APPLE_RELEASE_CHECKS.md) (10195 bytes)
 - [docs/ARABIC_LIBRARY_BREADTH_2026-10-08.md](../../docs/ARABIC_LIBRARY_BREADTH_2026-10-08.md) (10797 bytes)
 - [docs/ARABIC_LIBRARY_REPAIR_2026-10-08.md](../../docs/ARABIC_LIBRARY_REPAIR_2026-10-08.md) (13346 bytes)
 - [docs/AUTH_RECOVERY_BUILD32.md](../../docs/AUTH_RECOVERY_BUILD32.md) (5570 bytes)
@@ -44,7 +45,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [docs/COMMUNITY_CONTINUITY_2026-11-13.md](../../docs/COMMUNITY_CONTINUITY_2026-11-13.md) (4244 bytes)
 - [docs/COMMUNITY_TIMELINE_2026-11-01.md](../../docs/COMMUNITY_TIMELINE_2026-11-01.md) (13702 bytes)
 - [docs/COMMUNITY_VISUAL_QA_2026-10-03.md](../../docs/COMMUNITY_VISUAL_QA_2026-10-03.md) (2676 bytes)
-- [docs/CONTENT_RIGHTS_AUDIT.md](../../docs/CONTENT_RIGHTS_AUDIT.md) (2081 bytes)
+- [docs/CONTENT_RIGHTS_AUDIT.md](../../docs/CONTENT_RIGHTS_AUDIT.md) (9214 bytes)
 - [docs/CRAFTED_FRAMES_ARTWORK.md](../../docs/CRAFTED_FRAMES_ARTWORK.md) (938 bytes)
 - [docs/CRAFTED_FRAMES_INTEGRATION_2026-11-05.md](../../docs/CRAFTED_FRAMES_INTEGRATION_2026-11-05.md) (3152 bytes)
 - [docs/CUSTOM_APPEARANCE_FRAME_FIT_2026-10-09.md](../../docs/CUSTOM_APPEARANCE_FRAME_FIT_2026-10-09.md) (4114 bytes)
@@ -114,8 +115,8 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [docs/public-appearance-audit.md](../../docs/public-appearance-audit.md) (3003 bytes)
 - [docs/QUARTER_RATINGS_VERIFICATION_2026-10-07.md](../../docs/QUARTER_RATINGS_VERIFICATION_2026-10-07.md) (3744 bytes)
 - [docs/region-move-mumbai.md](../../docs/region-move-mumbai.md) (6929 bytes)
-- [docs/RELEASE_BLOCKERS.md](../../docs/RELEASE_BLOCKERS.md) (6407 bytes)
-- [docs/RELEASE_OWNER_ACTIONS.md](../../docs/RELEASE_OWNER_ACTIONS.md) (6190 bytes)
+- [docs/RELEASE_BLOCKERS.md](../../docs/RELEASE_BLOCKERS.md) (6892 bytes)
+- [docs/RELEASE_OWNER_ACTIONS.md](../../docs/RELEASE_OWNER_ACTIONS.md) (5506 bytes)
 - [docs/REMAINING_BETA_PROGRESS_2026-10-04.md](../../docs/REMAINING_BETA_PROGRESS_2026-10-04.md) (2873 bytes)
 - [docs/RUNTIME_CLEANUP_2026-10-18.md](../../docs/RUNTIME_CLEANUP_2026-10-18.md) (5819 bytes)
 - [docs/SEARCH_AUDIT_2026-10-30.md](../../docs/SEARCH_AUDIT_2026-10-30.md) (12030 bytes)
@@ -131,7 +132,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [docs/SUPABASE_PRO_OPTIMIZATION_2026-10-29.md](../../docs/SUPABASE_PRO_OPTIMIZATION_2026-10-29.md) (7886 bytes)
 - [docs/TESTER_LAB_LANGUAGE_AUDIT_2026-10-09.md](../../docs/TESTER_LAB_LANGUAGE_AUDIT_2026-10-09.md) (4684 bytes)
 - [docs/THEME_CONTRAST_2026-11-12.md](../../docs/THEME_CONTRAST_2026-11-12.md) (3041 bytes)
-- [docs/UGC_MODERATION_RUNBOOK.md](../../docs/UGC_MODERATION_RUNBOOK.md) (1633 bytes)
+- [docs/UGC_MODERATION_RUNBOOK.md](../../docs/UGC_MODERATION_RUNBOOK.md) (1680 bytes)
 - [docs/UI_AUDIT_2026-09-25.md](../../docs/UI_AUDIT_2026-09-25.md) (2398 bytes)
 - [docs/WORK_CINEMA_QA.md](../../docs/WORK_CINEMA_QA.md) (4779 bytes)
 - [docs/WORK_LOOTD_2026-11-11.md](../../docs/WORK_LOOTD_2026-11-11.md) (4617 bytes)

@@ -6,6 +6,10 @@ aliases: ["آيفون", "بيلد", "تست فلاي", "ios", "TestFlight", "saf
 ---
 # غلاف iOS والتحزيم
 
+17 December 2026 · [[sessions/2026-12-17-Mobile-Handoff]] · iOS 41 production-mode source on main. The strict Apple gate still reports 11 open checks, including revocation, content permissions, live policies and device evidence.
+
+15 December 2026 · [[sessions/2026-12-15-Apple-Store-41]] · Supersedes beta configuration for the 41 source candidate only. The last archive inspected is 40. Re-run tools/apple-evidence.py and apple:audit:strict for a signed candidate.
+
 [[sessions/2026-12-14-Apple-Beta-40]] records the current iOS build, repeatable
 catalog preparation, simulator checks, dependency audit and remaining evidence
 needed from the service and a signed device. It also records the internal
@@ -65,3 +69,6 @@ Capacitor copy/sync → `ios/App/App/public/` → Xcode/EAS → معالجة App
 [[systems/Community-Notifications]] | [[11-Organization-Plan]]
 
 - [[bugs/LF-048-Test-Preparation-Isolation]]: اختبار إعدادات native ينفذ projection المحدود دون تجهيز المشروع أو توليد الكتالوج؛ [[sessions/2026-10-17-Test-Preparation-Isolation]]. فحص parity الفعلي باقٍ.
+
+- [[sessions/2026-12-15-Apple-Store-41|iOS 41]] افصل ZIP صفحات الدعم العامة عن مستندات المراجعة الداخلية. تحقّق من نوع HTML في الروابط المنشورة قبل اعتمادها.
+- [[sessions/2026-12-15-Apple-Store-41|iOS 41]] تحقق من تشغيل tools/patch-admob-privacy.mjs عند مزامنة iOS ومن خلو سجل المكافآت من معرّفات التحقق في النسخة الموقّعة.

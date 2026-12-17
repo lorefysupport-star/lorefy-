@@ -6,6 +6,10 @@ aliases: ["رواية التطبيق", "قصة Lorefy", "المسار الكام
 ---
 # رواية Lorefy من البداية إلى الحالة الحالية
 
+17 December 2026 · [[sessions/2026-12-17-Mobile-Handoff]] · iOS 41 production-mode source on main. The strict Apple gate still reports 11 open checks, including revocation, content permissions, live policies and device evidence.
+
+15 December 2026 · [[sessions/2026-12-15-Apple-Store-41]] · The owner retired subscriptions and kept ad-funded Ink. iOS now accepts sign-in for existing password accounts.
+
 14 December 2026 · [[sessions/2026-12-14-Reader-Onboarding]] · Lorefy now previews reader identity before the three questions and restores unfinished choices for the same reader.
 
 14 December 2026 · [[sessions/2026-12-14-Feather-Ratings]] · The reader selected one theme-coloured feather in place of star controls and exported score marks.
@@ -1287,3 +1291,6 @@ Apple server configuration, physical-device acceptance and installed-client
 release delivery remain open. Applied SQL history is preserved, not replayed.
 
 2026-10-30: [[sessions/2026-10-30-Search-Audit]] records the owner-requested three-agent search audit on latestmain6781dcf. Removes repeated index/cache/render work, repairs aliases/types/partial failures and the All/الكل integration mismatch.3111 source tests and local8-format/AR/EN browser checks pass;11/12publicprobesvalid, Googlequota remains. Source push is authorized; native/service deployment remains separate.
+
+- [[sessions/2026-12-15-Apple-Store-41|iOS 41]] أضيفت نصوص إنجليزية ومصادر الفهرس وبلاغات الحقوق وفحص نوع استجابة صفحات الدعم.
+- [[sessions/2026-12-15-Apple-Store-41|iOS 41]] فصل فحص ١٦ ديسمبر نجاح الدخول عن حفظ التفويض. عُدّلت إعادة المحاولة وإرشادات ما بعد الحذف في المصدر فقط.

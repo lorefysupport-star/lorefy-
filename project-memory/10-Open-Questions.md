@@ -6,6 +6,10 @@ aliases: ["المشكلات", "النواقص", "المتبقي", "blockers"]
 ---
 # أمور لا تُغلق بالافتراض
 
+17 December 2026 · [[sessions/2026-12-17-Mobile-Handoff]] · iOS 41 production-mode source on main. The strict Apple gate still reports 11 open checks, including revocation, content permissions, live policies and device evidence.
+
+15 December 2026 · [[sessions/2026-12-15-Apple-Store-41]] · Still open: catalog permissions, live policy, privacy and ad configuration, review credentials, signed-device and moderation evidence, and store fields.
+
 14 December 2026 · [[sessions/2026-12-14-Apple-Beta-40]] · Verify the same-account upgrade and pending edits on Mumbai before switching accounts. Test Google and native Apple on signed Build 40. Review SDK linkage against the 13 published types, document media rights and measure the distributed download. Apple browser OAuth remains separate from the native flow.
 
 14 December 2026 · [[sessions/2026-12-14-Reader-Onboarding]] · Check provider returns, keyboard insets and VoiceOver on iPhone with a signed native build. Local onboarding checks use demo accounts.
@@ -278,3 +282,6 @@ Apple server configuration, physical-device acceptance and installed-client
 release delivery remain open. Applied SQL history is preserved, not replayed.
 
 2026-10-30: [[sessions/2026-10-30-Search-Audit]] resolves reproduced source/index/API/UI/character inefficiencies and hidden All-format error states. Live primary search probes return valid200; GoogleBooks429quota remains, and optional bibliography providers remain gated. Gateway source still needs separately authorized deployment; installed-native/device, peak-load, unreviewed metadata and20s stalled-shard queue limits remain open.
+
+- [[sessions/2026-12-15-Apple-Store-41|iOS 41]] هل حُدّث رابط آبل من المشروع السابق وطُوبقت حقول الخصوصية مع الأرشيف النهائي؟
+- [[sessions/2026-12-15-Apple-Store-41|iOS 41]] هل حُفظ تفويض Apple بعد ضبط إعدادات مومباي واختُبر إبطاله عند حذف حساب تجريبي من جهاز موقّع؟

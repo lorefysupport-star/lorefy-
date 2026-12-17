@@ -1,6 +1,8 @@
 # Handoff: Android version of Lorefy (2026-12-08)
 
-**Current handoff (2026-12-11):** See [Codex → Claude](docs/ANDROID-CODEX-HANDOFF.md) for the implemented Android build, test results, and next steps. The sections below preserve the original Android brief and owner rules. Read `AGENTS.md`, `PROJECT_MAP.md` and `project-memory/13-Project-Story.md` before changing the project.
+**Start with [the Build 41 handoff](CLAUDE-HANDOFF.md).** The owner rules below still apply. Android uses com.lorefy.reader on android/start.
+
+**Historical handoff (2026-12-11)** See [Codex → Claude](docs/ANDROID-CODEX-HANDOFF.md) for the implemented Android build, test results, and next steps. The sections below preserve the original Android brief and owner rules. Read `AGENTS.md`, `PROJECT_MAP.md` and `project-memory/13-Project-Story.md` before changing the project.
 
 ## Branch (decided by the owner, 2026-12-08)
 

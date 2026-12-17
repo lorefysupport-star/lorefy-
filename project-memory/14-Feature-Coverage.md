@@ -6,6 +6,10 @@ aliases: ["كل المزايا", "التغطية", "الميزات", "feature co
 ---
 # مصفوفة تغطية التطبيق
 
+17 December 2026 · [[sessions/2026-12-17-Mobile-Handoff]] · iOS 41 production-mode source on main. The strict Apple gate still reports 11 open checks, including revocation, content permissions, live policies and device evidence.
+
+15 December 2026 · [[sessions/2026-12-15-Apple-Store-41]] · [iOS authentication](../tests/ios-existing-login.test.js), [subscription removal](../tests/premium-preview.test.js), [reward checks](../tests/admob-reward.test.js) and [launch checks](../docs/RELEASE_OWNER_ACTIONS.md).
+
 14 December 2026 · [[sessions/2026-12-14-Reader-Onboarding]] · [Registration browser checks](../qa/signup-browser.cjs) cover Arabic and English reader setup, navigation, selection limits and draft ownership.
 
 14 December 2026 · [[sessions/2026-12-14-Feather-Ratings]] · [Export checks](../tests/share-frames.test.js) cover all 13 review layouts in Arabic and English, including hidden, fractional and zero ratings.
@@ -1104,3 +1108,6 @@ Apple server configuration, physical-device acceptance and installed-client
 release delivery remain open. Applied SQL history is preserved, not replayed.
 
 2026-10-30 search coverage: [[sessions/2026-10-30-Search-Audit]] maps worker/fallback/index, API/cache/type/alias integrity, global/format/People render lifecycle and character picker to54new regressions and3111full checks. Real-catalog hashes retained; local browser covers8formats and AR/EN partial/retry. Googlequota, optional-provider production gates, device and broader data-quality acceptance remain open.
+
+- [[sessions/2026-12-15-Apple-Store-41|iOS 41]] اختبر التنقّل من الشروط إلى بلاغات الحقوق باللغتين قبل الإصدار.
+- [[sessions/2026-12-15-Apple-Store-41|iOS 41]] افحص منع ضغطات إعلان المكافأة المتكررة وتبديل الحساب أثناء الموافقة، وظهور إرشاد فصل Apple مرة واحدة باللغتين.
