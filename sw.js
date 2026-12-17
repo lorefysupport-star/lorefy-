@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v774-beta-fixes-01';
+const CACHE = 'lorefy-v775-beta-fixes-02';
 const freshAssetPaths = [
   '/launch/decorations/live/',
   '/launch/decorations/studio/',
@@ -153,7 +153,7 @@ const CORE = [
   './modules/lorefy-product-core.js?v=20261213-visitor-01',
   './modules/lorefy-catalog-requests.js?v=20261025-open-catalog',
   './modules/lorefy-product-tools.js?v=20261213-unity-01',
-  './modules/lorefy-author-page.js?v=20261214-share-03',
+  './modules/lorefy-author-page.js?v=20261218-beta-fixes-02',
   './modules/lorefy-updates.js?v=20261204-updates-v1',
   './modules/lorefy-user-discovery.js?v=20261213-portrait-02',
   './modules/lorefy-preview-cleanup.js?v=20261001-prebuild-v1',
@@ -165,7 +165,7 @@ const CORE = [
   './modules/lorefy-comics-taxonomy.js?v=20261212-smooth-01',
   './uploads/lorefy-catalog-quality.js?v=20261203-catalog-gcd-v1',
   './modules/lorefy-bibliographic-overrides.js?v=20261206-speed-v1',
-  './modules/lorefy-character-system.js?v=20261214-interface-01',
+  './modules/lorefy-character-system.js?v=20261218-beta-fixes-02',
   './modules/lorefy-v2.js?v=20261213-unity-01',
   './modules/lorefy-ui-runtime.js?v=20261019-render-recovery-v1',
   './vendor/react.production.min.js',
@@ -193,7 +193,7 @@ const CORE = [
   './styles/lorefy-public-profile.css?v=20261214-interface-01',
   './styles/lorefy-visual-polish.css?v=20260930-reference-v2',
   './modules/lorefy-public-appearance.js?v=20261213-portrait-02',
-  './modules/lorefy-public-profile.js?v=20261218-beta-fixes-01',
+  './modules/lorefy-public-profile.js?v=20261218-beta-fixes-02',
   './modules/lorefy-community.js?v=20261214-share-03',
   './modules/lorefy-home-rails.js?v=20261214-interface-01',
   './modules/lorefy-page-refresh.js?v=20261212-smooth-01',
@@ -230,7 +230,7 @@ const CORE = [
   './styles/lorefy-profile-header.css?v=20261214-ink-02',
   './modules/lorefy-profile-header.js?v=20261214-interface-01',
   './modules/lorefy-taste-mix.js?v=20261211-taste-mix-v1',
-  './uploads/files/lorefy-app.js?v=20261218-beta-fixes-01',
+  './uploads/files/lorefy-app.js?v=20261218-beta-fixes-02',
   './modules/lorefy-catalog-detail-cache.js?v=20260924-catalog-search-v1',
   './modules/lorefy-open-catalog.js?v=20261025-open-catalog-search-audit-v2',
   './modules/lorefy-api-catalog.js?v=20261214-interface-01',

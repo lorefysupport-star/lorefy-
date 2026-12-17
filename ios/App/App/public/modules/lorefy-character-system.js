@@ -91,9 +91,13 @@
     }
   }
 
+  // The cast cache is large and read once per work; parse it again only when the stored text changes.
+  var cacheText = null, cacheValue = null;
   function readCache() {
     try {
-      var cache = safeJson(global.localStorage && global.localStorage.getItem(CACHE_KEY), {});
+      var text = global.localStorage && global.localStorage.getItem(CACHE_KEY);
+      if (cacheValue && text === cacheText) return cacheValue;
+      var cache = safeJson(text, {});
       if (typeof cache !== "object" || Array.isArray(cache)) return {};
       Object.keys(cache).forEach(function (id) {
         var entry = cache[id];
@@ -101,6 +105,7 @@
           return !character || typeof character !== "object" || Array.isArray(character);
         })) delete cache[id];
       });
+      cacheText = text; cacheValue = cache;
       return cache;
     } catch (e) {
       return {};
@@ -109,8 +114,12 @@
 
   function writeCache(cache) {
     try {
-      if (global.localStorage) global.localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
-    } catch (e) {}
+      if (global.localStorage) {
+        var text = JSON.stringify(cache);
+        global.localStorage.setItem(CACHE_KEY, text);
+        cacheText = text; cacheValue = cache;
+      }
+    } catch (e) { cacheText = cacheValue = null; }
   }
 
 

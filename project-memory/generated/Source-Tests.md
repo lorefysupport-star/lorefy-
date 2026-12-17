@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-17T21:30:37.606Z
-Source commit: 99b2fb9ccb9c87bdd6bb33a0db8308ea3232f994
+Observed: 2026-12-17T22:00:27.423Z
+Source commit: 63b7112fc3974dacee79f2eb438d9c7213d85ca2
 
 # Tests Source Inventory
 
@@ -96,7 +96,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/auth-flow-design.test.js](../../tests/auth-flow-design.test.js) (1274 bytes)
 - [tests/auth-production-guard.test.js](../../tests/auth-production-guard.test.js) (11822 bytes)
 - [tests/author-bibliography.test.js](../../tests/author-bibliography.test.js) (2370 bytes)
-- [tests/author-page.test.js](../../tests/author-page.test.js) (14788 bytes)
+- [tests/author-page.test.js](../../tests/author-page.test.js) (14981 bytes)
 - [tests/banner-repairs.test.js](../../tests/banner-repairs.test.js) (3475 bytes)
 - [tests/beta-catalog-safety.test.js](../../tests/beta-catalog-safety.test.js) (2851 bytes)
 - [tests/beta-final-recovery.test.js](../../tests/beta-final-recovery.test.js) (2356 bytes)
@@ -171,7 +171,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/character-provider-body.test.js](../../tests/character-provider-body.test.js) (5058 bytes)
 - [tests/character-rating-summary.test.js](../../tests/character-rating-summary.test.js) (2817 bytes)
 - [tests/character-search-lifecycle.test.js](../../tests/character-search-lifecycle.test.js) (11125 bytes)
-- [tests/character-search-work-budget.test.js](../../tests/character-search-work-budget.test.js) (2840 bytes)
+- [tests/character-search-work-budget.test.js](../../tests/character-search-work-budget.test.js) (3655 bytes)
 - [tests/character-share-media.test.js](../../tests/character-share-media.test.js) (8233 bytes)
 - [tests/character-studio-actions.test.js](../../tests/character-studio-actions.test.js) (1423 bytes)
 - [tests/cinema-workflow.test.js](../../tests/cinema-workflow.test.js) (6017 bytes)
@@ -293,7 +293,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/library-view.test.js](../../tests/library-view.test.js) (3078 bytes)
 - [tests/library-views.test.js](../../tests/library-views.test.js) (7396 bytes)
 - [tests/list-portrait-media.test.js](../../tests/list-portrait-media.test.js) (3693 bytes)
-- [tests/literary-character-images.test.js](../../tests/literary-character-images.test.js) (32805 bytes)
+- [tests/literary-character-images.test.js](../../tests/literary-character-images.test.js) (32807 bytes)
 - [tests/loading-speed.test.js](../../tests/loading-speed.test.js) (3330 bytes)
 - [tests/local-redesign-gate.test.js](../../tests/local-redesign-gate.test.js) (1921 bytes)
 - [tests/localization-audit.test.js](../../tests/localization-audit.test.js) (3636 bytes)
@@ -393,7 +393,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/reading-metrics-stability.test.js](../../tests/reading-metrics-stability.test.js) (2664 bytes)
 - [tests/reading-session-ui.test.js](../../tests/reading-session-ui.test.js) (2211 bytes)
 - [tests/reading-status-policy.test.js](../../tests/reading-status-policy.test.js) (2286 bytes)
-- [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6121 bytes)
+- [tests/reading-terminology.test.js](../../tests/reading-terminology.test.js) (6154 bytes)
 - [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (9800 bytes)
 - [tests/recap-integrity.test.js](../../tests/recap-integrity.test.js) (2230 bytes)
 - [tests/region-move-media-links.test.js](../../tests/region-move-media-links.test.js) (973 bytes)
@@ -467,7 +467,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/ui-coherence.test.js](../../tests/ui-coherence.test.js) (2423 bytes)
 - [tests/ui-consistency-phase-one.test.js](../../tests/ui-consistency-phase-one.test.js) (3422 bytes)
 - [tests/ui-finish-pass.test.js](../../tests/ui-finish-pass.test.js) (2389 bytes)
-- [tests/ui-placement.test.js](../../tests/ui-placement.test.js) (25099 bytes)
+- [tests/ui-placement.test.js](../../tests/ui-placement.test.js) (25677 bytes)
 - [tests/ui-profile-discover-polish.test.js](../../tests/ui-profile-discover-polish.test.js) (3647 bytes)
 - [tests/ui-unity.test.js](../../tests/ui-unity.test.js) (5697 bytes)
 - [tests/updates.test.js](../../tests/updates.test.js) (8613 bytes)

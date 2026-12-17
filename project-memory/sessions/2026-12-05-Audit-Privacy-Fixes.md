@@ -713,3 +713,11 @@ approved a mockup plus a gaming-app reference (upcoming, new releases, friends, 
 - Google OAuth: the pending marker survives the 1s dismissal cancel, so a late Android callback still signs in.
 - Versions `?v=20261218-beta-fixes-01`, CACHE `lorefy-v774-beta-fixes-01` (rebased onto the Dec 14 interface work). Full suite 3922/3922.
 - Not done (need a phone): list edit, Premium exit, top-characters freeze, author-page back, light-theme review card colors, two-device merge toast.
+
+## 2026-12-18 — Beta fixes, part 2 (phone-only items)
+- Premium sheet: role=dialog + aria-modal and a 44px close button labelled إغلاق/Close, so Android Back closes it (Kung was stuck).
+- Character cast cache (`lorefy.characterCastCache.v20`, ~800 KB) is now parsed once per stored text instead of once per work; the top-characters search froze on slow phones (i.fp1).
+- Back from a work opened on an author page returns to that author (`LorefyAuthorPage.returnFromWork`, called by the work page back button).
+- Reader profile reviews keep the viewer's theme tokens when the owner's theme is the opposite (dark text on a dark owner profile).
+- List edit opened fine in the preview; the 2-item list animation, the instant-notification button animation and the two-device message were not reproduced and need the testers' videos.
+- Versions `?v=20261218-beta-fixes-02` for author-page, character-system, public-profile and lorefy-app; CACHE `lorefy-v775-beta-fixes-02`. Full suite 3925/3925.
