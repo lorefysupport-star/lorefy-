@@ -212,3 +212,17 @@ test('every unit-test command documented in the feature router names an existing
  assert.ok(names.length>=20);
  for(const name of names)await fs.access(path.join(root,name));
 });
+test('mobile handoff fingerprints survive LF and CRLF checkouts but detect native changes',async t=>{
+ const api=await load(),root=await fixture(t);
+ const files=['index.html','CLAUDE-HANDOFF.md','android/app/build.gradle','android/app/src/main/AndroidManifest.xml'];
+ await fs.mkdir(path.join(root,'android/app/src/main'),{recursive:true});
+ for(const file of files)await fs.writeFile(path.join(root,file),'لورفاي\n41\n');
+ await api.refresh(root);
+ for(const file of [...files,'project-memory/04-Current-State.md']){
+  const name=path.join(root,file);
+  await fs.writeFile(name,(await fs.readFile(name,'utf8')).replace(/\n/g,'\r\n'));
+ }
+ assert.equal((await api.checkFreshness(root)).fresh,true);
+ await fs.appendFile(path.join(root,'android/app/build.gradle'),'versionCode 42\n');
+ assert.deepEqual((await api.checkFreshness(root)).changedSources.modified,['android/app/build.gradle']);
+});
