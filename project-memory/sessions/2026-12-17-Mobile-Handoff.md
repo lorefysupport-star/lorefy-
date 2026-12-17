@@ -15,3 +15,5 @@ Clean Git export with npm ci and android:sync passed 3958 Node tests. qa/mobile-
 A clean JDK 21 Gradle debug build and lint completed with 0 errors and 22 warnings. The APK contained the expected 1067 public web assets. No new release signing or upload. See [closed testing](../../docs/ANDROID-PLAY-CLOSED-TEST.md).
 
 [[10-Open-Questions]] · [[13-Project-Story]] · [[14-Feature-Coverage]] · [[systems/Native-Release]]
+
+After the portability fix, 3959 tests passed with no skips. The handoff index normalizes CRLF and LF and includes the Android manifest, Gradle settings and Claude guide. Keep generated indexes in a separate memory-only commit.
