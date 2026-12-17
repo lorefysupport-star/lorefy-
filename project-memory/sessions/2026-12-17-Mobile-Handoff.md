@@ -15,3 +15,5 @@ Clean Git export with npm ci and ios:sync passed 3957 Node tests. qa/mobile-sign
 The 1066 iOS public files matched a fresh sync after normalizing text line endings. Sample phone and tablet viewports covered the deletion notice, invalid sign-in, navigation and support pages. The last signed build inspected previously was 40. See [Apple checks](../../docs/APPLE_RELEASE_CHECKS.md).
 
 [[10-Open-Questions]] · [[13-Project-Story]] · [[14-Feature-Coverage]] · [[systems/Native-Release]]
+
+After the portability fix, 3958 tests passed with no skips. The handoff index normalizes CRLF and LF and includes the Android manifest, Gradle settings and Claude guide. Keep generated indexes in a separate memory-only commit.
