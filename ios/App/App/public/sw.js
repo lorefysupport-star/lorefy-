@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v776-beta-fixes-03';
+const CACHE = 'lorefy-v777-beta-fixes-04';
 const freshAssetPaths = [
   '/launch/decorations/live/',
   '/launch/decorations/studio/',
@@ -105,7 +105,7 @@ const CORE = [
   './modules/lorefy-ads.js?v=20261208-android-beta-v1',
   './modules/lorefy-preview-readers.js?v=20261101-preview-stability-v1',
  './styles/lorefy-profile-sections.css?v=20261214-interface-01',
-  './modules/lorefy-profile-sections.js?v=20261218-beta-fixes-03',
+  './modules/lorefy-profile-sections.js?v=20261218-beta-fixes-04',
   './modules/lorefy-i18n.js?v=20261213-unity-01',
   './',
   './index.html',

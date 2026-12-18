@@ -727,3 +727,4 @@ approved a mockup plus a gaming-app reference (upcoming, new releases, friends, 
 - Library flow view with two works: the small-grid centering rules no longer apply to `.is-flow-view`, so each cover can reach the centre with depth.
 - Notification settings: switches open on the last saved values, slide only after a tap (`is-ready`), and no longer dim while saving.
 - Pins `20261218-beta-fixes-03`, CACHE `lorefy-v776-beta-fixes-03`. Full suite 3927/3927.
+- 2026-12-18 part 4: own profile tabs. On a first open the Favorites title got its class a frame after the tabs bar was placed, so the bar landed under it (Kung's video). The bar now follows the metrics row (`barSpot`), and a changed own-profile header is fixed in the observer itself, before the next paint. Pin `20261218-beta-fixes-04`, CACHE `lorefy-v777-beta-fixes-04`. Two-device banner ("تعذر دمج تعديل") is a real stuck loop: retry repeats the same conflict; left for the owner's decision.

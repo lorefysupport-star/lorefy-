@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-17T22:36:56.541Z
-Source commit: 65dd8c427790c65787e11401360b71e585d4a4a7
+Observed: 2026-12-18T02:39:16.748Z
+Source commit: afa6370f582d173a878781274809944388414857
 
 # Tests Source Inventory
 
@@ -206,7 +206,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/connection-keyboard.test.js](../../tests/connection-keyboard.test.js) (2478 bytes)
 - [tests/corrections-studio.test.js](../../tests/corrections-studio.test.js) (5081 bytes)
 - [tests/cover-edition-choice.test.js](../../tests/cover-edition-choice.test.js) (5954 bytes)
-- [tests/cover-media.test.js](../../tests/cover-media.test.js) (13252 bytes)
+- [tests/cover-media.test.js](../../tests/cover-media.test.js) (13103 bytes)
 - [tests/cover-preparation-performance.test.js](../../tests/cover-preparation-performance.test.js) (2909 bytes)
 - [tests/cover-source-lock.test.js](../../tests/cover-source-lock.test.js) (16567 bytes)
 - [tests/crafted-projection-sql.test.js](../../tests/crafted-projection-sql.test.js) (5557 bytes)
@@ -365,6 +365,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [tests/profile-sections.test.js](../../tests/profile-sections.test.js) (12003 bytes)
 - [tests/profile-shop.test.js](../../tests/profile-shop.test.js) (14244 bytes)
 - [tests/profile-shot.test.js](../../tests/profile-shot.test.js) (3727 bytes)
+- [tests/profile-tabs-order.test.js](../../tests/profile-tabs-order.test.js) (1035 bytes)
 - [tests/project-memory-workflow.test.js](../../tests/project-memory-workflow.test.js) (3462 bytes)
 - [tests/project-memory.test.js](../../tests/project-memory.test.js) (13430 bytes)
 - [tests/public-appearance.test.js](../../tests/public-appearance.test.js) (3990 bytes)

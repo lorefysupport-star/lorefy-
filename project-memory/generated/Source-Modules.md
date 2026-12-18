@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-17T22:36:56.541Z
-Source commit: 65dd8c427790c65787e11401360b71e585d4a4a7
+Observed: 2026-12-18T02:39:16.748Z
+Source commit: afa6370f582d173a878781274809944388414857
 
 # Modules Source Inventory
 
@@ -69,7 +69,7 @@ Paths and sizes only. Inclusion does not mean the file was semantically reviewed
 - [modules/lorefy-product-tools.js](../../modules/lorefy-product-tools.js) (56608 bytes)
 - [modules/lorefy-profile-header.js](../../modules/lorefy-profile-header.js) (9429 bytes)
 - [modules/lorefy-profile-layout.js](../../modules/lorefy-profile-layout.js) (2842 bytes)
-- [modules/lorefy-profile-sections.js](../../modules/lorefy-profile-sections.js) (62638 bytes)
+- [modules/lorefy-profile-sections.js](../../modules/lorefy-profile-sections.js) (62342 bytes)
 - [modules/lorefy-profile-shop.js](../../modules/lorefy-profile-shop.js) (72607 bytes)
 - [modules/lorefy-profile-shot.js](../../modules/lorefy-profile-shot.js) (25766 bytes)
 - [modules/lorefy-public-appearance.js](../../modules/lorefy-public-appearance.js) (5063 bytes)
