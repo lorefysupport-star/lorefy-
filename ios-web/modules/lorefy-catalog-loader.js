@@ -10,7 +10,7 @@
   var loading = new Map();
   var activeQueue = Promise.resolve();
   var version = "20261203-catalog-gcd-v1";
-  var workerVersion = "20261212-smooth-01";
+  var workerVersion = "20261218-beta-fixes-05";
   var searchIndexVersion = "20261203-catalog-gcd-v1";
   var refreshTimer = 0;
   var pendingProgressPart = 0;
