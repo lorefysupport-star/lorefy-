@@ -348,6 +348,39 @@ test('Google browser dismissal before appUrlOpen preserves the native handoff', 
   assert.equal(result.userId,'late-return');
 });
 
+test('a Google callback that arrives after the dismissal timeout still signs the reader in', async () => {
+  let reloads = 0;
+  const bridge = runGoogleBridge({
+    location: { reload: () => { reloads += 1; } },
+    onOpen: async () => {},
+    onExchange: async () => ({ data: { session: { user: { id: 'slow-phone' } } }, error: null })
+  });
+  const login = bridge.backend.signInWithOAuth('google').then(value => value, error => ({ error }));
+  await delay();
+  bridge.dismissBrowser();
+  assert.equal((await login).error.code, 'LOREFY_OAUTH_CANCELLED');
+  bridge.dispatch('com.lorefy.app://auth/callback?code=slow-phone');
+  await delay(50);
+  bridge.dispatch('com.lorefy.app://auth/callback?code=slow-phone');
+  await delay(20);
+  assert.equal(reloads, 1);
+  assert.equal(bridge.backend.user.id, 'slow-phone');
+});
+
+test('a late Google callback cannot replace another account after dismissal', async () => {
+  let exchanges = 0;
+  const bridge = runGoogleBridge({ onOpen: async () => {}, onExchange: async () => { exchanges++; } });
+  const login = bridge.backend.signInWithOAuth('google').catch(error => error);
+  await delay();
+  bridge.dismissBrowser();
+  assert.equal((await login).code, 'LOREFY_OAUTH_CANCELLED');
+  bridge.backend.user = { id: 'other' };
+  bridge.dispatch('com.lorefy.app://auth/callback?code=old-flow');
+  await delay(20);
+  assert.equal(exchanges, 0);
+  assert.equal(bridge.backend.user.id, 'other');
+});
+
 test('Apple keeps a valid Supabase session when authorization-code storage is temporarily unavailable', async () => {
   let signedOut = 0;
   let afterLogin = 0;
