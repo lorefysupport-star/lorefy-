@@ -18,3 +18,11 @@ test('the switch thumb follows reading direction and motion respects the reader'
  assert.match(css,/prefers-reduced-motion: reduce/);
  assert.doesNotMatch(css,/letter-spacing: (?!0)/);
 });
+
+test('switches open on the saved values without sliding and do not dim while saving',()=>{
+ const src=fs.readFileSync('modules/lorefy-notification-settings.js','utf8'),css=fs.readFileSync('styles/lorefy-notification-settings.css','utf8');
+ assert.match(src,/var s = toggle\(t\(spec\[1\], spec\[2\]\), cached\[key\],/);
+ assert.match(src,/panel\.classList\.add\('is-ready'\)/);
+ assert.match(css,/\.lf-ns-sheet\.is-settings:not\(\.is-ready\) \.lf-ns-switch, \.lf-ns-sheet\.is-settings:not\(\.is-ready\) \.lf-ns-switch::after \{ transition: none; \}/);
+ assert.match(css,/\.lf-ns-switch\.is-saving:disabled \{ opacity: 1; \}/);
+});
