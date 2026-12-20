@@ -1,5 +1,5 @@
 /* Lorefy service worker — same-origin app assets only. */
-const CACHE = 'lorefy-v782-android-discord-01';
+const CACHE = 'lorefy-v783-android-reports-02';
 const freshAssetPaths = [
   '/launch/decorations/live/',
   '/launch/decorations/studio/',
@@ -148,9 +148,9 @@ const CORE = [
   './modules/lorefy-reading-diary-core.js?v=20261101-diary-units-v1',
   './modules/lorefy-reading-diary.js?v=20261214-share-03',
   './modules/lorefy-chapter-detail-core.js?v=20261220-android-discord-01',
-  './modules/lorefy-chapter-metadata.js?v=20261101-chapter-requests-v1',
+  './modules/lorefy-chapter-metadata.js?v=20261220-android-reports-02',
   './modules/lorefy-work-guide.js?v=20261212-index-01',
-  './modules/lorefy-chapter-detail.js?v=20261220-android-discord-01',
+  './modules/lorefy-chapter-detail.js?v=20261220-android-reports-02',
   './modules/lorefy-product-core.js?v=20261213-visitor-01',
   './modules/lorefy-catalog-requests.js?v=20261025-open-catalog',
   './modules/lorefy-product-tools.js?v=20261213-unity-01',
@@ -202,7 +202,7 @@ const CORE = [
   './modules/lorefy-community.js?v=20261214-feed-01',
   './modules/lorefy-home-rails.js?v=20261214-interface-01',
   './modules/lorefy-page-refresh.js?v=20261212-smooth-01',
-  './modules/lorefy-library-view.js?v=20261214-motion-01',
+  './modules/lorefy-library-view.js?v=20261220-android-reports-02',
   './modules/lorefy-interface-settings.js?v=20261220-android-discord-01',
   './modules/lorefy-profile-shop.js?v=20261214-interface-01',
   './styles/lorefy-decoration-store.css?v=20261214-interface-01',
@@ -231,7 +231,7 @@ const CORE = [
   './modules/lorefy-profile-layout.js?v=20261213-portrait-02',
   './modules/lorefy-reader-layout.js?v=20261214-interface-01',
   './styles/lorefy-reader-layout.css?v=20261115-profile-display-v721',
-  './styles/lorefy-book-showcase.css?v=20261214-interface-01',
+  './styles/lorefy-book-showcase.css?v=20261220-android-reports-02',
   './styles/lorefy-profile-header.css?v=20261214-ink-02',
   './modules/lorefy-profile-header.js?v=20261214-interface-01',
   './modules/lorefy-taste-mix.js?v=20261211-taste-mix-v1',
@@ -240,7 +240,7 @@ const CORE = [
   './modules/lorefy-open-catalog.js?v=20261025-open-catalog-search-audit-v2',
   './modules/lorefy-api-catalog.js?v=20261214-cooldown-01',
   './uploads/lorefy-data-part05.js?v=20261203-catalog-gcd-v1',
-  './modules/lorefy-growth-features.js?v=20261220-android-discord-01',
+  './modules/lorefy-growth-features.js?v=20261220-android-reports-02',
   './modules/lorefy-share-studio.js?v=20261215-android-beta-40',
   './uploads/files/lorefy-enrich.js?v=20261110-demand-v1',
   './launch/icons/icon-180.png',

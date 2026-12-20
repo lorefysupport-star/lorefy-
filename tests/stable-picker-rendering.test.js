@@ -24,9 +24,14 @@ test('favorite works keep seven saved slots, covers and results on editing',()=>
  const search=overlay.body.querySelector('input');search.value='work';search.handlers.input();assert.equal(slots.children[0],firstSlot);assert.equal(results.children[0],firstResult);
  results.children[2].click();assert.equal(slots.children[0],firstSlot);assert.equal(slots.children[1].attrs['aria-label'].includes('Work 2'),true);
  assert.equal(results.children[0],firstResult,'unchanged result survives another work selection');
- assert.equal(saved.length,7,'editing an early slot must not drop positions five through seven');
+ assert.deepEqual(saved,['1','2','3','4','5','6','7'],'reordering must wait for Save');
  overlay.page.querySelector('.lf-top-works-editor-save').click();
- assert.equal(saved.length,7,'explicit save retains every favorite');
+ assert.deepEqual(saved,['1','3','2','4','5','6','7'],'explicit save retains every favorite');
+ overlay.page.querySelector('.lf-top-works-editor-remove').click();
+ assert.equal(saved[1],'3','removal also waits for Save');
+ scope.profileRatedCharacterOwner=()=> 'different';
+ overlay.page.querySelector('.lf-top-works-editor-save').click();
+ assert.equal(saved[1],'3','a stale draft must not cross owners');
  assert.equal(saved[6],'7');
 });
 test('review top characters preserve cast portraits and unaffected slots on selection and removal',()=>{

@@ -230,5 +230,15 @@ test('chapter metadata enriches the work page and ships in the offline shell', (
   assert.match(detail, /lf-chapter-title/);
   assert.match(detail, /lf-chapter-art/);
   assert.match(detail, /LorefyDataProxy\.mediaUrl/);
-  assert.match(detail, /verifiedSource\.count/);
+  // Exercise the count fallback independently of syntax and catalog load order.
+  const content={querySelector:selector=>selector==='h1'?{textContent:'Work'}:null,
+    closest:()=>({querySelector:()=>null})};
+  const scope={core:require('../modules/lorefy-chapter-detail-core'),metadata,
+    doc:{querySelector:()=>content},global:{location:{}},URLSearchParams,readingOwner:()=>null,
+    catalogWork:id=>({id,title:'Work',ch:0})};
+  require('node:vm').runInNewContext(detail.slice(detail.indexOf('  function context()'),detail.indexOf('  function reviewFor(')),scope);
+  for(const [id,count] of [['mal-manga-26-hunter-x-hunter',420],['mal-manga-162479-kagurabachi',142]]){
+    scope.global.location.search='?novel='+id;
+    assert.equal(scope.context().total,count);
+  }
 });

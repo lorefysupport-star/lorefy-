@@ -140,3 +140,10 @@ html .lf-app.lf-app .lf-interface-preview-books[data-mode='spines']::after {
   height: 64px; bottom: -14px; inset-inline: 0; border: 0;
   background: url('../assets/shelves/wall-walnut-v1.png') center / 100% auto no-repeat;
 }
+
+/* Let the artwork carry the spine. Retain the text fallback for missing covers. */
+html .lf-app.lf-app .is-spine-view :is(.lf-profile-spine-cover,.lf-library-cover):is(
+  :has(.lf-cover-surface[data-cover-state="ready"]), :has(> img[src]:not([src=""]))
+) :is(.lf-profile-spine-title,.lf-library-spine-title) {
+  visibility: hidden !important;
+}
