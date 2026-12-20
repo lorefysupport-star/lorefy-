@@ -6,6 +6,8 @@ aliases: ["المشكلات", "النواقص", "المتبقي", "blockers"]
 ---
 # أمور لا تُغلق بالافتراض
 
+20 December 2026 · [[sessions/2026-12-20-Android-Help]] · Help URLs updated for the next Android build. The existing Play binary was not replaced.
+
 17 December 2026 · [[sessions/2026-12-17-Mobile-Handoff]] · Use android/start for com.lorefy.reader 41. The closed-test page supersedes the original internal-only plan. Confirm current Play eligibility and real-device login separately.
 
 14 December 2026 · [[sessions/2026-12-14-Apple-Beta-40]] · Verify the same-account upgrade and pending edits on Mumbai before switching accounts. Test Google and native Apple on signed Build 40. Review SDK linkage against the 13 published types, document media rights and measure the distributed download. Apple browser OAuth remains separate from the native flow.

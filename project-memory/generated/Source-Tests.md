@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-20T05:39:28.166Z
-Source commit: 5ff516a9b9b18712193908539c91ef8817b01d76
+Observed: 2026-12-20T10:55:39.905Z
+Source commit: c04b4ce7326d7d9bae0a9bfc4c198d08b38b89e6
 
 # Tests Source Inventory
 
@@ -412,7 +412,7 @@ Paths and UTF-8 sizes with LF line endings. Inclusion does not mean the file was
 - [tests/reading-typography.test.js](../../tests/reading-typography.test.js) (9874 bytes)
 - [tests/recap-integrity.test.js](../../tests/recap-integrity.test.js) (2331 bytes)
 - [tests/region-move-media-links.test.js](../../tests/region-move-media-links.test.js) (961 bytes)
-- [tests/release-legal.test.js](../../tests/release-legal.test.js) (2476 bytes)
+- [tests/release-legal.test.js](../../tests/release-legal.test.js) (2917 bytes)
 - [tests/release-output-integrity.test.js](../../tests/release-output-integrity.test.js) (3992 bytes)
 - [tests/release-v11-regressions.test.js](../../tests/release-v11-regressions.test.js) (5332 bytes)
 - [tests/release-v13-readiness.test.js](../../tests/release-v13-readiness.test.js) (6937 bytes)
