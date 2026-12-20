@@ -87,3 +87,24 @@ test('spines and settings are first-class runtime assets with bounded rendering 
   assert.match(css,/minmax\(44px,/);
   assert.match(css,/data-lorefy-motion='reduced'/);
 });
+
+test('Edit profile keeps appearance and device choices only after Save', () => {
+  for (const saved of [false, true]) {
+    const effects=[],changed=[],store=storage();
+    const window={LorefyDesignSystem:require('../modules/lorefy-design-system.js'),LorefyLibraryView:library,localStorage:store,NenIcons:{},
+      LorefySound:{on:()=>true,setOn(v){store.setItem('sound',v?'on':'off');return true;}},
+      React:{createElement:(type,props,...kids)=>({type,props:props||{},children:kids}),useState:value=>[value,()=>{}],useRef:value=>({current:value}),useEffect:fn=>effects.push(fn)},
+      addEventListener(){},removeEventListener(){},ReactDOM:{createPortal:node=>node},document:{querySelector(){return {};},documentElement:{setAttribute(){}}}};
+    vm.runInNewContext(read('modules/lorefy-interface-settings.js'),{window});
+    window.LorefyInterfaceSettings({language:'en',embedded:true,appearance:'dark',onAppearance:mode=>changed.push(mode),keep:()=>saved,books:[]});
+    const cleanups=effects.map(fn=>fn()).filter(fn=>typeof fn==='function');
+    store.setItem('lorefy.ui.motion.v1','reduced');store.setItem('lorefy.ui.haptics.v1','off');store.setItem('sound','off');
+    cleanups.forEach(fn=>fn());
+    assert.equal(store.getItem('lorefy.ui.motion.v1')==='reduced',saved);
+    assert.equal(store.getItem('lorefy.ui.haptics.v1')==='off',saved);
+    assert.equal(store.getItem('sound')==='off',saved);
+    assert.deepEqual(changed,saved?[]:['dark']);
+  }
+  assert.match(read('uploads/files/lorefy-app.js'),/editor\.saved=true,close\(\)/);
+  assert.match(read('uploads/files/lorefy-app.js'),/keep:\(\)=>!!editor\.saved,/);
+});
