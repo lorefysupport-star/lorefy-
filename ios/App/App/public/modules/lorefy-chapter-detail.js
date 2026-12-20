@@ -82,7 +82,8 @@
     var metadataText = facts ? facts.textContent : '';
     var verifiedSource = metadata && metadata.sourceFor(id);
     var record = global.LorefyChapterData && global.LorefyChapterData[id];
-    var savedCount = core.total(work, metadataText) || core.total(record, '') || verifiedSource && verifiedSource.count || 0;
+    var baseline = metadata && metadata.baselineFor?.(id);
+    var savedCount = Math.max(core.total(work, metadataText), core.total(record, ''), baseline?.count || verifiedSource?.count || 0);
     var catalog = metadata && metadata.catalogFor(id);
     var count = Math.max(savedCount, catalog && catalog.total || 0);
     var format = content.querySelector('.lf-work-format');
@@ -91,7 +92,7 @@
     var page = content.closest('.lf-detail-page');
     var heroImage = page.querySelector('.lf-work-poster img') || page.querySelector('.lf-detail-hero > img');
     return { content: content, id: id, title: label, total: count,
-      finished: core.isFinished(work,verifiedSource), owner:readingOwner(),
+      baseline: baseline, finished: core.isFinished(work,verifiedSource), owner:readingOwner(),
       cover: heroImage && heroImage.getAttribute('src') || '', chapterDetails: {},
       numbers: catalog && catalog.total >= savedCount ? catalog.numbers : null,
       catalogState: catalog ? 'ready' : 'idle' };
@@ -126,7 +127,10 @@
   function readThrough(info) {
     try {
       var progress = readingState().progress[info.id];
-      if (!info.total) return Number(progress && progress.chapter) || 0;
+      if (!info.total || info.baseline) {
+        var value = typeof progress === 'number' ? progress : progress && (progress.chapter ?? progress.ch);
+        return core.validChapter(value, 0) ? Number(value) : 0;
+      }
       var next = core.nextUnread(progress, info.total);
       return next ? next - 1 : info.total;
     } catch (_) { return 0; }
@@ -135,7 +139,7 @@
     try {
       if (info.owner !== readingOwner()) throw new Error('Reading account changed');
       var before = readingState();
-      var updated = core.updateReading(before, info.id, chapter, info.total, info.finished);
+      var updated = core.updateReading(before, info.id, chapter, info.baseline ? 0 : info.total, info.finished);
       if (!updated) throw new Error('Invalid chapter');
       core.persistReading(global.localStorage,updated);
       readingUndo = {id:info.id,owner:info.owner,before:before,after:updated};
@@ -304,7 +308,7 @@
     var actions = el('div', 'lf-chapter-editor-actions');
     var privateSave = button(text('حفظ خاص', 'Save privately'), 'lf-chapter-private-save', 'lock-keyhole', function () {
       if (!currentReader()) return;
-      var updated = core.save(read(), info.id, chapter, score, textarea.value, spoiler.checked, Date.now(), info.total);
+      var updated = core.save(read(), info.id, chapter, score, textarea.value, spoiler.checked, Date.now(), info.baseline ? 0 : info.total);
       if (!updated || !write(updated)) { feedback(text('تعذر الحفظ؛ اختر تقييمًا أو اكتب تعليقًا.', 'Choose a rating or write a comment to save.'), true); return; }
       reflectRating();
       feedback(text('حُفظت ملاحظتك الخاصة ولم تُنشر.', 'Saved privately. Not published.'));
@@ -326,7 +330,7 @@
     form.addEventListener('submit', async function (event) {
       event.preventDefault();
       if (publishing || !currentReader()) return;
-      var updated = core.save(read(), info.id, chapter, score, textarea.value, spoiler.checked, Date.now(), info.total);
+      var updated = core.save(read(), info.id, chapter, score, textarea.value, spoiler.checked, Date.now(), info.baseline ? 0 : info.total);
       if (!updated) { feedback(text('اختر تقييمًا أو اكتب تعليقًا أولًا.', 'Choose a rating or write a comment first.'), true); return; }
       var backend = global.LorefyBackend;
       if (!backend || (backend.mode !== 'live' && backend.mode !== 'demo')) { feedback(text('سجّل الدخول لإضافة تعليق للفصل. يمكنك الحفظ الخاص.', 'Sign in to add a chapter comment. You can save privately.'), true); return; }
@@ -336,7 +340,7 @@
       Array.from(form.elements).forEach(function (control) { control.disabled = true; });
       try {
         if (backend.mode === 'demo') {
-          var preview = core.save(readPreview(), info.id, chapter, score, textarea.value, spoiler.checked, Date.now(), info.total);
+          var preview = core.save(readPreview(), info.id, chapter, score, textarea.value, spoiler.checked, Date.now(), info.baseline ? 0 : info.total);
           if (!preview || !writePreview(preview)) throw new Error('preview_save_failed');
         } else {
           await backend.publishChapterReview(info.id, chapter, score, textarea.value, spoiler.checked);
@@ -363,6 +367,9 @@
     editor.querySelector('input[type="range"]')?.focus({preventScroll:true});
     editor.closest('.lf-chapter-item')?.scrollIntoView({block:'start',behavior:'instant'});
   }
+  function readingLabel(info,count) {
+    return count > info.total ? text('وصلت للفصل ','Read through chapter ') + count : count + ' / ' + info.total;
+  }
   function render(section, info) {
     section.textContent = '';
     var reviews = Object.assign({}, read()[info.id] || {}, readPreview()[info.id] || {});
@@ -370,8 +377,11 @@
     var title = el('div', 'lf-chapter-heading-copy');
     title.appendChild(el('h2', '', text('الفصول','Chapters')));
     title.appendChild(el('span', 'lf-chapter-total', info.total ? info.total + text(' فصل',info.total===1?' chapter':' chapters') : info.catalogState === 'loading' ? text('جارٍ تحميل الفصول','Loading chapters') : text('العدد غير متوفر','Chapter count unavailable')));
+    if (info.baseline && info.total === info.baseline.count) {
+      title.lastChild.textContent = text('موثّق حتى الفصل ', 'Verified through chapter ') + info.total;
+    }
     header.appendChild(title);
-    var recent = core.latestReviewChapter(reviews, info.total);
+    var recent = core.latestReviewChapter(reviews, info.baseline ? 0 : info.total);
     if (recent) {
       var resume = button(text('العودة إلى آخر فصل قيّمته، الفصل ','Last rated chapter ')+recent, 'lf-chapter-resume', 'bookmark', function () {
         global.LorefyWorkGuide?.reset(section);selected = recent; expanded = recent; render(section, info);
@@ -384,11 +394,11 @@
       var state;
       try { state = readingState(); } catch (_) { state = {library:{},progress:{}}; }
       var next = core.nextUnread(state.progress[info.id],info.total);
-      var readCount = next ? next - 1 : info.total;
+      var readCount = info.baseline ? readThrough(info) : next ? next - 1 : info.total;
       var reading = el('div','lf-chapter-reading');
       var readingCopy = el('div','lf-chapter-reading-copy');
       readingCopy.appendChild(el('strong','',text('تقدم القراءة','Reading progress')));
-      readingCopy.appendChild(el('span','',readCount + ' / ' + info.total));
+      readingCopy.appendChild(el('span','',readingLabel(info,readCount)));
       var meter = el('progress'); meter.max=info.total; meter.value=readCount;
       meter.setAttribute('aria-label',text('الفصول المقروءة','Chapters read')); readingCopy.appendChild(meter); reading.appendChild(readingCopy);
       var readingActions = el('div','lf-chapter-reading-actions');
@@ -468,7 +478,7 @@
     var go = el('button', '', text('انتقال','Go')); go.type = 'submit'; jump.appendChild(go);
     jump.addEventListener('submit', function (event) {
       event.preventDefault();
-      var destination = core.parseJump(input.value, info.total);
+      var destination = core.parseJump(input.value, info.baseline ? 0 : info.total);
       if (!destination) {
         input.setAttribute('aria-invalid','true'); input.focus();
         announce(section,text('أدخل رقم فصل صحيحًا','Enter a valid chapter number.')); return;
@@ -479,11 +489,18 @@
     controls.appendChild(jump); section.appendChild(controls);
     var list = el('div', 'lf-chapter-list');
     var chapters = core.visibleChapters(info.total, selected, info.numbers, reviews);
-    if (!info.total && expanded && chapters.indexOf(expanded) < 0) chapters.push(expanded);
-    if (!info.total && readCount && chapters.indexOf(readCount) < 0) chapters.push(readCount);
+    // A publisher snapshot is a lower bound. Keep newer personal entries
+    // visible without inventing a verified range or changing the public count.
+    if (!info.total || info.baseline) {
+      [expanded, readCount].concat(core.knownChapters(reviews)).forEach(function (n) {
+        if (n > info.total && chapters.indexOf(n) < 0) chapters.push(n);
+      });
+    }
     chapters.sort(function (a, b) { return a - b; });
     if (!chapters.length) {
-      var empty = info.catalogState === 'loading' ? 'جاري تحميل قائمة الفصول…' : info.catalogState === 'error' ? 'تعذر تحميل الفصول. حاول مجددًا.' : 'لا تتوفر قائمة فصول موثّقة لهذا العمل بعد.';
+      var empty = info.catalogState === 'loading' ? text('جاري تحميل قائمة الفصول…','Loading chapter list…') :
+        info.catalogState === 'error' ? text('تعذر تحميل الفصول. حاول مجددًا.', 'Could not load chapters. Try again.') :
+        text('لا تتوفر قائمة فصول موثّقة لهذا العمل بعد. أدخل رقم الفصل لتسجيل تقدّمك.', 'No verified list yet. Enter a chapter number to track your progress.');
       list.appendChild(el('p', 'lf-chapter-unavailable', empty));
     }
     chapters.forEach(function (chapter) {
@@ -551,7 +568,7 @@
       var row=section.querySelector('.lf-chapter-item.is-expanded .lf-chapter-row');
       if(row){row.focus({preventScroll:true});row.scrollIntoView({block:'center'});}
     });
-    if (info.catalogState === 'error') {
+    if (!info.total && (info.catalogState === 'error' || info.catalogState === 'ready')) {
       var retry = button(text('إعادة المحاولة','Try again'), 'lf-chapter-retry', 'rotate-cw', function () { resolveCatalog(section, info, true); });
       retry.appendChild(el('span', '', text('إعادة المحاولة','Try again'))); section.appendChild(retry);
     }
@@ -566,6 +583,11 @@
       var credit = el('a', 'lf-chapter-credit', text('عناوين وأغلفة الفصول: ', 'Chapter titles and art: ') + source.label);
       credit.href = 'https://' + source.domain + '.fandom.com/wiki/Category:Chapters';
       credit.target = '_blank'; credit.rel = 'noopener noreferrer'; footer.appendChild(credit);
+    }
+    if (info.baseline && info.total === info.baseline.count) {
+      var publisher = el('a', 'lf-chapter-credit', info.baseline.label + ' · ' + info.baseline.checkedAt);
+      publisher.href = info.baseline.countSourceUrl;
+      publisher.target = '_blank'; publisher.rel = 'noopener noreferrer'; footer.appendChild(publisher);
     }
     section.appendChild(footer);
     var status = el('span', 'lf-chapter-status'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite'); section.appendChild(status);
@@ -594,7 +616,7 @@
       info.catalogState = 'ready'; section.dataset.total = String(info.total);
       section.setAttribute('aria-busy', 'false');
       // Keep the application-wide progress counter in sync with the verified list.
-      if (catalog.total) {
+      if (catalog.total > priorTotal) {
         global.LorefyChapterData = global.LorefyChapterData || {};
         global.LorefyChapterData[info.id] = Object.assign({}, global.LorefyChapterData[info.id] || {}, {
           chapters: info.total, latestChapter: info.total, sourceUrl: catalog.sourceUrl
@@ -788,10 +810,11 @@
     try { state=readingState(); } catch (_) { return; }
     var next=core.nextUnread(state.progress[info.id],info.total), count=next?next-1:info.total;
     var copy=reading.querySelector('.lf-chapter-reading-copy > span'), meter=reading.querySelector('progress');
+    if (info.baseline) count=readThrough(info);
     global.LorefyWorkGuide?.sync(section,count);
-    var label=count+' / '+info.total;
+    var label=readingLabel(info,count);
     if (copy && copy.textContent!==label) copy.textContent=label;
-    if (meter && meter.value!==count) meter.value=count;
+    if (meter && meter.value!==Math.min(count,info.total)) meter.value=Math.min(count,info.total);
     var proceed=reading.querySelector('[data-reading-action="continue"]');
     if (proceed) {
       proceed.hidden=!next;
@@ -848,7 +871,7 @@
     actions.parentNode.insertBefore(section, actions);
     render(section, info);
     info.content.dispatchEvent(new Event('lorefy:work-chapters'));
-    if (!info.total || metadata && metadata.sourceFor(info.id) && !metadata.catalogFor(info.id)) resolveCatalog(section, info);
+    if (!info.total || metadata && (metadata.sourceFor(info.id) || info.baseline) && !metadata.catalogFor(info.id)) resolveCatalog(section, info);
   }
   function syncActions() {
     var actions = doc.querySelector('.lf-detail-page .lf-detail-actions');

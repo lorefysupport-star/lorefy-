@@ -198,14 +198,18 @@
       }
     }
     var center = box.left + box.width / 2;
-    var step = cards.length > 1 ? Math.abs(cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left) : 0;
-    step = step || cards[0].getBoundingClientRect().width || 1;
-    // Measure every card before writing any style, so a large library does not force a recalculation per card.
-    var distances = cards.map(function (card) {
-      var rect = card.getBoundingClientRect();
+    var scene=grid.dataset?.scene;
+    // Scene cards use a uniform flex stride. Measure both ends to preserve
+    // fractional spacing and RTL direction without a layout read per book.
+    var first = cards[0].getBoundingClientRect();
+    var uniform = scene && !profile && cards.length > 1;
+    var stride = uniform ? (cards[cards.length-1].getBoundingClientRect().left - first.left) / (cards.length-1) : 0;
+    var step = Math.abs(stride) || (cards.length > 1 && Math.abs(cards[1].getBoundingClientRect().left - first.left)) || first.width || 1;
+    var distances = cards.map(function (card, i) {
+      if (stride) return (first.left + first.width / 2 - center + i * stride) / step;
+      var rect = i ? card.getBoundingClientRect() : first;
       return (rect.left + rect.width / 2 - center) / step;
     });
-    var scene=grid.dataset?.scene;
     if(scene&&!scenes.includes(scene))return;
     var nearest=distances.reduce(function(best,d,i){return Math.abs(d)<Math.abs(distances[best])?i:best;},0);
     if(profile && grid.dataset.index!==String(nearest))grid.dataset.index=String(nearest);

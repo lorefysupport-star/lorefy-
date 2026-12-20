@@ -82,3 +82,10 @@ test('detail action bar accepts a review action that mounts after its first rend
   assert.match(detail, /toolbar\.insertBefore\(review, toolbar\.querySelector\('\.lf-chapter-more'\)\)/);
   assert.match(css, /\.lf-chapter-quick-actions:not\(:has\(\.lf-chapter-quick-review\)\)\s*\{[^}]*grid-template-columns:\s*minmax\(0,1fr\) 44px/s);
 });
+
+test('completed works hide the zero next-chapter action without hiding undo', () => {
+  const root = path.resolve(__dirname, '..');
+  const css = fs.readFileSync(path.join(root, 'styles/lorefy-chapter-detail.css'), 'utf8');
+  assert.equal(chapters.nextUnread({ chapter: 384 }, 384), 0);
+  assert.match(css, /\.lf-chapter-reading-actions > button\[hidden\]\s*\{\s*display:\s*none\s*!important/);
+});
