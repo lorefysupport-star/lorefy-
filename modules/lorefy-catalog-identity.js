@@ -32,6 +32,9 @@
   var RISKY_COVER = /^https?:\/\/(?:[^/]*\.)?(?:myanimelist\.net|jarir\.com|freewebnovel\.com)\//i;
   var SAFE_COVER_ORDER = [/\/\/s\d\.anilist\.co\//i, /\/\/uploads\.mangadex\.org\//i, /\/\/covers\.openlibrary\.org\//i];
   var ALIAS_CACHE = new WeakMap();
+  // shortcut: provider records filed under the wrong format, by ID; move these into the catalog build if the list grows.
+  // MAL lists the 2013 novel of Three Days of Happiness as manga, so it merged with the 2016 manga instead of the novel.
+  var TYPE_FIXES = { "mal-manga-126479-mikkakan-no-koufuku": "\u0644\u0627\u064a\u062a \u0646\u0648\u0641\u0644" };
   var TEXT_CACHE = new Map();
   var TEXT_CACHE_LIMIT = 8192;
 
@@ -433,6 +436,7 @@
     var aliases = options.aliases && typeof options.aliases === "object" ? options.aliases : {};
     ALIAS_CACHE.delete(aliases);
     var before = items.length;
+    items.forEach(function (work) { if (work && TYPE_FIXES[work.id]) work.type = TYPE_FIXES[work.id]; });
     var valid = items.filter(function (work) { return work && work.id && workKeys(work).valid; });
     var invalidRemoved = before - valid.length;
     var parent = valid.map(function (_, index) { return index; });
