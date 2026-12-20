@@ -609,6 +609,12 @@
     return el('div', { class: 'lf-author-stat' }, [strong, el('span', { text: caption })]);
   }
 
+  // Back from a work opened here returns to this author, not to the screen under it.
+  var returnTo = null;
+  function returnFromWork(workId) {
+    var target = returnTo; returnTo = null;
+    return !!(target && target.workId === String(workId) && open(target.name));
+  }
   function open(name) {
     name = String(name || '').trim();
     if (!validAuthor(name)) return false;
@@ -639,7 +645,8 @@
     view.page.__close = view.close;
     function openWork(work) {
       view.close(true);
-      if (!(global.__lorefyOpenWork && global.__lorefyOpenWork(work.id))) toast(t('تعذر فتح العمل', 'Could not open this work'));
+      if (global.__lorefyOpenWork && global.__lorefyOpenWork(work.id)) returnTo = { name: name, workId: String(work.id) };
+      else toast(t('تعذر فتح العمل', 'Could not open this work'));
     }
 
     /* ── 1. Compact Editorial Hero ── */
@@ -1149,6 +1156,6 @@
   }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
 
-  return Object.assign(api, { open: open, openPicker: openPicker, SearchMatch: SearchMatch, rating: rating, setRating: setRating,
+  return Object.assign(api, { open: open, returnFromWork: returnFromWork, openPicker: openPicker, SearchMatch: SearchMatch, rating: rating, setRating: setRating,
     topAuthors: topAuthors, toggleTop: toggleTop, info: info, syncProfile: syncProfile, candidates: candidates, initials: initials });
 });
