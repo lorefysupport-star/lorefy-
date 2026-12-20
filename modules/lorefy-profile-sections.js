@@ -920,17 +920,17 @@
           bar.appendChild(b); return b;
         });
         container.insertBefore(panel,identityNode.nextSibling);
-        if (owner) identityNode.insertBefore(bar,identityNode.querySelector('.lf-profile-top-works-head'));
+        if (owner) identityNode.insertBefore(bar,barSpot(identityNode));
         else container.insertBefore(bar,panel);
         selectTab(state,'overview'); hydrate(bar);
       }
       state.profile=profile;
       galleryLink(state);
       if(state.tab==='posts' && state.reviewStamp!==JSON.stringify(activityReviews(profile,owner)))renderPosts(state);
-      const favoriteHead=owner && identityNode.querySelector('.lf-profile-top-works-head');
-      if (favoriteHead && state.bar.nextSibling!==favoriteHead) identityNode.insertBefore(state.bar,favoriteHead);
+      const spot=owner && barSpot(identityNode);
+      if (spot && spot!==state.bar && state.bar.nextSibling!==spot) identityNode.insertBefore(state.bar,spot);
       if (!state.bar.isConnected) {
-        if (owner) identityNode.insertBefore(state.bar,identityNode.querySelector('.lf-profile-top-works-head'));
+        if (owner) identityNode.insertBefore(state.bar,barSpot(identityNode));
         else container.insertBefore(state.bar,identityNode.nextSibling);
       }
       if (!state.panel.isConnected) container.insertBefore(state.panel,owner?identityNode.nextSibling:state.bar.nextSibling);
@@ -954,7 +954,18 @@
       }
     });
   }
+  // The Favorites title gets its class a frame late, so on a first open the tabs follow the metrics row instead.
+  function barSpot(identity) {
+    const metrics=identity.querySelector(':scope > .lf-profile-metrics');
+    return identity.querySelector(':scope > .lf-profile-top-works-head') || (metrics && metrics.nextSibling) || null;
+  }
   function schedule() {
+    // A new or redrawn own profile gets its tabs before the next paint, so the Favorites title never jumps under them.
+    const misplaced=Array.prototype.some.call(doc.querySelectorAll('.lf-profile-page:not(.lf-public-profile-page) .lf-profile-identity'),identity => {
+      const bar=identity.querySelector(':scope > .lf-profile-section-tabs'),spot=barSpot(identity);
+      return !bar || (spot!==bar && bar.nextSibling!==spot);
+    });
+    if (misplaced) sync();
     if (scheduled) return;
     scheduled=true; root.requestAnimationFrame(() => { scheduled=false; sync(); });
   }
