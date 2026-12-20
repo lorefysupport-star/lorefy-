@@ -373,3 +373,15 @@ test('a reader profile fetches favorite works this device has not loaded yet', (
   const app = fs.readFileSync(path.join(root, 'uploads/files/lorefy-app.js'), 'utf8');
   assert.match(app, /workId=ve&&ve\.mid;workId&&loader&&loader\.loadWorks/);
 });
+
+test("review cards on a reader profile keep the viewer's theme when the owner's is the opposite", () => {
+  const vm = require('node:vm');
+  const window = { document: { documentElement: { dataset: { lorefyTheme: 'light' } } }, LorefyDesignSystem: require('../modules/lorefy-design-system.js') };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'modules/lorefy-public-appearance.js'), 'utf8'), { window });
+  const appearance = window.LorefyPublicAppearance;
+  const style = appearance.viewerStyle({ theme: 'dark' });
+  assert.equal(style['--ui-ink'], appearance.style({ theme: 'light' })['--ui-ink']);
+  assert.equal(appearance.viewerStyle({ theme: 'light' }), null);
+  assert.match(fs.readFileSync(path.join(root, 'modules/lorefy-profile-sections.js'), 'utf8'), /!state\.owner&&root\.LorefyPublicAppearance\?\.viewerStyle\?\.\(state\.profile\)/);
+  assert.match(fs.readFileSync(path.join(root, 'modules/lorefy-public-profile.js'), 'utf8'), /className:'lf-public-profile-reviews', style:reviewsStyle/);
+});
