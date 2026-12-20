@@ -1402,6 +1402,33 @@
       if (!current() || (this.mode === "live" && owner !== sess.userId)) return false;
       var payload = gather();
       var pendingAtStart = readPendingState();
+      // Both devices changed one saved value: entries of a map or list come from the side that changed them,
+      // and this device wins only where the same entry, or a plain value, changed on both.
+      var mergeStateValue = function(baseText, localText, remoteText){
+        if (localText == null || remoteText == null) return localText;
+        var parse = function(text){ try { return JSON.parse(text); } catch (_) { return undefined; } };
+        var b = parse(baseText), l = parse(localText), r = parse(remoteText);
+        if (!l || !r || typeof l !== "object" || typeof r !== "object" || Array.isArray(l) !== Array.isArray(r)) return localText;
+        var list = Array.isArray(l);
+        var entries = function(value){
+          var map = new Map();
+          if (!value || typeof value !== "object" || Array.isArray(value) !== list) return map;
+          if (!list) Object.keys(value).forEach(function(key){ map.set(key, value[key]); });
+          else value.forEach(function(item){
+            var id = item && typeof item === "object" && (item.id != null || item.workId != null) ? String(item.id != null ? item.id : item.workId) : JSON.stringify(item);
+            if (!map.has(id)) map.set(id, item);
+          });
+          return map;
+        };
+        var bm = entries(b), lm = entries(l), rm = entries(r), out = list ? [] : {};
+        var same = function(x, y){ return JSON.stringify(x) === JSON.stringify(y); };
+        new Set(Array.from(lm.keys()).concat(Array.from(rm.keys()))).forEach(function(id){
+          var value = same(lm.get(id), bm.get(id)) ? rm.get(id) : lm.get(id);
+          if (value === undefined) return;
+          if (list) out.push(value); else out[id] = value;
+        });
+        return JSON.stringify(out);
+      };
       var status = function(value){
         if (!current()) return;
         backend._syncStatus = value;
@@ -1466,10 +1493,21 @@
               // Only a third, different value is a genuine concurrent edit.
               return remote[key] !== base[key] && remote[key] !== desired;
             });
+            var merged = [];
             if (overlaps){
-              var conflict = new Error("Your library changed on another device. Reopen the app before saving again.");
-              conflict.code = "LOREFY_STATE_CONFLICT";
-              throw conflict;
+              batchKeys.forEach(function(key){
+                var desired = Object.prototype.hasOwnProperty.call(batchPatch, key) ? batchPatch[key] : undefined;
+                if (remote[key] === base[key] || remote[key] === desired) return;
+                var value = mergeStateValue(base[key], desired, remote[key]);
+                if (value == null){
+                  delete batchPatch[key];
+                  if (batchRemoved.indexOf(key) === -1) batchRemoved.push(key);
+                  return;
+                }
+                batchPatch[key] = value;
+                batchRemoved = batchRemoved.filter(function(other){ return other !== key; });
+                if (value !== desired) merged.push({key: key, value: value, desired: desired});
+              });
             }
             this._stateVersion = Number(latest.data && latest.data.version) || 0;
             r = await sync(this._stateVersion, true);
@@ -1482,6 +1520,14 @@
           batchRemoved.forEach(function(key){ delete B._stateBase[key]; });
           clearPendingState(batchKeys, pendingAtStart);
           writeStateBase(sess.userId, this._stateBase, this._stateVersion);
+          // Show the combined value here too, unless the reader changed it again during the save.
+          (merged || []).forEach(function(entry){
+            if (readLS(entry.key) !== entry.desired) return;
+            backend._isApplyingRemote = true;
+            try { localStorage.setItem(entry.key, entry.value); } finally { backend._isApplyingRemote = false; }
+            if (typeof global !== "undefined" && global.dispatchEvent && global.CustomEvent) global.dispatchEvent(new global.CustomEvent("lorefy:stored-state", {detail:{key:entry.key}}));
+          });
+          merged = [];
           }
           // Adopt unrelated remote edits only when the local value has not
           // changed before or during this push. Otherwise a later push would
@@ -1509,7 +1555,7 @@
           status("synced");
           return true;
         }catch(e){
-          status(e && e.code === "LOREFY_STATE_CONFLICT" ? "conflict" : "pending");
+          status("pending");
           console.warn("[Lorefy] push:", e);
           throw e;
         }

@@ -67,10 +67,10 @@ test('work detail stylesheet is loaded before review-editor and precached in sw.
   const communityJs = read('modules/lorefy-community.js');
   const enhJs = read('modules/lorefy-work-enhancements.js');
   const css = read('styles/lorefy-work-apple.css');
-  assert.ok(index.includes('styles/lorefy-work-apple.css?v=20261214-interface-01'));
+  assert.ok(index.includes('styles/lorefy-work-apple.css?v=20261220-ios-discord-01'));
   assert.ok(index.includes('modules/lorefy-work-enhancements.js?v=20261214-interface-01'));
   assert.ok(index.indexOf('styles/lorefy-work-apple.css') < index.indexOf('styles/lorefy-review-editor.css'));
-  assert.ok(sw.includes("'./styles/lorefy-work-apple.css?v=20261214-interface-01'"));
+  assert.ok(sw.includes("'./styles/lorefy-work-apple.css?v=20261220-ios-discord-01'"));
   assert.ok(sw.includes("'./modules/lorefy-work-enhancements.js?v=20261214-interface-01'"));
   assert.match(enhJs, /enhanceStickyHeader/);
   assert.match(enhJs, /enhanceInfoStrip/);

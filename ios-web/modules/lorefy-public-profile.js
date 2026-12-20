@@ -199,6 +199,8 @@
     const banner = safeImage(profile.banner);
     const appearance = root.LorefyPublicAppearance ? root.LorefyPublicAppearance.normalize(profile) : {library_view:'grid',banner_position:50};
     const ownerStyle = root.LorefyPublicAppearance ? root.LorefyPublicAppearance.style(profile) : {};
+    const viewerStyle = root.LorefyPublicAppearance?.viewerStyle?.(profile);
+    const reviewsStyle = viewerStyle ? Object.assign(viewerStyle, {background:'var(--ui-bg)', borderRadius:16, padding:'4px 12px'}) : undefined;
     const spine = appearance.library_view === 'spines';
     const showcase = appearance.library_view === 'showcase';
     // Flow, Stack and Mosaic: lorefy-library-view.js finishes these containers (cover tint, tilt).
@@ -219,6 +221,12 @@
     },[profile.id,profile.theme,ready]);
 
     const favoriteLimit = root.LorefyLibraryView?.favoriteLimit(appearance.library_view) ?? (showcase ? 3 : spine ? 7 : 4);
+    // Another reader's works may not be in this device's catalog yet: fetch them, catalog-ingested then redraws.
+    const wantedWorks = ready ? (profile.favorite_work_ids || []).slice(0, favoriteLimit).concat(libraryOpen ? Object.keys(profile.library_entries || {}) : []).map(String).join(',') : '';
+    React.useEffect(() => {
+      const loader = root.LorefyCatalogLoader;
+      if (wantedWorks && loader?.loadWorks) Promise.resolve(loader.loadWorks(wantedWorks.split(','))).catch(() => {});
+    }, [wantedWorks]);
     // Follow and dialog state must not rescan a reader's entire library.
     const canCompare = ready && !profile.is_private && !!(viewer || preview) && viewer !== profile.id &&
       !!root.LorefyProductCore?.tasteMatch;
@@ -490,7 +498,7 @@
         library.length > 0 && h('section', { className:'lf-reader-shelf lf-reader-library-preview', 'aria-label':'المكتبة' },
           h('header', { className:'lf-reader-shelf-head' }, h('h2', null, 'المكتبة'), h('button', { type:'button', className:'lf-reader-view-all', 'data-library-view-all':true, disabled:!ready, onClick:() => showLibrary('all') }, 'عرض الكل', h('span', null, library.length), icon(root.document?.documentElement?.lang === 'en' ? 'ChevronRight' : 'ChevronLeft', 15))),
           h('div', { className:'lf-reader-library-grid' + (spine ? ' lf-library-grid is-spine-view' : showcase ? ' is-showcase-view' : appearance.library_view==='shelf' ? ' is-owner-list' : tileView), 'data-library-view':appearance.library_view }, ...library.slice(0, tileView ? 5 : 4).map(work => libraryCard(work, true)))),
-        h('section', { className:'lf-public-profile-reviews' }, h('h2', null, 'المراجعات'), ownReviews.length ? ownReviews.map(props.renderReview) : ready && h('p', { className:'lf-reader-empty' }, 'لا مراجعات بعد'))),
+        h('section', { className:'lf-public-profile-reviews', style:reviewsStyle }, h('h2', null, 'المراجعات'), ownReviews.length ? ownReviews.map(props.renderReview) : ready && h('p', { className:'lf-reader-empty' }, 'لا مراجعات بعد'))),
       match && tasteOpen && tasteDialog(),
       ready && libraryOpen && h('div', { className:'lf-reader-modal', ref:modalHost, role:'dialog', 'aria-modal':true, 'aria-label':en ? 'Reader library' : 'مكتبة القارئ', onClick:() => setLibraryOpen(false) },
         h('section', { className:'lf-reader-library-dialog', onClick:event => event.stopPropagation() },

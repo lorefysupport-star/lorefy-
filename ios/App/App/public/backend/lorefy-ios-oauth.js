@@ -35,6 +35,7 @@
     var pending = null;
     var starting = false;
     var dismissalTimer = null;
+    var dismissed = null;
 
     function accountScope() {
       return { client: backend.client, epoch: backend._communityEpoch, user: backend.user?.id };
@@ -76,6 +77,9 @@
 
     function cancelNativeFlow(current) {
       if (!current || pending !== current || current.exchanging) return;
+      // Android can report browserFinished before delivering the deep link.
+      // Keep only a short in-memory handoff for this account, never a new login.
+      dismissed = { scope: current.scope, until: Date.now() + 15000 };
       finish(current);
       current.reject(publicAuthError("cancelled"));
     }
@@ -86,7 +90,12 @@
       if (parsed.username || parsed.password || parsed.protocol + "//" + parsed.host + parsed.pathname !== callbackUrl) return;
       // getLaunchUrl and appUrlOpen can report the same return. Only the first
       // event owns the verifier until its exchange has settled.
-      if (pending?.exchanging || (!pending && !readPendingMarker())) return;
+      if (starting || pending?.exchanging) return;
+      if (!pending && dismissed) {
+        var late = dismissed;
+        dismissed = null;
+        if (Date.now() > late.until || !isCurrent(late.scope)) return;
+      } else if (!pending && !readPendingMarker()) return;
       var current = pending || { resolve: function () {}, reject: function () { console.warn("[Lorefy] OAuth return failed."); } };
       pending = current;
       current.exchanging = true;
@@ -149,6 +158,7 @@
       if (!global.crypto || typeof global.crypto.getRandomValues !== "function") throw new Error("Secure OAuth randomness is unavailable");
       if (pending || starting) throw new Error("A sign-in flow is already active.");
 
+      dismissed = null;
       starting = true;
       var scope = accountScope();
       var response;
