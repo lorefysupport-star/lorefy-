@@ -6,6 +6,8 @@ aliases: ["المشكلات", "النواقص", "المتبقي", "blockers"]
 ---
 # أمور لا تُغلق بالافتراض
 
+20 December 2026 · [[sessions/2026-12-20-iOS-Help]] · Store-signed build 41 inspected. Device validation and App Review remain pending.
+
 20 December 2026 · [[sessions/2026-12-20-iOS-Diagnostics]] · Unsigned simulator checks cover launch and login controls. Signed-device and store evidence remain separate.
 
 20 December 2026 · [[sessions/2026-12-20-Apple-Mumbai]] · Mumbai signup hook verified. Apple function configuration restored. Verify fresh Apple authorization and revocation on a disposable signed-device account before marking deletion ready.

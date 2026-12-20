@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-20T06:08:38.109Z
-Source commit: 36f78206c835039e5c38967bb53a34a42ec9818c
+Observed: 2026-12-20T10:55:39.901Z
+Source commit: 7a1d8229926239a24fb4ca02c5b940f813be1e6b
 
 # Tests Source Inventory
 
@@ -94,7 +94,7 @@ Paths and UTF-8 sizes with LF line endings. Inclusion does not mean the file was
 - [tests/apple-foundation.test.js](../../tests/apple-foundation.test.js) (1479 bytes)
 - [tests/apple-native-guard.test.js](../../tests/apple-native-guard.test.js) (1673 bytes)
 - [tests/apple-press-feedback.test.js](../../tests/apple-press-feedback.test.js) (1792 bytes)
-- [tests/apple-release-package.test.js](../../tests/apple-release-package.test.js) (15842 bytes)
+- [tests/apple-release-package.test.js](../../tests/apple-release-package.test.js) (16353 bytes)
 - [tests/apple-symbols.test.js](../../tests/apple-symbols.test.js) (999 bytes)
 - [tests/apple-ui-surfaces.test.js](../../tests/apple-ui-surfaces.test.js) (4131 bytes)
 - [tests/arabic-enrichment-demand.test.js](../../tests/arabic-enrichment-demand.test.js) (10855 bytes)

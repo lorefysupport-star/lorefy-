@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "head": "36f78206c835039e5c38967bb53a34a42ec9818c",
+  "head": "7a1d8229926239a24fb4ca02c5b940f813be1e6b",
   "branch": "ios/discord-fixes",
   "fingerprints": {
     "package.json": "2143d6815f7625216c97c206dd03adaf82ebaa72c3d7340cb2436d3a80583860",
@@ -164,8 +164,8 @@
     {
       "path": "docs/app-store-metadata.md",
       "area": "Docs",
-      "bytes": 4008,
-      "sha256": "be40d64463f96acebe6161929ad902600e889c53332fba4dc0763ac4beb03353"
+      "bytes": 3905,
+      "sha256": "c071074de77a12ec483124f423dfb7c6ace71574048db0b0e5f792368cc9a67b"
     },
     {
       "path": "docs/app-store-submission.md",
@@ -176,8 +176,8 @@
     {
       "path": "docs/APPLE_RELEASE_CHECKS.md",
       "area": "Docs",
-      "bytes": 12156,
-      "sha256": "6ca42a5ef79a502dd6c85ac2eef8cc2692693fb275d60de6d62d0241f443fafa"
+      "bytes": 12837,
+      "sha256": "0720aba9415cae4d65a6b6ad7335f9a9df8d24137d6dc855d7208e0892d7423a"
     },
     {
       "path": "docs/ARABIC_LIBRARY_BREADTH_2026-10-08.md",
@@ -914,8 +914,8 @@
     {
       "path": "ios/App/App.xcodeproj/project.pbxproj",
       "area": "Shell",
-      "bytes": 16949,
-      "sha256": "20766f94a30e31c1b0929c7dc93b3086854ae2d736968c9e06231e3d08b230c4"
+      "bytes": 16793,
+      "sha256": "a82b8c1597546adc25255d63aaaf219b53d9bbef3e26f537df58d8311e248275"
     },
     {
       "path": "ios/App/App/App.entitlements",
@@ -3032,8 +3032,8 @@
     {
       "path": "tests/apple-release-package.test.js",
       "area": "Tests",
-      "bytes": 15842,
-      "sha256": "c3801a3632e82d4ba1835dc9ea22af75c6d853440e77a4ebb9bbec5073a75c2a"
+      "bytes": 16353,
+      "sha256": "14839fb79b819373f1d2d560da06472350ed31bedeb571d608a2e8574aae6605"
     },
     {
       "path": "tests/apple-symbols.test.js",
@@ -6265,19 +6265,19 @@
     "apple:audit:strict",
     "android:sync"
   ],
-  "verifiedAt": "2026-12-20T06:08:38.109Z",
+  "verifiedAt": "2026-12-20T10:55:39.901Z",
   "artifacts": {
-    "04-Current-State.md": "699e3b988b6a3f9e1c02c06bb87da8d268efa2ad726b292ea8dcafa68a71a1f6",
-    "07-Source-Atlas.md": "1c34f71b73b6f8fa03d7a5848af7fad8cb27f12cca938638db7d38e4fa7acdad",
-    "generated/Source-Modules.md": "f675f8792f7896763d7e1aac1fba823a7a3f81d42d618a6849bc1aff63c6078f",
-    "generated/Source-Styles.md": "182fb9a75c9ba870daed862536f596f169adb8d5eb1e768ec2b16421b8baa398",
-    "generated/Source-Backend.md": "597d55ec07955b478f608ec1bcdd04ab685ef6a96f3c2699b26b6e0c1ab0e38f",
-    "generated/Source-Tooling.md": "12e464a6342521f3fc74c38d3fb1a1f64807cc4983e50ecca3f52012ea9a141e",
-    "generated/Source-Tests.md": "8a7db7c0e12f6e86b2533ba4bbb78162b3386ff4e8512a882dc8b378cf24cbc1",
-    "generated/Source-Docs.md": "60e977b2378a8f9198097c07135dc257467464656af935d4e3355a170e182ca0",
-    "generated/Source-Database.md": "fee76ccf528c49883f0bf35856605ed1ab0028b417a52ebe2f5ed77ba7576bfb",
-    "generated/Source-Native.md": "a4d7ede10a84401f5de35fb1073909025efd56957c856060a1332f9c2921b93b",
-    "generated/Source-Shell.md": "3f56712bc654ed72709e3ed816f4caaa3cd10a37757c150e5ae007a898f09542",
+    "04-Current-State.md": "6194b13ce16897aa78779059046af5c6cdf364fa1f083d50e4e4d995bee3ed49",
+    "07-Source-Atlas.md": "521354683cd7a601f6a1a04332b7d4324713c06e25510aa40e5a760bfd5b1115",
+    "generated/Source-Modules.md": "aad21edaa773f3b677b755a9d0909dcb3758fc61bda91a210ae9c5fccdc7b8ca",
+    "generated/Source-Styles.md": "6c4cfab5c8e7083114470570648c39388b196630866d3a81a8d3662f0aaec373",
+    "generated/Source-Backend.md": "af9030fdc1dcd3755651605004859d3b3db7ea64a03550357469aceed4ed824a",
+    "generated/Source-Tooling.md": "89b68d24b21b9632656a5e529f90963467e8be5d277a515585d9555e2dd5fc52",
+    "generated/Source-Tests.md": "de2c9aca011054bc827a3b436c67804128a1afa172da3b5df270692d30eb7049",
+    "generated/Source-Docs.md": "913587d7d3f2803bfbf48bdbd0ada11ef61a43ab0a367f30b25a845a6afc2ddc",
+    "generated/Source-Database.md": "1a621b675a09215c0b4ea970978ffb7b76117477e5c0912b84f725b7095179ec",
+    "generated/Source-Native.md": "dcb7f3a40a983cea620be5e881a0823d6680bc3b42087807bebd78acda0f372e",
+    "generated/Source-Shell.md": "31457f76a7a5a0c36a980f07dea2cdd8678388ffbafd18fc05539a15f1aecfd2",
     "generated/Project-Brain.canvas": "3955aeb46974f461d4321dc37f303afcaa8e59281d1038629295e32ef4cbc3f1",
     "brain-map.json": "ccbcdcec84c2f2c7b53a06cdfd6a1d420de0601d2103e8f7a6945236e6d0399a"
   }

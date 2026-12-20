@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-20T06:08:38.109Z
-Source commit: 36f78206c835039e5c38967bb53a34a42ec9818c
+Observed: 2026-12-20T10:55:39.901Z
+Source commit: 7a1d8229926239a24fb4ca02c5b940f813be1e6b
 
 # Docs Source Inventory
 
@@ -16,9 +16,9 @@ Paths and UTF-8 sizes with LF line endings. Inclusion does not mean the file was
 - [docs/APP_PRIVACY_ANSWERS.md](../../docs/APP_PRIVACY_ANSWERS.md) (4308 bytes)
 - [docs/APP_REVIEW_NOTES.md](../../docs/APP_REVIEW_NOTES.md) (2338 bytes)
 - [docs/APP_UPDATE_2026-10-14.md](../../docs/APP_UPDATE_2026-10-14.md) (1286 bytes)
-- [docs/app-store-metadata.md](../../docs/app-store-metadata.md) (4008 bytes)
+- [docs/app-store-metadata.md](../../docs/app-store-metadata.md) (3905 bytes)
 - [docs/app-store-submission.md](../../docs/app-store-submission.md) (3489 bytes)
-- [docs/APPLE_RELEASE_CHECKS.md](../../docs/APPLE_RELEASE_CHECKS.md) (12156 bytes)
+- [docs/APPLE_RELEASE_CHECKS.md](../../docs/APPLE_RELEASE_CHECKS.md) (12837 bytes)
 - [docs/ARABIC_LIBRARY_BREADTH_2026-10-08.md](../../docs/ARABIC_LIBRARY_BREADTH_2026-10-08.md) (10686 bytes)
 - [docs/ARABIC_LIBRARY_REPAIR_2026-10-08.md](../../docs/ARABIC_LIBRARY_REPAIR_2026-10-08.md) (13254 bytes)
 - [docs/AUTH_RECOVERY_BUILD32.md](../../docs/AUTH_RECOVERY_BUILD32.md) (5527 bytes)
