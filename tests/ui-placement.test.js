@@ -273,7 +273,8 @@ test('best-four works use the native editor from the heading while shelf slots r
   assert.match(sync, /slot\.setAttribute\("tabindex", "0"\)/);
   assert.match(sync, /slot\.addEventListener\("click", openSlot, true\)/);
   assert.match(sync, /event\.stopPropagation\(\)/);
-  assert.match(opener, /class: "lf-top-works-editor-save", text: uiText\("حفظ المفضلة", "Save favorites"\)/);
+  assert.match(opener, /class: "lf-top-works-editor-save", text: uiText\("تم", "Done"\)/);
+  assert.match(opener, /lf-top-works-editor-remove/);
   assert.doesNotMatch(source, /أفضل 4 (?:أعمال|شخصيات)/);
   assert.match(source, /syncProfileFavouriteWorksControls\(\)/);
 });
