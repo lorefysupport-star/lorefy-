@@ -53,3 +53,11 @@ test('App Store review documentation covers privacy, moderation, and source righ
   assert.match(rights, /AniList/);
   assert.match(rights, /MangaDex/);
 });
+
+test('Android release and staged web assets use the bilingual help site', () => {
+  for (const file of ['config/lorefy-build-public.json','config/lorefy-release.json','ios-web/config/lorefy-build-public.json']) {
+    const config = JSON.parse(read(file));
+    assert.equal(config.privacyPolicyUrl, new URL('/privacy/', config.appUrl).href, file);
+    assert.equal(config.supportUrl, new URL('/support/', config.appUrl).href, file);
+  }
+});

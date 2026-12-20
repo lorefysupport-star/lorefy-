@@ -1,7 +1,7 @@
 {
   "appUrl": "https://lorefy-help.m-a-f-sh10.chatgpt.site",
-  "privacyPolicyUrl": "https://tutbvvpklyqtykqoacbz.supabase.co/functions/v1/lorefy-public/privacy",
-  "supportUrl": "https://tutbvvpklyqtykqoacbz.supabase.co/functions/v1/lorefy-public/support",
+  "privacyPolicyUrl": "https://lorefy-help.m-a-f-sh10.chatgpt.site/privacy/",
+  "supportUrl": "https://lorefy-help.m-a-f-sh10.chatgpt.site/support/",
   "supabaseUrl": "https://tutbvvpklyqtykqoacbz.supabase.co",
   "catalogProxyUrl": "https://tutbvvpklyqtykqoacbz.supabase.co/functions/v1/lorefy-public",
   "supabasePublishableKey": "sb_publishable_8kTp66rTA9azyiZjzh1_vA_7u2tAbUd",
