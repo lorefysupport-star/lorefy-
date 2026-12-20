@@ -6,6 +6,8 @@ aliases: ["آيفون", "بيلد", "تست فلاي", "ios", "TestFlight", "saf
 ---
 # غلاف iOS والتحزيم
 
+20 December 2026 · [[sessions/2026-12-20-iOS-Diagnostics]] · Unsigned simulator checks cover launch and login controls. Signed-device and store evidence remain separate.
+
 20 December 2026 · [[sessions/2026-12-20-Apple-Mumbai]] · Mumbai signup hook verified. Apple function configuration restored. Verify fresh Apple authorization and revocation on a disposable signed-device account before marking deletion ready.
 
 17 December 2026 · [[sessions/2026-12-17-Mobile-Handoff]] · iOS 41 production-mode source on main. The strict Apple gate still reports 11 open checks, including revocation, content permissions, live policies and device evidence.

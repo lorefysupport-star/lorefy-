@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-20T05:23:36.674Z
-Source commit: 9c57364393cf41725a8c2da2a9890b386f47fe63
+Observed: 2026-12-20T06:08:38.109Z
+Source commit: 36f78206c835039e5c38967bb53a34a42ec9818c
 
 # Tests Source Inventory
 
@@ -17,7 +17,7 @@ Paths and UTF-8 sizes with LF line endings. Inclusion does not mean the file was
 - [qa/character-gallery-hydration.html](../../qa/character-gallery-hydration.html) (6881 bytes)
 - [qa/character-response-lifecycle.html](../../qa/character-response-lifecycle.html) (3549 bytes)
 - [qa/check-choice.cjs](../../qa/check-choice.cjs) (2027 bytes)
-- [qa/check-ios-signin.cjs](../../qa/check-ios-signin.cjs) (1591 bytes)
+- [qa/check-ios-signin.cjs](../../qa/check-ios-signin.cjs) (2172 bytes)
 - [qa/community-continuity.html](../../qa/community-continuity.html) (3425 bytes)
 - [qa/community-polish-fixture.html](../../qa/community-polish-fixture.html) (2035 bytes)
 - [qa/connection-avatar-fixture.html](../../qa/connection-avatar-fixture.html) (2017 bytes)
@@ -33,7 +33,7 @@ Paths and UTF-8 sizes with LF line endings. Inclusion does not mean the file was
 - [qa/image-upload-budget-browser.cjs](../../qa/image-upload-budget-browser.cjs) (7404 bytes)
 - [qa/interface-audit-browser.cjs](../../qa/interface-audit-browser.cjs) (20354 bytes)
 - [qa/ios-app-unity-browser.cjs](../../qa/ios-app-unity-browser.cjs) (10532 bytes)
-- [qa/ios-beta-smoke.sh](../../qa/ios-beta-smoke.sh) (3160 bytes)
+- [qa/ios-beta-smoke.sh](../../qa/ios-beta-smoke.sh) (3649 bytes)
 - [qa/ios-catalog-browser.cjs](../../qa/ios-catalog-browser.cjs) (3169 bytes)
 - [qa/ios-signin-browser.cjs](../../qa/ios-signin-browser.cjs) (104 bytes)
 - [qa/library-workbench-preview.cjs](../../qa/library-workbench-preview.cjs) (1290 bytes)
