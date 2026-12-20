@@ -364,3 +364,11 @@ test('library filter pills size to their label and badge instead of the header i
   assert.match(styles, /\.lf-library-header \.lf-library-tabs button\s*\{[^}]*flex:\s*0 0 auto\s*!important[^}]*width:\s*max-content\s*!important[^}]*min-width:\s*max-content\s*!important/s);
   assert.match(styles, /\.lf-library-header \.lf-library-tabs button > b\s*\{[^}]*flex:\s*0 0 auto/s);
 });
+
+test('a reader profile fetches favorite works this device has not loaded yet', () => {
+  const source = fs.readFileSync(path.join(root, 'modules/lorefy-public-profile.js'), 'utf8');
+  assert.match(source, /profile\.favorite_work_ids \|\| \[\]\)\.slice\(0, favoriteLimit\)\.concat/);
+  assert.match(source, /loader\.loadWorks\(wantedWorks\.split\(','\)\)/);
+  const app = fs.readFileSync(path.join(root, 'uploads/files/lorefy-app.js'), 'utf8');
+  assert.match(app, /workId=ve&&ve\.mid;workId&&loader&&loader\.loadWorks/);
+});
