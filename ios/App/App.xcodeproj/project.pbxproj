@@ -323,7 +323,6 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				/* No AppIntents in this target. Remove when adding Siri or Shortcuts. */
 				LM_SKIP_METADATA_EXTRACTION = YES;
 				MARKETING_VERSION = 1.0;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
@@ -349,7 +348,6 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				/* No AppIntents in this target. Remove when adding Siri or Shortcuts. */
 				LM_SKIP_METADATA_EXTRACTION = YES;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.lorefy.app;
