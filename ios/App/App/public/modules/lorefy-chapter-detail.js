@@ -122,6 +122,15 @@
       global.dispatchEvent(new global.CustomEvent('lorefy:stored-state', {detail:{key:key}}));
     });
   }
+  // How many chapters the reader has marked, read fresh so a stale render never unmarks the wrong one.
+  function readThrough(info) {
+    try {
+      var progress = readingState().progress[info.id];
+      if (!info.total) return Number(progress && progress.chapter) || 0;
+      var next = core.nextUnread(progress, info.total);
+      return next ? next - 1 : info.total;
+    } catch (_) { return 0; }
+  }
   function saveReading(section, info, chapter) {
     try {
       if (info.owner !== readingOwner()) throw new Error('Reading account changed');
@@ -131,7 +140,7 @@
       core.persistReading(global.localStorage,updated);
       readingUndo = {id:info.id,owner:info.owner,before:before,after:updated};
       notifyReading(); render(section, info);
-      announce(section, text('تم حفظ القراءة حتى الفصل ', 'Reading saved through chapter ') + chapter);
+      announce(section, chapter ? text('تم حفظ القراءة حتى الفصل ', 'Reading saved through chapter ') + chapter : text('تم مسح علامات القراءة', 'Reading marks cleared'));
     } catch (error) {
       announce(section, text('تعذر حفظ القراءة. لم نغيّر تقدمك؛ حاول مجددًا.', 'Could not save reading progress. Try again.'));
     }
@@ -403,6 +412,15 @@
         undoButton.appendChild(el('span','',text('تراجع','Undo'))); readingActions.appendChild(undoButton);
       }
       reading.appendChild(readingActions); section.appendChild(reading);
+    } else {
+      readCount = readThrough(info);
+      if (readCount) {
+        var reached = el('div','lf-chapter-reading');
+        var reachedCopy = el('div','lf-chapter-reading-copy');
+        reachedCopy.appendChild(el('strong','',text('تقدم القراءة','Reading progress')));
+        reachedCopy.appendChild(el('span','',text('وصلت للفصل ','Read through chapter ') + readCount));
+        reached.appendChild(reachedCopy); section.appendChild(reached);
+      }
     }
     var controls = el('div', 'lf-chapter-controls');
     var jump = el('form', 'lf-chapter-jump'); jump.id = 'lf-chapter-jump';
@@ -462,6 +480,7 @@
     var list = el('div', 'lf-chapter-list');
     var chapters = core.visibleChapters(info.total, selected, info.numbers, reviews);
     if (!info.total && expanded && chapters.indexOf(expanded) < 0) chapters.push(expanded);
+    if (!info.total && readCount && chapters.indexOf(readCount) < 0) chapters.push(readCount);
     chapters.sort(function (a, b) { return a - b; });
     if (!chapters.length) {
       var empty = info.catalogState === 'loading' ? 'جاري تحميل قائمة الفصول…' : info.catalogState === 'error' ? 'تعذر تحميل الفصول. حاول مجددًا.' : 'لا تتوفر قائمة فصول موثّقة لهذا العمل بعد.';
@@ -470,7 +489,7 @@
     chapters.forEach(function (chapter) {
       (function (number) {
         var item = el('div', 'lf-chapter-item' + (expanded === number ? ' is-expanded' : ''));
-        if (info.total) { item.classList.toggle('is-read', number <= readCount); item.classList.toggle('is-next', number === next); }
+        item.classList.toggle('is-read', number <= readCount); if (info.total) item.classList.toggle('is-next', number === next);
         var row = button(text('الفصل ','Chapter ') + number + (expanded === number ? text('، إغلاق التقييم',', close review') : text('، فتح التقييم والتعليق',', open review and discussion')), 'lf-chapter-row', null, function () {
           expanded = expanded === number ? 0 : number; selected = number; render(section, info);
           if (expanded) focusChapterEditor(section);
@@ -510,9 +529,10 @@
         updateSummary(copy,review);
         row.appendChild(icon('chevron-down', 16));
         item.appendChild(row);
-        if (info.total) {
-          // A round check beside the row: filled once read, one tap marks everything up to here.
-          var mark=button(text('قرأت حتى الفصل ','Read through chapter ') + number,'lf-chapter-read-mark','check',function(){saveReading(section,info,number);});
+        {
+          // A round check beside the row: one tap marks everything up to here; tapping the last read chapter unmarks it.
+          var last = number === readCount;
+          var mark=button(last ? text('إلغاء قراءة الفصل ','Unmark chapter ') + number : text('قرأت حتى الفصل ','Read through chapter ') + number,'lf-chapter-read-mark','check',function(){saveReading(section,info,number === readThrough(info) ? number - 1 : number);});
           mark.setAttribute('aria-pressed',String(number<=readCount));
           item.appendChild(mark);
         }

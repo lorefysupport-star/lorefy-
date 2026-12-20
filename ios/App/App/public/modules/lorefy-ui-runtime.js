@@ -48,10 +48,8 @@
       return function () { global.removeEventListener('lorefy:sync-status', update); global.removeEventListener('lorefy:auth-changed', reset); };
     }, []);
     var en = global.document && global.document.documentElement.lang === 'en';
-    var message = status === 'conflict'
-      ? (en ? 'Changes from another device could not be merged. Your edits are saved on this device.' : 'تعذر دمج تعديل من جهاز آخر. تعديلاتك محفوظة على هذا الجهاز.')
-      : (en ? 'Sync is pending. Your edits are saved on this device.' : 'المزامنة معلّقة. تعديلاتك محفوظة على هذا الجهاز.');
-    var warning = status === 'pending' || status === 'conflict' ? React.createElement('div', {className:'lf-cloud-sync-banner',role:'status'},
+    var message = en ? 'Sync is pending. Your edits are saved on this device.' : 'المزامنة معلّقة. تعديلاتك محفوظة على هذا الجهاز.';
+    var warning = status === 'pending' ? React.createElement('div', {className:'lf-cloud-sync-banner',role:'status'},
       React.createElement('span', null, message),
       React.createElement('button', {type:'button',onClick:function () { if (global.LorefyBackend) global.LorefyBackend.push().catch(function () {}); }}, en ? 'Retry' : 'إعادة المحاولة')) : null;
     return React.createElement(
