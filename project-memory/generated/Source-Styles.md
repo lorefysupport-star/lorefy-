@@ -3,7 +3,7 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-20T03:40:46.678Z
+Observed: 2026-12-20T05:23:36.674Z
 Source commit: 9c57364393cf41725a8c2da2a9890b386f47fe63
 
 # Styles Source Inventory
@@ -13,8 +13,8 @@ Paths and UTF-8 sizes with LF line endings. Inclusion does not mean the file was
 - [styles/lorefy-apple-ui.css](../../styles/lorefy-apple-ui.css) (23309 bytes)
 - [styles/lorefy-auth-flow.css](../../styles/lorefy-auth-flow.css) (30661 bytes)
 - [styles/lorefy-author-page.css](../../styles/lorefy-author-page.css) (32214 bytes)
-- [styles/lorefy-book-showcase.css](../../styles/lorefy-book-showcase.css) (12572 bytes)
-- [styles/lorefy-chapter-detail.css](../../styles/lorefy-chapter-detail.css) (20726 bytes)
+- [styles/lorefy-book-showcase.css](../../styles/lorefy-book-showcase.css) (12919 bytes)
+- [styles/lorefy-chapter-detail.css](../../styles/lorefy-chapter-detail.css) (20801 bytes)
 - [styles/lorefy-character-atlas.css](../../styles/lorefy-character-atlas.css) (20826 bytes)
 - [styles/lorefy-character-studio.css](../../styles/lorefy-character-studio.css) (52881 bytes)
 - [styles/lorefy-cinema-ui.css](../../styles/lorefy-cinema-ui.css) (8044 bytes)

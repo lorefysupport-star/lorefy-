@@ -6,6 +6,8 @@ aliases: ["آيفون", "بيلد", "تست فلاي", "ios", "TestFlight", "saf
 ---
 # غلاف iOS والتحزيم
 
+20 December 2026 · [[sessions/2026-12-20-Apple-Mumbai]] · Mumbai signup hook verified. Apple function configuration restored. Verify fresh Apple authorization and revocation on a disposable signed-device account before marking deletion ready.
+
 17 December 2026 · [[sessions/2026-12-17-Mobile-Handoff]] · iOS 41 production-mode source on main. The strict Apple gate still reports 11 open checks, including revocation, content permissions, live policies and device evidence.
 
 15 December 2026 · [[sessions/2026-12-15-Apple-Store-41]] · Supersedes beta configuration for the 41 source candidate only. The last archive inspected is 40. Re-run tools/apple-evidence.py and apple:audit:strict for a signed candidate.

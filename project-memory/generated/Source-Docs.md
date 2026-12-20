@@ -3,7 +3,7 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-20T03:40:46.678Z
+Observed: 2026-12-20T05:23:36.674Z
 Source commit: 9c57364393cf41725a8c2da2a9890b386f47fe63
 
 # Docs Source Inventory
@@ -18,7 +18,7 @@ Paths and UTF-8 sizes with LF line endings. Inclusion does not mean the file was
 - [docs/APP_UPDATE_2026-10-14.md](../../docs/APP_UPDATE_2026-10-14.md) (1286 bytes)
 - [docs/app-store-metadata.md](../../docs/app-store-metadata.md) (4008 bytes)
 - [docs/app-store-submission.md](../../docs/app-store-submission.md) (3489 bytes)
-- [docs/APPLE_RELEASE_CHECKS.md](../../docs/APPLE_RELEASE_CHECKS.md) (10195 bytes)
+- [docs/APPLE_RELEASE_CHECKS.md](../../docs/APPLE_RELEASE_CHECKS.md) (12156 bytes)
 - [docs/ARABIC_LIBRARY_BREADTH_2026-10-08.md](../../docs/ARABIC_LIBRARY_BREADTH_2026-10-08.md) (10686 bytes)
 - [docs/ARABIC_LIBRARY_REPAIR_2026-10-08.md](../../docs/ARABIC_LIBRARY_REPAIR_2026-10-08.md) (13254 bytes)
 - [docs/AUTH_RECOVERY_BUILD32.md](../../docs/AUTH_RECOVERY_BUILD32.md) (5527 bytes)
@@ -132,7 +132,7 @@ Paths and UTF-8 sizes with LF line endings. Inclusion does not mean the file was
 - [docs/SUPABASE_PRO_OPTIMIZATION_2026-10-29.md](../../docs/SUPABASE_PRO_OPTIMIZATION_2026-10-29.md) (7761 bytes)
 - [docs/TESTER_LAB_LANGUAGE_AUDIT_2026-10-09.md](../../docs/TESTER_LAB_LANGUAGE_AUDIT_2026-10-09.md) (4603 bytes)
 - [docs/THEME_CONTRAST_2026-11-12.md](../../docs/THEME_CONTRAST_2026-11-12.md) (2990 bytes)
-- [docs/UGC_MODERATION_RUNBOOK.md](../../docs/UGC_MODERATION_RUNBOOK.md) (1680 bytes)
+- [docs/UGC_MODERATION_RUNBOOK.md](../../docs/UGC_MODERATION_RUNBOOK.md) (2124 bytes)
 - [docs/UI_AUDIT_2026-09-25.md](../../docs/UI_AUDIT_2026-09-25.md) (2371 bytes)
 - [docs/WORK_CINEMA_QA.md](../../docs/WORK_CINEMA_QA.md) (4695 bytes)
 - [docs/WORK_LOOTD_2026-11-11.md](../../docs/WORK_LOOTD_2026-11-11.md) (4538 bytes)

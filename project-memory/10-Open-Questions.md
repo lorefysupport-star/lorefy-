@@ -6,6 +6,8 @@ aliases: ["المشكلات", "النواقص", "المتبقي", "blockers"]
 ---
 # أمور لا تُغلق بالافتراض
 
+20 December 2026 · [[sessions/2026-12-20-Apple-Mumbai]] · Mumbai signup hook verified. Apple function configuration restored. Verify fresh Apple authorization and revocation on a disposable signed-device account before marking deletion ready.
+
 17 December 2026 · [[sessions/2026-12-17-Mobile-Handoff]] · iOS 41 production-mode source on main. The strict Apple gate still reports 11 open checks, including revocation, content permissions, live policies and device evidence.
 
 15 December 2026 · [[sessions/2026-12-15-Apple-Store-41]] · Still open: catalog permissions, live policy, privacy and ad configuration, review credentials, signed-device and moderation evidence, and store fields.
@@ -287,3 +289,5 @@ release delivery remain open. Applied SQL history is preserved, not replayed.
 - [[sessions/2026-12-15-Apple-Store-41|iOS 41]] هل حُفظ تفويض Apple بعد ضبط إعدادات مومباي واختُبر إبطاله عند حذف حساب تجريبي من جهاز موقّع؟
 
 - [[sessions/2026-12-05-Audit-Privacy-Fixes#2026-12-20 · Discord|Discord 2026-12-20]] · ios — هل نجح رجوع Google المتأخر وحفظ التعديلات من جهازين على نسخة موقّعة؟
+
+- [[sessions/2026-12-05-Audit-Privacy-Fixes#2026-12-20 · Beta reports|Beta reports 2026-12-20]] · ios — هل يتطابق تمرير الرف وحفظ المفضلة والرجوع من تسجيل Google على جهاز حقيقي مع الاختبار المحلي؟ يلزم تحديث أعداد الفصول عند توفر دليل أحدث من الناشر.

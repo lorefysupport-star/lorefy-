@@ -3,7 +3,7 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-20T03:40:46.678Z
+Observed: 2026-12-20T05:23:36.674Z
 Source commit: 9c57364393cf41725a8c2da2a9890b386f47fe63
 
 # Modules Source Inventory
@@ -29,12 +29,12 @@ Paths and UTF-8 sizes with LF line endings. Inclusion does not mean the file was
 - [modules/lorefy-catalog-updater.js](../../modules/lorefy-catalog-updater.js) (13275 bytes)
 - [modules/lorefy-catalog-worker.js](../../modules/lorefy-catalog-worker.js) (3542 bytes)
 - [modules/lorefy-chapter-detail-core.js](../../modules/lorefy-chapter-detail-core.js) (5342 bytes)
-- [modules/lorefy-chapter-detail.js](../../modules/lorefy-chapter-detail.js) (59176 bytes)
-- [modules/lorefy-chapter-metadata.js](../../modules/lorefy-chapter-metadata.js) (13740 bytes)
+- [modules/lorefy-chapter-detail.js](../../modules/lorefy-chapter-detail.js) (60835 bytes)
+- [modules/lorefy-chapter-metadata.js](../../modules/lorefy-chapter-metadata.js) (14479 bytes)
 - [modules/lorefy-character-system.js](../../modules/lorefy-character-system.js) (104897 bytes)
 - [modules/lorefy-comics-search.js](../../modules/lorefy-comics-search.js) (4460 bytes)
 - [modules/lorefy-comics-taxonomy.js](../../modules/lorefy-comics-taxonomy.js) (13581 bytes)
-- [modules/lorefy-community.js](../../modules/lorefy-community.js) (208091 bytes)
+- [modules/lorefy-community.js](../../modules/lorefy-community.js) (208750 bytes)
 - [modules/lorefy-cover-api.js](../../modules/lorefy-cover-api.js) (36020 bytes)
 - [modules/lorefy-cover-media.js](../../modules/lorefy-cover-media.js) (9816 bytes)
 - [modules/lorefy-data-proxy.js](../../modules/lorefy-data-proxy.js) (9364 bytes)
@@ -44,7 +44,7 @@ Paths and UTF-8 sizes with LF line endings. Inclusion does not mean the file was
 - [modules/lorefy-explore-studio.js](../../modules/lorefy-explore-studio.js) (115484 bytes)
 - [modules/lorefy-frame-motion.js](../../modules/lorefy-frame-motion.js) (6001 bytes)
 - [modules/lorefy-friend-activity.js](../../modules/lorefy-friend-activity.js) (13401 bytes)
-- [modules/lorefy-growth-features.js](../../modules/lorefy-growth-features.js) (406289 bytes)
+- [modules/lorefy-growth-features.js](../../modules/lorefy-growth-features.js) (407467 bytes)
 - [modules/lorefy-home-cinema.js](../../modules/lorefy-home-cinema.js) (10356 bytes)
 - [modules/lorefy-home-rails.js](../../modules/lorefy-home-rails.js) (24863 bytes)
 - [modules/lorefy-i18n.js](../../modules/lorefy-i18n.js) (44511 bytes)
@@ -55,7 +55,7 @@ Paths and UTF-8 sizes with LF line endings. Inclusion does not mean the file was
 - [modules/lorefy-library-cinema.js](../../modules/lorefy-library-cinema.js) (34857 bytes)
 - [modules/lorefy-library-media.js](../../modules/lorefy-library-media.js) (4266 bytes)
 - [modules/lorefy-library-studio.js](../../modules/lorefy-library-studio.js) (14305 bytes)
-- [modules/lorefy-library-view.js](../../modules/lorefy-library-view.js) (30416 bytes)
+- [modules/lorefy-library-view.js](../../modules/lorefy-library-view.js) (30729 bytes)
 - [modules/lorefy-live-studio.js](../../modules/lorefy-live-studio.js) (24020 bytes)
 - [modules/lorefy-local-redesign.js](../../modules/lorefy-local-redesign.js) (1194 bytes)
 - [modules/lorefy-notification-center.js](../../modules/lorefy-notification-center.js) (16410 bytes)
@@ -66,7 +66,7 @@ Paths and UTF-8 sizes with LF line endings. Inclusion does not mean the file was
 - [modules/lorefy-preview-cleanup.js](../../modules/lorefy-preview-cleanup.js) (3406 bytes)
 - [modules/lorefy-preview-readers.js](../../modules/lorefy-preview-readers.js) (7122 bytes)
 - [modules/lorefy-product-core.js](../../modules/lorefy-product-core.js) (16939 bytes)
-- [modules/lorefy-product-tools.js](../../modules/lorefy-product-tools.js) (55868 bytes)
+- [modules/lorefy-product-tools.js](../../modules/lorefy-product-tools.js) (57050 bytes)
 - [modules/lorefy-profile-header.js](../../modules/lorefy-profile-header.js) (9291 bytes)
 - [modules/lorefy-profile-layout.js](../../modules/lorefy-profile-layout.js) (2801 bytes)
 - [modules/lorefy-profile-sections.js](../../modules/lorefy-profile-sections.js) (62533 bytes)
