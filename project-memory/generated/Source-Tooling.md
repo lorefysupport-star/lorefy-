@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-17T06:30:52.568Z
-Source commit: 082c676458fd0275f329746d778f7f1cd18158da
+Observed: 2026-12-20T03:40:54.103Z
+Source commit: 6396396152732cf14fa6fc1040687bf32c0e2368
 
 # Tooling Source Inventory
 
