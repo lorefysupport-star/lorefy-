@@ -284,3 +284,7 @@ release delivery remain open. Applied SQL history is preserved, not replayed.
 15 December 2026 · [[sessions/2026-12-15-Android-Beta-40]] · Android 40 com.lorefy.reader signed locally. Google sign-in, synced library, completed chapters and share cancellation checked on emulator. Play internal release 40 active for the owner only. Invite acceptance and physical Play sign-in remain open.
 
 - [[sessions/2026-12-05-Audit-Privacy-Fixes#2026-12-20 · Discord|Discord 2026-12-20]] · android — هل نجح رجوع Google المتأخر وحفظ التعديلات من جهازين على نسخة موقّعة؟
+
+- [[sessions/2026-12-05-Audit-Privacy-Fixes#2026-12-20 · Beta reports|Beta reports 2026-12-20]] · android — هل يتطابق تمرير الرف وحفظ المفضلة والرجوع من تسجيل Google على جهاز حقيقي مع الاختبار المحلي؟ يلزم تحديث أعداد الفصول عند توفر دليل أحدث من الناشر.
+
+20 December 2026 · [[sessions/2026-12-20-Android-Community]] · Android community actions verified locally. Confirm live moderation with a dedicated test account.

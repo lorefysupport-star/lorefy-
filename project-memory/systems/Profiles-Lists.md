@@ -424,3 +424,5 @@ Decorated layouts (2026-12-13): preserve per-style banner heights relative to fr
 2026-12-13 — The active build config (config/lorefy-build-public.json and ios-web/config/lorefy-runtime.js) targets lorefy-mumbai (tutbvvpklyqtykqoacbz). Recheck both before any deployment. Singapore is legacy. Applied supabase/migrations/20261213120000_extended_preset_themes.sql to Mumbai (remote 20261213094051). Transactional QA used two synthetic identities and sync_user_state, get_public_profile_artwork and get_public_profile_appearance. All 2970 combinations matched for both roles after the fix. Private profile withheld, rollback confirmed. Local visitor rendering verified 90 samples per language in modules/lorefy-public-profile.js. No real OAuth login or device test.
 
 - [[sessions/2026-12-05-Audit-Privacy-Fixes#2026-12-20 · Discord|Discord 2026-12-20]] · android local checks cover profile tabs, favorites, review contrast and discarding appearance edits.
+
+- [[sessions/2026-12-05-Audit-Privacy-Fixes#2026-12-20 · Beta reports|Beta reports 2026-12-20]] · Favorite works persist only on explicit Save. Spine titles remain available as fallback text.

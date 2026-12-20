@@ -3,7 +3,7 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-20T03:40:54.103Z
+Observed: 2026-12-20T05:31:52.797Z
 Source commit: 6396396152732cf14fa6fc1040687bf32c0e2368
 
 # Docs Source Inventory
@@ -135,7 +135,7 @@ Paths and UTF-8 sizes with LF line endings. Inclusion does not mean the file was
 - [docs/SUPABASE_PRO_OPTIMIZATION_2026-10-29.md](../../docs/SUPABASE_PRO_OPTIMIZATION_2026-10-29.md) (7761 bytes)
 - [docs/TESTER_LAB_LANGUAGE_AUDIT_2026-10-09.md](../../docs/TESTER_LAB_LANGUAGE_AUDIT_2026-10-09.md) (4603 bytes)
 - [docs/THEME_CONTRAST_2026-11-12.md](../../docs/THEME_CONTRAST_2026-11-12.md) (2990 bytes)
-- [docs/UGC_MODERATION_RUNBOOK.md](../../docs/UGC_MODERATION_RUNBOOK.md) (1598 bytes)
+- [docs/UGC_MODERATION_RUNBOOK.md](../../docs/UGC_MODERATION_RUNBOOK.md) (2042 bytes)
 - [docs/UI_AUDIT_2026-09-25.md](../../docs/UI_AUDIT_2026-09-25.md) (2371 bytes)
 - [docs/WORK_CINEMA_QA.md](../../docs/WORK_CINEMA_QA.md) (4695 bytes)
 - [docs/WORK_LOOTD_2026-11-11.md](../../docs/WORK_LOOTD_2026-11-11.md) (4538 bytes)

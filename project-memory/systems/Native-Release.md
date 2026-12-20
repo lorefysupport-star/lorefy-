@@ -67,3 +67,5 @@ Capacitor copy/sync → `ios/App/App/public/` → Xcode/EAS → معالجة App
 [[systems/Community-Notifications]] | [[11-Organization-Plan]]
 
 - [[bugs/LF-048-Test-Preparation-Isolation]]: اختبار إعدادات native ينفذ projection المحدود دون تجهيز المشروع أو توليد الكتالوج؛ [[sessions/2026-10-17-Test-Preparation-Isolation]]. فحص parity الفعلي باقٍ.
+
+20 December 2026 · [[sessions/2026-12-20-Android-Community]] · Android community actions verified locally. Confirm live moderation with a dedicated test account.

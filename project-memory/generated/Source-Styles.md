@@ -3,7 +3,7 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-20T03:40:54.103Z
+Observed: 2026-12-20T05:31:52.797Z
 Source commit: 6396396152732cf14fa6fc1040687bf32c0e2368
 
 # Styles Source Inventory
@@ -13,7 +13,7 @@ Paths and UTF-8 sizes with LF line endings. Inclusion does not mean the file was
 - [styles/lorefy-apple-ui.css](../../styles/lorefy-apple-ui.css) (23309 bytes)
 - [styles/lorefy-auth-flow.css](../../styles/lorefy-auth-flow.css) (30661 bytes)
 - [styles/lorefy-author-page.css](../../styles/lorefy-author-page.css) (32214 bytes)
-- [styles/lorefy-book-showcase.css](../../styles/lorefy-book-showcase.css) (12572 bytes)
+- [styles/lorefy-book-showcase.css](../../styles/lorefy-book-showcase.css) (12919 bytes)
 - [styles/lorefy-chapter-detail.css](../../styles/lorefy-chapter-detail.css) (20801 bytes)
 - [styles/lorefy-character-atlas.css](../../styles/lorefy-character-atlas.css) (20826 bytes)
 - [styles/lorefy-character-studio.css](../../styles/lorefy-character-studio.css) (52881 bytes)

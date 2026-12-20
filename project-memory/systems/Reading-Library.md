@@ -315,3 +315,5 @@ Decision (owner, 2026-12-04): free app funded by optional rewarded ads that pay 
 - AdMob payments account added by the owner 2026-12-04 (AdSense, Saudi Arabia).
 - 2026-12-04: Ink became a currency in the store: balance in the store header, own Ink mark, wallet page with recent activity, Ink tab without ads. See [[sessions/2026-12-04-Ink-Wallet-Store]].
 - Owner still has to: link the AdMob app to the App Store listing once live and mention AdMob in the hosted privacy policy.
+
+- [[sessions/2026-12-05-Audit-Privacy-Fixes#2026-12-20 · Beta reports|Beta reports 2026-12-20]] · Uniform scene stride and manual checkpoints beyond dated publisher counts.
