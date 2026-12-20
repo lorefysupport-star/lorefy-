@@ -18,7 +18,7 @@ print(phones[0])')
 echo "iPhone simulator $udid on SDK $sdk"
 echo "$udid" >"$out/udid"
 if ! xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
-  -destination "platform=iOS Simulator,id=$udid" -derivedDataPath "$out/build" \
+  -destination "platform=iOS Simulator,id=$udid,arch=$(uname -m)" -derivedDataPath "$out/build" \
   CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES build >"$out/xcode.txt" 2>&1; then
   grep -iE 'error:|failed|could not|not found' "$out/xcode.txt" | tail -35 || true
   cause=$(grep -i -m1 'error:' "$out/xcode.txt" | cut -c1-300 || true)
@@ -26,6 +26,8 @@ if ! xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Releas
   tail -25 "$out/xcode.txt"
   exit 1
 fi
+awk 'tolower($0) ~ /warning:|error:/ { print substr($0,1,400); count++ }
+     END { print "::notice::Xcode diagnostics: " count+0 }' "$out/xcode.txt"
 test -f "$app/public/index.html"
 du -sk "$app/public" "$app" | tee "$out/size.txt"
 echo "::notice::Release simulator bundle in KiB $(du -sk "$app" | cut -f1)"
