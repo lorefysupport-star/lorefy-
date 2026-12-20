@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Round fallback for launchers before adaptive icons. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <size android:width="48dp" android:height="48dp" />
+            <gradient android:type="radial" android:gradientRadius="24dp"
+                android:startColor="#2F1659" android:endColor="@color/ic_launcher_background" />
+            <stroke android:width="0.5dp" android:color="#8956D6" />
+        </shape>
+    </item>
+    <item android:width="48dp" android:height="48dp" android:gravity="fill">
+        <bitmap android:src="@mipmap/ic_launcher_foreground" android:gravity="fill" android:filter="true" />
+    </item>
+</layer-list>

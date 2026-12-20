@@ -21,7 +21,7 @@ test("Android uses the available Play identity and keeps the registered OAuth ca
   assert.equal(androidId, app.android.package);
   assert.equal(app.ios.bundleIdentifier, "com.lorefy.app");
   const strings = fs.readFileSync(path.join(root, "android/app/src/main/res/values/strings.xml"), "utf8");
-  assert.equal(strings.match(/name="package_name">([^<]+)/)?.[1], androidId);
+  assert.doesNotMatch(strings, /name="package_name"/, "Gradle owns the Play identity");
   assert.ok(strings.includes('name="custom_url_scheme">com.lorefy.app</string>'));
   assert.ok(manifest.includes('android:scheme="@string/custom_url_scheme"'));
   assert.ok(manifest.includes('android:authorities="${applicationId}.fileprovider"'));
@@ -30,7 +30,7 @@ test("Android uses the available Play identity and keeps the registered OAuth ca
 test("Android uses the adaptive feather launcher with legacy fallbacks", () => {
   for (const [attribute, name] of [["icon", "ic_launcher"], ["roundIcon", "ic_launcher_round"]]) {
     assert.ok(manifest.includes('android:' + attribute + '="@mipmap/' + name + '"'));
-    for (const variant of ["mipmap-anydpi-v26/" + name + ".xml", "mipmap-mdpi/" + name + ".png"]) {
+    for (const variant of ["mipmap-anydpi-v26/" + name + ".xml", name === "ic_launcher_round" ? "mipmap-anydpi/ic_launcher_round.xml" : "mipmap-mdpi/ic_launcher.png"]) {
       assert.ok(fs.existsSync(path.resolve(__dirname, "../android/app/src/main/res", variant)));
     }
   }
@@ -45,4 +45,17 @@ test("Android 12+ excludes local reading data from backup and device migration",
       assert.ok(block?.includes('<exclude domain="' + domain + '" path="."'), mode + " " + domain);
     }
   }
+});
+
+test("legacy round launcher reuses the feather and Cordova retains its runtime configuration", () => {
+  const res = path.resolve(__dirname, "../android/app/src/main/res");
+  const round = fs.readFileSync(path.join(res, "mipmap-anydpi/ic_launcher_round.xml"), "utf8");
+  assert.match(round, /android:shape="oval"/);
+  assert.match(round, /android:src="@mipmap\/ic_launcher_foreground"/);
+  for (const density of ["mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"]) {
+    assert.ok(fs.existsSync(path.join(res, "mipmap-" + density, "ic_launcher_foreground.png")));
+    assert.ok(!fs.existsSync(path.join(res, "mipmap-" + density, "ic_launcher_round.png")));
+  }
+  const keep = fs.readFileSync(path.join(res, "raw/lorefy_keep.xml"), "utf8");
+  assert.match(keep, /tools:keep="@xml\/config"/);
 });

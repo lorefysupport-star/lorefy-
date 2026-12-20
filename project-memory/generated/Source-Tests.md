@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-20T05:31:52.797Z
-Source commit: 6396396152732cf14fa6fc1040687bf32c0e2368
+Observed: 2026-12-20T05:39:28.166Z
+Source commit: 5ff516a9b9b18712193908539c91ef8817b01d76
 
 # Tests Source Inventory
 
@@ -86,7 +86,7 @@ Paths and UTF-8 sizes with LF line endings. Inclusion does not mean the file was
 - [tests/admob-reward.test.js](../../tests/admob-reward.test.js) (4928 bytes)
 - [tests/alive-motion.test.js](../../tests/alive-motion.test.js) (12437 bytes)
 - [tests/android-existing-login.test.js](../../tests/android-existing-login.test.js) (2463 bytes)
-- [tests/android-manifest.test.js](../../tests/android-manifest.test.js) (2773 bytes)
+- [tests/android-manifest.test.js](../../tests/android-manifest.test.js) (3644 bytes)
 - [tests/anilist-metadata.test.js](../../tests/anilist-metadata.test.js) (1994 bytes)
 - [tests/anilist-shared-budget.test.js](../../tests/anilist-shared-budget.test.js) (4492 bytes)
 - [tests/api-catalog-expansion.test.js](../../tests/api-catalog-expansion.test.js) (4893 bytes)

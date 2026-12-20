@@ -288,3 +288,5 @@ release delivery remain open. Applied SQL history is preserved, not replayed.
 - [[sessions/2026-12-05-Audit-Privacy-Fixes#2026-12-20 · Beta reports|Beta reports 2026-12-20]] · android — هل يتطابق تمرير الرف وحفظ المفضلة والرجوع من تسجيل Google على جهاز حقيقي مع الاختبار المحلي؟ يلزم تحديث أعداد الفصول عند توفر دليل أحدث من الناشر.
 
 20 December 2026 · [[sessions/2026-12-20-Android-Community]] · Android community actions verified locally. Confirm live moderation with a dedicated test account.
+
+20 December 2026 · [[sessions/2026-12-20-Android-Lint]] · Verify the legacy round icon on a pre-adaptive launcher and compare it with the API 26+ adaptive icon.
