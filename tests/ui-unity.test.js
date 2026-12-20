@@ -38,7 +38,7 @@ test('updated UI assets use fresh cache keys', () => {
     'backend/lorefy-backend.js','modules/lorefy-home-cinema.js']) {
     const versions = {
       'modules/lorefy-growth-features.js':'20261220-ios-reports-02',
-      'modules/lorefy-community.js':'20261214-feed-01',
+      'modules/lorefy-community.js':'20261220-safety-01',
       'modules/lorefy-chapter-detail.js':'20261220-ios-reports-02',
       'styles/lorefy-work-studio.css':'20261204-work-votes-v1',
       'modules/lorefy-work-panels.js':'20261214-interface-01',

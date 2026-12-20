@@ -91,6 +91,27 @@ test('concurrent report receipts merge with current records rather than overwrit
 });
 
 test('report behavior and sheet styles have fresh offline asset keys', () => {
-  for (const file of ['index.html', 'sw.js']) for (const asset of ['modules/lorefy-product-core.js', 'modules/lorefy-product-tools.js', 'styles/lorefy-trust-studio.css']) assert.ok(fs.readFileSync(file, 'utf8').includes(asset + (asset.endsWith('.js') ? (asset === 'modules/lorefy-product-core.js' ? '?v=20261213-visitor-01' : '?v=20261213-unity-01') : '?v=20261028-report-studio-v1')), asset);
+  for (const file of ['index.html', 'sw.js']) for (const asset of ['modules/lorefy-product-core.js', 'modules/lorefy-product-tools.js', 'styles/lorefy-trust-studio.css']) assert.ok(fs.readFileSync(file, 'utf8').includes(asset + (asset.endsWith('.js') ? (asset === 'modules/lorefy-product-core.js' ? '?v=20261213-visitor-01' : '?v=20261220-safety-01') : '?v=20261028-report-studio-v1')), asset);
   assert.match(fs.readFileSync('sw.js', 'utf8'), /const CACHE = 'lorefy-v\d+-/);
+});
+
+for (const lang of ['ar','en']) test('community safety preserves post reference and account in '+lang, async () => {
+  const h = harness(lang), post = {id:'post-123',user_id:'reader-456'};
+  h.context.global.LorefyBackend = {mode:'live',user:{id:'other'},_pullGeneration:1,submitReport(){}};
+  h.context.openCommunitySafety(post, {isConnected:true});
+  const form=h.host.querySelector('form'), note=form.querySelector('textarea');
+  const prefix='Community post post-123 | ';
+  assert.equal(Number(note.getAttribute('maxlength')),800-prefix.length);
+  note.value='context';
+  await form.handlers.submit({preventDefault(){}});
+  assert.equal(h.writes[0].targetId, post.user_id);
+  assert.equal(h.writes[0].targetType,'profile');
+  assert.equal(h.writes[0].note,prefix+'context');
+});
+test('self and detached community posts never open a report form', () => {
+  const h=harness('en');
+  h.context.global.LorefyBackend={user:{id:'owner'}};
+  h.context.openCommunitySafety({id:'123',user_id:'owner'},{isConnected:true});
+  h.context.openCommunitySafety({id:'234',user_id:'someone'},{isConnected:false});
+  assert.equal(h.host.querySelectorAll('form').length,0);
 });

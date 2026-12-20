@@ -2370,6 +2370,15 @@
         menu.classList.toggle('opens-up', below < needed && above > below);
       });
       menu.appendChild(trigger); menu.appendChild(items); header.appendChild(menu);
+    } else if (post.user_id && post.id) {
+      var safetyButton = el("button", { type:"button", class:"lf-community-quote-trigger lf-community-safety", "aria-label":uiText("خيارات المنشور", "Post options") }, icon("ellipsis", 18));
+      safetyButton.addEventListener("click", function (event) {
+        event.stopPropagation();
+        var tools = global.LorefyProductTools;
+        if (!tools || !tools.openCommunitySafety) return toast(uiText("تعذّر فتح الخيارات", "Could not open options"));
+        if (post.user_id !== identity().id) tools.openCommunitySafety(post, card);
+      });
+      header.appendChild(safetyButton);
     }
     var fullText=String(post.body||''), preview=fullText;
     if(!compact && (fullText.length>240 || fullText.split('\n',4).length>3)){
