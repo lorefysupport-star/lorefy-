@@ -115,7 +115,7 @@ test('audited compact surfaces use stable dimensions and appearance tokens', () 
   assert.ok(css.includes('.lf-pref-share-sheet .lf-pref-share-sheet-card'), 'Share controls inherit appearance');
   assert.ok(css.includes('html .lf-wr-summary-goal {'), 'Goal styles also reach overlays outside the app root');
   assert.ok(css.includes('html .lf-pref-share-sheet .lf-pref-share-sheet-card,'), 'Share styles reach the shared screen host');
-  assert.ok(css.includes('.lf-library-grid:not(.is-shelf-view):not(.is-spine-view):has('), 'Small grid exceptions do not shrink a list or book-spine row');
+  assert.ok(css.includes('.lf-library-grid:not(.is-shelf-view):not(.is-spine-view):not(.is-flow-view):has('), 'Small grid exceptions do not shrink a list or book-spine row');
 });
 
 test('editing a review restores the saved rating and optional fields without sharing references', () => {
