@@ -146,17 +146,17 @@
       var kinds = node('div', 'lf-ns-group'), caption = node('h3', 'lf-ns-caption', t('نبّهني عند', 'Alert me about'));
       body.appendChild(caption); body.appendChild(kinds);
       var error = node('p', 'lf-ns-error'); error.setAttribute('role', 'alert'); error.hidden = true;
-      var switches = {};
+      var switches = {}, cached = readLocal();
       KEYS.forEach(function (key) {
         var spec = ROWS[key], row = node('div', 'lf-ns-row'), mark = node('span', 'lf-ns-icon is-' + key), copy = node('span', 'lf-ns-copy');
         mark.appendChild(icon(spec[0]));
         copy.appendChild(node('strong', null, t(spec[1], spec[2]))); copy.appendChild(node('small', null, t(spec[3], spec[4])));
-        var s = toggle(t(spec[1], spec[2]), true, async function (on) {
+        var s = toggle(t(spec[1], spec[2]), cached[key], async function (on) {
           var patch = {}; patch[key] = on;
-          s.setAttribute('aria-checked', String(on)); s.disabled = true; error.hidden = true;
+          s.setAttribute('aria-checked', String(on)); s.disabled = true; s.classList.add('is-saving'); error.hidden = true;
           try { await save(patch); }
           catch (e) { s.setAttribute('aria-checked', String(!on)); error.textContent = t('تعذر حفظ الاختيار. حاول مجددًا.', 'Could not save. Try again.'); error.hidden = false; }
-          s.disabled = false;
+          s.disabled = false; s.classList.remove('is-saving');
         });
         s.disabled = true; switches[key] = s;
         row.appendChild(mark); row.appendChild(copy); row.appendChild(s); kinds.appendChild(row);
@@ -165,10 +165,15 @@
       body.appendChild(node('p', 'lf-ns-foot', t('كل التنبيهات تبقى في صندوق الإشعارات داخل التطبيق، حتى ما تطفئه هنا.', 'Everything still appears in your in-app inbox, even what you turn off here.')));
 
       if (showPush) renderPush();
+      // Saved values land without sliding; only a tap animates a switch.
+      // Reading a size settles the saved values first, so turning motion on cannot slide them.
+      function ready() { void panel.offsetWidth; panel.classList.add('is-ready'); }
       load().then(function (value) {
         KEYS.forEach(function (key) { switches[key].setAttribute('aria-checked', String(value[key])); switches[key].disabled = false; });
+        ready();
       }).catch(function () {
         KEYS.forEach(function (key) { switches[key].disabled = false; });
+        ready();
       });
     });
   }

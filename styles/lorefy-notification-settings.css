@@ -43,6 +43,8 @@
 .lf-ns-switch[aria-checked='true']::after { transform: translateX(20px); }
 .lf-ns-overlay[dir='rtl'] .lf-ns-switch[aria-checked='true']::after { transform: translateX(-20px); }
 .lf-ns-switch:disabled { opacity: .45; cursor: default; }
+.lf-ns-switch.is-saving:disabled { opacity: 1; }
+.lf-ns-sheet.is-settings:not(.is-ready) .lf-ns-switch, .lf-ns-sheet.is-settings:not(.is-ready) .lf-ns-switch::after { transition: none; }
 .lf-ns-switch[hidden] { display: none; }
 
 /* Invite */
