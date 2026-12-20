@@ -75,11 +75,12 @@
 
   function updateReading(state, workId, chapter, count, finished) {
     var id = String(workId || '').trim();
-    if (!id || !positive(count) || !validChapter(chapter, count)) return null;
+    // 0 clears every mark; a work with no known chapter count still records how far the reader got.
+    if (!id || !(chapter === 0 || validChapter(chapter, count))) return null;
     var library = Object.assign({}, state && state.library || {});
     var progress = Object.assign({}, state && state.progress || {});
     progress[id] = Object.assign({}, progress[id] || {}, {chapter:Number(chapter)});
-    library[id] = finished && Number(chapter) === Number(count) ? 'تم القراءة' : 'أقرأ حالياً';
+    library[id] = finished && positive(count) && Number(chapter) === Number(count) ? 'تم القراءة' : 'أقرأ حالياً';
     return {library:library, progress:progress};
   }
   function isFinished(work, verifiedSource) {
