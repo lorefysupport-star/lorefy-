@@ -569,6 +569,14 @@
     global.dispatchEvent(new global.CustomEvent('lorefy:reader-safety-changed'));
   }
 
+  function openCommunitySafety(post, card) {
+    if (!post || !post.id || !post.user_id || !card || !card.isConnected) return;
+    var me = global.LorefyBackend && global.LorefyBackend.user;
+    if (me && me.id === post.user_id) return;
+    // The existing reporting API accepts profiles. Keep the exact post reference first, even for long notes.
+    openReviewSafety({ targetType:"profile", targetId:post.user_id, userId:post.user_id, postId:post.id, card:card });
+  }
+
   function openReviewSafety(context) {
     if (!context || context.own) return;
     var stamp = accountStamp(), backend = global.LorefyBackend;
@@ -578,14 +586,15 @@
       return overlay && overlay.isConnected && !overlay.__closed && stamp === accountStamp() && global.LorefyBackend === backend &&
         (!backend || backend.mode === mode && backend._pullGeneration === generation && backend.client === client) && (!context.card || context.card.isConnected);
     }
-    overlay = openSheet(uiText("خيارات المراجعة", "Review options"), uiText("الإبلاغ والتحكم بالمحتوى", "Reporting and content controls"), function (body, close) {
-      var report = section(remote ? uiText("إرسال بلاغ", "Report this review") : uiText("بلاغ على هذا الجهاز", "Report on this device"),
+    var prefix = context.postId ? "Community post " + context.postId + " | " : "";
+    overlay = openSheet(context.postId ? uiText("خيارات المنشور", "Post options") : uiText("خيارات المراجعة", "Review options"), uiText("الإبلاغ والتحكم بالمحتوى", "Reporting and content controls"), function (body, close) {
+      var report = section(remote ? (context.postId ? uiText("الإبلاغ عن المنشور", "Report this post") : uiText("إرسال بلاغ", "Report this review")) : uiText("بلاغ على هذا الجهاز", "Report on this device"),
         remote ? uiText("اختر السبب وأضف التفاصيل إن أردت. البلاغ لا يخفي المحتوى تلقائيًا.", "Choose a reason and optional details. Reporting does not automatically hide content.") :
           uiText("سيُحفظ البلاغ على هذا الجهاز فقط؛ لن يُرسل إلى الخادم في هذا الوضع.", "The report will be saved on this device only. It will not be sent to the server in this mode."));
       var form = el("form", { class: "lf-report-form" });
       var reason = el("select", { id: "lf-report-reason" });
       Object.keys(REPORT_LABELS).forEach(function (value) { reason.appendChild(el("option", { value: value, text: reportLabel(value) })); });
-      var note = el("textarea", { id: "lf-report-note", maxlength: "800", rows: "4" });
+      var note = el("textarea", { id: "lf-report-note", maxlength: String(800 - prefix.length), rows: "4" });
       form.appendChild(el("div", { class: "lf-product-form-row" }, [el("label", { for: "lf-report-reason", text: uiText("سبب البلاغ", "Report reason") }), reason]));
       form.appendChild(el("div", { class: "lf-product-form-row" }, [el("label", { for: "lf-report-note", text: uiText("تفاصيل إضافية (اختياري)", "Additional details (optional)") }), note]));
       var send = button(remote ? uiText("إرسال البلاغ", "Send report") : uiText("حفظ البلاغ على الجهاز", "Save report on device"), "lf-product-primary", function () {});
@@ -624,7 +633,7 @@
       }
       form.addEventListener("submit", function (event) {
         event.preventDefault();
-        return run("report", function () { return core.safety.report({ targetId: context.targetId, targetType: context.targetType, reason: reason.value, note: note.value }); });
+        return run("report", function () { return core.safety.report({ targetId: context.targetId, targetType: context.targetType, reason: reason.value, note: prefix + note.value }); });
       });
     }, "lf-trust-studio lf-report-studio");
   }
@@ -747,6 +756,15 @@
 
   function enhanceReviews() {
     var hidden = new Set(core.safety.getBlockedUsers().concat(core.safety.getMutedUsers()).map(String));
+    doc.querySelectorAll(".lf-community-post-card[data-user-id]").forEach(function (card) {
+      if (hidden.has(card.dataset.userId)) {
+        card.dataset.safetyHidden = "1";
+        card.style.setProperty("display", "none", "important");
+      } else if (card.dataset.safetyHidden) {
+        delete card.dataset.safetyHidden;
+        card.style.removeProperty("display");
+      }
+    });
     doc.querySelectorAll(".lf-review-card,.lf-review-detail").forEach(function (card) {
       var context = reviewContext(card);
       if (context.own) return;
@@ -797,6 +815,7 @@
     openDataCenter: openDataCenter,
     openCorrectionsCenter: openCorrectionsCenter,
     openMissingRequests: openMissingRequests,
+    openCommunitySafety: openCommunitySafety,
     openSafetyCenter: openSafetyCenter,
     openCorrectionForm: openCorrectionForm,
     enhance: enhance
