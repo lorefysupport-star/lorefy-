@@ -412,7 +412,7 @@
           type: 'button',
           className: 'lf-exp-pill' + (on ? ' is-active' : ''),
           'aria-pressed': on,
-          onClick: function () { props.onSelect && props.onSelect(on ? [] : [genre]); }
+          onClick: function () { props.onSelect && props.onSelect(on ? active.filter(function (g) { return g !== genre; }) : active.concat(genre)); }
         }, label);
       })
     );
