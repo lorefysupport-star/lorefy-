@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-17T06:30:52.566Z
-Source commit: e9f974becea3e827111fec326cdcc6f49c181683
+Observed: 2026-12-20T03:40:46.678Z
+Source commit: 9c57364393cf41725a8c2da2a9890b386f47fe63
 
 # Styles Source Inventory
 
@@ -27,7 +27,7 @@ Paths and UTF-8 sizes with LF line endings. Inclusion does not mean the file was
 - [styles/lorefy-data-studio.css](../../styles/lorefy-data-studio.css) (5850 bytes)
 - [styles/lorefy-decoration-store.css](../../styles/lorefy-decoration-store.css) (44913 bytes)
 - [styles/lorefy-decoration-studio.css](../../styles/lorefy-decoration-studio.css) (11703 bytes)
-- [styles/lorefy-design-system.css](../../styles/lorefy-design-system.css) (109249 bytes)
+- [styles/lorefy-design-system.css](../../styles/lorefy-design-system.css) (109287 bytes)
 - [styles/lorefy-detail-studio.css](../../styles/lorefy-detail-studio.css) (55803 bytes)
 - [styles/lorefy-discover.css](../../styles/lorefy-discover.css) (23647 bytes)
 - [styles/lorefy-discovery-cozy.css](../../styles/lorefy-discovery-cozy.css) (12495 bytes)
@@ -51,7 +51,7 @@ Paths and UTF-8 sizes with LF line endings. Inclusion does not mean the file was
 - [styles/lorefy-library-views.css](../../styles/lorefy-library-views.css) (27856 bytes)
 - [styles/lorefy-native-layout-fix.css](../../styles/lorefy-native-layout-fix.css) (5511 bytes)
 - [styles/lorefy-notification-center.css](../../styles/lorefy-notification-center.css) (15259 bytes)
-- [styles/lorefy-notification-settings.css](../../styles/lorefy-notification-settings.css) (6629 bytes)
+- [styles/lorefy-notification-settings.css](../../styles/lorefy-notification-settings.css) (6816 bytes)
 - [styles/lorefy-page-refresh.css](../../styles/lorefy-page-refresh.css) (2094 bytes)
 - [styles/lorefy-portrait.css](../../styles/lorefy-portrait.css) (52929 bytes)
 - [styles/lorefy-product-tools.css](../../styles/lorefy-product-tools.css) (12177 bytes)
@@ -83,7 +83,7 @@ Paths and UTF-8 sizes with LF line endings. Inclusion does not mean the file was
 - [styles/lorefy-updates.css](../../styles/lorefy-updates.css) (3324 bytes)
 - [styles/lorefy-user-experience.css](../../styles/lorefy-user-experience.css) (7879 bytes)
 - [styles/lorefy-visual-polish.css](../../styles/lorefy-visual-polish.css) (8284 bytes)
-- [styles/lorefy-work-apple.css](../../styles/lorefy-work-apple.css) (105531 bytes)
+- [styles/lorefy-work-apple.css](../../styles/lorefy-work-apple.css) (105618 bytes)
 - [styles/lorefy-work-cinema.css](../../styles/lorefy-work-cinema.css) (24077 bytes)
 - [styles/lorefy-work-experience.css](../../styles/lorefy-work-experience.css) (13684 bytes)
 - [styles/lorefy-work-layout.css](../../styles/lorefy-work-layout.css) (1671 bytes)

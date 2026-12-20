@@ -285,3 +285,5 @@ release delivery remain open. Applied SQL history is preserved, not replayed.
 
 - [[sessions/2026-12-15-Apple-Store-41|iOS 41]] هل حُدّث رابط آبل من المشروع السابق وطُوبقت حقول الخصوصية مع الأرشيف النهائي؟
 - [[sessions/2026-12-15-Apple-Store-41|iOS 41]] هل حُفظ تفويض Apple بعد ضبط إعدادات مومباي واختُبر إبطاله عند حذف حساب تجريبي من جهاز موقّع؟
+
+- [[sessions/2026-12-05-Audit-Privacy-Fixes#2026-12-20 · Discord|Discord 2026-12-20]] · ios — هل نجح رجوع Google المتأخر وحفظ التعديلات من جهازين على نسخة موقّعة؟

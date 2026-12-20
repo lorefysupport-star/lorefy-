@@ -703,3 +703,11 @@ approved a mockup plus a gaming-app reference (upcoming, new releases, friends, 
 - Review pictures now carry the author line. The recap picture also carries hours, streak and taste, and its year no longer prints as "2,026".
 - The barcode in the ticket frame is decoration. The Lorefy feather replaces the Wallet logo and the sparkle of the originals; the share buttons drawn inside one original were left out.
 - Cache `lorefy-v767-frames-01`. Test: `tests/share-frames.test.js`.
+
+## 2026-12-20 · Discord
+
+Branch `ios/discord-fixes` from `main aebcdb2b`. Ported 17 applicable fixes, omitting the removed Premium sheet from `merge/gemini-ui be7d892d`. Release config unchanged. No native builds, store submissions or production writes.
+- `backend/lorefy-ios-oauth.js` accepts a delayed Google return once within 15 seconds of dismissal while the same account is active. Retries clear this in-memory handoff. See `tests/native-auth-flow.test.js`.
+- `backend/lorefy-backend.js` merges two-device edits per entry. `modules/lorefy-interface-settings.js` restores discarded Edit profile choices. `modules/lorefy-public-profile.js` hydrates favorites and protects review contrast. Other changes cover chapter progress, Explore, character search, lists, author navigation, reviews, library flow, profile tabs, notifications and catalog identity.
+- Cache `lorefy-v782-ios-discord-01`. Regenerate here with `npm run ios:sync`. Do not copy from the other branch.
+- 18 of 202 targeted tests failed before porting. Afterward 359 focused tests and all 3973 tests passed. Offline packaged sign-in UI passed in Arabic and English with simulated providers. Local Chromium profile tests passed for owner and visitor in 3 layouts at 320, 390 and 440 px using a temporary tester route with the current profile module. Device sign-in and actual concurrent saves remain open.
