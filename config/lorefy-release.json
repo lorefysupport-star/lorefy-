@@ -19,7 +19,7 @@
     "supabaseSecurityMigrationVerified": true,
     "verifiedBuildNumber": "",
     "existingAccountTested": false,
-    "publicEmailSignupBlocked": false,
+    "publicEmailSignupBlocked": true,
     "signedDeviceVerified": false,
     "livePolicyVerified": false,
     "advertisingReviewed": false,
