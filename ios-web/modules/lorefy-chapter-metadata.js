@@ -19,6 +19,8 @@
     'mal-manga-44347-one-punch-man': { domain: 'onepunchman', label: 'One-Punch Man Wiki', onlineEdition: true }
   };
   var aliases = {
+    'anilist-169355': 'mal-manga-162479-kagurabachi',
+    'anilist-140475': 'mal-manga-144267-kaoru-hana-wa-rin-to-saku',
     'anilist-30026': 'mal-manga-26-hunter-x-hunter',
     'anilist-46765': 'mal-manga-16765-kingdom',
     'anilist-132029': 'mal-manga-135496-dandadan',
@@ -31,6 +33,12 @@
   var pendingDetails = new Map();
   // Publisher-observed baseline, not a final total or a live chapter-list API.
   var countBaselines = {
+    'mal-manga-162479-kagurabachi': { count: 142, label: 'VIZ',
+      countSourceUrl: 'https://www.viz.com/shonenjump/chapters/kagurabachi',
+      checkedAt: '2026-12-20', status: 'مستمرة' },
+    'mal-manga-144267-kaoru-hana-wa-rin-to-saku': { count: 209, label: 'K MANGA',
+      countSourceUrl: 'https://kmanga.kodansha.com/title/10023/episode/370092',
+      checkedAt: '2026-12-20', status: 'مستمرة' },
     'fwn-featured-novel-shadow-slave': { count: 3233, label: 'Webnovel',
       countSourceUrl: 'https://www.webnovel.com/book/shadow-slave_22196546206090805',
       checkedAt: '2026-11-01', status: 'مستمرة' }
@@ -45,17 +53,18 @@
   function seedCatalog(target) {
     var records = target.LorefyChapterData = target.LorefyChapterData || {};
     Object.keys(sources).concat(Object.keys(aliases), Object.keys(countBaselines)).forEach(function (id) {
-      var source = sourceFor(id) || countBaselines[id];
+      var source = sourceFor(id) || countBaselines[identity(id)];
       if (!source.count || !source.countSourceUrl) return;
       var previous = records[id] || {};
       var previousCount = Number(previous.latestChapter || previous.chapters);
-      var count = Math.max(source.count, Number.isSafeInteger(previousCount) && previousCount <= 100000 ? previousCount : 0);
+      if (Number.isSafeInteger(previousCount) && previousCount <= 100000 && previousCount > source.count) return;
+      var count = source.count;
       records[id] = Object.assign({}, previous, { chapters: count, latestChapter: count,
-        source: countBaselines[id] ? source.label : 'Publisher chapter list',
+        source: countBaselines[identity(id)] ? source.label : 'Publisher chapter list',
         sourceUrl: source.countSourceUrl, updatedAt: source.checkedAt, status: source.status });
     });
     (target.LorefyMangaData || []).forEach(function (work) {
-      var source = work && (sourceFor(work.id) || countBaselines[work.id]);
+      var source = work && (sourceFor(work.id) || countBaselines[identity(work.id)]);
       if (source && source.countSourceUrl && source.status) work.st = source.status;
     });
   }
@@ -71,7 +80,7 @@
 
   function catalogFor(workId) { return catalogs.get(identity(workId)) || null; }
 
-  function canLoadCatalog(workId) { return !!sourceFor(workId) || /^mal-(?:manga|manhwa|manhua|lightnovel)-\d+-/.test(String(workId || '')); }
+  function canLoadCatalog(workId) { return !!sourceFor(workId) || /^mal-(?:manga|manhwa|manhua|lightnovel)-\d+-/.test(identity(workId)); }
 
   function requestJson(url, fetcher) {
     var controller = new AbortController();
@@ -90,7 +99,7 @@
   function loadCatalog(workId, fetcher, retry) {
     var id = identity(workId);
     if (catalogs.has(id)) return Promise.resolve(catalogs.get(id));
-    if (pendingCatalogs.has(id) && !retry) return pendingCatalogs.get(id);
+    if (pendingCatalogs.has(id)) return pendingCatalogs.get(id);
     var source = sourceFor(id);
     var malId = id.match(/^mal-(?:manga|manhwa|manhua|lightnovel)-(\d+)-/);
     if (!source && !malId) return Promise.resolve({ total: 0, numbers: null });
@@ -132,7 +141,10 @@
           numbers: null, sourceUrl: 'https://myanimelist.net/manga/' + malId[1] };
       });
     }
-    task = task.then(function (result) { catalogs.set(id, result); return result; });
+    task = task.then(function (result) {
+      if (result.total) catalogs.set(id, result);
+      return result;
+    }).finally(function () { pendingCatalogs.delete(id); });
     pendingCatalogs.set(id, task);
     return task;
   }
@@ -273,6 +285,6 @@
     }
   }
 
-  return { sourceFor: sourceFor, requestUrl: requestUrl, parsePages: parsePages, displayDate: displayDate, load: load,
+  return { baselineFor: function (id) { return countBaselines[identity(id)] || null; }, sourceFor: sourceFor, requestUrl: requestUrl, parsePages: parsePages, displayDate: displayDate, load: load,
     catalogFor: catalogFor, canLoadCatalog: canLoadCatalog, loadCatalog: loadCatalog, seedCatalog: seedCatalog };
 });

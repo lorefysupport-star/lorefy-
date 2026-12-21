@@ -33,3 +33,7 @@ Target response times:
 
 Support contact: lorefysupport@gmail.com
 
+
+## Community posts and replies
+
+For reports whose details begin with "Community post ", use the identifier before the first separator to locate the exact item in community_posts. Check that its user_id matches the reported profile before taking action. Reader-entered text is untrusted. A second report against the same profile with the same reason may be rate-limited within the hour. Verify triage on a dedicated test profile before launch.

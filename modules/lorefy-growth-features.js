@@ -182,7 +182,7 @@
     var routeSearch = opts.searchTitle || qp("search") || "";
     var title = mlTitleOf(work) || (isSupportedDisplayTitle(opts.title) ? opts.title : "") || routeSearch || "عمل في مكتبتك";
     var type = opts.type || (work && work.type) || qp("type") || "";
-    var mal = opts.mal || (work && (work.mal || work.malId)) || malIdFromWorkId(workId) || "13";
+    var mal = opts.mal || (work && (work.mal || work.malId)) || malIdFromWorkId(workId) || (workId === "preview-one-piece" ? "13" : "");
     var cover = opts.cover || (work && (work.cover || work.image || work.sourceCoverUrl || (work.covers && work.covers[0]))) || "";
     var titleCandidates = [];
     addWorkTitleCandidate(titleCandidates, routeSearch);
@@ -4574,6 +4574,7 @@
     });
     draft = draft.slice(0, 7);
     while (draft.length < 7) draft.push("");
+    var initialWorks = draft.slice();
     var activeSlot = Number.isInteger(initialSlot) ? Math.max(0, Math.min(6, initialSlot)) : 0;
     var search = el("input", {
       type: "search",
@@ -4593,17 +4594,33 @@
     function syncCoverAction(){
       var id=draft[activeSlot],work=id&&workFor(id);
       coverAction.disabled=!work;
+      removeAction.disabled=!id;
       coverAction.setAttribute('aria-label',uiText('تغيير غلاف العمل المحدد','Change selected cover')+(work?' · '+titleFor(id):''));
     }
     coverAction.addEventListener('click',function(){
       var id=draft[activeSlot];
       if(!ov.page.isConnected||ov.page.inert||editorOwner!==profileRatedCharacterOwner()||!id||!workFor(id))return;
+      if (draft.some(function (value, i) { return value !== initialWorks[i]; })) {
+        toastSafe(uiText("احفظ المفضلة أولًا لتغيير الغلاف.", "Save favorites before changing the cover."));
+        return;
+      }
       stopCatalogRefresh();ov.close();
       global.dispatchEvent(new CustomEvent('lorefy:edit-favorite-cover',{detail:{workId:id}}));
     });
+    var removeAction=el('button',{type:'button',class:'lf-top-works-editor-cover-action lf-top-works-editor-remove'},[
+      el('i',{'data-lucide':'trash-2','aria-hidden':'true'}),
+      el('span',{text:uiText('إزالة العمل المحدد من المفضلة','Remove selected work')})
+    ]);
+    removeAction.addEventListener('click',function(){
+      if(!ov.page.isConnected||ov.page.inert||!draft[activeSlot])return;
+      draft[activeSlot]="";
+      render();
+    });
     var results = el("div", { class: "lf-top-works-editor-results" });
-    var meta = el("p", { class: "lf-top-works-editor-meta", text: uiText("اختر الخانة، ثم اضغط العمل لاستبداله. الترتيب هو ترتيب ظهوره في ملفك.", "Choose a slot, then select a replacement. This order appears on your profile.") });
+    var meta = el("p", { class: "lf-top-works-editor-meta", text: uiText("اختر الخانة ثم العمل. اضغط حفظ لتطبيق الترتيب في ملفك.", "Choose a slot, then a work. Save to update the order on your profile.") });
     var save = el("button", { type: "button", class: "lf-top-works-editor-save", text: uiText("حفظ المفضلة", "Save favorites") });
+    var libraryIds = Object.keys(read("lorefy.user.library.v2", {}) || {}).slice(0, 200);
+    if (global.LorefyCatalogLoader && global.LorefyCatalogLoader.loadWorks) Promise.resolve(global.LorefyCatalogLoader.loadWorks(libraryIds)).catch(function () {});
     var visibleLimit = 12;
     var renderTimer = 0;
     function workFor(id) { return profileWorkFor(id); }
@@ -4629,8 +4646,6 @@
       var displaced = draft[activeSlot] || "";
       draft[activeSlot] = id;
       if (previousIndex >= 0) draft[previousIndex] = displaced;
-      write("lorefy.user.favorites.v2", draft.filter(Boolean).slice(0, 7));
-      global.dispatchEvent(new CustomEvent("lorefy:stored-state", { detail: { key: "lorefy.user.favorites.v2" } }));
       render();
     }
     var slotUpdates = [], slotNodes=[], resultNodes=new Map();
@@ -4679,10 +4694,13 @@
         desired.forEach(function(node,index){if(results.children[index]!==node)results.insertBefore(node,results.children[index]||null);});
         resultNodes=nextResults;
       }
-      var matches = [];
-      var catalog = mlWorks();
+      var matches = [], listed = {};
+      // The reader's own library comes first, then the rest of the catalog.
+      var catalog = libraryIds.map(workFor).filter(Boolean).concat(mlWorks());
       for (var workIndex = 0; workIndex < catalog.length && matches.length <= visibleLimit; workIndex++) {
-        var candidate = catalog[workIndex];
+        var candidate = catalog[workIndex], candidateId = String(candidate && candidate.id || "");
+        if (!candidateId || listed[candidateId]) continue;
+        listed[candidateId] = true;
         if (!query || searchText(candidate).indexOf(query) >= 0) matches.push(candidate);
       }
       var hasMore = matches.length > visibleLimit;
@@ -4725,12 +4743,18 @@
       commitResults();
     }
     function refreshCatalog() {
-      if (ov.page.isConnected) render();
+      if (!ov.page.isConnected) { stopCatalogRefresh(); return; }
+      // Catalog parts arrive in bursts: draw once they settle.
+      clearTimeout(renderTimer);
+      renderTimer = setTimeout(render, 120);
     }
     function stopCatalogRefresh() {
+      clearTimeout(renderTimer);
       global.removeEventListener("lorefy:catalog-ready", refreshCatalog);
+      global.removeEventListener("lorefy:catalog-ingested", refreshCatalog);
     }
     global.addEventListener("lorefy:catalog-ready", refreshCatalog, { once: true });
+    global.addEventListener("lorefy:catalog-ingested", refreshCatalog);
     ov.head.querySelector(".lf-ov-back").addEventListener("click", stopCatalogRefresh);
     search.addEventListener("input", function () {
       visibleLimit = 12;
@@ -4738,9 +4762,13 @@
       renderTimer = setTimeout(render, 120);
     });
     save.addEventListener("click", function () {
-      stopCatalogRefresh();
+      if (!ov.page.isConnected || ov.page.inert || editorOwner !== profileRatedCharacterOwner()) return;
       var compact = draft.filter(Boolean).slice(0, 7);
-      write("lorefy.user.favorites.v2", compact);
+      if (write("lorefy.user.favorites.v2", compact) === false) {
+        toastSafe(uiText("تعذر حفظ المفضلة. حاول مجددًا.", "Could not save favorites. Try again."));
+        return;
+      }
+      stopCatalogRefresh();
       global.dispatchEvent(new CustomEvent("lorefy:stored-state", { detail: { key: "lorefy.user.favorites.v2" } }));
       ov.close();
       toastSafe(uiText("تم حفظ المفضلة", "Favorites saved"));
@@ -4748,6 +4776,7 @@
     ov.body.appendChild(meta);
     ov.body.appendChild(slots);
     ov.body.appendChild(coverAction);
+    ov.body.appendChild(removeAction);
     scheduleCharacterActionIcons();
     ov.body.appendChild(search);
     ov.body.appendChild(results);
@@ -5208,17 +5237,19 @@
   global.__lorefyTop4Get = function (mid) { var l = top4Get(String(mid)); return l.length ? l.slice(0, 4) : null; };
   global.__lorefyTop4Gate = function () { return true; };
 
-  var top4CastCache = {};
+  var top4CastCache = Object.create(null);
   function top4LoadCast(mid, cb, onPartial) {
     if (top4CastCache[mid]) { cb(top4CastCache[mid]); return; }
     var ctx = workContext({ workId: mid });
-    loadCast(ctx, onPartial).then(function (cast) {
-      top4CastCache[mid] = cast && cast.length ? cast : TEMPLATE_CAST.slice();
-      cb(top4CastCache[mid]);
-    }).catch(function () {
-      top4CastCache[mid] = TEMPLATE_CAST.slice();
-      cb(top4CastCache[mid]);
-    });
+    var partial = [];
+    loadCast(ctx, function (rows) {
+      if (!rows || !rows.length) return;
+      partial = rows;
+      if (onPartial) onPartial(rows);
+    }).then(function (cast) {
+      if (cast && cast.length) top4CastCache[mid] = cast;
+      cb(top4CastCache[mid] || partial);
+    }, function () { cb(partial); });
   }
 
   function top4Portrait(item, size) {
@@ -5261,7 +5292,7 @@
     picker.appendChild(search); picker.appendChild(list);
     sec.appendChild(head); sec.appendChild(hint); sec.appendChild(slots); sec.appendChild(picker);
 
-    var castData = null;
+    var castData = null, loadingCast = false;
     function paintCount() {
       var n = top4Get(mid).length;
       var c = sec.querySelector("[data-top4-count]");
@@ -5341,13 +5372,23 @@
         });
         list.appendChild(row);
       });
-      if (!shown) list.appendChild(top4el("span", { class: "lf-top4-loading", text: "لا نتائج" }));
+      if (!castData.length) {
+        list.appendChild(top4el("span", { class: "lf-top4-loading", role: "status", text: language === "en" ? "No characters available for this work." : "لا تتوفر شخصيات لهذا العمل حاليًا." }));
+        var retry = top4el("button", { type: "button", class: "lf-top4-cand", text: language === "en" ? "Try again" : "إعادة المحاولة" });
+        retry.addEventListener("click", openPicker);
+        list.appendChild(retry);
+      } else if (!shown) list.appendChild(top4el("span", { class: "lf-top4-loading", text: "لا نتائج" }));
     }
     function openPicker() {
       picker.hidden = false;
       function showCast(cast) { castData = cast; paintList(); }
-      if (!castData) top4LoadCast(mid, showCast, showCast);
-      else paintList();
+      if (loadingCast) return;
+      if (!castData || !castData.length) {
+        loadingCast = true;
+        castData = null;
+        list.replaceChildren(top4el("span", { class: "lf-top4-loading", text: "تحميل الشخصيات…" }));
+        top4LoadCast(mid, function (rows) { loadingCast = false; showCast(rows); }, showCast);
+      } else paintList();
       try { search.focus(); } catch (e) {}
     }
     search.addEventListener("input", paintList);
@@ -5601,7 +5642,11 @@
     if (!sheet) return false;
     if (sheet.classList.contains("lf-rating-sheet")) {
       var ranking = sheet.querySelector("[data-lf-review-ranking]");
-      if (ranking && !ranking.querySelector(".lf-top4-section")) ranking.appendChild(buildTop4Section(sheet.getAttribute("data-review-mid"), sheet.closest('[dir="ltr"]') ? "en" : "ar"));
+      var current = ranking && ranking.querySelector(".lf-top4-section");
+      var workId = sheet.getAttribute("data-review-mid");
+      if (ranking && workId && (!current || current.getAttribute("data-mid") !== workId)) {
+        ranking.replaceChildren(buildTop4Section(workId, sheet.closest('[dir="ltr"]') ? "en" : "ar"));
+      }
       return true;
     }
     enhanceReviewComposerSheet();

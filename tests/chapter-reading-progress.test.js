@@ -21,9 +21,14 @@ test('moving a completed work checkpoint back restores Reading status',()=>{
   assert.equal(result.progress.work.chapter,6);
 });
 test('checkpoint rejects invalid counts rather than inventing read totals',()=>{
-  for(const n of [-1,0,21,1.5,NaN]) assert.equal(core.updateReading({},'work',n,20,false),null);
-  assert.equal(core.updateReading({},'work',1,0,false),null);
+  for(const n of [-1,21,1.5,NaN]) assert.equal(core.updateReading({},'work',n,20,false),null);
   assert.equal(core.updateReading({},'',1,20,false),null);
+});
+test('unmarking to zero and works with no known chapter count still save progress',()=>{
+  assert.equal(core.updateReading({},'work',0,20,false).progress.work.chapter,0);
+  const open=core.updateReading({},'work',12,0,true);
+  assert.equal(open.progress.work.chapter,12);
+  assert.equal(open.library.work,'أقرأ حالياً');
 });
 test('next chapter is bounded and completed progress has no next chapter',()=>{
   assert.equal(core.nextUnread({chapter:8},20),9);

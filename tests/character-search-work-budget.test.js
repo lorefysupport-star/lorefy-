@@ -27,3 +27,13 @@ test('By work character picker normalizes source fields only for matched works',
  const scope={global:{LorefyCatalogData:data},mlWorks:()=>works,profileTopCharacterSearchText:v=>{normalizations++;return data.normalizeQuery(v);}};
  vm.runInNewContext(src.slice(start,end),scope);assert.equal(scope.profileTopCharacterSearchWorks('Fixture')[0].id,'work-7');assert.ok(normalizations<=3,'normalizations='+normalizations);
 });
+test('the cast cache is parsed once per stored text, not once per work',()=>{
+ const values=new Map(),window={localStorage:{getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v)}};let parses=0;
+ vm.runInNewContext(fs.readFileSync('modules/lorefy-character-system.js','utf8'),{window,URL,console,setTimeout,clearTimeout,JSON:{stringify:JSON.stringify,parse:(...a)=>{parses++;return JSON.parse(...a);}}});
+ const api=window.LorefyCharacterSystem,work={id:'mal-manga-1',title:'A',type:'Manga'},key='lorefy.characterCastCache.v20';
+ values.set(key,JSON.stringify({'mal-manga-1':{cast:[{name:'Hero'}]}}));
+ for(let i=0;i<50;i++)api.needsRemoteRefresh(work,[]);
+ assert.equal(parses,1);
+ values.set(key,'{}');
+ assert.equal(api.cachedCharacterMatches('Hero',[work]).length,0,'a changed store is read again');
+});

@@ -3,8 +3,8 @@ kind: source-index
 status: generated
 ---
 <!-- project-memory:generated -->
-Observed: 2026-12-17T06:30:52.566Z
-Source commit: e9f974becea3e827111fec326cdcc6f49c181683
+Observed: 2026-12-20T10:55:39.901Z
+Source commit: 7a1d8229926239a24fb4ca02c5b940f813be1e6b
 
 # Docs Source Inventory
 
@@ -16,9 +16,9 @@ Paths and UTF-8 sizes with LF line endings. Inclusion does not mean the file was
 - [docs/APP_PRIVACY_ANSWERS.md](../../docs/APP_PRIVACY_ANSWERS.md) (4308 bytes)
 - [docs/APP_REVIEW_NOTES.md](../../docs/APP_REVIEW_NOTES.md) (2338 bytes)
 - [docs/APP_UPDATE_2026-10-14.md](../../docs/APP_UPDATE_2026-10-14.md) (1286 bytes)
-- [docs/app-store-metadata.md](../../docs/app-store-metadata.md) (4008 bytes)
+- [docs/app-store-metadata.md](../../docs/app-store-metadata.md) (3905 bytes)
 - [docs/app-store-submission.md](../../docs/app-store-submission.md) (3489 bytes)
-- [docs/APPLE_RELEASE_CHECKS.md](../../docs/APPLE_RELEASE_CHECKS.md) (10195 bytes)
+- [docs/APPLE_RELEASE_CHECKS.md](../../docs/APPLE_RELEASE_CHECKS.md) (12837 bytes)
 - [docs/ARABIC_LIBRARY_BREADTH_2026-10-08.md](../../docs/ARABIC_LIBRARY_BREADTH_2026-10-08.md) (10686 bytes)
 - [docs/ARABIC_LIBRARY_REPAIR_2026-10-08.md](../../docs/ARABIC_LIBRARY_REPAIR_2026-10-08.md) (13254 bytes)
 - [docs/AUTH_RECOVERY_BUILD32.md](../../docs/AUTH_RECOVERY_BUILD32.md) (5527 bytes)
@@ -132,7 +132,7 @@ Paths and UTF-8 sizes with LF line endings. Inclusion does not mean the file was
 - [docs/SUPABASE_PRO_OPTIMIZATION_2026-10-29.md](../../docs/SUPABASE_PRO_OPTIMIZATION_2026-10-29.md) (7761 bytes)
 - [docs/TESTER_LAB_LANGUAGE_AUDIT_2026-10-09.md](../../docs/TESTER_LAB_LANGUAGE_AUDIT_2026-10-09.md) (4603 bytes)
 - [docs/THEME_CONTRAST_2026-11-12.md](../../docs/THEME_CONTRAST_2026-11-12.md) (2990 bytes)
-- [docs/UGC_MODERATION_RUNBOOK.md](../../docs/UGC_MODERATION_RUNBOOK.md) (1680 bytes)
+- [docs/UGC_MODERATION_RUNBOOK.md](../../docs/UGC_MODERATION_RUNBOOK.md) (2124 bytes)
 - [docs/UI_AUDIT_2026-09-25.md](../../docs/UI_AUDIT_2026-09-25.md) (2371 bytes)
 - [docs/WORK_CINEMA_QA.md](../../docs/WORK_CINEMA_QA.md) (4695 bytes)
 - [docs/WORK_LOOTD_2026-11-11.md](../../docs/WORK_LOOTD_2026-11-11.md) (4538 bytes)

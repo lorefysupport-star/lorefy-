@@ -280,6 +280,15 @@ test("native auth bridges replace provider internals with user-safe Arabic error
   assert.match(googleBridge, /current\.reject\(publicAuthError\(error\)\)/);
 });
 
+test("iOS release and bundled configs point to the published bilingual help pages", () => {
+  for (const file of ["config/lorefy-release.json", "config/lorefy-build-public.json",
+    "ios-web/config/lorefy-build-public.json", "ios/App/App/public/config/lorefy-build-public.json"]) {
+    const config = JSON.parse(read(file));
+    assert.equal(config.privacyPolicyUrl, new URL("/privacy/", config.appUrl).href, file);
+    assert.equal(config.supportUrl, new URL("/support/", config.appUrl).href, file);
+  }
+});
+
 test("reports only the remaining App Store release blockers", () => {
   const output = execFileSync(process.execPath, ["tools/apple-release-audit.mjs", "--json"], {
     cwd: root,

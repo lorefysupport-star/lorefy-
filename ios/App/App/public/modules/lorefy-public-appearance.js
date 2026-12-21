@@ -52,5 +52,13 @@
     if(byId.size<ids.size)return format(parse('lorefy.user.favoriteType.v1',''))||favoriteType(profile,function(id){return byId.get(String(id));});
     return favoriteType(profile,function(id){return byId.get(String(id));});
   }
-  return {normalize:normalize,style:style,favoriteType:favoriteType,format:format,label:label,fromState:fromState};
+  // Review cards mix the viewer's inline colors with the page's tokens; under an owner theme of the opposite
+  // brightness that gives dark text on dark, so such cards get the viewer's tokens back.
+  function viewerStyle(profile){
+    var doc=root.document,mode=doc&&doc.documentElement&&doc.documentElement.dataset&&doc.documentElement.dataset.lorefyTheme;
+    design=design||root.LorefyDesignSystem;
+    if(!mode||!design||design.isDark(mode)===design.isDark(normalize(profile).theme))return null;
+    var tokens=style({theme:mode});tokens.color='var(--ui-ink)';return tokens;
+  }
+  return {normalize:normalize,style:style,viewerStyle:viewerStyle,favoriteType:favoriteType,format:format,label:label,fromState:fromState};
 });

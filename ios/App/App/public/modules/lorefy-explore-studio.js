@@ -185,7 +185,8 @@
     });
   }
   function matchesFilters(work,filters) {
-    if((filters.genres||[]).length && !(filters.genres||[]).some(function(genre){return genreMatches(work,genre);}))return false;
+    // Each chosen genre narrows the list.
+    if((filters.genres||[]).length && !(filters.genres||[]).every(function(genre){return genreMatches(work,genre);}))return false;
     var status=normalized(work.st||work.status);
     if(filters.status==='completed'&&!/^(مكتمل|مكتملة|completed|finished)$/.test(status))return false;
     if(filters.status==='ongoing'&&!/^(مستمر|مستمرة|ongoing|publishing)$/.test(status))return false;

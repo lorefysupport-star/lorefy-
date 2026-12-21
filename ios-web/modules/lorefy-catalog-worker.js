@@ -3,7 +3,7 @@
 self.window = self;
 importScripts(
   "lorefy-catalog-data.js?v=20261214-pack-01",
-  "lorefy-catalog-identity.js?v=20261212-smooth-01",
+  "lorefy-catalog-identity.js?v=20261220-ios-discord-01",
   "lorefy-catalog-policy.js?v=20261206-speed-v1",
   "lorefy-cover-api.js?v=20261214-cooldown-01",
   "lorefy-comics-taxonomy.js?v=20261212-smooth-01",

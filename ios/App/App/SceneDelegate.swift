@@ -12,12 +12,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window?.makeKeyAndVisible()
 
         if let urlContext = connectionOptions.urlContexts.first {
-            ApplicationDelegateProxy.shared.application(UIApplication.shared, open: urlContext.url, options: [:])
+            _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, open: urlContext.url, options: [:])
         }
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         guard let context = URLContexts.first else { return }
-        ApplicationDelegateProxy.shared.application(UIApplication.shared, open: context.url, options: [:])
+        _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, open: context.url, options: [:])
     }
 }

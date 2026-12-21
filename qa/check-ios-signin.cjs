@@ -12,10 +12,19 @@ const { langPath }=require('@tesseract.js-data/eng');
     const rectangle={left:0,top:Math.floor(height*.55),width,height:Math.floor(height*.45)};
     const {data}=await worker.recognize(png,{rectangle});
     let words=data.text;
+    // On the three-button screen, isolate the English names from adjacent
+    // Arabic glyphs. These are portrait iPhone 17 Pro screenshot fractions.
+    for (const center of [.68,.757]) {
+      if (/\bGoogle\b/i.test(words) && /\bApple\b/i.test(words)) break;
+      await worker.setParameters({tessedit_pageseg_mode:PSM.SINGLE_WORD});
+      const name={left:Math.floor(width*.22),width:Math.floor(width*.167),
+        top:Math.floor(height*(center-.018)),height:Math.floor(height*.036)};
+      words+='\n'+(await worker.recognize(png,{rectangle:name})).data.text;
+    }
     // When sparse OCR skips a light-on-dark row, read each central button
     // line independently in the portrait welcome layout.
     for(const [top,bottom] of [[.729,.787],[.808,.865]]) {
-      if (/google/i.test(words)&&/apple/i.test(words)) break;
+      if (/\bGoogle\b/i.test(words)&&/\bApple\b/i.test(words)) break;
       await worker.setParameters({tessedit_pageseg_mode:PSM.SINGLE_LINE});
       const line={left:Math.floor(width*.13),top:Math.floor(height*top),
         width:Math.floor(width*.38),height:Math.floor(height*(bottom-top))};

@@ -6,11 +6,11 @@
 | Bundle | com.lorefy.app |
 | Primary category | Books |
 | Secondary category | Social Networking |
-| Support URL after publication and validation | https://lorefy-help.m-a-f-sh10.chatgpt.site/support/ |
-| Privacy policy URL after publication and validation | https://lorefy-help.m-a-f-sh10.chatgpt.site/privacy/ |
+| Support URL | https://lorefy-help.m-a-f-sh10.chatgpt.site/support/ |
+| Privacy policy URL | https://lorefy-help.m-a-f-sh10.chatgpt.site/privacy/ |
 | Support email | lorefysupport@gmail.com |
 
-**Do not submit these URLs yet.** The static site still serves the old text. The current App Store privacy URL points to the former project. Both regional Edge endpoints returned plain text during review. Follow [the verification sheet](APPLE_RELEASE_CHECKS.md) before updating metadata.
+Both URLs were published and verified for English (U.S.) and Arabic in App Store Connect on 2026-12-20. Version 1.0 is a draft. The former Supabase links are not the store destinations. See [release checks](APPLE_RELEASE_CHECKS.md) before submitting.
 
 ## العربية
 

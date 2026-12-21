@@ -1,8 +1,8 @@
 {
   "appUrl": "https://lorefy-help.m-a-f-sh10.chatgpt.site",
   "apiUrl": "",
-  "privacyPolicyUrl": "https://tutbvvpklyqtykqoacbz.supabase.co/functions/v1/lorefy-public/privacy",
-  "supportUrl": "https://tutbvvpklyqtykqoacbz.supabase.co/functions/v1/lorefy-public/support",
+  "privacyPolicyUrl": "https://lorefy-help.m-a-f-sh10.chatgpt.site/privacy/",
+  "supportUrl": "https://lorefy-help.m-a-f-sh10.chatgpt.site/support/",
   "supabaseUrl": "https://tutbvvpklyqtykqoacbz.supabase.co",
   "supabasePublishableKey": "sb_publishable_8kTp66rTA9azyiZjzh1_vA_7u2tAbUd",
   "appleBundleId": "com.lorefy.app",
@@ -19,9 +19,9 @@
     "supabaseSecurityMigrationVerified": true,
     "verifiedBuildNumber": "",
     "existingAccountTested": false,
-    "publicEmailSignupBlocked": false,
+    "publicEmailSignupBlocked": true,
     "signedDeviceVerified": false,
-    "livePolicyVerified": false,
+    "livePolicyVerified": true,
     "advertisingReviewed": false,
     "storeListingVerified": false
   }

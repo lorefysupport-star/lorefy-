@@ -1394,7 +1394,8 @@ html .lf-app.lf-app .lf-detail-page .lf-work-story > .lf-story-copy {
   line-height: 1.85 !important;
 }
 
-html .lf-app.lf-app .lf-detail-page .lf-work-story:not([data-expanded="true"]):has(.lf-story-toggle) > .lf-story-copy {
+/* data-expanded lives on the copy itself, so the fade leaves once the story opens. */
+html .lf-app.lf-app .lf-detail-page .lf-work-story:has(.lf-story-toggle) > .lf-story-copy:not([data-expanded="true"]) {
   -webkit-mask-image: linear-gradient(to bottom, #000 66%, transparent 100%) !important;
   mask-image: linear-gradient(to bottom, #000 66%, transparent 100%) !important;
 }

@@ -79,6 +79,20 @@
     var soundsState = R.useState(root.LorefySound ? root.LorefySound.on() : false), sounds = soundsState[0], updateSounds = soundsState[1];
     var errorState = R.useState(''), error = errorState[0], setError = errorState[1];
     var design=root.LorefyDesignSystem, current=design.customSettings(p.appearance);
+    // Inside Edit profile the choices preview at once, but only Save keeps them: any other close restores the start.
+    var start = R.useRef({appearance:p.appearance, layout:layout, motion:motion, haptics:haptics, sounds:sounds});
+    var keep = R.useRef(p.keep); keep.current = p.keep;
+    R.useEffect(function () {
+      if (!p.keep) return;
+      return function () {
+        if (keep.current()) return;
+        var was = start.current;
+        views.setMode(was.layout); setMotion(was.motion);
+        try { root.localStorage.setItem(HAPTICS_KEY, was.haptics ? 'on' : 'off'); } catch (e) {}
+        if (root.LorefySound) root.LorefySound.setOn(was.sounds);
+        if (design.saveMode(was.appearance, root.localStorage)) p.onAppearance(was.appearance);
+      };
+    }, []);
     var colorState=R.useState(current.color),color=colorState[0],setColor=colorState[1];
     var baseState=R.useState(current.base),base=baseState[0],setBase=baseState[1];
     var draftMode=design.customMode(color.trim(),base);

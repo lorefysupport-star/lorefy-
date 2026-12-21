@@ -15,6 +15,22 @@ test('Explore matchesFilters supports rating threshold and short-read filtering'
   assert.equal(studio.matchesFilters(shortUnrated, { genres: [], status: 'all', rating: 0, short: true }), true);
 });
 
+test('Explore genre chips add and remove genres, and each chosen genre narrows the list', () => {
+  const both = { id: 'a', genres: ['Action', 'Romance'], st: 'completed' };
+  const action = { id: 'b', genres: ['Action'], st: 'completed' };
+  assert.equal(studio.matchesFilters(both, { genres: ['Action', 'Romance'], status: 'all', rating: 0 }), true);
+  assert.equal(studio.matchesFilters(action, { genres: ['Action', 'Romance'], status: 'all', rating: 0 }), false);
+  const picks = [];
+  const React = { createElement: (type, props, ...children) => ({ type, props, children: children.flat() }) };
+  global.React = React;
+  const strip = enh.FormatGenreStrip({ genres: ['Action', 'Romance'], activeGenres: ['Action'], onSelect: next => picks.push(next) });
+  delete global.React;
+  const chip = label => strip.children.find(child => child.children.includes(label));
+  chip('Romance').props.onClick();
+  chip('Action').props.onClick();
+  assert.deepEqual(picks, [['Action', 'Romance'], []]);
+});
+
 test('Explore enhancements derive community trending with dislike counts and real ratings', () => {
   const works = {
     w1: { id: 'w1', title: 'Berserk', type: 'Manga', r: 4.9, rSrc: 'MAL', genres: ['Dark Fantasy'] },
@@ -85,9 +101,9 @@ test('Explore Apple v2 CSS enforces 90/8/2 monochrome surfaces, auto-hides empty
   assert.match(css, /grid-template-rows:\s*auto\s*!important/);
   assert.match(css, /grid-column:\s*2\s*!important/);
   assert.match(html, /styles\/lorefy-explore-apple-v2\.css\?v=20261213-feather-01/);
-  assert.match(html, /modules\/lorefy-explore-enhancements\.js\?v=20261213-unity-01/);
+  assert.match(html, /modules\/lorefy-explore-enhancements\.js\?v=20261220-ios-discord-01/);
   assert.match(sw, /styles\/lorefy-explore-apple-v2\.css\?v=20261213-feather-01/);
-  assert.match(sw, /modules\/lorefy-explore-enhancements\.js\?v=20261213-unity-01/);
+  assert.match(sw, /modules\/lorefy-explore-enhancements\.js\?v=20261220-ios-discord-01/);
 });
 
 test('Explore hero auto-advance, Types browse upgrades, and API media server cover hosts are wired', () => {

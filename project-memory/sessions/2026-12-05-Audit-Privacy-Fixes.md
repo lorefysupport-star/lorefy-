@@ -703,3 +703,19 @@ approved a mockup plus a gaming-app reference (upcoming, new releases, friends, 
 - Review pictures now carry the author line. The recap picture also carries hours, streak and taste, and its year no longer prints as "2,026".
 - The barcode in the ticket frame is decoration. The Lorefy feather replaces the Wallet logo and the sparkle of the originals; the share buttons drawn inside one original were left out.
 - Cache `lorefy-v767-frames-01`. Test: `tests/share-frames.test.js`.
+
+## 2026-12-20 · Discord
+
+Branch `ios/discord-fixes` from `main aebcdb2b`. Ported 17 applicable fixes, omitting the removed Premium sheet from `merge/gemini-ui be7d892d`. Release config unchanged. No native builds, store submissions or production writes.
+- `backend/lorefy-ios-oauth.js` accepts a delayed Google return once within 15 seconds of dismissal while the same account is active. Retries clear this in-memory handoff. See `tests/native-auth-flow.test.js`.
+- `backend/lorefy-backend.js` merges two-device edits per entry. `modules/lorefy-interface-settings.js` restores discarded Edit profile choices. `modules/lorefy-public-profile.js` hydrates favorites and protects review contrast. Other changes cover chapter progress, Explore, character search, lists, author navigation, reviews, library flow, profile tabs, notifications and catalog identity.
+- Cache `lorefy-v782-ios-discord-01`. Regenerate here with `npm run ios:sync`. Do not copy from the other branch.
+- 18 of 202 targeted tests failed before porting. Afterward 359 focused tests and all 3973 tests passed. Offline packaged sign-in UI passed in Arabic and English with simulated providers. Local Chromium profile tests passed for owner and visitor in 3 layouts at 320, 390 and 440 px using a temporary tester route with the current profile module. Device sign-in and actual concurrent saves remain open.
+
+## 2026-12-20 · Beta reports
+
+Source and synchronized web assets on `ios/discord-fixes`, cache `lorefy-v783-ios-reports-02`. No store or production operations.
+- `modules/lorefy-growth-features.js` no longer substitutes preview cast for a failed review picker. Keep partial results and allow retry. Profile favorite works now require Save, superseding immediate persistence for this editor. Back drops drafts. Changing cover requires committing any pending reorder first.
+- `modules/lorefy-chapter-metadata.js` and `modules/lorefy-chapter-detail.js` seed Kagurabachi and The Fragrant Flower Blooms with Dignity from dated publisher lists, accept later personal checkpoints separately, and retry empty catalog lookups. The publisher counts need periodic rechecking. `styles/lorefy-chapter-detail.css` keeps completed actions hidden on both platforms.
+- `modules/lorefy-library-view.js` measures a uniform scene at its endpoints. `styles/lorefy-book-showcase.css` hides duplicate titles on loaded spine art.
+- Regression coverage in `tests/discord-reports.test.js`, `tests/chapter-metadata.test.js` and `tests/stable-picker-rendering.test.js`. Local WebKit demo exercised both publisher ranges, progress beyond them and unmark, completed controls, simulated cast failure and recovery, profile cancel/save and shelf rendering, Flow and Orbit scrolling. Native device latency, real accounts and provider availability remain unverified.

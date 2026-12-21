@@ -274,6 +274,7 @@ test('best-four works use the native editor from the heading while shelf slots r
   assert.match(sync, /slot\.addEventListener\("click", openSlot, true\)/);
   assert.match(sync, /event\.stopPropagation\(\)/);
   assert.match(opener, /class: "lf-top-works-editor-save", text: uiText\("حفظ المفضلة", "Save favorites"\)/);
+  assert.match(opener, /lf-top-works-editor-remove/);
   assert.doesNotMatch(source, /أفضل 4 (?:أعمال|شخصيات)/);
   assert.match(source, /syncProfileFavouriteWorksControls\(\)/);
 });
@@ -363,4 +364,24 @@ test('library filter pills size to their label and badge instead of the header i
 
   assert.match(styles, /\.lf-library-header \.lf-library-tabs button\s*\{[^}]*flex:\s*0 0 auto\s*!important[^}]*width:\s*max-content\s*!important[^}]*min-width:\s*max-content\s*!important/s);
   assert.match(styles, /\.lf-library-header \.lf-library-tabs button > b\s*\{[^}]*flex:\s*0 0 auto/s);
+});
+
+test('a reader profile fetches favorite works this device has not loaded yet', () => {
+  const source = fs.readFileSync(path.join(root, 'modules/lorefy-public-profile.js'), 'utf8');
+  assert.match(source, /profile\.favorite_work_ids \|\| \[\]\)\.slice\(0, favoriteLimit\)\.concat/);
+  assert.match(source, /loader\.loadWorks\(wantedWorks\.split\(','\)\)/);
+  const app = fs.readFileSync(path.join(root, 'uploads/files/lorefy-app.js'), 'utf8');
+  assert.match(app, /workId=ve&&ve\.mid;workId&&loader&&loader\.loadWorks/);
+});
+
+test("review cards on a reader profile keep the viewer's theme when the owner's is the opposite", () => {
+  const vm = require('node:vm');
+  const window = { document: { documentElement: { dataset: { lorefyTheme: 'light' } } }, LorefyDesignSystem: require('../modules/lorefy-design-system.js') };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'modules/lorefy-public-appearance.js'), 'utf8'), { window });
+  const appearance = window.LorefyPublicAppearance;
+  const style = appearance.viewerStyle({ theme: 'dark' });
+  assert.equal(style['--ui-ink'], appearance.style({ theme: 'light' })['--ui-ink']);
+  assert.equal(appearance.viewerStyle({ theme: 'light' }), null);
+  assert.match(fs.readFileSync(path.join(root, 'modules/lorefy-profile-sections.js'), 'utf8'), /!state\.owner&&root\.LorefyPublicAppearance\?\.viewerStyle\?\.\(state\.profile\)/);
+  assert.match(fs.readFileSync(path.join(root, 'modules/lorefy-public-profile.js'), 'utf8'), /className:'lf-public-profile-reviews', style:reviewsStyle/);
 });

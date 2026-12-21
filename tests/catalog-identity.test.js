@@ -297,3 +297,20 @@ test('a merged work shows a provider cover instead of MyAnimeList, retailer or p
   assert.equal(work.id, 'mal-manga-664-akira');
   assert.equal(work.sourceCoverUrl, 'https://s4.anilist.co/file/anilistcdn/media/manga/cover/large/bx30664.jpg');
 });
+
+test('the Three Days of Happiness novel stays apart from its manga instead of posing as one', () => {
+  const identity = require('../modules/lorefy-catalog-identity.js');
+  const records = [
+    { id: 'mal-manga-126479-mikkakan-no-koufuku', title: 'Three Days of Happiness', type: 'مانجا', yr: 2013, auth: 'Miaki, Sugaru' },
+    { id: 'anilist-98361', title: 'Three Days of Happiness', type: 'لايت نوفل', yr: 2013, auth: 'Sugaru Miaki' },
+    { id: 'mal-manga-100448-jumyou-wo-kaitotte-moratta-ichinen-ni-tsuki-ichimanen-de', title: 'Three Days of Happiness', type: 'مانجا', yr: 2016, auth: 'Taguchi, Shouichi' },
+    { id: 'anilist-97553', title: 'Three Days of Happiness', type: 'مانجا', yr: 2016, auth: 'Shouichi Taguchi' }
+  ];
+  const aliases = {};
+  const result = identity.organizeCatalog(records, { aliases });
+  assert.deepEqual(result.items.map(work => [work.type, work.yr]).sort(), [['لايت نوفل', 2013], ['مانجا', 2016]]);
+  const home = id => aliases[id] || id;
+  const novel = result.items.find(work => work.yr === 2013).id;
+  assert.equal(home('mal-manga-126479-mikkakan-no-koufuku'), novel);
+  assert.equal(home('anilist-98361'), novel);
+});

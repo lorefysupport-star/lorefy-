@@ -80,7 +80,7 @@ test('partial catalog boot preserves library and progress for unloaded works', (
   assert.deepEqual(JSON.parse(values.get('lorefy.user.progress.v2')), {late: {chapter: 42}});
 });
 
-test('work selection persists immediately and swaps duplicates without losing a slot', () => {
+test('work selection swaps duplicates in the draft and waits for Save', () => {
   const start = growth.indexOf('    function selectWork(id)');
   const end = growth.indexOf('    function render()', start);
   let saved;
@@ -89,7 +89,8 @@ test('work selection persists immediately and swaps duplicates without losing a 
     global: {dispatchEvent(){}}, CustomEvent: function(){}
   };
   vm.runInNewContext(growth.slice(start,end) + '\nselectWork("b");', context);
-  assert.deepEqual(saved, ['b','a']);
+  assert.deepEqual(context.draft, ['b','a','','']);
+  assert.equal(saved, undefined);
 });
 
 test('character selection persists immediately before leaving the editor', () => {

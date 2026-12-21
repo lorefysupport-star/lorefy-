@@ -32,6 +32,6 @@ test('default profile banner uses reading photography while preserving custom ba
 });
 
 test('sparse library and empty home replies do not leave dead space', () => {
-  assert.match(css, /\.lf-library-grid:not\(\.is-shelf-view\):not\(\.is-spine-view\):has\(> \.lf-library-card:nth-child\(2\):last-child\)/);
+  assert.match(css, /\.lf-library-grid:not\(\.is-shelf-view\):not\(\.is-spine-view\):not\(\.is-flow-view\):has\(> \.lf-library-card:nth-child\(2\):last-child\)/);
   assert.match(css, /\.lf-home-reply-shelf:has\(\.lf-home-reply-empty\)\s*\{[^}]*display:\s*none/s);
 });
